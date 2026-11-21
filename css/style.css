@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#141611;color:var(--paper);font-family:var(--body);-webkit-text-size-adjust:100%;overscroll-behavior:none;font-size:15px}
 #stage{position:fixed;inset:0}
-#stage canvas{display:block;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
 
 /* ---------- herbruikbaar: staal, Dymo, papier ---------- */
 .steel,#hud,#nav{background:linear-gradient(180deg,var(--steel3) 0,var(--steel2) 3px,var(--steel) 100%);border:2px solid var(--edge-lo);box-shadow:inset 1px 1px 0 var(--edge-hi),inset -1px -1px 0 #1b1e17,0 6px 0 rgba(0,0,0,.35)}
@@ -465,3 +465,21 @@ body.kader-open #coach,body.kader-open #nav,body.kader-open #labels{visibility:h
 .kfoot button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;padding:14px;background:var(--red);color:#fff;font:600 16px var(--head);letter-spacing:3px;text-transform:uppercase;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -3px 0 rgba(0,0,0,.35),3px 3px 0 rgba(0,0,0,.5)}
 .rep span.sus3{display:flex;margin-top:3px}
 .kmin{padding-right:118px}
+
+/* ===== fase 5a: lopen in de wijk ===== */
+#joy{position:fixed;inset:0;pointer-events:none;z-index:6;display:none}
+#joy.on{display:block}
+#joy .ring,#joy .knob{position:absolute;left:0;top:0;border-radius:50%;margin:-56px 0 0 -56px;width:112px;height:112px;border:2px solid rgba(233,228,210,.35);background:radial-gradient(circle,rgba(20,22,18,.12),rgba(20,22,18,.32));box-shadow:inset 0 0 0 6px rgba(0,0,0,.18);opacity:.55;transition:opacity .2s}
+#joy .knob{margin:-26px 0 0 -26px;width:52px;height:52px;border:2px solid rgba(255,255,255,.55);background:radial-gradient(circle at 40% 35%,#e9e4d2,#8f8a7a 70%);box-shadow:0 3px 0 rgba(0,0,0,.45);opacity:.6}
+#joy.act .ring,#joy.act .knob{opacity:.95;transition:none}
+body.sheet-open #joy,body.film #joy,body.kader-open #joy{display:none}
+#act{all:unset;position:fixed;right:12px;bottom:calc(var(--sb) + 196px);z-index:12;display:none;cursor:pointer;max-width:58vw;background:var(--gold,#d8b23e);color:#111;font:700 14px var(--head);letter-spacing:1.6px;text-transform:uppercase;padding:14px 16px 12px;border-radius:2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),3px 3px 0 rgba(0,0,0,.5)}
+#act:before{content:"▲ ";font-size:11px;opacity:.6}
+#act.on{display:block;animation:actin .18s ease-out}
+@keyframes actin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+body:not([data-mode=district]) #act,body.sheet-open #act,body.film #act{display:none}
+#viewBtn{all:unset;display:none;position:fixed;right:8px;top:calc(var(--st) + 112px);z-index:12;cursor:pointer;background:var(--tape);color:#eee;font:500 13px var(--head);letter-spacing:1.6px;text-transform:uppercase;padding:8px 12px 7px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.6),2px 2px 0 rgba(0,0,0,.45);text-align:right}
+#viewBtn small{display:block;font:400 13px/1 var(--mono);letter-spacing:0;text-transform:none;opacity:.8}
+body[data-mode=district] #viewBtn{display:block}
+body.sheet-open #viewBtn,body.film #viewBtn,body.kader-open #viewBtn{display:none}
+body.walking #labels .lbl3d{opacity:.92}

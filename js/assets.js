@@ -11,6 +11,7 @@ export const FIGURES = ["fig_arbeider", "fig_vrouw", "fig_punk", "fig_dominee", 
 // PS2-materialen: Lambert met facetten en vertexkleuren. "paint" krijgt per exemplaar een eigen kleur, "glow" is onbelicht.
 const MATS = {
   lam: new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
+  smooth: new THREE.MeshLambertMaterial({ vertexColors: true }),   // figuren: gladde belichting (San Andreas-niveau)
   glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
 };
 function ps2(scene, skinned) {
@@ -19,7 +20,8 @@ function ps2(scene, skinned) {
     const n = o.material && o.material.name;
     if (n === "glow") o.material = MATS.glow;
     else if (n === "paint") { o.material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: 0xcccccc }); o.material.userData.paint = true; }
-    else o.material = MATS.lam;
+    else o.material = skinned ? MATS.smooth : MATS.lam;
+    if (skinned && o.material === MATS.smooth) { const g = o.geometry; if (!g.attributes.normal || !g.attributes.normal.count) g.computeVertexNormals(); else { const a = g.attributes.normal.array; let ok = false; for (let i = 0; i < Math.min(a.length, 300); i++) if (a[i] !== 0) { ok = true; break; } if (!ok) g.computeVertexNormals(); } }
     o.castShadow = n !== "glow"; o.receiveShadow = !skinned;
     if (skinned) o.frustumCulled = false;
   });

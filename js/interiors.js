@@ -10,7 +10,7 @@ function box(w, h, d, m, x = 0, y = 0, z = 0) { const me = new THREE.Mesh(new TH
 function cyl(rt, rb, h, m, x = 0, y = 0, z = 0, seg = 10) { const me = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); me.position.set(x, y, z); me.castShadow = true; me.receiveShadow = true; return me; }
 function tex(w, h, draw, rep) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; draw(g, w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4;
   if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
   return t;
 }
@@ -43,6 +43,7 @@ function room(S, { w = 4.4, h = 2.8, d = 4.2, wall = 0xb8ad8c, wallTex, floorTex
   S.add(box(w, h, 0.08, wm, 0, h / 2, -d / 2)); S.add(box(0.08, h, d, wm, -w / 2, h / 2, 0)); S.add(box(0.08, h, d, wm, w / 2, h / 2, 0));
   const c = plane(w, d, mat(ceil), 0, h, 0); c.rotation.x = Math.PI / 2; S.add(c);
   S.add(new THREE.AmbientLight(amb, ambI));
+  S.userData.room = { w, d, h };
   const L = new THREE.PointLight(bulb, bulbI, 9, 1.3); L.position.set(0, h - 0.35, -0.2); L.castShadow = true; L.shadow.mapSize.set(512, 512); S.add(L);
   const bm = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe9b8 })); bm.position.copy(L.position); S.add(bm);
   S.add(cyl(0.005, 0.005, 0.35, mat(0x222222), 0, h - 0.17, -0.2, 4));
@@ -244,15 +245,16 @@ export function buildInterior(kind, data = {}, M = {}) {
   const f0 = cam.fov;
   S.updateMatrixWorld(true);
   spots.forEach(s => { if (!s.anchor) s.anchor = new THREE.Vector3().setFromMatrixPosition(s.obj.matrixWorld).add(new THREE.Vector3(0, 0.3, 0)); });
-  return {
-    scene: S, cam, spots,
-    update(t, dt) { cam.position.x = base.x + Math.sin(t * 0.35) * 0.04; cam.position.y = base.y + Math.sin(t * 0.5) * 0.015; cam.lookAt(look); anim.forEach(f => f(t, dt)); },
+  const out = {
+    scene: S, cam, spots, room: S.userData.room || null, free: false, look,
+    update(t, dt) { if (!out.free) { cam.position.x = base.x + Math.sin(t * 0.35) * 0.04; cam.position.y = base.y + Math.sin(t * 0.5) * 0.015; cam.lookAt(look); } anim.forEach(f => f(t, dt)); },
     // portret: verder naar achteren tot de kamer (fitW breed) in beeld past
     resize(aspect) {
       cam.aspect = aspect; cam.fov = aspect < 1 ? Math.min(78, f0 + 10) : f0;
       const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * aspect);
       const d = Math.max(d0, (fitW / 2) / Math.tan(hf) * 0.82);
-      base.copy(look).addScaledVector(dir, d); cam.position.copy(base); cam.updateProjectionMatrix();
+      base.copy(look).addScaledVector(dir, d); if (!out.free) cam.position.copy(base); cam.updateProjectionMatrix();
     },
   };
+  return out;
 }

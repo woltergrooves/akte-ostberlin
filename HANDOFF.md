@@ -60,5 +60,17 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
   - Lopers keren aan het eind van hun straat (verticaal z −26…16,6), auto's keren in een boog (z tot 15,4), camera-doel begrensd.
 - Test 18 nov: volledige ronde met bot (mobiel 390×844) incl. Zugriff- en Mauer-filmpje en alle handanimaties, geen consolefouten. Testscripts in `/tmp/akt` (`sync.sh`, `play.mjs`, `office.mjs`, `posetest.html` voor poses).
 
+## Fase 5a (21 nov): lopen + graphics
+- `js/walk.js`: invoer (joystick, slepen, toetsen). `createWalkInput(dom)` → `read()`, `takeLook()`, `setOn()`, `stickMoved()`.
+- `world.js`, sectie LOPEN: speler `player` (fig_stasi), toestand `PL {x,z,rot,speed,yaw,pitch,dist}`, camera `wCam` (perspectief). `walking` (standaard true) wisselt met knop `#viewBtn` („Map“/„Walk“); `world.walking()`, `world.setWalking(b)`.
+  - Botsing: `buildColliders()` verzamelt AABB's van alle meshes op lichaamshoogte (min.y < 1,5, hoogte > 0,3, kleiner dan 14 m) in een raster van 4 m; `userData.noCol` sluit iets uit. `FOOT[id]` = voetafdruk per gebouw voor de actieknop `#act`.
+  - Grens: z ≤ Hinterlandmauer − 0,4; bij de finale tot achter de Grenzmauer (alleen door de opening als de segmenten staan).
+  - Auto's (`carBlocked`), tram (`tramX`) en voetgangers stoppen voor de speler. Geselecteerde voetganger kijkt naar de speler.
+  - Labels in de loopmodus alleen dichtbij (gebouwen < 26 m). `focus()` doet niets tijdens het lopen.
+  - Binnen: `interiorSetup()` / `interiorTick()`, eerste persoon zodra je beweegt (`IN.free`). `interiors.js` geeft `room {w,d,h}` terug.
+- Graphics: `canvasTex` nu standaard k = 1, lineair + mipmaps. Altbau: `drawAltFloor`/`drawAltGround`, gedeelde stroken `altStrip`/`altGround` (herhaald per verdieping), details via `addDetail()` + `flushDetails()` (één mesh per soort). Lucht `sky` (shader), `coronas` bij lantaarns, kerbs/putdeksels samengevoegd. Post-shader: `glow`, `grade`, `texel`.
+- `assets.js`: figuren `MATS.smooth`, normalen berekend als ze ontbreken (anders zwart).
+- Test 21 nov: lopen (toetsen + touch-joystick), binnen lopen, filmpjes, 9 november, geen consolefouten.
+
 ## Volgende fase: FASE 5 (de wijk leeft)
-Zie `ROADMAP.md`. Nog open uit fase 4: ramen/deuren die opengaan en lichten 's avonds (past goed bij dag/nacht in fase 5), eventueel echte `.glb`-clips. Kleine RPG-wensen: balans van XP, meer soorten gunsten, gesprekskeuzes in de Kneipe en de Kaufhalle.
+Zie `ROADMAP.md`. Bouwt nu voort op de loopmodus: dag/nacht (lantaarngloed en `night`-uniform zijn er al), weer, bewoners als personages met hun naam boven het hoofd als je dichtbij bent. Nog open uit fase 4: ramen/deuren die opengaan en lichten 's avonds (past goed bij dag/nacht in fase 5), eventueel echte `.glb`-clips. Kleine RPG-wensen: balans van XP, meer soorten gunsten, gesprekskeuzes in de Kneipe en de Kaufhalle.

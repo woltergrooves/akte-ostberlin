@@ -159,6 +159,26 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 - [x] three.js `AnimationMixer` met overgangen tussen clips
 - [ ] Eén `.glb` per personage met meerdere animaties (nu: clips in code; Quaternius UAL niet gebruikt)
 
+## ✅ Fase 5a: Lopen en betere graphics (21 nov)
+
+**Lopen**
+- [x] Wijk standaard op straatniveau: eigen figuur (leren jas), achtervolgcamera zoals in GTA San Andreas, knop „Map“ voor het oude overzicht
+- [x] Besturing: zwevende joystick links (ver duwen = rennen), slepen rechts = camera; desktop WASD/pijltjes + Shift, muis slepen
+- [x] Botsingen met gebouwen, bomen, lantaarns, hekken; camera schuift naar voren bij muren; auto's, tram en voetgangers stoppen voor je
+- [x] Actieknop: „Enter …“, „Talk“, telefooncel, Litfaßsäule
+- [x] Binnenruimtes beloopbaar in eerste persoon (joystick/slepen; zolang je niets doet, blijft het vaste camerabeeld)
+- [x] 9 november: je loopt mee met de menigte naar de Muur
+
+**Graphics**
+- [x] Render tot ±760p met 4× MSAA, gefilterde textures met mipmaps (geen pixelbrij meer), zachte schaduwen (PCF, 2048) die de speler volgen
+- [x] Nabewerking: zachte gloed zoals de 'trails' van SA, lichte kleurfilter, fijne dither
+- [x] Lucht met verloop, zon en wolken; mist past bij de horizon
+- [x] Altbau-gevels opnieuw: kozijnen, kroonstukken, gordijnen, bloembakken, rustica-plint, voordeuren en winkels; 3D-vensterbanken, kroonlijsten, balkonhekken (samengevoegd tot een paar meshes)
+- [x] Plattenbau-gevels in 512 px met loggia's en waslijnen
+- [x] Kinderkopjes en Berliner Gehweg in hoge resolutie, granieten stoepranden, putdeksels
+- [x] Bomen met bladkaarten, kale takken in de winter; gloed rond de lantaarns
+- [x] Figuren met gladde belichting (normalen berekend)
+
 ## Fase 5: De wijk leeft
 
 - [ ] Bewoners lopen echt rond als personages. Tik op iemand op straat om het dossier te openen.
