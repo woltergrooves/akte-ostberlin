@@ -1030,7 +1030,7 @@ export function createWorld(container, H, M = {}) {
     const L = new THREE.Vector3(x + fx * Math.cos(FP.pitch), IN.cam.position.y + Math.sin(FP.pitch), z + fz * Math.cos(FP.pitch)); IN.cam.lookAt(L);
   }
   function setWalking(b) { walking = b; syncInput(); viewBtn.innerHTML = b ? "Map<small>overview</small>" : "Walk<small>street level</small>"; document.body.classList.toggle("walking", b && mode === "district"); controls.enabled = !b && mode === "district"; sky.visible = b; D.fog.near = b ? 38 : 100; D.fog.far = b ? 170 : 185; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); }
-  viewBtn.addEventListener("click", e => { e.stopPropagation(); sfx.click(); setWalking(!walking); if (!walking) camTo(PL.x, PL.z, Math.max(1.3, dCam.zoom), 0.5); });
+  viewBtn.addEventListener("click", e => { e.stopPropagation(); sfx.click(); setWalking(!walking); try { localStorage.setItem("akte-view", walking ? "walk" : "map"); } catch (er) {} if (!walking) camTo(PL.x, PL.z, Math.max(1.3, dCam.zoom), 0.5); });
   function uiBlocked() { return document.body.classList.contains("sheet-open") || document.body.classList.contains("kader-open") || !!document.querySelector("#modal.open") || !!document.querySelector("#title.open"); }
   const _v2 = new THREE.Vector3();
   function walkTick(dt, t) {

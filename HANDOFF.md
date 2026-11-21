@@ -62,7 +62,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 
 ## Fase 5a (21 nov): lopen + graphics
 - `js/walk.js`: invoer (joystick, slepen, toetsen). `createWalkInput(dom)` → `read()`, `takeLook()`, `setOn()`, `stickMoved()`.
-- `world.js`, sectie LOPEN: speler `player` (fig_stasi), toestand `PL {x,z,rot,speed,yaw,pitch,dist}`, camera `wCam` (perspectief). `walking` (standaard true) wisselt met knop `#viewBtn` („Map“/„Walk“); `world.walking()`, `world.setWalking(b)`.
+- `world.js`, sectie LOPEN: speler `player` (fig_stasi), toestand `PL {x,z,rot,speed,yaw,pitch,dist}`, camera `wCam` (perspectief). `walking` (standaard true) wisselt met knop `#viewBtn` („Map“/„Walk“); `world.walking()`, `world.setWalking(b)`. Nav-knop District opent `viewChooser()` in `game.js` (Map of 3D · Walk), voorkeur in localStorage `akte-view`.
   - Botsing: `buildColliders()` verzamelt AABB's van alle meshes op lichaamshoogte (min.y < 1,5, hoogte > 0,3, kleiner dan 14 m) in een raster van 4 m; `userData.noCol` sluit iets uit. `FOOT[id]` = voetafdruk per gebouw voor de actieknop `#act`.
   - Grens: z ≤ Hinterlandmauer − 0,4; bij de finale tot achter de Grenzmauer (alleen door de opening als de segmenten staan).
   - Auto's (`carBlocked`), tram (`tramX`) en voetgangers stoppen voor de speler. Geselecteerde voetganger kijkt naar de speler.

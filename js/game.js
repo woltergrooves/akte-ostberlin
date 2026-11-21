@@ -1504,16 +1504,31 @@ async function boot() {
     onWalker: i => { if (S && !S.over) walkerCard(i); },
     canIdle: () => !!S && !S.over && !$("#modal").classList.contains("open") && !$("#sheet").classList.contains("open") && !$("#title").classList.contains("open") && !$("#kader")?.classList.contains("open"),
   }, models);
+  world.setWalking(viewPref() === "walk");
   $("#sheetClose").onclick = closeSheet; $("#sheetBack").onclick = back;
   $("#modal").onclick = e => { if (e.target.id === "modal" && !$("#modal").dataset.lock) closeModal(); };
   $("#navOffice").onclick = () => { closeSheet(); setMode("office"); };
-  $("#navWijk").onclick = () => { closeSheet(); setMode("district"); };
+  $("#navWijk").onclick = () => { closeSheet(); viewChooser(); };
   $("#navCart").onclick = () => sheet(e => cartotheek(e));
   $("#navEnd").onclick = confirmEnd;
   $("#coach").onclick = () => { if (coachStep && coachStep.go) coachStep.go(); };
   $("#leave").onclick = leaveInterior;
   document.addEventListener("pointerdown", unlockAudio, { once: true });
   showTitle();
+}
+// keuze: wijk als kaart (overzicht) of in 3D lopen; laatste keuze wordt onthouden
+const VIEW_KEY = "akte-view";
+function viewPref() { try { return localStorage.getItem(VIEW_KEY) || "walk"; } catch (e) { return "walk"; } }
+function chooseView(v) { try { localStorage.setItem(VIEW_KEY, v); } catch (e) {} $("#viewPick").classList.remove("open"); world.setWalking(v === "walk"); setMode("district"); }
+function viewChooser() {
+  let el = $("#viewPick");
+  if (!el) { el = document.createElement("div"); el.id = "viewPick"; document.body.appendChild(el); el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }); }
+  const pref = viewPref();
+  el.innerHTML = `<div class="vp"><div class="kicker">District</div>
+    <button class="vbtn${pref === "map" ? " on" : ""}" data-v="map"><b>Map</b><span>Overview from above. Tap buildings and people.</span></button>
+    <button class="vbtn${pref === "walk" ? " on" : ""}" data-v="walk"><b>3D · Walk</b><span>Street level. Walk the district yourself.</span></button></div>`;
+  el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { sfx.click(); chooseView(b.dataset.v); });
+  el.classList.add("open");
 }
 function confirmEnd() {
   if (!S || S.over) return;

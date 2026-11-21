@@ -162,7 +162,8 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 ## ✅ Fase 5a: Lopen en betere graphics (21 nov)
 
 **Lopen**
-- [x] Wijk standaard op straatniveau: eigen figuur (leren jas), achtervolgcamera zoals in GTA San Andreas, knop „Map“ voor het oude overzicht
+- [x] Wijk op straatniveau: eigen figuur (leren jas), achtervolgcamera zoals in GTA San Andreas
+- [x] Keuze bij „District“: Map (overzicht) of 3D · Walk; laatste keuze onthouden (`akte-view` in localStorage), wisselen kan ook met de knop rechtsboven
 - [x] Besturing: zwevende joystick links (ver duwen = rennen), slepen rechts = camera; desktop WASD/pijltjes + Shift, muis slepen
 - [x] Botsingen met gebouwen, bomen, lantaarns, hekken; camera schuift naar voren bij muren; auto's, tram en voetgangers stoppen voor je
 - [x] Actieknop: „Enter …“, „Talk“, telefooncel, Litfaßsäule
