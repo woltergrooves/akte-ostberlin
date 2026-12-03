@@ -9,6 +9,7 @@ import { animate } from "./anim.js";
 import { createHands } from "./hands.js";
 import { sfx, westMusic, boom } from "./audio.js";
 import { buildWest } from "./west.js";
+import { dressStreets, wasteLot } from "./street.js";
 import { createWalkInput } from "./walk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -448,6 +449,7 @@ export function createWorld(container, H, M = {}) {
     VX.forEach((x, i) => HZ.forEach((z, j) => { if ((i + j) % 2) return; const geo = new THREE.PlaneGeometry(0.6, 0.6); geo.rotateX(-Math.PI / 2); geo.translate(x + 0.2, 0.03, z + 3.2); mhG.push(geo); }));
     const mhMesh = new THREE.Mesh(mergeGeometries(mhG), mhm); mhMesh.receiveShadow = true; D.add(mhMesh);
   }
+  dressStreets(D, { canvasTex, mat, lam, CELL }, { VX: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => (i + 0.5) * CELL), HZ: [-3, -2, -1, 0, 1, 2].map(j => (j + 0.5) * CELL) });
 
   // ---------- gevels ----------
   const SHOPS = ["HO LEBENSMITTEL", "FLEISCHEREI", "FRISEUR", "OBST · GEMÜSE", "KOHLENHANDLUNG", "GASTSTÄTTE", "SCHUHE", "DROGERIE", "BACKWAREN", "BLUMEN"];
@@ -743,7 +745,7 @@ export function createWorld(container, H, M = {}) {
     const g = new THREE.Group(); g.position.set(bx * CELL, 0, bz * CELL);
     const k = (bx * 7 + bz * 13 + 50) % 10;
     if (k === 0) { // braakliggend: kolenopslag en schuurtjes
-      g.add(box(1.4, 0.6, 1.0, mat(0x1d1c1a), -0.8, 0.3, 0.5)); g.add(box(1.0, 1.3, 1.6, mat(0x5a4a3a), 1.1, 0.65, -0.6)); g.add(box(4.2, 1.6, 0.15, mat(0x77706a), 0, 0.8, -2));
+      wasteLot(g, { canvasTex, mat, lam }, 300 + bx * 17 + bz * 5);
     } else {
       const floors = 4 + ((bx + bz + 9) % 3);
       oldBlock(g, 4.4, 4.4, floors, OLDCOLS[fi % OLDCOLS.length], 1000 + fi * 37, fi % 3 === 0 ? SHOPS[fi % SHOPS.length] : null, k < 4);
