@@ -16,7 +16,7 @@ function makeHand(side) {
   const palm = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.026, 0.09), SKIN); palm.position.z = 0.045; h.add(palm);
   const knuckle = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.02, 0.02), SKIN); knuckle.position.set(0, 0.004, 0.088); h.add(knuckle);
   [-0.03, -0.01, 0.01, 0.03].forEach((x, i) => {
-    const len = [0.036, 0.042, 0.04, 0.03][side > 0 ? i : 3 - i];
+    const len = [0.036, 0.042, 0.04, 0.03][side > 0 ? 3 - i : i];
     const f1 = new THREE.Group(); f1.position.set(x, 0, 0.09); h.add(f1);
     const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, len), SKIN); s1.position.z = len / 2; f1.add(s1);
     const f2 = new THREE.Group(); f2.position.z = len; f1.add(f2);
@@ -24,7 +24,7 @@ function makeHand(side) {
     const nail = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.004, 0.012), NAIL); nail.position.set(0, 0.009, len * 0.7); f2.add(nail);
     fingers.push([f1, f2]);
   });
-  const th = new THREE.Group(); th.position.set(-0.045 * side, -0.004, 0.03); th.rotation.set(0, -0.7 * side, 0); h.add(th);
+  const th = new THREE.Group(); th.position.set(0.045 * side, -0.004, 0.03); th.rotation.set(0, 0.7 * side, 0); h.add(th);
   const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.045), SKIN); t1.position.z = 0.022; th.add(t1);
   const th2 = new THREE.Group(); th2.position.z = 0.045; th.add(th2);
   const t2 = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.035), SKIN); t2.position.z = 0.017; th2.add(t2);
@@ -33,7 +33,7 @@ function makeHand(side) {
   return h;
 }
 function curlHand(h, c, point = 0) {
-  h.userData.fingers.forEach(([a, b], i) => { const cc = i === (h.userData.side > 0 ? 0 : 3) ? c * (1 - point) : c; a.rotation.x = cc * 1.25; b.rotation.x = cc * 1.4; });
+  h.userData.fingers.forEach(([a, b], i) => { const cc = i === (h.userData.side > 0 ? 3 : 0) ? c * (1 - point) : c; a.rotation.x = cc * 1.25; b.rotation.x = cc * 1.4; });
   const [t, t2] = h.userData.thumb; t.rotation.x = c * 0.5; t2.rotation.x = c * 0.6;
 }
 const cylGeo = new THREE.CylinderGeometry(1, 0.9, 1, 7); cylGeo.translate(0, 0.5, 0);
@@ -102,14 +102,14 @@ export function createHands(scene, cam, refs, sfx = {}) {
     if (held || !refs.handset) { cb && cb(); return; }
     const ok = await run(async () => {
       const hs = refs.handset; const P0 = wp(hs);
-      enter(R);
-      await Promise.all([leanAt(P0, 0.5), move(R, V(P0.x + 0.02, P0.y + 0.12, P0.z + 0.1), 0.45, { curl: 0.2, roll: 0.25 })]);
-      await move(R, V(P0.x + 0.01, P0.y + 0.035, P0.z + 0.04), 0.16, { curl: 0.85, roll: 0.35 });
+      enter(Lh);
+      await Promise.all([leanAt(P0, 0.5), move(Lh, V(P0.x - 0.02, P0.y + 0.12, P0.z + 0.1), 0.45, { curl: 0.2, roll: 0.25 })]);
+      await move(Lh, V(P0.x - 0.01, P0.y + 0.035, P0.z + 0.04), 0.16, { curl: 0.85, roll: 0.35 });
       sfx.click && sfx.click();
       hsParent = hs.parent; hsLocal = { p: hs.position.clone(), q: hs.quaternion.clone(), s: hs.scale.clone() };
-      R.hand.attach(hs); held = hs;
-      // naar het oor: rechts van het beeld, dicht bij de camera
-      await Promise.all([move(R, () => cur.pos.clone().addScaledVector(fwd, 0.3).addScaledVector(right, 0.085).addScaledVector(upv, -0.13), 0.5, { curl: 0.85, roll: 1.1, pitch: -0.5 }), lean(baseNow.pos.clone().add(V(-0.05, -0.05, -0.15)), baseNow.look.clone().add(V(-0.25, 0, 0)), 0.5)]);
+      Lh.hand.attach(hs); held = hs;
+      // naar het oor: links van het beeld, dicht bij de camera
+      await Promise.all([move(Lh, () => cur.pos.clone().addScaledVector(fwd, 0.3).addScaledVector(right, -0.085).addScaledVector(upv, -0.13), 0.5, { curl: 0.85, roll: 1.1, pitch: -0.5 }), lean(baseNow.pos.clone().add(V(0.05, -0.05, -0.15)), baseNow.look.clone().add(V(-0.25, 0, 0)), 0.5)]);
     });
     cb && cb(); return ok;
   }
@@ -118,10 +118,10 @@ export function createHands(scene, cam, refs, sfx = {}) {
     busy = false; // ophangen mag altijd
     await run(async () => {
       const hs = held; const tmp = new THREE.Object3D(); hsParent.add(tmp); tmp.position.copy(hsLocal.p); const P0 = wp(tmp); hsParent.remove(tmp);
-      await Promise.all([leanAt(P0, 0.5, 0.4), move(R, V(P0.x + 0.01, P0.y + 0.035, P0.z + 0.04), 0.42, { roll: 0.35, pitch: 0, arc: 0.06 })]);
+      await Promise.all([leanAt(P0, 0.5, 0.4), move(Lh, V(P0.x - 0.01, P0.y + 0.035, P0.z + 0.04), 0.42, { roll: 0.35, pitch: 0, arc: 0.06 })]);
       hsParent.attach(hs); hs.position.copy(hsLocal.p); hs.quaternion.copy(hsLocal.q); hs.scale.copy(hsLocal.s); held = null;
       sfx.click && sfx.click();
-      await Promise.all([leave(R, 0.35), unlean(0.5)]);
+      await Promise.all([leave(Lh, 0.35), unlean(0.5)]);
     });
     cb && cb();
   }
