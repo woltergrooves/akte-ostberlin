@@ -200,13 +200,16 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 
 ## Fase 5d: Satire uit het Westen (wens Sam, 3 dec)
 
-- [ ] Een spottende West-Berlijnse radio en krant (fictief, bv. satireprogramma „Mauerblick“ en het blad „Der Mauerspecht“) die elke beurt een sneer geeft over Oost-Berlijn
-- [ ] Reageert op wat jij doet: arrestatie, Zersetzung, rij voor de Kaufhalle, leuzen, 1 mei. Kessler wil weten hoe het lekte (verdenking)
-- [ ] Te horen op de radio in het kantoor (West-zender), te lezen als knipsel op het bureau en in de kroniek
+- [x] `js/satire.js`: „Der Mauerspecht“ (satireblad) en „Radio Mauerblick 88,8“ geven elke beurt een droge kop over Oost-Berlijn (per jaar, Kaufhalle-waar, leuzen) (3 dec)
+- [x] Reageert op jouw daden van de vorige beurt (arrestatie, Zersetzung, verkeerde dader, microfoons, IM's, veel observaties). Lekt het, dan belt Kessler: „How did this leak?“ met drie keuzes (Fuchs de schuld, lekjacht via Abt. M, de waarheid → verdenking) (3 dec)
+- [x] Radio in het kantoor = Mauerblick (risico als Fuchs ≥ 30), knipsel op het bureau, in het maandoverzicht en in de kroniek van het handboek (3 dec)
+- [x] Extra (wens Sam): bewijs weegt naar ernst. §106 (verboden lectuur) of §213 (vluchtplannen) alleen al genoeg om te arresteren; lichte zaken (punk, Schwerter zu Pflugscharen) tellen 1; kerk, RIAS en Eingaben zijn geen misdrijf. Labels in het dossier (3 dec)
+- [x] „STRENG GEHEIM“ → „TOP SECRET“, „PRIVAT“ → „PRIVATE“ (las als Nederlands) (3 dec)
 
 ## Fase 5e: Eerder beginnen, de Stasi opbouwen (wens Sam, 3 dec)
 
-- [ ] Proloog vóór maart 1983: je begint met een lege Außenstelle (startjaar nog kiezen, bv. 1976 Biermann, 1979 of 1981)
+- [ ] Proloog vóór maart 1983. **Startjaar (Sam, 3 dec): de oprichting van de Stasi (8 feb 1950) of het moment dat ze echt ging surveilleren.** Voorstel: start 1950, proloog in hoofdstukken met sprongen (1950 oprichting, 1953 opstand, 1957 Mielke minister, 1961 Muur, 1968, 1976 Biermann) tot maart 1983; je klimt van jonge rekruut op. Eerst kort met Sam bevestigen.
+- [ ] **Echte RPG-vrijheid (Sam, 3 dec)**: de speler hoeft zich zelf niet aan de regels te houden: eigen verhaal, eigen keuzes buiten het boekje (zelf West-radio luisteren, smokkelen, iemand waarschuwen, een eigen netwerk, overlopen, verraden). Dit raakt de verdenking/Kaderakte en de eindes.
 - [ ] Opbouwen: kantoor inrichten, kartotheek vullen, eerste IM's werven, afdelingen vrijspelen (Abt. M post, Abt. 26 afluisteren, HA VIII observatie, Konspirative Wohnung)
 - [ ] Gevoel van groei: meer mankracht, meer bureaus en mensen in het kantoor, de wijk raakt stap voor stap „gedekt“
 

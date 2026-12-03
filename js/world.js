@@ -227,6 +227,24 @@ export function createWorld(container, H, M = {}) {
   drawNews();
   const news = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.52), lam({ map: newsTex, roughness: 0.95 })); news.rotation.set(-Math.PI / 2, 0, 0.35); news.position.set(0.32, DESK_Y + 0.004, 0.85); news.receiveShadow = true; desk.add(news);
   tappable(news, "krant", "Newspaper", new THREE.Vector3(0.32, DESK_Y + 0.12, 0.9), "sm");
+  // fase 5d: knipsel uit West-Berlijn (Der Mauerspecht), alleen als er een is
+  let clipData = null;
+  const clipTex = canvasTex(256, 200, () => { }, 1);
+  function drawClip() {
+    const g = clipTex.userData.ctx; g.setTransform(1, 0, 0, 1, 0, 0); const w = 256, h = 200;
+    g.fillStyle = "#efe6c4"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#1f3a63"; g.fillRect(0, 0, w, 34); g.fillStyle = "#efe6c4"; g.font = "bold 22px Georgia"; g.textAlign = "center";
+    g.fillText(clipData && clipData.src === "MB" ? "MAUERBLICK 88,8" : "DER MAUERSPECHT", w / 2, 25);
+    g.textAlign = "left"; g.fillStyle = "#1a1a1a"; g.font = "bold 18px Georgia";
+    const words = String(clipData ? clipData.head : "").split(" "); let line = "", y = 58, n = 0;
+    for (const wd of words) { if (g.measureText(line + wd).width > w - 20) { g.fillText(line, 10, y); y += 20; line = ""; if (++n > 3) break; } line += wd + " "; } if (n <= 3) g.fillText(line, 10, y);
+    g.fillStyle = "#666"; for (let yy = y + 16; yy < h - 8; yy += 8) g.fillRect(10, yy, (yy * 37) % 60 > 40 ? 140 : 236, 3);
+    if (clipData && clipData.leak) { g.strokeStyle = "#b3261e"; g.lineWidth = 3; g.beginPath(); g.moveTo(10, 64); g.lineTo(w - 16, 62); g.stroke(); }
+    clipTex.needsUpdate = true;
+  }
+  const clipM = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.2), lam({ map: clipTex, roughness: 0.95 }));
+  clipM.rotation.set(-Math.PI / 2, 0, -0.25); clipM.position.set(-0.08, DESK_Y + 0.006, 0.9); clipM.receiveShadow = true; clipM.visible = false; clipM.layers.set(1); desk.add(clipM);
+  tappable(clipM, "knipsel", "Clipping", new THREE.Vector3(-0.08, DESK_Y + 0.1, 0.9), "sm");
   const pad = box(0.24, 0.012, 0.32, mat(0xefe9d6), -0.42, DESK_Y + 0.006, 0.8); pad.rotation.y = -0.2; desk.add(pad);
   const pen = cyl(0.008, 0.008, 0.16, mat(0x1b2a4a, { roughness: 0.3 }), -0.38, DESK_Y + 0.02, 0.78, 8); pen.rotation.set(Math.PI / 2, 0, 0.9); desk.add(pen);
   const stamp = new THREE.Group(); stamp.add(cyl(0.035, 0.04, 0.03, mat(0x3a2a1c), 0, DESK_Y + 0.015, 0)); stamp.add(cyl(0.015, 0.015, 0.07, mat(0x5a3d24), 0, DESK_Y + 0.065, 0, 10)); const knob = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), mat(0x2a1d12, { roughness: 0.3 })); knob.position.y = DESK_Y + 0.11; stamp.add(knob);
@@ -1448,6 +1466,7 @@ export function createWorld(container, H, M = {}) {
     setInteriorBadges(b) { interiorBadges = b || {}; },
     setNews(line) { if (line !== newsLine) { newsLine = line; drawNews(); } },
     setRadio(b) { radioOn = b; },
+    setClip(c) { const k = c ? c.head + c.leak : ""; if (k === (clipData ? clipData.head + clipData.leak : "")) { clipM.visible = !!c; clipM.layers.set(c ? 0 : 1); return; } clipData = c; clipM.visible = !!c; clipM.layers.set(c ? 0 : 1); if (c) drawClip(); },
     setKassette(b) { kasOpen = b; },
     setPinboard(d) { if (d.cards !== pinData.cards || d.threads !== pinData.threads) { pinData = d; drawPins(); } },
     setWalkers(list) { for (let i = 0; i < walkers.length; i++) walkInfo[i] = list[i] || null; },

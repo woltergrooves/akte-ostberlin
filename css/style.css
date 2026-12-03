@@ -562,3 +562,16 @@ body.walking #labels .lbl3d{opacity:.92}
 .bk-nav button:disabled{opacity:.3}
 .bk-fol{font:italic 400 15px var(--serif);color:#c9b98a}
 .bk-close{position:absolute;top:calc(var(--st) + 10px);right:12px}
+/* fase 5d: satire uit het Westen */
+.news.sat{border-top:2px solid #1f3a63;margin-top:-2px}
+.news.sat .nw{font-style:italic}
+.leak,.bk-leak{display:inline-block;background:#b3261e;color:#fff;font:600 9px var(--head);letter-spacing:1.2px;text-transform:uppercase;padding:2px 5px 1px;margin-left:4px;vertical-align:2px;font-style:normal}
+.bk-clip.west{background:#efe6c4;border-color:rgba(31,58,99,.35)}
+.bk-clip.west .src{color:#1f3a63}
+.bk-clip small{display:block;margin-top:3px;font-size:12.5px;color:#5a503e;font-style:italic}
+.clip{background:#efe6c4;border:1px solid rgba(31,58,99,.3);box-shadow:2px 3px 0 rgba(40,30,15,.18);transform:rotate(-.8deg);margin:10px 2px 12px;padding:0 0 10px;color:#1c1a15}
+.clip .mast{background:#1f3a63;color:#efe6c4;font:700 20px/1 "EB Garamond",Georgia,serif;letter-spacing:2px;text-align:center;padding:8px 6px 6px}
+.clip .mast small{display:block;font:500 9px var(--head);letter-spacing:1.6px;text-transform:uppercase;opacity:.8;margin-top:3px}
+.clip h3{font:700 21px/1.15 "EB Garamond",Georgia,serif;margin:10px 12px 6px}
+.clip p{font:italic 400 15px/1.4 "EB Garamond",Georgia,serif;margin:0 12px;color:#3a3226}
+.tag.sev0{color:#777} .tag.sev1{color:#8a5a00} .tag.sev2{color:#b3501e} .tag.sev3{color:#fff;background:var(--red);padding:1px 4px}

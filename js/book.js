@@ -22,7 +22,8 @@ export function openBook(o) {
        ${c.items.map(([k, t, d], n) => `<section class="bk-entry"><div class="bk-stamp ${STAMP[k][1]}">${STAMP[k][0]}</div><h3>${esc(t)}</h3><p${n === 0 ? ' class="drop"' : ""}>${esc(d)}</p></section>`).join("")}` });
   });
   // kroniek: per jaar, alleen beurten tot nu toe
-  const turns = o.TURNS.slice(0, o.upto + 1).filter(T => o.CHRONICLE[T.key] || (T.news && T.news.length));
+  const CL = o.CLIPS || {};
+  const turns = o.TURNS.slice(0, o.upto + 1).filter(T => o.CHRONICLE[T.key] || (T.news && T.news.length) || CL[T.key]);
   const years = [...new Set(turns.map(T => T.key.slice(0, 4)))];
   let curPage = null;
   years.forEach(y => {
@@ -34,8 +35,9 @@ export function openBook(o) {
        ${list.map(T => { const c = o.CHRONICLE[T.key]; const m = MONTH[T.key.slice(5)] || ""; const cur = T.key === o.current;
          if (cur) curPage = pg;
          return `<section class="bk-entry chron${cur ? " now" : ""}"><div class="bk-date">${esc(m)} ${y}${cur ? ` <span class="bk-now">you are here</span>` : ""}</div>
-           <h3>${esc(c ? c[0] : T.news[0][1].split(/[.(]/)[0])}</h3>${c ? `<p>${esc(c[1])}</p>` : ""}
-           ${(T.news || []).map(([s, t]) => `<div class="bk-clip"><span class="src">${esc(o.NEWS_SRC[s] || s)}</span>${esc(t)}</div>`).join("")}</section>`; }).join("")}` });
+           <h3>${esc(c ? c[0] : T.news && T.news[0] ? T.news[0][1].split(/[.(]/)[0] : "From the other side")}</h3>${c ? `<p>${esc(c[1])}</p>` : ""}
+           ${(T.news || []).map(([s, t]) => `<div class="bk-clip"><span class="src">${esc(o.NEWS_SRC[s] || s)}</span>${esc(t)}</div>`).join("")}
+           ${CL[T.key] ? `<div class="bk-clip west"><span class="src">${esc((o.SAT_SRC || {})[CL[T.key].src] || "West Berlin")}</span>${esc(CL[T.key].head)}${CL[T.key].leak ? ` <b class="bk-leak">your operation</b>` : ""}<small>${esc(CL[T.key].sub)}</small></div>` : ""}</section>`; }).join("")}` });
   });
   if (!years.length) pages.push({ head: "Part Two · Chronicle", part: "chron", html: `<div class="bk-year">—</div><p class="bk-lead">Nothing has happened yet. The chronicle fills up turn by turn.</p>` });
   pages[0].html = `<div class="bk-chap">Contents</div><h2 class="bk-h">Handbook</h2>
