@@ -612,3 +612,4 @@ body.aufbau #viewBtn{top:calc(var(--st) + 146px)}
   body.aufbau #sheet,body.aufbau.sheet-open #sheet{bottom:calc(var(--sb) + 66px);max-height:calc(100vh - var(--sb) - var(--st) - 170px)}
   body.aufbau #viewBtn{top:calc(var(--st) + 106px)}
 }
+.abspd button.hint{animation:abhint 1.1s steps(2) infinite}@keyframes abhint{50%{background:var(--amber);color:#111}}
