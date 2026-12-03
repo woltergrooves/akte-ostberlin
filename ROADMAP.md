@@ -192,10 +192,23 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 - [x] Echte straten in plaats van stegen: twee rijstroken met middenstreep, brede stoepen, bomenrijen (3 dec)
 - [x] Handboek als echt boek: omslag, inhoudsopgave, hoofdstukken, stempels, kroniek per jaar met knipsels, bladeren (3 dec)
 
-- [ ] Auto's en tram met meer detail
-- [ ] Figuren met meer variatie (kapsels, hoeden, tassen)
-- [ ] Gevels: winkels, portieken en hofpoorten in de begane grond
-- [ ] Bomen met boomspiegel, geparkeerde auto's
+- [x] Auto's en tram met meer detail: wielkasten, banden met profiel, wieldoppen, chroomlijsten, ruitenwissers, kentekens met tekst (DDR „IA 12-34“, West „B-AB 123“), lijnbord 46 op de tram (3 dec)
+- [x] Nieuwe voertuigen: Trabant 601 Universal (Kombi) en Barkas B1000 (3 dec)
+- [x] Figuren met meer variatie: petten, hoeden, hoofddoeken, knotjes, bontmutsen in de winter, aktetassen, boodschappennetjes en Dederon-tassen (3 dec)
+- [x] Gevels: winkels met gestreepte markies (twee soorten etalage), hofpoorten met omlijsting, portieken met treden en pilasters (3 dec)
+- [x] Bomen met boomspiegel en hekje, 40 geparkeerde auto's in straten zonder doorgaand verkeer (3 dec)
+
+## Fase 5d: Satire uit het Westen (wens Sam, 3 dec)
+
+- [ ] Een spottende West-Berlijnse radio en krant (fictief, bv. satireprogramma „Mauerblick“ en het blad „Der Mauerspecht“) die elke beurt een sneer geeft over Oost-Berlijn
+- [ ] Reageert op wat jij doet: arrestatie, Zersetzung, rij voor de Kaufhalle, leuzen, 1 mei. Kessler wil weten hoe het lekte (verdenking)
+- [ ] Te horen op de radio in het kantoor (West-zender), te lezen als knipsel op het bureau en in de kroniek
+
+## Fase 5e: Eerder beginnen, de Stasi opbouwen (wens Sam, 3 dec)
+
+- [ ] Proloog vóór maart 1983: je begint met een lege Außenstelle (startjaar nog kiezen, bv. 1976 Biermann, 1979 of 1981)
+- [ ] Opbouwen: kantoor inrichten, kartotheek vullen, eerste IM's werven, afdelingen vrijspelen (Abt. M post, Abt. 26 afluisteren, HA VIII observatie, Konspirative Wohnung)
+- [ ] Gevoel van groei: meer mankracht, meer bureaus en mensen in het kantoor, de wijk raakt stap voor stap „gedekt“
 
 ## Fase 5: De wijk leeft
 

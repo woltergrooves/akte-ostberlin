@@ -12,6 +12,8 @@ import { buildWest } from "./west.js";
 import { dressStreets, wasteLot } from "./street.js";
 import { createWalkInput } from "./walk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { createPlates, parkCars, tramSign } from "./vehicles.js";
+import { dress } from "./wardrobe.js";
 
 const SHORT = { kollwitz: "Kollwitz 12", lychener: "Lychener 40", greif: "Greifswalder", dimi: "Dimitroff", kerk: "Zionskirche", fabriek: "Bergmann-Borsig", school: "EOS school", kliniek: "Poliklinik", cafe: "Café Mosaik", konsum: "Kaufhalle", mfs: "MfS" };
 const CELL = 9.5;                         // celmaat: blok 4,4 + straat 5,1 (was 6,5: stegen)
@@ -507,6 +509,49 @@ export function createWorld(container, H, M = {}) {
       g.fillStyle = "#5a6670"; g.fillRect(dx + 3, y0 + fh * 0.19, dw - 6, fh * 0.14); g.fillStyle = "#c9b47a"; g.fillRect(dx + dw / 2 - 1, y0 + fh * 0.6, 2, 6);
       g.fillStyle = "#e6dfcc"; g.fillRect(dx + dw / 2 - 9, y0 + fh * 0.04, 18, 9); g.fillStyle = "#222"; g.font = "bold 8px Arial"; g.textAlign = "center"; g.fillText(String(1 + Math.floor(rnd() * 60)), dx + dw / 2, y0 + fh * 0.04 + 8);
     };
+    // fase 5c: hofpoort (Durchfahrt naar de binnenplaats) en portiek met pilasters
+    if (shop === "GATE" || shop === "PORTAL") {
+      const cw = w / 5;
+      const win = c => { const ww = cw * 0.42, x = x0 + c * cw + (cw - ww) / 2, y = y0 + fh * 0.22, hh = fh * 0.5; g.fillStyle = shade(color, 1.05); g.fillRect(x - 5, y - 5, ww + 10, hh + 10); g.fillStyle = "#1b1a17"; g.fillRect(x, y, ww, hh); g.fillStyle = "#3d454a"; g.fillRect(x + 3, y + 3, ww - 3, hh - 3); g.fillStyle = "#cfc8b6"; g.fillRect(x + ww / 2 - 2, y, 4, hh); if (rnd() < 0.4) { g.fillStyle = "#3a3d38"; for (let k = 0; k < hh; k += 6) g.fillRect(x, y + k, ww, 3); } };
+      if (shop === "GATE") {
+        const gx = x0 + cw * 0.35, gw = cw * 1.5, top = y0 + fh * 0.14, r = gw / 2;
+        g.fillStyle = shade(color, 1.18); g.fillRect(gx - 10, top + r - 10, gw + 20, y0 + fh - top - r + 10); g.beginPath(); g.arc(gx + r, top + r, r + 10, Math.PI, 0); g.fill();
+        // tunnel: donker, achteraan het licht van de binnenplaats
+        const tg = g.createLinearGradient(0, top, 0, y0 + fh); tg.addColorStop(0, "#0d0c0b"); tg.addColorStop(1, "#1c1a17");
+        g.fillStyle = tg; g.beginPath(); g.moveTo(gx, y0 + fh); g.lineTo(gx, top + r); g.arc(gx + r, top + r, r, Math.PI, 0); g.lineTo(gx + gw, y0 + fh); g.fill();
+        g.fillStyle = "#5a6048"; g.fillRect(gx + gw * 0.3, y0 + fh * 0.5, gw * 0.4, fh * 0.5); g.fillStyle = "#7a7a62"; g.fillRect(gx + gw * 0.36, y0 + fh * 0.62, gw * 0.1, fh * 0.38);
+        g.fillStyle = "#3a2a1c"; g.fillRect(gx + gw * 0.3, y0 + fh * 0.9, gw * 0.4, fh * 0.1);
+        // halfopen houten poortvleugel met rijen panelen
+        g.fillStyle = "#4a3424"; g.fillRect(gx + 2, top + r * 0.6, gw * 0.2, y0 + fh - top - r * 0.6);
+        g.fillStyle = "#2f2016"; for (let k = 0; k < 4; k++) g.fillRect(gx + 6, top + r * 0.7 + k * fh * 0.17, gw * 0.2 - 8, fh * 0.12);
+        g.fillStyle = shade(color, 1.3); g.fillRect(gx + r - 8, top - 6, 16, 18);                   // sluitsteen
+        g.fillStyle = "#e6dfcc"; g.fillRect(gx + gw + 14, y0 + fh * 0.3, 18, 10); g.fillStyle = "#222"; g.font = "bold 8px Arial"; g.textAlign = "center"; g.fillText(String(1 + Math.floor(rnd() * 60)), gx + gw + 23, y0 + fh * 0.3 + 8);
+        win(3); win(4);
+      } else {
+        const dx = x0 + 2 * cw + cw / 2 - 40, dw = 80;
+        g.fillStyle = shade(color, 1.25); g.fillRect(dx - 22, y0 + fh * 0.06, 14, fh * 0.94); g.fillRect(dx + dw + 8, y0 + fh * 0.06, 14, fh * 0.94);
+        g.fillStyle = shade(color, 1.35); g.fillRect(dx - 28, y0 + fh * 0.02, dw + 56, 12);
+        door(dx, dw); [0, 1, 3, 4].forEach(win);
+        g.fillStyle = shade(color, 0.85); g.fillRect(dx - 14, y0 + fh - 8, dw + 28, 8);
+      }
+      return;
+    }
+    if (shop && shop.startsWith("2:")) {                               // tweede winkeltype: twee etalages, deur in het midden
+      const name = shop.slice(2), sw = w - 36, sx = x0 + 18;
+      g.fillStyle = "#2a2723"; g.fillRect(sx, y0 + fh * 0.12, sw, fh * 0.88);
+      g.fillStyle = "#1f3a5a"; g.fillRect(sx + 6, y0 + fh * 0.15, sw - 12, fh * 0.2);
+      g.fillStyle = "#ece4cc"; g.font = `bold ${Math.floor(fh * 0.14)}px Arial`; g.textAlign = "center"; g.fillText(name, sx + sw / 2, y0 + fh * 0.3);
+      for (const k of [0, 1]) {
+        const ex = sx + 10 + k * (sw / 2 + 34), ew = sw / 2 - 54;
+        const win = g.createLinearGradient(0, y0 + fh * 0.4, 0, y0 + fh); win.addColorStop(0, "#a2acae"); win.addColorStop(0.5, "#56605f"); win.addColorStop(1, "#2c3030");
+        g.fillStyle = win; g.fillRect(ex, y0 + fh * 0.42, ew, fh * 0.46);
+        g.fillStyle = "#d8d2c0"; g.fillRect(ex, y0 + fh * 0.88, ew, 5);
+        for (let q = 0; q < 4; q++) { g.fillStyle = ["#c8b48a", "#8a5a3a", "#e6dcc0", "#6a7a5a"][(q + k) % 4]; g.fillRect(ex + 8 + q * ew * 0.22, y0 + fh * 0.66 + (q % 2) * 6, ew * 0.16, fh * 0.2); }
+        g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(ex + 6, y0 + fh * 0.44, 4, fh * 0.4);
+      }
+      door(sx + sw / 2 - 30, 60);
+      return;
+    }
     if (shop) {
       const sx = x0 + 18, sw = w - 140;
       g.fillStyle = "#2a2723"; g.fillRect(sx, y0 + fh * 0.12, sw, fh * 0.88);
@@ -603,6 +648,8 @@ export function createWorld(container, H, M = {}) {
   const _m4 = new THREE.Matrix4(), _o3 = new THREE.Object3D();
   function addDetail(kind, g, w, h, d, x, y, z) { _o3.position.set(x, y, z); _o3.rotation.set(0, 0, 0); _o3.scale.set(1, 1, 1); _o3.updateMatrix(); const geo = new THREE.BoxGeometry(w, h, d).applyMatrix4(_o3.matrix); geo.userData = { owner: g }; detailGeos[kind].push(geo); }
   const GF = 1.4;   // hoogte begane grond
+  // markiezen: gestreept doek (fase 5c)
+  const AWN = [["#7a2a22", "#d8cdb0"], ["#2e4a3a", "#cfc6a8"], ["#3a4a6a", "#d8d2c0"], ["#8a6a2a", "#e0d6b8"]].map(([a, b]) => { const t = canvasTex(64, 16, (gg, w, h) => { for (let i = 0; i < 8; i++) { gg.fillStyle = i % 2 ? b : a; gg.fillRect(i * 8, 0, 8, h); } gg.fillStyle = "rgba(0,0,0,.18)"; gg.fillRect(0, h - 3, w, 3); }); t.wrapS = THREE.RepeatWrapping; t.repeat.set(4, 1); return lam({ map: t, side: THREE.DoubleSide }); });
   function oldBlock(g, wdt, dep, floors, color, seed, shop, fire) {
     const U = (floors - 1) * 1.15, H = GF + U + 0.35;
     const v = seed % 3;
@@ -630,6 +677,26 @@ export function createWorld(container, H, M = {}) {
     for (let f = 1; f < floors; f++) if ((seed + f) % 3 === 0) { const bx = wdt * 0.1, by = GF + (f - 1) * 1.15 + 0.12, bz = dep / 2 + 0.24; g.add(box(0.9, 0.08, 0.46, mat(0x5a5650), bx, by, bz)); addDetail("dark", g, 0.9, 0.4, 0.02, bx, by + 0.24, bz + 0.22); addDetail("dark", g, 0.02, 0.4, 0.46, bx - 0.44, by + 0.24, bz); addDetail("dark", g, 0.02, 0.4, 0.46, bx + 0.44, by + 0.24, bz); }
     // stoep voor de voordeur
     if (!shop) addDetail("ledge", g, 0.9, 0.1, 0.25, 0, 0.05, dep / 2 + 0.12);
+    // fase 5c: begane grond in 3D — poortomlijsting, portiek met treden en luifel, markies boven de etalage
+    const fz = dep / 2, px = u => -wdt / 2 + u * wdt;                  // u = positie op de gevel (0..1)
+    if (shop === "GATE") {
+      const a = px(0.07 - 0.01), b = px(0.07 + 0.3 + 0.01), gwM = b - a;
+      addDetail("ledge", g, 0.1, GF * 0.86, 0.08, a - 0.03, GF * 0.43, fz + 0.04); addDetail("ledge", g, 0.1, GF * 0.86, 0.08, b + 0.03, GF * 0.43, fz + 0.04);
+      addDetail("ledge", g, gwM + 0.26, 0.1, 0.1, (a + b) / 2, GF * 0.92, fz + 0.05);
+      addDetail("dark", g, 0.06, 0.06, 0.04, a + 0.02, 0.2, fz + 0.03); addDetail("dark", g, 0.06, 0.06, 0.04, b - 0.02, 0.2, fz + 0.03);   // radstootstenen
+    } else if (shop === "PORTAL") {
+      addDetail("ledge", g, 0.9, 0.06, 0.32, 0, 0.03, fz + 0.16); addDetail("ledge", g, 0.75, 0.06, 0.2, 0, 0.09, fz + 0.1);
+      addDetail("ledge", g, 0.92, 0.05, 0.22, 0, GF * 0.97, fz + 0.11);
+      for (const sx of [-0.43, 0.43]) addDetail("ledge", g, 0.08, GF * 0.92, 0.06, sx, GF * 0.46, fz + 0.03);
+    } else if (shop && shop !== "GASTSTÄTTE") {
+      const two = shop.startsWith("2:"), u0 = 0.035, u1 = two ? 0.965 : 0.762;
+      const aw = px(u1) - px(u0), ax = (px(u0) + px(u1)) / 2;
+      const col = AWN[(seed >> 2) % AWN.length];
+      const m = new THREE.Mesh(new THREE.BoxGeometry(aw, 0.02, 0.36), col); m.position.set(ax, GF * 0.6, fz + 0.17); m.rotation.x = 0.42; m.castShadow = true; m.userData.noCol = true; g.add(m);
+      const v = new THREE.Mesh(new THREE.PlaneGeometry(aw, 0.07), col); v.position.set(ax, GF * 0.6 - 0.1, fz + 0.335); m.userData.noCol = true; v.userData.noCol = true; g.add(v);
+      addDetail("ledge", g, aw + 0.06, 0.06, 0.06, ax, GF * 0.88, fz + 0.03);
+      addDetail("sill", g, aw, 0.05, 0.1, ax, GF * 0.12, fz + 0.04);
+    }
     return H;
   }
   function flushDetails() {
@@ -662,7 +729,8 @@ export function createWorld(container, H, M = {}) {
     const g = new THREE.Group(); const x = b.x * CELL, z = b.z * CELL; g.position.set(x, 0, z);
     const base = b.color;
     if (b.kind === "altbau") {
-      oldBlock(g, 4.4, 4.4, 5, base, idx * 77 + 3, idx % 2 ? "KOHLENHANDLUNG" : "HO LEBENSMITTEL", true);
+      const gt = ["shop", "GATE", "shop2", "PORTAL", "shop", "GATE"][idx % 6], sn = SHOPS[(idx * 7 + 3) % SHOPS.length];
+      oldBlock(g, 4.4, 4.4, 5, base, idx * 77 + 3, gt === "shop" ? sn : gt === "shop2" ? "2:" + sn : gt, true);
     } else if (b.kind === "platte") {
       const t = facadeWBS(base, 11, 10, idx * 51 + 9, idx % 2 ? "#b8642e" : "#6f8a4a"); const m = mat(0xffffff, { map: t }); const roof = tarMat;
       const tE = facadeWBS(base, 11, 4, idx * 51 + 19, "#888"); const mE = mat(0xffffff, { map: tE });
@@ -751,7 +819,7 @@ export function createWorld(container, H, M = {}) {
       wasteLot(g, { canvasTex, mat, lam }, 300 + bx * 17 + bz * 5);
     } else {
       const floors = 4 + ((bx + bz + 9) % 3);
-      oldBlock(g, 4.4, 4.4, floors, OLDCOLS[fi % OLDCOLS.length], 1000 + fi * 37, fi % 3 === 0 ? SHOPS[fi % SHOPS.length] : null, k < 4);
+      oldBlock(g, 4.4, 4.4, floors, OLDCOLS[fi % OLDCOLS.length], 1000 + fi * 37, [SHOPS[fi % SHOPS.length], "GATE", null, "2:" + SHOPS[(fi + 4) % SHOPS.length], "PORTAL", null][fi % 6], k < 4);
       if (g.userData.chim) { const c = g.userData.chim; const sg = bz % 2 ? 1 : -1; const vv = new THREE.Vector3(bx * CELL + sg * c[0] * 0.86, c[1], bz * CELL + sg * c[2] * 0.86); (fi % 2 === 0 ? allChimneys : winterChims).push(vv); }
     }
     g.rotation.y = (bz % 2 ? 0 : Math.PI);
@@ -800,7 +868,7 @@ export function createWorld(container, H, M = {}) {
   tram.add(box(0.5, 0.5, 0.05, mat(0x222222), 0.5, 1.9, 0));
   tram.position.set(0, 0, TRAM_Z); D.add(tram);
   const tramM = instance(M, "tatra_kt4d");
-  if (tramM) { tram.clear(); tramM.scale.setScalar(0.4); tram.add(tramM); }
+  if (tramM) { tramSign(tramM, "46", "PANKOW"); tram.clear(); tramM.scale.setScalar(0.4); tram.add(tramM); }
 
   // bomen: linden met bladkaarten (alpha-test), zoals de bomen in San Andreas; in de winter kale takken
   const treeMat = mat(0x3f4e2e), trunkMat = mat(0x4a3a2a);
@@ -824,6 +892,21 @@ export function createWorld(container, H, M = {}) {
     const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), treeMat); core.position.y = 2.25; core.scale.set(1, 0.85, 1); core.userData.noCol = true; t.add(core); leaves.push(core);
     const c = new THREE.Mesh(cardGeo, cardMat); c.castShadow = true; c.userData.noCol = true; c.rotation.y = k; t.add(c);
     t.position.set(x, 0, z); t.scale.setScalar(0.85 + ((k * 37) % 10) / 25); treeG.add(t); });
+  // boomspiegels (fase 5c): vierkant aarde met blad en een laag ijzeren hekje; samengevoegd
+  {
+    const soil = canvasTex(64, 64, (g, w, h) => { g.fillStyle = "#3a2f24"; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const v = 40 + Math.random() * 30; g.fillStyle = `rgb(${v + 10},${v},${v - 8})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } for (let i = 0; i < 14; i++) { g.fillStyle = ["#7a5a2a", "#8a6a2a", "#5a4a22", "#c8c0a8"][i % 4]; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 3, 2, Math.random() * 3, 0, 7); g.fill(); } g.strokeStyle = "#8a857a"; g.lineWidth = 4; g.strokeRect(0, 0, w, h); });
+    const pitG = [], fenceG = [], S = 0.74, FH = 0.2;
+    const fb = (w, h, d, x, y, z) => fenceG.push(new THREE.BoxGeometry(w, h, d).translate(x, y, z));
+    treeG.children.forEach((t, k) => {
+      const { x, z } = t.position; const p = new THREE.PlaneGeometry(S, S); p.rotateX(-Math.PI / 2); p.translate(x, 0.025, z); pitG.push(p);
+      if (k % 3 === 2) return;                                     // niet elke boom heeft een hekje
+      const h = S / 2 - 0.03;
+      [[-h, -h], [h, -h], [h, h], [-h, h]].forEach(([dx, dz]) => fb(0.03, FH + 0.04, 0.03, x + dx, (FH + 0.04) / 2, z + dz));
+      [-h, h].forEach(d => { fb(S - 0.06, 0.02, 0.02, x, FH, z + d); fb(0.02, 0.02, S - 0.06, x + d, FH, z); fb(S - 0.06, 0.015, 0.015, x, FH * 0.45, z + d); fb(0.015, 0.015, S - 0.06, x + d, FH * 0.45, z); });
+    });
+    const pm = new THREE.Mesh(mergeGeometries(pitG), lam({ map: soil, polygonOffset: true, polygonOffsetFactor: -1 })); pm.receiveShadow = true; pm.userData.noCol = true; D.add(pm);
+    const fm = new THREE.Mesh(mergeGeometries(fenceG), mat(0x26302a)); fm.castShadow = true; fm.userData.noCol = true; D.add(fm);
+  }
 
   // de Muur: zie border.js
   const WALL_Z = SUR.WALL_Z;
@@ -837,9 +920,11 @@ export function createWorld(container, H, M = {}) {
   // auto's
   const carCols = [0xd9d3b8, 0x7f9aa8, 0x9aa87f, 0xc79a6a, 0x8b5a4a, 0xe4e1d6, 0x6a7f6a];
   const cars = [];
+  const PLATES = createPlates();
+  const CAR_MIX = ["trabant601", "trabant601", "wartburg353", "trabant601k", "barkas_b1000", "trabant601", "wartburg353", "trabant601k", "trabant601"];
   for (let i = 0; i < 9; i++) {
     const c = new THREE.Group(); const cm = mat(carCols[i % carCols.length], { roughness: 0.5 });
-    const carM = instance(M, i % 3 === 2 ? "wartburg353" : "trabant601");
+    const carM = PLATES.attach(instance(M, CAR_MIX[i % CAR_MIX.length]) || instance(M, "trabant601"), false);
     if (carM) { carM.scale.setScalar(0.5); carM.traverse(o => { if (o.isMesh && o.material.userData.paint) o.material.color.set(carCols[i % carCols.length]); }); c.add(carM); }
     else {
       c.add(box(1.5, 0.45, 0.75, cm, 0, 0.38, 0)); c.add(box(0.85, 0.35, 0.7, cm, -0.1, 0.78, 0)); c.add(box(0.86, 0.28, 0.72, lam({ color: 0x2a3238, roughness: 0.2 }), -0.1, 0.78, 0, false));
@@ -851,6 +936,21 @@ export function createWorld(container, H, M = {}) {
     c.userData = { horiz, lane, dir: i % 4 < 2 ? 1 : -1, pos: horiz ? ((i * 13) % 80 - 40) * KS : ((i * 11) % 60 - 40) * KS, min: -60 * KS, max: horiz ? 60 * KS : VZ1 - 3.3, speed: 3 + (i % 3), turn: -1 };
     D.add(c); cars.push(c);
   }
+  // geparkeerde auto's (fase 5c): alleen in straten zonder doorgaand verkeer; in oost-weststraten alleen aan de noordkant
+  // (de Zugriff-Wartburg rijdt aan de zuidkant). Eén samengevoegde mesh; botsingsvakken gaan naar buildColliders().
+  const PARK = (() => {
+    const VX = [], HZ = []; for (let i = -5; i <= 4; i++) VX.push((i + 0.5) * CELL); for (let j = -3; j <= 2; j++) HZ.push((j + 0.5) * CELL);
+    const busy = (v, horiz) => cars.some(c => c.userData.horiz === horiz && Math.abs(c.userData.lane - v) < 0.5);
+    let s = 4711; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    const spots = [], off = SIDE - 0.42, gap = SIDE + 1.6;
+    const run = (a, b, cross, put) => { let t = a; const ok = t2 => cross.every(c => Math.abs(t2 - c) > gap); while (t < b) { const L = 2.0 + rnd() * 0.5; if (ok(t) && ok(t + L * 0.5) && rnd() < 0.55) put(t + L / 2); t += L + 0.25; } };
+    VX.forEach(x => { if (busy(x, false)) return; [1, -1].forEach(sd => run(VZ0 + 2, VZ1 - 3.5, HZ, z => spots.push({ x: x + sd * off, z, rot: sd > 0 ? Math.PI / 2 : -Math.PI / 2 }))); });
+    HZ.forEach(z => { if (busy(z, true)) return; run(-HL + 3, HL - 3, VX, x => spots.push({ x, z: z + off, rot: Math.PI })); });
+    const MIX = ["trabant601", "trabant601", "trabant601k", "wartburg353", "trabant601", "barkas_b1000", "trabant601k", "wartburg353"];
+    const cols = [0xd9d3b8, 0x7f9aa8, 0x9aa87f, 0xc79a6a, 0x8b5a4a, 0xe4e1d6, 0x6a7f6a, 0x5a6a8a, 0xb8b0a0, 0x9a4a3a];
+    const P = parkCars(spots.slice(0, 40), k => instance(M, MIX[k % MIX.length]) || instance(M, "trabant601"), PLATES, cols);
+    D.add(P.group); return P;
+  })();
 
   // voetgangers
   const walkers = [];
@@ -860,10 +960,12 @@ export function createWorld(container, H, M = {}) {
   // Quaternius-figuren met skelet (fase 2). Zonder modellen: de oude blokjespoppetjes.
   const FIGS = ["fig_burger", "fig_burgeres", "fig_arbeider", "fig_vrouw", "fig_burger", "fig_dominee", "fig_punk", "fig_arbeider", "fig_burgeres", "fig_vopo", "fig_vrouw", "fig_stasi"];
   const AX = new THREE.Vector3(1, 0, 0), AZ = new THREE.Vector3(0, 0, 1);
+  const SEASON = { summer: [], winter: [] }; let dressSeed = 1989;   // hoeden en tassen (wardrobe.js); bontmutsen alleen in de winter
   function figure(name) {
     const f = instance(M, name); if (!f) return null;
     const rig = ["UpperLegL", "UpperLegR", "UpperArmL", "UpperArmR"].map(n => { const b = f.getObjectByName(n); return b && { b, q: b.quaternion.clone() }; });
     if (rig.some(r => !r)) return null;
+    if (name !== "fig_stasi") { const o = dress(f, name, () => (dressSeed = (dressSeed * 9301 + 49297) % 233280) / 233280); SEASON.summer.push(...o.summer); SEASON.winter.push(...o.winter); }
     const p = new THREE.Group(); f.scale.setScalar(0.78); p.add(f); p.userData.rig = rig;
     p.userData.A = animate(f, name); p.userData.A.play("idle", 0, 1, Math.random());   // fase 4: echte clips
     return p;
@@ -948,7 +1050,8 @@ export function createWorld(container, H, M = {}) {
   const WI = createWalkInput(renderer.domElement);
   const wCam = new THREE.PerspectiveCamera(62, 1, 0.08, 420);
   let walking = true;
-  const WEST = buildWest(D, { canvasTex, mat, lam }, SUR, { person, tint, car: () => instance(M, "wartburg353") });   // stadsleven aan de overkant
+
+  const WEST = buildWest(D, { canvasTex, mat, lam }, SUR, { person, tint, car: () => PLATES.attach(instance(M, "wartburg353"), true) });   // stadsleven aan de overkant
   const player = person(0x2f2f33, 0, "fig_stasi"); D.add(player);
   player.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const mfsB = BUILDINGS.find(b => b.id === "mfs");
@@ -978,6 +1081,7 @@ export function createWorld(container, H, M = {}) {
   function buildColliders() {
     D.children.forEach(ch => { if (ch === player || ch === treeG || ch === crowd || ch === queueG || ch === tram || cars.includes(ch) || walkers.includes(ch) || Object.values(groups).includes(ch)) return; collide(ch); });
     treeG.children.forEach(t => collide(t));
+    PARK.boxes.forEach(b => addBox(...b));
     COLS.forEach(c => { if (!c.bld) return; const f = FOOT[c.bld] || (FOOT[c.bld] = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 }); f.x0 = Math.min(f.x0, c.x0); f.x1 = Math.max(f.x1, c.x1); f.z0 = Math.min(f.z0, c.z0); f.z1 = Math.max(f.z1, c.z1); });
     // blokken van de stad rondom die aan de speelwijk grenzen
     for (let bz = -3; bz <= 2; bz++) [-6, 6].forEach(bx => addBox(bx * CELL - 1.9, bx * CELL + 1.9, bz * CELL - 1.9, bz * CELL + 1.9));
@@ -1373,7 +1477,7 @@ export function createWorld(container, H, M = {}) {
         im.children.forEach((c, i) => c.position.set((i - (n - 1) / 2) * 0.55, 0, 0));
       });
       bInfo = info || {};
-      if (wtr !== winter) { winter = wtr; snow.visible = winter; groundMat.color.set(winter ? 0xd9d9d4 : 0x5f5a4c); treeMat.color.set(0x3f4e2e); cardMat.map = winter ? leafWinter : leafSummer; cardMat.needsUpdate = true; leaves.forEach(l => l.visible = !winter); coronaMat.opacity = winter ? 0.55 : 0.3; D.fog.color.copy(winter ? fogWinter : fogCol); }
+      if (wtr !== winter) { winter = wtr; snow.visible = winter; groundMat.color.set(winter ? 0xd9d9d4 : 0x5f5a4c); treeMat.color.set(0x3f4e2e); cardMat.map = winter ? leafWinter : leafSummer; cardMat.needsUpdate = true; leaves.forEach(l => l.visible = !winter); SEASON.summer.forEach(m => m.visible = !winter); SEASON.winter.forEach(m => m.visible = winter); coronaMat.opacity = winter ? 0.55 : 0.3; D.fog.color.copy(winter ? fogWinter : fogCol); }
       if (fin !== finale) { finale = fin; if (fin) { PL.x = 0; PL.z = SUR.Z.fence + 2; PL.rot = 0; PL.yaw = Math.PI; PL.pitch = 0.2; const off = new THREE.Vector3().subVectors(dCam.position, controls.target); controls.target.set(0, 0, WALL_Z + 3); dCam.position.copy(controls.target).add(off); } crowd.visible = fin; fireworks.forEach(f => f.visible = fin); if (!fin) wallSegs.forEach(s => { s.visible = true; s.rotation.set(0, 0, 0); s.position.y = 0; }); else if (!wallSegs[0].rotation.x) wallSegs.forEach(s => s.visible = false); }
     },
     // baken: lichtzuil boven een gebouw (tutorial in de loopmodus), null = uit

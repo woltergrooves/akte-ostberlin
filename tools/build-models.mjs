@@ -115,103 +115,212 @@ async function koffiekop() {
 }
 
 // ---------------- VOERTUIGEN ----------------
-const GLASS = 0x2a3238, TYRE = 0x1a1a1a, RIM = 0x9a9c96, CHROME = 0xb8bab4, GREY = 0x4a4a48;
+// Fase 5c: wielkasten (uitsparing in het profiel + donkere binnenbak), banden met profiel, wieldoppen,
+// chroomlijsten, kentekenplaten als losse nodes (PlateF/PlateR: het spel zet er tekst op).
+const GLASS = 0x26303a, TYRE = 0x161616, RIM = 0x8e908a, CHROME = 0xc4c6c0, GREY = 0x4a4a48, WELL = 0x0e0e0e, RUBBER = 0x1c1c1c;
+const V2 = ([a, b]) => new THREE.Vector2(a, b);
 
-function wheels(p, base, track, r, w) {
-  for (const x of [base / 2, -base / 2]) for (const z of [track / 2, -track / 2]) {
-    p.cyl(r, r, w, 10, x, r, z, TYRE, "lam", "z");
-    p.cyl(r * 0.55, r * 0.55, w + 0.01, 8, x, r, z, RIM, "lam", "z");
-  }
+// wiel: band als lathe (afgeronde flanken), verzonken velg, bolle wieldop; as langs Z
+function wheel(p, x, z, r, w, cap = CHROME) {
+  const s = Math.sign(z) || 1;
+  const tyre = new THREE.LatheGeometry([[r * 0.66, -w / 2], [r * 0.9, -w / 2], [r * 0.985, -w * 0.34], [r, 0], [r * 0.985, w * 0.34], [r * 0.9, w / 2], [r * 0.66, w / 2]].map(V2), 18);
+  tyre.rotateX(Math.PI / 2); tyre.translate(x, r, z); p.geo(tyre, TYRE);
+  p.cyl(r * 0.66, r * 0.66, w * 0.7, 14, x, r, z, RIM, "lam", "z");
+  const hc = new THREE.LatheGeometry([[0, 0], [r * 0.5, 0], [r * 0.47, w * 0.12], [r * 0.3, w * 0.22], [r * 0.1, w * 0.26], [0, w * 0.26]].map(V2), 12);
+  hc.rotateX(s * Math.PI / 2); hc.translate(x, r, z + s * w * 0.33); p.geo(hc, cap);
+  p.cyl(r * 0.08, r * 0.08, 0.01, 6, x, r, z + s * (w * 0.33 + w * 0.26), 0x2a2a2a, "lam", "z");
+}
+// onderrand van het zijprofiel met halfronde wielkasten (van achter naar voor)
+function archBottom(x0, x1, y, wheelsX, cy, R) {
+  const pts = [[x0, y]];
+  wheelsX.slice().sort((a, b) => a - b).forEach(cx => { pts.push([cx - R, y]); for (let i = 0; i <= 8; i++) { const a = Math.PI - (i / 8) * Math.PI; pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R]); } pts.push([cx + R, y]); });
+  pts.push([x1, y]); return pts;
 }
 // ruit op een schuin vlak tussen (x1,y1) en (x2,y2), breedte w
 function slopeGlass(p, x1, y1, x2, y2, w, out = 0.012) {
   const len = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1);
   const nx = -Math.sin(a), ny = Math.cos(a); const s = Math.sign(nx * (x1 + x2)) || 1;
   p.box(len * 0.9, 0.01, w, (x1 + x2) / 2 + nx * out * s, (y1 + y2) / 2 + ny * out * s, 0, GLASS, "lam", 0, 0, a);
+  return { a, len, cx: (x1 + x2) / 2 + nx * out * s * 2, cy: (y1 + y2) / 2 + ny * out * s * 2 };
 }
+// kentekenplaat als losse node; voorkant +X (front) of -X (achter)
+function plate(name, x, y, w = 0.42) { const p = new Part(name, [x, y, 0]); p.box(0.012, 0.11, w, 0, 0, 0, 0xe8e6dc); p.box(0.008, 0.125, w + 0.02, -Math.sign(x) * 0.006, 0, 0, RUBBER); return p; }
+// gemeenschappelijk: binnenbak (donker, zichtbaar door de wielkasten), bumpers, spiegels, lampen
+function wells(p, L, track, y0, y1) { p.box(L, y1 - y0, track, 0, (y0 + y1) / 2, 0, WELL); }
+function mirror(p, x, y, z) { const s = Math.sign(z); p.box(0.03, 0.03, 0.1, x, y - 0.03, z - s * 0.05, GREY); p.box(0.03, 0.07, 0.1, x, y + 0.01, z + s * 0.02, GREY); }
+function roundLamp(p, x, y, z, r, front = true) { const sg = front ? 1 : -1; p.cyl(r * 1.15, r * 1.15, 0.04, 14, x, y, z, CHROME, "lam", "x"); p.cyl(r, r * 0.92, 0.05, 14, x + sg * 0.012, y, z, 0xeeeacc, "lam", "x"); p.cyl(r * 0.3, r * 0.3, 0.02, 8, x + sg * 0.035, y, z, 0xfffbe0, "lam", "x"); }
 
-// Trabant 601: L 3,51 · B 1,50 · H 1,44 m
-async function trabant() {
+// Trabant 601 (Limousine / Universal): L 3,51 · B 1,50 · H 1,44 m
+async function trabant(kombi) {
   const p = new Part("Body");
-  p.ext([[-1.75, 0.27], [1.72, 0.27], [1.76, 0.42], [1.745, 0.62], [1.6, 0.775], [0.72, 0.86], [-1.5, 0.86], [-1.7, 0.83], [-1.76, 0.62], [-1.765, 0.38]], 1.46, 0, "paint", 0.03);
-  const cab = [[0.7, 0.86], [0.26, 1.37], [-0.92, 1.39], [-1.32, 0.86]];
-  p.ext(cab, 1.32, 0, "paint", 0.02);
-  p.ext([[0.6, 0.9], [0.24, 1.32], [-0.88, 1.34], [-1.22, 0.9]], 1.355, GLASS);   // zijruiten
-  p.box(0.08, 0.46, 1.36, -0.3, 1.12, 0, 0, "paint", 0, 0, 0.05);                  // B-stijl
-  slopeGlass(p, 0.66, 0.89, 0.28, 1.34, 1.22);                                    // voorruit
-  slopeGlass(p, -1.29, 0.89, -0.95, 1.36, 1.2);                                    // achterruit
-  p.box(1.22, 0.04, 1.3, -0.33, 1.405, 0, 0, "paint");                           // dakrand
-  // voorkant: grille-band en ronde koplampen
-  p.box(0.04, 0.12, 0.8, 1.755, 0.6, 0, GREY);
-  for (const z of [0.52, -0.52]) { p.cyl(0.085, 0.085, 0.05, 10, 1.75, 0.62, z, CHROME, "lam", "x"); p.cyl(0.07, 0.07, 0.06, 10, 1.755, 0.62, z, 0xe8e4cc, "lam", "x"); p.box(0.03, 0.05, 0.12, 1.77, 0.45, z * 1.15, 0xd8a030); }
-  p.box(0.08, 0.1, 1.5, 1.77, 0.34, 0, GREY); p.box(0.08, 0.1, 1.5, -1.78, 0.34, 0, GREY); // bumpers
-  p.box(0.02, 0.1, 0.42, 1.815, 0.38, 0, 0xe8e6dc); p.box(0.02, 0.1, 0.42, -1.825, 0.5, 0, 0xe8e6dc); // kentekens
-  for (const z of [0.58, -0.58]) p.box(0.04, 0.12, 0.16, -1.76, 0.66, z, 0xb02020); // achterlichten
-  // deurnaden en handgrepen
-  for (const s of [1, -1]) { p.box(0.012, 0.5, 0.01, 0.62, 0.62, s * 0.735, 0x2a2a2a); p.box(0.012, 0.5, 0.01, -0.42, 0.62, s * 0.735, 0x2a2a2a); p.box(0.1, 0.025, 0.02, -0.3, 0.78, s * 0.74, CHROME); }
-  p.box(0.06, 0.05, 0.12, 0.62, 0.98, 0.76, GREY);                                // spiegel
-  wheels(p, 2.02, 1.27, 0.29, 0.17);
-  await save("trabant601", [p]);
+  const WX = [1.01, -1.01], R = 0.36, HW = 0.73;
+  p.ext([...archBottom(-1.75, 1.72, 0.27, WX, 0.29, R), [1.76, 0.42], [1.75, 0.6], [1.7, 0.7], [1.6, 0.775], [0.72, 0.86], [-1.5, 0.86], [-1.7, 0.83], [-1.76, 0.62], [-1.765, 0.38]], HW * 2, 0, "paint", 0.035);
+  wells(p, 3.3, 1.1, 0.2, 0.7);
+  // cabine: Limousine met schuine achterruit, Universal met verticale achterklep
+  const cab = kombi ? [[0.7, 0.86], [0.26, 1.37], [-1.62, 1.4], [-1.73, 1.32], [-1.74, 0.86]] : [[0.7, 0.86], [0.26, 1.37], [-0.92, 1.39], [-1.32, 0.86]];
+  p.ext(cab, 1.32, 0, "paint", 0.025);
+  if (kombi) {
+    p.ext([[0.6, 0.9], [0.24, 1.32], [-0.28, 1.33], [-0.28, 0.9]], 1.36, GLASS);
+    p.ext([[-0.36, 0.9], [-0.36, 1.33], [-1.0, 1.34], [-1.0, 0.9]], 1.36, GLASS);
+    p.ext([[-1.08, 0.9], [-1.08, 1.34], [-1.6, 1.35], [-1.66, 0.9]], 1.36, GLASS);
+    p.box(0.012, 0.42, 1.14, -1.75, 1.12, 0, GLASS);                                 // achterklepruit
+    p.box(0.02, 0.06, 0.2, -1.76, 0.95, 0, CHROME);                                  // greep achterklep
+  } else {
+    p.ext([[0.6, 0.9], [0.24, 1.32], [-0.88, 1.34], [-1.22, 0.9]], 1.355, GLASS);
+    p.box(0.07, 0.46, 1.36, -0.3, 1.12, 0, 0, "paint", 0, 0, 0.05);                 // B-stijl
+    slopeGlass(p, -1.29, 0.89, -0.95, 1.36, 1.2);                                    // achterruit
+  }
+  const ws = slopeGlass(p, 0.66, 0.89, 0.28, 1.34, 1.22);                            // voorruit
+  for (const z of [0.25, -0.2]) p.box(0.012, 0.36, 0.015, 0.62, 0.95, z, RUBBER, "lam", 0, 0, ws.a - Math.PI / 2 + 0.9); // ruitenwissers
+  p.box(kombi ? 2.34 : 1.22, 0.035, 1.3, kombi ? -0.69 : -0.33, 1.41, 0, 0, "paint");    // dakrand
+  for (const s of [1, -1]) p.box(kombi ? 2.3 : 1.2, 0.02, 0.02, kombi ? -0.69 : -0.33, 1.385, s * 0.665, RUBBER); // dakgoot
+  // voorkant: grille-band, embleem, ronde koplampen, knipperlichten
+  p.box(0.04, 0.1, 0.78, 1.75, 0.58, 0, GREY);
+  for (let i = 0; i < 3; i++) p.box(0.045, 0.012, 0.74, 1.755, 0.55 + i * 0.03, 0, 0x6a6a66);
+  p.box(0.02, 0.05, 0.08, 1.765, 0.68, 0, CHROME);                                   // "S"-embleem
+  for (const z of [0.52, -0.52]) { roundLamp(p, 1.73, 0.62, z, 0.075); p.box(0.03, 0.045, 0.12, 1.765, 0.46, z * 1.1, 0xe0a030); }
+  // bumpers: grijs met rubberen hoeken
+  p.box(0.08, 0.09, 1.42, 1.78, 0.33, 0, GREY); p.box(0.08, 0.09, 1.42, -1.78, 0.34, 0, GREY);
+  for (const s of [1, -1]) for (const x of [1.76, -1.76]) p.box(0.1, 0.1, 0.1, x, 0.335, s * 0.7, RUBBER);
+  for (const z of [0.58, -0.58]) { p.box(0.04, 0.13, 0.14, -1.765, 0.66, z, 0xa81c18); p.box(0.042, 0.04, 0.14, -1.766, 0.57, z, 0xd88a20); }
+  p.cyl(0.022, 0.022, 0.14, 6, -1.8, 0.27, 0.42, 0x3a3a3a, "lam", "x");             // uitlaat (tweetakt)
+  // deuren, grepen, chroomlijst, spiegels
+  for (const s of [1, -1]) {
+    p.box(0.012, 0.5, 0.01, 0.62, 0.62, s * (HW + 0.004), 0x2a2a2a); p.box(0.012, 0.5, 0.01, -0.42, 0.62, s * (HW + 0.004), 0x2a2a2a);
+    p.box(0.1, 0.025, 0.02, -0.3, 0.78, s * (HW + 0.01), CHROME);
+    p.box(3.0, 0.018, 0.012, -0.05, 0.7, s * (HW + 0.006), CHROME);
+    p.box(0.06, 0.03, 0.012, 1.25, 0.66, s * (HW + 0.006), 0xe0a030);               // zijknipperlicht
+  }
+  mirror(p, 0.62, 0.98, 0.78); mirror(p, 0.62, 0.98, -0.78);
+  for (const x of WX) for (const z of [0.635, -0.635]) wheel(p, x, z, 0.29, 0.165, 0xb8bab4);
+  await save(kombi ? "trabant601k" : "trabant601", [p, plate("PlateF", 1.825, 0.37), plate("PlateR", -1.83, 0.5)]);
 }
 
 // Wartburg 353: L 4,22 · B 1,64 · H 1,41 m
 async function wartburg() {
   const p = new Part("Body");
-  p.ext([[-2.08, 0.3], [2.06, 0.3], [2.11, 0.45], [2.1, 0.72], [1.98, 0.8], [0.8, 0.84], [-1.3, 0.86], [-2.04, 0.84], [-2.12, 0.72], [-2.12, 0.42]], 1.62, 0, "paint", 0.03);
+  const WX = [1.2, -1.25], HW = 0.81;
+  p.ext([...archBottom(-2.08, 2.06, 0.3, WX, 0.31, 0.38), [2.11, 0.45], [2.1, 0.72], [1.98, 0.8], [0.8, 0.84], [-1.3, 0.86], [-2.04, 0.84], [-2.12, 0.72], [-2.12, 0.42]], HW * 2, 0, "paint", 0.03);
+  wells(p, 4.0, 1.2, 0.22, 0.72);
   p.ext([[0.78, 0.84], [0.18, 1.36], [-0.88, 1.37], [-1.34, 0.86]], 1.44, 0, "paint", 0.02);
   p.ext([[0.66, 0.89], [0.16, 1.31], [-0.84, 1.32], [-1.24, 0.9]], 1.475, GLASS);
-  p.box(0.08, 0.44, 1.48, -0.36, 1.1, 0, 0, "paint", 0, 0, 0.04);
-  slopeGlass(p, 0.74, 0.87, 0.2, 1.33, 1.34);
+  p.box(0.07, 0.44, 1.48, -0.36, 1.1, 0, 0, "paint", 0, 0, 0.04);
+  const ws = slopeGlass(p, 0.74, 0.87, 0.2, 1.33, 1.34);
   slopeGlass(p, -1.31, 0.89, -0.9, 1.34, 1.32);
-  p.box(1.06, 0.04, 1.42, -0.35, 1.38, 0, 0, "paint");
-  // brede grille met koplampen in vierkante omlijsting
-  p.box(0.04, 0.2, 1.1, 2.105, 0.6, 0, 0x2e302e);
-  for (let i = 0; i < 4; i++) p.box(0.045, 0.012, 1.08, 2.11, 0.52 + i * 0.05, 0, CHROME);
-  for (const z of [0.64, -0.64]) { p.box(0.05, 0.2, 0.22, 2.1, 0.6, z, CHROME); p.cyl(0.075, 0.075, 0.06, 10, 2.11, 0.6, z, 0xe8e4cc, "lam", "x"); p.box(0.03, 0.06, 0.14, 2.1, 0.43, z, 0xd8a030); }
+  for (const z of [0.3, -0.25]) p.box(0.012, 0.42, 0.015, 0.7, 0.96, z, RUBBER, "lam", 0, 0, ws.a - Math.PI / 2 + 0.9);
+  p.box(1.06, 0.035, 1.42, -0.35, 1.385, 0, 0, "paint");
+  for (const s of [1, -1]) { p.box(1.1, 0.02, 0.02, -0.35, 1.37, s * 0.725, CHROME); for (const [x1, y1, x2, y2] of [[0.7, 0.88, 0.17, 1.33], [-0.86, 1.34, -1.3, 0.88]]) p.box(Math.hypot(x2 - x1, y2 - y1), 0.015, 0.015, (x1 + x2) / 2, (y1 + y2) / 2, s * 0.74, CHROME, "lam", 0, 0, Math.atan2(y2 - y1, x2 - x1)); }
+  // brede grille met horizontale chroomlatten, koplampen in vierkante omlijsting
+  p.box(0.04, 0.2, 1.1, 2.105, 0.6, 0, 0x2a2c2a);
+  for (let i = 0; i < 5; i++) p.box(0.045, 0.012, 1.06, 2.11, 0.51 + i * 0.04, 0, CHROME);
+  p.box(0.03, 0.05, 0.1, 2.125, 0.6, 0, 0xd8c070);                                  // embleem
+  for (const z of [0.64, -0.64]) { p.box(0.05, 0.21, 0.23, 2.1, 0.6, z, CHROME); roundLamp(p, 2.1, 0.6, z, 0.075); p.box(0.03, 0.06, 0.14, 2.1, 0.43, z, 0xe0a030); }
   p.box(0.08, 0.08, 1.66, 2.13, 0.37, 0, CHROME); p.box(0.08, 0.08, 1.66, -2.15, 0.4, 0, CHROME);
-  p.box(0.02, 0.1, 0.45, 2.175, 0.27, 0, 0xe8e6dc); p.box(0.02, 0.1, 0.45, -2.165, 0.56, 0, 0xe8e6dc);
-  for (const z of [0.6, -0.6]) p.box(0.04, 0.14, 0.26, -2.12, 0.68, z, 0xb02020);
-  for (const s of [1, -1]) { p.box(0.012, 0.5, 0.01, 0.72, 0.62, s * 0.815, 0x2a2a2a); p.box(0.012, 0.5, 0.01, -0.38, 0.62, s * 0.815, 0x2a2a2a); p.box(0.012, 0.5, 0.01, -1.32, 0.62, s * 0.815, 0x2a2a2a); p.box(3.9, 0.025, 0.01, 0, 0.7, s * 0.818, CHROME); }
-  p.box(0.07, 0.05, 0.12, 0.72, 0.96, 0.84, GREY);
-  wheels(p, 2.45, 1.32, 0.31, 0.18);
-  await save("wartburg353", [p]);
+  for (const z of [0.3, -0.3]) p.box(0.1, 0.14, 0.06, 2.15, 0.4, z, RUBBER);        // bumperhoorns
+  for (const z of [0.6, -0.6]) { p.box(0.04, 0.15, 0.26, -2.12, 0.68, z, 0xa81c18); p.box(0.042, 0.05, 0.26, -2.122, 0.57, z, 0xd88a20); }
+  p.box(0.02, 0.04, 0.5, -2.13, 0.8, 0, CHROME);                                     // kofferbakgreep
+  p.cyl(0.025, 0.025, 0.16, 6, -2.18, 0.28, 0.45, 0x3a3a3a, "lam", "x");
+  for (const s of [1, -1]) {
+    for (const x of [0.72, -0.38, -1.32]) p.box(0.012, 0.5, 0.01, x, 0.62, s * (HW + 0.004), 0x2a2a2a);
+    p.box(3.9, 0.025, 0.012, 0, 0.7, s * (HW + 0.008), CHROME);
+    p.box(3.6, 0.02, 0.012, 0, 0.36, s * (HW + 0.006), CHROME);                       // dorpellijst
+    for (const x of [0.55, -0.55]) p.box(0.1, 0.025, 0.02, x, 0.78, s * (HW + 0.01), CHROME);
+  }
+  mirror(p, 0.72, 0.96, 0.86); mirror(p, 0.72, 0.96, -0.86);
+  for (const x of WX) for (const z of [0.66, -0.66]) wheel(p, x, z, 0.31, 0.18);
+  await save("wartburg353", [p, plate("PlateF", 2.185, 0.27, 0.45), plate("PlateR", -2.175, 0.56, 0.45)]);
 }
 
-// Tatra KT4D: twee bakken met geleding, L 18,1 · B 2,2 · H 3,1 m. Stroomafnemer als losse node.
+// Barkas B1000 (Kleinbus): L 4,51 · B 1,85 · H 1,92 m. Tweekleurig: lak + crème dak.
+async function barkas() {
+  const p = new Part("Body");
+  const WX = [1.25, -1.15], HW = 0.92, CREAM = 0xe6e0cc;
+  p.ext([...archBottom(-2.25, 2.2, 0.3, WX, 0.32, 0.4), [2.26, 0.52], [2.25, 1.0], [2.15, 1.08], [-2.25, 1.08]], HW * 2, 0, "paint", 0.03);
+  wells(p, 4.2, 1.3, 0.24, 0.78);
+  p.ext([[2.15, 1.08], [1.92, 1.86], [-2.2, 1.88], [-2.25, 1.08]], HW * 2 - 0.02, CREAM, "lam", 0.03);
+  const ws = slopeGlass(p, 2.16, 1.14, 1.95, 1.8, 1.62, 0.016);
+  for (const z of [0.4, -0.35]) p.box(0.012, 0.4, 0.015, 2.1, 1.25, z, RUBBER, "lam", 0, 0, ws.a - Math.PI / 2 + 0.6);
+  for (const s of [1, -1]) {
+    const zz = s * (HW + 0.002);
+    [[1.95, 1.15], [1.05, 0.25], [0.12, -0.72], [-0.85, -1.6], [-1.72, -2.12]].forEach(([a, b]) => p.box(a - b - 0.08, 0.56, 0.02, (a + b) / 2, 1.45, zz, GLASS));
+    p.box(4.4, 0.03, 0.015, 0, 1.08, zz, CHROME);
+    p.box(0.012, 0.95, 0.012, 1.08, 0.75, s * (HW + 0.006), 0x2a2a2a); if (s > 0) { p.box(0.012, 0.95, 0.012, 0.15, 0.75, HW + 0.006, 0x2a2a2a); p.box(0.012, 0.95, 0.012, -0.9, 0.75, HW + 0.006, 0x2a2a2a); p.box(2.0, 0.02, 0.02, -0.4, 1.9, HW - 0.05, 0x555555); }
+    p.box(0.1, 0.025, 0.02, 0.95, 0.9, s * (HW + 0.012), CHROME);
+  }
+  // voorkant: ronde koplampen, grille met B
+  p.box(0.03, 0.22, 1.0, 2.255, 0.72, 0, 0x2e302e);
+  for (let i = 0; i < 4; i++) p.box(0.035, 0.012, 0.96, 2.262, 0.64 + i * 0.05, 0, CHROME);
+  p.box(0.02, 0.07, 0.08, 2.27, 0.92, 0, CHROME);
+  for (const z of [0.7, -0.7]) { roundLamp(p, 2.24, 0.75, z, 0.085); p.box(0.03, 0.05, 0.12, 2.26, 0.55, z, 0xe0a030); }
+  p.box(0.08, 0.09, 1.86, 2.29, 0.36, 0, GREY); p.box(0.08, 0.09, 1.86, -2.29, 0.36, 0, GREY);
+  p.box(0.012, 0.6, 1.5, -2.255, 1.45, 0, GLASS); p.box(0.015, 0.75, 0.012, -2.26, 0.7, 0, 0x2a2a2a);
+  for (const z of [0.78, -0.78]) p.box(0.04, 0.2, 0.12, -2.255, 0.75, z, 0xa81c18);
+  mirror(p, 1.95, 1.4, 0.98); mirror(p, 1.95, 1.4, -0.98);
+  for (const x of WX) for (const z of [0.74, -0.74]) wheel(p, x, z, 0.32, 0.19);
+  await save("barkas_b1000", [p, plate("PlateF", 2.335, 0.47), plate("PlateR", -2.335, 0.55)]);
+}
+
+// Tatra KT4D: twee bakken met geleding, L 18,1 · B 2,2 · H 3,1 m. Stroomafnemer als losse node; lijnbord "Dest".
 async function tatra() {
-  const CREAM = 0xe8d8a0, ORANGE = 0xd26a1e, ROOF = 0xbab6aa, DARK = 0x2b3238, UNDER = 0x262624;
+  const CREAM = 0xe8d8a0, ORANGE = 0xd26a1e, ROOF = 0xbab6aa, DARK = 0x222a30, UNDER = 0x262624, FRAME = 0x6a5a40;
   const half = (name, x0, front) => {
     const p = new Part(name, [x0, 0, 0]);
-    const L = 8.6, W = 2.18;
-    // onderbak en bovenbak (kopse kant iets schuin)
+    const L = 8.6, W = 2.18, sg = front ? 1 : -1, xe = sg * L / 2;
     const f = front ? 0.25 : 0;
-    p.ext([[-L / 2, 0.45], [L / 2, 0.45], [L / 2 + f * 0.2, 1.25], [-L / 2, 1.25]].map(([x, y]) => [front ? x : -x, y]), W, ORANGE);
-    p.ext([[-L / 2, 1.25], [L / 2 + f * 0.2, 1.25], [L / 2 - f, 2.95], [-L / 2, 2.95]].map(([x, y]) => [front ? x : -x, y]), W, CREAM);
-    p.box(L - 0.2, 0.18, W - 0.2, 0, 3.04, 0, ROOF);
-    p.box(1.6, 0.25, 1.2, front ? -1.6 : 1.2, 3.2, 0, 0x8a877e);               // dakkasten
-    // ramen langs beide zijden
+    p.ext([[-L / 2, 0.45], [L / 2, 0.45], [L / 2 + f * 0.2, 1.25], [-L / 2, 1.25]].map(([x, y]) => [sg * x, y]), W, ORANGE, "lam", 0.03);
+    p.ext([[-L / 2, 1.25], [L / 2 + f * 0.2, 1.25], [L / 2 - f, 2.95], [-L / 2, 2.95]].map(([x, y]) => [sg * x, y]), W, CREAM, "lam", 0.03);
+    p.box(L - 0.2, 0.16, W - 0.24, 0, 3.03, 0, ROOF); p.box(L - 0.1, 0.06, W - 0.06, 0, 2.97, 0, 0xd8cfb0);
+    p.box(1.6, 0.25, 1.2, front ? -1.6 : 1.2, 3.2, 0, 0x8a877e);                   // dakkasten
+    for (const vx of [-2.6, 0.2, 2.8]) p.box(0.5, 0.1, 0.5, vx, 3.15, 0, 0x9a978e); // ventilatoren
     for (const s of [1, -1]) {
-      for (let i = 0; i < 6; i++) { const x = -3.6 + i * 1.32; if (i === 1 || i === 4) { p.box(1.0, 2.25, 0.03, x, 1.6, s * (W / 2 + 0.01), 0x5a5e5a); p.box(0.4, 0.9, 0.04, x - 0.24, 2.0, s * (W / 2 + 0.012), DARK); p.box(0.4, 0.9, 0.04, x + 0.24, 2.0, s * (W / 2 + 0.012), DARK); } else p.box(1.12, 0.95, 0.03, x, 2.05, s * (W / 2 + 0.01), DARK); }
+      const zz = s * (W / 2 + 0.01);
+      for (let i = 0; i < 6; i++) {
+        const x = -3.6 + i * 1.32;
+        if (i === 1 || i === 4) {                                                // vouwdeuren met ruiten en treden
+          p.box(1.04, 2.28, 0.03, x, 1.6, zz, 0x5a5e5a);
+          for (const dx of [-0.25, 0.25]) { p.box(0.42, 0.95, 0.04, x + dx, 2.05, s * (W / 2 + 0.014), DARK); p.box(0.42, 0.55, 0.04, x + dx, 1.05, s * (W / 2 + 0.014), DARK); }
+          p.box(0.02, 2.2, 0.05, x, 1.6, s * (W / 2 + 0.018), RUBBER);
+          p.box(0.9, 0.06, 0.2, x, 0.42, s * (W / 2 - 0.05), 0x3a3a3a);
+        } else {
+          p.box(1.12, 0.98, 0.03, x, 2.05, zz, FRAME);
+          p.box(1.04, 0.62, 0.04, x, 1.92, s * (W / 2 + 0.014), DARK);              // onderruit
+          p.box(1.04, 0.26, 0.04, x, 2.4, s * (W / 2 + 0.014), 0x30383e);          // klapraampje
+        }
+      }
       p.box(L, 0.05, 0.03, 0, 1.25, s * (W / 2 + 0.012), 0xb04a10);
+      p.box(L, 0.04, 0.03, 0, 2.6, s * (W / 2 + 0.016), 0xd0c38a);
+      p.box(L - 0.4, 0.15, 0.04, 0, 0.5, s * (W / 2 + 0.01), UNDER);                // schort
     }
-    // kopse kant
-    const xe = front ? L / 2 : -L / 2, sg = front ? 1 : -1;
-    if (front) { slopeGlass(p, L / 2 + 0.05, 1.5, L / 2 - 0.2, 2.7, 1.9, 0.02); p.box(0.04, 0.32, 1.2, xe + 0.13, 2.78, 0, 0x1d1d1d); p.box(0.05, 0.22, 0.4, xe + 0.12, 2.78, 0, 0xe8e2c8); for (const z of [0.7, -0.7]) p.cyl(0.11, 0.11, 0.06, 10, xe + 0.06, 0.95, z, 0xfff0c0, "glow", "x"); p.box(0.25, 0.2, 0.5, xe + 0.15, 0.5, 0, 0x333333); }
-    else p.box(0.05, 1.0, 1.6, xe - 0.01, 2.0, 0, DARK);
-    // draaistellen
-    for (const bx of [-2.7, 2.7]) { p.box(2.0, 0.35, 1.6, bx, 0.32, 0, UNDER); for (const wx of [-0.6, 0.6]) for (const z of [0.72, -0.72]) p.cyl(0.33, 0.33, 0.08, 10, bx + wx, 0.33, z, 0x333331, "lam", "z"); }
+    if (front) {
+      const fw = slopeGlass(p, L / 2 + 0.05, 1.5, L / 2 - 0.2, 2.7, 1.9, 0.02);
+      p.box(0.025, 1.25, 0.04, L / 2 - 0.06, 2.1, 0, RUBBER, "lam", 0, 0, fw.a - Math.PI / 2);
+      p.box(0.04, 0.32, 1.4, xe + 0.12, 2.78, 0, 0x1d1d1d);
+      for (const z of [0.7, -0.7]) { p.cyl(0.14, 0.14, 0.04, 14, xe + 0.06, 0.95, z, CHROME, "lam", "x"); p.cyl(0.11, 0.11, 0.06, 14, xe + 0.08, 0.95, z, 0xfff0c0, "glow", "x"); p.box(0.04, 0.08, 0.14, xe + 0.07, 0.72, z, 0xe0a030); }
+      // chroom-V op de neus, bumper en koppeling
+      for (const s of [1, -1]) p.box(0.03, 0.04, 1.0, xe + 0.07, 1.18, s * 0.45, CHROME, "lam", 0, s * 0.18, 0);
+      p.box(0.12, 0.14, 2.0, xe + 0.12, 0.55, 0, 0x2a2a2a); p.box(0.35, 0.18, 0.3, xe + 0.3, 0.55, 0, 0x333333);
+    } else {
+      p.box(0.05, 1.0, 1.6, xe - 0.01, 2.0, 0, DARK); p.box(0.04, 0.24, 1.0, xe - 0.03, 2.78, 0, 0x1d1d1d);
+      for (const z of [0.8, -0.8]) { p.box(0.04, 0.16, 0.16, xe - 0.02, 0.95, z, 0xa81c18); p.box(0.04, 0.08, 0.16, xe - 0.02, 0.78, z, 0xe0a030); }
+      p.box(0.12, 0.14, 2.0, xe - 0.1, 0.55, 0, 0x2a2a2a);
+    }
+    // draaistellen met zijframes en wielen
+    for (const bx of [-2.7, 2.7]) { p.box(2.0, 0.3, 1.5, bx, 0.34, 0, UNDER); for (const z of [0.82, -0.82]) p.box(2.1, 0.18, 0.06, bx, 0.36, z, 0x3a3a38); for (const wx of [-0.6, 0.6]) for (const z of [0.72, -0.72]) { p.cyl(0.33, 0.33, 0.08, 16, bx + wx, 0.33, z, 0x333331, "lam", "z"); p.cyl(0.14, 0.14, 0.1, 8, bx + wx, 0.33, z, 0x555552, "lam", "z"); } }
     return p;
   };
   const A = half("SectionA", 4.55, true), B = half("SectionB", -4.55, false);
-  const joint = new Part("Joint"); joint.box(0.5, 2.3, 1.9, 0, 1.75, 0, 0x2a2a28); joint.box(0.6, 0.15, 2.0, 0, 3.0, 0, ROOF);
+  const joint = new Part("Joint"); joint.box(0.5, 2.3, 1.9, 0, 1.75, 0, 0x2a2a28); for (let i = 0; i < 6; i++) joint.box(0.52, 0.03, 1.92, 0, 0.75 + i * 0.4, 0, 0x1a1a1a); joint.box(0.6, 0.15, 2.0, 0, 3.0, 0, ROOF);
+  // lijnbord boven de voorruit (het spel zet er een lijnnummer op)
+  const dest = new Part("Dest", [9.0, 2.78, 0]); dest.box(0.03, 0.22, 1.0, 0, 0, 0, 0xe8e2c8);
   // pantograaf (schaar) op de voorste bak
   const pg = new Part("Pantograph", [4.0, 3.13, 0]);
   pg.box(1.4, 0.12, 1.0, 0, 0.06, 0, 0x55534e);
   for (const z of [0.38, -0.38]) { pg.box(0.06, 1.45, 0.06, -0.33, 0.78, z, 0x3a3a3a, "lam", 0, 0, -0.42); pg.box(0.06, 1.45, 0.06, 0.33, 0.78, z, 0x3a3a3a, "lam", 0, 0, 0.42); pg.box(0.06, 1.45, 0.06, -0.33, 2.08, z, 0x3a3a3a, "lam", 0, 0, 0.42); pg.box(0.06, 1.45, 0.06, 0.33, 2.08, z, 0x3a3a3a, "lam", 0, 0, -0.42); }
   pg.box(0.12, 0.06, 1.6, 0, 2.72, 0, 0x777777);
-  await save("tatra_kt4d", [A, B, joint, pg]);
+  await save("tatra_kt4d", [A, B, joint, dest, pg]);
 }
 
-await telefoon(); await typemachine(); await bureaulamp(); await stempel(); await asbak(); await koffiekop();
-await trabant(); await wartburg(); await tatra();
+const only = process.argv[2];
+if (!only || only === "office") { await telefoon(); await typemachine(); await bureaulamp(); await stempel(); await asbak(); await koffiekop(); }
+if (!only || only === "cars") { await trabant(false); await trabant(true); await wartburg(); await barkas(); await tatra(); }
 console.table(report.map(([n, t]) => ({ model: n, driehoeken: t })));
