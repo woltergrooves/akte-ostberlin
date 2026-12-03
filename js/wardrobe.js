@@ -55,7 +55,7 @@ const PAL = {
 };
 // rnd: functie 0..1. Geeft { summer: [...], winter: [...] } terug (meshes die per seizoen wisselen).
 export function dress(f, name, rnd) {
-  const out = { summer: [], winter: [], era: [] };
+  const out = { summer: [], winter: [] };
   const pal = k => PAL[k][Math.floor(rnd() * PAL[k].length)];
   const head = (k, season) => { const m = hang(f, "Head", k, pal(k)); if (m && season) { out[season].push(m); } return m; };
   const hand = k => hang(f, rnd() < 0.5 ? "HandR" : "HandL", k, pal(k));
@@ -65,7 +65,6 @@ export function dress(f, name, rnd) {
     if (r < capP) { head("cap", "summer"); head("fur", "winter"); }
     else if (r < capP + hatP) head("hat");
     else if (rnd() < 0.4) head("fur", "winter");
-    else { const eh = head("hat"); if (eh) { eh.visible = false; out.era.push(eh); } } // fase 5e: hoed in de jaren vijftig
     if (name === "fig_burger" && rnd() < 0.35) hand("case");
     else if (rnd() < 0.15) hand("net");
   } else if (name === "fig_vrouw") {
