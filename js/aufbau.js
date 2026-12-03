@@ -433,7 +433,7 @@ Each year ${esc("on 1 January")}, the head of office looks at how many cases you
 
   // ---------- HUD en wereld ----------
   let tickLine = "";
-  function ticker(t) { tickLine = t; tickerT = performance.now(); const el = $("#abTick"); if (el) { el.textContent = t; el.classList.remove("fl"); void el.offsetWidth; el.classList.add("fl"); } }
+  function ticker(t) { tickLine = t; ctx.world.setNews(t); tickerT = performance.now(); const el = $("#abTick"); if (el) { el.textContent = t; el.classList.remove("fl"); void el.offsetWidth; el.classList.add("fl"); } }
   const bar = (lbl, v, cls) => { const seg = Math.round(v / 10); return `<div class="stat ${cls}"><div class="sl"><span>${lbl}</span><b>${String(v).padStart(3, "0")}</b></div><div class="bar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < seg ? "on" : ""}"></i>`).join("")}</div></div>`; };
   let hudKey = "";
   function hud() {
@@ -455,7 +455,7 @@ Each year ${esc("on 1 January")}, the head of office looks at how many cases you
     if (!P) return;
     const y = year(), mo = dOf(P.day).getUTCMonth() + 1;
     ctx.world.setBuild({ tw: !!P.built.tw, cab: !!P.built.kartei, radio: !!P.built.radio, pin: !!P.built.pin, kas: !!P.built.kas, photo: !!P.f.katrin, book: true, news: true });
-    ctx.world.setBorder(P.day >= dayOf("1961-08-13"));
+    ctx.world.setEra(y); ctx.world.setBorder(P.day >= dayOf("1961-08-13"));
     // IM's als blauwe kegels boven gebouwen: de wijk raakt zichtbaar „gedekt“
     const ids = ctx.buildings.map(b => b.id), ims = {}; for (let i = 0; i < Math.min(P.ims, 24); i++) { const k = ids[(i * 7) % ids.length]; ims[k] = (ims[k] || 0) + 1; }
     const bugs = {}; if (P.built.a26) ids.slice(0, 2).forEach(k => bugs[k] = 1);
@@ -483,7 +483,7 @@ Each year ${esc("on 1 January")}, the head of office looks at how many cases you
   }
 
   function begin() { document.body.classList.add("aufbau"); bar0(); hudKey = ""; hud(); syncWorld(); ctx.setMode("office"); start(); }
-  function end() { stop(); document.body.classList.remove("aufbau"); const b = $("#abBar"); if (b) b.remove(); ctx.world.setBuild(null); ctx.world.setBorder(true); P = null; }
+  function end() { stop(); document.body.classList.remove("aufbau"); const b = $("#abBar"); if (b) b.remove(); ctx.world.setBuild(null); ctx.world.setBorder(true); ctx.world.setEra(9999); P = null; }
 
   document.addEventListener("visibilitychange", () => { if (P && document.hidden) save(); });
   return {

@@ -8,7 +8,7 @@ const rng = seed => { let s = seed; return () => (s = (s * 9301 + 49297) % 23328
 // K = gereedschap uit world.js: { canvasTex, mat, lam, facadeOld, facadeWBS, CELL }
 export function buildSurroundings(D, K) {
   const { canvasTex, mat, lam, CELL } = K;
-  const out = { roofMats: [], groundMats: [], segs: [], gapSegs: [], lamps: [], WALL_Z: 3.4 * CELL };
+  const out = { wbs: [], roofMats: [], groundMats: [], segs: [], gapSegs: [], lamps: [], WALL_Z: 3.4 * CELL };
 
   // ---------- straatraster op de grond, tot in de mist ----------
   // één tegel = één cel; straat (kinderkopjes) en stoep langs twee randen, blokbinnenterrein in het midden
@@ -73,7 +73,7 @@ export function buildSurroundings(D, K) {
     if (bz === 6) out.front.push({ bx, x, z, h, w: W });
     out.west.push({ bx, bz, x, z, h });
   }
-  parts.forEach((geos, m) => { const me = new THREE.Mesh(mergeGeometries(geos, false), m); me.receiveShadow = true; me.castShadow = false; D.add(me); geos.forEach(g => g.dispose()); });
+  parts.forEach((geos, m) => { const me = new THREE.Mesh(mergeGeometries(geos, false), m); if (wbsTex.includes(m)) out.wbs.push(me); me.receiveShadow = true; me.castShadow = false; D.add(me); geos.forEach(g => g.dispose()); });
 
   // neon aan de eerste rij in het Westen (naar de Muur gericht)
   const neonCols = [0xff4f8a, 0x4fd7ff, 0xffd54f, 0x7dff6a];

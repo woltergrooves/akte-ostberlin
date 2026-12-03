@@ -39,6 +39,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 
 ## Status (klaar)
 - Fase 1 t/m 4, 5a, 5b, 5c, 5c-2, 5d (zie ROADMAP).
+- **5e-uiterlijk (3 dec, live):** `world.setEra(y)` (9999 = hoofdspel) via `applyEra()` in world.js: tv-toren, oude tram (`oldTram`), oude auto's (`oldCar` in vehicles.js, `PARK_OLD`/`PARK_MID`), puin/kavel bij `platte`-gebouwen (`ruinLot`), WBS-blokken (`SUR.wbs`), winkelbord, punks, hoeden (`out.era` in wardrobe), telefoonkleur, Westmuziek. Let op: verborgen auto's/gebouwen botsen nog (onzichtbare botsingsvakken).
 - **5e (3 dec, live):** nieuw spel → keuze 1950 (Aufbau) of 1983. Proloog met doorlopende kalender (wens Sam: „meer realtime ipv time jumps, maar wel leuk genoeg“), Vorgänge in echte tijd, opbouwen met budget, 22 historische gebeurtenissen met keuzes + telex, *Private* (buiten het boekje, incl. overlopen), eindes in de proloog, overgang naar maart 1983 met wat je opbouwde. Balans is ruw getest (XP-drempels 250/700/1400/2300/3400, dekking = kaarten/30).
 
 ## Volgende fase
