@@ -189,6 +189,9 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 
 ## Fase 5c: Modellen en wereld nog mooier
 
+- [x] Echte straten in plaats van stegen: twee rijstroken met middenstreep, brede stoepen, bomenrijen (3 dec)
+- [x] Handboek als echt boek: omslag, inhoudsopgave, hoofdstukken, stempels, kroniek per jaar met knipsels, bladeren (3 dec)
+
 - [ ] Auto's en tram met meer detail
 - [ ] Figuren met meer variatie (kapsels, hoeden, tassen)
 - [ ] Gevels: winkels, portieken en hofpoorten in de begane grond

@@ -79,6 +79,12 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `js/street.js`: `dressStreets()` (goot, zebrapaden, plassen, olievlekken, bladeren, groene Plumpen, straatnaambordjes met Prenzlauer-Berg-namen, verkeersborden, oranje prullenbakken aan lantaarns, paaltjes; samengevoegd, `noCol`) en `wasteLot()` voor braakliggende kavels (brandmuur met verbleekte reclame, schuur, kolenhoop, onkruid, hek).
 - Testen: `/tmp/akt/shot.mjs` start zelf een Node-server (geen achtergrondproces, dat wordt geweigerd) en maakt screenshots uit een JSON-lijst; testkopie zet `window.__akw = { PL, controls, dCam, setWalking, setMode }`. `viewer.html` in de testkopie toont losse modellen.
 
+## Fase 5c-1 (3 dec): brede straten + handboek als boek
+- `world.js`: `CELL` 6,5 → 9,5 (blok 4,4 + straat 5,1), `ROAD = 2,9` (rijbaan, twee stroken met middenstreep), `SIDE = ROAD/2`, `KS = CELL/6,5` schaalt oude vaste maten. Afgeleid: `VZ0/VZ1` (noord-/zuideinde van de noord-zuidstraten, VZ1 = Hinterlandmauer), `HL` (halve lengte oost-weststraten). Lantaarns, litfaßzuilen, telefooncel, bomen, lopers (`SIDE + 0,6`), auto's (`ROAD/4`), tramleiding, camera-grens, Zugriff-auto gebruiken die maten.
+- `street.js` krijgt `{ ROAD, VZ0, VZ1, HL }`; nieuwe gestippelde middenstreep.
+- `border.js`: eerste rij West op het grondraster (`WZ0 = ceil((WALL_Z + 12) / CELL) * CELL`), kermis mee; `west.js` gebruikt `F0` (z eerste rij) voor bundels, luchtschip, vuurwerk.
+- `js/book.js` → `openBook({...})`: handboek als eigen laag `#book` (z 55, boven titel en modals). Omslag (rood linnen, goud, „Open“), inhoudsopgave met stippellijnen, Deel I regels (hoofdstuk per categorie, stempels, initiaal), Deel II kroniek per jaar (alleen tot de huidige beurt, „you are here“, krantenknipsels). Bladeren met knoppen, vegen of pijltjestoetsen; omslaande pagina (CSS 3D), leeslint = inhoud. `handbook(tab)` in `game.js` roept dit aan (`kroniek` opent bij de huidige beurt, anders de omslag). Font EB Garamond toegevoegd. CSS onderaan `style.css`.
+
 ## Volgende fase: FASE 5c (modellen en wereld topperdetop)
 Wens van Sam: straten en modellen nog veel mooier. Te doen: auto's en tram in `tools/build-models.mjs` meer detail (wieldoppen, meer segmenten, chroomlijsten, kentekens met tekst); figuren meer variatie (kapsels, hoeden, tassen); gevels met meer variatie in de begane grond (winkels, portieken, hofpoorten); bomen met boomspiegel en hekje; geparkeerde auto's waar ruimte is. Daarna FASE 5 (dag/nacht: het West-neon en het dakfeest komen 's nachts pas echt tot hun recht), zie `ROADMAP.md`.
 

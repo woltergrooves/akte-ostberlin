@@ -8,6 +8,7 @@ import { playMinigame, MINI } from "./minigames.js";
 import { openDaily, dailyResult, todayKey } from "./daily.js";
 import { MEDALS, medals, award, ARCHIVE, MODS, unlockedMods } from "./meta.js";
 import { RULES, CHRONICLE } from "./lexicon.js";
+import { openBook } from "./book.js";
 import { SKILLS, SK_MAX, XP_PER_POINT, XP, REP, repWord, ERRANDS, errandFor, buildStory, DENIALS } from "./rpg.js";
 
 const SAVE = "akte-save-v6", ENDS = "akte-endings-v2";
@@ -1362,18 +1363,11 @@ function newspaperTap() {
 }
 // ---------- handboek: wat mocht wel/niet + kroniek ----------
 function handbook(tab = "regels", back = null) {
+  // het handboek is een eigen laag boven alles (js/book.js); de onderliggende modal blijft staan
+  if (document.getElementById("book")) return;
   const upto = S && !S.over ? S.t : TURNS.length - 1;
-  const cls = { ok: ["ALLOWED", "ok"], grey: ["GREY AREA", "grey"], no: ["CRIME", "no"] };
-  const body = tab === "regels"
-    ? RULES.map(c => `<div class="kicker">${esc(c.cat)}</div>${c.items.map(([k, t, d]) => `<details class="rule"><summary><span class="rk ${cls[k][1]}">${cls[k][0]}</span>${esc(t)}</summary><p>${esc(d)}</p></details>`).join("")}`).join("")
-    : TURNS.slice(0, upto + 1).map(T => ({ T, c: CHRONICLE[T.key] })).filter(x => x.c || x.T.news.length).reverse().map(({ T, c }) => `<details class="rule"${S && !S.over && T === turn() ? " open" : ""}><summary><span class="rk dt">${esc(T.label.replace(/^\d+ /, ""))}</span>${esc(c ? c[0] : T.news[0][1].split(/[.(]/)[0])}</summary>${c ? `<p>${esc(c[1])}</p>` : ""}${T.news.map(([s2, t]) => `<p class="small muted"><b>${esc(NEWS_SRC[s2] || s2)}:</b> ${esc(t)}</p>`).join("")}</details>`).join("");
-  modal(`<div class="kicker">Handbuch · for the new Leutnant</div><h1>Handbook</h1>
-    <div class="kview"><button data-v="regels" class="${tab === "regels" ? "on" : ""}">Allowed or not?</button><button data-v="kroniek" class="${tab === "kroniek" ? "on" : ""}">Chronicle</button></div>
-    ${tab === "regels" ? `<p class="who">What was allowed in the GDR, what was a crime, and the large grey area in between. Paragraphs refer to the GDR criminal code of 1968.</p>` : `<p class="who">What really happened, turn by turn${S && !S.over ? ", up to now" : ""}. The people in the game are invented; the history is not.</p>`}
-    ${body}<button class="next" id="nx">${back ? "Back" : "Close"}</button>`, m => {
-    m.querySelectorAll("[data-v]").forEach(b => b.onclick = () => handbook(b.dataset.v, back));
-    m.querySelector("#nx").onclick = () => { if (back) back(); else closeModal(); };
-  }, { lock: !!back, wide: true });
+  openBook({ start: tab === "kroniek" ? "kroniek" : "cover", upto, current: S && !S.over && turn() ? turn().key : null,
+    RULES, CHRONICLE, TURNS, NEWS_SRC, esc, sound: () => sfx.paper() });
 }
 
 // ===================== UITLEG & BEGELEIDING =====================

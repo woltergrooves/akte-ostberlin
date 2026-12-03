@@ -9,7 +9,7 @@ const STREETS_H = ["Dimitroffstr.", "Wörther Str.", "Kollwitzplatz", "Sredzkist
 
 // K = { canvasTex, mat, lam, CELL }, G = { VX, HZ } (assen van de straten)
 export function dressStreets(D, K, G) {
-  const { canvasTex, mat, lam, CELL } = K, { VX, HZ } = G;
+  const { canvasTex, mat, lam, CELL } = K, { VX, HZ, ROAD, VZ0, VZ1, HL } = G; const SD = ROAD / 2;
   const R = rng(5150), tmp = new THREE.Object3D();
   const parts = new Map(); const add = (m, geo) => { if (!parts.has(m)) parts.set(m, []); parts.get(m).push(geo); };
   const put = (m, geo, x, y, z, ry = 0, rx = 0, rz = 0) => { tmp.position.set(x, y, z); tmp.rotation.set(rx, ry, rz); tmp.updateMatrix(); add(m, geo.applyMatrix4(tmp.matrix)); };
@@ -18,12 +18,16 @@ export function dressStreets(D, K, G) {
 
   // ---------- goot (Rinnstein): donkere granieten strook langs de stoeprand ----------
   const gutter = mat(0x4c4a45);
-  VX.forEach(x => [-0.76, 0.76].forEach(o => flat(gutter, 0.14, 40.7, x + o, -1.65, 0.026)));
-  HZ.forEach(z => [-0.76, 0.76].forEach(o => flat(gutter, 70, 0.14, 0, z + o, 0.027)));
+  VX.forEach(x => [-SD + 0.1, SD - 0.1].forEach(o => flat(gutter, 0.2, VZ1 - VZ0, x + o, (VZ0 + VZ1) / 2, 0.026)));
+  HZ.forEach(z => [-SD + 0.1, SD - 0.1].forEach(o => flat(gutter, HL * 2, 0.2, 0, z + o, 0.027)));
+  // middenstreep (gestippeld) op de rijbaan
+  const dash = mat(0xd8d4c4);
+  VX.forEach(x => { for (let z = VZ0; z < VZ1 - 1; z += 1.6) if (!HZ.some(h => Math.abs(z - h) < SD + 0.8)) flat(dash, 0.07, 0.8, x, z, 0.029); });
+  HZ.forEach(z => { for (let x = -HL; x < HL; x += 1.6) if (!VX.some(v => Math.abs(x - v) < SD + 0.8)) flat(dash, 0.8, 0.07, x, z, 0.029); });
 
   // ---------- zebrapaden op een paar kruisingen ----------
   const zebra = decal(canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "rgba(232,228,214,.85)"; for (let x = 2; x < w; x += 12) g.fillRect(x, 0, 7, h); for (let i = 0; i < 90; i++) { g.clearRect(Math.random() * w, Math.random() * h, 2, 1); } }));
-  [[1, 2], [3, 3], [5, 1], [7, 4], [4, 0]].forEach(([i, j]) => { const x = VX[i], z = HZ[j]; if (x === undefined || z === undefined) return; flat(zebra, 1.5, 0.7, x, z - 1.75, 0.034); flat(zebra, 1.5, 0.7, x, z + 1.75, 0.034); });
+  [[1, 2], [3, 3], [5, 1], [7, 4], [4, 0]].forEach(([i, j]) => { const x = VX[i], z = HZ[j]; if (x === undefined || z === undefined) return; flat(zebra, ROAD - 0.1, 0.9, x, z - SD - 0.75, 0.034); flat(zebra, ROAD - 0.1, 0.9, x, z + SD + 0.75, 0.034); });
 
   // ---------- plassen en olievlekken op de kinderkopjes ----------
   const puddle = new THREE.MeshLambertMaterial({ color: 0x7d8a96, emissive: 0x1a2028, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
@@ -31,7 +35,7 @@ export function dressStreets(D, K, G) {
   const leaves = decal(canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); const c = ["#7a5a22", "#a0702a", "#5a4a1e", "#8a3a1a"]; for (let i = 0; i < 26; i++) { g.fillStyle = c[i % 4]; g.save(); g.translate(Math.random() * w, Math.random() * h); g.rotate(Math.random() * 6); g.fillRect(-3, -1.5, 6, 3); g.restore(); } }));
   const blob = (n, rx, rz) => { const s = new THREE.Shape(); for (let k = 0; k <= n; k++) { const a = k / n * Math.PI * 2, r = 0.7 + R() * 0.5; const p = [Math.cos(a) * rx * r, Math.sin(a) * rz * r]; k ? s.lineTo(...p) : s.moveTo(...p); } const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); return g; };
   for (let k = 0; k < 26; k++) {
-    const v = R() < 0.55; const a = v ? VX[Math.floor(R() * VX.length)] : HZ[Math.floor(R() * HZ.length)]; const along = v ? -20 + R() * 37 : -32 + R() * 64, off = (R() - 0.5) * 1.2;
+    const v = R() < 0.55; const a = v ? VX[Math.floor(R() * VX.length)] : HZ[Math.floor(R() * HZ.length)]; const along = v ? VZ0 + 2 + R() * (VZ1 - VZ0 - 4) : -HL + R() * HL * 2, off = (R() - 0.5) * ROAD * 0.7;
     const x = v ? a + off : along, z = v ? along : a + off;
     if (k % 3 === 0) put(puddle, blob(9, 0.25 + R() * 0.35, 0.18 + R() * 0.2), x, 0.033, z, R() * 6);
     else if (k % 3 === 1) flat(stain, 0.6 + R() * 0.5, 0.5 + R() * 0.3, x, z, 0.032, R() * 6);
@@ -41,7 +45,7 @@ export function dressStreets(D, K, G) {
   // ---------- Berliner Plumpe: groene gietijzeren waterpomp ----------
   const green = mat(0x2f5a3c), dark = mat(0x22281f);
   const pumps = [[0, 1], [4, 3], [8, 0], [2, 4], [6, 2]];
-  pumps.forEach(([i, j]) => { const x = VX[i] + 1.0, z = HZ[j] + 1.6; if (x === undefined || isNaN(z)) return;
+  pumps.forEach(([i, j]) => { const x = VX[i] + SD + 0.4, z = HZ[j] + SD + 1.6; if (x === undefined || isNaN(z)) return;
     put(green, new THREE.CylinderGeometry(0.07, 0.09, 0.9, 8), x, 0.45, z);
     put(green, new THREE.CylinderGeometry(0.1, 0.07, 0.12, 8), x, 0.95, z);
     put(green, new THREE.ConeGeometry(0.1, 0.16, 8), x, 1.09, z);
@@ -54,10 +58,10 @@ export function dressStreets(D, K, G) {
   const orange = mat(0xd8782a), grey = mat(0x5a5c58), white = mat(0xd8d4c8);
   for (let i = -5; i <= 4; i++) for (let j = -2; j <= 2; j++) {
     if ((i + j) % 2) continue;
-    const x = (i + 0.5) * CELL + 1.25, z = j * CELL;
+    const x = (i + 0.5) * CELL + SD + 0.35, z = j * CELL;
     if ((i * 3 + j) % 2 === 0) { put(orange, new THREE.CylinderGeometry(0.11, 0.09, 0.3, 8), x, 0.95, z + 0.13); put(grey, new THREE.BoxGeometry(0.03, 0.05, 0.12), x, 1.05, z + 0.06); }
   }
-  VX.forEach((x, i) => HZ.forEach((z, j) => { if ((i + j) % 3) return; [[-0.95, -1.5], [0.95, -1.5], [-0.95, 1.5], [0.95, 1.5]].forEach(([dx, dz]) => { put(white, new THREE.CylinderGeometry(0.035, 0.04, 0.5, 6), x + dx, 0.25, z + dz); put(mat(0xc42a1f), new THREE.CylinderGeometry(0.037, 0.037, 0.06, 6), x + dx, 0.4, z + dz); }); }));
+  VX.forEach((x, i) => HZ.forEach((z, j) => { if ((i + j) % 3) return; [[-SD - 0.12, -SD - 1.4], [SD + 0.12, -SD - 1.4], [-SD - 0.12, SD + 1.4], [SD + 0.12, SD + 1.4]].forEach(([dx, dz]) => { put(white, new THREE.CylinderGeometry(0.035, 0.04, 0.5, 6), x + dx, 0.25, z + dz); put(mat(0xc42a1f), new THREE.CylinderGeometry(0.037, 0.037, 0.06, 6), x + dx, 0.4, z + dz); }); }));
 
   // ---------- straatnaambordjes en verkeersborden op de kruisingen ----------
   const signMats = new Map();
@@ -69,7 +73,7 @@ export function dressStreets(D, K, G) {
   const roundM = Object.fromEntries(Object.entries(signTex).map(([k, t]) => [k, new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide })]));
   VX.forEach((x, i) => HZ.forEach((z, j) => {
     if ((i + j) % 2) return;
-    const px = x + 0.98, pz = z + 0.98;
+    const px = x + SD + 0.2, pz = z + SD + 0.2;
     put(pole, new THREE.CylinderGeometry(0.022, 0.022, 1.95, 5), px, 0.98, pz);
     const v = new THREE.BoxGeometry(0.44, 0.085, 0.02); put(signMat(STREETS_V[i % STREETS_V.length]), v, px, 1.9, pz, 0);              // langs de x-as leesbaar
     const hgeo = new THREE.BoxGeometry(0.44, 0.085, 0.02); put(signMat(STREETS_H[j % STREETS_H.length]), hgeo, px, 1.79, pz, Math.PI / 2);

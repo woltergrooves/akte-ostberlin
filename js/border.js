@@ -57,10 +57,12 @@ export function buildSurroundings(D, K) {
   }
   // ---------- West-Berlijn (Wedding) achter de Muur ----------
   // kermis (Rummel) op twee blokken vrijhouden; daken van de eerste rij onthouden voor west.js (feest, neon)
-  out.fair = { x: 3.5 * CELL, z: 7.5 * CELL };
+  out.fair = { x: 3.5 * CELL, z: Math.ceil((out.WALL_Z + 12) / CELL) * CELL + 1.5 * CELL };
   out.front = [];
+  const WZ0 = Math.ceil((out.WALL_Z + 12) / CELL) * CELL;   // eerste rij West: een straat achter de Grenzmauer, op het grondraster
+  const wz = bz => WZ0 + (bz - 6) * CELL;
   for (let bx = -11; bx <= 11; bx++) for (let bz = 6; bz <= 12; bz++) {
-    const x = bx * CELL, z = bz * CELL; let fl = 4 + Math.floor(R() * 3);
+    const x = bx * CELL, z = wz(bz); let fl = 4 + Math.floor(R() * 3);
     const skip = R() < 0.08;
     if ((bx === 3 || bx === 4) && (bz === 7 || bz === 8)) continue;
     if (bx === -1 && bz === 6) fl = 5; // dakterras met feest
@@ -73,7 +75,7 @@ export function buildSurroundings(D, K) {
 
   // neon aan de eerste rij in het Westen (naar de Muur gericht)
   const neonCols = [0xff4f8a, 0x4fd7ff, 0xffd54f, 0x7dff6a];
-  for (let i = -5; i <= 5; i++) { const n = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 0.08), lam({ color: neonCols[(i + 8) % 4], emissive: neonCols[(i + 8) % 4], emissiveIntensity: 0.9 })); n.position.set(i * CELL * 2 + (i % 2) * CELL, 4.6 + (i % 3) * 0.8, 6 * CELL - W / 2 - 0.06); D.add(n); }
+  for (let i = -5; i <= 5; i++) { const n = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 0.08), lam({ color: neonCols[(i + 8) % 4], emissive: neonCols[(i + 8) % 4], emissiveIntensity: 0.9 })); n.position.set(i * CELL * 2 + (i % 2) * CELL, 4.6 + (i % 3) * 0.8, WZ0 - W / 2 - 0.06); D.add(n); }
 
   // ---------- de grens ----------
   const WZ = out.WALL_Z;                       // grenslijn ±22

@@ -190,13 +190,14 @@ export function buildWest(D, K, SUR, P) {
     sign(name, "#ffd36a", 2.6, 0.6, xb + 1.6, 2.4, zc - 0.4, -Math.PI / 2 - 0.6);
     for (let k = 0; k < 2; k++) guest(xb + 0.4, 0, zc - 0.6 + k * 1.0, Math.PI, "dance", 20 + k);
   }
-  terrace(13, 25, zW + 4.4, "BIERGARTEN", "#2f8a3e", 3);
-  terrace(-31, -22, zW + 4.0, "KNEIPE", "#c42a1f", 2);
+  terrace(14, 27, zW + 4.4, "BIERGARTEN", "#2f8a3e", 3);
+  terrace(-33, -23, zW + 4.0, "KNEIPE", "#c42a1f", 2);
 
   // ====================== 5. lichtbundels boven het Westen ======================
+  const F0 = SUR.front.length ? SUR.front[0].z : SUR.Z.wall + 12;
   const beams = [];
   const beamGeo = new THREE.ConeGeometry(2.6, 70, 14, 1, true); beamGeo.rotateX(Math.PI); beamGeo.translate(0, 35, 0);
-  [[-6.5, 40, 0xbfe6ff], [SUR.fair ? SUR.fair.x - 3 : 20, 46, 0xffc0e0], [-30, 50, 0xfff2c0]].forEach(([x, z, c], i) => {
+  [[club ? club.x : -9, F0 + 1, 0xbfe6ff], [SUR.fair ? SUR.fair.x - 3 : 20, SUR.fair ? SUR.fair.z - 2 : F0 + 8, 0xffc0e0], [-40, F0 + 12, 0xfff2c0]].forEach(([x, z, c], i) => {
     const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
     const b = new THREE.Mesh(beamGeo, m); b.position.set(x, 8, z); root.add(noCol(b)); beams.push({ b, ph: i * 2.1 });
   });
@@ -210,7 +211,7 @@ export function buildWest(D, K, SUR, P) {
   [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(([y, z]) => { const fin = new THREE.Mesh(new THREE.BoxGeometry(1.4, y ? 1.1 : 0.06, z ? 1.1 : 0.06), mat(0xc42a1f)); fin.position.set(-4.8, y * 0.9, z * 0.9); blimp.add(fin); });
   const bt = canvasTex(256, 48, (g, w, h) => { g.fillStyle = "#c42a1f"; g.fillRect(0, 0, w, h); g.font = `700 ${h * 0.7}px Oswald, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText("BERLIN TAG UND NACHT", w / 2, h / 2 + 1); });
   [1, -1].forEach(s => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.6), basic(0xffffff, { map: bt })); pl.position.set(0, 0, s * 1.53); if (s < 0) pl.rotation.y = Math.PI; blimp.add(pl); });
-  spinners.push((dt, t) => { const a = t * 0.03; blimp.position.set(Math.cos(a) * 34, 26 + Math.sin(t * 0.4) * 0.6, 62 + Math.sin(a) * 14); blimp.rotation.y = -a - Math.PI / 2 + Math.PI; });
+  spinners.push((dt, t) => { const a = t * 0.03; blimp.position.set(Math.cos(a) * 44, 28 + Math.sin(t * 0.4) * 0.6, F0 + 26 + Math.sin(a) * 16); blimp.rotation.y = -a - Math.PI / 2 + Math.PI; });
 
   // ====================== 7. vuurwerk boven het Westen ======================
   const fw = [];
@@ -238,7 +239,7 @@ export function buildWest(D, K, SUR, P) {
       fw.forEach(f => {
         f.t += dt;
         if (f.t < 0) { f.pts.visible = false; return; }
-        if (!f.pts.visible) { f.pts.visible = true; booms++; f.o.set(-40 + Math.random() * 80, 18 + Math.random() * 9, 46 + Math.random() * 28); f.pts.material.color.setHex(BULB_COLS[Math.floor(Math.random() * BULB_COLS.length)]); }
+        if (!f.pts.visible) { f.pts.visible = true; booms++; f.o.set(-55 + Math.random() * 110, 18 + Math.random() * 9, F0 + 6 + Math.random() * 34); f.pts.material.color.setHex(BULB_COLS[Math.floor(Math.random() * BULB_COLS.length)]); }
         const k = f.t, a = f.pts.geometry.attributes.position;
         for (let i = 0; i < f.n; i++) { const d = f.dirs[i]; a.array[i * 3] = f.o.x + d.x * k * 5; a.array[i * 3 + 1] = f.o.y + d.y * k * 5 - k * k * 0.9; a.array[i * 3 + 2] = f.o.z + d.z * k * 5; }
         a.needsUpdate = true; f.pts.material.opacity = Math.max(0, 1 - k / 2.2);

@@ -14,7 +14,9 @@ import { createWalkInput } from "./walk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const SHORT = { kollwitz: "Kollwitz 12", lychener: "Lychener 40", greif: "Greifswalder", dimi: "Dimitroff", kerk: "Zionskirche", fabriek: "Bergmann-Borsig", school: "EOS school", kliniek: "Poliklinik", cafe: "Café Mosaik", konsum: "Kaufhalle", mfs: "MfS" };
-const CELL = 6.5;
+const CELL = 9.5;                         // celmaat: blok 4,4 + straat 5,1 (was 6,5: stegen)
+const ROAD = 2.9, SIDE = ROAD / 2;         // rijbaan (twee stroken); stoeprand op ±SIDE
+const KS = CELL / 6.5;                     // schaal t.o.v. de oude wereldmaten
 
 function canvasTex(w, h, draw, k = 1) {
   const c = document.createElement("canvas"); c.width = Math.max(8, Math.round(w * k)); c.height = Math.max(8, Math.round(h * k));
@@ -428,17 +430,18 @@ export function createWorld(container, H, M = {}) {
   const streetMat = mat(0xffffff, { map: cobble }); const walkMat = mat(0xffffff, { map: walkTex });
   function strip(w, l, m, x, z, rot, y, rep) { let mm = m; if (m.map) { const t = m.map.clone(); t.needsUpdate = true; t.repeat.set(rot ? l / 2 : w / 2, rot ? w / 2 : l / 2); mm = mat(0xffffff, { map: t }); } const s = new THREE.Mesh(new THREE.PlaneGeometry(w, l), mm); s.rotation.x = -Math.PI / 2; s.position.set(x, y, z); s.receiveShadow = true; D.add(s); return mm; }
   const winterMats = [];
-  for (let i = -5; i <= 4; i++) { const x = (i + 0.5) * CELL; winterMats.push(strip(2.8, 44, walkMat, x, 0, false, 0.01)); winterMats.push(strip(1.7, 44, streetMat, x, 0, false, 0.02)); }
-  for (let j = -3; j <= 2; j++) { const z = (j + 0.5) * CELL; winterMats.push(strip(70, 2.8, walkMat, 0, z, true, 0.012)); winterMats.push(strip(70, 1.7, streetMat, 0, z, true, 0.022)); }
+  const VZ0 = -22 * KS, VZ1 = 3.4 * CELL - 3.3, VLEN = VZ1 - VZ0 + 4, VMID = (VZ0 + VZ1) / 2, HL = 35 * KS;
+  for (let i = -5; i <= 4; i++) { const x = (i + 0.5) * CELL; winterMats.push(strip(CELL - 4.2, VLEN, walkMat, x, VMID, false, 0.01)); winterMats.push(strip(ROAD, VLEN, streetMat, x, VMID, false, 0.02)); }
+  for (let j = -3; j <= 2; j++) { const z = (j + 0.5) * CELL; winterMats.push(strip(HL * 2, CELL - 4.2, walkMat, 0, z, true, 0.012)); winterMats.push(strip(HL * 2, ROAD, streetMat, 0, z, true, 0.022)); }
 
   {
     const kerbG = []; const VX = [], HZ = [];
     for (let i = -5; i <= 4; i++) VX.push((i + 0.5) * CELL);
     for (let j = -3; j <= 2; j++) HZ.push((j + 0.5) * CELL);
-    const seg = (a, b, cross) => { const out = []; let s0 = a; cross.forEach(c => { if (c - 1.4 > s0 && c - 1.4 < b) out.push([s0, c - 1.4]); s0 = Math.max(s0, c + 1.4); }); if (b > s0) out.push([s0, b]); return out; };
+    const seg = (a, b, cross) => { const out = []; let s0 = a; cross.forEach(c => { if (c - SIDE - 0.5 > s0 && c - SIDE - 0.5 < b) out.push([s0, c - SIDE - 0.5]); s0 = Math.max(s0, c + SIDE + 0.5); }); if (b > s0) out.push([s0, b]); return out; };
     const kb = (w, d, x, z) => { const geo = new THREE.BoxGeometry(w, 0.11, d); geo.translate(x, 0.055, z); kerbG.push(geo); };
-    VX.forEach(x => seg(-22, 18.7, HZ).forEach(([a, b]) => [-0.88, 0.88].forEach(o => kb(0.14, b - a, x + o, (a + b) / 2))));
-    HZ.forEach(z => seg(-35, 35, VX).forEach(([a, b]) => [-0.88, 0.88].forEach(o => kb(b - a, 0.14, (a + b) / 2, z + o))));
+    VX.forEach(x => seg(VZ0, VZ1, HZ).forEach(([a, b]) => [-SIDE - 0.07, SIDE + 0.07].forEach(o => kb(0.14, b - a, x + o, (a + b) / 2))));
+    HZ.forEach(z => seg(-HL, HL, VX).forEach(([a, b]) => [-SIDE - 0.07, SIDE + 0.07].forEach(o => kb(b - a, 0.14, (a + b) / 2, z + o))));
     const kt = canvasTex(64, 64, (g, w, h) => { g.fillStyle = "#9d988c"; g.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { const v = 130 + Math.random() * 50; g.fillStyle = `rgb(${v},${v - 3},${v - 9})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } g.fillStyle = "rgba(0,0,0,.35)"; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 1, h); });
     kt.wrapS = kt.wrapT = THREE.RepeatWrapping; kt.repeat.set(8, 1);
     const km = new THREE.Mesh(mergeGeometries(kerbG), mat(0xffffff, { map: kt })); km.receiveShadow = true; km.userData.noCol = true; D.add(km);
@@ -446,10 +449,10 @@ export function createWorld(container, H, M = {}) {
     const mh = canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "#2b2a27"; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.strokeStyle = "#4b4943"; g.lineWidth = 2; for (let r = 8; r < 30; r += 7) { g.beginPath(); g.arc(32, 32, r, 0, 7); g.stroke(); } g.fillStyle = "#4b4943"; g.fillRect(4, 31, 56, 2); g.fillRect(31, 4, 2, 56); });
     const mhm = lam({ map: mh, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     const mhG = [];
-    VX.forEach((x, i) => HZ.forEach((z, j) => { if ((i + j) % 2) return; const geo = new THREE.PlaneGeometry(0.6, 0.6); geo.rotateX(-Math.PI / 2); geo.translate(x + 0.2, 0.03, z + 3.2); mhG.push(geo); }));
+    VX.forEach((x, i) => HZ.forEach((z, j) => { if ((i + j) % 2) return; const geo = new THREE.PlaneGeometry(0.6, 0.6); geo.rotateX(-Math.PI / 2); geo.translate(x + 0.3, 0.03, z + CELL / 2); mhG.push(geo); }));
     const mhMesh = new THREE.Mesh(mergeGeometries(mhG), mhm); mhMesh.receiveShadow = true; D.add(mhMesh);
   }
-  dressStreets(D, { canvasTex, mat, lam, CELL }, { VX: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => (i + 0.5) * CELL), HZ: [-3, -2, -1, 0, 1, 2].map(j => (j + 0.5) * CELL) });
+  dressStreets(D, { canvasTex, mat, lam, CELL }, { ROAD, VZ0, VZ1, HL, VX: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => (i + 0.5) * CELL), HZ: [-3, -2, -1, 0, 1, 2].map(j => (j + 0.5) * CELL) });
 
   // ---------- gevels ----------
   const SHOPS = ["HO LEBENSMITTEL", "FLEISCHEREI", "FRISEUR", "OBST · GEMÜSE", "KOHLENHANDLUNG", "GASTSTÄTTE", "SCHUHE", "DROGERIE", "BACKWAREN", "BLUMEN"];
@@ -764,7 +767,7 @@ export function createWorld(container, H, M = {}) {
   const coronaMat = new THREE.SpriteMaterial({ map: canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,240,200,1)"); gr.addColorStop(0.18, "rgba(255,214,140,.55)"); gr.addColorStop(0.5, "rgba(255,190,110,.12)"); gr.addColorStop(1, "rgba(255,180,100,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(255,240,210,.25)"; g.fillRect(0, 31, w, 2); }), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.3, fog: false });
   for (let i = -5; i <= 4; i++) for (let j = -2; j <= 2; j++) {
     if ((i + j) % 2) continue;
-    const x = (i + 0.5) * CELL + 1.25, z = j * CELL;
+    const x = (i + 0.5) * CELL + SIDE + 0.35, z = j * CELL;
     const l = new THREE.Group(); l.add(cyl(0.05, 0.07, 3.6, poleMat, 0, 1.8, 0, 6));
     const arm = box(0.06, 0.06, 1.0, poleMat, 0, 3.75, -0.42); arm.rotation.x = 0.35; l.add(arm);
     l.add(box(0.22, 0.12, 0.35, lampHead, 0, 3.85, -0.85)); l.position.set(x, 0, z); l.rotation.y = Math.PI / 2; D.add(l);
@@ -774,9 +777,9 @@ export function createWorld(container, H, M = {}) {
   const posterTex = canvasTex(128, 64, (g, w, h) => { const cols = ["#c42a1f", "#e6dcc0", "#2a4a7a", "#d8b23e", "#4a6a3a"]; for (let i = 0; i < 8; i++) { g.fillStyle = cols[i % 5]; g.fillRect(i * 16, 0, 16, h); g.fillStyle = "#1d1d1d"; g.fillRect(i * 16 + 3, 10, 10, 3); g.fillRect(i * 16 + 3, 40, 8, 2); } });
   posterTex.wrapS = THREE.RepeatWrapping;
   const SPECIAL = [];
-  [[-1, 0.5], [2, -0.5], [-3, 1.5], [0, -1.5], [3, 1.5]].forEach(([i, j], k) => { const c = new THREE.Group(); c.add(cyl(0.38, 0.38, 2.2, lam({ map: posterTex }), 0, 1.1, 0, 10)); c.add(cyl(0.46, 0.42, 0.25, mat(0x2f4a3a), 0, 2.3, 0, 10)); c.position.set((i + 0.5) * CELL - 1.15, 0, j * CELL + 1.3); D.add(c);
+  [[-1, 0.5], [2, -0.5], [-3, 1.5], [0, -1.5], [3, 1.5]].forEach(([i, j], k) => { const c = new THREE.Group(); c.add(cyl(0.38, 0.38, 2.2, lam({ map: posterTex }), 0, 1.1, 0, 10)); c.add(cyl(0.46, 0.42, 0.25, mat(0x2f4a3a), 0, 2.3, 0, 10)); c.position.set((i + 0.5) * CELL - SIDE - 0.65, 0, j * CELL + 1.3); D.add(c);
     if (k === 0) { c.scale.setScalar(1.25); c.traverse(m => m.userData.bld = "litfass"); dTappables.push(c); SPECIAL.push({ id: "litfass", label: "Litfaßsäule", anchor: c.position.clone().add(new THREE.Vector3(0, 3.4, 0)) }); } });
-  const booth = new THREE.Group(); booth.add(box(0.7, 2, 0.7, mat(0xd9cfa9), 0, 1, 0)); booth.add(box(0.74, 0.25, 0.74, mat(0xd8a92e), 0, 2.1, 0)); booth.add(box(0.5, 1.2, 0.02, lam({ color: 0x2a3238 }), 0, 1.15, 0.36, false)); booth.position.set(0.5 * CELL + 1.2, 0, 0.3 * CELL); booth.scale.setScalar(1.2); D.add(booth);
+  const booth = new THREE.Group(); booth.add(box(0.7, 2, 0.7, mat(0xd9cfa9), 0, 1, 0)); booth.add(box(0.74, 0.25, 0.74, mat(0xd8a92e), 0, 2.1, 0)); booth.add(box(0.5, 1.2, 0.02, lam({ color: 0x2a3238 }), 0, 1.15, 0.36, false)); booth.position.set(0.5 * CELL + SIDE + 0.7, 0, 0.3 * CELL); booth.scale.setScalar(1.2); D.add(booth);
   booth.traverse(m => m.userData.bld = "booth"); dTappables.push(booth); SPECIAL.push({ id: "booth", label: "Phone box", anchor: booth.position.clone().add(new THREE.Vector3(0, 3.2, 0)) });
   // Intershop-paviljoen (alleen tegen Westgeld)
   const ishop = new THREE.Group(); ishop.add(box(2.2, 1.6, 1.4, mat(0xe8e2d0), 0, 0.8, 0)); ishop.add(box(2.3, 0.1, 1.5, mat(0x3a3a3a), 0, 1.65, 0));
@@ -786,10 +789,10 @@ export function createWorld(container, H, M = {}) {
 
   // tram (Tatra) op de Dimitroffstraße-as
   const TRAM_Z = -1.5 * CELL;
-  winterMats.push(strip(130, 0.06, mat(0x2a2a2a), 0, TRAM_Z - 0.32, true, 0.03)); winterMats.push(strip(130, 0.06, mat(0x2a2a2a), 0, TRAM_Z + 0.32, true, 0.03));
+  winterMats.push(strip(200, 0.06, mat(0x2a2a2a), 0, TRAM_Z - 0.32, true, 0.03)); winterMats.push(strip(200, 0.06, mat(0x2a2a2a), 0, TRAM_Z + 0.32, true, 0.03));
   const WIRE_Y = 2.36; // rijdraad op de hoogte van de stroomafnemer
-  for (let x = -63; x <= 60; x += 6.5) { D.add(cyl(0.05, 0.05, WIRE_Y + 0.25, poleMat, x + 3.25, (WIRE_Y + 0.25) / 2, TRAM_Z + 1.25, 6)); D.add(box(0.05, 0.05, 1.3, poleMat, x + 3.25, WIRE_Y + 0.15, TRAM_Z + 0.62)); }
-  D.add(box(130, 0.02, 0.02, mat(0x222222), 0, WIRE_Y, TRAM_Z));
+  for (let x = -10 * CELL; x <= 9 * CELL; x += CELL) { D.add(cyl(0.05, 0.05, WIRE_Y + 0.25, poleMat, x + CELL / 2 + 0.9, (WIRE_Y + 0.25) / 2, TRAM_Z + SIDE + 0.3, 6)); D.add(box(0.05, 0.05, SIDE + 0.4, poleMat, x + CELL / 2 + 0.9, WIRE_Y + 0.15, TRAM_Z + (SIDE + 0.3) / 2)); }
+  D.add(box(200, 0.02, 0.02, mat(0x222222), 0, WIRE_Y, TRAM_Z));
   const tram = new THREE.Group();
   const tramTex = canvasTex(128, 32, (g, w, h) => { g.fillStyle = "#e8d8a0"; g.fillRect(0, 0, w, h); g.fillStyle = "#d26a1e"; g.fillRect(0, h * 0.62, w, h * 0.38); g.fillStyle = "#2b3238"; for (let x = 4; x < w - 6; x += 15) g.fillRect(x, 5, 11, 11); }, 1);
   const tm = lam({ map: tramTex });
@@ -814,10 +817,10 @@ export function createWorld(container, H, M = {}) {
   const cardMat = lam({ map: leafSummer, alphaTest: 0.5, side: THREE.DoubleSide, flatShading: false });
   const treeG = new THREE.Group(); D.add(treeG);
   const treeSpots = [];
-  for (let i = -5; i <= 4; i++) for (let j = -3; j <= 3; j++) { treeSpots.push([(i + 0.5) * CELL + 1.15, j * CELL + 1.5]); treeSpots.push([(i + 0.5) * CELL - 1.15, j * CELL - 1.6]); }
+  for (let i = -5; i <= 4; i++) for (let j = -3; j <= 3; j++) { treeSpots.push([(i + 0.5) * CELL + SIDE + 0.75, j * CELL + 1.5]); treeSpots.push([(i + 0.5) * CELL - SIDE - 0.75, j * CELL - 2.4]); }
   const leaves = [];
   const cardGeo = (() => { const gs = []; for (let k = 0; k < 3; k++) { const p = new THREE.PlaneGeometry(2.6, 2.9); p.translate(0, 1.95, 0); p.rotateY(k * Math.PI / 3); gs.push(p); } const top = new THREE.PlaneGeometry(2.2, 2.2); top.rotateX(-Math.PI / 2); top.translate(0, 2.6, 0); gs.push(top); return mergeGeometries(gs); })();
-  treeSpots.forEach(([x, z], k) => { if (k % 2 !== 0 || Math.abs(z) > 18) return; const t = new THREE.Group(); t.add(cyl(0.09, 0.14, 1.9, trunkMat, 0, 0.95, 0, 7));
+  treeSpots.forEach(([x, z], k) => { if (z > VZ1 - 1.5 || z < VZ0) return; const t = new THREE.Group(); t.add(cyl(0.09, 0.14, 1.9, trunkMat, 0, 0.95, 0, 7));
     const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), treeMat); core.position.y = 2.25; core.scale.set(1, 0.85, 1); core.userData.noCol = true; t.add(core); leaves.push(core);
     const c = new THREE.Mesh(cardGeo, cardMat); c.castShadow = true; c.userData.noCol = true; c.rotation.y = k; t.add(c);
     t.position.set(x, 0, z); t.scale.setScalar(0.85 + ((k * 37) % 10) / 25); treeG.add(t); });
@@ -829,7 +832,7 @@ export function createWorld(container, H, M = {}) {
   // tv-toren in de verte
   const tv = new THREE.Group(); const silver = mat(0xb8bcc0, { metalness: 0.6, roughness: 0.3 });
   tv.add(cyl(0.5, 1.6, 40, mat(0xd4d2cc), 0, 20, 0, 16)); const ball = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 16), silver); ball.position.y = 34; tv.add(ball); tv.add(cyl(0.2, 0.25, 12, mat(0xcc3333), 0, 43, 0, 8));
-  tv.position.set(-30, 0, -38); tv.scale.setScalar(1.35); tv.traverse(m => { if (m.isMesh) m.castShadow = false; }); D.add(tv);
+  tv.position.set(-30 * KS, 0, -38 * KS); tv.scale.setScalar(1.35); tv.traverse(m => { if (m.isMesh) m.castShadow = false; }); D.add(tv);
 
   // auto's
   const carCols = [0xd9d3b8, 0x7f9aa8, 0x9aa87f, 0xc79a6a, 0x8b5a4a, 0xe4e1d6, 0x6a7f6a];
@@ -845,7 +848,7 @@ export function createWorld(container, H, M = {}) {
     const horiz = i % 2 === 0;
     const lane = horiz ? ((i % 6) / 2 - 1 + 0.5) * CELL : ((i % 8) - 4 + 0.5) * CELL;
     // rechts rijden; aan het eind van de straat (Hinterlandmauer of ver in de mist) keren ze in een boog
-    c.userData = { horiz, lane, dir: i % 4 < 2 ? 1 : -1, pos: horiz ? (i * 13) % 80 - 40 : (i * 11) % 60 - 40, min: -60, max: horiz ? 60 : 15.4, speed: 3 + (i % 3), turn: -1 };
+    c.userData = { horiz, lane, dir: i % 4 < 2 ? 1 : -1, pos: horiz ? ((i * 13) % 80 - 40) * KS : ((i * 11) % 60 - 40) * KS, min: -60 * KS, max: horiz ? 60 * KS : VZ1 - 3.3, speed: 3 + (i % 3), turn: -1 };
     D.add(c); cars.push(c);
   }
 
@@ -894,7 +897,7 @@ export function createWorld(container, H, M = {}) {
     const horiz = i % 2 === 0;
     const lane = horiz ? ((i % 6) - 3 + 0.5) * CELL : ((i % 10) - 5 + 0.5) * CELL;
     // verticale straten lopen dood op de Hinterlandmauer (z ±18,8): daar keren
-    Object.assign(p.userData, { horiz, lane: lane + (i % 4 < 2 ? 1.05 : -1.05), dir: i % 3 === 0 ? -1 : 1, pos: horiz ? (i * 7.3) % 70 - 35 : (i * 5.3) % 40 - 22, min: horiz ? -40 : -26, max: horiz ? 40 : 16.6, stop: 0, speed: 0.6 + (i % 5) * 0.12, ph: i, fig: FIGS[i % FIGS.length] });
+    Object.assign(p.userData, { horiz, lane: lane + (i % 4 < 2 ? SIDE + 0.6 : -SIDE - 0.6), dir: i % 3 === 0 ? -1 : 1, pos: horiz ? ((i * 7.3) % 70 - 35) * KS : ((i * 5.3) % 40 - 22) * KS, min: horiz ? -40 * KS : -26 * KS, max: horiz ? 40 * KS : VZ1 - 2.1, stop: 0, speed: 0.6 + (i % 5) * 0.12, ph: i, fig: FIGS[i % FIGS.length] });
     D.add(p); walkers.push(p);
   }
   // rij voor de Kaufhalle: langer als er Bückware is
@@ -1202,7 +1205,7 @@ export function createWorld(container, H, M = {}) {
     filmEl.querySelector(".cap").innerHTML = data.caption || ""; filmEl.className = "on"; document.body.classList.add("film");
     hemi.intensity = 0.7; sun.intensity = 0.45; postMat.uniforms.night.value = 1;
     if (kind === "zugriff") {
-      const b = bGroups[data.bid] || bGroups.kollwitz; const bx = b.position.x, bz = b.position.z, sz = bz + CELL / 2 + 0.45;
+      const b = bGroups[data.bid] || bGroups.kollwitz; const bx = b.position.x, bz = b.position.z, sz = bz + CELL / 2 - ROAD / 4;
       const car = new THREE.Group(); const cm = instance(M, "wartburg353");
       if (cm) { cm.scale.setScalar(0.5); cm.traverse(o => { if (o.isMesh && o.material.userData.paint) o.material.color.set(0x8d8f89); }); car.add(cm); } else car.add(box(1.6, 0.8, 0.8, mat(0x8d8f89), 0, 0.5, 0));
       const beam = new THREE.SpotLight(0xfff0c0, 30, 14, 0.5, 0.6, 1.2); beam.position.set(0.9, 0.6, 0); beam.target.position.set(6, 0, 0); car.add(beam, beam.target); const glowL = new THREE.PointLight(0xfff0c8, 5, 7, 1.3); glowL.position.set(1.4, 1.2, 0); car.add(glowL); [-0.22, 0.22].forEach(z => car.add(box(0.05, 0.1, 0.12, new THREE.MeshBasicMaterial({ color: 0xfff6d0 }), 0.98, 0.42, z, false)));
@@ -1285,8 +1288,8 @@ export function createWorld(container, H, M = {}) {
     } else {
       if (camTw) { camTw.t += dt / camTw.dur; const k = Math.min(1, camTw.t), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; const off = new THREE.Vector3().subVectors(dCam.position, controls.target); controls.target.lerpVectors(camTw.a, camTw.b, e); dCam.position.copy(controls.target).add(off); dCam.zoom = camTw.za + (camTw.zb - camTw.za) * e; dCam.updateProjectionMatrix(); if (k >= 1) { const d = camTw.done; camTw = null; if (d) d(); } }
       controls.update();
-      { const tg = controls.target, cx = Math.max(-38, Math.min(38, tg.x)), cz = Math.max(-30, Math.min(34, tg.z)); if (cx !== tg.x || cz !== tg.z) { dCam.position.x += cx - tg.x; dCam.position.z += cz - tg.z; tg.x = cx; tg.z = cz; } }
-      cars.forEach(c => { const u = c.userData; const off = d => (u.horiz ? d : -d) * 0.45;
+      { const tg = controls.target, cx = Math.max(-55, Math.min(55, tg.x)), cz = Math.max(-44, Math.min(WALL_Z + 12, tg.z)); if (cx !== tg.x || cz !== tg.z) { dCam.position.x += cx - tg.x; dCam.position.z += cz - tg.z; tg.x = cx; tg.z = cz; } }
+      cars.forEach(c => { const u = c.userData; const off = d => (u.horiz ? d : -d) * ROAD / 4;
         let ax, ac;
         if (u.turn >= 0) { u.turn += dt * u.speed / 1.6; const k = Math.min(1, u.turn); const o0 = off(u.dir); ax = u.pos + Math.sin(k * Math.PI) * 0.9 * u.dir; ac = u.lane + o0 * Math.cos(k * Math.PI); if (k >= 1) { u.turn = -1; u.dir = -u.dir; } }
         else if (walking && mode === "district" && !film && carBlocked(c, u)) { ax = u.pos; ac = u.lane + off(u.dir); }
@@ -1311,7 +1314,7 @@ export function createWorld(container, H, M = {}) {
       if (winter) smokeW.forEach(s => { const u = s.userData; u.t = (u.t + dt * 0.1) % 1; s.position.set(u.c.x + u.t * 3, u.c.y + u.t * 4.5, u.c.z - u.t * 1.2 + Math.sin(u.t * 9) * 0.3); s.scale.setScalar(0.5 + u.t * 2.4); s.material.opacity = 0.28 * (1 - u.t); });
       smokeD.forEach(s => { const u = s.userData; u.t = (u.t + dt * 0.08) % 1; const k = u.big ? 1 : 0.5; s.position.set(u.c.x + u.t * 6 * k, u.c.y + u.t * 7 * k, u.c.z - u.t * 2 * k + Math.sin(u.t * 10) * 0.4); s.scale.setScalar((0.6 + u.t * 3) * k); s.material.opacity = 0.3 * (1 - u.t); });
       BUILDINGS.forEach(b => { const g = bGroups[b.id]; if (g.userData.bug.visible) { g.userData.bug.rotation.y += dt * 2; g.userData.bug.scale.setScalar(1 + Math.sin(t * 5) * 0.15); } if (g.userData.ring.visible) g.userData.ring.material.opacity = 0.55 + Math.sin(t * 4) * 0.3; });
-      if (!(walking && Math.abs(PL.z - TRAM_Z) < 1.3 && PL.x - tramX > 0 && PL.x - tramX < 4.8)) tramX += dt * 2.2; if (tramX > 62) tramX = -62; tram.position.x = tramX; flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 2 + i) * 0.25; });
+      if (!(walking && Math.abs(PL.z - TRAM_Z) < 1.3 && PL.x - tramX > 0 && PL.x - tramX < 4.8)) tramX += dt * 2.2; if (tramX > 92) tramX = -92; tram.position.x = tramX; flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 2 + i) * 0.25; });
       if (snow.visible) { const a = snow.geometry.attributes.position; for (let i = 0; i < snowN; i++) { a.array[i * 3 + 1] -= dt * 3; a.array[i * 3] += Math.sin(t + i) * dt * 0.3; if (a.array[i * 3 + 1] < 0) a.array[i * 3 + 1] = 40; } a.needsUpdate = true; }
       if (finale) {
         if (!film) crowd.children.forEach(p => { p.position.y = Math.abs(Math.sin(t * 5 + p.userData.ph)) * 0.3; if (p.userData.A) { p.userData.A.play("cheer", 0.3, 0.8 + (p.userData.ph % 1) * 0.5); p.userData.A.update(dt); } else posePerson(p, 0, Math.sin(t * 6 + p.userData.ph) * 0.4); });
