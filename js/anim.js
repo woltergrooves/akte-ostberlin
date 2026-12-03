@@ -52,6 +52,15 @@ const POSES = {
       LowerArmL: [[AZ, -0.3 - s * 0.3]], LowerArmR: [[AZ, 0.3 - s * 0.3]],
       Abdomen: [[AX, -0.08]], Hips: [[AY, s * 0.08]],
     }; } },
+  // dansen (West-Berlijn): op de maat (2 tellen), heupen, armen gebogen omhoog, door de knieën
+  dance: { dur: 0.98, pose: ph => { const s = Math.sin(ph * TAU * 2), h = Math.sin(ph * TAU), k = v => Math.max(0, v);
+    return {
+      Hips: [[AY, h * 0.28]], Abdomen: [[AX, 0.06 + k(s) * 0.06]], Torso: [[AY, -h * 0.15]],
+      UpperArmL: [[AX, -0.25 + s * 0.4], [AZ, -0.35]], UpperArmR: [[AX, -0.25 - s * 0.4], [AZ, 0.35]],
+      LowerArmL: [[AZ, -1.3]], LowerArmR: [[AZ, 1.3]],
+      UpperLegL: [[AZ, h * 0.12]], UpperLegR: [[AZ, h * 0.12]],
+      LowerLegL: [[AX, 0.12 + k(s) * 0.4]], LowerLegR: [[AX, 0.12 + k(-s) * 0.4]], Head: [[AX, s * 0.14]],
+    }; } },
   // vegen (Subbotnik): beide armen naar voren, heen en weer, licht door de knieën
   sweep: { dur: 1.4, pose: ph => { const s = Math.sin(ph * TAU);
     return {

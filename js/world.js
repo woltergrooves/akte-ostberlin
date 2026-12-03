@@ -7,7 +7,8 @@ import { buildInterior, radioModel } from "./interiors.js";
 import { buildSurroundings } from "./border.js";
 import { animate } from "./anim.js";
 import { createHands } from "./hands.js";
-import { sfx } from "./audio.js";
+import { sfx, westMusic, boom } from "./audio.js";
+import { buildWest } from "./west.js";
 import { createWalkInput } from "./walk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -942,6 +943,7 @@ export function createWorld(container, H, M = {}) {
   const WI = createWalkInput(renderer.domElement);
   const wCam = new THREE.PerspectiveCamera(62, 1, 0.08, 420);
   let walking = true;
+  const WEST = buildWest(D, { canvasTex, mat, lam }, SUR, { person, tint });   // feest aan de overkant
   const player = person(0x2f2f33, 0, "fig_stasi"); D.add(player);
   player.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const mfsB = BUILDINGS.find(b => b.id === "mfs");
@@ -1259,6 +1261,7 @@ export function createWorld(container, H, M = {}) {
       else { postMat.uniforms.fade.value = 0; dCam.zoom = fly.z0; dCam.updateProjectionMatrix(); fly = null; labelsEl.style.opacity = ""; }
     }
     if (flyOffice) { draw(O, oCam); requestAnimationFrame(loop); return; }
+    if (mode !== "district") westMusic(0);
     if (mode === "office") {
       phone.position.x = basePhone.x + (ringing ? Math.sin(t * 60) * 0.006 * (Math.sin(t * 3) > 0 ? 1 : 0) : 0);
       handset.position.y = hsBaseY + (ringing && Math.sin(t * 3) > 0 ? Math.abs(Math.sin(t * 30)) * 0.01 : 0);
@@ -1312,6 +1315,9 @@ export function createWorld(container, H, M = {}) {
         if (!film) crowd.children.forEach(p => { p.position.y = Math.abs(Math.sin(t * 5 + p.userData.ph)) * 0.3; if (p.userData.A) { p.userData.A.play("cheer", 0.3, 0.8 + (p.userData.ph % 1) * 0.5); p.userData.A.update(dt); } else posePerson(p, 0, Math.sin(t * 6 + p.userData.ph) * 0.4); });
         fireworks.forEach(f => { const u = f.userData; u.t += dt; const k = u.t % 3; const a = f.geometry.attributes.position; for (let i = 0; i < u.n; i++) { const d = u.dirs[i]; a.array[i * 3] = u.origin.x + d.x * k * 4; a.array[i * 3 + 1] = u.origin.y + d.y * k * 4 - k * k * 0.6; a.array[i * 3 + 2] = u.origin.z + d.z * k * 4; } a.needsUpdate = true; f.material.opacity = Math.max(0, 1 - k / 2.2); });
       }
+      { const booms = WEST.update(dt, t); let lv = 0;
+        if (!film) { const z = walking ? PL.z : controls.target.z; lv = Math.max(0, Math.min(1, (z + 8) / 26)); lv *= lv; if (!walking) lv *= 0.5; if (finale && z > SUR.Z.wall - 1) lv = 1; }
+        westMusic(lv); if (booms) boom(lv * 0.8); }
       if (film) filmTick(dt);
       const walkView = walking && !film;
       if (walkView) walkTick(dt, t); else if (interact) { interact = null; actBtn.classList.remove("on"); }

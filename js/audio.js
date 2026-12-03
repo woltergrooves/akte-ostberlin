@@ -11,7 +11,7 @@ function ac() {
 }
 export function unlock() { ac(); }
 export function soundOn() { return on; }
-export function setSound(v) { on = v; try { localStorage.setItem("akte-sound", v ? "on" : "off"); } catch (e) { } if (!v) { stopRing(); radio(false); } }
+export function setSound(v) { on = v; try { localStorage.setItem("akte-sound", v ? "on" : "off"); } catch (e) { } if (!v) { stopRing(); radio(false); westMusic(0); } }
 
 function noise(dur, { f = 1200, q = 0.8, g = 0.4, type = "bandpass", at = 0, decay = dur } = {}) {
   const c = ac(); if (!c) return;
@@ -65,3 +65,39 @@ export function radio(play) {
   s.connect(fl); fl.connect(g); o.connect(og); og.connect(g); g.connect(master); s.start(); o.start();
   radioNode = { s, o, g };
 }
+
+// ===================== muziek uit West-Berlijn: gedempte Italo-disco over de Muur =====================
+// level 0..1 (afstand tot de Muur). Maakt zelf geen AudioContext aan: pas na de eerste tik.
+let mus = null, nbuf = null;
+function mNoise(t0, dur, f, type, g, dest) {
+  if (!nbuf) { const n = ctx.sampleRate; nbuf = ctx.createBuffer(1, n, n); const d = nbuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+  const s = ctx.createBufferSource(); s.buffer = nbuf; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f;
+  const gn = ctx.createGain(); gn.gain.setValueAtTime(g, t0); gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  s.connect(fl); fl.connect(gn); gn.connect(dest); s.start(t0, Math.random() * 0.5); s.stop(t0 + dur + 0.02);
+}
+function mTone(t0, freq, dur, type, g, dest, slide) {
+  const o = ctx.createOscillator(), gn = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t0); if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t0 + dur);
+  gn.gain.setValueAtTime(g, t0); gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur); o.connect(gn); gn.connect(dest); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+const ROOTS = [55, 43.65, 65.41, 49];   // A F C G
+export function westMusic(level) {
+  if (!ctx || !on || ctx.state !== "running") level = 0;
+  if (level < 0.01) { if (mus && !mus.off) { mus.off = true; mus.g.gain.setTargetAtTime(0, ctx.currentTime, 0.5); mus.kill = setTimeout(() => { clearInterval(mus.iv); mus.g.disconnect(); mus = null; }, 2500); } return; }
+  if (mus && mus.off) { clearTimeout(mus.kill); mus.off = false; }
+  if (!mus) {
+    const g = ctx.createGain(); g.gain.value = 0; const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 600; lp.Q.value = 0.4;
+    const bus = ctx.createGain(); bus.connect(lp); lp.connect(g); g.connect(master);
+    mus = { g, lp, bus, lv: -1, step: 0, next: ctx.currentTime + 0.1, off: false };
+    const SP = 60 / 122 / 4;
+    mus.iv = setInterval(() => { if (!mus) return; const now = ctx.currentTime; if (mus.next < now) mus.next = now + 0.05;
+      while (mus.next < now + 0.25) { const t = mus.next, s = mus.step % 16, bar = Math.floor(mus.step / 16) % 4, r = ROOTS[bar];
+        if (s % 4 === 0) mTone(t, 130, 0.2, "sine", 0.9, mus.bus, 0.33);
+        if (s % 4 === 2) mNoise(t, 0.05, 7000, "highpass", 0.22, mus.bus);
+        if (s === 4 || s === 12) mNoise(t, 0.14, 1600, "bandpass", 0.4, mus.bus);
+        if (s % 2 === 0) mTone(t, s % 4 === 0 ? r : r * 2, 0.11, "sawtooth", 0.16, mus.bus);
+        if (s === 3 || s === 11) [1, 1.26, 1.5].forEach(m => mTone(t, r * 4 * m, 0.18, "square", 0.035, mus.bus));
+        mus.step++; mus.next += SP; } }, 90);
+  }
+  if (Math.abs(level - mus.lv) > 0.02) { mus.lv = level; const t = ctx.currentTime; mus.g.gain.setTargetAtTime(level * 0.28, t, 0.3); mus.lp.frequency.setTargetAtTime(300 + level * level * 1500, t, 0.3); }
+}
+export function boom(level) { if (!ctx || !on || ctx.state !== "running" || level < 0.05) return; mNoise(ctx.currentTime, 0.5, 160, "lowpass", 0.9 * level, master); mNoise(ctx.currentTime + 0.05, 0.6, 2500, "bandpass", 0.12 * level, master); }

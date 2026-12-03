@@ -1,0 +1,250 @@
+// ===================== West-Berlijn leeft: feest aan de overkant van de Muur =====================
+// Alles wat je vanuit het Oosten over de Muur ziet: dakfeest met dansers, neon op de daken, een kermis met
+// reuzenrad en draaimolen, biertuin en Kneipe langs de Muur, lichtbundels, vuurwerk en een reclame-luchtschip.
+// Het contrast met de grijze, stille wijk is de bedoeling. Muziek: audio.js westMusic(level).
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+const rng = seed => { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+const BULB_COLS = [0xffd36a, 0xff5c9a, 0x5ce1ff, 0x8dff6a, 0xffffff];
+const TINTS = [0xffb3d1, 0xb3e6ff, 0xfff0a0, 0xc8ffb0, 0xffc7a0, 0xe0c0ff, 0xffffff, 0xa0ffe8];
+
+// K = { canvasTex, mat, lam }, SUR = uitkomst van buildSurroundings, P = { person, tint }
+export function buildWest(D, K, SUR, P) {
+  const { canvasTex, mat } = K;
+  const R = rng(1989);
+  const root = new THREE.Group(); root.name = "west"; D.add(root);
+  const people = [];            // { p, kind, y0, ph }
+  const spinners = [];          // functies (dt, t)
+  const tmp = new THREE.Object3D();
+  const basic = (color, o = {}) => new THREE.MeshBasicMaterial({ color, ...o });
+  const noCol = o => { o.traverse(c => { c.userData.noCol = true; }); return o; };
+
+  // ---------- lampjesslingers: lampjes langs een doorhangende lijn, per kleur samengevoegd ----------
+  const bulbMats = BULB_COLS.map(c => basic(c));
+  const wireM = mat(0x222222);
+  function garland(pts, sag = 0.5, per = 2.2, parent = root) {
+    const geos = BULB_COLS.map(() => []); const wires = []; let k = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], len = a.distanceTo(b), n = Math.max(3, Math.round(len * per));
+      for (let j = 0; j <= n; j++) {
+        const u = j / n, p = new THREE.Vector3().lerpVectors(a, b, u); p.y -= Math.sin(u * Math.PI) * sag;
+        tmp.position.copy(p); tmp.rotation.set(0, 0, 0); tmp.updateMatrix();
+        geos[k++ % BULB_COLS.length].push(new THREE.BoxGeometry(0.09, 0.11, 0.09).applyMatrix4(tmp.matrix));
+        if (j < n) { const u2 = (j + 1) / n, q = new THREE.Vector3().lerpVectors(a, b, u2); q.y -= Math.sin(u2 * Math.PI) * sag; wires.push(p, q); }
+      }
+    }
+    geos.forEach((g, i) => { if (g.length) parent.add(noCol(new THREE.Mesh(mergeGeometries(g), bulbMats[i]))); });
+    parent.add(noCol(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wires), new THREE.LineBasicMaterial({ color: 0x1a1a1a }))));
+  }
+
+  // ---------- neonletters: tekst met gloed op een donker bord ----------
+  function neonTex(text, col, w = 256, h = 72) {
+    return canvasTex(w, h, (g, W, H) => {
+      g.fillStyle = "#120d16"; g.fillRect(0, 0, W, H);
+      g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 2; g.strokeRect(3, 3, W - 6, H - 6);
+      g.font = `700 ${Math.round(H * 0.66)}px Oswald, "Arial Narrow", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+      g.shadowColor = col; g.shadowBlur = 14; g.fillStyle = col; g.fillText(text, W / 2, H / 2 + 2);
+      g.shadowBlur = 4; g.fillStyle = "#fff6f0"; g.globalAlpha = 0.55; g.fillText(text, W / 2, H / 2 + 2);
+    });
+  }
+  const signs = [];
+  function sign(text, col, w, h, x, y, z, rotY = Math.PI, flicker = false) {
+    const m = basic(0xffffff, { map: neonTex(text, col) });
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); s.position.set(x, y, z); s.rotation.y = rotY;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, h + 0.1, 0.08), mat(0x1c1c20)); back.position.set(0, 0, -0.06); s.add(back);
+    root.add(noCol(s)); if (flicker) signs.push({ m, t: 0 }); return s;
+  }
+  // bord op een dak, met twee poten, naar het Oosten gericht
+  function roofSign(f, text, col, flicker) {
+    const y = f.h + 0.13, z = f.z - f.w / 2 + 0.35, w = 2.9, h = 0.85;
+    [-1, 1].forEach(sx => { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.2, 0.07), mat(0x3a3a3a)); leg.position.set(f.x + sx * 1.1, y + 0.6, z + 0.1); root.add(noCol(leg)); });
+    sign(text, col, w, h, f.x, y + 1.5, z, Math.PI, flicker);
+  }
+
+  // ---------- figuren: West-Berliners in fellere kleren ----------
+  const FIG = ["fig_punk", "fig_vrouw", "fig_burger", "fig_burgeres", "fig_arbeider", "fig_vrouw", "fig_punk", "fig_burgeres"];
+  function guest(x, y, z, rotY, kind, i) {
+    const p = P.person(0xcc4477, i, FIG[i % FIG.length]); if (!p) return null;
+    if (P.tint && p.userData.A) P.tint(p, TINTS[i % TINTS.length]);
+    p.position.set(x, y, z); p.rotation.y = rotY; noCol(p); root.add(p);
+    const ph = R();
+    if (p.userData.A) p.userData.A.play(kind, 0, 0.9 + ph * 0.25, ph);
+    people.push({ p, kind, y0: y, ph: ph * 6.28, swap: 3 + R() * 6 });
+    return p;
+  }
+
+  // ====================== 1. dakfeest op het hoekpand tegenover de Muur ======================
+  const club = SUR.front.find(f => f.bx === -1) || SUR.front[Math.floor(SUR.front.length / 2)];
+  if (club) {
+    const y = club.h + 0.13, x0 = club.x, z0 = club.z, hw = club.w / 2 - 0.15;
+    // vloer (houten vlonder) en reling
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(club.w - 0.2, 0.06, club.w - 0.2), mat(0x7a5a3a)); deck.position.set(x0, y, z0); root.add(noCol(deck));
+    const railM = mat(0xe8e4da); const rg = [];
+    [[0, -hw, club.w - 0.3, 0.05], [0, hw, club.w - 0.3, 0.05], [-hw, 0, 0.05, club.w - 0.3], [hw, 0, 0.05, club.w - 0.3]].forEach(([dx, dz, w, d]) => {
+      tmp.position.set(x0 + dx, y + 0.95, z0 + dz); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); rg.push(new THREE.BoxGeometry(w, 0.05, d).applyMatrix4(tmp.matrix));
+    });
+    for (let a = -hw; a <= hw + 0.01; a += hw / 3) [[a, -hw], [a, hw], [-hw, a], [hw, a]].forEach(([dx, dz]) => { tmp.position.set(x0 + dx, y + 0.48, z0 + dz); tmp.updateMatrix(); rg.push(new THREE.BoxGeometry(0.04, 0.95, 0.04).applyMatrix4(tmp.matrix)); });
+    root.add(noCol(new THREE.Mesh(mergeGeometries(rg), railM)));
+    // lampjes tussen vier palen
+    const ph = 2.4; const c = [[-hw, -hw], [hw, -hw], [hw, hw], [-hw, hw]].map(([dx, dz]) => new THREE.Vector3(x0 + dx, y + ph, z0 + dz));
+    c.forEach(v => { const pole = new THREE.Mesh(new THREE.BoxGeometry(0.06, ph, 0.06), mat(0x333333)); pole.position.set(v.x, y + ph / 2, v.z); root.add(noCol(pole)); });
+    garland([c[0], c[1], c[2], c[3], c[0]], 0.35); garland([c[0], c[2]], 0.6); garland([c[1], c[3]], 0.6);
+    // draaitafel met boxen en knipperende ledjes
+    const dj = new THREE.Group(); dj.position.set(x0, y, z0 + hw - 0.5);
+    dj.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.85, 0.55), mat(0x26262a))); dj.children[0].position.y = 0.43;
+    [-0.95, 0.95].forEach(sx => { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 0.45), mat(0x18181a)); sp.position.set(sx, 0.5, 0); dj.add(sp); const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 10), mat(0x4a4a4a)); cone.rotation.x = Math.PI / 2; cone.position.set(sx, 0.62, -0.24); dj.add(cone); });
+    const leds = []; for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.02), basic(BULB_COLS[i % 4])); l.position.set(-0.5 + i * 0.2, 0.7, -0.29); dj.add(l); leds.push(l); }
+    dj.rotation.y = Math.PI; root.add(noCol(dj));
+    guest(x0, y, z0 + hw - 1.1, Math.PI, "dance", 0); // dj
+    spinners.push((dt, t) => { const b = Math.floor(t * 4.1); leds.forEach((l, i) => { l.visible = ((b + i * 3) % 5) < 3; }); });
+    // dansers, naar het Oosten gekeerd (de Muur, de wachttorens)
+    for (let i = 1; i < 10; i++) { const a = i * 2.4, r = 0.35 + (i % 3) * 0.45; guest(x0 + Math.cos(a) * r * 1.6, y, z0 - 0.2 + Math.sin(a) * r, Math.PI + (R() - 0.5) * 1.4, "dance", i); }
+    // grote neon aan de voorkant
+    sign("DISCO", "#ff4fa0", 3.3, 0.95, x0, club.h - 0.9, z0 - club.w / 2 - 0.08, Math.PI, true);
+  }
+
+  // ====================== 2. neon op de andere daken van de eerste rij ======================
+  const TXT = [["KINO", "#5ce1ff"], ["BAR", "#ffd36a"], ["HOTEL", "#ff6a4f"], ["TANZ", "#c48dff"], ["CAFÉ", "#8dff6a"], ["BIER", "#ffd36a"], ["JAZZ", "#5ce1ff"]];
+  let ti = 0;
+  SUR.front.filter(f => f !== club && Math.abs(f.bx) <= 9 && (f.bx % 3 === 0 || f.bx === 2)).forEach((f, i) => { const [s, c] = TXT[ti++ % TXT.length]; roofSign(f, s, c, i % 3 === 1); });
+
+  // ====================== 3. kermis (Rummel) met reuzenrad en draaimolen ======================
+  const fair = SUR.fair;
+  if (fair) {
+    const gravel = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 10.6), mat(0x9a8a6a)); gravel.rotation.x = -Math.PI / 2; gravel.position.set(fair.x, 0.03, fair.z); root.add(noCol(gravel));
+    // reuzenrad: rad in het XY-vlak, zodat je het vanuit het Oosten als cirkel ziet
+    const WR = 6.2, WY = 7.6, wx = fair.x + 0.8, wz = fair.z + 2.6;
+    const wheel = new THREE.Group(); wheel.position.set(wx, WY, wz); root.add(noCol(wheel));
+    const steel = mat(0xf2efe6);
+    [-0.55, 0.55].forEach(dz => { const rim = new THREE.Mesh(new THREE.TorusGeometry(WR, 0.08, 4, 36), steel); rim.position.z = dz; wheel.add(rim);
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; const sp = new THREE.Mesh(new THREE.BoxGeometry(0.06, WR, 0.06), steel); sp.position.set(Math.cos(a) * WR / 2, Math.sin(a) * WR / 2, dz); sp.rotation.z = a - Math.PI / 2; wheel.add(sp); } });
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.4, 10), mat(0xc42a1f)); hub.rotation.x = Math.PI / 2; wheel.add(hub);
+    // lampjes op de rand: twee groepen die om beurten oplichten (looplicht)
+    const chase = [basic(0xffd36a), basic(0xff5c9a)]; const cg = [[], []];
+    for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2; [-0.55, 0.55].forEach(dz => { tmp.position.set(Math.cos(a) * WR, Math.sin(a) * WR, dz); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); cg[k % 2].push(new THREE.BoxGeometry(0.14, 0.14, 0.14).applyMatrix4(tmp.matrix)); }); }
+    cg.forEach((g, i) => wheel.add(new THREE.Mesh(mergeGeometries(g), chase[i])));
+    // gondels hangen recht: elk frame terugdraaien
+    const gondolas = []; const gCols = [0xc42a1f, 0x2a62b8, 0xe3b52a, 0x2f8a3e, 0xe26aa8, 0xff7a1c];
+    for (let k = 0; k < 12; k++) { const g = new THREE.Group(); const cab = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.8), mat(gCols[k % gCols.length])); cab.position.y = -0.55; g.add(cab); const rf = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 0.9), mat(0xf2efe6)); rf.position.y = -0.14; g.add(rf); const hang = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.3, 0.04), steel); hang.position.y = -0.02; g.add(hang); root.add(noCol(g)); gondolas.push({ g, a: k / 12 * Math.PI * 2 }); }
+    // A-bok aan beide kanten
+    const legG = []; [-1.1, 1.1].forEach(dz => [-1, 1].forEach(sx => { const len = Math.hypot(3.4, WY); tmp.position.set(wx + sx * 1.7, WY / 2, wz + dz); tmp.rotation.set(0, 0, sx * Math.atan2(3.4, WY)); tmp.updateMatrix(); legG.push(new THREE.BoxGeometry(0.16, len, 0.16).applyMatrix4(tmp.matrix)); }));
+    root.add(noCol(new THREE.Mesh(mergeGeometries(legG), mat(0xd6d2c6))));
+    spinners.push((dt, t) => {
+      wheel.rotation.z += dt * 0.16;
+      gondolas.forEach(o => { const a = o.a + wheel.rotation.z; o.g.position.set(wx + Math.cos(a) * WR, WY + Math.sin(a) * WR, wz); o.g.rotation.z = Math.sin(t * 1.3 + o.a) * 0.05; });
+      const on = Math.floor(t * 3) % 2; chase[0].color.setHex(on ? 0xffe9a0 : 0x6a5020); chase[1].color.setHex(on ? 0x5a1830 : 0xff7ab0);
+    });
+    sign("RIESENRAD", "#ffd36a", 3.4, 0.8, wx, 1.6, wz - 1.6, Math.PI);
+
+    // draaimolen: gestreept dak, paardjes die op en neer gaan
+    const cx = fair.x - 2.6, cz = fair.z - 2.4;
+    const car = new THREE.Group(); car.position.set(cx, 0, cz); root.add(noCol(car));
+    const stripe = canvasTex(128, 32, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#f4efe2" : "#d0262c"; g.fillRect(i * w / 16, 0, w / 16 + 1, h); } g.fillStyle = "#e3b52a"; g.fillRect(0, h - 5, w, 5); });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.4, 0.35, 16), mat(0x6a3a7a)); base.position.y = 0.18; car.add(base);
+    const spin = new THREE.Group(); car.add(spin);
+    const roofC = new THREE.Mesh(new THREE.ConeGeometry(2.7, 1.3, 16, 1, true), mat(0xffffff, { map: stripe, side: THREE.DoubleSide })); roofC.position.y = 3.35; spin.add(roofC);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 0.35, 16, 1, true), mat(0xffffff, { map: stripe, side: THREE.DoubleSide })); band.position.y = 2.55; spin.add(band);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 2.4, 8), mat(0xe3b52a)); pole.position.y = 1.5; spin.add(pole);
+    const horses = []; const hCols = [0xf4efe2, 0x3a2a1a, 0xc9a26a, 0xf4efe2, 0x7a4a2a, 0xe8d8c0, 0x3a2a1a, 0xc9a26a];
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; const h = new THREE.Group(); h.position.set(Math.cos(a) * 1.8, 0, Math.sin(a) * 1.8); h.rotation.y = -a;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.4, 5), mat(0xe3b52a)); rod.position.y = 1.55; h.add(rod);
+      const hm = mat(hCols[k]); const body = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, 0.8), hm); const head = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.4, 0.22), hm); head.position.set(0, 0.25, 0.42); head.rotation.x = 0.4; const hb = new THREE.Group(); hb.add(body, head); hb.position.y = 1.0; h.add(hb); spin.add(h); horses.push(hb); }
+    const cbulbs = []; for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; tmp.position.set(Math.cos(a) * 2.72, 2.38, Math.sin(a) * 2.72); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); cbulbs.push(new THREE.BoxGeometry(0.12, 0.12, 0.12).applyMatrix4(tmp.matrix)); }
+    spin.add(new THREE.Mesh(mergeGeometries(cbulbs), bulbMats[0]));
+    spinners.push((dt, t) => { spin.rotation.y += dt * 0.7; horses.forEach((h, k) => { h.position.y = 1.0 + Math.sin(t * 2.4 + k * 1.6) * 0.22; }); });
+
+    // kraampjes met gestreepte luifel
+    [["LOSE", "#ff5c9a"], ["IMBISS", "#ffd36a"], ["SCHIESSEN", "#5ce1ff"]].forEach(([s, c], i) => {
+      const bx = fair.x - 4.2 + i * 2.6, bz = fair.z + 4.2; const b = new THREE.Group(); b.position.set(bx, 0, bz);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.0, 1.4), mat([0xe8dcc0, 0xc9d6df, 0xe4c4b0][i])); body.position.y = 1.0; b.add(body);
+      const aw = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.0), mat(0xffffff, { map: stripe })); aw.position.set(0, 2.0, -0.8); aw.rotation.x = -0.35; b.add(aw);
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.9, 0.2), mat(0x5a3a22)); counter.position.set(0, 0.45, -0.72); b.add(counter);
+      root.add(noCol(b)); sign(s, c, 1.9, 0.45, bx, 2.45, bz - 0.72, Math.PI);
+    });
+    garland([new THREE.Vector3(fair.x - 5, 3.2, fair.z - 4.6), new THREE.Vector3(fair.x + 5, 3.2, fair.z - 4.6), new THREE.Vector3(fair.x + 5, 3.2, fair.z + 3.4), new THREE.Vector3(fair.x - 5, 3.2, fair.z + 3.4), new THREE.Vector3(fair.x - 5, 3.2, fair.z - 4.6)], 0.5);
+    [[-5, -4.6], [5, -4.6], [5, 3.4], [-5, 3.4]].forEach(([dx, dz]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.2, 0.08), mat(0x333333)); p.position.set(fair.x + dx, 1.6, fair.z + dz); root.add(noCol(p)); });
+    for (let i = 0; i < 9; i++) guest(fair.x - 4 + R() * 8, 0, fair.z - 4 + R() * 3, R() * 6.28, ["talk", "idle", "cheer"][i % 3], i + 3);
+  }
+
+  // ====================== 4. biertuin en Kneipe-terras langs de Muur (West) ======================
+  const zW = SUR.Z.wall;
+  function terrace(xa, xb, zc, name, col, n) {
+    const umb = canvasTex(64, 16, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#f4efe2" : col; g.fillRect(i * w / 8, 0, w / 8 + 1, h); } });
+    const wood = mat(0x8a6a44), tg = [];
+    const tables = Math.max(1, Math.round((xb - xa) / 4));
+    for (let i = 0; i < tables; i++) {
+      const x = xa + (i + 0.5) * (xb - xa) / tables;
+      [[0, 0.75, 0, 1.9, 0.06, 0.75], [0, 0.42, -0.62, 1.9, 0.05, 0.28], [0, 0.42, 0.62, 1.9, 0.05, 0.28], [-0.8, 0.37, 0, 0.06, 0.74, 0.6], [0.8, 0.37, 0, 0.06, 0.74, 0.6]].forEach(([dx, y, dz, w, h, d]) => { tmp.position.set(x + dx, y, zc + dz); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); tg.push(new THREE.BoxGeometry(w, h, d).applyMatrix4(tmp.matrix)); });
+      if (i % 2 === 0) { const u = new THREE.Group(); u.position.set(x, 0, zc); const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.4, 5), mat(0xdddddd)); pl.position.y = 1.2; const cn = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.55, 8, 1, true), mat(0xffffff, { map: umb, side: THREE.DoubleSide })); cn.position.y = 2.5; u.add(pl, cn); root.add(u); }
+      // bierpullen op tafel
+      for (let k = 0; k < 3; k++) { const g = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 6), basic(0xf2c040)); g.position.set(x - 0.6 + k * 0.6, 0.86, zc + (k % 2 ? 0.15 : -0.15)); root.add(noCol(g)); }
+      // gasten: staan en praten, proosten, een paar dansen
+      for (let k = 0; k < 3; k++) { const side = k % 2 ? 1 : -1; guest(x - 0.6 + k * 0.6, 0, zc + side * 0.95, side > 0 ? Math.PI : 0, k === 2 ? "cheer" : "talk", i * 3 + k); }
+    }
+    root.add(new THREE.Mesh(mergeGeometries(tg), wood));
+    const poles = [xa - 0.6, (xa + xb) / 2, xb + 0.6].map(x => new THREE.Vector3(x, 2.9, zc - 1.6));
+    const poles2 = [xa - 0.6, (xa + xb) / 2, xb + 0.6].map(x => new THREE.Vector3(x, 2.9, zc + 1.6));
+    [...poles, ...poles2].forEach(v => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.9, 0.07), mat(0x333333)); p.position.set(v.x, 1.45, v.z); root.add(p); });
+    garland(poles, 0.4); garland(poles2, 0.4); garland([poles[0], poles2[0]], 0.3); garland([poles[2], poles2[2]], 0.3);
+    sign(name, "#ffd36a", 2.6, 0.6, xb + 1.6, 2.4, zc - 0.4, -Math.PI / 2 - 0.6);
+    for (let k = 0; k < 2; k++) guest(xb + 0.4, 0, zc - 0.6 + k * 1.0, Math.PI, "dance", 20 + k);
+  }
+  terrace(13, 25, zW + 4.4, "BIERGARTEN", "#2f8a3e", 3);
+  terrace(-31, -22, zW + 4.0, "KNEIPE", "#c42a1f", 2);
+
+  // ====================== 5. lichtbundels boven het Westen ======================
+  const beams = [];
+  const beamGeo = new THREE.ConeGeometry(2.6, 70, 14, 1, true); beamGeo.rotateX(Math.PI); beamGeo.translate(0, 35, 0);
+  [[-6.5, 40, 0xbfe6ff], [SUR.fair ? SUR.fair.x - 3 : 20, 46, 0xffc0e0], [-30, 50, 0xfff2c0]].forEach(([x, z, c], i) => {
+    const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const b = new THREE.Mesh(beamGeo, m); b.position.set(x, 8, z); root.add(noCol(b)); beams.push({ b, ph: i * 2.1 });
+  });
+  spinners.push((dt, t) => beams.forEach(o => { o.b.rotation.z = Math.sin(t * 0.25 + o.ph) * 0.55; o.b.rotation.x = -0.35 + Math.sin(t * 0.18 + o.ph * 1.7) * 0.22; }));
+
+  // ====================== 6. reclame-luchtschip ======================
+  const blimp = new THREE.Group(); root.add(noCol(blimp));
+  const env = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), mat(0xe8e6e0)); env.scale.set(5.5, 1.5, 1.5); blimp.add(env);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.52, 3.2, 16, 1, true), mat(0xc42a1f)); band.rotation.z = Math.PI / 2; band.scale.set(1, 1, 1); blimp.add(band);
+  const gond = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 0.5), mat(0x2a2a2a)); gond.position.y = -1.55; blimp.add(gond);
+  [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(([y, z]) => { const fin = new THREE.Mesh(new THREE.BoxGeometry(1.4, y ? 1.1 : 0.06, z ? 1.1 : 0.06), mat(0xc42a1f)); fin.position.set(-4.8, y * 0.9, z * 0.9); blimp.add(fin); });
+  const bt = canvasTex(256, 48, (g, w, h) => { g.fillStyle = "#c42a1f"; g.fillRect(0, 0, w, h); g.font = `700 ${h * 0.7}px Oswald, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText("BERLIN TAG UND NACHT", w / 2, h / 2 + 1); });
+  [1, -1].forEach(s => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.6), basic(0xffffff, { map: bt })); pl.position.set(0, 0, s * 1.53); if (s < 0) pl.rotation.y = Math.PI; blimp.add(pl); });
+  spinners.push((dt, t) => { const a = t * 0.03; blimp.position.set(Math.cos(a) * 34, 26 + Math.sin(t * 0.4) * 0.6, 62 + Math.sin(a) * 14); blimp.rotation.y = -a - Math.PI / 2 + Math.PI; });
+
+  // ====================== 7. vuurwerk boven het Westen ======================
+  const fw = [];
+  for (let i = 0; i < 3; i++) {
+    const n = 70, g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.55, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    pts.visible = false; pts.frustumCulled = false; root.add(noCol(pts));
+    fw.push({ pts, n, t: -(2 + i * 3.5), o: new THREE.Vector3(), dirs: Array.from({ length: n }, () => new THREE.Vector3(R() - 0.5, R() - 0.5, R() - 0.5).normalize().multiplyScalar(0.7 + R() * 0.5)) });
+  }
+
+  // ====================== update ======================
+  let flick = 0;
+  return {
+    group: root,
+    // geeft het aantal vuurwerkknallen in dit frame terug (voor het geluid)
+    update(dt, t) {
+      if (!root.visible) return 0;
+      spinners.forEach(f => f(dt, t));
+      people.forEach(o => { const A = o.p.userData.A; if (!A) return;
+        if (o.kind === "dance") o.p.position.y = o.y0 + Math.abs(Math.sin(t * 6.4 + o.ph)) * 0.06;
+        else { o.swap -= dt; if (o.swap < 0) { o.swap = 3 + Math.random() * 6; const r = Math.random(); A.play(r < 0.2 ? "cheer" : r < 0.6 ? "talk" : "idle", 0.4); } }
+        A.update(dt); });
+      flick -= dt; if (flick < 0) { flick = 0.05 + Math.random() * 0.25; signs.forEach(s => { s.m.color.setScalar(Math.random() < 0.18 ? 0.25 : 1); }); }
+      let booms = 0;
+      fw.forEach(f => {
+        f.t += dt;
+        if (f.t < 0) { f.pts.visible = false; return; }
+        if (!f.pts.visible) { f.pts.visible = true; booms++; f.o.set(-40 + Math.random() * 80, 18 + Math.random() * 9, 46 + Math.random() * 28); f.pts.material.color.setHex(BULB_COLS[Math.floor(Math.random() * BULB_COLS.length)]); }
+        const k = f.t, a = f.pts.geometry.attributes.position;
+        for (let i = 0; i < f.n; i++) { const d = f.dirs[i]; a.array[i * 3] = f.o.x + d.x * k * 5; a.array[i * 3 + 1] = f.o.y + d.y * k * 5 - k * k * 0.9; a.array[i * 3 + 2] = f.o.z + d.z * k * 5; }
+        a.needsUpdate = true; f.pts.material.opacity = Math.max(0, 1 - k / 2.2);
+        if (k > 2.3) f.t = -(3 + Math.random() * 9);
+      });
+      return booms;
+    },
+  };
+}

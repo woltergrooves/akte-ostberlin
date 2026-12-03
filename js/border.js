@@ -56,10 +56,18 @@ export function buildSurroundings(D, K) {
     for (let k = 0; k < 2; k++) { tmp.position.set(x + (R() - 0.5) * 2.4, fl * 1.15 + 0.9, z + (R() - 0.5) * 2.4); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); add(roof, new THREE.BoxGeometry(0.32, 1, 0.32).applyMatrix4(tmp.matrix)); }
   }
   // ---------- West-Berlijn (Wedding) achter de Muur ----------
+  // kermis (Rummel) op twee blokken vrijhouden; daken van de eerste rij onthouden voor west.js (feest, neon)
+  out.fair = { x: 3.5 * CELL, z: 7.5 * CELL };
+  out.front = [];
   for (let bx = -11; bx <= 11; bx++) for (let bz = 6; bz <= 12; bz++) {
-    const x = bx * CELL, z = bz * CELL; const fl = 4 + Math.floor(R() * 3);
-    if (R() < 0.08) continue;
-    block(x, z, W, W, fl * 1.15 + 0.4, westTex[Math.floor(R() * westTex.length)], bz === 6 ? Math.PI : Math.floor(R() * 4) * Math.PI / 2);
+    const x = bx * CELL, z = bz * CELL; let fl = 4 + Math.floor(R() * 3);
+    const skip = R() < 0.08;
+    if ((bx === 3 || bx === 4) && (bz === 7 || bz === 8)) continue;
+    if (bx === -1 && bz === 6) fl = 5; // dakterras met feest
+    else if (skip) continue;
+    const h = fl * 1.15 + 0.4;
+    block(x, z, W, W, h, westTex[Math.floor(R() * westTex.length)], bz === 6 ? Math.PI : Math.floor(R() * 4) * Math.PI / 2);
+    if (bz === 6) out.front.push({ bx, x, z, h, w: W });
   }
   parts.forEach((geos, m) => { const me = new THREE.Mesh(mergeGeometries(geos, false), m); me.receiveShadow = true; me.castShadow = false; D.add(me); geos.forEach(g => g.dispose()); });
 
@@ -191,7 +199,7 @@ function facadeWest(canvasTex, color, floors, seed) {
         for (let k = 0; k < 2; k++) { g.fillStyle = "#2a3238"; g.fillRect(12 + k * 124, f * fh + fh * 0.35, 108, fh * 0.6); g.fillStyle = cols[Math.floor(r() * 4)]; g.fillRect(8 + k * 124, f * fh + fh * 0.18, 116, fh * 0.18); g.fillStyle = "rgba(255,255,255,.6)"; for (let s = 0; s < 116; s += 12) g.fillRect(8 + k * 124 + s, f * fh + fh * 0.18, 6, fh * 0.18); }
         continue;
       }
-      for (let c = 0; c < 4; c++) { const x = c * w / 4 + 10, y = f * fh + fh * 0.2; const lit = r() < 0.3; g.fillStyle = lit ? "#f0d08a" : "#3a4248"; g.fillRect(x, y, w / 4 - 20, fh * 0.55); g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect(x - 2, y + fh * 0.55, w / 4 - 16, 3); }
+      for (let c = 0; c < 4; c++) { const x = c * w / 4 + 10, y = f * fh + fh * 0.2; const lit = r() < 0.55; g.fillStyle = lit ? ["#f6d98e", "#ffc98a", "#ffe9b0", "#ff9fc4"][Math.floor(r() * 4)] : "#3a4248"; g.fillRect(x, y, w / 4 - 20, fh * 0.55); g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect(x - 2, y + fh * 0.55, w / 4 - 16, 3); }
     }
   });
 }
