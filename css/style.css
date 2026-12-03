@@ -99,7 +99,7 @@ body.sheet-open #sheet{max-height:calc(100vh - var(--st) - var(--sb) - 240px)}
 .grab{display:none}
 #sheetBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 22px;position:relative}
 
-.modal{position:fixed;inset:0;z-index:55;background:rgba(10,12,8,.72);display:none;align-items:center;justify-content:center;padding:calc(var(--st) + 14px) 12px calc(var(--sb) + 14px)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(10,12,8,.72);display:none;align-items:center;justify-content:center;padding:calc(var(--st) + 14px) 12px calc(var(--sb) + 14px)}
 .modal.open{display:flex}
 #modalCard{width:100%;max-width:500px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 18px 18px;position:relative;box-shadow:6px 6px 0 rgba(0,0,0,.6);animation:in .22s steps(4);border-top:6px solid var(--red)}
 .modal.wide #modalCard{max-width:580px}
@@ -575,40 +575,3 @@ body.walking #labels .lbl3d{opacity:.92}
 .clip h3{font:700 21px/1.15 "EB Garamond",Georgia,serif;margin:10px 12px 6px}
 .clip p{font:italic 400 15px/1.4 "EB Garamond",Georgia,serif;margin:0 12px;color:#3a3226}
 .tag.sev0{color:#777} .tag.sev1{color:#8a5a00} .tag.sev2{color:#b3501e} .tag.sev3{color:#fff;background:var(--red);padding:1px 4px}
-
-/* ---------- fase 5e: Aufbau 1950–1983 (doorlopende kalender) ---------- */
-body.aufbau #nav,body.aufbau #coach{display:none!important}
-.abdate{font-size:17px!important}.abdate b{color:var(--amber);font-weight:500}
-.abspd{display:flex;gap:4px;margin:6px 0 2px}
-.abspd button{all:unset;cursor:pointer;flex:1;text-align:center;background:var(--tape);color:#cfcfc4;font:400 18px/1 var(--mono);padding:5px 0 4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.6),1px 1px 0 rgba(0,0,0,.4)}
-.abspd button.on{background:var(--amber);color:#111;box-shadow:inset 0 -2px 0 #8a5a10,0 0 8px rgba(255,178,58,.5)}
-.abres{display:flex;justify-content:space-between;margin-top:6px;font:400 15px/1 var(--mono);color:#c8c9b5}
-.abres b{color:var(--lcd);font-weight:400}
-#abBar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 6px calc(var(--sb) + 6px);background:linear-gradient(180deg,var(--steel3) 0,var(--steel2) 3px,var(--steel) 100%);border-top:2px solid var(--edge-lo);box-shadow:inset 1px 1px 0 var(--edge-hi)}
-#abTick{background:var(--telex);color:#2a2618;font:400 16px/1.15 var(--mono);padding:5px 8px 4px;margin:0 -6px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #b8ad80}
-#abTick.fl{animation:abfl .9s}
-@keyframes abfl{0%{background:var(--amber)}100%{background:var(--telex)}}
-.abbtn{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.abbtn button{all:unset;cursor:pointer;text-align:center;background:var(--tape);color:#ddd;font:500 12px var(--head);letter-spacing:1.2px;text-transform:uppercase;padding:10px 1px 8px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.6),2px 2px 0 rgba(0,0,0,.4);position:relative}
-.abbtn button b{position:absolute;top:-6px;right:-3px;background:var(--red);color:#fff;font:700 11px/1 var(--head);padding:3px 5px;letter-spacing:0}
-.abbtn #abPriv{background:#3d2a1e}
-.abop{background:var(--paper);color:var(--ink);padding:10px 11px;margin:8px 0;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
-.abop.on{background:#efe9d4;border-left:4px solid var(--amber)}
-.abop .abh{display:flex;gap:8px;align-items:center}.abop p{margin:6px 0;font-size:14px}.abop small{color:var(--ink2);display:block;margin-top:4px}
-.abop .next{margin-top:8px}
-.abp{height:10px;background:#2a2620;margin-top:8px}.abp i{display:block;height:100%;background:var(--amber);transition:width .2s linear}
-.ablog{margin:6px 0;padding-left:18px;font-size:13.5px}.ablog li{margin:2px 0}
-.ch.priv{border-left:4px solid #6b3a1e}
-.ch.done{opacity:.6}
-.ch .cost{display:block;margin-top:4px;font:400 15px/1 var(--mono);color:var(--red-d)}
-.ch:disabled{opacity:.5}
-body.aufbau #sheet,body.aufbau.sheet-open #sheet{bottom:calc(var(--sb) + 94px);max-height:calc(100vh - var(--sb) - var(--st) - 270px)}
-body.aufbau #viewBtn{top:calc(var(--st) + 146px)}
-@media (max-height:500px){
-  body.aufbau .abspd{position:absolute;top:calc(var(--st) + 7px);left:190px;right:150px;margin:0}
-  body.aufbau .abspd button{padding:3px 0 2px}
-  body.aufbau #abTick{font-size:14px;padding:3px 8px 2px;margin-bottom:4px}
-  body.aufbau .abbtn button{padding:7px 1px 5px}
-  body.aufbau #sheet,body.aufbau.sheet-open #sheet{bottom:calc(var(--sb) + 66px);max-height:calc(100vh - var(--sb) - var(--st) - 170px)}
-  body.aufbau #viewBtn{top:calc(var(--st) + 106px)}
-}

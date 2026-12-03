@@ -1479,10 +1479,6 @@ export function createWorld(container, H, M = {}) {
     cinematic(kind, data, cb) { if (film) filmEnd(); if (hands.holding()) hands.phoneDown(); filmStart(kind, data || {}, cb); },
     inFilm: () => !!film,
     setRinging(b) { ringing = b; },
-    // fase 5e: opbouw van het kantoor (Aufbau 1950–1983): objecten verschijnen pas als ze zijn aangeschaft
-    setBuild(o) { const m = { tw, cab, radio, pin: pinG, kas, photo, book, news }; Object.keys(m).forEach(k => { m[k].visible = !o || o[k] !== false; }); },
-    // fase 5e: vóór 13 augustus 1961 stond er geen Muur
-    setBorder(b) { if (SUR.group) SUR.group.visible = !!b; },
     setOffice({ folders: n, badges, caseOpen, date, month }) {
       setFolders(n); officeBadges = badges || {}; caseF.visible = !!caseOpen;
       if (calText[0] !== date || calText[1] !== month) { calText = [date, month]; drawCal(); }

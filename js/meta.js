@@ -27,8 +27,7 @@ export const ARCHIVE = [
   ["Bornholmer Straße", "On the evening of 9 November 1989 the crowd at the Bornholmer Straße crossing grew by the minute. At about half past eleven the officer in charge gave the order to open the barrier."],
   ["15 January 1990", "Citizens forced their way into the Ministry headquarters on Normannenstraße. In the months before, offices across the country had already been occupied to stop the shredding."],
   ["The Stasi Records Act", "From 2 January 1992 anyone could ask to read the file the Ministry had kept on them. More than three million people have done so."],
-  ["The torn files", "Thousands of sacks of torn paper were found. Since the 1990s, archivists have been fitting the scraps back together, page by page."],,
-  ["Republikflucht", "Between the founding of the GDR in 1949 and the building of the Wall in August 1961, somewhere between 2.7 and 3 million people left for the West, most of them through Berlin, where the sector border was still open. After 13 August 1961, leaving without permission became a crime under the Passgesetz, and from 1968 under §213 of the criminal code."]
+  ["The torn files", "Thousands of sacks of torn paper were found. Since the 1990s, archivists have been fitting the scraps back together, page by page."],
 ];
 
 export const MODS = {
