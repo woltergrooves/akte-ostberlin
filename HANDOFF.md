@@ -72,5 +72,15 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `assets.js`: figuren `MATS.smooth`, normalen berekend als ze ontbreken (anders zwart).
 - Test 21 nov: lopen (toetsen + touch-joystick), binnen lopen, filmpjes, 9 november, geen consolefouten.
 
-## Volgende fase: FASE 5 (de wijk leeft)
+## Fase 5b (3 dec): West-Berlijn leeft + straten
+- `js/west.js` → `buildWest(D, K, SUR, {person, tint})`; `update(dt, t)` geeft het aantal vuurwerkknallen terug. Dakfeest op pand bx=-1 van de eerste rij (vast 5 verdiepingen): vlonder, reling, lampjesslingers, dj met ledjes, dansers (nieuwe clip `dance` in `anim.js`). Neonborden op daken (`SUR.front`), sommige flikkeren. Kermis op de vrijgehouden cellen bx 3–4, bz 7–8 (`SUR.fair`): reuzenrad (rad in XY-vlak, gondels blijven recht, looplicht), draaimolen, kraampjes. Biergarten (x 13–25) en Kneipe (x −31…−22) aan de westkant van de Muur. Lichtbundels (additief), luchtschip „BERLIN TAG UND NACHT“, vuurwerk.
+- `border.js`: meer verlichte ramen in het Westen; `out.front` (daken eerste rij) en `out.fair`.
+- `audio.js`: `westMusic(level)` = gedempte Italo-disco (122 bpm, lowpass), volume naar afstand tot de Muur (berekend in de loop van `world.js`), alleen als de AudioContext al loopt. `boom(level)` bij vuurwerk.
+- `js/street.js`: `dressStreets()` (goot, zebrapaden, plassen, olievlekken, bladeren, groene Plumpen, straatnaambordjes met Prenzlauer-Berg-namen, verkeersborden, oranje prullenbakken aan lantaarns, paaltjes; samengevoegd, `noCol`) en `wasteLot()` voor braakliggende kavels (brandmuur met verbleekte reclame, schuur, kolenhoop, onkruid, hek).
+- Testen: `/tmp/akt/shot.mjs` start zelf een Node-server (geen achtergrondproces, dat wordt geweigerd) en maakt screenshots uit een JSON-lijst; testkopie zet `window.__akw = { PL, controls, dCam, setWalking, setMode }`. `viewer.html` in de testkopie toont losse modellen.
+
+## Volgende fase: FASE 5c (modellen en wereld topperdetop)
+Wens van Sam: straten en modellen nog veel mooier. Te doen: auto's en tram in `tools/build-models.mjs` meer detail (wieldoppen, meer segmenten, chroomlijsten, kentekens met tekst); figuren meer variatie (kapsels, hoeden, tassen); gevels met meer variatie in de begane grond (winkels, portieken, hofpoorten); bomen met boomspiegel en hekje; geparkeerde auto's waar ruimte is. Daarna FASE 5 (dag/nacht: het West-neon en het dakfeest komen 's nachts pas echt tot hun recht), zie `ROADMAP.md`.
+
+## Daarna: FASE 5 (de wijk leeft)
 Zie `ROADMAP.md`. Bouwt nu voort op de loopmodus: dag/nacht (lantaarngloed en `night`-uniform zijn er al), weer, bewoners als personages met hun naam boven het hoofd als je dichtbij bent. Nog open uit fase 4: ramen/deuren die opengaan en lichten 's avonds (past goed bij dag/nacht in fase 5), eventueel echte `.glb`-clips. Kleine RPG-wensen: balans van XP, meer soorten gunsten, gesprekskeuzes in de Kneipe en de Kaufhalle.

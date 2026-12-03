@@ -180,6 +180,20 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 - [x] Bomen met bladkaarten, kale takken in de winter; gloed rond de lantaarns
 - [x] Figuren met gladde belichting (normalen berekend)
 
+## ✅ Fase 5b: West-Berlijn leeft + straten (3 dec)
+
+- [x] Feest aan de overkant: dakfeest met dansers, neon op de daken, kermis met reuzenrad en draaimolen, biertuin en Kneipe, lichtbundels, luchtschip, vuurwerk
+- [x] Gedempte discomuziek uit het Westen, harder naarmate je dichter bij de Muur bent
+- [x] Straten: goot, zebrapaden, plassen, olievlekken, Plumpen, straatnaambordjes, verkeersborden, prullenbakken, paaltjes
+- [x] Braakliggende kavels: brandmuur, schuur, kolenhoop, onkruid, hek
+
+## Fase 5c: Modellen en wereld nog mooier
+
+- [ ] Auto's en tram met meer detail
+- [ ] Figuren met meer variatie (kapsels, hoeden, tassen)
+- [ ] Gevels: winkels, portieken en hofpoorten in de begane grond
+- [ ] Bomen met boomspiegel, geparkeerde auto's
+
 ## Fase 5: De wijk leeft
 
 - [ ] Bewoners lopen echt rond als personages. Tik op iemand op straat om het dossier te openen.
