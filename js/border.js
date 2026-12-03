@@ -57,19 +57,21 @@ export function buildSurroundings(D, K) {
   }
   // ---------- West-Berlijn (Wedding) achter de Muur ----------
   // kermis (Rummel) op twee blokken vrijhouden; daken van de eerste rij onthouden voor west.js (feest, neon)
-  out.fair = { x: 3.5 * CELL, z: Math.ceil((out.WALL_Z + 12) / CELL) * CELL + 1.5 * CELL };
+  out.fair = { x: 3.5 * CELL, z: Math.ceil((out.WALL_Z + 12) / CELL) * CELL + 4.5 * CELL };
+  out.west = []; out.westZ0 = Math.ceil((out.WALL_Z + 12) / CELL) * CELL; out.cellW = W;
   out.front = [];
   const WZ0 = Math.ceil((out.WALL_Z + 12) / CELL) * CELL;   // eerste rij West: een straat achter de Grenzmauer, op het grondraster
   const wz = bz => WZ0 + (bz - 6) * CELL;
   for (let bx = -11; bx <= 11; bx++) for (let bz = 6; bz <= 12; bz++) {
     const x = bx * CELL, z = wz(bz); let fl = 4 + Math.floor(R() * 3);
     const skip = R() < 0.08;
-    if ((bx === 3 || bx === 4) && (bz === 7 || bz === 8)) continue;
+    if ((bx === 3 || bx === 4) && (bz === 10 || bz === 11)) continue;
     if (bx === -1 && bz === 6) fl = 5; // dakterras met feest
     else if (skip) continue;
     const h = fl * 1.15 + 0.4;
     block(x, z, W, W, h, westTex[Math.floor(R() * westTex.length)], bz === 6 ? Math.PI : Math.floor(R() * 4) * Math.PI / 2);
     if (bz === 6) out.front.push({ bx, x, z, h, w: W });
+    out.west.push({ bx, bz, x, z, h });
   }
   parts.forEach((geos, m) => { const me = new THREE.Mesh(mergeGeometries(geos, false), m); me.receiveShadow = true; me.castShadow = false; D.add(me); geos.forEach(g => g.dispose()); });
 

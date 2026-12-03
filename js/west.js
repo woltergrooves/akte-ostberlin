@@ -99,15 +99,15 @@ export function buildWest(D, K, SUR, P) {
     guest(x0, y, z0 + hw - 1.1, Math.PI, "dance", 0); // dj
     spinners.push((dt, t) => { const b = Math.floor(t * 4.1); leds.forEach((l, i) => { l.visible = ((b + i * 3) % 5) < 3; }); });
     // dansers, naar het Oosten gekeerd (de Muur, de wachttorens)
-    for (let i = 1; i < 10; i++) { const a = i * 2.4, r = 0.35 + (i % 3) * 0.45; guest(x0 + Math.cos(a) * r * 1.6, y, z0 - 0.2 + Math.sin(a) * r, Math.PI + (R() - 0.5) * 1.4, "dance", i); }
+    for (let i = 1; i < 7; i++) { const a = i * 2.4, r = 0.35 + (i % 3) * 0.45; guest(x0 + Math.cos(a) * r * 1.6, y, z0 - 0.2 + Math.sin(a) * r, Math.PI + (R() - 0.5) * 1.4, "dance", i); }
     // grote neon aan de voorkant
-    sign("DISCO", "#ff4fa0", 3.3, 0.95, x0, club.h - 0.9, z0 - club.w / 2 - 0.08, Math.PI, true);
+    sign("TANZBAR", "#ff6a9a", 3.0, 0.8, x0, club.h - 0.9, z0 - club.w / 2 - 0.08, Math.PI, false);
   }
 
   // ====================== 2. neon op de andere daken van de eerste rij ======================
   const TXT = [["KINO", "#5ce1ff"], ["BAR", "#ffd36a"], ["HOTEL", "#ff6a4f"], ["TANZ", "#c48dff"], ["CAFÉ", "#8dff6a"], ["BIER", "#ffd36a"], ["JAZZ", "#5ce1ff"]];
   let ti = 0;
-  SUR.front.filter(f => f !== club && Math.abs(f.bx) <= 9 && (f.bx % 3 === 0 || f.bx === 2)).forEach((f, i) => { const [s, c] = TXT[ti++ % TXT.length]; roofSign(f, s, c, i % 3 === 1); });
+  (SUR.west || []).filter(f => !(club && f.bx === club.bx && f.bz === 6) && Math.abs(f.bx) <= 10 && (f.bx * 7 + f.bz * 5) % 9 === 0).forEach((f, i) => { const [s, c] = TXT[ti++ % TXT.length]; roofSign({ ...f, w: SUR.cellW }, s, c, false); });
 
   // ====================== 3. kermis (Rummel) met reuzenrad en draaimolen ======================
   const fair = SUR.fair;
@@ -190,37 +190,41 @@ export function buildWest(D, K, SUR, P) {
     sign(name, "#ffd36a", 2.6, 0.6, xb + 1.6, 2.4, zc - 0.4, -Math.PI / 2 - 0.6);
     for (let k = 0; k < 2; k++) guest(xb + 0.4, 0, zc - 0.6 + k * 1.0, Math.PI, "dance", 20 + k);
   }
-  terrace(14, 27, zW + 4.4, "BIERGARTEN", "#2f8a3e", 3);
-  terrace(-33, -23, zW + 4.0, "KNEIPE", "#c42a1f", 2);
+    terrace(-33, -23, zW + 4.0, "KNEIPE", "#c42a1f", 2);
 
-  // ====================== 5. lichtbundels boven het Westen ======================
-  const F0 = SUR.front.length ? SUR.front[0].z : SUR.Z.wall + 12;
-  const beams = [];
-  const beamGeo = new THREE.ConeGeometry(2.6, 70, 14, 1, true); beamGeo.rotateX(Math.PI); beamGeo.translate(0, 35, 0);
-  [[club ? club.x : -9, F0 + 1, 0xbfe6ff], [SUR.fair ? SUR.fair.x - 3 : 20, SUR.fair ? SUR.fair.z - 2 : F0 + 8, 0xffc0e0], [-40, F0 + 12, 0xfff2c0]].forEach(([x, z, c], i) => {
-    const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
-    const b = new THREE.Mesh(beamGeo, m); b.position.set(x, 8, z); root.add(noCol(b)); beams.push({ b, ph: i * 2.1 });
-  });
-  spinners.push((dt, t) => beams.forEach(o => { o.b.rotation.z = Math.sin(t * 0.25 + o.ph) * 0.55; o.b.rotation.x = -0.35 + Math.sin(t * 0.18 + o.ph * 1.7) * 0.22; }));
-
-  // ====================== 6. reclame-luchtschip ======================
-  const blimp = new THREE.Group(); root.add(noCol(blimp));
-  const env = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), mat(0xe8e6e0)); env.scale.set(5.5, 1.5, 1.5); blimp.add(env);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.52, 3.2, 16, 1, true), mat(0xc42a1f)); band.rotation.z = Math.PI / 2; band.scale.set(1, 1, 1); blimp.add(band);
-  const gond = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 0.5), mat(0x2a2a2a)); gond.position.y = -1.55; blimp.add(gond);
-  [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(([y, z]) => { const fin = new THREE.Mesh(new THREE.BoxGeometry(1.4, y ? 1.1 : 0.06, z ? 1.1 : 0.06), mat(0xc42a1f)); fin.position.set(-4.8, y * 0.9, z * 0.9); blimp.add(fin); });
-  const bt = canvasTex(256, 48, (g, w, h) => { g.fillStyle = "#c42a1f"; g.fillRect(0, 0, w, h); g.font = `700 ${h * 0.7}px Oswald, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText("BERLIN TAG UND NACHT", w / 2, h / 2 + 1); });
-  [1, -1].forEach(s => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.6), basic(0xffffff, { map: bt })); pl.position.set(0, 0, s * 1.53); if (s < 0) pl.rotation.y = Math.PI; blimp.add(pl); });
-  spinners.push((dt, t) => { const a = t * 0.03; blimp.position.set(Math.cos(a) * 44, 28 + Math.sin(t * 0.4) * 0.6, F0 + 26 + Math.sin(a) * 16); blimp.rotation.y = -a - Math.PI / 2 + Math.PI; });
-
-  // ====================== 7. vuurwerk boven het Westen ======================
-  const fw = [];
-  for (let i = 0; i < 3; i++) {
-    const n = 70, g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.55, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    pts.visible = false; pts.frustumCulled = false; root.add(noCol(pts));
-    fw.push({ pts, n, t: -(2 + i * 3.5), o: new THREE.Vector3(), dirs: Array.from({ length: n }, () => new THREE.Vector3(R() - 0.5, R() - 0.5, R() - 0.5).normalize().multiplyScalar(0.7 + R() * 0.5)) });
+  // ====================== 5. gewoon stadsleven in heel West-Berlijn ======================
+  const CW = SUR.cellW || 3.75, CS = (SUR.west && SUR.west.length > 1) ? Math.abs(SUR.west[1].z - SUR.west[0].z) : 9.5;
+  const blocks = (SUR.west || []).filter(b => Math.abs(b.bx) <= 9);
+  const pick = (n, seed) => { const r = rng(seed), out = [], used = new Set(); for (let k = 0; k < n * 4 && out.length < n; k++) { const b = blocks[Math.floor(r() * blocks.length)]; if (!b || used.has(b)) continue; used.add(b); out.push(b); } return out; };
+  // lichtreclame boven de winkels, aan de straatkant (−z)
+  const SHOPS = [["APOTHEKE", "#7dff6a"], ["IMBISS", "#ffd36a"], ["EIS-CAFÉ", "#ff9ac4"], ["LOTTO", "#ffd36a"], ["KINO", "#5ce1ff"], ["BÜCHER", "#ffffff"], ["BAR", "#ff6a4f"], ["DROGERIE", "#5ce1ff"], ["PIZZERIA", "#ff6a4f"], ["SCHALLPLATTEN", "#c48dff"], ["BÄCKEREI", "#ffd36a"], ["RESTAURANT", "#ffffff"]];
+  pick(26, 77).forEach((b, i) => { const [t, c] = SHOPS[i % SHOPS.length], sd = i % 2 ? -1 : 1; sign(t, c, Math.min(2.6, 0.9 + t.length * 0.14), 0.4, b.x + (i % 4 < 2 ? 0.7 : -0.7), 2.25, b.z + sd * (CW / 2 + 0.08), sd < 0 ? Math.PI : 0, false); });
+  // terrasjes op de stoep: tafeltje, parasol, lampjes, gasten
+  function cafe(x, z, col, i) {
+    const umb = canvasTex(64, 16, (g, w, h) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? "#f4efe2" : col; g.fillRect(k * w / 8, 0, w / 8 + 1, h); } });
+    [-0.75, 0.75].forEach((dx, k) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 10), mat(0xe8e4da)); t.position.set(x + dx, 0.72, z); root.add(noCol(t)); const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.72, 5), mat(0x555555)); leg.position.set(x + dx, 0.36, z); root.add(noCol(leg));
+      const u = new THREE.Group(); u.position.set(x + dx, 0, z); const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.1, 5), mat(0xdddddd)); pl.position.y = 1.05; const cn = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.35, 8, 1, true), mat(0xffffff, { map: umb, side: THREE.DoubleSide })); cn.position.y = 2.15; u.add(pl, cn); root.add(noCol(u));
+      guest(x + dx + 0.35, 0, z - 0.25, -Math.PI / 2 - 0.4, k ? "talk" : "idle", i * 2 + k); });
+    garland([new THREE.Vector3(x - 1.6, 2.4, z - 0.6), new THREE.Vector3(x + 1.6, 2.4, z - 0.6)], 0.25);
   }
+  pick(10, 4242).forEach((b, i) => cafe(b.x, b.z + (i % 2 ? -1 : 1) * (CW / 2 + 0.75), ["#c42a1f", "#2f8a3e", "#2a62b8", "#e3b52a"][i % 4], 40 + i));
+  // wandelaars op de stoepen van de oost-weststraten
+  const movers = [];
+  for (let i = 0; i < 18; i++) {
+    const row = 6 + (i % 6), z = (SUR.westZ0 || F0Z()) + (row - 6) * CS - CW / 2 - 0.55 - (i % 2) * 0.35;
+    const p = guest(-40 + ((i * 37) % 80), 0, z, 0, "walk", 60 + i); if (!p) continue;
+    const o = people.pop(); movers.push({ p, dir: i % 3 ? 1 : -1, speed: 0.55 + (i % 4) * 0.12 }); p.userData.A && p.userData.A.play("walk", 0, 1, (i % 5) / 5);
+  }
+  // auto's in kleuren die je in het Oosten niet ziet
+  const cars = [];
+  const carCols = [0xd42a1f, 0xf2c230, 0xf4f1ea, 0x3a7ad8, 0x2f8a3e, 0xff7a1c, 0x1d1d1d, 0x8ab0d8];
+  for (let i = 0; i < 10 && P.car; i++) {
+    const c = P.car(); if (!c) break; c.scale.setScalar(0.5); c.traverse(o => { if (o.isMesh && o.material.userData && o.material.userData.paint) o.material.color.setHex(carCols[i % carCols.length]); });
+    const row = 6 + (i % 5), dir = i % 2 ? 1 : -1, zc = (SUR.westZ0 || F0Z()) + (row - 6) * CS + CS / 2 + dir * 0.75;
+    c.position.set(-45 + ((i * 23) % 90), 0, zc); c.rotation.y = dir > 0 ? 0 : Math.PI; root.add(noCol(c)); cars.push({ c, dir, speed: 3 + (i % 3) });
+  }
+  function F0Z() { return SUR.front.length ? SUR.front[0].z : SUR.Z.wall + 12; }
+  const fw = [];
 
   // ====================== update ======================
   let flick = 0;
@@ -235,6 +239,8 @@ export function buildWest(D, K, SUR, P) {
         else { o.swap -= dt; if (o.swap < 0) { o.swap = 3 + Math.random() * 6; const r = Math.random(); A.play(r < 0.2 ? "cheer" : r < 0.6 ? "talk" : "idle", 0.4); } }
         A.update(dt); });
       flick -= dt; if (flick < 0) { flick = 0.05 + Math.random() * 0.25; signs.forEach(s => { s.m.color.setScalar(Math.random() < 0.18 ? 0.25 : 1); }); }
+      movers.forEach(m => { const x = m.p.position.x + m.dir * m.speed * dt; if (x > 50 || x < -50) { m.dir = -m.dir; } else m.p.position.x = x; m.p.rotation.y = m.dir > 0 ? Math.PI / 2 : -Math.PI / 2; const A = m.p.userData.A; if (A) { A.play("walk", 0.3, m.speed / 0.85); A.update(dt); } });
+      cars.forEach(o => { o.c.position.x += o.dir * o.speed * dt; if (o.c.position.x > 60) o.c.position.x = -60; if (o.c.position.x < -60) o.c.position.x = 60; });
       let booms = 0;
       fw.forEach(f => {
         f.t += dt;

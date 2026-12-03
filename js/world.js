@@ -948,7 +948,7 @@ export function createWorld(container, H, M = {}) {
   const WI = createWalkInput(renderer.domElement);
   const wCam = new THREE.PerspectiveCamera(62, 1, 0.08, 420);
   let walking = true;
-  const WEST = buildWest(D, { canvasTex, mat, lam }, SUR, { person, tint });   // feest aan de overkant
+  const WEST = buildWest(D, { canvasTex, mat, lam }, SUR, { person, tint, car: () => instance(M, "wartburg353") });   // stadsleven aan de overkant
   const player = person(0x2f2f33, 0, "fig_stasi"); D.add(player);
   player.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const mfsB = BUILDINGS.find(b => b.id === "mfs");
@@ -1323,7 +1323,7 @@ export function createWorld(container, H, M = {}) {
       }
       { const booms = WEST.update(dt, t); let lv = 0;
         if (!film) { const z = walking ? PL.z : controls.target.z; lv = Math.max(0, Math.min(1, (z + 8) / 26)); lv *= lv; if (!walking) lv *= 0.5; if (finale && z > SUR.Z.wall - 1) lv = 1; }
-        westMusic(lv); if (booms) boom(lv * 0.8); }
+        westMusic(lv * 0.6); if (booms) boom(lv * 0.8); }
       if (film) filmTick(dt);
       const walkView = walking && !film;
       if (walkView) walkTick(dt, t); else if (interact) { interact = null; actBtn.classList.remove("on"); }
