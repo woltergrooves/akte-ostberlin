@@ -106,6 +106,7 @@ const A = {
 // ---------- opslaan ----------
 function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { } }
 function load() { try { const s = localStorage.getItem(SAVE); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+const FRESH = "akte-fresh";
 function clearSave() { try { localStorage.removeItem(SAVE); } catch (e) { } }
 function endings() { try { return JSON.parse(localStorage.getItem(ENDS) || "[]"); } catch (e) { return []; } }
 function addEnding(id) { try { const e = endings(); if (!e.includes(id)) e.push(id); localStorage.setItem(ENDS, JSON.stringify(e)); } catch (e) { } }
@@ -961,8 +962,20 @@ function showTitle() {
    ${sv && !sv.over && TURNS[sv.t] ? `<button class="next" id="cont">Continue · ${esc(TURNS[sv.t].label)}</button>` : ""}<button class="next${sv && !sv.over ? " ghost" : ""}" id="ng">New game</button>
    <div class="trow"><button class="next ghost" id="dly">Daily Akte${dailyResult(todayKey()) ? " ✓" : ""}</button><button class="next ghost" id="arc">Archive</button><button class="next ghost" id="hbk">Handbook</button></div>
    <p class="muted small">Endings found: ${f.length}/${Object.keys(ENDINGS).length} · decorations ${medals().length}/${Object.keys(MEDALS).length} · fictional people, real history</p></div>`;
-  const start = mods => { $("#title").classList.remove("open"); newGame(mods); setMode("office"); showIntro(); };
-  $("#ng").onclick = () => { unlockAudio(); const um = unlockedMods(); if (!um.length) return start([]); const sel = new Set(); const draw = () => modal(`<div class="kicker">New game</div><h1>Conditions</h1><div class="result">You have found endings, so you can make it harder. Optional.</div><div class="choices">${Object.entries(MODS).map(([k, m]) => `<button class="ch pick${sel.has(k) ? " on" : ""}" data-m="${k}" ${um.includes(k) ? "" : "disabled"}><b>${sel.has(k) ? "▣" : "□"} ${esc(m.t)}</b><span>${um.includes(k) ? esc(m.d) : `Unlocks after ${m.need} ending${m.need > 1 ? "s" : ""}.`}</span></button>`).join("")}</div><button class="next" id="go">Start</button>`, m => { m.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; sel.has(k) ? sel.delete(k) : sel.add(k); draw(); }); m.querySelector("#go").onclick = () => { closeModal(); start([...sel]); }; }, { lock: true }); draw(); };
+  // Nieuw spel = echt helemaal nieuw: save wissen; was er deze sessie al gespeeld, dan de pagina schoon herladen
+  // (3D-wereld, open schermen, losse variabelen) en daarna direct starten (zie FRESH in boot()).
+  const start = mods => {
+    clearSave();
+    if (S) { try { sessionStorage.setItem(FRESH, JSON.stringify(mods)); } catch (e) { } location.reload(); return; }
+    $("#title").classList.remove("open"); newGame(mods); save(); setMode("office"); showIntro();
+  };
+  const pickNew = () => { unlockAudio(); const um = unlockedMods(); if (!um.length) return start([]); const sel = new Set(); const draw = () => modal(`<div class="kicker">New game</div><h1>Conditions</h1><div class="result">You have found endings, so you can make it harder. Optional.</div><div class="choices">${Object.entries(MODS).map(([k, m]) => `<button class="ch pick${sel.has(k) ? " on" : ""}" data-m="${k}" ${um.includes(k) ? "" : "disabled"}><b>${sel.has(k) ? "▣" : "□"} ${esc(m.t)}</b><span>${um.includes(k) ? esc(m.d) : `Unlocks after ${m.need} ending${m.need > 1 ? "s" : ""}.`}</span></button>`).join("")}</div><button class="next" id="go">Start</button>`, m => { m.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; sel.has(k) ? sel.delete(k) : sel.add(k); draw(); }); m.querySelector("#go").onclick = () => { closeModal(); start([...sel]); }; }, { lock: true }); draw(); };
+  $("#ng").onclick = () => {
+    if (!(sv && !sv.over && TURNS[sv.t])) return pickNew();
+    unlockAudio();
+    modal(`<div class="kicker">New game</div><h1>Start over?</h1><div class="result">Your current game (${esc(TURNS[sv.t].label)}) will be deleted for good. Endings, archive and decorations stay.</div><button class="next" id="yes">Delete and start a new game</button><button class="next ghost" id="no">Keep my game</button>`,
+      m => { m.querySelector("#yes").onclick = () => { closeModal(); pickNew(); }; m.querySelector("#no").onclick = closeModal; });
+  };
   $("#dly").onclick = () => { unlockAudio(); openDaily({ modal, closeModal, toast, sfx, esc, twLabel: t => TRAITS[t].l }, () => { if (dailyResult(todayKey()) && dailyResult(todayKey()).ok) medal("daily"); showTitle(); }); };
   $("#arc").onclick = archiveView;
   $("#hbk").onclick = () => handbook("regels");
@@ -1508,7 +1521,9 @@ async function boot() {
   $("#coach").onclick = () => { if (coachStep && coachStep.go) coachStep.go(); };
   $("#leave").onclick = leaveInterior;
   document.addEventListener("pointerdown", unlockAudio, { once: true });
-  showTitle();
+  let fresh = null; try { fresh = sessionStorage.getItem(FRESH); sessionStorage.removeItem(FRESH); } catch (e) { }
+  if (fresh !== null) { let mods = []; try { mods = JSON.parse(fresh) || []; } catch (e) { } clearSave(); newGame(mods); save(); setMode("office"); showIntro(); }
+  else showTitle();
 }
 // keuze: wijk als kaart (overzicht) of in 3D lopen; laatste keuze wordt onthouden
 const VIEW_KEY = "akte-view";
