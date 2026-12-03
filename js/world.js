@@ -1250,6 +1250,7 @@ export function createWorld(container, H, M = {}) {
   }
 
   // ======================= LOOP =======================
+  let beaconM = null;
   let ringing = false, selected = null, finale = false, winter = false, film = null, camTw = null, fly = null, lastWalkView = null, tramX = -40;
   function carBlocked(c, u) { const fx = u.horiz ? u.dir : 0, fz = u.horiz ? 0 : u.dir; const dx = PL.x - c.position.x, dz = PL.z - c.position.z; const al = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); return al > 0 && al < 2.4 && lat < 0.7; }
   function camTo(x, z, zoom, dur = 0.8, done) { camTw = { a: controls.target.clone(), b: new THREE.Vector3(x, 0, z), za: dCam.zoom, zb: zoom == null ? dCam.zoom : zoom, t: 0, dur, done }; }
@@ -1374,6 +1375,11 @@ export function createWorld(container, H, M = {}) {
       bInfo = info || {};
       if (wtr !== winter) { winter = wtr; snow.visible = winter; groundMat.color.set(winter ? 0xd9d9d4 : 0x5f5a4c); treeMat.color.set(0x3f4e2e); cardMat.map = winter ? leafWinter : leafSummer; cardMat.needsUpdate = true; leaves.forEach(l => l.visible = !winter); coronaMat.opacity = winter ? 0.55 : 0.3; D.fog.color.copy(winter ? fogWinter : fogCol); }
       if (fin !== finale) { finale = fin; if (fin) { PL.x = 0; PL.z = SUR.Z.fence + 2; PL.rot = 0; PL.yaw = Math.PI; PL.pitch = 0.2; const off = new THREE.Vector3().subVectors(dCam.position, controls.target); controls.target.set(0, 0, WALL_Z + 3); dCam.position.copy(controls.target).add(off); } crowd.visible = fin; fireworks.forEach(f => f.visible = fin); if (!fin) wallSegs.forEach(s => { s.visible = true; s.rotation.set(0, 0, 0); s.position.y = 0; }); else if (!wallSegs[0].rotation.x) wallSegs.forEach(s => s.visible = false); }
+    },
+    // baken: lichtzuil boven een gebouw (tutorial in de loopmodus), null = uit
+    beacon(id) {
+      if (!beaconM) { beaconM = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 40, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); beaconM.userData.noCol = true; D.add(beaconM); }
+      const g = id && bGroups[id]; beaconM.visible = !!g; if (g) beaconM.position.set(g.position.x, 20, g.position.z);
     },
     select(id) { if (selected && bGroups[selected]) bGroups[selected].userData.ring.visible = false; selected = id; if (id && bGroups[id]) bGroups[id].userData.ring.visible = true; },
     // inzoomen op een getikt gebouw (fase 4): vloeiend naar het gebouw, iets dichterbij

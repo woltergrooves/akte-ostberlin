@@ -1384,22 +1384,30 @@ function handbook(tab = "regels", back = null) {
 }
 
 // ===================== UITLEG & BEGELEIDING =====================
+// tutorial: tekst en aanwijzing verschillen tussen kaart (van boven tikken) en 3D (zelf lopen)
+const walkTut = () => world && (world.walking() || (world.getMode() !== "district" && viewPref() === "walk"));
 const TUT = [
   { t: "The phone is ringing. Tap the <b>telephone</b> on your desk to answer.", target: '#labels [data-id="o:telefoon"]', go: () => { setMode("office"); phoneTap(); } },
-  { t: "Look at your district: tap <b>District</b> at the bottom.", target: "#navWijk", go: () => { closeSheet(); setMode("district"); } },
-  { t: "Tap the building <b>Kollwitz 12</b>. You live there, with your neighbours.", target: '#labels [data-id="b:kollwitz"]', go: () => { setMode("district"); openBuilding("kollwitz"); } },
+  { t: () => `Look at your district: tap <b>District</b> at the bottom and choose <b>${walkTut() ? "3D · Walk" : "Map"}</b>.`, target: "#navWijk", go: () => { closeSheet(); setMode("district"); } },
+  { t: () => walkTut()
+      ? "Walk to <b>Kollwitz 12</b>, where you live: follow the <b>yellow beam of light</b>. Left thumb on the screen = walk, right side = look around. At the door, tap <b>Enter</b>. Lost? Tap here."
+      : "Tap the building <b>Kollwitz 12</b>. You live there, with your neighbours.",
+    target: () => walkTut() ? "#act.on" : '#labels [data-id="b:kollwitz"]', beacon: "kollwitz", go: () => { setMode("district"); openBuilding("kollwitz"); } },
   { t: "You can see who lives there. Tap <b>Jutta Lang</b> to open her file.", target: '#sheetBody [data-pid="jutta"]', go: () => { openBuilding("kollwitz"); sheet(e => personView(e, P("jutta"))); } },
   { t: "You know nothing about her yet. Tap <b>Observe</b>. It costs 1 manpower (one yellow block).", target: '#sheetBody [data-a="observe"]', go: () => sheet(e => personView(e, P("jutta"))) },
-  { t: "That's how you gather information. Use your last manpower: <b>observe someone else</b> in your building. Tap here when you're done.", target: null, go: () => tutDone(5) },
+  { t: () => walkTut()
+      ? "That's how you gather information. Use your last manpower: <b>observe someone else</b> in your building, or walk up to someone on the street and tap <b>Talk</b>. Tap here when you're done."
+      : "That's how you gather information. Use your last manpower: <b>observe someone else</b> in your building, or tap a passer-by. Tap here when you're done.", target: null, go: () => tutDone(5) },
   { t: "Tap <b>End turn</b> (bottom right) or here. Next turn you will receive new reports.", target: "#navEnd", go: () => confirmEnd() },
 ];
+const val = v => typeof v === "function" ? v() : v;
 function tutDone(n) { if (!S || S.tut !== n) return; S.tut++; if (S.tut === 5 && S.mk <= 0) S.tut = 6; save(); updateCoach(); }
 
 function nextStep() {
   if (!S || S.over) return null;
   if (S.tut !== undefined && S.tut < TUT.length) {
     if (S.tut === 5 && S.mk <= 0) S.tut = 6;
-    const st = TUT[S.tut]; return { text: `<span class="step">Step ${S.tut + 1}/${TUT.length}</span> ${st.t}`, go: st.go, target: st.target, tut: true };
+    const st = TUT[S.tut]; return { text: `<span class="step">Step ${S.tut + 1}/${TUT.length}</span> ${val(st.t)}`, go: st.go, target: val(st.target), beacon: st.beacon, tut: true };
   }
   const pend = via => S.queue.find(q => ev(q).via === via);
   let q;
@@ -1428,12 +1436,16 @@ let coachStep = null;
 function updateCoach() {
   const el = $("#coach"); if (!el) return;
   coachStep = nextStep();
+  if (world && world.beacon) world.beacon(coachStep && coachStep.beacon && world.walking() ? coachStep.beacon : null);
   if (!coachStep || $("#title").classList.contains("open")) { el.className = ""; return; }
   el.className = "show" + (coachStep.tut ? " tut" : "");
   el.innerHTML = `<div class="ct">${coachStep.text}</div>${coachStep.tut ? `<button class="skip" id="tutSkip">Skip tutorial</button>` : '<span class="arr">›</span>'}`;
   const sk = el.querySelector("#tutSkip"); if (sk) sk.onclick = ev2 => { ev2.stopPropagation(); S.tut = 99; save(); updateCoach(); };
 }
+let coachWalk = null;
 setInterval(() => {
+  // wissel kaart/3D: tutorialtekst en baken bijwerken
+  const wk = world ? walkTut() + "" + world.getMode() : null; if (wk !== coachWalk) { coachWalk = wk; if (coachStep && coachStep.tut) updateCoach(); }
   document.querySelectorAll(".coachT").forEach(e => e.classList.remove("coachT"));
   if (coachStep && coachStep.target && !$("#modal").classList.contains("open")) { const t = document.querySelector(coachStep.target); if (t) t.classList.add("coachT"); }
 }, 300);
