@@ -27,7 +27,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Wereldmaten: `CELL` 9,5, `ROAD` 2,9, `GF` 1,4. Gebouwen: voorgevel = +Z. Grens: `SUR.group` (border.js).
 - Saves: hoofdspel `akte-save-v6` (5e additief: `S.bonus {mk,bugs}`, `S.flags.pro`), proloog `akte-aufbau-v1` (P: day sinds 8-2-1950, speed, mark, cards, ims, g/c/d, xp, rank, built, ops, fired, cool, f).
 - Kantoorobjecten: `tappable(obj, key, label, anchor)`; afhandeling in `onOffice` (game.js); tijdens de proloog gaat alles naar `AB.onOffice`. Raycaster filtert op `visible`.
-- Proloogklok: `setInterval` 100 ms, `SPEED` [0,1,4,14] dagen/s, start (en hervat) op pauze, pauzeert bij open modal/titel/verborgen tab. `dayTick()` true = klok stopt.
+- Proloogklok: `setInterval` 100 ms, `SPEED` [0,2,7,25] dagen/s, pauzeert bij open modal/titel/verborgen tab. `dayTick()` true = klok stopt.
 - `.modal` z-index 55 (boven het titelscherm).
 
 ## Werkwijze

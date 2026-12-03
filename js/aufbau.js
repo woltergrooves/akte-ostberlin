@@ -15,7 +15,7 @@ const dOf = n => new Date(BASE + n * DAY);
 const dayOf = s => { const [y, m, d] = s.split("-").map(Number); return Math.round((Date.UTC(y, m - 1, d) - BASE) / DAY); };
 const fmt = n => { const d = dOf(n); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 const yOf = n => dOf(n).getUTCFullYear();
-const SPEED = [0, 1, 4, 14];           // dagen per seconde (rustig: 1× = één dag per seconde)
+const SPEED = [0, 2, 7, 25];           // dagen per seconde
 const R = Math.random, rand = a => a[Math.floor(R() * a.length)];
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, Math.round(v)));
 
@@ -181,7 +181,7 @@ export function createAufbau(ctx) {
   const target = () => 2 + Math.floor((year() - 1950) / 8);
 
   function fresh(mods) {
-    P = { v: 1, mods, day: 0, speed: 0, mark: 250, dm: 0, cards: 0, ims: 0, g: 50, c: 72, d: 4, xp: 0, rank: 0, gez: 0, built: {}, ops: [], nextOp: 6, fired: {}, tx: 0, cool: {}, f: {}, yr: { ops: 0 }, stats: { ops: 0, warned: 0, priv: 0 }, last: "", log: [] };
+    P = { v: 1, mods, day: 0, speed: 2, mark: 250, dm: 0, cards: 0, ims: 0, g: 50, c: 72, d: 4, xp: 0, rank: 0, gez: 0, built: {}, ops: [], nextOp: 6, fired: {}, tx: 0, cool: {}, f: {}, yr: { ops: 0 }, stats: { ops: 0, warned: 0, priv: 0 }, last: "", log: [] };
   }
   function apply(e = {}) {
     if (e.g) P.g = clamp(P.g + e.g); if (e.c) P.c = clamp(P.c + e.c);
@@ -412,7 +412,7 @@ export function createAufbau(ctx) {
       <div class="kicker">The road to 1983</div><ul class="ablog">${EVENTS.filter(e => P.fired[e.d]).slice(-8).reverse().map(e => `<li>${esc(fmt(dayOf(e.d)))}: ${esc(e.t)}</li>`).join("")}<li>…</li><li>1 March 1983: the Karl-Marx-Jahr</li></ul>`;
   }
   function help() {
-    modal(`<h1>1950–1983: Aufbau</h1><div class="result">Time runs by itself. <b>II</b> pauses, <b>1× 2× 3×</b> set the speed (1× is one day per second, 3× about two weeks). The clock stops for history, for finished cases and for decisions.
+    modal(`<h1>1950–1983: Aufbau</h1><div class="result">Time runs by itself. <b>II</b> pauses, <b>1× 2× 3×</b> set the speed. The clock stops for history, for finished cases and for decisions.
 <b>Cases</b>: assign officers. The case runs in real time; when it is done, you decide what goes into the report.
 <b>Build</b>: spend the monthly budget on your office, departments and Planstellen. You keep it all in 1983.
 <b>Off the books</b>: your own business. West radio, the black market, warnings, your own network, defection. Suspicion at 100: arrested. Favour at 0: transferred.
@@ -427,7 +427,7 @@ Each year ${esc("on 1 January")}, the head of office looks at how many cases you
     ];
     let i = 0;
     const draw = () => modal(`<div class="kicker">Aufbau ${i + 1}/${pages.length}</div><h1>${pages[i][0]}</h1><div class="result">${esc(pages[i][1])}</div><div class="dots">${pages.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><button class="next" id="nx">${i < pages.length - 1 ? "Next" : "Start the clock"}</button>`,
-      m => m.querySelector("#nx").onclick = () => { if (i < pages.length - 1) { i++; draw(); } else { closeModal(); if (!P.ops.length) spawnOp(); ticker("The clock is paused. Read your first case, then tap 1× to start time."); } }, { lock: true });
+      m => m.querySelector("#nx").onclick = () => { if (i < pages.length - 1) { i++; draw(); } else { closeModal(); setTimeout(() => { if (!P.ops.length) spawnOp(); }, 600); } }, { lock: true });
     draw();
   }
 
@@ -443,7 +443,7 @@ Each year ${esc("on 1 January")}, the head of office looks at how many cases you
     if (key === hudKey) return; hudKey = key;
     const waiting = P.ops.filter(o => !o.on).length;
     $("#hud").innerHTML = `<div class="hrow"><span class="date abdate">${d.getUTCDate()} ${MON[d.getUTCMonth()].slice(0, 3).toUpperCase()} <b>${d.getUTCFullYear()}</b></span><button class="rk" id="abRk">${esc(rk().id)}</button><button class="help" id="abHelp" aria-label="Help">?</button></div>
-      <div class="abspd">${["II", "1×", "2×", "3×"].map((s, i) => `<button data-s="${i}" class="${P.speed === i ? "on" : ""}${!P.speed && i === 1 ? " hint" : ""}">${s}</button>`).join("")}</div>
+      <div class="abspd">${["II", "1×", "2×", "3×"].map((s, i) => `<button data-s="${i}" class="${P.speed === i ? "on" : ""}">${s}</button>`).join("")}</div>
       <div class="stats">${bar("Favour", P.g, "sg")}${bar("Conscience", P.c, "sc")}${bar("Suspicion", P.d, "sd")}</div>
       <div class="abres"><span><b>${P.mark}</b> Mark</span><span><b>${freeSt()}/${staff()}</b> officers</span><span><b>${cover()}%</b> index</span><span><b>${P.ims}</b> IM</span></div>`;
     $("#hud").querySelectorAll("[data-s]").forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
@@ -492,7 +492,7 @@ Each year ${esc("on 1 January")}, the head of office looks at how many cases you
     label: s => fmt(s.day),
     clear,
     newGame(mods) { fresh(mods); save(); begin(); intro(); },
-    resume() { P = load(); if (!P) return false; P.speed = 0; begin(); toast("Paused. Tap <b>1×</b> to let time run again."); return true; },
+    resume() { P = load(); if (!P) return false; begin(); return true; },
     onOffice,
     rerender: () => ctx.rerender(),
     // test-haakjes

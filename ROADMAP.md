@@ -209,7 +209,7 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 ## ✅ Fase 5e: Aufbau 1950–1983 (wens Sam, 3 dec)
 
 - [x] Keuze bij een nieuw spel: **1950 · Aufbau** of meteen **1983** (`js/aufbau.js`, save `akte-aufbau-v1`)
-- [x] **Doorlopende kalender in plaats van sprongen (Sam: „meer realtime“)**: dag voor dag vanaf 8 februari 1950, snelheid II / 1× / 2× / 3× (1, 4, 14 dagen per seconde); begint op pauze, 1× knippert (wens Sam: niet meteen snel). De klok stopt bij geschiedenis, afgeronde zaken, bevordering en de jaarbeoordeling (1 januari)
+- [x] **Doorlopende kalender in plaats van sprongen (Sam: „meer realtime“)**: dag voor dag vanaf 8 februari 1950, snelheid II / 1× / 2× / 3× (2, 7, 25 dagen per seconde). De klok stopt bij geschiedenis, afgeronde zaken, bevordering en de jaarbeoordeling (1 januari)
 - [x] Vorgänge in echte tijd: zaken komen binnen via de telex, je wijst officieren toe, een voortgangsbalk loopt, daarna kies je wat in het rapport komt (alles · vaag · buiten het boekje waarschuwen). Niet opgepakt = gunst −2
 - [x] Opbouwen met het maandbudget (Mark): typemachine, kartotheek (F16), Planstellen, KW „Linde“, Abt. M, HA VIII, Abt. 26, radio, prikbord, geldkistje, telex. Objecten verschijnen in het 3D-kantoor (`world.setBuild`), IM's als blauwe kegels in de wijk
 - [x] Vóór 13 augustus 1961 staat er geen Muur in de wijk (`world.setBorder`)
