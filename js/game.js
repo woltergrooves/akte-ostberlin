@@ -9,16 +9,17 @@ import { playMinigame, MINI } from "./minigames.js";
 import { openDaily, dailyResult, todayKey } from "./daily.js";
 import { MEDALS, medals, award, ARCHIVE, MODS, unlockedMods } from "./meta.js";
 import { RULES, CHRONICLE } from "./lexicon.js";
+import { createAufbau } from "./aufbau.js";
 import { openBook } from "./book.js";
 import { SKILLS, SK_MAX, XP_PER_POINT, XP, REP, repWord, ERRANDS, errandFor, buildStory, DENIALS } from "./rpg.js";
 
 const SAVE = "akte-save-v6", ENDS = "akte-endings-v2";
 const QUOTA = { 1983: { res: 1, ims: 1 }, 1984: { res: 2, ims: 1 }, 1985: { res: 2, ims: 2 }, 1986: { res: 3, ims: 2 }, 1987: { res: 4, ims: 3 }, 1988: { res: 4, ims: 3 }, 1989: { res: 4, ims: 3 } };
 const CODES = ["Rose", "Kranich", "Falke", "Tulpe", "Sonne", "Igel", "Birke", "Anker", "Kompass", "Feder", "Linde", "Pinsel", "Rabe", "Kerze", "Glocke", "Adler", "Uhr", "Heide", "Ostsee", "Stein", "Mohn", "Wolke", "Fichte", "Brücke", "Ahorn", "Taube", "Spiegel", "Distel"];
-const ENDINGS = { overgelopen: "Defected", gearresteerd: "A file of your own", overgeplaatst: "Bitterfeld", nee: "The man who said no", major: "Genosse Major", kantoor: "A small job", werk: "‘I was doing my job’", naam: "A name in everyone's file" };
+const ENDINGS = { overgelopen: "Defected", gearresteerd: "A file of your own", overgeplaatst: "Bitterfeld", nee: "The man who said no", major: "Genosse Major", kantoor: "A small job", werk: "‘I was doing my job’", naam: "A name in everyone's file", westen: "Before the Wall" };
 const ZERS = ["Their post arrives opened, with something missing every time.", "Colleagues receive anonymous letters full of half-truths.", "Furniture in the flat has been moved when they come home. Nothing is stolen.", "The car tyres are flat every week. Again and again.", "Friends are told there is an informer in the group. Suspicion falls on exactly the wrong person."];
 
-let S = null, world = null;
+let S = null, world = null, AB = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const R = Math.random;
@@ -44,7 +45,7 @@ const INV = { dm: ["Westgeld", "50 DM in an envelope"], kaffee: ["Jacobs Krönun
 // ---------- RPG (fase 3E) ----------
 const sk = k => (S.sk && S.sk[k]) || 0;
 const points = () => Math.floor(S.xp / XP_PER_POINT) - S.spent;
-const bugCap = () => rank().bugs + (S.inv.set || 0) + (sk("tech") >= 3 ? 1 : 0);
+const bugCap = () => rank().bugs + (S.inv.set || 0) + (sk("tech") >= 3 ? 1 : 0) + ((S.bonus && S.bonus.bugs) || 0);
 const pc = v => Math.max(5, Math.min(95, Math.round(v)));
 function rep(k, n) { if (k === "gezin") S.gezin = clamp(S.gezin + n); else if (k === "mfs") S.gunst = clamp(S.gunst + n); else S.rep[k] = clamp(S.rep[k] + n); }
 const repV = k => k === "gezin" ? S.gezin : k === "mfs" ? S.gunst : S.rep[k];
@@ -128,10 +129,27 @@ function newGame(mods = []) {
   startTurn();
 }
 
+// fase 5e: na de Aufbau-proloog (1950–1983) verder in maart 1983 met wat je hebt opgebouwd
+function begin1983(c) {
+  newGame(c.mods || []);
+  S.gunst = clamp(50 + (c.g - 50) / 2); S.geweten = clamp(c.c); S.dossier = clamp(c.d / 2);
+  if (c.rank >= 5 && S.rank < 1) { S.rank = 1; S.xp = Math.max(S.xp, RANKS[1].xp); S.spent = Math.floor(S.xp / XP_PER_POINT); }
+  S.xp += Math.floor(c.xp / 20); S.inv.dm += c.dm || 0;
+  S.bonus = { mk: c.built.hav ? 1 : 0, bugs: c.built.a26 ? 1 : 0 }; S.mk = Math.max(1, rank().mk + S.bonus.mk - (S.mods.includes("leine") ? 1 : 0));
+  const pool = S.people.filter(p => p.status === "vrij" && !p.family && !p.secretIM && p.traits.length).sort(() => R() - 0.5);
+  pool.slice(0, Math.min(12, Math.floor(c.cards / 250))).forEach(p => { const t = rand(p.traits); if (TRAITS[t]) p.known[t] = { s: "zeker" }; p.pages += 3; addLog(p, "Card in the index since the 1970s"); });
+  const imN = c.ims >= 8 ? 2 : c.ims >= 3 ? 1 : 0;
+  pool.filter(p => p.id.startsWith("p") && !Object.keys(p.known).length).slice(0, imN).forEach(p => makeIM(p));
+  S.stats.recruits = 0;
+  S.flags.pro = { warned: c.warned || 0, west: !!c.f.west, net: !!c.f.net, rias: !!c.f.rias };
+  S.service = []; svc("start", `In the Ministry since 8 February 1950. Kreisdienststelle Prenzlauer Berg, as ${RANKS[S.rank].id}.`);
+  save(); setMode("office"); refresh(); showIntro();
+}
+
 function startTurn() {
   const T = turn();
   if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: q.res + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
-  S.mk = Math.max(1, rank().mk + S.mkNext - (S.mods.includes("leine") ? 1 : 0)); S.mkNext = 0; S.home = false; S.used = {}; S.talked = {}; S.flags._arrested = null;
+  S.mk = Math.max(1, rank().mk + S.mkNext - (S.mods.includes("leine") ? 1 : 0) + ((S.bonus && S.bonus.mk) || 0)); S.mkNext = 0; S.home = false; S.used = {}; S.talked = {}; S.flags._arrested = null;
   S.buck = R() < 0.4 ? rand(["bananas", "tinned pineapple", "Spreewald gherkins in a jar", "Nordhäuser tights", "a Westpaket-size bag of coffee"]) : null;
   S.later = S.later.filter(l => { if (l.t <= S.t) { runLater(l.id); return false; } return true; });
   S.errands = S.errands.filter(x => { if (x.due >= S.t) return true; const p = P(x.pid); if (p) { p.dis = Math.min(95, p.dis + 5); addLog(p, "Asked you a favour. You never came back to it."); inbox("info", "A favour forgotten", `${p.name} asked you for ${ERRANDS[x.k].t.toLowerCase()}. You never got round to it. The building knows. (District −4)`, p.id); } rep("buurt", -4); return false; });
@@ -983,29 +1001,36 @@ function archiveView() {
 function showTitle() {
   const sv = load(); const f = endings();
   $("#title").classList.add("open");
-  $("#title").innerHTML = `<div class="tcard"><div class="kicker">East Berlin · 1983–1989</div>
+  const ab = AB && AB.saved();
+  $("#title").innerHTML = `<div class="tcard"><div class="kicker">East Berlin · 1950–1989</div>
    <h1 class="logo">AKTE<span>.</span></h1><div class="sub">A Stasi simulator</div>
    <p>Spy on your district. Recruit informers. Decide over lives. Until the Wall falls.</p>
-   ${sv && !sv.over && TURNS[sv.t] ? `<button class="next" id="cont">Continue · ${esc(TURNS[sv.t].label)}</button>` : ""}<button class="next${sv && !sv.over ? " ghost" : ""}" id="ng">New game</button>
+   ${ab ? `<button class="next" id="contA">Continue · ${esc(AB.label(ab))}</button>` : sv && !sv.over && TURNS[sv.t] ? `<button class="next" id="cont">Continue · ${esc(TURNS[sv.t].label)}</button>` : ""}<button class="next${ab || (sv && !sv.over) ? " ghost" : ""}" id="ng">New game</button>
    <div class="trow"><button class="next ghost" id="dly">Daily Akte${dailyResult(todayKey()) ? " ✓" : ""}</button><button class="next ghost" id="arc">Archive</button><button class="next ghost" id="hbk">Handbook</button></div>
    <p class="muted small">Endings found: ${f.length}/${Object.keys(ENDINGS).length} · decorations ${medals().length}/${Object.keys(MEDALS).length} · fictional people, real history</p></div>`;
   // Nieuw spel = echt helemaal nieuw: save wissen; was er deze sessie al gespeeld, dan de pagina schoon herladen
   // (3D-wereld, open schermen, losse variabelen) en daarna direct starten (zie FRESH in boot()).
-  const start = mods => {
-    clearSave();
-    if (S) { try { sessionStorage.setItem(FRESH, JSON.stringify(mods)); } catch (e) { } location.reload(); return; }
-    $("#title").classList.remove("open"); newGame(mods); save(); setMode("office"); showIntro();
+  // fase 5e: kies het startjaar: 1950 (Aufbau, doorlopende kalender) of meteen 1983
+  const start = (mods, a) => {
+    clearSave(); AB.clear();
+    if (S || AB.active()) { try { sessionStorage.setItem(FRESH, JSON.stringify({ m: mods, a })); } catch (e) { } location.reload(); return; }
+    $("#title").classList.remove("open"); if (a) return AB.newGame(mods); newGame(mods); save(); setMode("office"); showIntro();
   };
-  const pickNew = () => { unlockAudio(); const um = unlockedMods(); if (!um.length) return start([]); const sel = new Set(); const draw = () => modal(`<div class="kicker">New game</div><h1>Conditions</h1><div class="result">You have found endings, so you can make it harder. Optional.</div><div class="choices">${Object.entries(MODS).map(([k, m]) => `<button class="ch pick${sel.has(k) ? " on" : ""}" data-m="${k}" ${um.includes(k) ? "" : "disabled"}><b>${sel.has(k) ? "▣" : "□"} ${esc(m.t)}</b><span>${um.includes(k) ? esc(m.d) : `Unlocks after ${m.need} ending${m.need > 1 ? "s" : ""}.`}</span></button>`).join("")}</div><button class="next" id="go">Start</button>`, m => { m.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; sel.has(k) ? sel.delete(k) : sel.add(k); draw(); }); m.querySelector("#go").onclick = () => { closeModal(); start([...sel]); }; }, { lock: true }); draw(); };
+  const pickEra = mods => { $("#title").classList.remove("open"); modal(`<div class="kicker">New game</div><h1>Where do you start?</h1><div class="choices">
+     <button class="ch" id="e50"><b>1950 · Aufbau</b><span>The day the Stasi is founded. An empty office, a telephone and thirty-three years of history on a running clock. Build the service up yourself, then carry on into 1983. (New)</span></button>
+     <button class="ch" id="e83"><b>1983 · The district</b><span>Straight into Prenzlauer Berg, March 1983, with an office that already runs. 32 turns to the fall of the Wall.</span></button></div><button class="next ghost" id="eb">Back</button>`,
+    m => { m.querySelector("#e50").onclick = () => { closeModal(); start(mods, true); }; m.querySelector("#e83").onclick = () => { closeModal(); start(mods, false); }; m.querySelector("#eb").onclick = () => { closeModal(); showTitle(); }; }, { lock: true }); };
+  const pickNew = () => { unlockAudio(); const um = unlockedMods(); if (!um.length) return pickEra([]); const sel = new Set(); const draw = () => modal(`<div class="kicker">New game</div><h1>Conditions</h1><div class="result">You have found endings, so you can make it harder. Optional.</div><div class="choices">${Object.entries(MODS).map(([k, m]) => `<button class="ch pick${sel.has(k) ? " on" : ""}" data-m="${k}" ${um.includes(k) ? "" : "disabled"}><b>${sel.has(k) ? "▣" : "□"} ${esc(m.t)}</b><span>${um.includes(k) ? esc(m.d) : `Unlocks after ${m.need} ending${m.need > 1 ? "s" : ""}.`}</span></button>`).join("")}</div><button class="next" id="go">Start</button>`, m => { m.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; sel.has(k) ? sel.delete(k) : sel.add(k); draw(); }); m.querySelector("#go").onclick = () => { closeModal(); pickEra([...sel]); }; }, { lock: true }); draw(); };
   $("#ng").onclick = () => {
-    if (!(sv && !sv.over && TURNS[sv.t])) return pickNew();
+    if (!ab && !(sv && !sv.over && TURNS[sv.t])) return pickNew();
     unlockAudio();
-    modal(`<div class="kicker">New game</div><h1>Start over?</h1><div class="result">Your current game (${esc(TURNS[sv.t].label)}) will be deleted for good. Endings, archive and decorations stay.</div><button class="next" id="yes">Delete and start a new game</button><button class="next ghost" id="no">Keep my game</button>`,
+    modal(`<div class="kicker">New game</div><h1>Start over?</h1><div class="result">Your current game (${esc(ab ? AB.label(ab) : TURNS[sv.t].label)}) will be deleted for good. Endings, archive and decorations stay.</div><button class="next" id="yes">Delete and start a new game</button><button class="next ghost" id="no">Keep my game</button>`,
       m => { m.querySelector("#yes").onclick = () => { closeModal(); pickNew(); }; m.querySelector("#no").onclick = closeModal; });
   };
   $("#dly").onclick = () => { unlockAudio(); openDaily({ modal, closeModal, toast, sfx, esc, twLabel: t => TRAITS[t].l }, () => { if (dailyResult(todayKey()) && dailyResult(todayKey()).ok) medal("daily"); showTitle(); }); };
   $("#arc").onclick = archiveView;
   $("#hbk").onclick = () => handbook("regels");
+  const ca = $("#contA"); if (ca) ca.onclick = () => { unlockAudio(); $("#title").classList.remove("open"); AB.resume(); };
   const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); S = sv; $("#title").classList.remove("open"); if (S.tut === undefined) S.tut = 99; if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode("office"); refresh(); toast(`<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
 }
 
@@ -1537,6 +1562,7 @@ async function boot() {
   ld.classList.add("done"); setTimeout(() => ld.remove(), 450);
   world = createWorld($("#stage"), {
     onOffice: k => {
+      if (AB && AB.active()) return AB.onOffice(k);
       if (!S || S.over) return;
       if (k === "wijk") return setMode("district");
       if (k === "telefoon") return phoneTap();
@@ -1554,11 +1580,12 @@ async function boot() {
       if (k === "boek") return handbook("regels");
     },
     onBuilding: id => { if (S && !S.over) openBuilding(id); },
-    onInterior: k => onInterior(k),
+    onInterior: k => { if (S) onInterior(k); },
     onWalker: i => { if (S && !S.over) walkerCard(i); },
     canIdle: () => !!S && !S.over && !$("#modal").classList.contains("open") && !$("#sheet").classList.contains("open") && !$("#title").classList.contains("open") && !$("#kader")?.classList.contains("open"),
   }, models);
   world.setWalking(viewPref() === "walk");
+  AB = createAufbau({ modal, closeModal, toast, sheet, closeSheet, rerender, esc, sfx, $, world, buildings: BUILDINGS, setMode, addEnding, showTitle, begin1983 });
   $("#sheetClose").onclick = closeSheet; $("#sheetBack").onclick = back;
   $("#modal").onclick = e => { if (e.target.id === "modal" && !$("#modal").dataset.lock) closeModal(); };
   $("#navOffice").onclick = () => { closeSheet(); setMode("office"); };
@@ -1569,7 +1596,7 @@ async function boot() {
   $("#leave").onclick = leaveInterior;
   document.addEventListener("pointerdown", unlockAudio, { once: true });
   let fresh = null; try { fresh = sessionStorage.getItem(FRESH); sessionStorage.removeItem(FRESH); } catch (e) { }
-  if (fresh !== null) { let mods = []; try { mods = JSON.parse(fresh) || []; } catch (e) { } clearSave(); newGame(mods); save(); setMode("office"); showIntro(); }
+  if (fresh !== null) { let mods = [], a = false; try { const f = JSON.parse(fresh); if (Array.isArray(f)) mods = f; else { mods = f.m || []; a = !!f.a; } } catch (e) { } clearSave(); AB.clear(); if (a) AB.newGame(mods); else { newGame(mods); save(); setMode("office"); showIntro(); } }
   else showTitle();
 }
 // keuze: wijk als kaart (overzicht) of in 3D lopen; laatste keuze wordt onthouden

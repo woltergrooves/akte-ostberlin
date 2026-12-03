@@ -206,12 +206,19 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 - [x] Extra (wens Sam): bewijs weegt naar ernst. §106 (verboden lectuur) of §213 (vluchtplannen) alleen al genoeg om te arresteren; lichte zaken (punk, Schwerter zu Pflugscharen) tellen 1; kerk, RIAS en Eingaben zijn geen misdrijf. Labels in het dossier (3 dec)
 - [x] „STRENG GEHEIM“ → „TOP SECRET“, „PRIVAT“ → „PRIVATE“ (las als Nederlands) (3 dec)
 
-## Fase 5e: Eerder beginnen, de Stasi opbouwen (wens Sam, 3 dec)
+## ✅ Fase 5e: Aufbau 1950–1983 (wens Sam, 3 dec)
 
-- [ ] Proloog vóór maart 1983. **Startjaar (Sam, 3 dec): de oprichting van de Stasi (8 feb 1950) of het moment dat ze echt ging surveilleren.** Voorstel: start 1950, proloog in hoofdstukken met sprongen (1950 oprichting, 1953 opstand, 1957 Mielke minister, 1961 Muur, 1968, 1976 Biermann) tot maart 1983; je klimt van jonge rekruut op. Eerst kort met Sam bevestigen.
-- [ ] **Echte RPG-vrijheid (Sam, 3 dec)**: de speler hoeft zich zelf niet aan de regels te houden: eigen verhaal, eigen keuzes buiten het boekje (zelf West-radio luisteren, smokkelen, iemand waarschuwen, een eigen netwerk, overlopen, verraden). Dit raakt de verdenking/Kaderakte en de eindes.
-- [ ] Opbouwen: kantoor inrichten, kartotheek vullen, eerste IM's werven, afdelingen vrijspelen (Abt. M post, Abt. 26 afluisteren, HA VIII observatie, Konspirative Wohnung)
-- [ ] Gevoel van groei: meer mankracht, meer bureaus en mensen in het kantoor, de wijk raakt stap voor stap „gedekt“
+- [x] Keuze bij een nieuw spel: **1950 · Aufbau** of meteen **1983** (`js/aufbau.js`, save `akte-aufbau-v1`)
+- [x] **Doorlopende kalender in plaats van sprongen (Sam: „meer realtime“)**: dag voor dag vanaf 8 februari 1950, snelheid II / 1× / 2× / 3× (2, 7, 25 dagen per seconde). De klok stopt bij geschiedenis, afgeronde zaken, bevordering en de jaarbeoordeling (1 januari)
+- [x] Vorgänge in echte tijd: zaken komen binnen via de telex, je wijst officieren toe, een voortgangsbalk loopt, daarna kies je wat in het rapport komt (alles · vaag · buiten het boekje waarschuwen). Niet opgepakt = gunst −2
+- [x] Opbouwen met het maandbudget (Mark): typemachine, kartotheek (F16), Planstellen, KW „Linde“, Abt. M, HA VIII, Abt. 26, radio, prikbord, geldkistje, telex. Objecten verschijnen in het 3D-kantoor (`world.setBuild`), IM's als blauwe kegels in de wijk
+- [x] Vóór 13 augustus 1961 staat er geen Muur in de wijk (`world.setBorder`)
+- [x] 22 gebeurtenissen met keuzes: verbod Jehova's getuigen (31-8-1950), grens dicht (26-5-1952), 17 juni 1953, Zaisser weg / Staatssekretariat (juli 1953), weer ministerie (24-11-1955), Harich (29-11-1956), Mielke minister (1-11-1957), 13 augustus 1961 (vriend Rudi), Peter Fechter (17-8-1962), 11e Plenum (dec. 1965), Praag (21-8-1968), Honecker (3-5-1971) en Kessler komt, Grundlagenvertrag (21-12-1972), Helsinki (1-8-1975), Richtlijn 1/76, Biermann (16-11-1976), Fuchs (1979), Polen (30-10-1980), Teske (26-6-1981), Frauen für den Frieden (1982); privé: Katrin (1962), bruiloft (1964), Jens (1970). Plus 23 telexberichten
+- [x] Proloograngen Gefreiter → Oberleutnant (XP), chef Lorenz tot 1971, daarna Kessler
+- [x] **RPG-vrijheid (eerste deel)**: knop *Private*: RIAS luisteren (geeft het westelijke verhaal bij grote gebeurtenissen), gestolen waar verkopen, brief naar het Westen smokkelen, eigen netwerk (dempt verdenking, waarschuwt bij 60), eigen notities verbranden, informatie aan het Westen verkopen, overlopen met de S-Bahn (vóór de Muur) of over de Muur (daarna, kleine kans)
+- [x] Eindes in de proloog: nieuw einde „Before the Wall“ (9 eindes), gearresteerd, Bitterfeld; archiefdocument „Republikflucht“
+- [x] Op 1 maart 1983 door naar het hoofdspel: rang (Oberleutnant als je ver kwam), XP, gunst/geweten/verdenking, Westgeld, tot 12 mensen al in de kartotheek, 1–2 IM's, +1 MP (HA VIII), +1 microfoon (Abt. 26), vlaggen (`S.flags.pro`)
+- [ ] 5e-2: *Private* ook in het hoofdspel (1983–1989), met gevolgen in de eindes
 
 ## Fase 5: De wijk leeft
 
