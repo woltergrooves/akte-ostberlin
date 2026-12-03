@@ -206,19 +206,19 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 - [x] Extra (wens Sam): bewijs weegt naar ernst. §106 (verboden lectuur) of §213 (vluchtplannen) alleen al genoeg om te arresteren; lichte zaken (punk, Schwerter zu Pflugscharen) tellen 1; kerk, RIAS en Eingaben zijn geen misdrijf. Labels in het dossier (3 dec)
 - [x] „STRENG GEHEIM“ → „TOP SECRET“, „PRIVAT“ → „PRIVATE“ (las als Nederlands) (3 dec)
 
-## Fase 5e: Eerder beginnen, de Stasi opbouwen (wens Sam, 3 dec)
+## Fase 5e: Eerder beginnen (geparkeerd)
 
-- [ ] Proloog vóór maart 1983. **Startjaar (Sam, 3 dec): de oprichting van de Stasi (8 feb 1950) of het moment dat ze echt ging surveilleren.** Voorstel: start 1950, proloog in hoofdstukken met sprongen (1950 oprichting, 1953 opstand, 1957 Mielke minister, 1961 Muur, 1968, 1976 Biermann) tot maart 1983; je klimt van jonge rekruut op. Eerst kort met Sam bevestigen.
-- [ ] **Echte RPG-vrijheid (Sam, 3 dec)**: de speler hoeft zich zelf niet aan de regels te houden: eigen verhaal, eigen keuzes buiten het boekje (zelf West-radio luisteren, smokkelen, iemand waarschuwen, een eigen netwerk, overlopen, verraden). Dit raakt de verdenking/Kaderakte en de eindes.
-- [ ] Opbouwen: kantoor inrichten, kartotheek vullen, eerste IM's werven, afdelingen vrijspelen (Abt. M post, Abt. 26 afluisteren, HA VIII observatie, Konspirative Wohnung)
-- [ ] Gevoel van groei: meer mankracht, meer bureaus en mensen in het kantoor, de wijk raakt stap voor stap „gedekt“
+- Een 1950-modus (Aufbau 1950–1983 met doorlopende kalender) is op 3 dec gebouwd en op 4 dec op verzoek van Sam weer helemaal weggehaald (revert). Code staat nog in de geschiedenis: commits `736a35a`, `ca4936a`, `7e1674b`.
+- [ ] Open wens: echte RPG-vrijheid (zelf buiten het boekje gaan: West-radio, smokkelen, eigen netwerk, verraden, overlopen)
 
-## Fase 5: De wijk leeft
+## Fase 5: De wijk leeft (4 dec)
 
-- [ ] Bewoners lopen echt rond als personages. Tik op iemand op straat om het dossier te openen.
-- [ ] Gebouwen tonen wat je weet (microfoons, informanten, verdachten)
-- [ ] Dag en nacht per beurt, straatverlichting
-- [ ] Weer: regen, mist, sneeuw
+- [x] Dag en nacht per beurt: ochtend, middag, avond of nacht (vast per run en beurt; 7 okt 1989 avond, 9 nov 1989 nacht). Zonnestand, lucht, mist, nachtfilter, straatlantaarns en lampkoppen gloeien, uitzicht uit het kantoorraam wordt donker (`world.setSky`, `envFor()` in game.js)
+- [x] Weer per beurt naar seizoen: helder, bewolkt, regen (streepjes + geluid), mist (dicht in de loopmodus), sneeuw in de winter. In de briefing: „Outside: Evening · rain“
+- [x] Bij regen en 's nachts minder mensen op straat en een kortere rij voor de Kaufhalle
+- [x] Bewoners met naam: in de loopmodus krijgt wie in je kartotheek staat een naamkaartje als je dichtbij komt (rood als er genoeg bewijs is; IM's met codenaam). Tik = praten/dossier
+- [x] Gebouwen tonen wat je weet: naast microfoons en IM's nu ook het aantal verdachten met genoeg bewijs („2 susp.“)
+- [ ] Ramen die 's avonds aan- en uitgaan, deuren die opengaan
 
 ## Fase 6: Nieuwe spelonderdelen
 

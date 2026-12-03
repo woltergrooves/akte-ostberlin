@@ -7,7 +7,7 @@ import { buildInterior, radioModel } from "./interiors.js";
 import { buildSurroundings } from "./border.js";
 import { animate } from "./anim.js";
 import { createHands } from "./hands.js";
-import { sfx, westMusic, boom } from "./audio.js";
+import { sfx, westMusic, boom, rainSound } from "./audio.js";
 import { buildWest } from "./west.js";
 import { dressStreets, wasteLot } from "./street.js";
 import { createWalkInput } from "./walk.js";
@@ -441,6 +441,8 @@ export function createWorld(container, H, M = {}) {
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
   D.add(sun, sun.target);
   const SUN_OFF = new THREE.Vector3(-30, 50, 20);
+  // fase 5: dagdeel en weer per beurt (setSky). envK = factoren voor de lampen, envNight = nachtfilter in de nabewerking
+  let env = { tod: "day", weather: "clear" }, envK = { hemi: 1, sun: 1 }, envNight = 0, envCor = 0.3, envFog = null;
 
   // ---------- ondergrond: kinderkopjes, Berliner Gehweg ----------
   const cobble = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#3a3936"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = -8 + ((y / 16) % 2) * 8; x < w; x += 16) { const v = 66 + Math.floor(Math.random() * 34); g.fillStyle = `rgb(${v},${v - 2},${v - 7})`; g.beginPath(); g.ellipse(x + 8, y + 8, 7, 6.5, 0, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(x + 4, y + 4, 6, 2); } for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(20,18,15,${Math.random() * 0.25})`; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 10 + Math.random() * 30, 6 + Math.random() * 16, Math.random() * 3, 0, 7); g.fill(); } });
@@ -1052,6 +1054,11 @@ export function createWorld(container, H, M = {}) {
   for (let i = 0; i < snowN; i++) { sp[i * 3] = (Math.random() - 0.5) * 90; sp[i * 3 + 1] = Math.random() * 40; sp[i * 3 + 2] = (Math.random() - 0.5) * 90; }
   snowGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3));
   const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.25, transparent: true, opacity: 0.85 })); snow.visible = false; D.add(snow);
+  // fase 5: regen als korte streepjes rond de camera
+  const rainN = 2600, rainA = new Float32Array(rainN * 6), rainV = new Float32Array(rainN);
+  for (let i = 0; i < rainN; i++) { const x = (Math.random() - 0.5) * 32, y = Math.random() * 20, z = (Math.random() - 0.5) * 32; rainA.set([x, y, z, x + 0.05, y + 0.9, z + 0.03], i * 6); rainV[i] = 16 + Math.random() * 6; }
+  const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute("position", new THREE.BufferAttribute(rainA, 3));
+  const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xdfe6ec, transparent: true, opacity: 0.6, depthWrite: false, fog: false })); rain.visible = false; rain.frustumCulled = false; rain.userData.noCol = true; D.add(rain);
 
   // finale: menigte & vuurwerk
   const crowd = new THREE.Group(); crowd.visible = false; D.add(crowd);
@@ -1201,7 +1208,7 @@ export function createWorld(container, H, M = {}) {
     sun.target.position.set(PL.x, 0, PL.z); sun.position.copy(sun.target.position).add(SUN_OFF);
     // wat is er dichtbij om mee te doen?
     interact = null; let bd = 1e9;
-    walkers.forEach((p, i) => { if (!walkInfo[i]) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d < 1.7 && d < bd) { bd = d; interact = { kind: "w", i, label: "Talk" }; } });
+    walkers.forEach((p, i) => { if (!walkInfo[i] || !p.visible) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d < 1.7 && d < bd) { bd = d; interact = { kind: "w", i, label: "Talk" }; } });
     if (!interact) {
       [...BUILDINGS.map(b => b.id), "booth", "litfass"].forEach(id => { const f = FOOT[id]; if (!f) return; const cx = Math.max(f.x0, Math.min(f.x1, PL.x)), cz = Math.max(f.z0, Math.min(f.z1, PL.z)); const d = Math.hypot(PL.x - cx, PL.z - cz); if (d < 1.0 && d < bd) { bd = d; interact = { kind: "b", id, label: id === "booth" ? "Use phone box" : id === "litfass" ? "Read the posters" : id === "mfs" ? "MfS · Kreisdienststelle" : "Enter " + SHORT[id] }; } });
     }
@@ -1255,6 +1262,8 @@ export function createWorld(container, H, M = {}) {
     } else {
       const LC = walking && !film ? wCam : dCam, far = (x, z, r) => walking && !film && Math.hypot(x - PL.x, z - PL.z) > r;
       SPECIAL.forEach(sp => { if (far(sp.anchor.x, sp.anchor.z, 14)) return; v.copy(sp.anchor).project(LC); const el = labelEl("b:" + sp.id, sp.label, "sm"); if (v.z > 1) return; el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
+      // fase 5: bewoners met naam: wie in je kartotheek staat, krijgt in de loopmodus een naamkaartje als je dichtbij bent
+      if (walking && !film) walkers.forEach((p, i) => { const wi = walkInfo[i]; if (!wi || !wi.name || !p.visible || (walkSel && walkSel.i === i)) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d > 7) return; v.set(p.position.x, 1.75, p.position.z).project(LC); if (v.z > 1) return; const el = labelEl("w:" + i, wi.name, "sm nm" + (wi.hot ? " red" : "")); el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
       if (walkSel) { const p = walkers[walkSel.i]; if (p) { v.set(p.position.x, walking ? 1.6 : 2.1, p.position.z).project(LC); const el = labelEl("w:" + walkSel.i, walkSel.label, "sel"); el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; } }
       BUILDINGS.forEach(b => {
         const g = bGroups[b.id]; if (far(g.position.x, g.position.z, 26)) return; v.set(g.position.x, g.userData.height + (walking && !film ? 0.6 : 2.3), g.position.z).project(LC); if (v.z > 1) return;
@@ -1289,7 +1298,7 @@ export function createWorld(container, H, M = {}) {
       ray.setFromCamera(ptr, TC);
       // eerst voorbijgangers (ruime trefzone), dan gebouwen
       let best = -1, bd = 1e9; const sp = new THREE.Vector3();
-      walkers.forEach((p, i) => { if (!walkInfo[i]) return; if (walking && Math.hypot(p.position.x - PL.x, p.position.z - PL.z) > 9) return; sp.set(p.position.x, 0.9, p.position.z).project(TC); if (sp.z > 1) return; const dx = (sp.x - ptr.x) * r.width / 2, dy = (sp.y - ptr.y) * r.height / 2; const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } });
+      walkers.forEach((p, i) => { if (!walkInfo[i] || !p.visible) return; if (walking && Math.hypot(p.position.x - PL.x, p.position.z - PL.z) > 9) return; sp.set(p.position.x, 0.9, p.position.z).project(TC); if (sp.z > 1) return; const dx = (sp.x - ptr.x) * r.width / 2, dy = (sp.y - ptr.y) * r.height / 2; const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } });
       if (best >= 0 && bd < 26 * 26) { H.onWalker(best); return; }
       const hit = ray.intersectObjects(dTappables, true)[0];
       if (hit && hit.object.userData.bld) H.onBuilding(hit.object.userData.bld);
@@ -1364,7 +1373,7 @@ export function createWorld(container, H, M = {}) {
   function filmEnd() {
     const F = film; if (!F) return; film = null; filmEl.className = ""; document.body.classList.remove("film");
     F.objs.forEach(o => D.remove(o)); filmLight.intensity = 0; filmLight.distance = 9;
-    hemi.intensity = F.prev.hemi; sun.intensity = F.prev.sun; postMat.uniforms.night.value = 0;
+    hemi.intensity = F.prev.hemi; sun.intensity = F.prev.sun; postMat.uniforms.night.value = envNight;
     controls.target.copy(F.prev.target); dCam.position.copy(F.prev.pos); dCam.zoom = F.prev.zoom; dCam.updateProjectionMatrix();
     if (F.kind === "mauer") { crowd.children.forEach(p => { if (p.userData.leg < 2) { p.position.copy(p.userData.f2); p.userData.leg = 2; } }); fireworks.forEach(f => f.visible = true); }
     controls.enabled = F.prev.mode === "district"; mode = F.prev.mode; labelsEl.dataset.mode = mode;
@@ -1405,6 +1414,7 @@ export function createWorld(container, H, M = {}) {
       idleT += dt; if (hands.busy() || (H.canIdle && !H.canIdle())) idleT = Math.min(idleT, 0); if (idleT > 16) { idleT = -12; hands.idle(Math.random() < 0.5 ? "coffee" : "smoke"); }
       if (radioOn && radio.userData.dial) radio.userData.dial.material.color.setHex(Math.sin(t * 3) > -0.6 ? 0xe9c86a : 0xb89a4a);
       lidOpen += ((kasOpen ? 1 : 0) - lidOpen) * 0.15; lid.rotation.x = -lidOpen * 1.4;
+      postMat.uniforms.night.value = envNight * 0.35; rainSound(rain.visible ? 0.12 : 0);
       draw(O, oCam);
     } else if (mode === "interior" && IN) {
       interiorTick(dt); IN.update(t, dt); draw(IN.scene, IN.cam);
@@ -1438,6 +1448,7 @@ export function createWorld(container, H, M = {}) {
       smokeD.forEach(s => { const u = s.userData; u.t = (u.t + dt * 0.08) % 1; const k = u.big ? 1 : 0.5; s.position.set(u.c.x + u.t * 6 * k, u.c.y + u.t * 7 * k, u.c.z - u.t * 2 * k + Math.sin(u.t * 10) * 0.4); s.scale.setScalar((0.6 + u.t * 3) * k); s.material.opacity = 0.3 * (1 - u.t); });
       BUILDINGS.forEach(b => { const g = bGroups[b.id]; if (g.userData.bug.visible) { g.userData.bug.rotation.y += dt * 2; g.userData.bug.scale.setScalar(1 + Math.sin(t * 5) * 0.15); } if (g.userData.ring.visible) g.userData.ring.material.opacity = 0.55 + Math.sin(t * 4) * 0.3; });
       if (!(walking && Math.abs(PL.z - TRAM_Z) < 1.3 && PL.x - tramX > 0 && PL.x - tramX < 4.8)) tramX += dt * 2.2; if (tramX > 92) tramX = -92; tram.position.x = tramX; flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 2 + i) * 0.25; });
+      if (rain.visible) { const a = rainGeo.attributes.position.array; for (let i = 0; i < rainN; i++) { const k = i * 6, dy = rainV[i] * dt; a[k + 1] -= dy; a[k + 4] -= dy; if (a[k + 1] < 0) { a[k + 1] += 20; a[k + 4] += 20; } } rainGeo.attributes.position.needsUpdate = true; const c = walking ? PL : controls.target; rain.position.set(c.x, 0, c.z); const k = walking ? 1 : 2.6; rain.scale.set(k, walking ? 1 : 2, k); rain.material.opacity = walking ? 0.6 : 0.22; }
       if (snow.visible) { const a = snow.geometry.attributes.position; for (let i = 0; i < snowN; i++) { a.array[i * 3 + 1] -= dt * 3; a.array[i * 3] += Math.sin(t + i) * dt * 0.3; if (a.array[i * 3 + 1] < 0) a.array[i * 3 + 1] = 40; } a.needsUpdate = true; }
       if (finale) {
         if (!film) crowd.children.forEach(p => { p.position.y = Math.abs(Math.sin(t * 5 + p.userData.ph)) * 0.3; if (p.userData.A) { p.userData.A.play("cheer", 0.3, 0.8 + (p.userData.ph % 1) * 0.5); p.userData.A.update(dt); } else posePerson(p, 0, Math.sin(t * 6 + p.userData.ph) * 0.4); });
@@ -1445,12 +1456,13 @@ export function createWorld(container, H, M = {}) {
       }
       { const booms = WEST.update(dt, t); let lv = 0;
         if (!film) { const z = walking ? PL.z : controls.target.z; lv = Math.max(0, Math.min(1, (z + 8) / 26)); lv *= lv; if (!walking) lv *= 0.5; if (finale && z > SUR.Z.wall - 1) lv = 1; }
-        westMusic(lv * 0.6); if (booms) boom(lv * 0.8); }
+        westMusic(lv * 0.6); rainSound(rain.visible ? (mode === "district" ? (walking ? 0.6 : 0.35) : 0.15) : 0); if (booms) boom(lv * 0.8); }
       if (film) filmTick(dt);
       const walkView = walking && !film;
       if (walkView) walkTick(dt, t); else if (interact) { interact = null; actBtn.classList.remove("on"); }
-      if (walkView !== lastWalkView) { lastWalkView = walkView; syncShadowCam(walkView); sky.visible = walkView; player.visible = walkView || !film; if (!film) { hemi.intensity = walkView ? 1.6 : 1.1; sun.intensity = walkView ? 1.9 : 1.6; hemi.groundColor.setHex(walkView ? 0x93897a : 0x6b6250); } }
-      coronas.forEach(c => c.material.opacity = film ? 0.9 : winter ? 0.55 : 0.3);
+      if (walkView !== lastWalkView) { lastWalkView = walkView; syncShadowCam(walkView); sky.visible = walkView; player.visible = walkView || !film; if (!film) { hemi.intensity = (walkView ? 1.6 : 1.1) * envK.hemi; sun.intensity = (walkView ? 1.9 : 1.6) * envK.sun; applyFog(walkView); hemi.groundColor.setHex(walkView ? 0x93897a : 0x6b6250); } }
+      coronas.forEach(c => c.material.opacity = film ? 0.9 : Math.max(envCor, winter ? 0.55 : 0.3));
+      if (!film) postMat.uniforms.night.value = envNight;
       draw(D, walkView ? wCam : dCam);
     }
     updateLabels();
@@ -1458,6 +1470,38 @@ export function createWorld(container, H, M = {}) {
   }
   requestAnimationFrame(loop);
   setWalking(true);
+
+  // ======================= fase 5: dagdeel en weer =======================
+  const TOD = {
+    morning: { top: 0x8fa6c0, hor: 0xc4beb0, sun: 0xffe0b0, sk: 0.8, hk: 0.95, dir: [-55, 20, 30], night: 0.06, cor: 0.25, win: 0xe8e4f0, lamp: 0x6a5a30 },
+    day: { top: 0x6f8db0, hor: 0xa7a497, sun: 0xfff1d6, sk: 1, hk: 1, dir: [-30, 50, 20], night: 0, cor: 0.2, win: 0xffffff, lamp: 0x6a5a30 },
+    dusk: { top: 0x3e4468, hor: 0xc98f62, sun: 0xffa868, sk: 0.6, hk: 0.72, dir: [50, 12, -25], night: 0.28, cor: 0.8, win: 0xb88a78, lamp: 0xffd890 },
+    night: { top: 0x0b1020, hor: 0x222838, sun: 0x8ea4d8, sk: 0.32, hk: 0.5, dir: [20, 40, 30], night: 0.82, cor: 1, win: 0x3a4466, lamp: 0xfff0b0 },
+  };
+  const WX = { clear: { cl: 0.4, sk: 1, hk: 1, grey: 0 }, cloudy: { cl: 0.85, sk: 0.55, hk: 0.95, grey: 0.35 }, rain: { cl: 0.98, sk: 0.3, hk: 0.82, grey: 0.6 }, fog: { cl: 0.9, sk: 0.4, hk: 0.9, grey: 0.55 }, snow: { cl: 0.92, sk: 0.5, hk: 1, grey: 0.45 } };
+  const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+  function applyFog(walk) {
+    const w = env.weather, f = D.fog;
+    if (w === "fog") { f.near = walk ? 4 : 55; f.far = walk ? 42 : 125; }
+    else if (w === "rain" || w === "snow") { f.near = walk ? 18 : 80; f.far = walk ? 95 : 170; }
+    else if (env.tod === "morning") { f.near = walk ? 35 : 90; f.far = walk ? 140 : 180; }
+    else { f.near = 100; f.far = 185; }
+  }
+  function applyEnv() {
+    const T = TOD[env.tod] || TOD.day, W = WX[env.weather] || WX.clear;
+    const grey = _c2.setHex(env.tod === "night" ? 0x1e2228 : 0x8c8f92);
+    const hor = _c1.setHex(T.hor).lerp(grey, W.grey); if (winter && env.tod !== "night") hor.lerp(fogWinter, 0.4);
+    D.fog.color.copy(hor); D.background.copy(hor); skyMat.uniforms.hor.value.copy(hor);
+    skyMat.uniforms.top.value.setHex(T.top).lerp(grey, W.grey * 0.8); skyMat.uniforms.cloud.value = W.cl;
+    SUN_OFF.set(...T.dir); skyMat.uniforms.sunDir.value.set(...T.dir).normalize(); sun.color.setHex(T.sun);
+    envK = { hemi: T.hk * W.hk, sun: T.sk * W.sk }; envNight = T.night + (env.weather === "rain" ? 0.08 : 0); envCor = T.cor;
+    if (!film) { const wv = walking && mode === "district"; hemi.intensity = (wv ? 1.6 : 1.1) * envK.hemi; sun.intensity = (wv ? 1.9 : 1.6) * envK.sun; postMat.uniforms.night.value = envNight; applyFog(wv); if (!wv) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
+    lampHead.emissive.setHex(T.lamp); win.material.color.setHex(T.win);
+    rain.visible = env.weather === "rain"; snow.visible = winter && env.weather === "snow";
+    // bij regen en 's nachts zijn er minder mensen op straat
+    const few = env.weather === "rain" || env.tod === "night";
+    walkers.forEach((p, i) => { p.visible = !(few && i % 2 === 1); });
+  }
 
   // ======================= API =======================
   return {
@@ -1479,6 +1523,8 @@ export function createWorld(container, H, M = {}) {
     cinematic(kind, data, cb) { if (film) filmEnd(); if (hands.holding()) hands.phoneDown(); filmStart(kind, data || {}, cb); },
     inFilm: () => !!film,
     setRinging(b) { ringing = b; },
+    // fase 5: dagdeel (morning/day/dusk/night) en weer (clear/cloudy/rain/fog/snow)
+    setSky(e) { if (e && (e.tod !== env.tod || e.weather !== env.weather)) { env = { tod: e.tod || "day", weather: e.weather || "clear" }; applyEnv(); } },
     setOffice({ folders: n, badges, caseOpen, date, month }) {
       setFolders(n); officeBadges = badges || {}; caseF.visible = !!caseOpen;
       if (calText[0] !== date || calText[1] !== month) { calText = [date, month]; drawCal(); }
@@ -1496,7 +1542,7 @@ export function createWorld(container, H, M = {}) {
         im.children.forEach((c, i) => c.position.set((i - (n - 1) / 2) * 0.55, 0, 0));
       });
       bInfo = info || {};
-      if (wtr !== winter) { winter = wtr; snow.visible = winter; groundMat.color.set(winter ? 0xd9d9d4 : 0x5f5a4c); treeMat.color.set(0x3f4e2e); cardMat.map = winter ? leafWinter : leafSummer; cardMat.needsUpdate = true; leaves.forEach(l => l.visible = !winter); SEASON.summer.forEach(m => m.visible = !winter); SEASON.winter.forEach(m => m.visible = winter); coronaMat.opacity = winter ? 0.55 : 0.3; D.fog.color.copy(winter ? fogWinter : fogCol); }
+      if (wtr !== winter) { winter = wtr; groundMat.color.set(winter ? 0xd9d9d4 : 0x5f5a4c); treeMat.color.set(0x3f4e2e); cardMat.map = winter ? leafWinter : leafSummer; cardMat.needsUpdate = true; leaves.forEach(l => l.visible = !winter); SEASON.summer.forEach(m => m.visible = !winter); SEASON.winter.forEach(m => m.visible = winter); coronaMat.opacity = winter ? 0.55 : 0.3; D.fog.color.copy(winter ? fogWinter : fogCol); applyEnv(); }
       if (fin !== finale) { finale = fin; if (fin) { PL.x = 0; PL.z = SUR.Z.fence + 2; PL.rot = 0; PL.yaw = Math.PI; PL.pitch = 0.2; const off = new THREE.Vector3().subVectors(dCam.position, controls.target); controls.target.set(0, 0, WALL_Z + 3); dCam.position.copy(controls.target).add(off); } crowd.visible = fin; fireworks.forEach(f => f.visible = fin); if (!fin) wallSegs.forEach(s => { s.visible = true; s.rotation.set(0, 0, 0); s.position.y = 0; }); else if (!wallSegs[0].rotation.x) wallSegs.forEach(s => s.visible = false); }
     },
     // baken: lichtzuil boven een gebouw (tutorial in de loopmodus), null = uit

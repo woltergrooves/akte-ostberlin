@@ -1,5 +1,5 @@
 // ===================== ENGINE + UI =====================
-import { TURNS, RANKS, BUILDINGS, WORKPLACES, TYPEWRITERS, TRAITS, FAKEABLE, generatePeople, INCIDENTS, OVERHEARD, NEWS_SRC, HOLIDAYS, monthOf, makeLinks, LINKS, NEEDS, SLOGANS } from "./data.js";
+import { TURNS, RANKS, BUILDINGS, WORKPLACES, TYPEWRITERS, TRAITS, FAKEABLE, generatePeople, INCIDENTS, OVERHEARD, NEWS_SRC, HOLIDAYS, monthOf, makeLinks, LINKS, NEEDS, SLOGANS, makeRng } from "./data.js";
 import { STORY, CONDITIONAL } from "./events.js";
 import { createWorld } from "./world.js";
 import { loadModels } from "./assets.js";
@@ -161,6 +161,21 @@ function clipTap() {
   modal(`<div class="kicker">${esc(turn().label)} · on your desk</div>${clipHTML(c, true)}<p class="note">${esc(how)}</p><button class="next" id="nx">Put it in the drawer</button>`, m => m.querySelector("#nx").onclick = closeModal);
 }
 
+// ---------- fase 5: dagdeel en weer per beurt (vast per run en beurt) ----------
+const TOD_L = { morning: "Morning", day: "Afternoon", dusk: "Evening", night: "Night" };
+const WX_L = { clear: "clear", cloudy: "overcast", rain: "rain", fog: "fog", snow: "snow" };
+function envFor() {
+  const T = turn(), r = makeRng((S.seed || 1) + S.t * 977);
+  const spec = { "1989-okt": ["dusk", "cloudy"], "1989-nov4": ["day", "cloudy"], "1989-nov": ["night", "clear"] }[T.key];
+  if (spec) return { tod: spec[0], weather: spec[1] };
+  const tod = ["morning", "day", "day", "dusk", "night"][Math.floor(r() * 5)];
+  const mo = monthOf(T);
+  const tbl = T.winter ? [["snow", 0.4], ["cloudy", 0.3], ["fog", 0.2], ["clear", 0.1]] : mo >= 6 && mo <= 8 ? [["clear", 0.55], ["cloudy", 0.2], ["rain", 0.25]] : [["clear", 0.3], ["cloudy", 0.3], ["rain", 0.25], ["fog", 0.15]];
+  let x = r(), weather = tbl[tbl.length - 1][0]; for (const [w, p] of tbl) { if (x < p) { weather = w; break; } x -= p; }
+  return { tod, weather };
+}
+const envLabel = () => { const e = envFor(); return `${TOD_L[e.tod]} · ${WX_L[e.weather]}`; };
+
 // ---------- maandoverzicht ----------
 function monthsToReview() { let n = 0; for (let i = S.t; i < TURNS.length; i++) { if (TURNS[i].y !== turn().y) break; n++; if (TURNS[i].review) return n; } return null; }
 function briefing(before) {
@@ -181,7 +196,7 @@ function briefing(before) {
   const hol = HOLIDAYS[monthOf(T)], ov = overtimeKind();
   sfx.telex(12);
   modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>
-   ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}${hol ? `<div class="holi"><b>Calendar</b> ${esc(hol)}</div>` : ""}
+   ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}${hol ? `<div class="holi"><b>Calendar</b> ${esc(hol)}</div>` : ""}<div class="holi"><b>Outside</b> ${esc(envLabel())}</div>
    <ul class="brief">${li.slice(0, 4).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} turn${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> this turn</li></ul>
    ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional, about 30 seconds. Success: +1 manpower this turn.</span></button>` : ""}
    <button class="next" id="nx">Get to work</button>${CHRONICLE[T.key] ? `<button class="next ghost" id="hb">What happened? (Handbook)</button>` : ""}`, m => {
@@ -663,13 +678,14 @@ function refresh() {
   if (phone > 0 && world.getMode() === "office" && !$("#modal").classList.contains("open")) startRing(); else stopRing();
   world.setOffice({ folders: unread + pend("dossier"), caseOpen: !!S.case, date: T.label.split(" ").slice(0, -1).join(" ").replace(/^\d+ /, m => m), month: String(T.y), badges: { telefoon: phone ? "!" : "", dossiers: (unread + pend("dossier")) || "", gezin: pend("gezin") ? "!" : "", onderzoek: S.case ? `${S.case.turns} t.` : "", typemachine: "" } });
   const ims = {}; S.people.filter(p => p.status === "im").forEach(p => ims[p.home] = (ims[p.home] || 0) + 1);
-  const info = {}; BUILDINGS.forEach(b => { let t = ""; if (S.bugs[b.id]) t += " "; if (ims[b.id]) t += ` <b style="background:#2f5a8a">IM ${ims[b.id]}</b>`; if (S.case && S.case.shown.includes("place") && S.case.home === b.id) t += " <b>!</b>"; info[b.id] = t; });
-  const mo = monthOf(T);
-  world.setDistrict({ info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: mo === 3 || mo === 4, fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: S.buck ? 12 : 4, intershop: T.y >= 1984 });
+  const info = {}; BUILDINGS.forEach(b => { let t = ""; if (S.bugs[b.id]) t += " "; if (ims[b.id]) t += ` <b style="background:#2f5a8a">IM ${ims[b.id]}</b>`; const sus = S.people.filter(p => p.home === b.id && free(p) && !p.family && !p.secretIM && evidence(p)).length; if (sus) t += ` <b>${sus} susp.</b>`; if (S.case && S.case.shown.includes("place") && S.case.home === b.id) t += " <b>!</b>"; info[b.id] = t; });
+  const mo = monthOf(T); const env = envFor(); world.setSky(env);
+  world.setDistrict({ info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: mo === 3 || mo === 4, fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
   world.setClip(S.clips && S.clips[T.key] || null);
   world.setNews((T.news.find(n => n[0] === "ND" || n[0] === "AK") || ["", "Plan fulfilled: our factories report record figures."])[1]);
   world.setPinboard({ cards: S.people.filter(p => !p.secretIM && Object.keys(p.known).length).length, threads: S.links.filter(l => l.found).length });
   if (walkTurn !== S.t) assignWalkers();
+  else walkMap.forEach(w => { const p = w && w.pid && P(w.pid); if (p) { w.name = p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null; w.hot = p.status !== "im" && evidence(p); } });
   $("#navEnd").innerHTML = `End turn<small>to ${esc((TURNS[S.t + 1] || T).label)}</small>`;
   updateCoach();
 }
@@ -688,7 +704,7 @@ function assignWalkers() {
     else if (fig === "fig_punk") p = pool.find(q => q.traits.includes("punk") && !used.has(q.id)) || pool.find(q => q.sex === "m" && q.age < 30 && !used.has(q.id));
     else if (sx && used.size < 16) p = pool.find(q => q.sex === sx && !used.has(q.id) && (fig !== "fig_vrouw" || q.age > 45));
     if (p) used.add(p.id);
-    walkMap[i] = p ? { pid: p.id } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : "anon" };
+    walkMap[i] = p ? { pid: p.id, name: p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null, hot: p.status !== "im" && evidence(p) } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : "anon" };
   }
   world.setWalkers(walkMap);
 }

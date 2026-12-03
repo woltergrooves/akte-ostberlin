@@ -101,3 +101,19 @@ export function westMusic(level) {
   if (Math.abs(level - mus.lv) > 0.02) { mus.lv = level; const t = ctx.currentTime; mus.g.gain.setTargetAtTime(level * 0.28, t, 0.3); mus.lp.frequency.setTargetAtTime(300 + level * level * 1500, t, 0.3); }
 }
 export function boom(level) { if (!ctx || !on || ctx.state !== "running" || level < 0.05) return; mNoise(ctx.currentTime, 0.5, 160, "lowpass", 0.9 * level, master); mNoise(ctx.currentTime + 0.05, 0.6, 2500, "bandpass", 0.12 * level, master); }
+
+// ===================== regen (fase 5): ruis met laagdoorlaat, niveau 0..1 =====================
+let rainNode = null;
+export function rainSound(level) {
+  if (!ctx || !on || ctx.state !== "running") { if (rainNode && (!on)) rainNode.g.gain.value = 0; return; }
+  if (!rainNode) {
+    if (level < 0.01) return;
+    const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.002 ? 3 : 1);
+    const s = ctx.createBufferSource(); s.buffer = b; s.loop = true;
+    const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 2600;
+    const g = ctx.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(master); s.start();
+    rainNode = { s, g, lv: 0 };
+  }
+  if (Math.abs(rainNode.lv - level) > 0.01) { rainNode.lv = level; rainNode.g.gain.setTargetAtTime(level * 0.16, ctx.currentTime, 0.4); }
+}
