@@ -240,7 +240,19 @@ Sam: ‘Het is nu vooral menu en teksten, en de menu's zijn net een website.’
 - [ ] HUD kleiner en ‘in de wereld’ (meters als wijzers/stempels), onderbalk niet meer als website-navigatie
 - [ ] Daarbij nalopen: alles wat de speler nog niet kan weten pas tonen als hij het kent
 
-## Fase 6: Nieuwe spelonderdelen
+## Herontwerp „Akte I–III“ (wens Sam, 4 dec) — VOLGENDE
+
+Sam vindt alle ideeën goed. Volgorde:
+
+- [ ] **R1 NPC's per save anders.** Verhaalpersonages houden naam en karakter, maar geheimen, rol en afloop worden per seed geloot. Rollenpot (wie is de mol, de vluchteling, de dubbelagent, de geheime IM, de schrijver van de pamfletten) over alle bewoners verdeeld, niet altijd dezelfde. Elke verhaalscène 2–3 varianten afhankelijk van de rol. Niemand standaard verdacht.
+- [ ] **R2 Levende NPC's.** Dagritme per dagdeel (thuis/werk/café/Kaufhalle/kerk), eigen doel per bewoner (vluchten, promotie, liefde, iemand beschermen) dat ze zelf najagen als jij niets doet; ze reageren op elkaar (roddel, angst verspreidt zich, verraad).
+- [ ] **R3 Nieuwe kaart.** Huidige wijk is een bij elkaar geschoven blok. Nieuw: echt stratenplan van Prenzlauer Berg (Kollwitzplatz, Wasserturm, Schönhauser Allee, Lychener Str., Greifswalder Str., Dimitroffstr.) als overzichtelijke 2D-kaart in de stijl van een DDR-stadsplattegrond (VEB Tourist), West-Berlijn als lege vlek. Duidelijke iconen, wijken/blokken, filters (IM's, verdachten, microfoons). 3D-wijk op hetzelfde raster.
+- [ ] **R4 Drie hoofdstukken (Akte I, II, III).** Akte I 1961 (rekruut, Muur dicht, ±8 beurten), Akte II 1976 (officier, Biermann, Prenzlauer Berg-scene), Akte III 1983/86–1989 (huidige game ingekort). Tussenstuk per sprong van ±15 jaar: wat werd er van de mensen. Keuzes tellen door. Leeftijden/Vorleben rekenen met het hoofdstukjaar.
+- [ ] **R5 Echte namen, op afstand.** Mielke, Markus Wolf, Honecker, Biermann, Bohley, Havemann via krant, telefoon, bevelen, één ontmoeting. Geen verzonnen misdaden voor echte mensen, alleen echte uitspraken (bijv. Mielke 13-11-1989). Hoofdmysterie: een fictieve mol in de kunstenaarsscene (naar echt voorbeeld, fictieve persoon).
+- [ ] **R6 Bandopnames doorzoeken** (*Her Story*-stijl): transcripties van microfoons zoeken op trefwoord. Morele keuzes onder tijdsdruk (*Papers, Please*). Eigen verhaallijn: Fuchs graaft in jouw dossier, broer Thomas in de oppositie, cliffhanger per hoofdstuk.
+- [ ] **R7 Koppeling Berlin Metro Life** (aparte repo's, geen samenvoeging): archief in Lichtenberg (U5 Magdalenenstraße) als poort naar Akte, dezelfde personen 35 jaar later (Micha als portier bij Ost) via een kleine save-code, spookstations op de U8 als sfeer. Jaartal wisselt alleen via die poort.
+
+## Fase 6: Nieuwe spelonderdelen (later, deels opgenomen in R6)
 
 - [x] **Verhoor**: zoek de tegenstrijdigheid in iemands verhaal (fase 3E, als Befragung)
 - [ ] **Bandrecorder**: luister afgeluisterde gesprekken terug op een spoelenrecorder, spoel heen en weer en markeer verdachte zinnen
