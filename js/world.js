@@ -717,7 +717,35 @@ export function createWorld(container, H, M = {}) {
       addDetail("ledge", g, aw + 0.06, 0.06, 0.06, ax, GF * 0.88, fz + 0.03);
       addDetail("sill", g, aw, 0.05, 0.1, ax, GF * 0.12, fz + 0.04);
     }
+    // fase 5: ramen voor de avond (licht aan/uit) — zelfde raster als de gevelstrook
+    for (let f = 0; f < floors - 1; f++) for (let c = 0; c < 5; c++) {
+      const y = GF + f * 1.15 + 1.15 * 0.54, x = -wdt / 2 + (c + 0.5) * wdt / 5, ww = wdt / 5 * 0.41, hh = 1.15 * 0.56;
+      addWinSpot(g, x, y, dep / 2 + 0.012, 0, ww, hh); addWinSpot(g, -x, y, -dep / 2 - 0.012, Math.PI, ww, hh);
+      if (!fire) { const zz = -dep / 2 + (c + 0.5) * dep / 5, wd = dep / 5 * 0.41; addWinSpot(g, wdt / 2 + 0.012, y, -zz, Math.PI / 2, wd, hh); addWinSpot(g, -wdt / 2 - 0.012, y, zz, -Math.PI / 2, wd, hh); }
+    }
+    // fase 5: voordeur in 3D die opengaat als je ervoor staat (deurpositie = die op de gevelstrook)
+    const DU = !shop ? [0.5, 68] : shop === "PORTAL" ? [0.5, 80] : shop && shop.startsWith("2:") ? [0.5, 60] : shop && shop !== "GATE" ? [(512 - 96 + 32) / 512, 64] : null;
+    if (DU) addDoor(g, px(DU[0]), DU[1] / 512 * wdt, fz);
     return H;
+  }
+  // ---------- fase 5: ramen en deuren ----------
+  const winSpots = [], doors = [];
+  function addWinSpot(g, x, y, z, ry, w, h, mfs) { winSpots.push({ g, x, y, z, ry, w, h, mfs }); }
+  const doorTex = canvasTex(32, 64, (gg, w, h) => { gg.fillStyle = "#4a3222"; gg.fillRect(0, 0, w, h); gg.fillStyle = "#2f2016"; gg.fillRect(5, 6, w - 10, h * 0.36); gg.fillRect(5, h * 0.52, w - 10, h * 0.4); gg.fillStyle = "#5c4030"; gg.fillRect(0, 0, w, 2); gg.fillRect(0, 0, 2, h); gg.fillStyle = "#c9b47a"; gg.fillRect(w - 6, h * 0.46, 3, 5); });
+  const doorMat = mat(0xffffff, { map: doorTex }), hallMat = new THREE.MeshBasicMaterial({ color: 0x15110d });
+  function addDoor(g, cx, dw, fz) {
+    const hgt = GF * 0.64, lw = dw / 2;
+    const hole = new THREE.Mesh(new THREE.PlaneGeometry(dw * 0.98, hgt), hallMat); hole.position.set(cx, hgt / 2, fz + 0.006); g.add(hole);
+    const leaves = [-1, 1].map(sd => { const pv = new THREE.Group(); pv.position.set(cx + sd * lw, 0, fz + 0.022);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(lw - 0.01, hgt, 0.03), doorMat); m.position.set(-sd * lw / 2, hgt / 2, 0); pv.add(m); g.add(pv); pv.userData.sd = sd; return pv; });
+    [hole, ...leaves].forEach(o => o.traverse(m => { m.userData.noCol = true; }));
+    doors.push({ g, leaves, lx: cx, lz: fz + 0.3, a: 0, open: false, wx: 0, wz: 0 });
+  }
+  function windowFrames(g, wdt, hgt, dep, floors, cols, loggia, mfs) {
+    const fh = hgt / floors, cw = wdt / cols;
+    for (let f = 0; f < floors; f++) for (let c = 0; c < cols; c++) { if (loggia(c)) continue;
+      const x = -wdt / 2 + (c + 0.5) * cw, y = hgt - (f + 0.45) * fh;
+      addWinSpot(g, x, y, dep / 2 + 0.012, 0, cw * 0.62, fh * 0.46, mfs); addWinSpot(g, -x, y, -dep / 2 - 0.012, Math.PI, cw * 0.62, fh * 0.46, mfs); }
   }
   function flushDetails() {
     const mats = { sill: mat(0xb9b2a0), ledge: mat(0xa59d8a), dark: mat(0x2a2a28) };
@@ -755,6 +783,7 @@ export function createWorld(container, H, M = {}) {
       const t = facadeWBS(base, 11, 10, idx * 51 + 9, idx % 2 ? "#b8642e" : "#6f8a4a"); const m = mat(0xffffff, { map: t }); const roof = tarMat;
       const tE = facadeWBS(base, 11, 4, idx * 51 + 19, "#888"); const mE = mat(0xffffff, { map: tE });
       g.add(box(5.6, 12.4, 3.0, [mE, mE, roof, roof, m, m], 0, 6.2, 0));
+      windowFrames(g, 5.6, 12.4, 3.0, 11, 10, c => c === 2 || c === 7);
       g.add(box(1.3, 1, 1.3, mat(0x77736a), 1.8, 12.9, 0));
       if (b.id === "greif") {
         const sl = canvasTex(256, 32, (gg, w, h) => { gg.fillStyle = "rgba(0,0,0,0)"; gg.clearRect(0, 0, w, h); gg.fillStyle = "#d42a1e"; gg.font = "bold 22px Arial"; gg.textAlign = "center"; gg.fillText("BERLIN · HAUPTSTADT DER DDR", w / 2, 24); }, 1);
@@ -807,6 +836,7 @@ export function createWorld(container, H, M = {}) {
     } else if (b.kind === "mfs") {
       const t = facadeWBS(0x5f625c, 6, 9, 31, "#555"); const m = mat(0xffffff, { map: t });
       g.add(box(5, 7, 3.6, [m, m, tarMat, tarMat, m, m], 0, 3.5, 0));
+      windowFrames(g, 5, 7, 3.6, 6, 9, c => c === 2 || c === 6, true);
       g.add(cyl(0.05, 0.05, 3, mat(0x333333), 1.8, 8.5, 0.8)); g.add(cyl(0.05, 0.05, 2, mat(0x333333), 1.4, 8, -0.8));
       for (let k = -6; k <= 6; k++) g.add(box(0.06, 1.8, 0.06, mat(0x444444), k * 0.45, 0.9, 2.8));
       g.add(box(5.6, 0.05, 0.05, mat(0x444444), 0, 1.7, 2.8));
@@ -848,6 +878,39 @@ export function createWorld(container, H, M = {}) {
     D.add(g); fi++;
   }
   flushDetails();
+
+  // fase 5: verlichte ramen als één InstancedMesh; per raam aan/uit via de schaal
+  const paneTex = canvasTex(32, 48, (gg, w, h) => { const gr = gg.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#fff0c4"); gr.addColorStop(1, "#e6a855"); gg.fillStyle = gr; gg.fillRect(0, 0, w, h);
+    gg.fillStyle = "rgba(150,80,30,.55)"; gg.fillRect(0, 0, 7, h); gg.fillRect(w - 7, 0, 7, h); gg.fillStyle = "rgba(60,40,25,.85)"; gg.fillRect(w / 2 - 1.5, 0, 3, h); gg.fillRect(0, h * 0.28, w, 2); gg.fillStyle = "rgba(255,255,255,.25)"; gg.fillRect(10, h * 0.34, 3, h * 0.5); });
+  const winLit = (() => {
+    const geo = new THREE.PlaneGeometry(1, 1), n = winSpots.length;
+    const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map: paneTex, polygonOffset: true, polygonOffsetFactor: -2 }), n);
+    m.userData.noCol = true; m.castShadow = false; m.receiveShadow = false; m.raycast = () => {}; m.frustumCulled = false;
+    const mats = [], on = new Uint8Array(n), tv = new Uint8Array(n), base = [];
+    const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _mm = new THREE.Matrix4(), zero = new THREE.Matrix4().makeScale(0, 0, 0);
+    const _c = new THREE.Color();
+    winSpots.forEach((w, i) => { w.g.updateMatrixWorld(true);
+      _mm.compose(_v.set(w.x, w.y, w.z), _q.setFromEuler(_e.set(0, w.ry, 0)), _s.set(w.w, w.h, 1)).premultiply(w.g.matrixWorld); mats.push(_mm.clone());
+      tv[i] = !w.mfs && (i * 7919) % 11 === 0 ? 1 : 0;
+      const k = 0.8 + ((i * 2654435761) >>> 0) % 100 / 400; base.push(_c.setRGB(k, k * (0.92 + ((i * 31) % 9) / 100), k * 0.85).clone()); m.setColorAt(i, base[i]); m.setMatrixAt(i, zero); });
+    m.visible = false; D.add(m);
+    let frac = 0, mfsFrac = 0, tick = 0;
+    const set = (i, v) => { if (on[i] === v) return; on[i] = v; m.setMatrixAt(i, v ? mats[i] : zero); m.instanceMatrix.needsUpdate = true; };
+    const want = i => Math.random() < (winSpots[i].mfs ? mfsFrac : frac) ? 1 : 0;
+    return {
+      env(tod, weather) { frac = { morning: 0.22, dusk: 0.42, night: 0.2 }[tod] || (weather === "rain" || weather === "fog" ? 0.04 : 0); mfsFrac = tod === "day" ? 0 : 0.6;
+        m.visible = frac > 0 || mfsFrac > 0; for (let i = 0; i < n; i++) set(i, want(i)); },
+      update(dt, t, night) { if (!m.visible) return; tick += dt;
+        // af en toe gaat er ergens een licht aan of uit
+        while (tick > 0.35) { tick -= 0.35; const i = (Math.random() * n) | 0; set(i, want(i)); }
+        // televisie: blauwig flakkeren achter een paar ramen ('s avonds en 's nachts)
+        if (night) { for (let i = 0; i < n; i++) if (tv[i] && on[i]) { const f = 0.55 + 0.25 * Math.sin(t * 9 + i) * Math.sin(t * 3.7 + i * 2); m.setColorAt(i, _c.setRGB(f * 0.55, f * 0.7, f)); } m.instanceColor.needsUpdate = true; }
+      },
+      resetTv() { for (let i = 0; i < n; i++) if (tv[i]) m.setColorAt(i, base[i]); if (m.instanceColor) m.instanceColor.needsUpdate = true; },
+    };
+  })();
+  // deuren: wereldpositie voor de afstandscontrole
+  doors.forEach(d => { d.g.updateMatrixWorld(true); const v = d.g.localToWorld(new THREE.Vector3(d.lx, 0, d.lz)); d.wx = v.x; d.wz = v.z; d.leaves.forEach(l => l.traverse(o => { o.castShadow = false; })); });
 
   // straatmeubilair: peitschenleuchten, litfaßsäulen, telefooncel
   const poleMat = mat(0x3f4a44), lampHead = lam({ color: 0xfff0c0, emissive: 0x6a5a30 });
@@ -1457,6 +1520,11 @@ export function createWorld(container, H, M = {}) {
       { const booms = WEST.update(dt, t); let lv = 0;
         if (!film) { const z = walking ? PL.z : controls.target.z; lv = Math.max(0, Math.min(1, (z + 8) / 26)); lv *= lv; if (!walking) lv *= 0.5; if (finale && z > SUR.Z.wall - 1) lv = 1; }
         westMusic(lv * 0.6); rainSound(rain.visible ? (mode === "district" ? (walking ? 0.6 : 0.35) : 0.15) : 0); if (booms) boom(lv * 0.8); }
+      winLit.update(dt, t, env.tod === "night" || env.tod === "dusk");
+      { const wv = walking && !film && mode === "district";
+        doors.forEach(d => { const o = wv && Math.abs(PL.x - d.wx) < 1.5 && Math.abs(PL.z - d.wz) < 1.5 && Math.hypot(PL.x - d.wx, PL.z - d.wz) < 1.3;
+          if (o !== d.open) { d.open = o; if (o) sfx.door(); }
+          const a1 = d.open ? 1.35 : 0; if (Math.abs(d.a - a1) > 0.001) { d.a += (a1 - d.a) * Math.min(1, dt * (d.open ? 3.5 : 2.5)); d.leaves.forEach(l => { l.rotation.y = l.userData.sd * d.a; }); } }); }
       if (film) filmTick(dt);
       const walkView = walking && !film;
       if (walkView) walkTick(dt, t); else if (interact) { interact = null; actBtn.classList.remove("on"); }
@@ -1497,6 +1565,7 @@ export function createWorld(container, H, M = {}) {
     envK = { hemi: T.hk * W.hk, sun: T.sk * W.sk }; envNight = T.night + (env.weather === "rain" ? 0.08 : 0); envCor = T.cor;
     if (!film) { const wv = walking && mode === "district"; hemi.intensity = (wv ? 1.6 : 1.1) * envK.hemi; sun.intensity = (wv ? 1.9 : 1.6) * envK.sun; postMat.uniforms.night.value = envNight; applyFog(wv); if (!wv) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
     lampHead.emissive.setHex(T.lamp); win.material.color.setHex(T.win);
+    winLit.env(env.tod, env.weather); if (env.tod === "day" || env.tod === "morning") winLit.resetTv(); hallMat.color.setHex(env.tod === "night" || env.tod === "dusk" ? 0x6b5432 : 0x15110d);
     rain.visible = env.weather === "rain"; snow.visible = winter && env.weather === "snow";
     // bij regen en 's nachts zijn er minder mensen op straat
     const few = env.weather === "rain" || env.tod === "night";
@@ -1556,6 +1625,7 @@ export function createWorld(container, H, M = {}) {
     look(x, z, zoom, dur = 0.01) { camTo(x, z, zoom, dur); },
     walking: () => walking && mode === "district",
     setWalking: b => setWalking(!!b),
+    _pl: () => PL,
     resize,
   };
 }
