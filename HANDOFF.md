@@ -16,7 +16,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `index.html` (importmap, laadscherm), `css/style.css` (huisstijl DDR × PS2; Oswald, VT323, Plex, EB Garamond). Geen emoji's.
 - `js/data.js` (`TURNS` 32 beurten maart 1983 – 9 nov 1989, rangen, `BUILDINGS`, `STORY_PEOPLE` (10 vaste, geheimen geloot uit `core` + `pool`) + `generatePeople(seed)` (22 geloot) + `ROLES`/`assignRoles`, `TRAITS` met `sev`/`law`, `INCIDENTS`, `NEWS`, `HOLIDAYS`, `SLOGANS`, `makeRng`, `makeLinks`, `VITA`/`VITA_FIXED`/`vitaOf`), `js/events.js` (`STORY`, `CONDITIONAL`, `ROLE_TWIST`, `ROLE_SCENES`).
 - `js/game.js`: regels, interface, coach/tutorial (`TUT`), `envFor()`, `evView()`, `boot()`.
-- `js/world.js`: 3D-kantoor en -wijk (`createWorld`), `setSky`. Modules: `assets.js`, `anim.js`, `hands.js`, `interiors.js`, `border.js`, `west.js`, `street.js`, `walk.js`, `vehicles.js`, `wardrobe.js`, `book.js`, `audio.js` (ook `rainSound`), `minigames.js`, `daily.js`, `meta.js`, `lexicon.js`, `rpg.js`, `satire.js`.
+- `js/world.js`: 3D-kantoor en -wijk (`createWorld`), `setSky`. Modules: `assets.js`, `anim.js`, `hands.js`, `interiors.js`, `border.js`, `west.js`, `street.js`, `walk.js`, `vehicles.js`, `wardrobe.js`, `book.js`, `audio.js` (ook `rainSound`), `minigames.js`, `daily.js`, `meta.js`, `lexicon.js`, `rpg.js`, `satire.js`, **`life.js` (R2)**.
 - `assets/models/`: 19 `.glb` (meshopt). `tools/build-models.mjs`, `tools/build-figures.mjs`. `cd tools && npm i` eerst.
 
 ## NPC-opbouw (na R1)
@@ -24,7 +24,16 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Verhaalpersonages: vaste naam/baan/karakter; geheimen per seed (`core` = identiteit, bijv. dominee → kerk; `pool` = mogelijke geheimen; `temper` = basis-dwarsheid). Thomas blijft vast (R6).
 - Rollen (elk één keer per save, over alle bewoners): `watcher` (IM „Lerche“ op jou; Pohl of een andere oudere buur, `secretIM`), `mole` (IM van HA XX in de oppositie; `moleBlock()` bij harde acties, ontdekking ook via observeren of scène → `known.mol`), `flight` (`roleFlight()`: eigen beurt `flightAt`, hint één beurt eerder via tap/microfoon/IM in het huis, kan mislukken, bang = uitstel), `double` (wordt hij IM, dan dubbelagent), `writer` (60% dader in `newCase`).
 - Scènes: `evView(e, q)` plakt de rol-twist (alinea + extra keuze) achter een verhaalscène als de hoofdpersoon een rol heeft; `ROLE_SCENES[eventId][rol]` vult/overschrijft. `variants: []` = tekst gekozen op seed. Placeholders `{W}`, `{Wn}`, `{Wdesc}`, `{Wh}`, `{Wo}` = de buurman-informant (`fillW`). `A.know` valt terug op een écht geheim als het verwachte er niet is.
-- Restpunt: sommige vaste scèneteksten noemen nog een concreet geheim (bijv. Brandt „listens to RIAS“); leest als IM-rapport. Kan in R2 netter.
+- Restpunt R1 opgelost: `{sec:id}` in een scènetekst wordt een écht geheim van die persoon (`SECRET_LINE`, life.js; `secLine` in game.js).
+
+## Levende NPC's (R2, `js/life.js`)
+- `p.day` = {morning, day, dusk, night} → gebouw-id of `"street"` (`makeRoutine`); `whereNow(p, tod)` (bang ≥60 of zersetzt = thuis); `regular(p, bid)` voor microfoons; `outNow` bepaalt wie als voorbijganger in 3D loopt.
+- `p.goal` = {k, tgt, prog, seen, frozen}; soorten in `GOALS` (flee, exit, love, child, rise, publish, protect, flat, quiet). Verhaaldoelen in `STORY_GOALS`. Zichtbaar in het dossier zodra `seen` (observeren ≥10 pp., tap, IM-rapport, microfoon bij vaste bezoekers).
+- `lifeTick(S, LH)` in `startTurn` na `flights()`: statuswissels vs `S.life.st` → angst in kring (huis, werk, draden, beschermers); beschermers/geliefden reageren (scène `plea`, doel wisselt); angst in het trappenhuis; doelvoortgang en uitkomst (`reach`); verklikken (`denounce`, kennis `talk` met `by`); waarschuwen (`p.hide` = beurt tot wanneer bug/tap/IM niets oplevert); SPITZEL-krijt (`im.suspected`); verraad onder angst (`p.betrayed`). Straatpraat: eerste regel in de briefing (`S.life.buzz`), rest als inbox-soort `life` („District“).
+- Scènes: `LIFE_EVENTS` (plea, denouncer, candle, eos, spitzel), queue-bron `src: "life"`, max. één per beurt; rest in `S.life.pend`. `{N}` = IM-code in ctx.
+- `S.life` = {st, pg, plea, fired, taken, pend, buzz, issues}. `taken[pid]` = flat is opnieuw bewoond (geen zegel meer).
+- 3D: `setDistrict({ gone })` → `winLit.seal()` zet per vertrokken bewoner 2 voorramen op verzegeld (papieren kruis, rood zegel, nooit verlicht).
+- Simulatie zonder browser: `/tmp/akt/sim.mjs <seed>` (in een nieuwe sessie opnieuw maken: generatePeople + makeLinks + assignLife, mock-helpers, 31× lifeTick).
 
 ## Bronnen
 - Sam gaf (4 dec) een PDF-sample van Katja Hoyer, *Beyond the Wall: East Germany 1949–1990* (Penguin 2024): voorwoord + h. 1 (1918–1945). Alleen feiten in eigen woorden, nooit tekst overnemen. Gebruikt voor `VITA` en `VITA_FIXED.pohl`.
@@ -34,7 +43,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Modelnodes: telefoon `Handset`, `Dial`; typemachine `Carriage`, `Paper`; stempel `Stamp`, `Pad`; tram `SectionA/B`, `Joint`, `Pantograph`, `Dest`; auto's `PlateF`/`PlateR`.
 - Figuren: Quaternius-skelet; kijken bij rotatie 0 naar +Z; schaal wijk 0,78. Accessoires: `hang()` in `wardrobe.js`.
 - Wereldmaten: `CELL` 9,5, `ROAD` 2,9, `GF` 1,4. Gebouwen: voorgevel = +Z.
-- Save-key `akte-save-v7` (ophogen bij een nieuw NPC-model). Dagdeel/weer berekend (`envFor`).
+- Save-key `akte-save-v8` (ophogen bij een nieuw NPC-model). Dagdeel/weer berekend (`envFor`).
 - Kantoorobjecten: `tappable(obj, key, label, anchor)`; afhandeling in `onOffice` (game.js).
 
 ## Werkwijze
@@ -48,13 +57,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Fase 1 t/m 4, 5a–5d, 5 („De wijk leeft“), 5f, 5g-1, 5g-2. Zie ROADMAP.
 - 1950-modus (5e) weggehaald; vervangen door het plan „Akte I–III“.
 - **R1 (4 dec)**: NPC's per save anders: geloote geheimen, rollenpot, rol-twists in scènes, 3 varianten buurman-scène, rol-epiloog.
+- **R2 (4 dec)**: levende NPC's (zie boven). Getest: volledige doorloop 31 beurten zonder fouten, 390×844 en 844×390.
 - 5g-3 (Files/Family/resultSheet als kaartjes) staat nog open, lagere prioriteit dan het herontwerp.
 
 ## Volgende fase: herontwerp „Akte I–III“ (wens Sam, 4 dec)
 Volgorde (details in ROADMAP, sectie „Herontwerp“):
 1. ~~R1 NPC's per save anders~~ (klaar).
-2. **R2 Levende NPC's** ← begin hier. Dagritme per dagdeel (thuis/werk/café/Kaufhalle/kerk), eigen doel per bewoner (vluchten, promotie, liefde, iemand beschermen) dat ze zelf najagen; reageren op elkaar (roddel, angst verspreidt zich, verraad). Bouw voort op `role`/`flightAt` (de vluchteling is al een eerste „eigen doel“).
-3. R3 Nieuwe kaart: echt stratenplan Prenzlauer Berg, overzichtelijke 2D-kaart in DDR-stadsplattegrondstijl, 3D op hetzelfde raster.
+2. ~~R2 Levende NPC's~~ (klaar). Mogelijke nazorg: balans (te veel uitreis-kaarsen? angst te sterk in de Platte), meer doel-scènes.
+3. **R3 Nieuwe kaart** ← begin hier: echt stratenplan Prenzlauer Berg, overzichtelijke 2D-kaart in DDR-stadsplattegrondstijl, 3D op hetzelfde raster.
 4. R4 Drie hoofdstukken: Akte I 1961, Akte II 1976, Akte III tot 1989, tussenstukken.
 5. R5 Echte namen op afstand (Mielke, Wolf, Honecker, Biermann, Bohley), geen verzonnen misdaden voor echte mensen.
 6. R6 Bandopnames doorzoeken (*Her Story*), morele tijdsdruk, eigen verhaallijn (Fuchs, Thomas).
