@@ -128,7 +128,7 @@ export function makeLinks(people, seed) {
   });
   // vaste verbanden tussen verhaalpersonages
   const S = id => people.find(p => p.id === id);
-  add(S("jutta"), S("kuehn"), "milieu");
+  if (S("jutta").traits.includes("milieu") && S("kuehn").traits.includes("milieu")) add(S("jutta"), S("kuehn"), "milieu");
   return out;
 }
 // Wat informanten nodig hebben (fase 3, ideeën)
@@ -218,19 +218,64 @@ const JOBS = {
   uni: ["philosophy student","biology student","teaching assistant"],
 };
 
-// Vaste verhaalpersonages
+// Vaste verhaalpersonages (R1): naam, leeftijd, baan en karakter liggen vast.
+// Geheimen worden per save geloot: `core` = hoort bij wie ze zijn (dominee → kerk), `pool` = wat ze kúnnen verbergen.
+// `temper` = basis-dwarsheid van het karakter, `loyal` = basis-trouw.
 export const STORY_PEOPLE = [
-  { id: "brandt", fn: "Dieter", ln: "Brandt", age: 34, sex: "m", job: "car mechanic", work: "fabriek", home: "lychener", traits: ["rias", "drank", "tw3"], dis: 15, loyal: 40 },
-  { id: "kuehn", fn: "Martin", ln: "Kühn", age: 46, sex: "m", job: "pastor", work: "kerk", home: "kollwitz", traits: ["kerk", "milieu", "vrede", "tw1"], dis: 55, loyal: 10 },
-  { id: "anna", fn: "Anna", ln: "Weiss", age: 22, sex: "f", job: "medical student", work: "uni", home: "greif", traits: ["ausreise", "westfam", "rias"], dis: 30, loyal: 20 },
-  { id: "herta", fn: "Herta", ln: "Schulz", age: 58, sex: "f", job: "caretaker", work: "konsum", home: "greif", traits: ["kindstudie", "loyaal"], dis: 0, loyal: 70 },
-  { id: "lena", fn: "Lena", ln: "Vogt", age: 41, sex: "f", job: "nurse", work: "kliniek", home: "dimi", traits: ["westfam", "klager"], dis: 20, loyal: 35 },
-  { id: "richter", fn: "Klaus", ln: "Richter", age: 45, sex: "m", job: "history teacher", work: "school", home: "dimi", traits: ["kerk", "tw4"], dis: 25, loyal: 30 },
-  { id: "jutta", fn: "Jutta", ln: "Lang", age: 38, sex: "f", job: "architect", work: "cafe", home: "kollwitz", traits: ["samizdat", "milieu", "tw2"], dis: 45, loyal: 10 },
+  { id: "brandt", fn: "Dieter", ln: "Brandt", age: 34, sex: "m", job: "car mechanic", work: "fabriek", home: "lychener", core: [], pool: ["rias", "drank", "schulden", "zwart", "affaire", "westfam", "ausreise"], temper: 12, loyal: 40 },
+  { id: "kuehn", fn: "Martin", ln: "Kühn", age: 46, sex: "m", job: "pastor", work: "kerk", home: "kollwitz", core: ["kerk"], pool: ["milieu", "vrede", "samizdat", "affaire", "klager", "westfam"], temper: 25, loyal: 10 },
+  { id: "anna", fn: "Anna", ln: "Weiss", age: 22, sex: "f", job: "medical student", work: "uni", home: "greif", core: ["ausreise"], pool: ["westfam", "rias", "samizdat", "affaire", "milieu", "vrede"], temper: 10, loyal: 20 },
+  { id: "herta", fn: "Herta", ln: "Schulz", age: 58, sex: "f", job: "caretaker", work: "konsum", home: "greif", core: ["kindstudie"], pool: ["loyaal", "westfam", "schulden", "zwart", "drank", "klager"], temper: 0, loyal: 60 },
+  { id: "lena", fn: "Lena", ln: "Vogt", age: 41, sex: "f", job: "nurse", work: "kliniek", home: "dimi", core: ["westfam"], pool: ["klager", "ausreise", "affaire", "kerk", "rias", "schulden"], temper: 10, loyal: 35 },
+  { id: "richter", fn: "Klaus", ln: "Richter", age: 45, sex: "m", job: "history teacher", work: "school", home: "dimi", core: [], pool: ["kerk", "vrede", "samizdat", "rias", "affaire", "drank", "loyaal"], temper: 12, loyal: 30 },
+  { id: "jutta", fn: "Jutta", ln: "Lang", age: 38, sex: "f", job: "architect", work: "cafe", home: "kollwitz", core: [], pool: ["samizdat", "milieu", "vrede", "affaire", "westfam", "ausreise"], temper: 20, loyal: 10 },
   { id: "thomas", fn: "Thomas", ln: "", age: 36, sex: "m", job: "engineer — your brother", work: "fabriek", home: "lychener", traits: ["rias", "klager"], dis: 15, loyal: 40, family: true },
-  { id: "pohl", fn: "Erich", ln: "Pohl", age: 67, sex: "m", job: "retired railwayman — your neighbour", work: null, home: "kollwitz", traits: ["loyaal"], dis: 0, loyal: 95, secretIM: true },
-  { id: "micha", fn: "Micha", ln: "Seidel", age: 19, sex: "m", job: "apprentice welder, punk", work: "fabriek", home: "dimi", traits: ["punk", "vrede", "vlucht"], dis: 40, loyal: 5 },
+  { id: "pohl", fn: "Erich", ln: "Pohl", age: 67, sex: "m", job: "retired railwayman — your neighbour", work: null, home: "kollwitz", core: [], pool: ["loyaal", "westfam", "rias", "klager", "drank", "schulden"], temper: 0, loyal: 70 },
+  { id: "micha", fn: "Micha", ln: "Seidel", age: 19, sex: "m", job: "apprentice welder, punk", work: "fabriek", home: "dimi", core: ["punk"], pool: ["vrede", "vlucht", "samizdat", "zwart", "drank", "rias"], temper: 20, loyal: 5 },
 ];
+
+// ---------- R1: rollenpot ----------
+// Elke save krijgen andere bewoners deze rollen. Niemand is standaard verdacht.
+export const ROLES = {
+  watcher: { l: "Reports on you, for someone above you", code: "Lerche" },
+  mole: { l: "An IM of Hauptabteilung XX inside the opposition" },
+  flight: { l: "Preparing to flee" },
+  double: { l: "Will play both sides" },
+  writer: { l: "Writes the anonymous pamphlets" },
+};
+const DISSENT = ["samizdat", "milieu", "vrede", "punk", "kerk"];
+function calcDis(p, r) { let d = (p.temper ?? Math.round(r() * 15)); p.traits.forEach(t => d += TRAITS[t].dis || 0); return Math.max(0, Math.min(90, d)); }
+function assignRoles(people, r) {
+  const pick = a => a[Math.floor(r() * a.length)];
+  const taken = new Set(), ok = p => !p.family && !taken.has(p.id);
+  const give = (p, role) => { if (p) { p.role = role; taken.add(p.id); } return p; };
+  // de stille buurman: Pohl of een andere oudere bewoner van de Kollwitzstraße
+  const old = people.filter(p => ok(p) && p.id.startsWith("p") && p.age >= 40 && p.id !== "jutta");
+  const wc = [people.find(p => p.id === "pohl"), ...old.sort(() => r() - 0.5).slice(0, 3)];
+  const w = give(pick(wc), "watcher");
+  if (w.id !== "pohl") { w.home = "kollwitz"; w.job += " — your neighbour"; }
+  w.secretIM = true; w.code = ROLES.watcher.code;
+  // de mol: iemand die eruitziet als de kern van de oppositie
+  const mc = people.filter(p => ok(p) && p.id !== "pohl" && p.id !== "herta" && p.age < 60);
+  const m = give(pick(mc), "mole");
+  if (!m.traits.some(t => ["samizdat", "milieu", "vrede"].includes(t))) m.traits.push(pick(["samizdat", "milieu", "vrede"]));
+  m.traits = m.traits.filter(t => t !== "loyaal");
+  // de vluchteling
+  const fc = people.filter(p => ok(p) && p.age >= 18 && p.age <= 48 && p.id !== "pohl");
+  const f = give(pick(fc), "flight");
+  if (!f.traits.includes("vlucht")) f.traits.push("vlucht");
+  f.traits = f.traits.filter(t => t !== "loyaal");
+  f.flightAt = 14 + Math.floor(r() * 14);   // beurtindex: ergens tussen 1986 en 1989
+  // de dubbelspeler: wordt hij IM, dan praat hij met de andere kant
+  give(pick(people.filter(p => ok(p) && p.id !== "pohl")), "double");
+  // de pamflettenschrijver
+  const pc = people.filter(p => ok(p) && p.age >= 18 && p.age < 65 && p.work);
+  const pw = give(pick(pc), "writer");
+  if (!pw.traits.some(t => TYPEWRITERS.some(x => x.id === t))) pw.traits.push(pick(TYPEWRITERS).id);
+  if (!pw.traits.some(t => DISSENT.includes(t))) pw.traits.push(pick(["samizdat", "vrede", "milieu"]));
+  pw.traits = pw.traits.filter(t => t !== "loyaal");
+  pw.temper = Math.max(pw.temper ?? 0, 15);
+}
 
 export function makeRng(seed) {
   let a = seed >>> 0;
@@ -240,7 +285,14 @@ export function makeRng(seed) {
 export function generatePeople(seed) {
   const r = makeRng(seed);
   const pick = a => a[Math.floor(r() * a.length)];
-  const people = STORY_PEOPLE.map(p => ({ ...p, traits: [...p.traits] }));
+  const people = STORY_PEOPLE.map(p => {
+    if (p.traits) return { ...p, traits: [...p.traits] };
+    const traits = new Set(p.core), n = 1 + Math.floor(r() * 2), pool = [...p.pool];
+    while (traits.size < p.core.length + n && pool.length) traits.add(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+    if (traits.has("loyaal")) ["samizdat", "milieu", "vlucht", "vrede"].forEach(t => traits.delete(t));
+    if (r() < 0.35) traits.add(pick(TYPEWRITERS).id);
+    return { ...p, traits: [...traits], core: undefined, pool: undefined };
+  });
   const homes = ["kollwitz", "lychener", "greif", "greif", "dimi", "dimi"];
   const works = ["kerk", "fabriek", "fabriek", "school", "kliniek", "cafe", "cafe", "konsum", "uni"];
   const usedNames = new Set(people.map(p => p.fn + p.ln));
@@ -256,10 +308,10 @@ export function generatePeople(seed) {
     while (traits.size < n) traits.add(pick(extraTraits));
     if (traits.has("loyaal")) ["samizdat", "milieu", "vlucht", "punk"].forEach(t => traits.delete(t));
     if (r() < 0.38) traits.add(pick(TYPEWRITERS).id);
-    let dis = Math.round(r() * 15);
-    traits.forEach(t => dis += TRAITS[t].dis || 0);
-    people.push({ id: "p" + i, fn, ln, sex, age: 19 + Math.floor(r() * 48), job: pick(JOBS[work]), work, home: pick(homes), traits: [...traits], dis: Math.max(0, Math.min(90, dis)), loyal: Math.round(traits.has("loyaal") ? 60 + r() * 35 : r() * 60) });
+    people.push({ id: "p" + i, fn, ln, sex, age: 19 + Math.floor(r() * 48), job: pick(JOBS[work]), work, home: pick(homes), traits: [...traits], temper: Math.round(r() * 15), loyal: Math.round(traits.has("loyaal") ? 60 + r() * 35 : r() * 60) });
   }
+  assignRoles(people, r);
+  people.forEach(p => { if (!p.family) { p.dis = calcDis(p, r); if (p.traits.includes("loyaal")) p.loyal = Math.max(p.loyal, 60); } delete p.temper; });
   return people.map(p => ({
     ...p,
     name: p.ln ? `${p.fn} ${p.ln}` : p.fn,
@@ -269,7 +321,7 @@ export function generatePeople(seed) {
     log: [],            // wat jij met deze persoon deed (voor epiloog)
     fear: 10,
     honesty: Math.round(30 + r() * 70), // als IM: kans dat rapport waar is
-    doubleAgent: r() < 0.12 && p.dis > 30,
+    doubleAgent: p.role === "double",
   }));
 }
 

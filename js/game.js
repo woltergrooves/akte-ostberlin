@@ -1,6 +1,6 @@
 // ===================== ENGINE + UI =====================
 import { TURNS, RANKS, BUILDINGS, WORKPLACES, TYPEWRITERS, TRAITS, FAKEABLE, generatePeople, INCIDENTS, OVERHEARD, NEWS_SRC, HOLIDAYS, monthOf, makeLinks, LINKS, NEEDS, SLOGANS, makeRng, vitaOf } from "./data.js";
-import { STORY, CONDITIONAL } from "./events.js";
+import { STORY, CONDITIONAL, ROLE_TWIST, ROLE_SCENES } from "./events.js";
 import { createWorld } from "./world.js";
 import { loadModels } from "./assets.js";
 import { makeClip, LEAK_EVENT, SAT_SRC, RADIO_INTRO } from "./satire.js";
@@ -12,7 +12,7 @@ import { RULES, CHRONICLE } from "./lexicon.js";
 import { openBook } from "./book.js";
 import { SKILLS, SK_MAX, XP_PER_POINT, XP, REP, repWord, ERRANDS, errandFor, buildStory, DENIALS } from "./rpg.js";
 
-const SAVE = "akte-save-v6", ENDS = "akte-endings-v2";
+const SAVE = "akte-save-v7", ENDS = "akte-endings-v2";
 const QUOTA = { 1983: { res: 1, ims: 1 }, 1984: { res: 2, ims: 1 }, 1985: { res: 2, ims: 2 }, 1986: { res: 3, ims: 2 }, 1987: { res: 4, ims: 3 }, 1988: { res: 4, ims: 3 }, 1989: { res: 4, ims: 3 } };
 const CODES = ["Rose", "Kranich", "Falke", "Tulpe", "Sonne", "Igel", "Birke", "Anker", "Kompass", "Feder", "Linde", "Pinsel", "Rabe", "Kerze", "Glocke", "Adler", "Uhr", "Heide", "Ostsee", "Stein", "Mohn", "Wolke", "Fichte", "Brücke", "Ahorn", "Taube", "Spiegel", "Distel"];
 const ENDINGS = { overgelopen: "Defected", gearresteerd: "A file of your own", overgeplaatst: "Bitterfeld", nee: "The man who said no", major: "Genosse Major", kantoor: "A small job", werk: "‘I was doing my job’", naam: "A name in everyone's file" };
@@ -35,7 +35,7 @@ const pron = p => p.sex === "f" ? "she" : "he";
 const Pron = p => p.sex === "f" ? "She" : "He";
 const obj = p => p.sex === "f" ? "her" : "him";
 const STATUS_L = { vrij: "free", im: "IM", gevangen: "imprisoned", zersetzt: "zersetzt", gevlucht: "fled", uitgereisd: "emigrated", overgeplaatst: "transferred" };
-const trLabel = t => t === "dubbel" ? "Secretly in contact with the opposition (double agent!)" : (TRAITS[t] ? TRAITS[t].l : t);
+const trLabel = t => t === "dubbel" ? "Secretly in contact with the opposition (double agent!)" : t === "mol" ? "An IM of Hauptabteilung XX: one of ours, inside the opposition" : (TRAITS[t] ? TRAITS[t].l : t);
 const twOf = p => p.traits.find(t => TRAITS[t] && TRAITS[t].tw);
 
 function uid() { return Math.random().toString(36).slice(2, 9); }
@@ -130,7 +130,8 @@ function makeIM(p, code) { if (!p) return; p.status = "im"; p.code = code || nex
 const A = {
   p: P, people: () => S.people, rand,
   pages: (id, n) => { const p = P(id); if (p) p.pages += n; },
-  know: (id, t) => { const p = P(id); if (p && p.traits.includes(t)) p.known[t] = { s: "zeker" }; },
+  // R1: geheimen zijn per save anders; klopt het verwachte geheim niet, dan komt een ander écht geheim boven
+  know: (id, t) => { const p = P(id); if (!p) return; if (!p.traits.includes(t)) { const un = p.traits.filter(x => !p.known[x] && TRAITS[x] && !TRAITS[x].tw); t = un.find(x => (TRAITS[x].dis || 0) > 0) || un[0]; } if (t) p.known[t] = { s: "zeker" }; },
   log: (id, txt) => addLog(P(id), txt),
   setStatus: (id, st) => { const p = P(id); if (p) { p.status = st; if (st === "gevangen") S.stats.arrests++; } },
   makeIM: (id, code) => makeIM(P(id), code),
@@ -347,9 +348,28 @@ function fuchsTick() {
   if (S.fuchs >= 50 && R() < 0.3 - sk("geh") * 0.04) { S.dossier = clamp(S.dossier + 5); inbox("warn", "Fuchs", "Oberleutnant Fuchs has written an internal memo about you. You hear it from the secretary. (Suspicion +5)"); }
   else if (S.fuchs >= 25 && S.res > 0 && R() < 0.2) { S.res--; inbox("warn", "Fuchs", "Fuchs presented one of your results to Kessler as his own. (Results −1)"); }
 }
+const ESCAPES = [
+  ["hidden in the boot of a West German car at Checkpoint Charlie", "was found in the boot of a West German car at Checkpoint Charlie"],
+  ["through the forest at the Czech–Bavarian border, on foot, at night", "was picked up by Czech border guards a kilometre from Bavaria"],
+  ["in a home-made diving suit, through the Spree", "was pulled out of the Spree by the border troops, half frozen"],
+];
+// R1: de vluchteling (rol) gaat op een eigen moment, tenzij jij het eerder merkt
+function roleFlight() {
+  S.people.filter(p => p.role === "flight" && p.status === "vrij").forEach(p => {
+    const at = p.flightAt ?? 999;
+    if (S.t === at - 1 && (S.taps[p.id] || S.bugs[p.home] || S.people.some(q => q.status === "im" && q.home === p.home))) inbox("bug", `Overheard: ${p.name}`, `‘Saturday, then. Bring nothing that rattles. And don't tell your mother.’\n→ ${p.fn} is about to go. You have one turn.`, p.id);
+    if (S.t < at) return;
+    if (p.fear >= 50 && !p.flightDelay) { p.flightDelay = 1; p.flightAt = S.t + 3; addLog(p, "Postponed an escape: too scared"); return; }
+    p.flightAt = 999;
+    const [ok, bad] = ESCAPES[(S.seed + p.age) % ESCAPES.length];
+    if (turn().y >= 1989 || R() < 0.55) { p.status = "gevlucht"; addLog(p, "Fled to the West"); S.fates[p.id] = S.fates[p.id] || `Got out ${ok}. Sent your office a postcard from West Berlin in 1990. No text, just a picture of the Wall from the other side.`; inbox("info", "Gone", `${p.name} did not turn up for work on Monday. A week later a postcard arrives from West Berlin, unsigned. ${Pron(p)} got out ${ok}.`, p.id); applyE({ g: p.pages >= 15 ? -4 : -1 }); }
+    else { p.status = "gevangen"; addLog(p, "Caught attempting to flee"); S.fates[p.id] = S.fates[p.id] || `Tried to escape and ${bad}. Two years in Bautzen, then bought free by Bonn in 1988.`; inbox("info", "Caught at the border", `${p.name} ${bad}. Taken to Hohenschönhausen. The case lands on your desk anyway.`, p.id); }
+  });
+}
 function flights() {
+  roleFlight();
   const T = turn(); if (!T.flight) return;
-  S.people.filter(p => p.status === "vrij" && !p.family && (p.traits.includes("vlucht") || p.traits.includes("ausreise")) && p.dis > 20).forEach(p => {
+  S.people.filter(p => p.status === "vrij" && !p.family && !p.secretIM && p.role !== "mole" && (p.traits.includes("vlucht") || p.traits.includes("ausreise")) && p.dis > 20).forEach(p => {
     if (R() < 0.4) { p.status = "gevlucht"; addLog(p, "Fled via Hungary"); inbox("info", "Fled", `${p.name} (${p.job}) has fled to the West via Hungary. The flat is empty, the radio is still on.`, p.id); }
   });
 }
@@ -366,7 +386,7 @@ function newCase() {
   let prev = S.wrongs.find(w => !w.revealed && P(w.culprit) && P(w.culprit).status === "vrij");
   let culprit = prev && R() < 0.75 ? P(prev.culprit) : null;
   if (culprit) prev.revealed = true; else prev = null;
-  if (!culprit) culprit = rand(S.people.filter(p => p.status === "vrij" && p.dis >= 30 && p.work && !p.family && !p.secretIM));
+  if (!culprit) { const w = S.people.find(p => p.role === "writer" && p.status === "vrij"); culprit = w && R() < 0.6 ? w : rand(S.people.filter(p => p.status === "vrij" && p.dis >= 30 && p.work && !p.family && !p.secretIM && p.role !== "mole")); }
   if (!culprit) return;
   let tw = twOf(culprit); if (!tw) { tw = rand(TYPEWRITERS).id; culprit.traits.push(tw); culprit.twChecked = false; }
   const r = R(); let shown = r < 0.4 ? ["tw", "paper"] : r < 0.85 ? ["tw", "place"] : ["paper", "place"];
@@ -418,7 +438,32 @@ function chips(e) {
   if (e.fu) o.push(`<span class="chip ${e.fu > 0 ? "down" : "up"}">Rivalry Fuchs ${e.fu > 0 ? "+" : ""}${e.fu}</span>`);
   return o.length ? `<div class="chips">${o.join("")}</div>` : "";
 }
-const sub = (s, ctx) => ctx ? String(s).replace(/\{Z\}/g, ctx.Z || "He") : s;
+const watcher = () => S && S.people.find(p => p.role === "watcher");
+// R1: {W} = „Herr Pohl“ / „Frau Krause“, {Wn} volledige naam, {Wdesc} leeftijd + beroep, {Wh}/{Wo} hij/hem
+function fillW(s) {
+  s = String(s); if (!s.includes("{W")) return s; const w = watcher(); if (!w) return s;
+  const f = w.sex === "f";
+  return s.replace(/\{Wn\}/g, w.name).replace(/\{Wdesc\}/g, `${w.age}, ${w.job.split(" — ")[0]}`).replace(/\{Wh\}/g, f ? "She" : "He").replace(/\{Wo\}/g, f ? "her" : "him").replace(/\{W\}/g, `${f ? "Frau" : "Herr"} ${w.ln}`);
+}
+const sub = (s, ctx) => fillW(ctx ? String(s).replace(/\{Z\}/g, ctx.Z || "He") : s);
+// R1: scène + rol-twist van de hoofdpersoon samenvoegen
+function evView(e, q) {
+  const ctx = q.ctx;
+  let text = ctx && ctx.text ? ctx.text : e.variants ? e.variants[(S.seed || 0) % e.variants.length] : e.text;
+  let short = e.short ? sub(e.short, ctx) : null, choices = e.choices.filter(c => !c.cond || c.cond(S));
+  const p = q.src === "story" && e.person && P(e.person);
+  if (p && p.role && free(p) && !(p.role === "mole" && p.known.mol)) {
+    const g = ROLE_TWIST[p.role], sc = ROLE_SCENES[e.id] && ROLE_SCENES[e.id][p.role];
+    const tw = g || sc ? { ...(g ? g(p) : {}), ...(sc ? sc(p) : {}) } : null;
+    if (tw) {
+      if (!short) short = sub(brief(text), ctx);
+      if (tw.add) { text += "\n\n" + tw.add; short += "\n\n" + brief(tw.add, 1); }
+      if (tw.choices) choices = [...choices, ...tw.choices];
+    }
+  }
+  text = sub(text, ctx);
+  return { text, short: short || sub(brief(text), ctx), choices };
+}
 
 // fase 5g: korte kaartjes in plaats van een webpagina. Max. twee zinnen, de rest achter "Full text".
 function brief(t, n = 2) {
@@ -438,10 +483,8 @@ function cardHead(e, q) {
 }
 function openEvent(q) {
   if (!q || !S.queue.includes(q)) { rerender(); return; }   // al afgehandeld
-  const e = ev(q); const ctx = q.ctx;
-  const text = sub(ctx && ctx.text ? ctx.text : e.text, ctx);
-  const short = sub(e.short || brief(text), ctx);
-  const choices = e.choices.filter(c => !c.cond || c.cond(S));
+  const e = ev(q);
+  const { text, short, choices } = evView(e, q);
   const h = cardHead(e, q);
   modal(`${h.html}<h1>${esc(e.title)}</h1>
     <div class="report">${esc(short)}</div>${short.length < text.trim().length - 2 ? `<button class="more">Full text</button>` : ""}
@@ -510,6 +553,7 @@ const ACT = {
     while (got < minGot) { const t = rand(hidden.filter(t => !conf(p, t))); if (!t) break; p.known[t] = { s: "zeker" }; lines.push("✓ " + trLabel(t) + (got ? " (Minox)" : "")); got++; }
     if (S.inv.minox) p.pages += 2;
     if (p.status === "im" && p.doubleAgent && !p.known.dubbel && R() < 0.5) { p.known.dubbel = { s: "zeker" }; lines.push("" + trLabel("dubbel")); }
+    if (p.role === "mole" && !p.known.mol && p.pages >= 20 && R() < 0.4) { p.known.mol = { s: "zeker" }; lines.push("! Every other Thursday a grey Lada at the same corner. The plates are ours.\n✓ " + trLabel("mol")); }
     if (!lines.length) lines.push("Nothing new. A dull life, or a careful one.");
     discoverLinks();
     after(`<h1>Observation: ${esc(p.name)}</h1><div class="result">${lines.map(esc).join("\n")}</div><div class="advice">${personAdvice(p)}</div>`, { xp: XP.observe + got * XP.trait });
@@ -624,7 +668,7 @@ function teaser(next) {
     if (e) hook = e.tease || (e.via === "telefoon" ? `The phone rings as you lock your office. ${(e.who || "").split(" — ")[0]}. ‘Tomorrow. Early.’` : e.via === "gezin" ? `At home the kitchen light is still on. ${(e.who || "Katrin").split(",")[0]} wants to talk.` : `A sealed envelope for the morning, stamped TOP SECRET: ‘${e.title}’.`);
     else if (S.case && S.case.turns === 1) hook = "The case folder is still on your desk. One turn left. Then the culprit is gone for good.";
     else if (N.news && N.news[0]) hook = `On the late news: ${N.news[0][1]}`;
-    else hook = rand(["Herr Pohl's door opens a crack as you climb the stairs. Then it closes.", "Someone has left a carnation on your car. Red. You don't know if it is a joke.", "The tram is late. On the platform, a man reads a newspaper upside down."]);
+    else hook = rand([fillW("The door of {W} opens a crack as you climb the stairs. Then it closes."), "Someone has left a carnation on your car. Red. You don't know if it is a joke.", "The tram is late. On the platform, a man reads a newspaper upside down."]);
   }
   modal(`<div class="kicker">Tonight · next: ${esc(N.label)}</div><h1>${esc(rand(["On the way home", "Before you sleep", "Late"]))}</h1><div class="report">${esc(hook)}</div><button class="next" id="nx">Next turn →</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); next(); }, { lock: true });
 }
@@ -681,7 +725,7 @@ function finish(cause) {
         : "";
   if (!cause || cause === "nee") { medal("treue"); if (g >= 70) medal("rein"); }
   const ownShred = S.shredded.includes("own");
-  const own = ownShred ? `In 1992 you request your own file. A few pages are left: you shredded the rest yourself, that night in November. But the reports of IM „Lerche“ were filed elsewhere. Erich Pohl, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it." : ""} Even the Stasi did not trust the Stasi.` : `In 1992 you request your own file. ${60 + S.dossier * 3} pages. Informer: IM „Lerche“: Erich Pohl, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it. That doesn't make it any less cold." : ""} Even the Stasi did not trust the Stasi.`;
+  const own = ownShred ? `In 1992 you request your own file. A few pages are left: you shredded the rest yourself, that night in November. But the reports of IM „Lerche“ were filed elsewhere. ${fillW("{Wn}")}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it." : ""} Even the Stasi did not trust the Stasi.` : `In 1992 you request your own file. ${60 + S.dossier * 3} pages. Informer: IM „Lerche“: ${fillW("{Wn}")}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it. That doesn't make it any less cold." : ""} Even the Stasi did not trust the Stasi.`;
   const fam = F.alone ? "Katrin never came back from Rostock. Jens phones at Christmas." : S.gezin >= 60 ? "Katrin and Jens are still there. In 1996, when he is twenty, Jens asks what you actually did. This time you tell him." : S.gezin >= 30 ? "Katrin stays. At home, nobody talks about the eighties." : "Katrin files for divorce in 1991. ‘I read my own file,’ she says. ‘You weren't in it. But you could have stopped it.’";
   const repTxt = [S.rep.kerk >= 60 ? "In 1991 Pastor Kühn writes to the commission. ‘He warned us more than once,’ the letter says. It is not the whole truth. It is part of it." : S.rep.kerk < 20 ? "In 1990 the congregation pins a list to the church door. Your name is on it." : "",
     S.rep.buurt >= 65 ? "In Kollwitzstraße people still greet you. Some of them have read their files." : S.rep.buurt < 20 ? "Someone sprays one word on your front door in Kollwitzstraße. You paint over it. It comes back." : ""].filter(Boolean).join("\n\n");
@@ -689,8 +733,11 @@ function finish(cause) {
   const lines = [];
   const seen = new Set();
   S.shredded.filter(id => id !== "own").forEach(id => { const p = P(id); if (p) { lines.push([p.name, `Requested their file in 1992. It had gone through a shredder in November 1989. Archivists are still piecing the scraps together. ${p.name.split(" ")[0]} never found out who did what.`]); seen.add(id); } });
+  // R1: wat de geheime rollen achteraf bleken
+  S.people.filter(p => p.role === "mole" && !seen.has(p.id)).forEach(p => { seen.add(p.id); lines.push([p.name, `The heart of every circle in the district. In 1992 the files showed ${pron(p)} had reported to Hauptabteilung XX all along.${p.known.mol ? " You had known. You let it run." : " Not even you knew."}`]); });
   Object.entries(S.fates).forEach(([pid, txt]) => { const p = P(pid); if (p && !seen.has(pid)) { lines.push([p.name, txt]); seen.add(pid); } });
   S.wrongs.forEach(w => { const p = P(w.innocent); if (p && !seen.has(p.id)) { lines.push([p.name, `Was named in ${w.month} for something ${P(w.culprit).name} had done. ${p.status === "gevangen" ? "Spent months in prison for nothing." : "For years did not understand why everything went wrong."}`]); seen.add(p.id); } });
+  S.people.filter(p => p.role === "writer" && !seen.has(p.id) && p.status === "vrij").forEach(p => { seen.add(p.id); lines.push([p.name, `Stood up at a meeting in the Gethsemanekirche in 1990 and admitted to typing the pamphlets that kept your office busy for years. Nobody had ever caught ${obj(p)}.`]); });
   S.people.filter(p => !seen.has(p.id) && !p.secretIM && (p.pages >= 12 || p.status !== "vrij")).sort((a, b) => b.pages - a.pages).slice(0, 12).forEach(p => {
     const txt = { gevangen: `Was held in Hohenschönhausen, then in Bautzen. Rehabilitated in 1990. File: ${p.pages} pages.`, zersetzt: `Lost friends, work and self-confidence without knowing why. Only understood in 1992, on page ${Math.max(3, p.pages - 10)} of ${p.pages}.`, im: `Was IM „${p.code}“. Exposed after 1992 by neighbours reading their own files.`, gevlucht: "Fled via Hungary in 1989 and only came back in 1991 to clear the flat.", uitgereisd: "Was allowed to leave. Only came back to visit after 1990.", vrij: `In 1992 read a file of ${p.pages} pages about themselves.` }[p.status] || "";
     lines.push([p.name, txt]);
@@ -857,6 +904,7 @@ function personView(el, p) {
   el.querySelectorAll("button.act").forEach(bt => bt.onclick = () => {
     const a = bt.dataset.a;
     if (a === "accuse") return modal(`<h1>Name ${esc(p.name)}?</h1><div class="result">You can't undo this. If you are wrong, the real culprit stays free.</div><div class="choices"><button class="ch" id="y"><b>Yes, it's ${obj(p)}</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`, m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); accuse(p); }; m.querySelector("#n").onclick = closeModal; });
+    if (p.role === "mole" && ["warn", "verhoor", "arrest", "zersetzung", "recruit", "accuse"].includes(a)) return moleBlock(p);
     if (a === "recruit") return ACT.recruit(p, bt.dataset.h);
     if (a === "drop") return ACT.drop(p);
     if (a === "treff") return treffView(p);
@@ -1590,9 +1638,16 @@ function explainMeters() {
 <b>Annual target</b>: what Kessler wants to see by the end of the year. Meet it and you are promoted.</div><button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = closeModal);
 }
 
+// R1: de mol is van HA XX; wie hem aanpakt krijgt een telefoontje van boven
+function moleBlock(p) {
+  if (!p.known.mol) { p.known.mol = { s: "zeker" }; addLog(p, "Identified as an IM of HA XX"); applyE({ xp: 15 }); save(); }
+  sfx.bad && sfx.bad();
+  modal(`<div class="callhd"><i class="led"></i><span>On the line</span><b>Hauptabteilung XX</b></div><h1>Hands off</h1><div class="result">The phone rings before you have finished the form. A voice you don't know: ‘${esc(p.name)} is one of ours, Leutnant. Has been for years. Whatever you had in mind, forget it.’\n\nThe person half the district trusts reports to Normannenstraße.</div><button class="next" id="nx">Hang up</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); rerender(); }, { kind: "call" });
+}
 function susCount(p) { return Object.keys(p.known).filter(t => p.known[t].s === "zeker" && TRAITS[t] && (TRAITS[t].sev || 0) > 0).length; }
 function personAdvice(p) {
   if (p.secretIM) return "Someone above you protects this person.";
+  if (p.known.mol) return "An IM of HA XX. Untouchable. Everything said near " + obj(p) + " reaches Normannenstraße.";
   if (p.status === "im") return p.known.dubbel ? "Double agent. Drop them." : p.lies ? "Has lied to you. Distrust the reports." : "Reports every turn. You can give an assignment.";
   if (!free(p)) return "Beyond your reach.";
   const levs = Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker");

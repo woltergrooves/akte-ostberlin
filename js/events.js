@@ -186,10 +186,16 @@ export const STORY = {
   }],
   "1988-janb": [{
     id: "pohl", via: "gezin", title: "Your own neighbour", who: "Katrin",
-    text: "Katrin at the table: ‘Herr Pohl next door asked again what time you get home in the evenings. And whether your brother still comes round. He asks every week.’\n\nPohl is 67, a retired railwayman, always friendly.",
+    // R1: wie je buurman-informant is verschilt per save; drie varianten van hoe je het merkt
+    variants: [
+      "Katrin at the table: ‘{W} next door asked again what time you get home in the evenings. And whether your brother still comes round. {Wh} asks every week.’\n\n{Wn} is {Wdesc}, always friendly.",
+      "Jens, with a mouth full of bread: ‘{W} gave me sweets on the stairs. {Wh} wanted to know if Uncle Thomas still comes on Sundays. And when you get home.’\n\n{Wn}: {Wdesc}. Lives across the landing.",
+      "On the kitchen table, a sheet of carbon paper. Katrin found it in the bin downstairs, by the door of {W}. You hold it to the light: your own name, and a date.\n\n{Wn} is {Wdesc}. Always the first to say good morning.",
+    ],
+    text: "",
     choices: [
-      { t: "Check the card index", d: "Costs 1 manpower.", e: { mk: -1 }, flag: "pohl", r: "His card is ‘gesperrt’: blocked, not visible at your rank. Someone above you has put him on you." },
-      { t: "Ignore it", d: "Old people are nosy.", e: {}, r: "You put it down to gossip. Pohl keeps greeting you warmly." },
+      { t: "Check the card index", d: "Costs 1 manpower.", e: { mk: -1 }, flag: "pohl", r: "The card of {Wn} is ‘gesperrt’: blocked, not visible at your rank. Someone above you has put {Wo} on you." },
+      { t: "Ignore it", d: "Old people are nosy.", e: {}, r: "You put it down to gossip. {W} keeps greeting you warmly." },
     ]
   }],
   "1988-apr": [{
@@ -337,7 +343,7 @@ export const CONDITIONAL = [
     id: "trabant", via: "gezin", title: "The Trabant", who: "Letter from the IFA sales office",
     cond: (S, t) => S.gunst >= 70 && TURNS[t].y >= 1986,
     text: "After eleven years of waiting, sped up thanks to ‘special merit’: your Trabant 601 is ready. Colour: papyrus white.",
-    choices: [{ t: "Collect it", d: "", e: { fam: 10 }, r: "Jens gets to honk the horn. The neighbours watch. Herr Pohl writes something down, but you don't see that." }]
+    choices: [{ t: "Collect it", d: "", e: { fam: 10 }, r: "Jens gets to honk the horn. The neighbours watch. {W} writes something down, but you don't see that." }]
   },
   {
     id: "westpakket", via: "dossier", title: "A parcel from the West", who: "Abteilung M (postal control)",
@@ -375,7 +381,7 @@ export const CONDITIONAL = [
     text: "‘A drunk outside Kollwitzstraße 12, comrade. Dieter Brandt, lost his job in '85. He is shouting that you ruined him. By name. The whole street is at the windows.’",
     choices: [
       { t: "Have him taken away", d: "A night in the cells.", e: { c: -4, d: -2, g: 1 }, fx: (S, A) => A.log("brandt", "Detained overnight for ‘disturbing the peace’"), r: "Two Vopos lead him off. In the morning your neighbours greet you a little more politely than usual. That is worse." },
-      { t: "Go down and talk to him", d: "In front of everyone.", e: { c: 4, d: 5 }, r: "You stand in the street in your slippers. Brandt cries. Herr Pohl watches from his window and writes something down." },
+      { t: "Go down and talk to him", d: "In front of everyone.", e: { c: 4, d: 5 }, r: "You stand in the street in your slippers. Brandt cries. {W} watches from the window and writes something down." },
       { t: "Ignore it", d: "He'll stop eventually.", e: { o: 2, fam: -4 }, r: "He shouts until one in the morning. Jens asks who the man is. You don't answer." },
     ]
   },
@@ -436,9 +442,9 @@ export const CONDITIONAL = [
   {
     id: "warnedHelp", via: "gezin", title: "A note under the door", who: "Kollwitzstraße 12, your flat",
     cond: (S, t) => (S.warned || []).some(w => t >= w.t + 2),
-    text: "A folded note under your door, no name: ‘Someone phoned us in time. If it was you: thank you. Be careful in your own building. The old man on your landing writes everything down.’",
+    text: "A folded note under your door, no name: ‘Someone phoned us in time. If it was you: thank you. Be careful in your own building. The neighbour across your landing writes everything down.’",
     choices: [
-      { t: "Burn the note", d: "In the stove.", e: { c: 3 }, flag: "pohl", r: "You watch it curl up. Then you look at Herr Pohl's door for a long time." },
+      { t: "Burn the note", d: "In the stove.", e: { c: 3 }, flag: "pohl", r: "You watch it curl up. Then you look at the door of {W} for a long time." },
     ]
   },
   // ---------- het gezin raakt betrokken ----------
@@ -483,3 +489,47 @@ export const CONDITIONAL = [
     ]
   },
 ];
+
+// ===================== R1: rol-twists =====================
+// Heeft de hoofdpersoon van een verhaalscène een geheime rol (per save geloot), dan komt er een alinea en
+// een extra keuze bij. Specifieke scènes kunnen eigen varianten hebben via `roles` (zie ROLE_SCENES).
+const knowMol = id => (S, A) => { const p = A.p(id); p.known.mol = { s: "zeker" }; A.log(id, "Identified as an IM of HA XX"); };
+export const ROLE_TWIST = {
+  mole: p => ({
+    add: `Clipped to the file, a slip initialled by Hauptabteilung XX: ‘Coordinate any measures concerning ${p.name} with us first.’`,
+    choices: [{ t: "Ask HA XX what that means", d: "One phone call, one manpower.", e: { mk: -1, xp: 10 }, fx: knowMol(p.id), r: `A tired voice on the line: ‘${p.fn} is one of ours, comrade. Has been for years. Hands off.’ The person the district trusts most reports to Normannenstraße.` }],
+  }),
+  flight: p => ({
+    add: `The source adds one line: ${p.fn} has been asking around about the Czech border, and about someone with a car and a big boot.`,
+    choices: [{ t: "Alert the border troops", d: "Name and photo to every crossing.", e: { g: 4, c: -5 }, fx: (S, A) => { const q = A.p(p.id); q.flightAt = 999; q.fear += 20; A.know(p.id, "vlucht"); A.log(p.id, "Photo sent to all border crossings"); }, r: `${p.fn}'s photo goes to every crossing point. Whatever the plan was, it is dead now. So is something in ${p.sex === "f" ? "her" : "his"} face, the next time anyone sees ${p.sex === "f" ? "her" : "him"}.` }],
+  }),
+  writer: p => ({
+    add: `And one more thing: ${p.fn} has borrowed a typewriter from somewhere and keeps it out of sight.`,
+    choices: [{ t: "Get a typeface sample", d: "Abteilung 26 takes a page from the machine at night.", e: { mk: -1, c: -2 }, fx: (S, A) => { const q = A.p(p.id); const tw = q.traits.find(t => /^tw\d$/.test(t)); if (tw) q.known[tw] = { s: "zeker" }; q.twChecked = true; A.pages(p.id, 4); }, r: "A sample of the typeface goes into the file. Hold it next to the next pamphlet." }],
+  }),
+  double: p => ({
+    add: `The source thinks ${p.fn} could be useful: talkative, short of money, eager to please.`,
+    choices: [{ t: "Recruit on the spot", d: "Strike while it's warm. (+1 IM)", e: { g: 3, c: -6 }, fx: (S, A) => A.makeIM(p.id), r: `${p.fn} signs quickly. A little too quickly.` }],
+  }),
+};
+// eigen varianten voor scènes waar een rol het verhaal echt verandert
+export const ROLE_SCENES = {
+  kuehn: {
+    mole: p => ({ add: "Strange: IM „Orgel“ reports that Kühn asked him, very quietly, which of the young ones could be trusted. As if he were making a list." }),
+  },
+  frauen: {
+    mole: p => ({ add: "Kessler, as an afterthought: ‘Funny thing. HA XX says Lang is the one person in that circle we needn't worry about. Find out why.’" }),
+  },
+  anna: {
+    flight: p => ({
+      add: "The passport office adds a note: Weiss withdrew a large sum from her savings book last week. People who wait for a stamp don't need cash.",
+      choices: [{ t: "Approve, and watch the border", d: "Let her think she is winning.", e: { g: 2, c: -3 }, fx: (S, A) => { const q = A.p("anna"); q.flightAt = 999; A.later(9, "anna-leave"); A.log("anna", "Application approved under observation"); }, r: "Your stamp is on it. She will get her exit, slowly. The cash stays in her drawer." }],
+    }),
+  },
+  michaAlex: {
+    flight: p => ({ add: "He doesn't look at the speakers. He looks at the police lines, counting." }),
+  },
+  skins: {
+    flight: p => ({ add: "In his jacket the police found a hand-drawn map of the Bernauer Straße. ‘For a school project,’ he says. He left school three years ago." }),
+  },
+};
