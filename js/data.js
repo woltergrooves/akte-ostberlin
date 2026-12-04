@@ -304,3 +304,68 @@ export const OVERHEARD = {
   klager: ["‘I'm writing another Eingabe about the heating. Third time.’"],
   tw: ["(the clatter of a typewriter, for a long time)", "‘The ribbon's nearly gone, and the ‘e’ is crooked again.’"],
 };
+
+// ---------- fase 5g: Vorleben in het personendossier ----------
+// Achtergrond per geboortejaar. Bron voor de oudste generatie: K. Hoyer, Beyond the Wall (2023), h. 1
+// (KJVD, vroege kampen 1933, Moskouse ballingschap, Hotel Lux, Karl-Liebknecht-Schule, Grote Terreur, uitlevering 1940).
+// Alles in eigen woorden, max. 1 zin.
+export const VITA_FIXED = {
+  pohl: "Communist youth league at sixteen, an early camp in 1933, then Moscow. Came back with the first group in 1945 and never speaks of the years in between.",
+  herta: "Lost her father in the war and cleared rubble on the Frankfurter Allee in 1946.",
+  kuehn: "Pastor's son from the Uckermark; his father was arrested once in 1953 and released without charge.",
+  richter: "Fled from Silesia as a boy in 1945. Now teaches the official version of it.",
+  jutta: "Studied architecture in Weimar and worships the old Bauhaus. Thinks the Platte betrayed the idea.",
+  lena: "Her sister crossed to West Berlin in 1960, one year before the Wall.",
+  brandt: "Spent two years in the army at the border near Hötensleben. Does not talk about it.",
+  anna: "Daughter of a party doctor. First in her class, until her applications turned strange.",
+  micha: "Born after the Wall. Has never seen the other side of it, except on Western TV.",
+  thomas: "Your older brother. Always the clever one, always the one who asked why.",
+};
+export const VITA = [
+  // [vanaf geboortejaar, tot en met, zinnen]
+  [1900, 1918, [
+    "Lost the family savings in the 1923 inflation and has never trusted a bank since.",
+    "Fought Nazi gangs in the streets of Friedrichshain with the communist youth league.",
+    "Held for weeks after the Reichstag fire in 1933. Will not say how they got out.",
+    "Emigrated to Moscow in 1934 and lived at the Hotel Lux. Came home alone in 1945.",
+    "Handed over to the Gestapo by the NKVD in 1940. Survived both. Trusts neither.",
+    "Old Social Democrat. Went along with the party merger of 1946 and kept the doubts private.",
+  ]],
+  [1919, 1930, [
+    "Grew up at the German school in Moscow. Teachers vanished one by one in 1937.",
+    "Spent the late thirties in a Moscow children's home; the parents never came back.",
+    "Drafted at seventeen in 1944. Came back from Soviet captivity in 1949.",
+    "Fled from East Prussia in 1945 with one suitcase and a younger brother.",
+    "Cleared rubble in Mitte after the war. Still keeps every nail.",
+    "Joined the FDJ in its first year, out of conviction. Still has the blue shirt.",
+  ]],
+  [1931, 1945, [
+    "Worked on the Stalinallee building site and was there on 17 June 1953.",
+    "Watched the Wall go up on 13 August 1961 from a tram window.",
+    "A brother went West in 1958. They exchange parcels at Christmas.",
+    "Child of refugees from Silesia. Learned early not to talk about home.",
+    "First of the family to study, thanks to the workers' and peasants' faculty.",
+    "Helped build Eisenhüttenstadt and was proud of it.",
+  ]],
+  [1946, 1960, [
+    "Danced to Western radio as a teenager and was sent home from school for long hair.",
+    "Moved into a new flat with central heating in 1974 and cried with joy.",
+    "Took part in the 1973 World Youth Festival. Talks about it a lot.",
+    "Wanted to study medicine, was told to become a toolmaker instead.",
+    "Grew up in a Prenzlauer Berg back courtyard with coal heating and an outside toilet.",
+    "Did military service at the border. Requested a transfer after six months.",
+  ]],
+  [1961, 1975, [
+    "Born after the Wall. Young Pioneer, then FDJ, like everyone in the class.",
+    "Knows every Western band from DT64 and RIAS, none of them live.",
+    "Grew up in a Platte in Marzahn and moved back to the old town on purpose.",
+    "Was praised at school for a poem about peace. Later the poem caused trouble.",
+  ]],
+];
+export function vitaOf(p) {
+  if (VITA_FIXED[p.id]) return VITA_FIXED[p.id];
+  const by = 1983 - p.age;
+  const row = VITA.find(([a, b]) => by >= a && by <= b) || VITA[VITA.length - 1];
+  let h = 7; for (const c of p.id + p.fn + p.ln) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return row[2][h % row[2].length];
+}

@@ -1,5 +1,5 @@
 // ===================== ENGINE + UI =====================
-import { TURNS, RANKS, BUILDINGS, WORKPLACES, TYPEWRITERS, TRAITS, FAKEABLE, generatePeople, INCIDENTS, OVERHEARD, NEWS_SRC, HOLIDAYS, monthOf, makeLinks, LINKS, NEEDS, SLOGANS, makeRng } from "./data.js";
+import { TURNS, RANKS, BUILDINGS, WORKPLACES, TYPEWRITERS, TRAITS, FAKEABLE, generatePeople, INCIDENTS, OVERHEARD, NEWS_SRC, HOLIDAYS, monthOf, makeLinks, LINKS, NEEDS, SLOGANS, makeRng, vitaOf } from "./data.js";
 import { STORY, CONDITIONAL } from "./events.js";
 import { createWorld } from "./world.js";
 import { loadModels } from "./assets.js";
@@ -768,10 +768,10 @@ function assignWalkers() {
 let stack = [];
 function sheet(fn, push = true) {
   if (push) stack.push(fn); const el = $("#sheet"); el.classList.add("open"); document.body.classList.add("sheet-open");
-  const inner = $("#sheetBody"); inner.innerHTML = ""; fn(inner); inner.scrollTop = 0; updateCoach();
+  el.classList.remove("folder"); el.dataset.tab = ""; const inner = $("#sheetBody"); inner.innerHTML = ""; fn(inner); inner.scrollTop = 0; updateCoach();
   $("#sheetBack").style.visibility = stack.length > 1 ? "visible" : "hidden";
 }
-function closeSheet() { stack = []; $("#sheet").classList.remove("open"); document.body.classList.remove("sheet-open"); world.select(null); world.setKassette(false); updateCoach(); }
+function closeSheet() { stack = []; $("#sheet").classList.remove("open", "folder"); document.body.classList.remove("sheet-open"); world.select(null); world.setKassette(false); updateCoach(); }
 function back() { stack.pop(); const f = stack[stack.length - 1]; if (f) sheet(f, false); else closeSheet(); }
 function rerender() { const f = stack[stack.length - 1]; if (f) sheet(f, false); }
 function resultSheet(html, e) {
@@ -804,20 +804,20 @@ function hostility(p) {
 function personView(el, p) {
   tutDone(3);
   const b = Bd(p.home); const work = p.work ? WORKPLACES[p.work].name : "—";
-  const known = Object.entries(p.known).map(([t, k]) => `<li>${esc(trLabel(t))}${TRAITS[t] && TRAITS[t].law ? ` <span class="tag sev${TRAITS[t].sev || 0}" title="${esc(TRAITS[t].law)}">${TRAITS[t].sev ? SEV_TAG[TRAITS[t].sev] + " · " + esc(TRAITS[t].law.split(":")[0]) : "no crime"}</span>` : ""} <span class="tag ${k.s === "zeker" ? "green" : "amber"}">${k.s === "zeker" ? "confirmed" : k.s === "talk" ? "gossip, unconfirmed" : `IM „${esc((P(k.im) || {}).code || "?")}“, unconfirmed`}</span></li>`).join("") || "<li class='muted'>Nothing yet. Have them observed, order bugs, or put an informer on them.</li>";
+  const known = Object.entries(p.known).map(([t, k]) => `<li>${esc(trLabel(t))}${TRAITS[t] && TRAITS[t].law ? ` <span class="tag sev${TRAITS[t].sev || 0}" title="${esc(TRAITS[t].law)}">${TRAITS[t].sev ? SEV_TAG[TRAITS[t].sev] + " · " + esc(TRAITS[t].law.split(":")[0]) : "no crime"}</span>` : ""} <span class="tag ${k.s === "zeker" ? "green" : "amber"}">${k.s === "zeker" ? "confirmed" : k.s === "talk" ? "gossip, unconfirmed" : `IM „${esc((P(k.im) || {}).code || "?")}“, unconfirmed`}</span></li>`).join("") || "<li class='muted'>Nothing yet.</li>";
   const pct = completion(p), lk = linksOf(p), lkF = lk.filter(l => l.found);
   const linkHTML = `<div class="kicker">Connections <small class="muted">· ${lkF.length} of ${lk.length}</small></div>${lkF.length ? `<ul class="traits">${lkF.map(l => { const o = P(l.a === p.id ? l.b : l.a); return `<li><span class="thr" style="background:${LINKS[l.k].col}"></span>${l.a === p.id ? "" : esc(o.name) + " "}${esc(LINKS[l.k].l)}${l.a === p.id ? " " + `<a data-pid="${o.id}">${esc(o.name)}</a>` : " " + esc(p.fn)}</li>`; }).join("")}</ul>` : `<p class="muted small">${lk.length ? `${lk.length} hidden thread${lk.length > 1 ? "s" : ""} to someone else. Confirm traits to find out who.` : "No known ties to other residents."}</p>`}`;
   const r = rank(); const info = [], hard = [];
   const can = free(p) || p.status === "im";
   const btn = (arr, k, l, cost, dis, why) => arr.push(`<button class="act" data-a="${k}" ${dis ? "disabled" : ""}><b>${l} <em>${cost ? cost + " MP" : "free"}</em></b><span>${why}</span></button>`);
   if (can) {
-    btn(info, "observe", "Observe", 1, S.mk < 1, "Find out what someone is hiding. Also checks what informers claim.");
-    if (p.status !== "im") btn(info, "post", "Check post", 1, S.mk < 1, "Abteilung M opens their letters. You can steam it open yourself.");
+    btn(info, "observe", "Observe", 1, S.mk < 1, "Find out what they hide.");
+    if (p.status !== "im") btn(info, "post", "Check post", 1, S.mk < 1, "Abteilung M reads their letters.");
   }
   if (free(p) && p.status === "vrij") {
-    btn(hard, "warn", "Warn", 1, S.mk < 1, "Frighten them. They become less defiant. Light touch.");
-    btn(hard, "verhoor", "Interrogate", 2, S.mk < 2 || p.pages < 10 || S.used["v" + p.id], S.used["v" + p.id] ? "Already questioned this turn." : p.pages < 10 ? `You need something to hold against them (file ≥ 10 pages, now ${p.pages}).` : `Kreisdienststelle, room 4. Catch them in a lie. Interrogation ${sk("verh")}.`);
-    btn(hard, "arrest", "Arrest", 2, S.mk < 2 || !evidence(p), evidence(p) ? "Counts as a result. The heaviest measure." : `Evidence ${evScore(p)}/${EV_NEED}. One grave offence (§106, §213) is enough; minor ones add up.`);
+    btn(hard, "warn", "Warn", 1, S.mk < 1, "Scare them. Less defiant.");
+    btn(hard, "verhoor", "Interrogate", 2, S.mk < 2 || p.pages < 10 || S.used["v" + p.id], S.used["v" + p.id] ? "Done this turn." : p.pages < 10 ? `Needs 10+ pages (now ${p.pages}).` : `Room 4. Skill ${sk("verh")}.`);
+    btn(hard, "arrest", "Arrest", 2, S.mk < 2 || !evidence(p), evidence(p) ? "Enough evidence." : `Evidence ${evScore(p)}/${EV_NEED}.`);
   }
   const levs = Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev);
   const recruitable = p.status === "vrij" && !p.family && !p.secretIM;
@@ -838,15 +838,19 @@ function personView(el, p) {
   }
   const er = S.errands.find(x => x.pid === p.id);
   const erBox = er ? (() => { const E = ERRANDS[er.k], ok = E.need ? (S.inv[E.need] || 0) > 0 : S.mk >= (E.mp || 0); return `<div class="box"><div class="kicker">Favour asked · ${er.due - S.t + 1} turn${er.due - S.t ? "s" : ""} left</div><div class="clue">${esc(E.ask)}</div><div class="acts one"><button class="act" data-a="errand" ${ok ? "" : "disabled"}><b>${esc(E.t)} <em>${E.need ? `1×` : `${E.mp} MP`}</em></b><span>${E.need ? `Costs 1 ${esc(INV[E.need][0])} (you have ${S.inv[E.need] || 0}). ` : ""}${ok ? "Do it. They will owe you: easier to recruit, and the district hears about it." : E.need ? `You have no ${esc(INV[E.need][0])}.` : "Not enough manpower."}</span></button></div></div>`; })() : "";
-  el.innerHTML = `<div class="ph"><div><div class="kicker">Akte ${4000 + S.people.indexOf(p) * 37}/85 · ${p.pages} pages</div><h2>${esc(p.name)}</h2><div class="who">${esc(p.job)}, ${p.age}</div></div><div class="stampS">${p.complete ? "VOLLSTÄNDIG" : p.status === "vrij" ? "" : esc((STATUS_L[p.status] || p.status).toUpperCase())}</div></div>
-   ${p.secretIM ? "" : `<div class="compl"><span>File complete</span><div class="cbar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>`}
-   <div class="grid2"><div><small>Lives at</small><a data-b="${b.id}">${esc(b.name)}</a></div><div><small>Works at</small>${p.work && Bd(p.work) ? `<a data-b="${p.work}">${esc(work)}</a>` : esc(work)}</div><div><small>How defiant?</small>${hostility(p)}</div><div><small>Status</small>${esc(STATUS_L[p.status] || p.status)}</div></div>
-   ${p.secretIM ? `<div class="box"><div class="clue">Card ‘gesperrt’: access for the Hauptabteilung only. This person is not available for measures.</div></div>` : ""}
+  const sh = $("#sheet"); sh.classList.add("folder"); sh.dataset.tab = `${p.ln || p.fn} · ${4000 + S.people.indexOf(p) * 37}/85`;
+  const stamp = p.complete ? "VOLLSTÄNDIG" : p.status === "vrij" ? "" : (STATUS_L[p.status] || p.status).toUpperCase();
+  el.innerHTML = `<div class="fhead"><div class="foto ${p.sex}"><i></i><small>${4000 + S.people.indexOf(p) * 37}</small></div>
+   <div class="fid"><h2>${esc(p.name)}</h2><div class="who">${esc(p.job)}, ${p.age}</div>
+   <dl><dt>Lives</dt><dd><a data-b="${b.id}">${esc(b.name)}</a></dd><dt>Works</dt><dd>${p.work && Bd(p.work) ? `<a data-b="${p.work}">${esc(work)}</a>` : esc(work)}</dd><dt>Attitude</dt><dd>${hostility(p)}</dd>${p.secretIM ? "" : `<dt>File</dt><dd><span class="cbar"><i style="width:${pct}%"></i></span> ${pct}%</dd>`}</dl></div>
+   ${stamp ? `<div class="fstamp">${esc(stamp)}</div>` : ""}</div>
+   <div class="vita">${esc(vitaOf(p))}</div>
+   ${p.secretIM ? `<div class="fstamp big">GESPERRT</div>` : ""}
    <div class="advice">${personAdvice(p)}</div>
    ${erBox}${caseBox}${imBox}
-   <div class="kicker">What you know</div><ul class="traits">${known}</ul>${p.secretIM ? "" : linkHTML}
+   <div class="kicker">Findings</div><ul class="traits">${known}</ul>${p.secretIM ? "" : linkHTML}
    ${p.secretIM ? "" : `${info.length ? `<div class="kicker">Gather information</div><div class="acts">${info.join("")}</div>` : ""}${hard.length ? `<div class="kicker">Intervene</div><div class="acts">${hard.join("")}</div>` : ""}`}
-   ${recruitable ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${r.ims}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= r.ims ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "Without leverage the chance is small. Observe first."} An IM informs on a neighbour every turn.</span></button></div>`; })() : ""}
+   ${recruitable ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${r.ims}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= r.ims ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
    ${p.log.length ? `<div class="kicker">Notes</div><ul class="log">${p.log.slice(-8).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}`;
   el.querySelectorAll("[data-b]").forEach(a => a.onclick = () => openBuilding(a.dataset.b));
   el.querySelectorAll("ul.traits a[data-pid]").forEach(a => a.onclick = () => sheet(e => personView(e, P(a.dataset.pid))));
@@ -1588,20 +1592,17 @@ function explainMeters() {
 
 function susCount(p) { return Object.keys(p.known).filter(t => p.known[t].s === "zeker" && TRAITS[t] && (TRAITS[t].sev || 0) > 0).length; }
 function personAdvice(p) {
-  if (p.secretIM) return "This card is blocked. Someone above you is protecting this person.";
-  if (p.status === "im") return p.known.dubbel ? "This informer is a double agent. Dropping them is wise." : p.lies ? "This informer has lied. Distrust the reports, or drop them." : `Informer. Reports on a neighbour or colleague every turn. You can give a specific assignment.`;
-  if (!free(p)) return "This person is beyond your reach.";
+  if (p.secretIM) return "Someone above you protects this person.";
+  if (p.status === "im") return p.known.dubbel ? "Double agent. Drop them." : p.lies ? "Has lied to you. Distrust the reports." : "Reports every turn. You can give an assignment.";
+  if (!free(p)) return "Beyond your reach.";
   const levs = Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker");
   const unconf = Object.keys(p.known).filter(t => p.known[t].s === "IM").length;
-  const known = Object.keys(p.known).length;
-  const out = [];
-  if (!known) out.push("You know nothing yet. <b>Observe</b> to find out what is going on.");
-  if (unconf) out.push(`There ${unconf > 1 ? "are" : "is"} ${unconf} unconfirmed trait${unconf > 1 ? "s" : ""} (from an informer). <b>Observe</b> to check whether it is true.`);
-  if (levs.length && p.status === "vrij" && !p.family) out.push(`You have <b>leverage</b> (${esc(trLabel(levs[0]).toLowerCase())}). Recruiting them as an informer has a good chance.`);
-  if (evidence(p)) out.push("You have <b>enough evidence</b> to arrest.");
-  else if (evScore(p) > 0) out.push(`Evidence weight ${evScore(p)}/${EV_NEED}. Something more serious, or more of the same, is needed for an arrest.`);
-  if (known && !out.length) out.push("Looks like an ordinary citizen. You can dig further, or use your manpower elsewhere.");
-  return out.join(" ");
+  if (evidence(p)) return "<b>Enough evidence</b> to arrest.";
+  if (levs.length && p.status === "vrij" && !p.family) return `<b>Leverage</b>: ${esc(trLabel(levs[0]).toLowerCase())}. Good time to recruit.`;
+  if (unconf) return `${unconf} informer claim${unconf > 1 ? "s" : ""} unchecked. <b>Observe</b>.`;
+  if (!Object.keys(p.known).length) return "Blank file. <b>Observe</b> first.";
+  if (evScore(p) > 0) return `Evidence ${evScore(p)}/${EV_NEED}. Not enough yet.`;
+  return "An ordinary citizen, so far.";
 }
 
 // ===================== START =====================
