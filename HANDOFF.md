@@ -41,6 +41,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
   - `world.setSky({ tod, weather })` met `applyEnv()`/`applyFog()` in world.js: tod = morning/day/dusk/night (zonnestand `SUN_OFF`, lucht-uniforms, mistkleur, `postMat.uniforms.night`, lampkoppen, kantoorraam), weather = clear/cloudy/rain/fog/snow (regenstreepjes `rain`, `rainSound()` in audio.js, dichte mist in de loopmodus, sneeuw alleen bij weather snow). Bij regen/nacht de helft van de lopers onzichtbaar.
   - game.js: `envFor()` (vast per seed + beurt; 7 okt 1989 avond, 9 nov nacht), regel „Outside“ in de briefing, kortere Kaufhalle-rij bij regen/nacht, „n susp.“ in gebouwlabels, naamkaartjes (`walkMap[i].name/hot`, label-id `w:i`, klasse `nm`) binnen 7 m in de loopmodus.
 
+- **Prikbord nuttig (4 dec, live):** game.js `pullThread(l)` (1 MP, `l.pulled`), `proveThread(l)` (kenmerken per draad via `THREAD_T`), `rollUp(p)` in beide arrestatiepaden, `kompromat(p)` in `recruitChance`. `pinboardView` = netwerken (verbonden componenten van gevonden draden) + losse dossiers; SVG-bord is weg.
+
 ## Volgende fase
 1. Rest van fase 5: ramen die 's avonds aan/uit gaan, deuren die opengaan.
 2. Daarna fase 6 (nieuwe spelonderdelen) of de open wens RPG-vrijheid (buiten het boekje gaan), zie ROADMAP. Kort aan Sam vragen welke eerst.

@@ -218,6 +218,7 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 - [x] Bij regen en 's nachts minder mensen op straat en een kortere rij voor de Kaufhalle
 - [x] Bewoners met naam: in de loopmodus krijgt wie in je kartotheek staat een naamkaartje als je dichtbij komt (rood als er genoeg bewijs is; IM's met codenaam). Tik = praten/dossier
 - [x] Gebouwen tonen wat je weet: naast microfoons en IM's nu ook het aantal verdachten met genoeg bewijs („2 susp.“)
+- [x] **Prikbord nuttig en overzichtelijk (wens Sam, 4 dec)**: draden gegroepeerd in netwerken (kurk per netwerk, kaartjes met % en status, rood = kan gearresteerd worden), elke draad als regel. *Draad trekken* (1 MP) bevestigt wat de twee verbindt (vaak bewijs) en vindt soms nog een strafbaar kenmerk. Arrestatie = de gevangene noemt in het verhoor iedereen aan zijn draden (bewijs + angst +20). Draad met affaire/schulden = kompromat (+12% werven)
 - [ ] Ramen die 's avonds aan- en uitgaan, deuren die opengaan
 
 ## Fase 6: Nieuwe spelonderdelen

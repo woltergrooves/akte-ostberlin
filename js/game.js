@@ -79,6 +79,41 @@ function discoverLinks() {
   S.people.forEach(p => { if (!p.complete && !p.secretIM && completion(p) >= 100) { p.complete = true; S.stats.complete = (S.stats.complete || 0) + 1; p.pages += 5; applyE({ g: 2 }); gainXP(XP.complete); inbox("info", "File complete", `The file on ${p.name} is complete: VOLLSTÄNDIG. Kessler likes thick, finished files. (Favour +2, +${XP.complete} XP)`, p.id); if (S.stats.complete >= 5) medal("kartei"); } });
 }
 function secrets(p) { return p.traits.length + linksOf(p).length; }
+// ---------- prikbord nuttig (4 dec): draden trekken, netwerk oprollen, kompromat ----------
+// Welke kenmerken een draad bewijst: bij schulden/zwart hoort ook de geldschieter of de man met Westfamilie.
+const THREAD_T = { schulden: ["schulden", "zwart", "westfam"], zwart: ["zwart", "westfam"], westfam: ["westfam", "zwart"] };
+const THREAD_N = { affaire: "affair", schulden: "debts", zwart: "West marks", samizdat: "banned books", milieu: "environmental group", kerk: "Kühn's circle", punk: "band", westfam: "Westpakete" };
+const threadTraits = l => THREAD_T[l.k] || [l.k];
+const other = (l, p) => P(l.a === p.id ? l.b : l.a);
+// bevestigt wat de draad bewijst bij beide uiteinden; geeft regels terug
+function proveThread(l) {
+  const out = [];
+  [P(l.a), P(l.b)].forEach(q => { if (!q) return; threadTraits(l).forEach(t => { if (q.traits.includes(t) && !conf(q, t)) { q.known[t] = { s: "zeker" }; q.pages += 3; out.push(`${q.name}: ${trLabel(t)}`); } }); });
+  return out;
+}
+function pullThread(l) {
+  if (l.pulled || !spend(1)) return;
+  l.pulled = true; const lines = proveThread(l);
+  // wie aan een draad trekt, vindt soms nog iets: één verborgen strafbaar kenmerk bij een van beiden
+  const q = rand([P(l.a), P(l.b)].filter(Boolean)), hid = q.traits.filter(t => !conf(q, t) && TRAITS[t] && TRAITS[t].sev);
+  if (hid.length && R() < 0.4 + sk("obs") * 0.05) { const t = rand(hid); q.known[t] = { s: "zeker" }; q.pages += 3; lines.push(`${q.name}: ${trLabel(t)} (found on the way)`); }
+  gainXP(XP.link); sfx.stamp(); discoverLinks(); save(); refresh();
+  modal(`<div class="kicker">Pinboard · thread pulled</div><h1>${esc(P(l.a).fn)} and ${esc(P(l.b).fn)}</h1><div class="result">${esc(P(l.a).name)} ${esc(LINKS[l.k].l)} ${esc(P(l.b).name)}.\n\n${lines.length ? "Confirmed:\n" + lines.map(x => "✓ " + x).join("\n") : "Nothing new: you already knew what this thread proves."}</div><button class="next" id="ok">Back to the board</button>`, m => m.querySelector("#ok").onclick = () => { closeModal(); rerender(); });
+}
+// na een arrestatie noemt de gevangene in het verhoor iedereen aan zijn draden
+function rollUp(p) {
+  const named = [];
+  linksOf(p).forEach(l => {
+    const o = other(l, p); if (!o || !free(o) || o.secretIM || o.status === "im") return;
+    const was = l.found; l.found = true; l.pulled = true;
+    const got = proveThread(l).filter(x => x.startsWith(o.name)); o.fear = Math.min(100, (o.fear || 0) + 20);
+    if (got.length || !was) named.push(`${o.name} (${THREAD_N[l.k] || l.k})`);
+  });
+  if (named.length) { addLog(p, `In interrogation named: ${named.join(", ")}`); inbox("info", "Interrogation", `In Hohenschönhausen ${p.name} talks. Names: ${named.join("; ")}. The threads are on your pinboard, the evidence in their files.`, p.id); discoverLinks(); }
+  return named;
+}
+const kompromat = p => linksOf(p).some(l => l.found && (l.k === "affaire" || l.k === "schulden"));
+
 function completion(p) { const tot = secrets(p); if (!tot) return 100; const k = p.traits.filter(t => conf(p, t)).length + linksOf(p).filter(l => l.found).length; return Math.round(k / tot * 100); }
 // ---------- eigen dossier: wat ze over jou hebben ----------
 let evCtx = "";
@@ -504,10 +539,10 @@ const ACT = {
   arrest(p) {
     if (!evidence(p)) return toast(`Not enough evidence: weight ${evScore(p)}/${EV_NEED}. One grave offence is enough; minor ones add up.`);
     if (!spend(2)) return;
-    const hostile = p.dis >= 30; p.status = "gevangen"; p.pages += 20; S.stats.arrests++; deed("arrest", p.id); addLog(p, "Arrested, taken to Hohenschönhausen"); S.flags._arrested = p.name; S.flags._arrestBld = p.home; svc("arrest", `${p.name} arrested, taken to Hohenschönhausen.`); sfx.stamp();
+    const hostile = p.dis >= 30; p.status = "gevangen"; p.pages += 20; S.stats.arrests++; deed("arrest", p.id); const named = rollUp(p); addLog(p, "Arrested, taken to Hohenschönhausen"); S.flags._arrested = p.name; S.flags._arrestBld = p.home; svc("arrest", `${p.name} arrested, taken to Hohenschönhausen.`); sfx.stamp();
     if (p.family) { S.flags.betray = true; S.fates[p.id] = "Was arrested by his own brother. Spent fourteen months in Bautzen. Never exchanged another word with you."; }
     const late = turn().y >= 1988;
-    after(`<h1>Arrest</h1><div class="result">Five in the morning. ${esc(p.name)} is allowed to pack a bag. The neighbours watch through the cracks of their doors.${late ? "\n\nBut by now fear works differently: the following Sunday the church is fuller than ever." : ""}</div>`, { c: hostile ? -8 : -15, g: hostile ? 6 : 2, res: hostile ? 1 : 0, o: late ? 2 : -4, fam: p.family ? -30 : 0, xp: XP.arrest, bu: -5, ki: churchy(p) ? -8 : 0 });
+    after(`<h1>Arrest</h1><div class="result">Five in the morning. ${esc(p.name)} is allowed to pack a bag. The neighbours watch through the cracks of their doors.${named.length ? `\n\nIn interrogation ${p.fn} names ${named.length === 1 ? "one person" : named.length + " people"}: ${named.join(", ")}.` : ""}${late ? "\n\nBut by now fear works differently: the following Sunday the church is fuller than ever." : ""}</div>`, { c: hostile ? -8 : -15, g: hostile ? 6 : 2, res: hostile ? 1 : 0, o: late ? 2 : -4, fam: p.family ? -30 : 0, xp: XP.arrest, bu: -5, ki: churchy(p) ? -8 : 0 });
   },
   assign(im, target) { if (!spend(1)) return; im.assign = target.id; addLog(im, `Assignment: ${target.name}`); after(`<h1>Assignment given</h1><div class="result">Next turn IM „${esc(im.code)}“ will focus on ${esc(target.name)}.</div>`); },
   drop(im) { im.status = "vrij"; addLog(im, "Dropped as an IM"); after(`<h1>IM dropped</h1><div class="result">„${esc(im.code)}“ never hears from you again. The file disappears into the archive.</div>`); },
@@ -520,7 +555,7 @@ const ACT = {
   },
   home() { if (S.home) return toast("You already went home early this turn."); if (!spend(1)) return; S.home = true; after(`<h1>Home early</h1><div class="result">${rand(["You eat at the table with Katrin and Jens. Nobody asks how your day was.", "Jens shows you his Russian homework. You help him with the cases.", "Katrin puts a record on. You dance in the kitchen, just for a moment."])}</div>`, { fam: 7, c: 1 }); },
 };
-function recruitChance(p, how) { let c = how === "gunst" ? 0.2 + p.loyal / 180 - p.dis / 250 : 0.32 + (TRAITS[how].lev || 1) * 0.16 + p.fear / 250 - p.dis / 300; c += sk("ueb") * 0.04 + (p.owes ? 0.15 : 0) + (churchy(p) ? (S.rep.kerk - 50) / 500 : 0); return Math.max(0.05, Math.min(0.95, c)); }
+function recruitChance(p, how) { let c = how === "gunst" ? 0.2 + p.loyal / 180 - p.dis / 250 : 0.32 + (TRAITS[how].lev || 1) * 0.16 + p.fear / 250 - p.dis / 300; c += sk("ueb") * 0.04 + (p.owes ? 0.15 : 0) + (kompromat(p) ? 0.12 : 0) + (churchy(p) ? (S.rep.kerk - 50) / 500 : 0); return Math.max(0.05, Math.min(0.95, c)); }
 function bestLever(p) { return Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker").sort((a, b) => TRAITS[b].lev - TRAITS[a].lev)[0] || "gunst"; }
 // bewijs weegt naar ernst: §106/§213 alleen al genoeg (3), lichte zaken tellen op. Kerk of RIAS is geen misdrijf.
 const EV_NEED = 3;
@@ -538,7 +573,7 @@ function accuse(p) {
   else { S.stats.wrong++; S.wrongs.push({ innocent: p.id, culprit: c.culprit, month: turn().label }); applyE({ g: 4, res: 1, xp: XP.wrong }); }
   save(); refresh();
   const opts = [
-    { t: "Arrest", d: "Hohenschönhausen. An example.", f: () => { p.status = "gevangen"; S.stats.arrests++; deed("arrest", p.id); addLog(p, "Arrested"); return { c: -8, o: turn().y >= 1988 ? 2 : -4, g: 3, bu: -4, ki: churchy(p) ? -6 : 0 }; } },
+    { t: "Arrest", d: "Hohenschönhausen. An example.", f: () => { p.status = "gevangen"; S.stats.arrests++; deed("arrest", p.id); addLog(p, "Arrested"); rollUp(p); return { c: -8, o: turn().y >= 1988 ? 2 : -4, g: 3, bu: -4, ki: churchy(p) ? -6 : 0 }; } },
     { t: "Recruit as IM", d: imCount() >= rank().ims ? "No room in your network." : "Those who are caught sign quickly.", dis: imCount() >= rank().ims, f: () => { makeIM(p); return { c: -6 }; } },
     { t: "Let them go", d: "Frighten and release.", f: () => { p.dis = Math.max(0, p.dis - 25); p.fear += 30; return { c: -2, g: -2 }; } },
   ];
@@ -973,7 +1008,7 @@ function showHelp() {
 <b>Case</b>: compare typewriter, paper and address. Name the culprit.
 <b>Street</b>: tap a passer-by to talk. Tap the phone box or the Litfaßsäule.
 <b>Inside</b>: residential buildings, Café Mosaik and the Kaufhalle have a <b>Go inside</b> button.
-<b>Pinboard</b>: red threads between residents. A complete file is stamped VOLLSTÄNDIG.
+<b>Pinboard</b>: threads between residents, grouped into networks. Pull a thread (1 MP) to confirm what ties them; an arrested person names everyone on their threads; an affair or debt thread is kompromat (+12% recruiting). A complete file is stamped VOLLSTÄNDIG.
 <b>Treff</b>: meet informers in the Konspirative Wohnung (Lychener Straße 40). Keep them loyal.
 <b>Kaderakte</b>: tap your rank at the top. XP brings promotion and skill points. Skills raise the chances shown in %.
 <b>Interrogate</b> (2 MP): find the lie in someone's story. <b>Favours</b>: people on the street sometimes ask you for one.</div>
@@ -1370,19 +1405,22 @@ function treffView(im) {
 
 // ---------- kantoor: prikbord, geldkistje, radio, krant ----------
 function pinboardView(el) {
-  const ppl = S.people.filter(p => !p.secretIM && (Object.keys(p.known).length || linksOf(p).some(l => l.found)));
   const found = S.links.filter(l => l.found);
-  el.innerHTML = `<div class="kicker">Pinboard · ${found.length} of ${S.links.length} threads · ${S.stats.complete || 0} files complete</div><h2>Connections</h2>
-    <p class="who">Every resident hides two to four secrets: traits, and ties to others. Confirm a trait and a red thread may appear. Complete files get the stamp VOLLSTÄNDIG.</p>
-    <div class="board" id="bd"><svg id="bsv"></svg>${ppl.map(p => `<button class="pcard${p.complete ? " full" : ""}" data-pid="${p.id}"><i class="pin"></i><b>${esc(p.fn)}<br>${esc(p.ln || "")}</b><small>${esc(Bd(p.home).name.split(" ")[0])}</small><em>${completion(p)}%</em></button>`).join("") || "<p class='muted'>Nothing pinned yet. Observe people first.</p>"}</div>
-    <div class="legend">${Object.entries(LINKS).filter(([k]) => found.some(l => l.k === k)).map(([k, v]) => `<span><i style="background:${v.col}"></i>${esc(v.l)}</span>`).join("")}</div>`;
+  // netwerken = groepen mensen die via gevonden draden aan elkaar hangen
+  const adj = {}; found.forEach(l => { (adj[l.a] = adj[l.a] || []).push(l.b); (adj[l.b] = adj[l.b] || []).push(l.a); });
+  const seen = new Set(), nets = [];
+  Object.keys(adj).forEach(id => { if (seen.has(id)) return; const grp = [], st = [id]; seen.add(id); while (st.length) { const x = st.pop(); grp.push(x); adj[x].forEach(y => { if (!seen.has(y)) { seen.add(y); st.push(y); } }); } nets.push(grp); });
+  nets.sort((a, b) => b.length - a.length);
+  const open = found.filter(l => !l.pulled).length;
+  const card = p => `<button class="pcard${p.complete ? " full" : ""}${!free(p) && p.status !== "im" ? " gone" : free(p) && evidence(p) ? " hot" : ""}" data-pid="${p.id}"><i class="pin"></i><b>${esc(p.fn)}<br>${esc(p.ln || "")}</b><small>${p.status === "im" ? `IM „${esc(p.code)}“` : !free(p) ? esc(STATUS_L[p.status] || p.status) : evidence(p) ? "can be arrested" : esc(Bd(p.home).name.split(" ")[0])}</small><em>${completion(p)}%</em></button>`;
+  const row = l => { const a = P(l.a), b = P(l.b); return `<li class="thrrow"><span class="thr" style="background:${LINKS[l.k].col}"></span><span class="tx"><b>${esc(a.fn)}</b> ${esc(LINKS[l.k].l)} <b>${esc(b.fn)}</b>${(l.k === "affaire" || l.k === "schulden") ? ' <span class="tag amber">kompromat</span>' : ""}</span>${l.pulled ? '<span class="tag green">pulled</span>' : `<button class="mini" data-pull="${S.links.indexOf(l)}" ${S.mk < 1 ? "disabled" : ""}>Pull · 1 MP</button>`}</li>`; };
+  const loose = S.people.filter(p => !p.secretIM && !adj[p.id] && Object.keys(p.known).length).sort((a, b) => completion(b) - completion(a)).slice(0, 9);
+  el.innerHTML = `<div class="kicker">Pinboard · ${found.length} threads${open ? ` · <b>${open} not pulled</b>` : ""} · ${S.stats.complete || 0} files complete</div><h2>Connections</h2>
+    <ul class="pinhelp"><li><b>Pull a thread</b> (1 MP): confirms what ties the two together. Often that is evidence.</li><li><b>Arrest one of them</b>: in interrogation they name everyone on their threads.</li><li><b>Affair or debt</b>: kompromat. Recruiting either of them is 12% more likely.</li></ul>
+    ${nets.length ? nets.map((g, k) => { const ls = found.filter(l => g.includes(l.a)); return `<div class="net"><div class="kicker">Network ${k + 1} · ${g.length} people</div><div class="cards">${g.map(id => card(P(id))).join("")}</div><ul class="thrlist">${ls.map(row).join("")}</ul></div>`; }).join("") : `<p class="muted">No threads yet. Confirm traits (observe, bugs, informers) and threads appear by themselves.</p>`}
+    ${loose.length ? `<div class="kicker">Files without threads</div><div class="cards">${loose.map(card).join("")}</div>` : ""}`;
   bindRows(el);
-  requestAnimationFrame(() => {
-    const bd = el.querySelector("#bd"), sv = el.querySelector("#bsv"); if (!bd || !sv) return;
-    sv.setAttribute("width", bd.scrollWidth); sv.setAttribute("height", bd.scrollHeight);
-    const pos = id => { const c = bd.querySelector(`[data-pid="${id}"]`); return c && [c.offsetLeft + c.offsetWidth / 2, c.offsetTop + 8]; };
-    sv.innerHTML = found.map(l => { const a = pos(l.a), b = pos(l.b); if (!a || !b) return ""; const mx = (a[0] + b[0]) / 2, my = Math.max(a[1], b[1]) + 22; return `<path d="M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}" stroke="${LINKS[l.k].col}" stroke-width="2.5" fill="none" opacity=".85"/>`; }).join("");
-  });
+  el.querySelectorAll("[data-pull]").forEach(b => b.onclick = e => { e.stopPropagation(); pullThread(S.links[+b.dataset.pull]); });
 }
 function strongboxView(el) {
   world.setKassette(true); sfx.drawer();
