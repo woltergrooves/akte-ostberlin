@@ -231,6 +231,8 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 
 Keuzes Sam (4 dec): eerst telefoon + gebeurtenissen; mix (voorwerp als ingang, dan een klein papieren kaartje); max. 1–2 zinnen; niets extra.
 - [x] **5g-1 Gebeurtenissen als kaartje** (4 dec): geen schermvullend venster meer maar een kaartje onderin, het kantoor blijft zichtbaar. Telefoon = telexstrook met knipperende lamp, rapport = papiertje met paperclip, thuis = briefje op lijntjespapier. Tekst max. 2 zinnen (`brief()`, of `short`/`rs` in events.js), rest achter ‘Full text’. Keuzes als korte knoppen naast elkaar, zonder uitleg. Resultaat: 2 zinnen + chips, knop ‘Hang up’
+- [x] **5g-2 Personendossier als map** (4 dec): `personView` opent als manilla map op het bureau (`#sheet.folder`, tab met achternaam + aktenummer, pasfoto-silhouet met paperclip, velden Lives/Works/Attitude/File, stempel). Advies 1 zin, knopteksten kort. Nieuwe regel ‘Background’ (`vitaOf()` in data.js, `VITA`/`VITA_FIXED`) per geboortejaar; oudste generatie gebaseerd op Hoyer, *Beyond the Wall* h. 1 (KJVD, kampen 1933, Moskou, Hotel Lux, Karl-Liebknecht-Schule, Grote Terreur), in eigen woorden.
+- [ ] 5g-3 Files/Family-lijsten (`S.queue` per via) en `resultSheet` als kaartjes.
 
 Sam: ‘Het is nu vooral menu en teksten, en de menu's zijn net een website.’
 - [ ] Menu's en sheets vervangen door voorwerpen in de wereld: dossiermap die openslaat op het bureau, kaartenbak met fiches, telefoon/telex voor gebeurtenissen, typemachine voor besluiten
