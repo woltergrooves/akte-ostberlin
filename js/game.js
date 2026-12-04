@@ -192,7 +192,7 @@ function clipHTML(c, big) {
 }
 function clipTap() {
   const c = clip(); if (!c) return; sfx.paper();
-  const how = c.leak ? "It is about your operation. Somebody talked. Kessler has the same clipping, and he has underlined it." : c.src === "MB" ? "A typed transcript from Abteilung M, who listen to the West so you don't have to. Distribution: all officers, ‘for information’." : rand(["Abteilung M fished it out of a letter to Hamburg. A copy for every officer in the district, ‘for information’.", "Someone left it on your desk. Fuchs, probably. Or someone who wants you to think it was Fuchs.", "It came in a Westpaket, wrapped around a jar of instant coffee. The coffee went to the canteen."]);
+  const how = c.leak ? "It is about your operation. Somebody talked. Kessler has the same clipping, and he has underlined it." : c.src === "MB" ? "A typed transcript from Abteilung M, who listen to the West so you don't have to. Distribution: all officers, ‘for information’." : rand(["Abteilung M fished it out of a letter to Hamburg. A copy for every officer in the district, ‘for information’.", (S.flags.fuchsMet ? "Someone left it on your desk. Fuchs, probably. Or someone who wants you to think it was Fuchs." : "Someone left it on your desk. Nobody admits to it."), "It came in a Westpaket, wrapped around a jar of instant coffee. The coffee went to the canteen."]);
   modal(`<div class="kicker">${esc(turn().label)} · on your desk</div>${clipHTML(c, true)}<p class="note">${esc(how)}</p><button class="next" id="nx">Put it in the drawer</button>`, m => m.querySelector("#nx").onclick = closeModal);
 }
 
@@ -223,7 +223,7 @@ function briefing(before) {
   if (cnt("bug")) li.push(`<b>${cnt("bug")} bugged conversation${cnt("bug") > 1 ? "s" : ""}</b> waiting in <b>Files</b>.`);
   items.filter(i => i.k === "case").forEach(i => li.push(`<b>New case:</b> ${esc(i.title.replace("Case: ", ""))}. Find the culprit within 2 turns.`));
   items.filter(i => i.k === "warn" || i.k === "info").forEach(i => li.push(`<b>${esc(i.title)}</b>`));
-  if (!cnt("im") && !cnt("bug")) li.push(`<span class="muted">No new information. Recruit informers or plant bugs.</span>`);
+  if (!cnt("im") && !cnt("bug")) li.push(`<span class="muted">No new information. Recruit informers or order bugs.</span>`);
   
   if (S.flags._sp && points() > 0) { delete S.flags._sp; li.unshift(`<b>${points()} skill point${points() > 1 ? "s" : ""}</b> to spend. Tap your rank at the top.`); }
   const due = S.errands.filter(x => x.due === S.t); if (due.length) li.push(`<b>Last chance:</b> ${due.map(x => esc(P(x.pid).name)).join(", ")} still ${due.length > 1 ? "wait" : "waits"} for the favour you promised.`);
@@ -551,7 +551,7 @@ const ACT = {
     if (S.bugs[bid]) { delete S.bugs[bid]; return after(null); }
     if (pool() >= bugCap()) return toast(`All your equipment is in use (${bugCap()}).`);
     if (!spend(2)) return; S.bugs[bid] = S.t; deed("bug", bid);
-    after(`<h1>Bugs planted</h1><div class="result">A ‘plumber’ and a ‘chimney sweep’ visit ${esc(Bd(bid).name)}. From next turn you are listening in.</div>`, { c: -1 });
+    after(`<h1>Bugs ordered</h1><div class="result">You sign the form for Abteilung 26. Two days later a ‘plumber’ and a ‘chimney sweep’ visit ${esc(Bd(bid).name)}. From next turn the transcripts land on your desk.</div>`, { c: -1 });
   },
   home() { if (S.home) return toast("You already went home early this turn."); if (!spend(1)) return; S.home = true; after(`<h1>Home early</h1><div class="result">${rand(["You eat at the table with Katrin and Jens. Nobody asks how your day was.", "Jens shows you his Russian homework. You help him with the cases.", "Katrin puts a record on. You dance in the kitchen, just for a moment."])}</div>`, { fam: 7, c: 1 }); },
 };
@@ -784,7 +784,7 @@ function hostility(p) {
 function personView(el, p) {
   tutDone(3);
   const b = Bd(p.home); const work = p.work ? WORKPLACES[p.work].name : "—";
-  const known = Object.entries(p.known).map(([t, k]) => `<li>${esc(trLabel(t))}${TRAITS[t] && TRAITS[t].law ? ` <span class="tag sev${TRAITS[t].sev || 0}" title="${esc(TRAITS[t].law)}">${TRAITS[t].sev ? SEV_TAG[TRAITS[t].sev] + " · " + esc(TRAITS[t].law.split(":")[0]) : "no crime"}</span>` : ""} <span class="tag ${k.s === "zeker" ? "green" : "amber"}">${k.s === "zeker" ? "confirmed" : k.s === "talk" ? "gossip, unconfirmed" : `IM „${esc((P(k.im) || {}).code || "?")}“, unconfirmed`}</span></li>`).join("") || "<li class='muted'>Nothing yet. Observe, bug, or put an informer on them.</li>";
+  const known = Object.entries(p.known).map(([t, k]) => `<li>${esc(trLabel(t))}${TRAITS[t] && TRAITS[t].law ? ` <span class="tag sev${TRAITS[t].sev || 0}" title="${esc(TRAITS[t].law)}">${TRAITS[t].sev ? SEV_TAG[TRAITS[t].sev] + " · " + esc(TRAITS[t].law.split(":")[0]) : "no crime"}</span>` : ""} <span class="tag ${k.s === "zeker" ? "green" : "amber"}">${k.s === "zeker" ? "confirmed" : k.s === "talk" ? "gossip, unconfirmed" : `IM „${esc((P(k.im) || {}).code || "?")}“, unconfirmed`}</span></li>`).join("") || "<li class='muted'>Nothing yet. Have them observed, order bugs, or put an informer on them.</li>";
   const pct = completion(p), lk = linksOf(p), lkF = lk.filter(l => l.found);
   const linkHTML = `<div class="kicker">Connections <small class="muted">· ${lkF.length} of ${lk.length}</small></div>${lkF.length ? `<ul class="traits">${lkF.map(l => { const o = P(l.a === p.id ? l.b : l.a); return `<li><span class="thr" style="background:${LINKS[l.k].col}"></span>${l.a === p.id ? "" : esc(o.name) + " "}${esc(LINKS[l.k].l)}${l.a === p.id ? " " + `<a data-pid="${o.id}">${esc(o.name)}</a>` : " " + esc(p.fn)}</li>`; }).join("")}</ul>` : `<p class="muted small">${lk.length ? `${lk.length} hidden thread${lk.length > 1 ? "s" : ""} to someone else. Confirm traits to find out who.` : "No known ties to other residents."}</p>`}`;
   const r = rank(); const info = [], hard = [];
@@ -855,7 +855,7 @@ function buildingView(el, id) {
   const inside = INSIDE[id] && !(IX && IX.bid === id);
   el.innerHTML = `<div class="kicker">${b.res ? "Residential" : "Workplace"}</div><h2>${esc(b.name)}</h2><p class="who">${esc(b.desc)}</p>
     ${inside ? `<div class="acts one"><button class="act in" id="goIn"><b>${b.res ? "Into the stairwell" : "Go inside"} <em>free</em></b><span>${{ kollwitz: "Letterboxes, the Hausbuch, your own flat.", lychener: "The Hausbuch, and the Konspirative Wohnung „Linde“ on the third floor.", greif: "Letterboxes, the Hausbuch, the lift.", dimi: "Letterboxes, the Hausbuch, thin walls.", cafe: "Listen in at the tables. Talk to the barman.", konsum: "Queues, gossip and Bückware under the counter." }[id]}</span></button></div>` : ""}
-    <div class="acts"><button class="act ${S.bugs[id] ? "danger" : ""}" id="bugBtn" ${!S.bugs[id] && (S.mk < 2 || pool() >= bugCap()) ? "disabled" : ""}><b>${S.bugs[id] ? "Remove bugs" : "Plant bugs"}</b><span>${S.bugs[id] ? "frees the equipment" : `2 MP · bugged conversations every turn · ${pool()}/${bugCap()} in use`}</span></button></div>
+    <div class="acts"><button class="act ${S.bugs[id] ? "danger" : ""}" id="bugBtn" ${!S.bugs[id] && (S.mk < 2 || pool() >= bugCap()) ? "disabled" : ""}><b>${S.bugs[id] ? "Remove bugs" : "Order bugs"}</b><span>${S.bugs[id] ? "frees the equipment" : `2 MP · Abteilung 26 installs them · transcripts every turn · ${pool()}/${bugCap()} in use`}</span></button></div>
     ${res.length ? `<div class="kicker">Residents</div>${res.map(p => personRow(p)).join("")}` : ""}
     ${wrk.length ? `<div class="kicker">Works here</div>${wrk.map(p => personRow(p)).join("")}` : ""}`;
   el.querySelector("#bugBtn").onclick = () => ACT.bug(id);
@@ -1004,7 +1004,7 @@ function showHelp() {
 <b>Observe</b> (1 MP): discover someone's traits.
 <b>Recruit</b> (1 MP): make someone an informer (IM). They inform on a neighbour every turn. Leverage makes it more likely. IMs sometimes lie.
 <b>Arrest</b> (2 MP): needs evidence of weight 3. Grave offences (banned literature, escape plans) count 3, serious ones 2, minor ones 1. Church or West radio is not a crime.
-<b>Bugs</b> (2 MP): bugged conversations from a building every turn.
+<b>Bugs</b> (2 MP): you sign, Abteilung 26 installs them. Transcripts from a building every turn.
 <b>Case</b>: compare typewriter, paper and address. Name the culprit.
 <b>Street</b>: tap a passer-by to talk. Tap the phone box or the Litfaßsäule.
 <b>Inside</b>: residential buildings, Café Mosaik and the Kaufhalle have a <b>Go inside</b> button.
@@ -1515,7 +1515,7 @@ function nextStep() {
     if (lev && imCount() < Math.min(rank().ims, S.quota.ims)) return { text: `You have leverage on <b>${esc(lev.name)}</b>. Recruit ${obj(lev)} as an informer (you have ${imCount()}/${S.quota.ims} of the IMs you need).`, go: () => sheet(e => personView(e, lev)) };
     const arr = S.people.find(p => p.status === "vrij" && !p.family && evidence(p) && p.dis >= 30);
     if (arr && S.mk >= 2 && S.res < S.quota.res) return { text: `You have enough evidence against <b>${esc(arr.name)}</b>. An arrest counts as a result. Or will you let it go?`, go: () => sheet(e => personView(e, arr)) };
-    if (pool() < bugCap() && S.mk >= 2) return { text: `Plant <b>bugs</b> in a building (2 manpower): you will hear conversations every turn.`, go: () => setMode("district") };
+    if (pool() < bugCap() && S.mk >= 2) return { text: `Order <b>bugs</b> for a building (2 manpower, Abteilung 26 installs them): you will hear conversations every turn.`, go: () => setMode("district") };
     return { text: `<b>${S.mk} manpower</b> left. Go to the district and observe someone you don't know yet.`, go: () => setMode("district") };
   }
   return { text: "<b>All done.</b> Tap here to end the turn.", go: () => confirmEnd(), target: "#navEnd" };
@@ -1540,8 +1540,9 @@ setInterval(() => {
 
 function showIntro() {
   const pages = [
-    ["You are the Stasi", "", "East Berlin, 1983. You keep watch over one district for the GDR's secret police.\n\nYour boss <b>Kessler</b> wants results. Your choices decide what happens to the people."],
-    ["How to play", "", "<b>1.</b> Decide what happens when the phone rings.\n<b>2.</b> Use your <b>manpower</b> in the district: <b>observe</b> people, <b>recruit informers</b>, <b>arrest</b>.\n<b>3.</b> Tap <b>End turn</b>. On to the next turn.\n\nThe strip at the bottom always shows what you can do now."],
+    ["You are the Stasi", "", "East Berlin, March 1983. You are a <b>Leutnant</b> of the Ministry for State Security, 34 years old, newly posted to the <b>Kreisdienststelle Prenzlauer Berg</b>. Your district: a few streets of Altbau, two Plattenbauten, a church, a factory.\n\nYou live at Kollwitzstraße 12 with your wife <b>Katrin</b> and your son <b>Jens</b>, who is seven. Your chief is <b>Major Horst Kessler</b>. He wants results."],
+    ["A desk job", "", "You are a desk officer. You do not climb into cellars yourself.\n\n<b>Manpower</b> is your team of watchers: they follow people for you. <b>Informers (IMs)</b> report from inside. For bugs you sign an order and the technicians of <b>Abteilung 26</b> install them.\n\nYou read the files, decide, and sign. Your choices decide what happens to the people."],
+    ["How to play", "", "<b>1.</b> Decide what happens when the phone rings.\n<b>2.</b> Use your <b>manpower</b> in the district: have people <b>observed</b>, <b>recruit informers</b>, order <b>arrests</b>.\n<b>3.</b> Tap <b>End turn</b>. On to the next turn.\n\nThe strip at the bottom always shows what you can do now."],
     ["Careful", "", "<b>Favour</b> at 0: you are dismissed.\n<b>Suspicion</b> at 100: you are arrested yourself.\nYour <b>conscience</b> decides how your story ends.\n\n32 turns, from 1983 to the fall of the Wall. 8 endings."],
   ];
   let i = 0;

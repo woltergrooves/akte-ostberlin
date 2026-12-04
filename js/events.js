@@ -7,7 +7,7 @@ export const STORY = {
   // ---------------- 1983 ----------------
   "1983-mrt": [{
     id: "intro", via: "telefoon", title: "Welcome to the Kreisdienststelle", who: "Major Horst Kessler — your chief",
-    text: "‘Leutnant. Your desk, your district: Prenzlauer Berg. Artists, pastors, complainers. I want to know what they think before they know it themselves.\n\nYou have limited manpower each turn. Use it in the district: observe, bug, recruit informers. At the end of every year I assess you on results and on your network of IMs.\n\nAnd Leutnant — everyone is being watched. Us too.’",
+    text: "‘Leutnant. Your desk, your district: Prenzlauer Berg. Artists, pastors, complainers. I want to know what they think before they know it themselves.\n\nYou have limited manpower each turn. Use it in the district: have people watched, order bugs from Abteilung 26, recruit informers. At the end of every year I assess you on results and on your network of IMs.\n\nAnd Leutnant — everyone is being watched. Us too.’",
     choices: [{ t: "‘Jawohl, Genosse Major.’", d: "The line clicks.", e: {}, r: "You put the receiver down. There is already a stack of files on your desk. Tap the map on the wall to look at the district." }]
   }],
   "1983-jun": [{

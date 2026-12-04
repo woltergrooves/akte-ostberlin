@@ -88,7 +88,7 @@ export const LEAK_EVENT = {
   id: "lek", via: "telefoon", title: "How did this leak?", who: "Major Horst Kessler — your chief",
   text: "Kessler holds up {thing}. ‘This is our operation. From last month. {where}. In the West. With jokes.’ He puts it down very carefully. ‘Somebody talks, comrade. Make sure it isn't you.’",
   choices: [
-    { t: "‘Fuchs was in the building that morning.’", d: "Point at your rival.", e: { fu: 12, g: 2, c: -2 }, r: "Kessler nods slowly. Fuchs will hear of this. He always does." },
+    { t: "‘Fuchs was in the building that morning.’", d: "Point at your rival.", cond: S => S.flags.fuchsMet, e: { fu: 12, g: 2, c: -2 }, r: "Kessler nods slowly. Fuchs will hear of this. He always does." },
     { t: "Ask Abteilung M to check the post from the district", d: "A leak hunt. Costs 1 manpower next turn.", e: { mk: -1, g: 4, d: 1 }, fx: S => { S.sat = S.sat || {}; S.sat.hunt = S.t + 3; }, r: "Abteilung M opens every letter to the West for three months. The Mauerspecht will have to work harder." },
     { t: "‘Half the building watched from the stairs, Genosse Major.’", d: "The truth. Kessler doesn't like the truth.", e: { d: 4, c: 2, g: -2 }, r: "Kessler writes something on a card. The card goes into a drawer. The drawer has your name on it." },
   ],
