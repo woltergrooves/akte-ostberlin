@@ -151,18 +151,36 @@ export const RANKS = [
 
 // Gebouwen in de wijk (grid x,z), type bepaalt 3D-model
 export const BUILDINGS = [
-  { id: "kollwitz", name: "Kollwitzstraße 12", kind: "altbau", x: -2, z: -2, color: 0xb59a7a, res: true, desc: "Altbau, five storeys, coal stoves. You live here." },
-  { id: "lychener", name: "Lychener Straße 40", kind: "altbau", x: -3, z: 2, color: 0x9a8f80, res: true, desc: "Grey Altbau with bullet holes from 1945 in the facade." },
+  { id: "kollwitz", name: "Kollwitzstraße 12", kind: "altbau", x: -3, z: 0, color: 0xb59a7a, res: true, desc: "Altbau, five storeys, coal stoves, on the corner by Kollwitzplatz. You live here." },
+  { id: "lychener", name: "Lychener Straße 40", kind: "altbau", x: -3, z: -2, color: 0x9a8f80, res: true, desc: "Grey Altbau north of Dimitroffstraße, with bullet holes from 1945 in the facade." },
   { id: "greif", name: "Plattenbau Greifswalder Str.", kind: "platte", x: 3, z: -2, color: 0xc9c3b4, res: true, desc: "WBS 70 Plattenbau, 120 flats. The lift works, sometimes." },
-  { id: "dimi", name: "Plattenbau Dimitroffstraße", kind: "platte", x: 3, z: 1, color: 0xbdb8a8, res: true, desc: "New build from 1982. Thin walls." },
-  { id: "kerk", name: "Zionskirche", kind: "kerk", x: 0, z: -2, color: 0x8e6e5a, work: true, desc: "Protestant church. In the cellar: a ‘library’." },
-  { id: "fabriek", name: "VEB Bergmann-Borsig", kind: "fabriek", x: -4, z: 0, color: 0x7d7468, work: true, desc: "Engineering works, 3,000 workers." },
-  { id: "school", name: "EOS Carl von Ossietzky", kind: "school", x: -1, z: 2, color: 0xc4a36e, work: true, desc: "Extended secondary school (sixth form)." },
-  { id: "kliniek", name: "Poliklinik Prenzlauer Berg", kind: "kliniek", x: 1, z: 2, color: 0xd6d2c4, work: true, desc: "GPs, dentists, always a queue." },
-  { id: "cafe", name: "Café Mosaik", kind: "cafe", x: -1, z: 0, color: 0x6f5a4a, work: true, desc: "Artists, poets, smoke. Lots of smoke." },
-  { id: "konsum", name: "Kaufhalle (Konsum)", kind: "konsum", x: 1, z: 0, color: 0xa7b1a0, work: true, desc: "If you see a queue, you join it." },
+  { id: "dimi", name: "Plattenbau Dimitroffstraße", kind: "platte", x: 2, z: -2, color: 0xbdb8a8, res: true, desc: "New build from 1982 on the tram line. Thin walls." },
+  { id: "kerk", name: "Zionskirche", kind: "kerk", x: -4, z: 2, color: 0x8e6e5a, work: true, desc: "Protestant church near the Wall. In the cellar: a ‘library’." },
+  { id: "fabriek", name: "VEB Bergmann-Borsig", kind: "fabriek", x: 3, z: 2, color: 0x7d7468, work: true, desc: "Engineering works, 3,000 workers. A branch site at the edge of the district." },
+  { id: "school", name: "EOS Carl von Ossietzky", kind: "school", x: 1, z: 1, color: 0xc4a36e, work: true, desc: "Extended secondary school (sixth form)." },
+  { id: "kliniek", name: "Poliklinik Prenzlauer Berg", kind: "kliniek", x: 0, z: 1, color: 0xd6d2c4, work: true, desc: "GPs, dentists, always a queue. On Prenzlauer Allee." },
+  { id: "cafe", name: "Café Mosaik", kind: "cafe", x: -2, z: -1, color: 0x6f5a4a, work: true, desc: "Artists, poets, smoke. Lots of smoke. Round the corner from Kollwitzplatz." },
+  { id: "konsum", name: "Kaufhalle (Konsum)", kind: "konsum", x: 1, z: -1, color: 0xa7b1a0, work: true, desc: "If you see a queue, you join it." },
   { id: "mfs", name: "Kreisdienststelle MfS", kind: "mfs", x: 4, z: 0, color: 0x6a6d6a, desc: "Your office. No nameplate." },
 ];
+
+// ---------- R3: het stratenplan (één raster voor 2D-kaart en 3D) ----------
+// Schematisch maar naar het echte Prenzlauer Berg: -z = noord, de Muur (Bernauer Straße) aan de zuidkant van het beeld.
+// Noord-zuidstraten op x = (i + 0.5) · CELL, i = -5 … 4 (west → oost); oost-weststraten op z = (j + 0.5) · CELL, j = -3 … 2 (noord → zuid).
+export const STREET_V = ["Schönhauser Allee", "Husemannstr.", "Kollwitzstr.", "Knaackstr.", "Rykestr.", "Prenzlauer Allee", "Winsstr.", "Marienburger Str.", "Greifswalder Str.", "Storkower Str."];
+// ten noorden van de Dimitroffstraße (Helmholtzkiez) heten drie straten anders
+export const STREET_V_NORTH = { 1: "Lychener Str.", 2: "Schliemannstr.", 3: "Dunckerstr." };
+export const STREET_H = ["Stargarder Str.", "Dimitroffstr.", "Sredzkistr.", "Wörther Str.", "Belforter Str.", "Metzer Str."];
+export const WALL_STREET = "Bernauer Str.";
+export const vName = (i, z) => (z < -1.5 * 9.5 && STREET_V_NORTH[i + 5]) || STREET_V[i + 5];
+// bijzondere plekken op het raster (geen gewone huizenblokken)
+export const LANDMARKS = [
+  { id: "kplatz", name: "Kollwitzplatz", x: -2, z: 0, kind: "park", desc: "Chestnut trees, a sandpit, and Käthe Kollwitz in bronze (Gustav Seitz, 1958)." },
+  { id: "wturm", name: "Wasserturm", x: -1, z: 1, kind: "tower", desc: "Berlin's first water tower, 1877. Everyone calls it ‘Dicker Hermann’." },
+  { id: "jahn", name: "Jahn-Sportpark", x: -5, z: 1, kind: "stadium", desc: "Floodlights you can see from half the district. BFC Dynamo plays here." },
+  { id: "thaelmann", name: "Ernst-Thälmann-Park", x: 4, z: -2, kind: "planet", desc: "New park and flats from 1986, with the Zeiss planetarium dome since October 1987." },
+];
+
 
 export const WORKPLACES = {
   kerk: { name: "Zionskirche", paper: "stencil paper from a church duplicator" },

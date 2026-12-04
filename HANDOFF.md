@@ -16,7 +16,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `index.html` (importmap, laadscherm), `css/style.css` (huisstijl DDR × PS2; Oswald, VT323, Plex, EB Garamond). Geen emoji's.
 - `js/data.js` (`TURNS` 32 beurten maart 1983 – 9 nov 1989, rangen, `BUILDINGS`, `STORY_PEOPLE` (10 vaste, geheimen geloot uit `core` + `pool`) + `generatePeople(seed)` (22 geloot) + `ROLES`/`assignRoles`, `TRAITS` met `sev`/`law`, `INCIDENTS`, `NEWS`, `HOLIDAYS`, `SLOGANS`, `makeRng`, `makeLinks`, `VITA`/`VITA_FIXED`/`vitaOf`), `js/events.js` (`STORY`, `CONDITIONAL`, `ROLE_TWIST`, `ROLE_SCENES`).
 - `js/game.js`: regels, interface, coach/tutorial (`TUT`), `envFor()`, `evView()`, `boot()`.
-- `js/world.js`: 3D-kantoor en -wijk (`createWorld`), `setSky`. Modules: `assets.js`, `anim.js`, `hands.js`, `interiors.js`, `border.js`, `west.js`, `street.js`, `walk.js`, `vehicles.js`, `wardrobe.js`, `book.js`, `audio.js` (ook `rainSound`), `minigames.js`, `daily.js`, `meta.js`, `lexicon.js`, `rpg.js`, `satire.js`, **`life.js` (R2)**.
+- `js/world.js`: 3D-kantoor en -wijk (`createWorld`), `setSky`. Modules: `assets.js`, `anim.js`, `hands.js`, `interiors.js`, `border.js`, `west.js`, `street.js`, `walk.js`, `vehicles.js`, `wardrobe.js`, `book.js`, `audio.js` (ook `rainSound`), `minigames.js`, `daily.js`, `meta.js`, `lexicon.js`, `rpg.js`, `satire.js`, **`life.js` (R2)**, **`plan.js`, `spots.js`, `landmarks.js` (R3)**.
 - `assets/models/`: 19 `.glb` (meshopt). `tools/build-models.mjs`, `tools/build-figures.mjs`. `cd tools && npm i` eerst.
 
 ## NPC-opbouw (na R1)
@@ -34,6 +34,13 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `S.life` = {st, pg, plea, fired, taken, pend, buzz, issues}. `taken[pid]` = flat is opnieuw bewoond (geen zegel meer).
 - 3D: `setDistrict({ gone })` → `winLit.seal()` zet per vertrokken bewoner 2 voorramen op verzegeld (papieren kruis, rood zegel, nooit verlicht).
 - Simulatie zonder browser: `/tmp/akt/sim.mjs <seed>` (in een nieuwe sessie opnieuw maken: generatePeople + makeLinks + assignLife, mock-helpers, 31× lifeTick).
+
+## Kaart en vrije tijd (R3)
+- Raster: noord-zuidstraten op x = (i+0.5)·CELL, i = -5…4; oost-weststraten op z = (j+0.5)·CELL, j = -3…2; -z = noord; Muur op z = 3,4·CELL. Namen: `STREET_V`/`STREET_V_NORTH`/`STREET_H`/`vName(i, z)` (data.js); bordjes in `street.js`.
+- `LANDMARKS` (data.js) bezetten een cel (geen vulblok); gebouwd in `landmarks.js` (`buildLandmark`, `buildHochbahn`, `buildSpots`). Tikken: `l:<id>` → `landmarkView`, `s:<id>` → `spotView`. Labels-klik splitst nu op de eerste dubbele punt.
+- `drawPlan(g, W, H, v, D)` (plan.js) tekent zowel het stadsplan (`openPlan`, `#plan`) als de minikaart (`#mini`, `miniTick`, rot = `PL.yaw`) als de muurkaart in het kantoor. `hits` voor tikken. Kaartknop in de loopmodus → `H.onMapBtn` → stadsplan.
+- `SPOTS` (spots.js): positie in celmaten, `spotOpen` (planetarium vanaf `1987-okt`, BFC niet in 1986/begin 1987, ijs niet in de winter), `spotChoices` met helpers `SH` in game.js. Eén Feierabend per beurt (`S.used.act`), niet ’s ochtends. Ritmes (`makeRoutine`) kunnen `konnopke`, `kegel`, `kino`, `dynamo` zijn; `placeName` kent ze.
+- Feiten gecontroleerd 4 dec (zie kop spots.js): DEFA-films per jaar, Jahn-Sportpark/BFC, planetarium 9-10-1987, U-Bhf Dimitroffstraße.
 
 ## Bronnen
 - Sam gaf (4 dec) een PDF-sample van Katja Hoyer, *Beyond the Wall: East Germany 1949–1990* (Penguin 2024): voorwoord + h. 1 (1918–1945). Alleen feiten in eigen woorden, nooit tekst overnemen. Gebruikt voor `VITA` en `VITA_FIXED.pohl`.
@@ -58,6 +65,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - 1950-modus (5e) weggehaald; vervangen door het plan „Akte I–III“.
 - **R1 (4 dec)**: NPC's per save anders: geloote geheimen, rollenpot, rol-twists in scènes, 3 varianten buurman-scène, rol-epiloog.
 - **R2 (4 dec)**: levende NPC's (zie boven). Getest: volledige doorloop 31 beurten zonder fouten, 390×844 en 844×390.
+- **R3 (4 dec)**: nieuwe kaart, minikaart, herkenningspunten, vrije tijd (zie boven). Getest: doorloop 31 beurten, stadsplan staand en liggend.
 - 5g-3 (Files/Family/resultSheet als kaartjes) staat nog open, lagere prioriteit dan het herontwerp.
 
 ## Volgende fase: herontwerp „Akte I–III“ (wens Sam, 4 dec)
@@ -66,8 +74,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 Volgorde (details in ROADMAP, sectie „Herontwerp“):
 1. ~~R1 NPC's per save anders~~ (klaar).
 2. ~~R2 Levende NPC's~~ (klaar). Mogelijke nazorg: balans (te veel uitreis-kaarsen? angst te sterk in de Platte), meer doel-scènes.
-3. **R3 Nieuwe kaart** ← begin hier: echt stratenplan Prenzlauer Berg, overzichtelijke 2D-kaart in DDR-stadsplattegrondstijl, 3D op hetzelfde raster.
-4. R4 Drie hoofdstukken: Akte I 1961, Akte II 1976, Akte III tot 1989, tussenstukken.
+3. ~~R3 Nieuwe kaart~~ (klaar). Nazorg mogelijk: labels op het stadsplan overlappen bij ver uitzoomen; Hochbahn zonder treinen.
+4. **R4 Drie hoofdstukken** ← begin hier: Akte I 1961, Akte II 1976, Akte III tot 1989, tussenstukken.
 5. R5 Echte namen op afstand (Mielke, Wolf, Honecker, Biermann, Bohley), geen verzonnen misdaden voor echte mensen.
 6. R6 Bandopnames doorzoeken (*Her Story*), morele tijdsdruk, eigen verhaallijn (Fuchs, Thomas).
 7. R7 Koppeling Berlin Metro Life (aparte repo's): archief Lichtenberg als poort, dezelfde personen 35 jaar later, save-code.

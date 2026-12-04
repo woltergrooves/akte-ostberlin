@@ -662,3 +662,26 @@ body.walking #labels .lbl3d{opacity:.92}
 .lifebox dd b{font-weight:600}
 .lifebox .cbar{display:inline-block;vertical-align:middle;width:60px}
 .lifebox .cbar,.fid .cbar{height:8px;background:#bfb595;box-shadow:inset 1px 1px 0 rgba(0,0,0,.3)}.lifebox .cbar i{display:block;height:100%;background:var(--red)}
+/* R3: stadsplan en minikaart */
+#plan{position:fixed;left:0;right:0;top:calc(var(--st) + 96px);bottom:calc(var(--sb) + 58px);z-index:14;display:none;flex-direction:column;background:#efe7cf;box-shadow:inset 0 0 0 3px #2a2620}
+#plan.open{display:flex}
+#plan .ptop{display:flex;align-items:center;gap:8px;padding:6px 8px 4px;border-bottom:2px solid #2a2620;background:#e6dcbd}
+#plan .pcart{flex:1;font:600 16px/1.05 var(--head);letter-spacing:1px;text-transform:uppercase;color:#2a2620}
+#plan .pcart small{display:block;font:400 12px var(--mono);letter-spacing:0;text-transform:none;color:#6a5a40}
+#plan #pX{all:unset;cursor:pointer;font:700 26px/1 var(--head);padding:0 8px;color:#2a2620}
+#plan .pfil{display:flex;gap:5px;padding:5px 8px;overflow-x:auto;background:#e6dcbd;border-bottom:1px solid #b99a70}
+#plan .pfil button{all:unset;cursor:pointer;white-space:nowrap;font:500 12px var(--head);letter-spacing:1px;text-transform:uppercase;padding:4px 8px;background:#f6f0dc;border:1px solid #b99a70;color:#3a3020}
+#plan .pfil button.on{background:#b8231a;color:#fff;border-color:#7a160f}
+#plan canvas{flex:1;min-height:0;width:100%;touch-action:none;cursor:grab}
+#plan .pzoom{position:absolute;right:8px;top:92px;display:flex;flex-direction:column;gap:4px}
+#plan .pzoom button,#plan .pbot button{all:unset;cursor:pointer;background:#2a2620;color:#efe7cf;font:600 18px var(--head);text-align:center;min-width:34px;padding:4px 6px}
+#plan .pbot{position:absolute;left:8px;bottom:30px;display:flex;gap:6px}
+#plan .pbot button{font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:7px 9px}
+#plan .pleg{display:flex;gap:10px;flex-wrap:wrap;padding:4px 8px;font:400 11px var(--mono);color:#3a3020;border-top:1px solid #b99a70;background:#e6dcbd}
+#plan .lg{display:inline-block;width:14px;height:6px;margin-right:4px;vertical-align:middle;border:1px solid #6a5a40}
+#plan .lg.y{background:#f1d35a}#plan .lg.r{background:repeating-linear-gradient(90deg,#b8231a 0 4px,transparent 4px 7px);border:0}#plan .lg.b{background:#1f4f86;border:0}#plan .lg.g{background:#b7cc8a}#plan .lg.w{background:#f2d24a;border-radius:50%;width:8px;height:8px}
+body.plan-open #viewBtn,body.plan-open #coach{display:none}
+#mini{position:fixed;left:8px;top:calc(var(--st) + 104px);width:128px;height:128px;z-index:11;display:none;border-radius:50%;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.45)}
+body.sheet-open #mini,body.kader-open #mini{display:none!important}
+@media (orientation:landscape) and (max-height:500px){#mini{width:96px;height:96px;top:calc(var(--st) + 74px)}#plan{top:calc(var(--st) + 70px)}}
+@media (orientation:landscape) and (max-height:500px){#plan .pleg,#plan .pcart small{display:none}#plan .ptop{padding:3px 8px}#plan .pfil{padding:3px 8px}#plan .pzoom{top:64px}#plan .pbot{bottom:8px}}

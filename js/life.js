@@ -22,6 +22,11 @@ export function makeRoutine(p, r, partner) {
   if (has(p, "punk")) ev.push("kerk", "cafe");
   if (has(p, "samizdat")) ev.push("cafe");
   if (p.age > 55) ev.push("konsum");
+  // R3: vrije tijd (spots.js): currywurst onder de Hochbahn, kegelen, de bioscoop, BFC op zaterdag
+  ev.push("konnopke");
+  if (has(p, "drank") || (p.sex === "m" && p.age > 40)) ev.push("kegel", "kegel");
+  if (p.age < 35 || has(p, "affaire")) ev.push("kino");
+  if (p.sex === "m" && p.age < 40 && !has(p, "kerk")) ev.push("dynamo");
   ev.push(home, "konsum", "cafe");
   day.dusk = ev[Math.floor(r() * ev.length)];
   // nachten: thuis, behalve de drinker (soms) en wie een affaire heeft

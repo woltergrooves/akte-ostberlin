@@ -1,5 +1,5 @@
 // ===================== ENGINE + UI =====================
-import { TURNS, RANKS, BUILDINGS, WORKPLACES, TYPEWRITERS, TRAITS, FAKEABLE, generatePeople, INCIDENTS, OVERHEARD, NEWS_SRC, HOLIDAYS, monthOf, makeLinks, LINKS, NEEDS, SLOGANS, makeRng, vitaOf } from "./data.js";
+import { TURNS, RANKS, BUILDINGS, WORKPLACES, TYPEWRITERS, TRAITS, FAKEABLE, generatePeople, INCIDENTS, OVERHEARD, NEWS_SRC, HOLIDAYS, monthOf, makeLinks, LINKS, NEEDS, SLOGANS, makeRng, vitaOf, LANDMARKS, turnIndex } from "./data.js";
 import { STORY, CONDITIONAL, ROLE_TWIST, ROLE_SCENES } from "./events.js";
 import { createWorld } from "./world.js";
 import { loadModels } from "./assets.js";
@@ -11,6 +11,8 @@ import { MEDALS, medals, award, ARCHIVE, MODS, unlockedMods } from "./meta.js";
 import { RULES, CHRONICLE } from "./lexicon.js";
 import { openBook } from "./book.js";
 import { assignLife, lifeTick, LIFE_EVENTS, whereNow, outNow, regular, goalText, GOALS, TOD_WORD, TODS, SECRET_LINE } from "./life.js";
+import { SPOTS, spotById, spotOpen, spotClosedLine, spotChoices } from "./spots.js";
+import { drawPlan, fitView, toWorld } from "./plan.js";
 import { SKILLS, SK_MAX, XP_PER_POINT, XP, REP, repWord, ERRANDS, errandFor, buildStory, DENIALS } from "./rpg.js";
 
 const SAVE = "akte-save-v8", ENDS = "akte-endings-v2";
@@ -144,7 +146,7 @@ const A = {
 };
 
 // R2: dagritme in woorden
-const placeName = id => id === "street" ? "out and about" : Bd(id) ? Bd(id).name : "—";
+const placeName = id => id === "street" ? "out and about" : Bd(id) ? Bd(id).name : spotById(id) ? spotById(id).name : "—";
 const TOD_IN = { morning: "in the mornings", day: "in the afternoons", dusk: "in the evenings", night: "at night" };
 function whereLabel(p, bid) { const t = TODS.filter(t => p.day && p.day[t] === bid); return t.length ? t.map(x => TOD_IN[x]).join(" and ") : "now and then"; }
 function routineText(p) { if (!p.day) return ""; return TODS.map(t => { const w = p.day[t]; return `${TOD_WORD[t]}: ${w === p.home ? "home" : placeName(w)}`; }).join(" · "); }
@@ -827,7 +829,7 @@ function refresh() {
   const info = {}; BUILDINGS.forEach(b => { let t = ""; if (S.bugs[b.id]) t += " "; if (ims[b.id]) t += ` <b style="background:#2f5a8a">IM ${ims[b.id]}</b>`; const sus = S.people.filter(p => p.home === b.id && free(p) && !p.family && !p.secretIM && evidence(p)).length; if (sus) t += ` <b>${sus} susp.</b>`; if (S.case && S.case.shown.includes("place") && S.case.home === b.id) t += " <b>!</b>"; info[b.id] = t; });
   const mo = monthOf(T); const env = envFor(); world.setSky(env);
   const gone = {}; S.people.forEach(p => { if (GONE.includes(p.status) && !(S.life && S.life.taken[p.id])) gone[p.home] = (gone[p.home] || 0) + 1; });
-  world.setDistrict({ gone, info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: mo === 3 || mo === 4, fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
+  world.setDistrict({ gone, planet: S.t >= turnIndex("1987-okt"), info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: mo === 3 || mo === 4, fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
   world.setClip(S.clips && S.clips[T.key] || null);
   world.setNews((T.news.find(n => n[0] === "ND" || n[0] === "AK") || ["", "Plan fulfilled: our factories report record figures."])[1]);
   world.setPinboard({ cards: S.people.filter(p => !p.secretIM && Object.keys(p.known).length).length, threads: S.links.filter(l => l.found).length });
@@ -964,6 +966,8 @@ function personView(el, p) {
 
 function openBuilding(id) {
   if (id === "booth" || id === "litfass") { tutDone(99); return enterInterior(id); }
+  if (id.startsWith("s:")) return spotView(id.slice(2));
+  if (id.startsWith("l:")) return landmarkView(id.slice(2));
   world.select(id); if (world.getMode() === "district") world.focus(id); sheet(el => buildingView(el, id)); tutDone(2);
 }
 function buildingView(el, id) {
@@ -1719,7 +1723,7 @@ async function boot() {
   world = createWorld($("#stage"), {
     onOffice: k => {
       if (!S || S.over) return;
-      if (k === "wijk") return setMode("district");
+      if (k === "wijk") { setMode("district"); return openPlan(); }
       if (k === "telefoon") return phoneTap();
       if (k === "dossiers") return world.act("openFile", () => sheet(inboxView));
       if (k === "onderzoek") return sheet(caseView);
@@ -1735,6 +1739,7 @@ async function boot() {
       if (k === "boek") return handbook("regels");
     },
     onBuilding: id => { if (S && !S.over) openBuilding(id); },
+    onMapBtn: () => { if (S && !S.over) openPlan(); },
     onInterior: k => onInterior(k),
     onWalker: i => { if (S && !S.over) walkerCard(i); },
     canIdle: () => !!S && !S.over && !$("#modal").classList.contains("open") && !$("#sheet").classList.contains("open") && !$("#title").classList.contains("open") && !$("#kader")?.classList.contains("open"),
@@ -1756,13 +1761,13 @@ async function boot() {
 // keuze: wijk als kaart (overzicht) of in 3D lopen; laatste keuze wordt onthouden
 const VIEW_KEY = "akte-view";
 function viewPref() { try { return localStorage.getItem(VIEW_KEY) || "walk"; } catch (e) { return "walk"; } }
-function chooseView(v) { try { localStorage.setItem(VIEW_KEY, v); } catch (e) {} $("#viewPick").classList.remove("open"); world.setWalking(v === "walk"); setMode("district"); }
+function chooseView(v) { try { localStorage.setItem(VIEW_KEY, v); } catch (e) {} $("#viewPick").classList.remove("open"); world.setWalking(v === "walk" || v === "map"); setMode("district"); if (v === "map") openPlan(); }
 function viewChooser() {
   let el = $("#viewPick");
   if (!el) { el = document.createElement("div"); el.id = "viewPick"; document.body.appendChild(el); el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }); }
   const pref = viewPref();
   el.innerHTML = `<div class="vp"><div class="kicker">District</div>
-    <button class="vbtn${pref === "map" ? " on" : ""}" data-v="map"><b>Map</b><span>Overview from above. Tap buildings and people.</span></button>
+    <button class="vbtn${pref === "map" ? " on" : ""}" data-v="map"><b>Stadtplan</b><span>The district map. Streets, buildings, what you know. Tap to open.</span></button>
     <button class="vbtn${pref === "walk" ? " on" : ""}" data-v="walk"><b>3D · Walk</b><span>Street level. Walk the district yourself.</span></button></div>`;
   el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { sfx.click(); chooseView(b.dataset.v); });
   el.classList.add("open");
@@ -1774,4 +1779,125 @@ function confirmEnd() {
    <div class="choices"><button class="ch" id="y"><b>Type the report and end the turn</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
     m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); if (S.queue.length) return endTurn(); world.act("type", endTurn); }; m.querySelector("#n").onclick = closeModal; });
 }
+// ===================== R3: vrije tijd, herkenningspunten, stadsplan, minikaart =====================
+function spotHere(id) { return S.people.filter(p => (free(p) || p.status === "im") && !p.family && !p.secretIM && p.day && TODS.some(t => p.day[t] === id)).sort(() => R() - 0.5).slice(0, 3); }
+function landmarkView(id) {
+  const l = LANDMARKS.find(x => x.id === id); if (!l) return; sfx.paper();
+  const near = SPOTS.filter(sp => Math.abs(sp.at[0] - l.x) < 0.9 && Math.abs(sp.at[1] - l.z) < 0.9);
+  modal(`<div class="kicker">Prenzlauer Berg</div><h1>${esc(l.name)}</h1><div class="result">${esc(l.desc)}</div>${near.map(sp => `<button class="ch" data-s="${sp.id}"><b>${esc(sp.name)}</b><span>${esc(sp.desc)}</span></button>`).join("")}<button class="next" id="nx">Walk on</button>`, m => { m.querySelector("#nx").onclick = closeModal; m.querySelectorAll("[data-s]").forEach(b => b.onclick = () => spotView(b.dataset.s)); });
+}
+const SH = {
+  get T() { return turn(); }, here: spotHere,
+  gossip(here, where, sure) {
+    const pool2 = [...here, ...S.people.filter(q => free(q) && !q.secretIM && !q.family)];
+    const q = pool2.find(q => q.traits.some(t => !q.known[t] && GOSSIP[t]));
+    if (!q) return { r: "The talk is about football and the price of a Trabant exhaust. Nothing for you." };
+    const t = rand(q.traits.filter(t => !q.known[t] && GOSSIP[t])); q.known[t] = { s: sure ? "zeker" : "talk" }; q.pages += 1; discoverLinks();
+    return { r: `${here.includes(q) ? `${q.name} is standing two people away.` : "Someone at the counter knows everybody."} ‘${q.name}? ${GOSSIP[t].charAt(0).toUpperCase() + GOSSIP[t].slice(1)}.’\n\n${sure ? "Confirmed" : "Gossip, unconfirmed"}: ${q.name} · ${trLabel(t).toLowerCase()}.`, e: sure ? { bu: 1, xp: XP.talk } : { xp: XP.talk }, pid: q.id };
+  },
+  watch(here) {
+    if (!here.length) return { r: "Couples, pensioners, a class of FDJ pupils with their teacher. Nobody from your card index. You watch the film after all.", e: { c: 1 } };
+    const out = here.map(q => { q.pages += 2; const t = R() < 0.45 ? rand(q.traits.filter(t => !conf(q, t) && TRAITS[t] && !TRAITS[t].tw)) : null; if (t) q.known[t] = { s: "zeker" }; addLog(q, "Seen at the Colosseum"); return `${q.name}${t ? `: ${trLabel(t).toLowerCase()}` : ": nothing remarkable"}`; });
+    discoverLinks(); return { r: `From the back row you can see who sits with whom, and who laughs when the Party secretary on screen falls in the lake.\n\n${out.join("\n")}`, e: { c: -1, xp: XP.observe } };
+  },
+  bowl(here) {
+    const ch = Math.min(90, 45 + sk("ueb") * 9 + (S.rep.buurt - 50) / 4);
+    if (R() * 100 < ch) { const g = SH.gossip(here, "kegel", true); return { r: `Alle Neune with your third ball. The regulars buy you a Pilsner and stop lowering their voices.\n\n${g.r}`, e: { bu: 2, xp: XP.talk }, pid: g.pid, note: `✓ Check passed (${Math.round(ch)}%)` }; }
+    return { r: "Three skittles, then a gutter ball. They are kind about it, which is worse. Nobody says anything that matters while you are there.", e: { bu: -1 }, note: `✗ Check failed (${Math.round(ch)}%)` };
+  },
+  couple() {
+    const l = rand(S.links.filter(l => !l.found && P(l.a) && P(l.b) && free(P(l.a)) && free(P(l.b)) && !P(l.a).secretIM && !P(l.b).secretIM));
+    if (!l) return { r: "Mothers with prams, two old men playing chess, a punk asleep on a bench. Spring, more or less.", e: { c: 1 } };
+    l.found = true; const a = P(l.a), b = P(l.b); a.pages += 1; b.pages += 1;
+    return { r: `${a.name} sits down next to ${b.name} on the far bench, as if by chance. They talk without looking at each other.\n\nNew thread on your pinboard: ${a.name} ${LINKS[l.k].l} ${b.name}.`, e: { xp: XP.trait } };
+  },
+  terrace(here) {
+    const q = here.find(q => q.traits.some(t => ["punk", "zwart", "drank", "rias"].includes(t) && !conf(q, t)));
+    if (q) { const t = q.traits.find(t => ["punk", "zwart", "drank", "rias"].includes(t) && !conf(q, t)); q.known[t] = { s: "zeker" }; q.pages += 2; return { r: `On the terrace, ${q.name} is in full voice. Between the chants, enough slips out.\n\n✓ ${q.name}: ${trLabel(t)}`, e: { bu: 2, c: -1, xp: XP.trait }, pid: q.id }; }
+    return { r: "Bratwurst, a thermos with something in it that isn't tea, and a 3–0 nobody doubted. Nobody you know.", e: { bu: 2 } };
+  },
+};
+function spotView(id) {
+  const sp = spotById(id); if (!sp || !S || S.over) return; sfx.paper(); tutDone(99);
+  if (!spotOpen(sp, S, turn())) return modal(`<div class="kicker">Feierabend</div><h1>${esc(sp.name)}</h1><div class="result">${esc(spotClosedLine(sp, turn()))}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = closeModal);
+  const C = spotChoices(sp, SH), used = S.used.act;
+  const tod = envFor().tod, late = tod === "morning";
+  modal(`<div class="kicker">Feierabend · ${esc(TOD_L[tod].toLowerCase())}</div><h1>${esc(sp.name)}</h1><div class="result">${esc(sp.desc)}\n\n${esc(C.intro)}</div>
+    ${used ? `<p class="note">You have already had your evening off this turn. Kessler expects you at your desk.</p>` : late ? `<p class="note">It is morning. Come back after work.</p>` : ""}
+    <div class="choices">${C.ch.map((c, k) => `<button class="ch" data-k="${k}" ${used || late || (c.need && !S.inv[c.need]) ? "disabled" : ""}><b>${esc(c.t)} <em class="pct">free</em></b><span>${esc(c.d)}</span></button>`).join("")}</div><button class="next ghost" id="bk">Walk on</button>`, m => {
+    m.querySelector("#bk").onclick = closeModal;
+    m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      const c = C.ch[+b.dataset.k]; S.used.act = true; if (c.need) invAdd(c.need, -1);
+      const res = c.go ? c.go() : { r: c.r, e: c.e }; S.stats.leisure = (S.stats.leisure || 0) + 1;
+      applyE(res.e); save(); refresh(); sfx.paper();
+      modal(`<div class="kicker">${esc(sp.short)}${res.note ? " · " + esc(res.note) : ""}</div><h1>${esc(c.t)}</h1><div class="report">${esc(res.r)}</div>${chips(res.e)}<button class="next" id="nx">Home</button>${res.pid ? `<button class="next ghost" id="op">Open file ${esc(P(res.pid).name)}</button>` : ""}`, m2 => { m2.querySelector("#nx").onclick = closeModal; const o = m2.querySelector("#op"); if (o) o.onclick = () => { closeModal(); sheet(e => personView(e, P(res.pid))); }; });
+    });
+  });
+}
+// --- stadsplan ---
+let planV = null, planFilter = "", planHits = [];
+function planInfo() {
+  const tod = envFor().tod, I = {};
+  BUILDINGS.forEach(b => { I[b.id] = { bug: !!S.bugs[b.id], ims: S.people.filter(p => p.status === "im" && p.home === b.id).length, sus: S.people.filter(p => p.home === b.id && free(p) && !p.family && !p.secretIM && evidence(p)).length, here: S.people.filter(p => (free(p) || p.status === "im") && !p.family && !p.secretIM && whereNow(p, tod) === b.id).length }; });
+  SPOTS.forEach(sp => { I["s:" + sp.id] = { here: S.people.filter(p => (free(p) || p.status === "im") && !p.family && !p.secretIM && whereNow(p, tod) === sp.id).length }; });
+  return I;
+}
+function openPlan() {
+  if (!S) return; let el = $("#plan");
+  if (!el) {
+    el = document.createElement("div"); el.id = "plan"; document.body.appendChild(el);
+    el.innerHTML = `<div class="ptop"><div class="pcart"><b>Berlin · Prenzlauer Berg</b><small>Stadtplan 1 : 7 500 · VEB Tourist Verlag</small></div><button id="pX" aria-label="Close">×</button></div>
+      <div class="pfil">${[["", "All"], ["ims", "Informers"], ["sus", "Suspects"], ["bugs", "Bugs"], ["now", "Who is where"]].map(([k, l]) => `<button data-f="${k}">${l}</button>`).join("")}</div>
+      <canvas id="pC"></canvas><div class="pzoom"><button id="pIn">+</button><button id="pOut">−</button></div>
+      <div class="pbot"><button id="pWalk">Walk · 3D</button><button id="p3d">From above · 3D</button></div>
+      <div class="pleg"><span><i class="lg y"></i>main road</span><span><i class="lg r"></i>tram</span><span><i class="lg b"></i>U-Bahn</span><span><i class="lg g"></i>park</span><span><i class="lg w"></i>free time</span></div>`;
+    el.querySelector("#pX").onclick = closePlan;
+    el.querySelector("#pWalk").onclick = () => { closePlan(); world.setWalking(true); try { localStorage.setItem(VIEW_KEY, "walk"); } catch (e) {} };
+    el.querySelector("#p3d").onclick = () => { closePlan(); world.setWalking(false); };
+    el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { planFilter = b.dataset.f; sfx.click(); drawPlanNow(); });
+    el.querySelector("#pIn").onclick = () => { planV.s *= 1.35; drawPlanNow(); };
+    el.querySelector("#pOut").onclick = () => { planV.s /= 1.35; drawPlanNow(); };
+    const cv = el.querySelector("#pC"); const ptrs = new Map(); let moved = 0, pinch = 0;
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+    cv.addEventListener("pointermove", e => { const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.offsetX - p[0], dy = e.offsetY - p[1]; ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
+      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) planV.s = Math.max(1.5, Math.min(14, planV.s * d / pinch)); pinch = d; moved = 99; }
+      else { moved += Math.abs(dx) + Math.abs(dy); planV.cx -= dx / planV.s; planV.cz -= dy / planV.s; }
+      drawPlanNow(); });
+    const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (moved < 8 && e.type === "pointerup") { const h = planHits.filter(h => Math.hypot(h.a - e.offsetX, h.y - e.offsetY) < h.r).sort((x, y) => Math.hypot(x.a - e.offsetX, x.y - e.offsetY) - Math.hypot(y.a - e.offsetX, y.y - e.offsetY))[0]; if (h) { sfx.click(); openBuilding(h.id); } } };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    cv.addEventListener("wheel", e => { e.preventDefault(); planV.s = Math.max(1.5, Math.min(14, planV.s * (e.deltaY < 0 ? 1.15 : 0.87))); drawPlanNow(); }, { passive: false });
+    window.addEventListener("resize", () => { if (el.classList.contains("open")) drawPlanNow(); });
+  }
+  el.classList.add("open"); document.body.classList.add("plan-open"); sfx.paper();
+  requestAnimationFrame(() => { const cv = $("#pC"); const r = cv.getBoundingClientRect(); if (!planV) { const pl = world._pl(), f0 = fitView(r.width, r.height); planV = { cx: Math.max(-40, Math.min(40, pl.x)), cz: Math.max(-22, Math.min(22, pl.z)), s: Math.max(f0.s, Math.min(r.width, r.height * 1.3) / (6.5 * 9.5)), rot: 0 }; } drawPlanNow(); });
+}
+function closePlan() { const el = $("#plan"); if (el) el.classList.remove("open"); document.body.classList.remove("plan-open"); }
+function drawPlanNow() {
+  const cv = $("#pC"); if (!cv || !S) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pl = world._pl();
+  planHits = drawPlan(g, r.width, r.height, planV, { info: planInfo(), filter: planFilter, planet: S.t >= turnIndex("1987-okt"), player: { x: pl.x, z: pl.z, rot: pl.rot } });
+  $("#plan").querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === planFilter));
+}
+// --- minikaart in de loopmodus ---
+let miniInfo = null, miniT = 0;
+function miniTick() {
+  const show = S && !S.over && world && world.walking() && world.getMode() === "district" && !document.body.classList.contains("plan-open") && !world.inFilm();
+  let el = $("#mini");
+  if (!el) { el = document.createElement("canvas"); el.id = "mini"; document.body.appendChild(el); el.onclick = () => { sfx.click(); openPlan(); }; }
+  el.style.display = show ? "block" : "none";
+  if (show) {
+    const D = 128, dpr = Math.min(2, window.devicePixelRatio || 1); if (el.width !== D * dpr) { el.width = el.height = D * dpr; }
+    const g = el.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); const pl = world._pl();
+    if (!miniInfo || ++miniT % 20 === 0) miniInfo = planInfo();
+    g.save(); g.beginPath(); g.arc(D / 2, D / 2, D / 2 - 2, 0, 7); g.clip();
+    drawPlan(g, D, D, { cx: pl.x, cz: pl.z, s: 2.3, rot: pl.yaw || 0, mini: true }, { info: miniInfo, planet: S.t >= turnIndex("1987-okt"), player: { x: pl.x, z: pl.z, rot: pl.rot } });
+    g.restore(); g.beginPath(); g.arc(D / 2, D / 2, D / 2 - 2, 0, 7); g.strokeStyle = "#2a2620"; g.lineWidth = 3; g.stroke();
+    // noordpijl op de rand
+    const yw = pl.yaw || 0, ax = D / 2 + Math.sin(yw) * (D / 2 - 9), ay = D / 2 - Math.cos(yw) * (D / 2 - 9);
+    g.fillStyle = "#b8231a"; g.font = "700 11px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("N", ax, ay);
+  }
+  setTimeout(miniTick, show ? 120 : 400);
+}
 boot();
+setTimeout(miniTick, 1500);

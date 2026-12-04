@@ -1,7 +1,10 @@
 // ===================== 3D: kantoor + wijk (Three.js) =====================
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { BUILDINGS, SLOGANS } from "./data.js";
+import { BUILDINGS, SLOGANS, LANDMARKS } from "./data.js";
+import { buildLandmark, buildHochbahn, buildSpots } from "./landmarks.js";
+import { SPOTS } from "./spots.js";
+import { drawPlan } from "./plan.js";
 import { instance } from "./assets.js";
 import { buildInterior, radioModel } from "./interiors.js";
 import { buildSurroundings } from "./border.js";
@@ -187,12 +190,9 @@ export function createWorld(container, H, M = {}) {
   tappable(cal, "kalender", "Annual targets", new THREE.Vector3(-0.45, 1.42, -1.55));
 
   // kaart van de wijk aan de muur
-  const mapTex = canvasTex(320, 256, (g, w, h) => {
-    g.fillStyle = "#ddd5bd"; g.fillRect(0, 0, w, h);
-    g.strokeStyle = "#8f8670"; g.lineWidth = 6; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(i * w / 6, 0); g.lineTo(i * w / 6, h); g.stroke(); } for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, i * h / 4); g.lineTo(w, i * h / 4); g.stroke(); }
-    g.fillStyle = "#a3241c"; [[60, 50], [200, 120], [130, 190], [250, 60]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); });
-    g.strokeStyle = "#555"; g.lineWidth = 8; g.setLineDash([10, 6]); g.beginPath(); g.moveTo(0, h - 12); g.lineTo(w, h - 12); g.stroke();
-    g.fillStyle = "#2a2620"; g.font = "bold 18px Georgia"; g.fillText("PRENZLAUER BERG", 12, 24);
+  const mapTex = canvasTex(320, 256, (g, w, h) => {   // R3: hetzelfde stadsplan als op het scherm
+    drawPlan(g, w, h, { cx: 0, cz: 0.1 * CELL, s: 2.7, rot: 0 }, {});
+    g.fillStyle = "#2a2620"; g.font = "bold 16px Georgia"; g.fillText("PRENZLAUER BERG", 10, 20);
   });
   const mapG = new THREE.Group();
   const mapM = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.76), lam({ map: mapTex, roughness: 0.9 }));
@@ -772,7 +772,7 @@ export function createWorld(container, H, M = {}) {
   // gebouwen
   const bGroups = {};
   const dTappables = [];
-  const used = new Set(BUILDINGS.map(b => b.x + "," + b.z));
+  const used = new Set([...BUILDINGS, ...LANDMARKS].map(b => b.x + "," + b.z));
   BUILDINGS.forEach((b, idx) => {
     const g = new THREE.Group(); const x = b.x * CELL, z = b.z * CELL; g.position.set(x, 0, z);
     const base = b.color;
@@ -857,6 +857,10 @@ export function createWorld(container, H, M = {}) {
   });
 
   drawBanners();
+  // R3: herkenningspunten op het raster en de Hochbahn over de Schönhauser Allee
+  const LMK = { canvasTex, mat, lam, box, cyl, CELL, SIDE }, lGroups = {};
+  LANDMARKS.forEach(l => { const g = new THREE.Group(); g.position.set(l.x * CELL, 0, l.z * CELL); buildLandmark(g, l.kind, LMK); g.traverse(m => { if (!m.userData.bld) m.userData.bld = "l:" + l.id; }); D.add(g); lGroups[l.id] = g; dTappables.push(g); });
+  buildHochbahn(D, LMK, -4.5 * CELL, VZ0, VZ1, -1.5 * CELL);
   const winterChims = [];
   // opvulling: gesloten Altbau-blokken zoals in Prenzlauer Berg
   const OLDCOLS = [0x8c8577, 0x7d776c, 0x9a9182, 0x857a68, 0x6f6a62, 0xa0957f, 0x7a7266];
@@ -936,6 +940,9 @@ export function createWorld(container, H, M = {}) {
   const posterTex = canvasTex(128, 64, (g, w, h) => { const cols = ["#c42a1f", "#e6dcc0", "#2a4a7a", "#d8b23e", "#4a6a3a"]; for (let i = 0; i < 8; i++) { g.fillStyle = cols[i % 5]; g.fillRect(i * 16, 0, 16, h); g.fillStyle = "#1d1d1d"; g.fillRect(i * 16 + 3, 10, 10, 3); g.fillRect(i * 16 + 3, 40, 8, 2); } });
   posterTex.wrapS = THREE.RepeatWrapping;
   const SPECIAL = [];
+  // R3: vrijetijdsplekken (Konnopke, Colosseum, Kegelbahn, Eisdiele, BFC, planetarium)
+  const spotLbl = buildSpots(D, { canvasTex, mat, lam, box, CELL }, dTappables); spotLbl.forEach(x => SPECIAL.push(x));
+  LANDMARKS.forEach(l => SPECIAL.push({ id: "l:" + l.id, label: l.name, anchor: lGroups[l.id].position.clone().add(new THREE.Vector3(0, l.kind === "stadium" ? 9 : l.kind === "tower" ? 12.5 : 4, 0)) }));
   [[-1, 0.5], [2, -0.5], [-3, 1.5], [0, -1.5], [3, 1.5]].forEach(([i, j], k) => { const c = new THREE.Group(); c.add(cyl(0.38, 0.38, 2.2, lam({ map: posterTex }), 0, 1.1, 0, 10)); c.add(cyl(0.46, 0.42, 0.25, mat(0x2f4a3a), 0, 2.3, 0, 10)); c.position.set((i + 0.5) * CELL - SIDE - 0.65, 0, j * CELL + 1.3); D.add(c);
     if (k === 0) { c.scale.setScalar(1.25); c.traverse(m => m.userData.bld = "litfass"); dTappables.push(c); SPECIAL.push({ id: "litfass", label: "Litfaßsäule", anchor: c.position.clone().add(new THREE.Vector3(0, 3.4, 0)) }); } });
   const booth = new THREE.Group(); booth.add(box(0.7, 2, 0.7, mat(0xd9cfa9), 0, 1, 0)); booth.add(box(0.74, 0.25, 0.74, mat(0xd8a92e), 0, 2.1, 0)); booth.add(box(0.5, 1.2, 0.02, lam({ color: 0x2a3238 }), 0, 1.15, 0.36, false)); booth.position.set(0.5 * CELL + SIDE + 0.7, 0, 0.3 * CELL); booth.scale.setScalar(1.2); D.add(booth);
@@ -1237,7 +1244,7 @@ export function createWorld(container, H, M = {}) {
     const L = new THREE.Vector3(x + fx * Math.cos(FP.pitch), IN.cam.position.y + Math.sin(FP.pitch), z + fz * Math.cos(FP.pitch)); IN.cam.lookAt(L);
   }
   function setWalking(b) { walking = b; syncInput(); viewBtn.innerHTML = b ? "Map<small>overview</small>" : "Walk<small>street level</small>"; document.body.classList.toggle("walking", b && mode === "district"); controls.enabled = !b && mode === "district"; sky.visible = b; D.fog.near = b ? 38 : 100; D.fog.far = b ? 170 : 185; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); }
-  viewBtn.addEventListener("click", e => { e.stopPropagation(); sfx.click(); setWalking(!walking); try { localStorage.setItem("akte-view", walking ? "walk" : "map"); } catch (er) {} if (!walking) camTo(PL.x, PL.z, Math.max(1.3, dCam.zoom), 0.5); });
+  viewBtn.addEventListener("click", e => { e.stopPropagation(); sfx.click(); if (walking && H.onMapBtn) { H.onMapBtn(); return; } setWalking(!walking); try { localStorage.setItem("akte-view", walking ? "walk" : "map"); } catch (er) {} if (!walking) camTo(PL.x, PL.z, Math.max(1.3, dCam.zoom), 0.5); });
   function uiBlocked() { return document.body.classList.contains("sheet-open") || document.body.classList.contains("kader-open") || !!document.querySelector("#modal.open") || !!document.querySelector("#title.open"); }
   const _v2 = new THREE.Vector3();
   function walkTick(dt, t) {
@@ -1281,7 +1288,7 @@ export function createWorld(container, H, M = {}) {
     interact = null; let bd = 1e9;
     walkers.forEach((p, i) => { if (!walkInfo[i] || !p.visible) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d < 1.7 && d < bd) { bd = d; interact = { kind: "w", i, label: "Talk" }; } });
     if (!interact) {
-      [...BUILDINGS.map(b => b.id), "booth", "litfass"].forEach(id => { const f = FOOT[id]; if (!f) return; const cx = Math.max(f.x0, Math.min(f.x1, PL.x)), cz = Math.max(f.z0, Math.min(f.z1, PL.z)); const d = Math.hypot(PL.x - cx, PL.z - cz); if (d < 1.0 && d < bd) { bd = d; interact = { kind: "b", id, label: id === "booth" ? "Use phone box" : id === "litfass" ? "Read the posters" : id === "mfs" ? "MfS · Kreisdienststelle" : "Enter " + SHORT[id] }; } });
+      [...BUILDINGS.map(b => b.id), "booth", "litfass", ...SPOTS.map(s => "s:" + s.id)].forEach(id => { const f = FOOT[id]; if (!f) return; const cx = Math.max(f.x0, Math.min(f.x1, PL.x)), cz = Math.max(f.z0, Math.min(f.z1, PL.z)); const d = Math.hypot(PL.x - cx, PL.z - cz); if (d < 1.0 && d < bd) { bd = d; interact = { kind: "b", id, label: id.startsWith("s:") ? (SPOTS.find(s => "s:" + s.id === id) || {}).short : id === "booth" ? "Use phone box" : id === "litfass" ? "Read the posters" : id === "mfs" ? "MfS · Kreisdienststelle" : "Enter " + SHORT[id] }; } });
     }
     const show = !!interact && !blocked && mode === "district";
     actBtn.classList.toggle("on", show); if (show && actBtn._t !== interact.label) { actBtn.textContent = interact.label; actBtn._t = interact.label; }
@@ -1293,7 +1300,7 @@ export function createWorld(container, H, M = {}) {
   const labelMap = new Map();
   function labelEl(id, text, cls) {
     let el = labelMap.get(id);
-    if (!el) { el = document.createElement("button"); el.className = "lbl3d " + (cls || ""); el.dataset.id = id; labelsEl.appendChild(el); labelMap.set(id, el); el.addEventListener("click", ev => { ev.stopPropagation(); const [kind, key] = id.split(":"); if (kind === "o") H.onOffice(key); else if (kind === "i") H.onInterior(key); else if (kind === "w") H.onWalker(+key); else H.onBuilding(key); }); }
+    if (!el) { el = document.createElement("button"); el.className = "lbl3d " + (cls || ""); el.dataset.id = id; labelsEl.appendChild(el); labelMap.set(id, el); el.addEventListener("click", ev => { ev.stopPropagation(); const kind = id.slice(0, id.indexOf(":")), key = id.slice(id.indexOf(":") + 1); if (kind === "o") H.onOffice(key); else if (kind === "i") H.onInterior(key); else if (kind === "w") H.onWalker(+key); else H.onBuilding(key); }); }
     if (el._t !== text) { el.innerHTML = text; el._t = text; }
     return el;
   }
@@ -1607,10 +1614,11 @@ export function createWorld(container, H, M = {}) {
       setFolders(n); officeBadges = badges || {}; caseF.visible = !!caseOpen;
       if (calText[0] !== date || calText[1] !== month) { calText = [date, month]; drawCal(); }
     },
-    setDistrict({ bugs, ims, info, winter: wtr, finale: fin, gone, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
+    setDistrict({ bugs, ims, info, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
+      if (lGroups.thaelmann) { const open = !!planet; lGroups.thaelmann.userData.dome.visible = open; lGroups.thaelmann.userData.site.visible = !open; }
       { const k = JSON.stringify(gone || {}); if (k !== sealKey) { sealKey = k; winLit.seal(gone); } }
       smokeW.forEach(s => s.visible = !!wtr);
       BUILDINGS.forEach(b => {

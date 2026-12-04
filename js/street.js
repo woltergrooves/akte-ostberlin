@@ -4,8 +4,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const rng = seed => { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
-const STREETS_V = ["Kollwitzstr.", "Knaackstr.", "Rykestr.", "Sredzkistr.", "Husemannstr.", "Lychener Str.", "Schliemannstr.", "Dunckerstr.", "Stargarder Str.", "Greifenhagener Str."];
-const STREETS_H = ["Dimitroffstr.", "Wörther Str.", "Kollwitzplatz", "Sredzkistr.", "Raumerstr.", "Danziger Str."];
+import { STREET_H, vName } from "./data.js";   // R3: echte namen, zelfde raster als de 2D-kaart
 
 // K = { canvasTex, mat, lam, CELL }, G = { VX, HZ } (assen van de straten)
 export function dressStreets(D, K, G) {
@@ -65,7 +64,7 @@ export function dressStreets(D, K, G) {
 
   // ---------- straatnaambordjes en verkeersborden op de kruisingen ----------
   const signMats = new Map();
-  const nameTex = name => canvasTex(128, 24, (g, w, h) => { g.fillStyle = "#f2efe4"; g.fillRect(0, 0, w, h); g.strokeStyle = "#1d1d1d"; g.lineWidth = 2; g.strokeRect(2, 2, w - 4, h - 4); g.fillStyle = "#1d1d1d"; g.font = "600 15px 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(name, w / 2, h / 2 + 1); });
+  const nameTex = name => canvasTex(128, 24, (g, w, h) => { g.fillStyle = "#f2efe4"; g.fillRect(0, 0, w, h); g.strokeStyle = "#1d1d1d"; g.lineWidth = 2; g.strokeRect(2, 2, w - 4, h - 4); g.fillStyle = "#1d1d1d"; let fs = 15; do { g.font = `600 ${fs}px 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif`; } while (g.measureText(name).width > w - 10 && --fs > 9); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(name, w / 2, h / 2 + 1); });
   const signMat = name => { if (!signMats.has(name)) signMats.set(name, new THREE.MeshLambertMaterial({ map: nameTex(name) })); return signMats.get(name); };
   const pole = mat(0x6d706a);
   const round = (kind) => canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "#c42a1f"; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = "#f4f1e8"; if (kind === "stop") g.fillRect(10, 26, 44, 12); else { g.beginPath(); g.arc(32, 32, 22, 0, 7); g.fill(); g.fillStyle = "#1d1d1d"; g.font = "bold 24px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(kind, 32, 34); } });
@@ -75,8 +74,8 @@ export function dressStreets(D, K, G) {
     if ((i + j) % 2) return;
     const px = x + SD + 0.2, pz = z + SD + 0.2;
     put(pole, new THREE.CylinderGeometry(0.022, 0.022, 1.95, 5), px, 0.98, pz);
-    const v = new THREE.BoxGeometry(0.44, 0.085, 0.02); put(signMat(STREETS_V[i % STREETS_V.length]), v, px, 1.9, pz, 0);              // langs de x-as leesbaar
-    const hgeo = new THREE.BoxGeometry(0.44, 0.085, 0.02); put(signMat(STREETS_H[j % STREETS_H.length]), hgeo, px, 1.79, pz, Math.PI / 2);
+    const v = new THREE.BoxGeometry(0.44, 0.085, 0.02); put(signMat(STREET_H[j]), v, px, 1.9, pz, 0);              // langs de x-as: de oost-weststraat
+    const hgeo = new THREE.BoxGeometry(0.44, 0.085, 0.02); put(signMat(vName(i - 5, z)), hgeo, px, 1.79, pz, Math.PI / 2);
     if ((i + j * 3) % 4 === 0) { const kind = (i + j) % 4 ? "30" : "stop"; put(roundM[kind], new THREE.CircleGeometry(0.13, 14), px, 1.5, pz + 0.02); put(roundM[kind], new THREE.CircleGeometry(0.13, 14), px, 1.5, pz - 0.02, Math.PI); }
   }));
 
