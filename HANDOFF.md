@@ -43,6 +43,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 
 - **Prikbord nuttig (4 dec, live):** game.js `pullThread(l)` (1 MP, `l.pulled`), `proveThread(l)` (kenmerken per draad via `THREAD_T`), `rollUp(p)` in beide arrestatiepaden, `kompromat(p)` in `recruitChance`. `pinboardView` = netwerken (verbonden componenten van gevonden draden) + losse dossiers; SVG-bord is weg.
 
+- **Ramen en deuren (4 dec, live):** world.js `addWinSpot`/`windowFrames` verzamelen raamposities (Altbau-strook 5 kolommen, Platte 11×10 zonder loggia's, MfS 6×9); `winLit` = één InstancedMesh, aan/uit via schaal, `winLit.env(tod, weather)` in `applyEnv`, `winLit.update` in de loop (elke 0,35 s één raam omzetten, TV-ramen blauw flakkeren). `addDoor` in `oldBlock` (positie gelijk aan de deur op `drawAltGround`): twee vleugels draaien naar buiten als `PL` < 1,3 m, `sfx.door()`; `hallMat` warm 's avonds. Debug: `world._pl()` geeft de speler.
+- **Start van een save (4 dec, live):** `showIntro` 4 pagina's (wie je bent, bureaurol), „Order bugs“ via Abteilung 26, Fuchs-teksten achter `S.flags.fuchsMet`.
+
 ## Volgende fase
-1. Rest van fase 5: ramen die 's avonds aan/uit gaan, deuren die opengaan.
-2. Daarna fase 6 (nieuwe spelonderdelen) of de open wens RPG-vrijheid (buiten het boekje gaan), zie ROADMAP. Kort aan Sam vragen welke eerst.
+**Fase 5g „Minder menu, meer spel“ (wens Sam, zie ROADMAP).** Sam vindt het nu vooral menu's en tekst, en de menu's voelen als een website. Eerst kort met Sam een richting kiezen (bijv. beginnen met de gebeurtenissen/telefoon en het personendossier als voorwerp op het bureau), dan per scherm ombouwen. Teksten flink inkorten. Daarna fase 6 of RPG-vrijheid.

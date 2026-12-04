@@ -219,7 +219,21 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 - [x] Bewoners met naam: in de loopmodus krijgt wie in je kartotheek staat een naamkaartje als je dichtbij komt (rood als er genoeg bewijs is; IM's met codenaam). Tik = praten/dossier
 - [x] Gebouwen tonen wat je weet: naast microfoons en IM's nu ook het aantal verdachten met genoeg bewijs („2 susp.“)
 - [x] **Prikbord nuttig en overzichtelijk (wens Sam, 4 dec)**: draden gegroepeerd in netwerken (kurk per netwerk, kaartjes met % en status, rood = kan gearresteerd worden), elke draad als regel. *Draad trekken* (1 MP) bevestigt wat de twee verbindt (vaak bewijs) en vindt soms nog een strafbaar kenmerk. Arrestatie = de gevangene noemt in het verhoor iedereen aan zijn draden (bewijs + angst +20). Draad met affaire/schulden = kompromat (+12% werven)
-- [ ] Ramen die 's avonds aan- en uitgaan, deuren die opengaan
+- [x] Ramen die 's avonds aan- en uitgaan (InstancedMesh, ~20–40% licht, MfS-gebouw 60%, blauw TV-flakkeren), voordeuren in 3D die opengaan als je ervoor staat (warm trappenhuislicht 's avonds, kraakgeluid)
+
+## ✅ Fase 5f: Start van een save (wens Sam, 4 dec)
+
+- [x] Intro zegt wie je bent: Leutnant, 34, bureau-officier in de Kreisdienststelle, woont Kollwitzstraße 12 met Katrin en Jens (7), chef Kessler
+- [x] Bureaurol: mankracht = je observatieteam, bugs *bestel* je bij Abteilung 26 (geen ‘Plant bugs’ meer)
+- [x] Fuchs wordt pas genoemd na kennismaking (maart 1987): knipsel-tekst en lek-keuze achter `fuchsMet`
+
+## Fase 5g: Minder menu, meer spel (wens Sam, 4 dec) — VOLGENDE
+
+Sam: ‘Het is nu vooral menu en teksten, en de menu's zijn net een website.’
+- [ ] Menu's en sheets vervangen door voorwerpen in de wereld: dossiermap die openslaat op het bureau, kaartenbak met fiches, telefoon/telex voor gebeurtenissen, typemachine voor besluiten
+- [ ] Veel minder tekst: korte regels, keuzes als gestempelde formulieren/kaartjes, geen lange alinea's
+- [ ] HUD kleiner en ‘in de wereld’ (meters als wijzers/stempels), onderbalk niet meer als website-navigatie
+- [ ] Daarbij nalopen: alles wat de speler nog niet kan weten pas tonen als hij het kent
 
 ## Fase 6: Nieuwe spelonderdelen
 
@@ -227,7 +241,7 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 - [ ] **Bandrecorder**: luister afgeluisterde gesprekken terug op een spoelenrecorder, spoel heen en weer en markeer verdachte zinnen
 - [ ] **Brieven openstomen** (Abteilung M): stoom een envelop open, lees hem, plak hem terug zonder sporen. Te lang = de ontvanger merkt het.
 - [ ] **Schaduwen**: volg iemand door de wijk zonder gezien te worden
-- [ ] **Microfoon plaatsen**: sluip een woning binnen en verstop een microfoon voordat de bewoner thuiskomt
+- [ ] ~~Microfoon plaatsen zelf~~ past niet bij een bureau-officier (wens Sam): hooguit Abteilung 26 aansturen via de telefoon
 - [ ] **Doka**: ontwikkel observatiefoto's en herken gezichten
 - [ ] **Konspirative Wohnung**: geheime afspraken met je informanten. Betaal ze met koffie of Westgeld en houd ze loyaal.
 - [ ] **Jouw rapport**: aan het eind van een beurt typ je je rapport. Wat je weglaat beschermt mensen, maar verhoogt de verdenking tegen jou.
