@@ -61,6 +61,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - 5g-3 (Files/Family/resultSheet als kaartjes) staat nog open, lagere prioriteit dan het herontwerp.
 
 ## Volgende fase: herontwerp „Akte I–III“ (wens Sam, 4 dec)
+**Wens Sam (4 dec): in R2–R7 moet álles mee veranderen, ook het verhaal, de scènes en de personages, niet alleen de mechaniek.** Huidig verhaal + AAA-plan: `claude/akte-verhaal.md`. Pas dat document bij elke stap aan.
+
 Volgorde (details in ROADMAP, sectie „Herontwerp“):
 1. ~~R1 NPC's per save anders~~ (klaar).
 2. ~~R2 Levende NPC's~~ (klaar). Mogelijke nazorg: balans (te veel uitreis-kaarsen? angst te sterk in de Platte), meer doel-scènes.
