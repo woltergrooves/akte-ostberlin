@@ -10,9 +10,10 @@ import { openDaily, dailyResult, todayKey } from "./daily.js";
 import { MEDALS, medals, award, ARCHIVE, MODS, unlockedMods } from "./meta.js";
 import { RULES, CHRONICLE } from "./lexicon.js";
 import { openBook } from "./book.js";
+import { assignLife, lifeTick, LIFE_EVENTS, whereNow, outNow, regular, goalText, GOALS, TOD_WORD, TODS, SECRET_LINE } from "./life.js";
 import { SKILLS, SK_MAX, XP_PER_POINT, XP, REP, repWord, ERRANDS, errandFor, buildStory, DENIALS } from "./rpg.js";
 
-const SAVE = "akte-save-v7", ENDS = "akte-endings-v2";
+const SAVE = "akte-save-v8", ENDS = "akte-endings-v2";
 const QUOTA = { 1983: { res: 1, ims: 1 }, 1984: { res: 2, ims: 1 }, 1985: { res: 2, ims: 2 }, 1986: { res: 3, ims: 2 }, 1987: { res: 4, ims: 3 }, 1988: { res: 4, ims: 3 }, 1989: { res: 4, ims: 3 } };
 const CODES = ["Rose", "Kranich", "Falke", "Tulpe", "Sonne", "Igel", "Birke", "Anker", "Kompass", "Feder", "Linde", "Pinsel", "Rabe", "Kerze", "Glocke", "Adler", "Uhr", "Heide", "Ostsee", "Stein", "Mohn", "Wolke", "Fichte", "Brücke", "Ahorn", "Taube", "Spiegel", "Distel"];
 const ENDINGS = { overgelopen: "Defected", gearresteerd: "A file of your own", overgeplaatst: "Bitterfeld", nee: "The man who said no", major: "Genosse Major", kantoor: "A small job", werk: "‘I was doing my job’", naam: "A name in everyone's file" };
@@ -137,9 +138,37 @@ const A = {
   makeIM: (id, code) => makeIM(P(id), code),
   spawnIM: (code, work) => { const c = S.people.filter(p => p.work === work && p.status === "vrij" && !p.family && !p.secretIM && p.id.startsWith("p")); const p = rand(c); if (p) makeIM(p, code.replace("-2", "")); },
   workers: w => S.people.filter(p => p.work === w),
+  bd: Bd, recruitRoom: () => imCount() < rank().ims, year: () => turn().y,
   later: (n, id) => S.later.push({ t: S.t + n, id }),
   plantHomeBugs: () => { if (S.homeBugs) return; const sp = ["s_radio", "s_phone", "s_socket", "s_lamp", "s_pic", "s_oven", "s_sofa"].sort(() => R() - 0.5); S.homeBugs = { spots: sp.slice(0, 2), found: [], searched: [], since: S.t }; },
 };
+
+// R2: dagritme in woorden
+const placeName = id => id === "street" ? "out and about" : Bd(id) ? Bd(id).name : "—";
+const TOD_IN = { morning: "in the mornings", day: "in the afternoons", dusk: "in the evenings", night: "at night" };
+function whereLabel(p, bid) { const t = TODS.filter(t => p.day && p.day[t] === bid); return t.length ? t.map(x => TOD_IN[x]).join(" and ") : "now and then"; }
+function routineText(p) { if (!p.day) return ""; return TODS.map(t => { const w = p.day[t]; return `${TOD_WORD[t]}: ${w === p.home ? "home" : placeName(w)}`; }).join(" · "); }
+function lifeRows(p) {
+  if (p.family || p.secretIM || !p.day) return "";
+  const knows = p.pages >= 5 || p.status === "im" || p.owes;
+  const tod = envFor().tod, now = whereNow(p, tod);
+  let h = "";
+  if (free(p) || p.status === "im") h += `<dt>Now</dt><dd>${knows ? esc(now === p.home ? "at home" : placeName(now)) : "unknown"}${(p.fear || 0) >= 60 ? " <span class=\"tag amber\">afraid</span>" : ""}${p.hide > S.t ? " <span class=\"tag amber\">warned</span>" : ""}</dd>`;
+  if (knows) h += `<dt>Routine</dt><dd>${TODS.map(t => `${TOD_WORD[t]}: <b>${esc(p.day[t] === p.home ? "home" : placeName(p.day[t]))}</b>`).join("<br>")}</dd>`;
+  if (p.goal && p.goal.k !== "quiet") h += `<dt>Wants</dt><dd>${p.goal.seen ? esc(goalText(p, P)) + (p.goal.frozen ? " <span class=\"tag amber\">on hold: too afraid</span>" : ` <span class="cbar"><i style="width:${Math.min(100, p.goal.prog)}%"></i></span>`) : `<span class="muted">unknown · observe, tap or ask an IM</span>`}</dd>`;
+  return h;
+}
+// R2: helpers voor life.js
+const LH = {
+  P, Bd, free, rand, R, inbox: (...a) => inbox(...a), addLog, applyE, Pron, pron, obj,
+  get t() { return S.t; }, get year() { return turn().y; },
+  queue(id, ctx) {
+    if (S.queue.some(q => q.src === "life")) { S.life.pend.push({ id, ctx }); return; }
+    const e = LIFE_EVENTS[id], c = e.dyn(S, A, ctx), p = P(c.pid); if (p) c.Z = Pron(p);
+    S.queue.push({ src: "life", id, ctx: c });
+  },
+};
+function lifePending() { if (!S.life || !S.life.pend.length || S.queue.some(q => q.src === "life")) return; const x = S.life.pend.shift(); const p = P(x.ctx.pid); if (p && (free(p) || p.status === "im")) LH.queue(x.id, x.ctx); }
 
 // ---------- opslaan ----------
 function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { } }
@@ -159,6 +188,8 @@ function newGame(mods = []) {
     quota: null, later: [], home: false, tut: 0, stats: { arrests: 0, recruits: 0, zersetzung: 0, solved: 0, wrong: 0, observe: 0, complete: 0 }, codes: [], over: null,
   };
   S.links = makeLinks(S.people, seed);
+  assignLife(S.people, S.links, seed);
+  S.life = { st: Object.fromEntries(S.people.map(p => [p.id, p.status])), pg: {}, plea: {}, fired: {}, taken: {}, pend: [], buzz: [] };
   S.service = []; svc("start", `Assigned to the Kreisdienststelle Prenzlauer Berg as ${RANKS[S.rank].id}.`);
   if (mods.includes("hase")) { S.rank = 1; S.xp = RANKS[1].xp; S.spent = Math.floor(S.xp / XP_PER_POINT); }
   startTurn();
@@ -172,8 +203,8 @@ function startTurn() {
   S.later = S.later.filter(l => { if (l.t <= S.t) { runLater(l.id); return false; } return true; });
   S.errands = S.errands.filter(x => { if (x.due >= S.t) return true; const p = P(x.pid); if (p) { p.dis = Math.min(95, p.dis + 5); addLog(p, "Asked you a favour. You never came back to it."); inbox("info", "A favour forgotten", `${p.name} asked you for ${ERRANDS[x.k].t.toLowerCase()}. You never got round to it. The building knows. (District −4)`, p.id); } rep("buurt", -4); return false; });
   const before = { onrust: S.onrust };
-  if (S.t > 0) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
-  queueEvents(); satTick();
+  if (S.t > 0) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
+  lifePending(); queueEvents(); satTick();
   save(); refresh();
   if (S.t > 0) briefing(before);
 }
@@ -224,7 +255,9 @@ function briefing(before) {
   if (cnt("bug")) li.push(`<b>${cnt("bug")} bugged conversation${cnt("bug") > 1 ? "s" : ""}</b> waiting in <b>Files</b>.`);
   items.filter(i => i.k === "case").forEach(i => li.push(`<b>New case:</b> ${esc(i.title.replace("Case: ", ""))}. Find the culprit within 2 turns.`));
   items.filter(i => i.k === "warn" || i.k === "info").forEach(i => li.push(`<b>${esc(i.title)}</b>`));
-  if (!cnt("im") && !cnt("bug")) li.push(`<span class="muted">No new information. Recruit informers or order bugs.</span>`);
+  if (S.life && S.life.buzz.length) li.unshift(`<b>In the district:</b> ${esc(S.life.buzz[0])}${S.life.buzz.length > 1 ? ` <span class="muted">(+${S.life.buzz.length - 1} more in Files)</span>` : ""}`);
+  if (cnt("life")) li.push(`<b>${cnt("life")} item${cnt("life") > 1 ? "s" : ""} from the district</b> in <b>Files</b>.`);
+  if (!cnt("im") && !cnt("bug") && !cnt("life")) li.push(`<span class="muted">No new information. Recruit informers or order bugs.</span>`);
   
   if (S.flags._sp && points() > 0) { delete S.flags._sp; li.unshift(`<b>${points()} skill point${points() > 1 ? "s" : ""}</b> to spend. Tap your rank at the top.`); }
   const due = S.errands.filter(x => x.due === S.t); if (due.length) li.push(`<b>Last chance:</b> ${due.map(x => esc(P(x.pid).name)).join(", ")} still ${due.length > 1 ? "wait" : "waits"} for the favour you promised.`);
@@ -295,7 +328,9 @@ function imReports() {
     target.pages += 2;
     const head = `IM „${im.code}“ on ${target.name}`;
     if (im.doubleAgent) { inbox("im", head, `‘Nothing unusual. ${target.fn} is a quiet citizen, goes to bed early.’`, target.id); return; }
+    if (target.hide > S.t) { inbox("im", head, `‘${target.fn} has gone careful. Somebody must have said something.’`, target.id); return; }
     if (R() * 100 < im.honesty * (0.7 + (im.loyal || 30) / 300)) {
+      if (target.goal && !target.goal.seen && target.goal.k !== "quiet" && R() < 0.3) { target.goal.seen = true; inbox("im", head, `‘What ${target.fn} really wants: ${goalText(target, P).replace(/^./, c => c.toLowerCase()).replace(/\.$/, "")}.’`, target.id); return; }
       const unk = target.traits.filter(t => !target.known[t]);
       if (!unk.length) { inbox("im", head, "‘No new details.’", target.id); return; }
       const t = rand(unk); target.known[t] = { s: "IM", im: im.id }; gainXP(XP.report);
@@ -318,8 +353,8 @@ function reveal(p, t, how) { p.known[t] = { s: "zeker" }; return `${how}: ${p.na
 
 function bugReports() {
   Object.keys(S.bugs).forEach(bid => {
-    const ppl = S.people.filter(p => (p.home === bid || p.work === bid) && (free(p) || p.status === "im"));
-    const cand = ppl.filter(p => p.traits.some(t => !p.known[t] || p.known[t].s !== "zeker"));
+    const ppl = S.people.filter(p => regular(p, bid) && (free(p) || p.status === "im"));
+    const cand = ppl.filter(p => !(p.hide > S.t) && p.traits.some(t => !p.known[t] || p.known[t].s !== "zeker"));
     const lines = [];
     for (let k = 0; k < 2; k++) {
       const p = rand(cand); if (!p) break;
@@ -327,6 +362,9 @@ function bugReports() {
       p.known[t] = { s: "zeker" }; p.pages += 3; gainXP(XP.report);
       lines.push(`${p.name}: ${overheardLine(t, p)}\n→ ${trLabel(t)}`);
     }
+    const hid = ppl.filter(p => p.hide > S.t); if (hid.length && R() < 0.5) lines.push(`${hid[0].name}: ‘Not here. Not in this room.’ (silence)\n→ ${hid[0].fn} has been warned.`);
+    const vis = ppl.filter(p => p.home !== bid && p.work !== bid && p.goal && !p.goal.seen && p.goal.k !== "quiet");
+    if (vis.length && R() < 0.4) { const v = rand(vis); v.goal.seen = true; lines.push(`${v.name} (comes here ${whereLabel(v, bid)}): talks about what ${pron(v)} wants.\n→ ${goalText(v, P)}`); }
     if (lines.length) inbox("bug", `Bugged: ${Bd(bid).name}`, lines.join("\n\n"));
     if (ppl.some(p => p.dis > 50 && p.status === "vrij") && R() < 0.09 * (1 - sk("tech") * 0.15)) {
       delete S.bugs[bid]; S.onrust = clamp(S.onrust + 4);
@@ -339,8 +377,10 @@ function tapReports() {
     const p = P(pid); if (!p || !free(p)) { delete S.taps[pid]; return; }
     const pref = ["westfam", "ausreise", "affaire", "zwart", "schulden", "vlucht", "samizdat"];
     const unk = p.traits.filter(t => !p.known[t] || p.known[t].s !== "zeker");
+    if (p.hide > S.t) { inbox("bug", `Phone tap: ${p.name}`, "Talks about the weather. Only the weather, for twenty minutes, as if somebody were listening.\n→ Warned. By whom?", p.id); return; }
     const t = unk.find(t => pref.includes(t)) || rand(unk);
-    if (t) { p.pages += 3; inbox("bug", `Phone tap: ${p.name}`, `${overheardLine(t, p)}\n→ ${reveal(p, t, "Confirmed")}`, p.id); }
+    const gl = p.goal && !p.goal.seen && p.goal.k !== "quiet" ? (p.goal.seen = true, `\n\nAnd, late at night: ${goalText(p, P)}`) : "";
+    if (t || gl) { p.pages += 3; inbox("bug", `Phone tap: ${p.name}`, `${t ? `${overheardLine(t, p)}\n→ ${reveal(p, t, "Confirmed")}` : "Nothing new about the secrets."}${gl}`, p.id); }
   });
 }
 function fuchsTick() {
@@ -411,7 +451,7 @@ function clueText(c, k) {
 }
 
 // ---------- gebeurtenissen ----------
-function ev(q) { return q.src === "sat" ? LEAK_EVENT : q.src === "story" ? STORY[q.key][q.idx] : CONDITIONAL.find(c => c.id === q.id); }
+function ev(q) { return q.src === "life" ? LIFE_EVENTS[q.id] : q.src === "sat" ? LEAK_EVENT : q.src === "story" ? STORY[q.key][q.idx] : CONDITIONAL.find(c => c.id === q.id); }
 function queueEvents() {
   const T = turn();
   [T.key, T.key + "b"].forEach(key => (STORY[key] || []).forEach((e, idx) => { if (!e.cond || e.cond(S)) S.queue.push({ src: "story", key, idx }); }));
@@ -445,7 +485,9 @@ function fillW(s) {
   const f = w.sex === "f";
   return s.replace(/\{Wn\}/g, w.name).replace(/\{Wdesc\}/g, `${w.age}, ${w.job.split(" — ")[0]}`).replace(/\{Wh\}/g, f ? "She" : "He").replace(/\{Wo\}/g, f ? "her" : "him").replace(/\{W\}/g, `${f ? "Frau" : "Herr"} ${w.ln}`);
 }
-const sub = (s, ctx) => fillW(ctx ? String(s).replace(/\{Z\}/g, ctx.Z || "He") : s);
+const sub = (s, ctx) => fillW(secLine(ctx ? String(s).replace(/\{Z\}/g, ctx.Z || "He").replace(/\{N\}/g, ctx.N || "") : s));
+// R2: {sec:brandt} = één écht geheim van die persoon, als IM-zin
+function secLine(s) { return String(s).replace(/\{sec:(\w+)\}/g, (m, id) => { const p = P(id); const t = p && (p.traits.find(t => SECRET_LINE[t] && (TRAITS[t].dis || 0) > 0) || p.traits.find(t => SECRET_LINE[t])); return t ? SECRET_LINE[t] : "Keeps his head down otherwise."; }); }
 // R1: scène + rol-twist van de hoofdpersoon samenvoegen
 function evView(e, q) {
   const ctx = q.ctx;
@@ -554,6 +596,8 @@ const ACT = {
     if (S.inv.minox) p.pages += 2;
     if (p.status === "im" && p.doubleAgent && !p.known.dubbel && R() < 0.5) { p.known.dubbel = { s: "zeker" }; lines.push("" + trLabel("dubbel")); }
     if (p.role === "mole" && !p.known.mol && p.pages >= 20 && R() < 0.4) { p.known.mol = { s: "zeker" }; lines.push("! Every other Thursday a grey Lada at the same corner. The plates are ours.\n✓ " + trLabel("mol")); }
+    if (p.goal && !p.goal.seen && p.goal.k !== "quiet" && p.pages >= 10 && R() < 0.5 + sk("obs") * 0.08) { p.goal.seen = true; lines.push("✓ What " + pron(p) + " wants: " + goalText(p, P)); }
+    if (p.hide > S.t) lines.push("! " + p.fn + " checks behind " + (p.sex === "f" ? "her" : "him") + " twice on every street. Somebody warned " + obj(p) + ".");
     if (!lines.length) lines.push("Nothing new. A dull life, or a careful one.");
     discoverLinks();
     after(`<h1>Observation: ${esc(p.name)}</h1><div class="result">${lines.map(esc).join("\n")}</div><div class="advice">${personAdvice(p)}</div>`, { xp: XP.observe + got * XP.trait });
@@ -782,7 +826,8 @@ function refresh() {
   const ims = {}; S.people.filter(p => p.status === "im").forEach(p => ims[p.home] = (ims[p.home] || 0) + 1);
   const info = {}; BUILDINGS.forEach(b => { let t = ""; if (S.bugs[b.id]) t += " "; if (ims[b.id]) t += ` <b style="background:#2f5a8a">IM ${ims[b.id]}</b>`; const sus = S.people.filter(p => p.home === b.id && free(p) && !p.family && !p.secretIM && evidence(p)).length; if (sus) t += ` <b>${sus} susp.</b>`; if (S.case && S.case.shown.includes("place") && S.case.home === b.id) t += " <b>!</b>"; info[b.id] = t; });
   const mo = monthOf(T); const env = envFor(); world.setSky(env);
-  world.setDistrict({ info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: mo === 3 || mo === 4, fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
+  const gone = {}; S.people.forEach(p => { if (GONE.includes(p.status) && !(S.life && S.life.taken[p.id])) gone[p.home] = (gone[p.home] || 0) + 1; });
+  world.setDistrict({ gone, info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: mo === 3 || mo === 4, fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
   world.setClip(S.clips && S.clips[T.key] || null);
   world.setNews((T.news.find(n => n[0] === "ND" || n[0] === "AK") || ["", "Plan fulfilled: our factories report record figures."])[1]);
   world.setPinboard({ cards: S.people.filter(p => !p.secretIM && Object.keys(p.known).length).length, threads: S.links.filter(l => l.found).length });
@@ -797,7 +842,8 @@ let lastV = {}, walkTurn = -1, walkMap = [];
 const FIGSEX = { fig_burger: "m", fig_arbeider: "m", fig_dominee: "m", fig_punk: "m", fig_burgeres: "f", fig_vrouw: "f" };
 function assignWalkers() {
   walkTurn = S.t; walkMap = [];
-  const pool = S.people.filter(p => (free(p) || p.status === "im") && !p.family).sort(() => R() - 0.5);
+  const tod = envFor().tod;
+  const pool = S.people.filter(p => (free(p) || p.status === "im") && !p.family && outNow(p, tod)).sort(() => R() - 0.5);
   const used = new Set();
   for (let i = 0; i < 32; i++) {
     const fig = world.walkerFig(i); const sx = FIGSEX[fig];
@@ -892,6 +938,7 @@ function personView(el, p) {
    <dl><dt>Lives</dt><dd><a data-b="${b.id}">${esc(b.name)}</a></dd><dt>Works</dt><dd>${p.work && Bd(p.work) ? `<a data-b="${p.work}">${esc(work)}</a>` : esc(work)}</dd><dt>Attitude</dt><dd>${hostility(p)}</dd>${p.secretIM ? "" : `<dt>File</dt><dd><span class="cbar"><i style="width:${pct}%"></i></span> ${pct}%</dd>`}</dl></div>
    ${stamp ? `<div class="fstamp">${esc(stamp)}</div>` : ""}</div>
    <div class="vita">${esc(vitaOf(p))}</div>
+   ${(() => { const r = lifeRows(p); return r ? `<div class="kicker">Daily life</div><dl class="lifebox">${r}</dl>` : ""; })()}
    ${p.secretIM ? `<div class="fstamp big">GESPERRT</div>` : ""}
    <div class="advice">${personAdvice(p)}</div>
    ${erBox}${caseBox}${imBox}
@@ -928,6 +975,8 @@ function buildingView(el, id) {
   el.innerHTML = `<div class="kicker">${b.res ? "Residential" : "Workplace"}</div><h2>${esc(b.name)}</h2><p class="who">${esc(b.desc)}</p>
     ${inside ? `<div class="acts one"><button class="act in" id="goIn"><b>${b.res ? "Into the stairwell" : "Go inside"} <em>free</em></b><span>${{ kollwitz: "Letterboxes, the Hausbuch, your own flat.", lychener: "The Hausbuch, and the Konspirative Wohnung „Linde“ on the third floor.", greif: "Letterboxes, the Hausbuch, the lift.", dimi: "Letterboxes, the Hausbuch, thin walls.", cafe: "Listen in at the tables. Talk to the barman.", konsum: "Queues, gossip and Bückware under the counter." }[id]}</span></button></div>` : ""}
     <div class="acts"><button class="act ${S.bugs[id] ? "danger" : ""}" id="bugBtn" ${!S.bugs[id] && (S.mk < 2 || pool() >= bugCap()) ? "disabled" : ""}><b>${S.bugs[id] ? "Remove bugs" : "Order bugs"}</b><span>${S.bugs[id] ? "frees the equipment" : `2 MP · Abteilung 26 installs them · transcripts every turn · ${pool()}/${bugCap()} in use`}</span></button></div>
+    ${(() => { const tod = envFor().tod; const here = S.people.filter(p => (free(p) || p.status === "im") && !p.family && whereNow(p, tod) === id && (p.pages >= 5 || p.status === "im" || p.home === id || p.work === id)); return here.length ? `<div class="kicker">Here now <small class="muted">· ${esc(TOD_L[tod].toLowerCase())}</small></div>${here.map(p => personRow(p)).join("")}` : ""; })()}
+    ${(() => { const g = res.filter(p => GONE.includes(p.status)); return b.res && g.length ? `<p class="note">${g.length} flat${g.length > 1 ? "s" : ""} with a paper seal on the door or a new name in the Hausbuch: ${g.map(p => esc(p.name)).join(", ")}.</p>` : ""; })()}
     ${res.length ? `<div class="kicker">Residents</div>${res.map(p => personRow(p)).join("")}` : ""}
     ${wrk.length ? `<div class="kicker">Works here</div>${wrk.map(p => personRow(p)).join("")}` : ""}`;
   el.querySelector("#bugBtn").onclick = () => ACT.bug(id);
@@ -988,7 +1037,7 @@ function cartotheek(el) {
   draw();
 }
 
-const KLAB = { im: "IM report", bug: "Bug", warn: "Warning", info: "Info", case: "Case" };
+const KLAB = { im: "IM report", bug: "Bug", warn: "Warning", info: "Info", case: "Case", life: "District" };
 function firstLine(t) {
   const s = String(t || "").trim(), l = s.split("\n")[0];
   const m = l.match(/^.{24,}?[.!?’)](?=\s|$)/); let f = (m ? m[0] : l).trim();
@@ -1159,7 +1208,8 @@ function walkerCard(i) {
     const t = w.anon === "vopo" ? "A Volkspolizist checks the papers of a Trabant driver. He salutes you without quite knowing why." : w.anon === "stasi" ? "A man in a leather coat. He looks at you, you look at him. Colleagues. Neither of you nods." : `Someone you don't know ${rand(DAILY)}`;
     return modal(`<div class="kicker">On the street</div><h1>${w.anon === "vopo" ? "Volkspolizei" : w.anon === "stasi" ? "A colleague?" : "A passer-by"}</h1><div class="result">${esc(t)}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); world.selectWalker(null); });
   }
-  const mood = p.status === "im" ? `IM „${p.code}“. Nods at you, a fraction too quickly.` : p.fear > 40 ? "Sees you and crosses the street." : p.dis > 50 ? "Looks straight through you." : `${p.fn} ${rand(DAILY)}`;
+  const dest = whereNow(p, envFor().tod), going = dest !== p.home && dest !== "street" ? ` On the way to ${placeName(dest)}.` : "";
+  const mood = (p.status === "im" ? (p.suspected ? `IM „${p.code}“. Doesn't look at you. Doesn't look at anyone.` : `IM „${p.code}“. Nods at you, a fraction too quickly.`) : p.owes ? `${p.fn} raises a hand to you from across the street. Means it.` : p.goal && p.goal.k === "rise" && p.goal.seen ? `${p.fn} greets you a fraction too warmly.` : p.hide > S.t ? `${p.fn} sees you and checks the street behind ${obj(p)}.` : p.fear > 40 ? "Sees you and crosses the street." : p.dis > 50 ? "Looks straight through you." : `${p.fn} ${rand(DAILY)}`) + going;
   const talked = S.talked[p.id], er = S.errands.find(x => x.pid === p.id);
   modal(`<div class="kicker">On the street · ${esc(Bd(p.home).name)}</div><h1>${esc(p.name)}</h1><div class="who">${esc(p.job)}, ${p.age}</div><div class="result">${esc(mood)}</div>
     ${er ? `<p class="note">${esc(p.fn)} is still waiting for the favour you promised: ${esc(ERRANDS[er.k].t.toLowerCase())}.</p>` : ""}

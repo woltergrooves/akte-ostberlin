@@ -896,7 +896,14 @@ export function createWorld(container, H, M = {}) {
     m.visible = false; D.add(m);
     let frac = 0, mfsFrac = 0, tick = 0;
     const set = (i, v) => { if (on[i] === v) return; on[i] = v; m.setMatrixAt(i, v ? mats[i] : zero); m.instanceMatrix.needsUpdate = true; };
-    const want = i => Math.random() < (winSpots[i].mfs ? mfsFrac : frac) ? 1 : 0;
+    const sealed = new Uint8Array(n);
+    const want = i => !sealed[i] && Math.random() < (winSpots[i].mfs ? mfsFrac : frac) ? 1 : 0;
+    // R2: verzegelde flats. Wie weg is (gearresteerd, gevlucht), diens ramen blijven donker, met een papieren zegel.
+    const sealTex = canvasTex(32, 48, (gg, w, h) => { gg.fillStyle = "#15181b"; gg.fillRect(0, 0, w, h);
+      gg.save(); gg.translate(w / 2, h / 2); gg.fillStyle = "#f2ecd8"; [-0.9, 0.9].forEach(a => { gg.save(); gg.rotate(a); gg.fillRect(-w, -5, w * 2, 10); gg.restore(); }); gg.fillStyle = "#c22a1f"; gg.beginPath(); gg.arc(0, 0, 6, 0, 7); gg.fill(); gg.restore(); });   // donker raam, papieren kruis, rood zegel
+    const sm = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ map: sealTex, emissive: 0x2a2620, polygonOffset: true, polygonOffsetFactor: -2 }), 48);
+    sm.userData.noCol = true; sm.raycast = () => {}; sm.frustumCulled = false; sm.count = 0; D.add(sm);
+    const byB = {}; BUILDINGS.forEach(b => { const g = bGroups[b.id]; if (!b.res || !g) return; byB[b.id] = []; winSpots.forEach((w, i) => { if (w.g === g && w.ry === 0 && !w.mfs) byB[b.id].push(i); }); const L = byB[b.id]; for (let k = L.length - 1; k > 0; k--) { const j = (k * 7919 + b.x * 31 + b.z * 17) % (k + 1); [L[k], L[j]] = [L[j], L[k]]; } });
     return {
       env(tod, weather) { frac = { morning: 0.22, dusk: 0.42, night: 0.2 }[tod] || (weather === "rain" || weather === "fog" ? 0.04 : 0); mfsFrac = tod === "day" ? 0 : 0.6;
         m.visible = frac > 0 || mfsFrac > 0; for (let i = 0; i < n; i++) set(i, want(i)); },
@@ -906,6 +913,7 @@ export function createWorld(container, H, M = {}) {
         // televisie: blauwig flakkeren achter een paar ramen ('s avonds en 's nachts)
         if (night) { for (let i = 0; i < n; i++) if (tv[i] && on[i]) { const f = 0.55 + 0.25 * Math.sin(t * 9 + i) * Math.sin(t * 3.7 + i * 2); m.setColorAt(i, _c.setRGB(f * 0.55, f * 0.7, f)); } m.instanceColor.needsUpdate = true; }
       },
+      seal(gone) { sealed.fill(0); let c = 0; Object.entries(gone || {}).forEach(([bid, k]) => { (byB[bid] || []).slice(0, Math.min(12, k * 2)).forEach(i => { if (c >= 48) return; sealed[i] = 1; set(i, 0); sm.setMatrixAt(c++, mats[i]); }); }); sm.count = c; sm.instanceMatrix.needsUpdate = true; },
       resetTv() { for (let i = 0; i < n; i++) if (tv[i]) m.setColorAt(i, base[i]); if (m.instanceColor) m.instanceColor.needsUpdate = true; },
     };
   })();
@@ -1572,6 +1580,7 @@ export function createWorld(container, H, M = {}) {
     walkers.forEach((p, i) => { p.visible = !(few && i % 2 === 1); });
   }
 
+  let sealKey = "";
   // ======================= API =======================
   return {
     setMode(m, instant) { if (mode === "office" && m === "district" && !instant && !film) { fly = { t: 0, p0: oCam.position.clone(), z0: dCam.zoom, z1: Math.min(3.2, dCam.zoom * 2.6) }; labelsEl.style.opacity = "0"; if (hands.holding()) hands.phoneDown(); } mode = m; controls.enabled = m === "district"; labelsEl.dataset.mode = m; if (m !== "interior") { IN = null; } if (m !== "district") walkSel = null; setWalking(walking); if (m !== "district") actBtn.classList.remove("on"); },
@@ -1602,6 +1611,7 @@ export function createWorld(container, H, M = {}) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
+      { const k = JSON.stringify(gone || {}); if (k !== sealKey) { sealKey = k; winLit.seal(gone); } }
       smokeW.forEach(s => s.visible = !!wtr);
       BUILDINGS.forEach(b => {
         const g = bGroups[b.id]; g.userData.bug.visible = !!(bugs && bugs[b.id]);

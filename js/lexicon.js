@@ -12,6 +12,7 @@ export const RULES = [
     ["ok", "Writing an Eingabe (petition)", "Every citizen had the right to send complaints and petitions to the authorities, and many did: about flats, heating, cars. A complaint about the system itself was treated very differently."],
     ["no", "Criticising the state in public", "Jokes about the leadership were common in private. Said loudly in the canteen, or written on a wall, they could lead to a warning interview, a lost job or §220."],
     ["grey", "Church gatherings and peace groups", "Religion was allowed, and the Protestant church was the only large organisation not run by the Party. Inside church buildings, groups could meet. Once they went out on the street, they were arrested."],
+    ["grey", "Denouncing a neighbour", "Nobody had to be an IM to inform. Letters ‘from a vigilant citizen’ reached the police, the Party and the Ministry every week, about noise, West money, a bigger flat that might become free. Some were true. Most wanted something."],
     ["no", "Contact with Western organisations", "‘Ungesetzliche Verbindungsaufnahme’ (§219): passing information to Western journalists or groups that could ‘harm the interests of the GDR’."],
   ] },
   { cat: "Travel and leaving", items: [

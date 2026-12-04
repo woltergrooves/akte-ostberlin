@@ -13,7 +13,7 @@ export const STORY = {
   }],
   "1983-jun": [{
     id: "brandt", via: "dossier", person: "brandt", title: "The grumbling mechanic", who: "Dieter Brandt, 34, car mechanic — VEB Bergmann-Borsig",
-    src: "IM „Rose“", text: "Brandt tells jokes about the General Secretary in the canteen. Listens to RIAS in the evenings. Said: ‘In ten years none of this will be left.’ Otherwise: good at his job, popular with colleagues.",
+    src: "IM „Rose“", text: "Brandt tells jokes about the General Secretary in the canteen. {sec:brandt} Said: ‘In ten years none of this will be left.’ Otherwise: good at his job, popular with colleagues.",
     choices: [
       { t: "File it away", d: "Jokes are not a crime.", e: { g: -4, c: 2 }, flag: "brandtSpared", r: "You put the report at the bottom of the pile. Kessler frowns when he sees the empty column.", fate: ["brandt", "Read his file in 1992: three pages, then nothing. ‘Someone let me go,’ he said."] },
       { t: "Warning interview", d: "Give him a fright. Small, effective.", e: { g: 3, c: -4, o: -1 }, flag: "brandtWarned", fx: (S, A) => { A.p("brandt").dis -= 10; A.p("brandt").fear += 30; }, r: "Two men in leather coats wait for Brandt at the factory gate. He stops telling jokes.", fate: ["brandt", "Stayed a mechanic. Only told his children about the ‘conversation’ after 1990. Slept badly for years."] },
