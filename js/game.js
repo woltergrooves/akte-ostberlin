@@ -826,10 +826,14 @@ function refresh() {
   if (phone > 0 && world.getMode() === "office" && !$("#modal").classList.contains("open")) startRing(); else stopRing();
   world.setOffice({ folders: unread + pend("dossier"), caseOpen: !!S.case, date: T.label.split(" ").slice(0, -1).join(" ").replace(/^\d+ /, m => m), month: String(T.y), badges: { telefoon: phone ? "!" : "", dossiers: (unread + pend("dossier")) || "", gezin: pend("gezin") ? "!" : "", onderzoek: S.case ? `${S.case.turns} t.` : "", typemachine: "" } });
   const ims = {}; S.people.filter(p => p.status === "im").forEach(p => ims[p.home] = (ims[p.home] || 0) + 1);
-  const info = {}; BUILDINGS.forEach(b => { let t = ""; if (S.bugs[b.id]) t += " "; if (ims[b.id]) t += ` <b style="background:#2f5a8a">IM ${ims[b.id]}</b>`; const sus = S.people.filter(p => p.home === b.id && free(p) && !p.family && !p.secretIM && evidence(p)).length; if (sus) t += ` <b>${sus} susp.</b>`; if (S.case && S.case.shown.includes("place") && S.case.home === b.id) t += " <b>!</b>"; info[b.id] = t; });
+  // R3b: wat de kaart van bovenaf toont hangt af van het filter (zelfde filters als het stadsplan)
+  const f = planFilter, tod0 = envFor().tod, info = {}, spI = {}, spD = {};
+  BUILDINGS.forEach(b => { let t = ""; if (S.bugs[b.id] && (!f || f === "bugs")) t += " "; if (ims[b.id] && (!f || f === "ims")) t += ` <b style="background:#2f5a8a">IM ${ims[b.id]}</b>`; const sus = S.people.filter(p => p.home === b.id && free(p) && !p.family && !p.secretIM && evidence(p)).length; if (sus && (!f || f === "sus")) t += ` <b>${sus} susp.</b>`; if (S.case && S.case.shown.includes("place") && S.case.home === b.id) t += " <b>!</b>"; if (f === "now") { const n = S.people.filter(p => (free(p) || p.status === "im") && !p.family && !p.secretIM && whereNow(p, tod0) === b.id).length; if (n) t += ` <b style="background:#2f6a1c">${n} here</b>`; } info[b.id] = t; });
+  SPOTS.forEach(sp => { const k = "s:" + sp.id; if (!spotOpen(sp, S, T) || (f && f !== "fun" && f !== "now")) spD[k] = 1; if (f === "now") { const n = S.people.filter(p => (free(p) || p.status === "im") && !p.family && !p.secretIM && whereNow(p, tod0) === sp.id).length; if (n) spI[k] = ` <b>${n}</b>`; } });
+  mapBar();
   const mo = monthOf(T); const env = envFor(); world.setSky(env);
   const gone = {}; S.people.forEach(p => { if (GONE.includes(p.status) && !(S.life && S.life.taken[p.id])) gone[p.home] = (gone[p.home] || 0) + 1; });
-  world.setDistrict({ gone, planet: S.t >= turnIndex("1987-okt"), info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: mo === 3 || mo === 4, fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
+  world.setDistrict({ spots: spI, spotsDim: spD, gone, planet: S.t >= turnIndex("1987-okt"), info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: mo === 3 || mo === 4, fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
   world.setClip(S.clips && S.clips[T.key] || null);
   world.setNews((T.news.find(n => n[0] === "ND" || n[0] === "AK") || ["", "Plan fulfilled: our factories report record figures."])[1]);
   world.setPinboard({ cards: S.people.filter(p => !p.secretIM && Object.keys(p.known).length).length, threads: S.links.filter(l => l.found).length });
@@ -983,6 +987,7 @@ function buildingView(el, id) {
     ${(() => { const g = res.filter(p => GONE.includes(p.status)); return b.res && g.length ? `<p class="note">${g.length} flat${g.length > 1 ? "s" : ""} with a paper seal on the door or a new name in the Hausbuch: ${g.map(p => esc(p.name)).join(", ")}.</p>` : ""; })()}
     ${res.length ? `<div class="kicker">Residents</div>${res.map(p => personRow(p)).join("")}` : ""}
     ${wrk.length ? `<div class="kicker">Works here</div>${wrk.map(p => personRow(p)).join("")}` : ""}`;
+  if (!world.walking()) { const wb = document.createElement("div"); wb.className = "acts one"; wb.innerHTML = `<button class="act" id="wayB"><b>Walk there <em>free</em></b><span>Street level, with a beacon over the door.</span></button>`; el.querySelector(".acts").after(wb); wb.querySelector("#wayB").onclick = () => walkThere(b.x * 9.5, b.z * 9.5 + 3.4, b.name); }
   el.querySelector("#bugBtn").onclick = () => ACT.bug(id);
   const gi = el.querySelector("#goIn"); if (gi) gi.onclick = () => enterInterior(INSIDE[id], id);
   bindRows(el);
@@ -1739,7 +1744,6 @@ async function boot() {
       if (k === "boek") return handbook("regels");
     },
     onBuilding: id => { if (S && !S.over) openBuilding(id); },
-    onMapBtn: () => { if (S && !S.over) openPlan(); },
     onInterior: k => onInterior(k),
     onWalker: i => { if (S && !S.over) walkerCard(i); },
     canIdle: () => !!S && !S.over && !$("#modal").classList.contains("open") && !$("#sheet").classList.contains("open") && !$("#title").classList.contains("open") && !$("#kader")?.classList.contains("open"),
@@ -1748,7 +1752,7 @@ async function boot() {
   $("#sheetClose").onclick = closeSheet; $("#sheetBack").onclick = back;
   $("#modal").onclick = e => { if (e.target.id === "modal" && !$("#modal").dataset.lock) closeModal(); };
   $("#navOffice").onclick = () => { closeSheet(); setMode("office"); };
-  $("#navWijk").onclick = () => { closeSheet(); viewChooser(); };
+  $("#navWijk").onclick = () => { closeSheet(); goAerial(); };
   $("#navCart").onclick = () => sheet(e => cartotheek(e));
   $("#navEnd").onclick = confirmEnd;
   $("#coach").onclick = () => { if (coachStep && coachStep.go) coachStep.go(); };
@@ -1784,7 +1788,7 @@ function spotHere(id) { return S.people.filter(p => (free(p) || p.status === "im
 function landmarkView(id) {
   const l = LANDMARKS.find(x => x.id === id); if (!l) return; sfx.paper();
   const near = SPOTS.filter(sp => Math.abs(sp.at[0] - l.x) < 0.9 && Math.abs(sp.at[1] - l.z) < 0.9);
-  modal(`<div class="kicker">Prenzlauer Berg</div><h1>${esc(l.name)}</h1><div class="result">${esc(l.desc)}</div>${near.map(sp => `<button class="ch" data-s="${sp.id}"><b>${esc(sp.name)}</b><span>${esc(sp.desc)}</span></button>`).join("")}<button class="next" id="nx">Walk on</button>`, m => { m.querySelector("#nx").onclick = closeModal; m.querySelectorAll("[data-s]").forEach(b => b.onclick = () => spotView(b.dataset.s)); });
+  modal(`<div class="kicker">Prenzlauer Berg</div><h1>${esc(l.name)}</h1><div class="result">${esc(l.desc)}</div>${near.map(sp => `<button class="ch" data-s="${sp.id}"><b>${esc(sp.name)}</b><span>${esc(sp.desc)}</span></button>`).join("")}<button class="next" id="nx">Walk on</button>${world.walking() ? "" : wayBtn(l.x * 9.5, l.z * 9.5 + 3.6, l.name)}`, m => { m.querySelector("#nx").onclick = closeModal; bindWay(m); m.querySelectorAll("[data-s]").forEach(b => b.onclick = () => spotView(b.dataset.s)); });
 }
 const SH = {
   get T() { return turn(); }, here: spotHere,
@@ -1819,13 +1823,13 @@ const SH = {
 };
 function spotView(id) {
   const sp = spotById(id); if (!sp || !S || S.over) return; sfx.paper(); tutDone(99);
-  if (!spotOpen(sp, S, turn())) return modal(`<div class="kicker">Feierabend</div><h1>${esc(sp.name)}</h1><div class="result">${esc(spotClosedLine(sp, turn()))}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = closeModal);
+  if (!spotOpen(sp, S, turn())) return modal(`<div class="kicker">Feierabend</div><h1>${esc(sp.name)}</h1><div class="result">${esc(spotClosedLine(sp, turn()))}</div><button class="next" id="nx">Walk on</button>${world.walking() ? "" : wayBtn(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name)}`, m => { m.querySelector("#nx").onclick = closeModal; bindWay(m); });
   const C = spotChoices(sp, SH), used = S.used.act;
   const tod = envFor().tod, late = tod === "morning";
   modal(`<div class="kicker">Feierabend · ${esc(TOD_L[tod].toLowerCase())}</div><h1>${esc(sp.name)}</h1><div class="result">${esc(sp.desc)}\n\n${esc(C.intro)}</div>
     ${used ? `<p class="note">You have already had your evening off this turn. Kessler expects you at your desk.</p>` : late ? `<p class="note">It is morning. Come back after work.</p>` : ""}
-    <div class="choices">${C.ch.map((c, k) => `<button class="ch" data-k="${k}" ${used || late || (c.need && !S.inv[c.need]) ? "disabled" : ""}><b>${esc(c.t)} <em class="pct">free</em></b><span>${esc(c.d)}</span></button>`).join("")}</div><button class="next ghost" id="bk">Walk on</button>`, m => {
-    m.querySelector("#bk").onclick = closeModal;
+    <div class="choices">${C.ch.map((c, k) => `<button class="ch" data-k="${k}" ${used || late || (c.need && !S.inv[c.need]) ? "disabled" : ""}><b>${esc(c.t)} <em class="pct">free</em></b><span>${esc(c.d)}</span></button>`).join("")}</div><button class="next ghost" id="bk">Walk on</button>${world.walking() ? "" : wayBtn(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name)}`, m => {
+    m.querySelector("#bk").onclick = closeModal; bindWay(m);
     m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
       const c = C.ch[+b.dataset.k]; S.used.act = true; if (c.need) invAdd(c.need, -1);
       const res = c.go ? c.go() : { r: c.r, e: c.e }; S.stats.leisure = (S.stats.leisure || 0) + 1;
@@ -1834,7 +1838,27 @@ function spotView(id) {
     });
   });
 }
+// --- filterbalk boven de wijk van bovenaf ---
+function mapBar() {
+  let el = $("#abar");
+  if (!el) { el = document.createElement("div"); el.id = "abar"; document.body.appendChild(el); }
+  const k = planFilter + "|" + (S ? S.t : "");
+  if (el._k === k) return; el._k = k;
+  el.innerHTML = `${MAP_FILTERS.map(([f, l]) => `<button data-f="${f}" class="${f === planFilter ? "on" : ""}">${l}</button>`).join("")}<button class="pl" id="abPlan">Stadtplan</button>`;
+  el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { planFilter = b.dataset.f; sfx.click(); refresh(); });
+  el.querySelector("#abPlan").onclick = () => { sfx.click(); openPlan(); };
+}
+// --- route: ‘Walk there’ zet een baken en een pijl op de minikaart ---
+let wayP = null;
+function walkThere(x, z, label) {
+  wayP = { x, z, label }; world.beacon({ x, z }); closeModal(); closeSheet(); closePlan();
+  setMode("district"); world.setWalking(true); try { localStorage.setItem(VIEW_KEY, "walk"); } catch (e) {}
+  toast(`Route set: <b>${esc(label)}</b>. Follow the beacon, or the arrow on the small map.`);
+}
+function wayBtn(x, z, label) { return `<button class="next ghost wayb" data-wx="${x}" data-wz="${z}" data-wl="${esc(label)}">Walk there</button>`; }
+function bindWay(m) { m.querySelectorAll(".wayb").forEach(b => b.onclick = () => walkThere(+b.dataset.wx, +b.dataset.wz, b.dataset.wl)); }
 // --- stadsplan ---
+const MAP_FILTERS = [["", "All"], ["fun", "Free time"], ["now", "Who is where"], ["ims", "Informers"], ["sus", "Suspects"], ["bugs", "Bugs"]];
 let planV = null, planFilter = "", planHits = [];
 function planInfo() {
   const tod = envFor().tod, I = {};
@@ -1847,13 +1871,14 @@ function openPlan() {
   if (!el) {
     el = document.createElement("div"); el.id = "plan"; document.body.appendChild(el);
     el.innerHTML = `<div class="ptop"><div class="pcart"><b>Berlin · Prenzlauer Berg</b><small>Stadtplan 1 : 7 500 · VEB Tourist Verlag</small></div><button id="pX" aria-label="Close">×</button></div>
-      <div class="pfil">${[["", "All"], ["ims", "Informers"], ["sus", "Suspects"], ["bugs", "Bugs"], ["now", "Who is where"]].map(([k, l]) => `<button data-f="${k}">${l}</button>`).join("")}</div>
+      <div class="pfil">${MAP_FILTERS.map(([k, l]) => `<button data-f="${k}">${l}</button>`).join("")}</div>
       <canvas id="pC"></canvas><div class="pzoom"><button id="pIn">+</button><button id="pOut">−</button></div>
-      <div class="pbot"><button id="pWalk">Walk · 3D</button><button id="p3d">From above · 3D</button></div>
+      <div class="pbot"><button id="pWalk">Walk</button><button id="p3d">Tilt · 3D</button><button id="pPaper">Paper map</button></div>
       <div class="pleg"><span><i class="lg y"></i>main road</span><span><i class="lg r"></i>tram</span><span><i class="lg b"></i>U-Bahn</span><span><i class="lg g"></i>park</span><span><i class="lg w"></i>free time</span></div>`;
     el.querySelector("#pX").onclick = closePlan;
     el.querySelector("#pWalk").onclick = () => { closePlan(); world.setWalking(true); try { localStorage.setItem(VIEW_KEY, "walk"); } catch (e) {} };
-    el.querySelector("#p3d").onclick = () => { closePlan(); world.setWalking(false); };
+    el.querySelector("#p3d").onclick = () => { const c = [planV.cx, planV.cz]; goAerial(c[0], c[1]); };
+    el.querySelector("#pPaper").onclick = () => { planPaper = !planPaper; sfx.paper(); drawPlanNow(); };
     el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { planFilter = b.dataset.f; sfx.click(); drawPlanNow(); });
     el.querySelector("#pIn").onclick = () => { planV.s *= 1.35; drawPlanNow(); };
     el.querySelector("#pOut").onclick = () => { planV.s /= 1.35; drawPlanNow(); };
@@ -1868,15 +1893,22 @@ function openPlan() {
     cv.addEventListener("wheel", e => { e.preventDefault(); planV.s = Math.max(1.5, Math.min(14, planV.s * (e.deltaY < 0 ? 1.15 : 0.87))); drawPlanNow(); }, { passive: false });
     window.addEventListener("resize", () => { if (el.classList.contains("open")) drawPlanNow(); });
   }
+  if (world.walking() || world.getMode() !== "district") { world.setWalking(false); setMode("district"); }
   el.classList.add("open"); document.body.classList.add("plan-open"); sfx.paper();
   requestAnimationFrame(() => { const cv = $("#pC"); const r = cv.getBoundingClientRect(); if (!planV) { const pl = world._pl(), f0 = fitView(r.width, r.height); planV = { cx: Math.max(-40, Math.min(40, pl.x)), cz: Math.max(-22, Math.min(22, pl.z)), s: Math.max(f0.s, Math.min(r.width, r.height * 1.3) / (6.5 * 9.5)), rot: 0 }; } drawPlanNow(); });
 }
-function closePlan() { const el = $("#plan"); if (el) el.classList.remove("open"); document.body.classList.remove("plan-open"); }
+function closePlan() { const el = $("#plan"); if (el && el.classList.contains("open")) { el.classList.remove("open"); world.topView(null); } document.body.classList.remove("plan-open"); }
+// District = de wijk van bovenaf, gecentreerd op waar je bent
+function goAerial(x, z) { closePlan(); const pl = world._pl(); world.setWalking(false); try { localStorage.setItem(VIEW_KEY, "map"); } catch (e) {} const fromOffice = world.getMode() === "office"; setMode("district"); const go = () => world.look(x ?? pl.x, z ?? pl.z, 0.85, 0.5); if (fromOffice) setTimeout(go, 1500); else go(); }
+let planPaper = false;
 function drawPlanNow() {
   const cv = $("#pC"); if (!cv || !S) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const pl = world._pl();
-  planHits = drawPlan(g, r.width, r.height, planV, { info: planInfo(), filter: planFilter, planet: S.t >= turnIndex("1987-okt"), player: { x: pl.x, z: pl.z, rot: pl.rot } });
+  planHits = drawPlan(g, r.width, r.height, planV, { over: !planPaper, closed: Object.fromEntries(SPOTS.filter(sp => !spotOpen(sp, S, turn())).map(sp => [sp.id, 1])), info: planInfo(), filter: planFilter, planet: S.t >= turnIndex("1987-okt"), player: { x: pl.x, z: pl.z, rot: pl.rot } });
+  // de 3D-wijk recht van boven, precies onder de kaart: het midden van het canvas = planV.cx/cz
+  const st = $("#stage").getBoundingClientRect(); world.topView({ cx: planV.cx - (r.left + r.width / 2 - st.left - st.width / 2) / planV.s, cz: planV.cz - (r.top + r.height / 2 - st.top - st.height / 2) / planV.s, s: planV.s });
+  const pp = $("#pPaper"); if (pp) pp.textContent = planPaper ? "3D underneath" : "Paper map";
   $("#plan").querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === planFilter));
 }
 // --- minikaart in de loopmodus ---
@@ -1884,14 +1916,19 @@ let miniInfo = null, miniT = 0;
 function miniTick() {
   const show = S && !S.over && world && world.walking() && world.getMode() === "district" && !document.body.classList.contains("plan-open") && !world.inFilm();
   let el = $("#mini");
-  if (!el) { el = document.createElement("canvas"); el.id = "mini"; document.body.appendChild(el); el.onclick = () => { sfx.click(); openPlan(); }; }
+  if (!el) { el = document.createElement("canvas"); el.id = "mini"; document.body.appendChild(el); el.onclick = () => { sfx.click(); goAerial(); }; }
   el.style.display = show ? "block" : "none";
   if (show) {
-    const D = 128, dpr = Math.min(2, window.devicePixelRatio || 1); if (el.width !== D * dpr) { el.width = el.height = D * dpr; }
+    const D = window.innerHeight < 500 ? 112 : 150, dpr = Math.min(2, window.devicePixelRatio || 1); if (el.width !== D * dpr) { el.width = el.height = D * dpr; }
     const g = el.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); const pl = world._pl();
     if (!miniInfo || ++miniT % 20 === 0) miniInfo = planInfo();
     g.save(); g.beginPath(); g.arc(D / 2, D / 2, D / 2 - 2, 0, 7); g.clip();
     drawPlan(g, D, D, { cx: pl.x, cz: pl.z, s: 2.3, rot: pl.yaw || 0, mini: true }, { info: miniInfo, planet: S.t >= turnIndex("1987-okt"), player: { x: pl.x, z: pl.z, rot: pl.rot } });
+    // route: doel op de kaart, of een pijl op de rand als het verder weg is
+    if (wayP) { const dx = wayP.x - pl.x, dz = wayP.z - pl.z, dist = Math.hypot(dx, dz), c = Math.cos(pl.yaw || 0), sn = Math.sin(pl.yaw || 0);
+      if (dist < 3) { wayP = null; world.beacon(null); toast("You are there."); }
+      else { let sx = (dx * c - dz * sn) * 2.3, sy = (dx * sn + dz * c) * 2.3; const L = Math.hypot(sx, sy), lim = D / 2 - 12; const out = L > lim; if (out) { sx *= lim / L; sy *= lim / L; }
+        g.save(); g.translate(D / 2 + sx, D / 2 + sy); if (out) { g.rotate(Math.atan2(sy, sx)); g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, -7); g.lineTo(-6, 7); g.closePath(); } else { g.beginPath(); g.arc(0, 0, 6, 0, 7); } g.fillStyle = "#f2b01e"; g.fill(); g.strokeStyle = "#2a2620"; g.lineWidth = 2; g.stroke(); g.restore(); } }
     g.restore(); g.beginPath(); g.arc(D / 2, D / 2, D / 2 - 2, 0, 7); g.strokeStyle = "#2a2620"; g.lineWidth = 3; g.stroke();
     // noordpijl op de rand
     const yw = pl.yaw || 0, ax = D / 2 + Math.sin(yw) * (D / 2 - 9), ay = D / 2 - Math.cos(yw) * (D / 2 - 9);

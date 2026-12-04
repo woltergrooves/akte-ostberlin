@@ -1,9 +1,9 @@
 // ===================== 3D: kantoor + wijk (Three.js) =====================
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { BUILDINGS, SLOGANS, LANDMARKS } from "./data.js";
+import { BUILDINGS, SLOGANS, LANDMARKS, STREET_H, vName } from "./data.js";
 import { buildLandmark, buildHochbahn, buildSpots } from "./landmarks.js";
-import { SPOTS } from "./spots.js";
+import { SPOTS, SPOT_ICON } from "./spots.js";
 import { drawPlan } from "./plan.js";
 import { instance } from "./assets.js";
 import { buildInterior, radioModel } from "./interiors.js";
@@ -1305,7 +1305,7 @@ export function createWorld(container, H, M = {}) {
     return el;
   }
   const v = new THREE.Vector3();
-  let officeBadges = {};
+  let officeBadges = {}, spotInfo = {}, spotDim = {};
   let bInfo = {};
   // eenvoudige ontwarring: labels die elkaar raken schuiven omlaag
   function declutter(list) {
@@ -1339,7 +1339,13 @@ export function createWorld(container, H, M = {}) {
       declutter(pend);
     } else {
       const LC = walking && !film ? wCam : dCam, far = (x, z, r) => walking && !film && Math.hypot(x - PL.x, z - PL.z) > r;
-      SPECIAL.forEach(sp => { if (far(sp.anchor.x, sp.anchor.z, 14)) return; v.copy(sp.anchor).project(LC); const el = labelEl("b:" + sp.id, sp.label, "sm"); if (v.z > 1) return; el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
+      // R3b: van bovenaf de straatnamen op de straat, zoals op het stadsplan (niet aanklikbaar)
+      if (!walking && !film) { const sl = [];
+        for (let i = -5; i <= 4; i++) { const x = (i + 0.5) * CELL; [-2.45 * CELL, 0.95 * CELL].forEach(z => sl.push([`st:v${i}:${z}`, vName(i, z), x, z, x, z + 3, [0, 5, 8].includes(i + 5)])); }
+        for (let j = -3; j <= 2; j++) { const z = (j + 0.5) * CELL; [-3 * CELL, 2 * CELL].forEach(x => sl.push([`st:h${j}:${x}`, STREET_H[j + 3], x, z, x + 3, z, j === -2])); }
+        sl.forEach(([id, name, x, z, x2, z2, main]) => { v.set(x, 0.05, z).project(LC); if (v.z > 1) return; const ax = (v.x + 1) / 2 * w, ay = (1 - v.y) / 2 * h; if (ax < -40 || ax > w + 40 || ay < 60 || ay > h - 40) return; v.set(x2, 0.05, z2).project(LC); const bx = (v.x + 1) / 2 * w, by = (1 - v.y) / 2 * h; let ang = Math.atan2(by - ay, bx - ax); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
+          const el = labelEl(id, name, "street" + (main ? " main" : "")); el.style.display = "block"; el.style.transform = `translate(${ax}px,${ay}px) translate(-50%,-50%) rotate(${ang}rad)`; }); }
+      SPECIAL.forEach(sp => { if (far(sp.anchor.x, sp.anchor.z, 14)) return; v.copy(sp.anchor).project(LC); const isSpot = sp.id.startsWith("s:"), isL = sp.id.startsWith("l:"); const extra = spotInfo[sp.id] || ""; const el = labelEl("b:" + sp.id, isSpot ? `<i class="pi">${SPOT_ICON[sp.id.slice(2)] || "•"}</i>${sp.label}${extra}` : sp.label, isSpot ? "pin" + (spotDim[sp.id] ? " dim" : "") : isL ? "sm lm" : "sm"); if (v.z > 1) return; el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
       // fase 5: bewoners met naam: wie in je kartotheek staat, krijgt in de loopmodus een naamkaartje als je dichtbij bent
       if (walking && !film) walkers.forEach((p, i) => { const wi = walkInfo[i]; if (!wi || !wi.name || !p.visible || (walkSel && walkSel.i === i)) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d > 7) return; v.set(p.position.x, 1.75, p.position.z).project(LC); if (v.z > 1) return; const el = labelEl("w:" + i, wi.name, "sm nm" + (wi.hot ? " red" : "")); el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
       if (walkSel) { const p = walkers[walkSel.i]; if (p) { v.set(p.position.x, walking ? 1.6 : 2.1, p.position.z).project(LC); const el = labelEl("w:" + walkSel.i, walkSel.label, "sel"); el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; } }
@@ -1498,8 +1504,9 @@ export function createWorld(container, H, M = {}) {
       interiorTick(dt); IN.update(t, dt); draw(IN.scene, IN.cam);
     } else {
       if (camTw) { camTw.t += dt / camTw.dur; const k = Math.min(1, camTw.t), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; const off = new THREE.Vector3().subVectors(dCam.position, controls.target); controls.target.lerpVectors(camTw.a, camTw.b, e); dCam.position.copy(controls.target).add(off); dCam.zoom = camTw.za + (camTw.zb - camTw.za) * e; dCam.updateProjectionMatrix(); if (k >= 1) { const d = camTw.done; camTw = null; if (d) d(); } }
-      controls.update();
-      { const tg = controls.target, cx = Math.max(-55, Math.min(55, tg.x)), cz = Math.max(-44, Math.min(WALL_Z + 12, tg.z)); if (cx !== tg.x || cz !== tg.z) { dCam.position.x += cx - tg.x; dCam.position.z += cz - tg.z; tg.x = cx; tg.z = cz; } }
+      if (topV) { dCam.position.set(topV.cx, 90, topV.cz + 0.001); dCam.up.set(0, 0, -1); dCam.lookAt(topV.cx, 0, topV.cz); const z = topV.s * (dCam.top - dCam.bottom) / Math.max(1, renderer.domElement.clientHeight); if (Math.abs(dCam.zoom - z) > 1e-4) { dCam.zoom = z; dCam.updateProjectionMatrix(); } controls.target.set(topV.cx, 0, topV.cz); }
+      else controls.update();
+      if (!topV) { const tg = controls.target, cx = Math.max(-55, Math.min(55, tg.x)), cz = Math.max(-44, Math.min(WALL_Z + 12, tg.z)); if (cx !== tg.x || cz !== tg.z) { dCam.position.x += cx - tg.x; dCam.position.z += cz - tg.z; tg.x = cx; tg.z = cz; } }
       cars.forEach(c => { const u = c.userData; const off = d => (u.horiz ? d : -d) * ROAD / 4;
         let ax, ac;
         if (u.turn >= 0) { u.turn += dt * u.speed / 1.6; const k = Math.min(1, u.turn); const o0 = off(u.dir); ax = u.pos + Math.sin(k * Math.PI) * 0.9 * u.dir; ac = u.lane + o0 * Math.cos(k * Math.PI); if (k >= 1) { u.turn = -1; u.dir = -u.dir; } }
@@ -1587,7 +1594,7 @@ export function createWorld(container, H, M = {}) {
     walkers.forEach((p, i) => { p.visible = !(few && i % 2 === 1); });
   }
 
-  let sealKey = "";
+  let sealKey = "", topV = null, topPrev = null;
   // ======================= API =======================
   return {
     setMode(m, instant) { if (mode === "office" && m === "district" && !instant && !film) { fly = { t: 0, p0: oCam.position.clone(), z0: dCam.zoom, z1: Math.min(3.2, dCam.zoom * 2.6) }; labelsEl.style.opacity = "0"; if (hands.holding()) hands.phoneDown(); } mode = m; controls.enabled = m === "district"; labelsEl.dataset.mode = m; if (m !== "interior") { IN = null; } if (m !== "district") walkSel = null; setWalking(walking); if (m !== "district") actBtn.classList.remove("on"); },
@@ -1614,7 +1621,7 @@ export function createWorld(container, H, M = {}) {
       setFolders(n); officeBadges = badges || {}; caseF.visible = !!caseOpen;
       if (calText[0] !== date || calText[1] !== month) { calText = [date, month]; drawCal(); }
     },
-    setDistrict({ bugs, ims, info, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
+    setDistrict({ bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
@@ -1628,14 +1635,20 @@ export function createWorld(container, H, M = {}) {
         while (im.children.length < n) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 6), new THREE.MeshBasicMaterial({ color: 0x3a6db0 })); c.rotation.x = Math.PI; im.add(c); }
         im.children.forEach((c, i) => c.position.set((i - (n - 1) / 2) * 0.55, 0, 0));
       });
-      bInfo = info || {};
+      bInfo = info || {}; spotInfo = spI || {}; spotDim = spotsDim || {};
       if (wtr !== winter) { winter = wtr; groundMat.color.set(winter ? 0xd9d9d4 : 0x5f5a4c); treeMat.color.set(0x3f4e2e); cardMat.map = winter ? leafWinter : leafSummer; cardMat.needsUpdate = true; leaves.forEach(l => l.visible = !winter); SEASON.summer.forEach(m => m.visible = !winter); SEASON.winter.forEach(m => m.visible = winter); coronaMat.opacity = winter ? 0.55 : 0.3; D.fog.color.copy(winter ? fogWinter : fogCol); applyEnv(); }
       if (fin !== finale) { finale = fin; if (fin) { PL.x = 0; PL.z = SUR.Z.fence + 2; PL.rot = 0; PL.yaw = Math.PI; PL.pitch = 0.2; const off = new THREE.Vector3().subVectors(dCam.position, controls.target); controls.target.set(0, 0, WALL_Z + 3); dCam.position.copy(controls.target).add(off); } crowd.visible = fin; fireworks.forEach(f => f.visible = fin); if (!fin) wallSegs.forEach(s => { s.visible = true; s.rotation.set(0, 0, 0); s.position.y = 0; }); else if (!wallSegs[0].rotation.x) wallSegs.forEach(s => s.visible = false); }
     },
     // baken: lichtzuil boven een gebouw (tutorial in de loopmodus), null = uit
+    // R3b: stadsplan met de wijk recht van boven op de achtergrond. v = { cx, cz, s (px per meter) } of null = terug
+    topView(v) {
+      if (v && !topV) { topPrev = { t: controls.target.clone(), p: dCam.position.clone(), z: dCam.zoom }; controls.enabled = false; labelsEl.style.display = "none"; }
+      if (!v && topV) { dCam.up.set(0, 1, 0); controls.target.copy(topPrev.t); dCam.position.copy(topPrev.p); dCam.zoom = topPrev.z; dCam.updateProjectionMatrix(); dCam.lookAt(controls.target); controls.enabled = mode === "district" && !walking; labelsEl.style.display = ""; }
+      topV = v ? { ...v } : null;
+    },
     beacon(id) {
       if (!beaconM) { beaconM = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 40, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); beaconM.userData.noCol = true; D.add(beaconM); }
-      const g = id && bGroups[id]; beaconM.visible = !!g; if (g) beaconM.position.set(g.position.x, 20, g.position.z);
+      const g = id && (typeof id === "object" ? { position: id } : bGroups[id]); beaconM.visible = !!g; if (g) beaconM.position.set(g.position.x, 20, g.position.z);
     },
     select(id) { if (selected && bGroups[selected]) bGroups[selected].userData.ring.visible = false; selected = id; if (id && bGroups[id]) bGroups[id].userData.ring.visible = true; },
     // inzoomen op een getikt gebouw (fase 4): vloeiend naar het gebouw, iets dichterbij

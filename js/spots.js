@@ -23,6 +23,7 @@ export const SPOTS = [
   { id: "planet", name: "Zeiss-Großplanetarium", short: "Planetarium", at: [4, -1.68], face: 0, prop: "post", sign: "PLANETARIUM", sub: "Ernst-Thälmann-Park", bg: "#1f3a63", fg: "#e6ecf4",
     desc: "A silver dome in the new Thälmann-Park, the biggest planetarium in the GDR. Opened for the city's 750th birthday." },
 ];
+export const SPOT_ICON = { konnopke: "W", kino: "▶", kegel: "9", eis: "E", dynamo: "B", planet: "*" };
 export const spotById = id => SPOTS.find(s => s.id === id);
 
 const FILMS = {
