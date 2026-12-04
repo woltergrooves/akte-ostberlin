@@ -420,17 +420,36 @@ function chips(e) {
 }
 const sub = (s, ctx) => ctx ? String(s).replace(/\{Z\}/g, ctx.Z || "He") : s;
 
+// fase 5g: korte kaartjes in plaats van een webpagina. Max. twee zinnen, de rest achter "Full text".
+function brief(t, n = 2) {
+  const para = String(t || "").trim().split(/\n\s*\n/)[0].trim();
+  const parts = para.match(/[^.!?…]+(?:[.!?…]+[’”“'"]?|$)\s*/g) || [para];
+  let out = "";
+  for (let i = 0; i < parts.length && i < n; i++) { out += parts[i]; if (out.length > 150) break; }
+  out = out.trim();
+  if ((out.match(/‘/g) || []).length > (out.match(/’/g) || []).length) out += "’";
+  return out;
+}
+const KIND = { telefoon: ["call", "On the line"], dossier: ["slip", "Report"], gezin: ["note", "At home"] };
+function cardHead(e, q) {
+  const [k, lbl] = q.src === "sat" ? ["slip", "Clipping"] : KIND[e.via] || ["slip", "Report"];
+  const who = (e.who || e.src || "").split(" — ")[0];
+  return { k, html: `<div class="callhd"><i class="led"></i><span>${lbl}</span>${who ? `<b>${esc(who)}</b>` : ""}</div>` };
+}
 function openEvent(q) {
   if (!q || !S.queue.includes(q)) { rerender(); return; }   // al afgehandeld
   const e = ev(q); const ctx = q.ctx;
   const text = sub(ctx && ctx.text ? ctx.text : e.text, ctx);
+  const short = sub(e.short || brief(text), ctx);
   const choices = e.choices.filter(c => !c.cond || c.cond(S));
-  modal(`<div class="stamp">${e.via === "gezin" ? "PRIVATE" : "TOP SECRET"}</div>
-    <div class="kicker">${esc(turn().label)}${e.src ? " · Source: " + esc(e.src) : ""}</div>
-    <h1>${esc(e.title)}</h1>${e.who ? `<div class="who">${esc(e.who)}</div>` : ""}
-    <div class="report">${esc(text)}</div>${e.note ? `<p class="note"><i>${esc(e.note)}</i></p>` : ""}
-    <div class="choices">${choices.map((c, k) => `<button class="ch" data-k="${k}"><b>${esc(c.t)}</b>${c.d ? `<span>${esc(c.d)}</span>` : ""}</button>`).join("")}</div>`,
-    m => { const bs = m.querySelectorAll("button.ch"); bs.forEach(b => b.onclick = () => { bs.forEach(x => x.disabled = true); chooseEvent(q, choices[+b.dataset.k]); }); }, { lock: true });
+  const h = cardHead(e, q);
+  modal(`${h.html}<h1>${esc(e.title)}</h1>
+    <div class="report">${esc(short)}</div>${short.length < text.trim().length - 2 ? `<button class="more">Full text</button>` : ""}
+    <div class="choices row">${choices.map((c, k) => `<button class="ch" data-k="${k}"><b>${esc(c.t)}</b></button>`).join("")}</div>`,
+    m => {
+      const mb = m.querySelector(".more"); if (mb) mb.onclick = () => { m.querySelector(".report").textContent = text; mb.remove(); sfx.paper(); };
+      const bs = m.querySelectorAll("button.ch"); bs.forEach(b => b.onclick = () => { bs.forEach(x => x.disabled = true); chooseEvent(q, choices[+b.dataset.k]); });
+    }, { lock: true, kind: h.k });
 }
 function chooseEvent(q, c) {
   if (!S.queue.includes(q)) return;   // dubbel tikken of oud scherm: niets doen
@@ -448,13 +467,14 @@ function chooseEvent(q, c) {
   showChoice(q, c, e);
 }
 function showChoice(q, c, e) {
-  modal(`<div class="kicker">${esc(turn().label)} · ${esc(c.t)}</div><h1>${esc(e.title)}</h1>
-    <div class="result">${esc(sub(c.r, q.ctx))}</div>${chips(c.e)}<button class="next" id="nx">${c.end ? "Continue →" : "Back to work"}</button>`,
+  const h = cardHead(e, q);
+  modal(`${h.html}<h1>${esc(c.t)}</h1>
+    <div class="result">${esc(sub(c.rs || brief(c.r), q.ctx))}</div>${chips(c.e)}<button class="next" id="nx">${c.end ? "Continue →" : e.via === "telefoon" ? "Hang up" : "Back to work"}</button>`,
     m => m.querySelector("#nx").onclick = () => { closeModal();
       const go = () => { if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => finish()); if (c.end) return finish(c.flag === "fled" ? "overgelopen" : null); if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
       // fase 4: 9 november, de Muur gaat open
       if (e.id === "muur" && !S.flags._mauerFilm) { S.flags._mauerFilm = true; save(); return world.cinematic("mauer", { caption: "<b>9 November 1989 · 23:30</b>Bornholmer Straße. The barrier goes up." }, go); }
-      go(); }, { lock: true });
+      go(); }, { lock: true, kind: h.k });
 }
 // ---------- november 1989: welke dossiers vernietig je? ----------
 function shredPicker(mode, done) {
@@ -759,7 +779,7 @@ function resultSheet(html, e) {
 }
 function modal(html, mount, opt = {}) {
   stopRing();
-  const m = $("#modal"); m.className = "modal open" + (opt.wide ? " wide" : ""); m.dataset.lock = opt.lock ? "1" : "";
+  const m = $("#modal"); m.className = "modal open" + (opt.wide ? " wide" : "") + (opt.kind ? " k-" + opt.kind : ""); m.dataset.lock = opt.lock ? "1" : "";
   $("#modalCard").innerHTML = html; $("#modalCard").scrollTop = 0; if (mount) mount($("#modalCard"));
 }
 function closeModal() { $("#modal").className = "modal"; if (world && world.holding()) world.act("phoneDown"); }

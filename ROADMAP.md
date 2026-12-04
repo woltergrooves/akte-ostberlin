@@ -227,7 +227,10 @@ De belangrijkste blokjes zijn vervangen door echte low-poly modellen. Lukt het l
 - [x] Bureaurol: mankracht = je observatieteam, bugs *bestel* je bij Abteilung 26 (geen ‘Plant bugs’ meer)
 - [x] Fuchs wordt pas genoemd na kennismaking (maart 1987): knipsel-tekst en lek-keuze achter `fuchsMet`
 
-## Fase 5g: Minder menu, meer spel (wens Sam, 4 dec) — VOLGENDE
+## Fase 5g: Minder menu, meer spel (wens Sam, 4 dec) — BEZIG
+
+Keuzes Sam (4 dec): eerst telefoon + gebeurtenissen; mix (voorwerp als ingang, dan een klein papieren kaartje); max. 1–2 zinnen; niets extra.
+- [x] **5g-1 Gebeurtenissen als kaartje** (4 dec): geen schermvullend venster meer maar een kaartje onderin, het kantoor blijft zichtbaar. Telefoon = telexstrook met knipperende lamp, rapport = papiertje met paperclip, thuis = briefje op lijntjespapier. Tekst max. 2 zinnen (`brief()`, of `short`/`rs` in events.js), rest achter ‘Full text’. Keuzes als korte knoppen naast elkaar, zonder uitleg. Resultaat: 2 zinnen + chips, knop ‘Hang up’
 
 Sam: ‘Het is nu vooral menu en teksten, en de menu's zijn net een website.’
 - [ ] Menu's en sheets vervangen door voorwerpen in de wereld: dossiermap die openslaat op het bureau, kaartenbak met fiches, telefoon/telex voor gebeurtenissen, typemachine voor besluiten

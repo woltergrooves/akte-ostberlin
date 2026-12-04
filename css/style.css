@@ -589,3 +589,33 @@ body.walking #labels .lbl3d{opacity:.92}
 .thrrow .thr{flex:none;width:16px;height:4px}
 .thrrow .tx{flex:1}
 .thrrow .tag,.thrrow button.mini{flex:none}
+
+/* ---------- fase 5g: gebeurtenissen als kaartje onderin (telefoon, rapport, briefje) ---------- */
+.modal.k-call,.modal.k-slip,.modal.k-note{align-items:flex-end;background:linear-gradient(transparent 35%,rgba(10,12,8,.55))}
+.modal.k-call #modalCard,.modal.k-slip #modalCard,.modal.k-note #modalCard{max-height:64%;padding:12px 14px 14px;border-top:0;animation:slip .28s steps(5)}
+@keyframes slip{from{transform:translateY(40px) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}
+.callhd{display:flex;align-items:center;gap:7px;font:500 11px var(--head);letter-spacing:2px;text-transform:uppercase;color:var(--ink2);margin-bottom:2px}
+.callhd b{font-weight:500;color:var(--ink);letter-spacing:1px;margin-left:auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.callhd .led{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
+#modalCard .callhd + h1{font-size:21px;padding-right:0;margin:2px 0 6px}
+#modalCard .report{font-size:20px;margin:6px 0 8px;padding:6px 10px}
+#modalCard .result{font-size:16px;margin:4px 0 10px}
+.more{all:unset;cursor:pointer;font:400 16px var(--mono);color:var(--ink2);text-decoration:underline;margin:-2px 0 10px;display:inline-block}
+.choices.row{flex-direction:row;flex-wrap:wrap;gap:7px}
+.choices.row button.ch{flex:1 1 42%;padding:9px 10px;text-align:center;border-left-width:1px;border-bottom:4px solid var(--ink)}
+.choices.row button.ch b{font-size:15px}
+.choices.row button.ch:hover{border-bottom-color:var(--red)}
+/* telefoon: telexstrook met perforatie, rode lamp knippert */
+.modal.k-call #modalCard{background:var(--telex);color:#2a2618;background-image:radial-gradient(circle at 6px 8px,rgba(0,0,0,.28) 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 6px) 8px,rgba(0,0,0,.28) 2.5px,transparent 3px);background-size:100% 16px;padding-left:20px;padding-right:20px}
+.modal.k-call .callhd .led{background:var(--red);box-shadow:0 0 6px var(--red);animation:blink 1s steps(2) infinite}
+.modal.k-call .report{background:transparent;border-left:0;padding:0}
+@keyframes blink{50%{opacity:.25}}
+/* rapport: papiertje met paperclip */
+.modal.k-slip #modalCard{transform:rotate(-.5deg)}
+.modal.k-slip #modalCard::before{content:"";position:absolute;top:-18px;left:24px;width:12px;height:26px;border:2px solid #8a8f96;border-radius:7px;border-bottom-color:transparent}
+.modal.k-slip .callhd .led{background:var(--ink)}
+/* thuis: briefje op lijntjespapier */
+.modal.k-note #modalCard{background:#f4efe0;background-image:repeating-linear-gradient(0deg,transparent 0 25px,rgba(60,90,160,.18) 25px 26px);transform:rotate(.6deg)}
+.modal.k-note .report{font:italic 400 19px/1.35 "EB Garamond",Georgia,serif;background:transparent;border-left:0;padding:0}
+.modal.k-note .callhd .led{background:var(--gold)}
+@media (orientation:landscape) and (max-height:500px){.modal.k-call,.modal.k-slip,.modal.k-note{justify-content:flex-end}.modal.k-call #modalCard,.modal.k-slip #modalCard,.modal.k-note #modalCard{max-width:440px;max-height:100%}}
