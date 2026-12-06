@@ -59,7 +59,7 @@ export function openBook(o) {
         <div class="cv-t">Handbuch</div>
         <div class="cv-s">Handbook for the new Leutnant</div>
         <div class="cv-rule"></div>
-        <div class="cv-f">Ministerium für Staatssicherheit<br>Hauptabteilung XX · Berlin 1983</div>
+        <div class="cv-f">Ministerium für Staatssicherheit<br>Hauptabteilung XX · Berlin 1961</div>
         <div class="cv-nr">Nr. 0047/83</div>
         <button class="cv-open">Open</button>
       </div></div>

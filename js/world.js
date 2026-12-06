@@ -125,7 +125,7 @@ export function createWorld(container, H, M = {}) {
   const labelsEl = document.getElementById("labels");
 
   let mode = "office";
-  let IN = null, interiorBadges = {}, kasOpen = false, curYear = 0;   // binnenruimte, geldkistje, spandoekjaar
+  let IN = null, interiorBadges = {}, kasOpen = false, curYear = 0, curEra = 0;   // binnenruimte, geldkistje, spandoekjaar
   const clock = new THREE.Clock();
 
   // ======================= KANTOOR =======================
@@ -780,6 +780,11 @@ export function createWorld(container, H, M = {}) {
       const gt = ["shop", "GATE", "shop2", "PORTAL", "shop", "GATE"][idx % 6], sn = SHOPS[(idx * 7 + 3) % SHOPS.length];
       oldBlock(g, 4.4, 4.4, 5, base, idx * 77 + 3, gt === "shop" ? sn : gt === "shop2" ? "2:" + sn : gt, true);
     } else if (b.kind === "platte") {
+      // R4: in 1961 (en voor de Dimitroffstraße ook in 1976) stond hier nog een Altbau; beide versies, setDistrict({ era }) wisselt
+      const og = new THREE.Group(); g.add(og); g.userData.eraOld = og; g.userData.newFrom = b.id === "greif" ? 2 : 3;
+      { const fo = mat(0xffffff, { map: facadeOld(0x9a8f80, 5, 5, idx * 31 + 7, null) }), sd = mat(0x8d8474); og.add(box(5.4, 6.2, 3.6, [sd, sd, roofMat, roofMat, fo, fo], 0, 3.1, 0)); og.add(box(0.4, 1, 0.4, mat(0x6a5a4a), 1.6, 6.7, 0.5)); }
+      const pg = new THREE.Group(); g.add(pg); g.userData.eraNew = pg;
+      { const g = pg;
       const t = facadeWBS(base, 11, 10, idx * 51 + 9, idx % 2 ? "#b8642e" : "#6f8a4a"); const m = mat(0xffffff, { map: t }); const roof = tarMat;
       const tE = facadeWBS(base, 11, 4, idx * 51 + 19, "#888"); const mE = mat(0xffffff, { map: tE });
       g.add(box(5.6, 12.4, 3.0, [mE, mE, roof, roof, m, m], 0, 6.2, 0));
@@ -792,6 +797,7 @@ export function createWorld(container, H, M = {}) {
       } else {
         const bn = canvasTex(64, 256, (gg, w, h) => { }, 1); banners.push(bn);
         const bm = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 4.6), lam({ map: bn, side: THREE.DoubleSide })); bm.position.set(-2.82, 6.5, 0); bm.rotation.y = -Math.PI / 2; g.add(bm);
+      }
       }
     } else if (b.kind === "kerk") {
       const brick = canvasTex(128, 128, (gg, w, h) => { gg.fillStyle = "#7d5442"; gg.fillRect(0, 0, w, h); gg.strokeStyle = "#5c3c2e"; for (let yy = 0; yy < h; yy += 8) { gg.beginPath(); gg.moveTo(0, yy); gg.lineTo(w, yy); gg.stroke(); for (let xx = (yy / 8) % 2 * 8; xx < w; xx += 16) { gg.beginPath(); gg.moveTo(xx, yy); gg.lineTo(xx, yy + 8); gg.stroke(); } } gg.fillStyle = "rgba(20,15,10,.25)"; gg.fillRect(0, 0, w, h * 0.3); });
@@ -901,13 +907,13 @@ export function createWorld(container, H, M = {}) {
     let frac = 0, mfsFrac = 0, tick = 0;
     const set = (i, v) => { if (on[i] === v) return; on[i] = v; m.setMatrixAt(i, v ? mats[i] : zero); m.instanceMatrix.needsUpdate = true; };
     const sealed = new Uint8Array(n);
-    const want = i => !sealed[i] && Math.random() < (winSpots[i].mfs ? mfsFrac : frac) ? 1 : 0;
+    const want = i => !sealed[i] && winSpots[i].g.visible !== false && Math.random() < (winSpots[i].mfs ? mfsFrac : frac) ? 1 : 0;
     // R2: verzegelde flats. Wie weg is (gearresteerd, gevlucht), diens ramen blijven donker, met een papieren zegel.
     const sealTex = canvasTex(32, 48, (gg, w, h) => { gg.fillStyle = "#15181b"; gg.fillRect(0, 0, w, h);
       gg.save(); gg.translate(w / 2, h / 2); gg.fillStyle = "#f2ecd8"; [-0.9, 0.9].forEach(a => { gg.save(); gg.rotate(a); gg.fillRect(-w, -5, w * 2, 10); gg.restore(); }); gg.fillStyle = "#c22a1f"; gg.beginPath(); gg.arc(0, 0, 6, 0, 7); gg.fill(); gg.restore(); });   // donker raam, papieren kruis, rood zegel
     const sm = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ map: sealTex, emissive: 0x2a2620, polygonOffset: true, polygonOffsetFactor: -2 }), 48);
     sm.userData.noCol = true; sm.raycast = () => {}; sm.frustumCulled = false; sm.count = 0; D.add(sm);
-    const byB = {}; BUILDINGS.forEach(b => { const g = bGroups[b.id]; if (!b.res || !g) return; byB[b.id] = []; winSpots.forEach((w, i) => { if (w.g === g && w.ry === 0 && !w.mfs) byB[b.id].push(i); }); const L = byB[b.id]; for (let k = L.length - 1; k > 0; k--) { const j = (k * 7919 + b.x * 31 + b.z * 17) % (k + 1); [L[k], L[j]] = [L[j], L[k]]; } });
+    const byB = {}; BUILDINGS.forEach(b => { const g = bGroups[b.id]; if (!b.res || !g) return; byB[b.id] = []; winSpots.forEach((w, i) => { if ((w.g === g || w.g.parent === g) && w.ry === 0 && !w.mfs) byB[b.id].push(i); }); const L = byB[b.id]; for (let k = L.length - 1; k > 0; k--) { const j = (k * 7919 + b.x * 31 + b.z * 17) % (k + 1); [L[k], L[j]] = [L[j], L[k]]; } });
     return {
       env(tod, weather) { frac = { morning: 0.22, dusk: 0.42, night: 0.2 }[tod] || (weather === "rain" || weather === "fog" ? 0.04 : 0); mfsFrac = tod === "day" ? 0 : 0.6;
         m.visible = frac > 0 || mfsFrac > 0; for (let i = 0; i < n; i++) set(i, want(i)); },
@@ -917,7 +923,7 @@ export function createWorld(container, H, M = {}) {
         // televisie: blauwig flakkeren achter een paar ramen ('s avonds en 's nachts)
         if (night) { for (let i = 0; i < n; i++) if (tv[i] && on[i]) { const f = 0.55 + 0.25 * Math.sin(t * 9 + i) * Math.sin(t * 3.7 + i * 2); m.setColorAt(i, _c.setRGB(f * 0.55, f * 0.7, f)); } m.instanceColor.needsUpdate = true; }
       },
-      seal(gone) { sealed.fill(0); let c = 0; Object.entries(gone || {}).forEach(([bid, k]) => { (byB[bid] || []).slice(0, Math.min(12, k * 2)).forEach(i => { if (c >= 48) return; sealed[i] = 1; set(i, 0); sm.setMatrixAt(c++, mats[i]); }); }); sm.count = c; sm.instanceMatrix.needsUpdate = true; },
+      seal(gone) { sealed.fill(0); let c = 0; Object.entries(gone || {}).forEach(([bid, k]) => { (byB[bid] || []).filter(i => winSpots[i].g.visible !== false).slice(0, Math.min(12, k * 2)).forEach(i => { if (c >= 48) return; sealed[i] = 1; set(i, 0); sm.setMatrixAt(c++, mats[i]); }); }); sm.count = c; sm.instanceMatrix.needsUpdate = true; },
       resetTv() { for (let i = 0; i < n; i++) if (tv[i]) m.setColorAt(i, base[i]); if (m.instanceColor) m.instanceColor.needsUpdate = true; },
     };
   })();
@@ -942,7 +948,7 @@ export function createWorld(container, H, M = {}) {
   const SPECIAL = [];
   // R3: vrijetijdsplekken (Konnopke, Colosseum, Kegelbahn, Eisdiele, BFC, planetarium)
   const spotLbl = buildSpots(D, { canvasTex, mat, lam, box, CELL }, dTappables); spotLbl.forEach(x => SPECIAL.push(x));
-  LANDMARKS.forEach(l => SPECIAL.push({ id: "l:" + l.id, label: l.name, anchor: lGroups[l.id].position.clone().add(new THREE.Vector3(0, l.kind === "stadium" ? 9 : l.kind === "tower" ? 12.5 : 4, 0)) }));
+  LANDMARKS.forEach(l => SPECIAL.push({ id: "l:" + l.id, get label() { return l.name; }, anchor: lGroups[l.id].position.clone().add(new THREE.Vector3(0, l.kind === "stadium" ? 9 : l.kind === "tower" ? 12.5 : 4, 0)) }));
   [[-1, 0.5], [2, -0.5], [-3, 1.5], [0, -1.5], [3, 1.5]].forEach(([i, j], k) => { const c = new THREE.Group(); c.add(cyl(0.38, 0.38, 2.2, lam({ map: posterTex }), 0, 1.1, 0, 10)); c.add(cyl(0.46, 0.42, 0.25, mat(0x2f4a3a), 0, 2.3, 0, 10)); c.position.set((i + 0.5) * CELL - SIDE - 0.65, 0, j * CELL + 1.3); D.add(c);
     if (k === 0) { c.scale.setScalar(1.25); c.traverse(m => m.userData.bld = "litfass"); dTappables.push(c); SPECIAL.push({ id: "litfass", label: "Litfaßsäule", anchor: c.position.clone().add(new THREE.Vector3(0, 3.4, 0)) }); } });
   const booth = new THREE.Group(); booth.add(box(0.7, 2, 0.7, mat(0xd9cfa9), 0, 1, 0)); booth.add(box(0.74, 0.25, 0.74, mat(0xd8a92e), 0, 2.1, 0)); booth.add(box(0.5, 1.2, 0.02, lam({ color: 0x2a3238 }), 0, 1.15, 0.36, false)); booth.position.set(0.5 * CELL + SIDE + 0.7, 0, 0.3 * CELL); booth.scale.setScalar(1.2); D.add(booth);
@@ -1621,12 +1627,13 @@ export function createWorld(container, H, M = {}) {
       setFolders(n); officeBadges = badges || {}; caseF.visible = !!caseOpen;
       if (calText[0] !== date || calText[1] !== month) { calText = [date, month]; drawCal(); }
     },
-    setDistrict({ bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
+    setDistrict({ era, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
+      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
       if (lGroups.thaelmann) { const open = !!planet; lGroups.thaelmann.userData.dome.visible = open; lGroups.thaelmann.userData.site.visible = !open; }
-      { const k = JSON.stringify(gone || {}); if (k !== sealKey) { sealKey = k; winLit.seal(gone); } }
+      { const k = curEra + JSON.stringify(gone || {}); if (k !== sealKey) { sealKey = k; winLit.seal(gone); } }
       smokeW.forEach(s => s.visible = !!wtr);
       BUILDINGS.forEach(b => {
         const g = bGroups[b.id]; g.userData.bug.visible = !!(bugs && bugs[b.id]);

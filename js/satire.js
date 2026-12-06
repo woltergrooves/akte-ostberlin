@@ -7,6 +7,22 @@ export const SAT_SRC = { MS: "Der Mauerspecht", MB: "Radio Mauerblick" };
 
 // algemene koppen per jaar: [kop, onderregel]
 const GEN = {
+  1961: [
+    ["East Berlin builds a wall ‘to protect the peace’. Peace not available for comment", "The wall faces the wrong way, say engineers. The government says that is the point."],
+    ["Aerials turned East: viewers now enjoy the full programme of the test card", "The FDJ climbs on roofs for socialism. Several also fall off for it."],
+  ],
+  1962: [
+    ["Conscription arrives in the GDR: ‘Finally, everyone gets to see the border up close’", "Eighteen months. Uniform included. Return ticket not included."],
+    ["Tunnel traffic under Bernauer Straße exceeds the U-Bahn", "The Volkspolizei promises to dig deeper. Literally."],
+  ],
+  1976: [
+    ["Palast der Republik opens with a thousand lamps. Electricity rationed in Prenzlauer Berg", "‘Erich's lamp shop’ is open daily. The rest of the country is open by appointment."],
+    ["Biermann sings in Cologne, the GDR revokes the audience", "A spokesman: ‘He may keep his guitar. We keep the country.’"],
+  ],
+  1977: [
+    ["GDR invents coffee without coffee", "Kaffee-Mix: 51 per cent coffee, 49 per cent patience. Pensioners report the patience tastes better."],
+    ["Youth chants on Alexanderplatz. Volkspolizei confirms: ‘It was the acoustics’", "Officials say the Wall must not go. It has a contract until the year 2000."],
+  ],
   1983: [
     ["East Berlin celebrates Karl Marx Year with record queues", "Organisers confirm the queues were spontaneous. The bananas were not."],
     ["Peace movement in the GDR: ‘Swords to Ploughshares’ badge declared a weapon", "Wearers are asked to remove the badge, the sleeve or, if necessary, the student."],
@@ -94,7 +110,7 @@ export const LEAK_EVENT = {
   ],
 };
 
-const MONTHS = { mrt: 3, jun: 6, sep: 9, dec: 12 };
+const MONTHS = { jan: 1, mrt: 3, apr: 4, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, nov: 11, dec: 12 };
 const pickN = (arr, n) => arr[((n % arr.length) + arr.length) % arr.length];
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] || "");
 

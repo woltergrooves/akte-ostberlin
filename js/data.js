@@ -1,13 +1,40 @@
-// ===================== DATA: Akte — East Berlin 1983–1989 =====================
+// ===================== DATA: Akte — East Berlin 1961–1989 =====================
 // All in-game text is English. German only for period terms (IM, Zersetzung, Kaufhalle, ...).
 
 // Beurten: vier per jaar, extra beurten in 1987 en in de herfst van 1989 (32 in totaal).
 // Elke beurt hoort bij een echte gebeurtenis; datums gecontroleerd met webbronnen (zie ROADMAP.md, fase 3).
 // first = begin jaardoel, review = jaarbeoordeling, winter = sneeuw/kachelrook, flight = vluchtgolf, late = geen losse gebeurtenissen
 const tu = (y, m, key, o = {}) => ({ y, label: `${m} ${y}`, key, ...o });
+// R4: drie hoofdstukken (Akte I–III). ch = hoofdstuk, end = laatste beurt van een hoofdstuk (daarna het tussenstuk).
+// Gecontroleerd (6 dec 2026): grens dicht 13-8-1961 · ontruiming Bernauer Straße vanaf 24-9-1961 (chronik-der-mauer.de, bpb.de) ·
+// FDJ-actie „Blitz kontra NATO-Sender“ sept. 1961 · tanks Checkpoint Charlie 25–28-10-1961 (berlin.de, dhm.de) ·
+// Wehrpflichtgesetz 24-1-1962 (bpb.de) · Peter Fechter 17-8-1962 (chronik-der-mauer.de) · Tunnel 29, 14/15-9-1962 (stiftung-berliner-mauer.de) ·
+// Palast der Republik open 23-4-1976, IX. Parteitag 18–22-5-1976 (bpb.de) · Biermann uitgebürgerd 16-11-1976, protestbrief 17-11,
+// Havemann huisarrest 26-11-1976 (bundesarchiv.de, chronik-der-mauer.de) · Kaffee-Mix vanaf aug. 1977, prijs omlaag in sept. (bundesarchiv.de) ·
+// Alexanderplatz 7-10-1977, „Die Mauer muss weg“ (chronik-der-mauer.de)
+export const CHAPTERS = [
+  { n: 1, roman: "I", title: "The Wall", years: "1961–1962", y0: 1961, start: "1961-aug", age: 21, rank: 0, chief: "Hauptmann Horst Kessler",
+    line: "The border closes overnight. You are twenty-one, and the district is yours." },
+  { n: 2, roman: "II", title: "The Songwriter", years: "1976–1977", y0: 1976, start: "1976-apr", age: 36, rank: 1, chief: "Major Horst Kessler",
+    line: "Fourteen years on. A new palace on the Spree, a new song nobody is allowed to sing." },
+  { n: 3, roman: "III", title: "The Fall", years: "1983–1989", y0: 1983, start: "1983-mrt", age: 43, rank: 2, chief: "Major Horst Kessler",
+    line: "The last years. You don't know yet that they are the last." },
+];
+export const YOU_BORN = 1940;
 export const TURNS = [
-  tu(1983, "March", "1983-mrt", { first: true, winter: true }),
-  tu(1983, "June", "1983-jun"),
+  tu(1961, "August", "1961-aug", { ch: 1, first: true }),             // 13 aug.: de grens gaat dicht
+  tu(1961, "September", "1961-sep", { ch: 1 }),                       // 24 sept.: ontruiming Bernauer Straße
+  tu(1961, "October", "1961-okt", { ch: 1, review: true }),           // 25–28 okt.: tanks bij Checkpoint Charlie
+  tu(1962, "January", "1962-jan", { ch: 1, first: true, winter: true }), // 24 jan.: dienstplicht
+  tu(1962, "August", "1962-aug", { ch: 1 }),                          // 17 aug.: Peter Fechter
+  tu(1962, "September", "1962-sep", { ch: 1, review: true, end: true }), // 14/15 sept.: Tunnel 29
+  tu(1976, "April", "1976-apr", { ch: 2, first: true }),              // 23 april: Palast der Republik
+  tu(1976, "July", "1976-jul", { ch: 2 }),                            // uitreisaanvragen met de Slotakte van Helsinki
+  tu(1976, "November", "1976-nov", { ch: 2, winter: true }),          // 16 nov.: Biermann
+  tu(1976, "December", "1976-dec", { ch: 2, review: true, winter: true }),
+  tu(1977, "August", "1977-aug", { ch: 2, first: true }),             // Kaffee-Mix
+  tu(1977, "October", "1977-okt", { ch: 2, review: true, end: true }), // 7 okt.: Alexanderplatz
+  tu(1983, "March", "1983-mrt", { ch: 3, first: true, winter: true }),
   tu(1983, "September", "1983-sep"),              // 24 sept.: Schwerter zu Pflugscharen in Wittenberg
   tu(1983, "December", "1983-dec", { review: true, winter: true }), // 12 dec.: arrestatie Bohley en Poppe
   tu(1984, "March", "1984-mrt", { first: true, winter: true }),     // uitreisgolf, ±40.000 in 1984
@@ -15,7 +42,6 @@ export const TURNS = [
   tu(1984, "September", "1984-sep"),
   tu(1984, "December", "1984-dec", { review: true, winter: true }),
   tu(1985, "March", "1985-mrt", { first: true, winter: true }),     // 11 maart: Gorbatsjov
-  tu(1985, "June", "1985-jun"),
   tu(1985, "September", "1985-sep"),
   tu(1985, "December", "1985-dec", { review: true, winter: true }),
   tu(1986, "March", "1986-mrt", { first: true, winter: true }),
@@ -28,7 +54,6 @@ export const TURNS = [
   tu(1987, "October", "1987-okt"),                 // 17 okt.: skinheads in de Zionskirche
   tu(1987, "November", "1987-nov", { review: true, winter: true }), // 24/25 nov.: inval Umwelt-Bibliothek
   tu(1988, "January", "1988-jan", { first: true, winter: true }),   // 17 jan.: Liebknecht-Luxemburg
-  tu(1988, "April", "1988-apr"),
   tu(1988, "July", "1988-jul"),                    // 19 juli: Springsteen in Weißensee
   tu(1988, "November", "1988-nov", { review: true, winter: true }), // 19 nov.: Sputnik geschrapt
   tu(1989, "February", "1989-feb", { first: true, winter: true }),  // 5 feb.: Chris Gueffroy
@@ -39,23 +64,36 @@ export const TURNS = [
   { y: 1989, label: "4 November 1989", key: "1989-nov4", late: true, winter: true },
   { y: 1989, label: "9 November 1989", key: "1989-nov", late: true, winter: true },
 ];
+TURNS.forEach(t => { if (!t.ch) t.ch = 3; });
+export const chapterOf = t => CHAPTERS[((TURNS[t] || TURNS[TURNS.length - 1]).ch || 3) - 1];
+export const chapterStart = n => TURNS.findIndex(t => t.ch === n);
 export const turnIndex = key => TURNS.findIndex(t => t.key === key);
 
 // ---------- Nieuws per beurt (fase 3C) ----------
 // Alleen controleerbare feiten, als omschrijving (geen verzonnen letterlijke koppen). Bronnen: ROADMAP.md, fase 3C.
 // src: wie het brengt. ND = Neues Deutschland, AK = Aktuelle Kamera (DDR-tv, 19.30 uur), RIAS/ARD = westelijke zenders.
 export const NEWS = {
+  "1961-aug": [["ND", "‘Reliable protection for the GDR’: since the night of 13 August the sector border is closed. Barbed wire, then concrete blocks."], ["RIAS", "West Berlin is cut off from its hinterland. In Bernauer Straße, people climb out of their windows onto Western pavement."]],
+  "1961-sep": [["RIAS", "In the houses on Bernauer Straße the doors are bricked up, then the windows. From 24 September the tenants are moved out."], ["ND", "The FDJ calls for ‘Blitz kontra NATO-Sender’: aerials pointing West are to be turned round, or come down."]],
+  "1961-okt": [["ARD", "American and Soviet tanks face each other at Checkpoint Charlie on Friedrichstraße (27 October). The next day they pull back."]],
+  "1962-jan": [["ND", "The Volkskammer passes general conscription (24 January). Every young man serves eighteen months in the Nationale Volksarmee."]],
+  "1962-aug": [["RIAS", "An eighteen-year-old bricklayer, Peter Fechter, is shot at the Wall on Zimmerstraße (17 August) and bleeds to death in the strip."], ["ND", "A ‘provocation by West Berlin agents’ at the border, says ND."]],
+  "1962-sep": [["RIAS", "Through a tunnel from a cellar on Bernauer Straße, 29 people reach West Berlin in one weekend (14–15 September)."]],
+  "1976-apr": [["ND", "The Palast der Republik opens on Marx-Engels-Platz (23 April): a thousand lamps, marble, a bowling alley, thirteen restaurants."], ["AK", "Preparations for the IX Party Congress of the SED in the new Palast, 18–22 May."]],
+  "1976-jul": [["RIAS", "Since Helsinki, East Germans quote the Final Act in their applications to leave. The GDR signed it in August 1975."]],
+  "1976-nov": [["ARD", "Wolf Biermann sang in Cologne on 13 November, broadcast in full. On the 16th the GDR revoked his citizenship. He may not come back."], ["ND", "ND: Biermann has ‘forfeited the right to further citizenship’ by his ‘hostile conduct’."]],
+  "1976-dec": [["RIAS", "Twelve leading GDR writers protested on 17 November. More signatures are coming in from all over the country."], ["ARD", "Robert Havemann, Biermann's friend, has been placed under house arrest in Grünheide (26 November)."]],
+  "1977-aug": [["ND", "New ‘Kaffee-Mix’ in the shops: 51 per cent coffee, the rest roasted rye, peas and chicory. Cheaper brands are gone."], ["RIAS", "World coffee prices have tripled. East Berlin is short of hard currency."]],
+  "1977-okt": [["ARD", "On Republic Day (7 October) young people at a concert on Alexanderplatz clash with the Volkspolizei. They chant ‘Die Mauer muss weg!’ Hundreds are arrested."], ["ND", "The price of Kaffee-Mix has been cut (September)."]],
   "1983-mrt": [["ND", "The Karl Marx Year: 14 March marks a hundred years since Marx's death. Ceremonies on every front page."], ["RIAS", "1983 is also a Luther year in the GDR: 500 years since his birth, and the state is taking part."]],
-  "1983-jun": [["RIAS", "Bonn guarantees a loan of one billion Deutschmarks to the GDR (29 June), brokered by Franz Josef Strauß."]],
-  "1983-sep": [["ND", "The TASS version: a Soviet fighter stopped an ‘intruder’ over Sakhalin (1 September). Western radio: a Korean airliner, 269 dead."]],
+  "1983-sep": [["RIAS", "Bonn guaranteed a loan of one billion Deutschmarks to the GDR in June, brokered by Franz Josef Strauß."], ["ND", "The TASS version: a Soviet fighter stopped an ‘intruder’ over Sakhalin (1 September). Western radio: a Korean airliner, 269 dead."]],
   "1983-dec": [["ARD", "The Bundestag votes to station US Pershing II missiles in West Germany (22 November)."], ["AK", "Aktuelle Kamera reports Soviet countermeasures: new missiles on GDR soil."]],
   "1984-mrt": [["RIAS", "Since January the GDR has been letting exit applicants go by the thousand. By the end of the year it will be around 40,000."], ["ND", "Front page: the Leipzig Spring Fair."]],
   "1984-jun": [["ND", "Following Moscow's lead, the GDR is staying away from the Los Angeles Olympics (announced 10 May)."], ["ARD", "East Germans refuse to leave Bonn's Permanent Mission. It closes to visitors (27 June)."]],
   "1984-sep": [["RIAS", "Honecker's planned visit to West Germany has been called off (4 September)."]],
   "1984-dec": [["RIAS", "On the inner German border the last SM-70 automatic firing devices are taken down before the end of the year."]],
   "1985-mrt": [["AK", "Konstantin Chernenko is dead. Mikhail Gorbachev is the new General Secretary in Moscow (11 March)."], ["RIAS", "A US liaison officer, Major Arthur Nicholson, is shot dead by a Soviet sentry near Ludwigslust (24 March)."]],
-  "1985-jun": [["ARD", "On the Glienicke Bridge, 23 prisoners of the East are exchanged for four agents held in the West (11 June)."]],
-  "1985-sep": [["RIAS", "Hansjoachim Tiedge, a group leader in West German counter-espionage in Cologne, has defected to the GDR (19 August)."]],
+  "1985-sep": [["ARD", "In June, on the Glienicke Bridge, 23 prisoners of the East were exchanged for four agents held in the West."], ["RIAS", "Hansjoachim Tiedge, a group leader in West German counter-espionage in Cologne, has defected to the GDR (19 August)."]],
   "1985-dec": [["ND", "Honecker back from a friendship visit to Poland (mid-December)."]],
   "1986-mrt": [["ND", "Preparations for the XI Party Congress of the SED, 17–21 April. Every factory reports its pledges."]],
   "1986-mei": [["ND", "A short TASS report: an accident at the Chernobyl power station (26 April)."], ["ND", "Bonn and East Berlin sign a cultural agreement (6 May)."]],
@@ -67,8 +105,7 @@ export const NEWS = {
   "1987-okt": [["ND", "The amnesty for the 38th anniversary is releasing thousands of prisoners. The death penalty was abolished in July."]],
   "1987-nov": [["RIAS", "In Moscow, Gorbachev calls Stalin's crimes ‘unpardonable’ on the eve of the 70th anniversary of the revolution (2 November)."]],
   "1988-jan": [["AK", "Preparations for the annual Liebknecht–Luxemburg march on Sunday 17 January."]],
-  "1988-apr": [["RIAS", "The church press is being censored as never before: issue after issue of the Protestant weeklies is held back."], ["ND", "After Honecker's talks with Bishop Leich on 3 March, ND printed only a shortened version of the bishop's speech."]],
-  "1988-jul": [["ND", "Border adjustment in Berlin: the Lenné triangle passes to West Berlin (1 July)."]],
+  "1988-jul": [["RIAS", "The church press is being censored as never before: issue after issue of the Protestant weeklies is held back."], ["ND", "After Honecker's talks with Bishop Leich on 3 March, ND printed only a shortened version of the bishop's speech."], ["ND", "Border adjustment in Berlin: the Lenné triangle passes to West Berlin (1 July)."]],
   "1988-nov": [["ND", "Sputnik, the Soviet digest, has been ‘removed from the postal list’ (19 November)."], ["RIAS", "Four pupils of the Carl von Ossietzky school in Pankow were expelled on 30 September over a wall newspaper."]],
   "1989-feb": [["AK", "Honecker in January: the Wall will still be standing in 50 and even in 100 years."]],
   "1989-mei": [["ARD", "Hungary begins dismantling the fence on its border with Austria (2 May)."], ["ND", "Local elections on Sunday 7 May."]],
@@ -96,7 +133,7 @@ export const HOLIDAYS = {
   12: "Christmas. Westpakete in every stairwell",
 };
 // Spandoek op de Plattenbau, per jaar
-export const SLOGANS = { 1983: ["KARL-MARX-", "JAHR", "1983"], 1984: ["35 JAHRE", "DDR"], 1985: ["40. JAHRES-", "TAG DER", "BEFREIUNG"], 1986: ["XI.", "PARTEITAG", "DER SED"], 1987: ["750", "JAHRE", "BERLIN"], 1988: ["ALLES", "ZUM WOHLE", "DES", "VOLKES"], 1989: ["40", "JAHRE", "DDR"] };
+export const SLOGANS = { 1961: ["FÜR DEN", "FRIEDEN", "UND DEN", "SOZIA-", "LISMUS"], 1962: ["DIE DDR", "IST", "UNSER", "STAAT"], 1976: ["IX.", "PARTEITAG", "DER SED"], 1977: ["60 JAHRE", "ROTER", "OKTOBER"], 1983: ["KARL-MARX-", "JAHR", "1983"], 1984: ["35 JAHRE", "DDR"], 1985: ["40. JAHRES-", "TAG DER", "BEFREIUNG"], 1986: ["XI.", "PARTEITAG", "DER SED"], 1987: ["750", "JAHRE", "BERLIN"], 1988: ["ALLES", "ZUM WOHLE", "DES", "VOLKES"], 1989: ["40", "JAHRE", "DDR"] };
 
 // ---------- Verbanden tussen bewoners (prikbord) ----------
 // Elk verband hoort bij een kenmerk: ontdek je het kenmerk, dan kan het verband (draad) zichtbaar worden.
@@ -216,6 +253,8 @@ export const TRAITS = {
   punk: { l: "Goes to punk gigs", dis: 10, sev: 1, law: "§215: rowdyism" },
   loyaal: { l: "Committed SED member", dis: -25 },
   klager: { l: "Writes complaint letters (Eingaben)", dis: 6, sev: 0, law: "Allowed. Eingaben were a right." },
+  grenzg: { l: "Worked in West Berlin until 13 August (Grenzgänger)", dis: 8, lev: 2, sev: 0, law: "No longer possible, not a crime. A black mark on every form." },
+  biermann: { l: "Copies Biermann tapes and lyrics", dis: 12, lev: 1, sev: 1, law: "Banned since 1965. Passing copies on could count as §106." },
   tw1: { l: TYPEWRITERS[0].label, tw: 1 },
   tw2: { l: TYPEWRITERS[1].label, tw: 1 },
   tw3: { l: TYPEWRITERS[2].label, tw: 1 },
@@ -247,7 +286,7 @@ export const STORY_PEOPLE = [
   { id: "lena", fn: "Lena", ln: "Vogt", age: 41, sex: "f", job: "nurse", work: "kliniek", home: "dimi", core: ["westfam"], pool: ["klager", "ausreise", "affaire", "kerk", "rias", "schulden"], temper: 10, loyal: 35 },
   { id: "richter", fn: "Klaus", ln: "Richter", age: 45, sex: "m", job: "history teacher", work: "school", home: "dimi", core: [], pool: ["kerk", "vrede", "samizdat", "rias", "affaire", "drank", "loyaal"], temper: 12, loyal: 30 },
   { id: "jutta", fn: "Jutta", ln: "Lang", age: 38, sex: "f", job: "architect", work: "cafe", home: "kollwitz", core: [], pool: ["samizdat", "milieu", "vrede", "affaire", "westfam", "ausreise"], temper: 20, loyal: 10 },
-  { id: "thomas", fn: "Thomas", ln: "", age: 36, sex: "m", job: "engineer — your brother", work: "fabriek", home: "lychener", traits: ["rias", "klager"], dis: 15, loyal: 40, family: true },
+  { id: "thomas", fn: "Thomas", ln: "", age: 46, sex: "m", job: "engineer — your brother", work: "fabriek", home: "lychener", traits: ["rias", "klager"], dis: 15, loyal: 40, family: true },
   { id: "pohl", fn: "Erich", ln: "Pohl", age: 67, sex: "m", job: "retired railwayman — your neighbour", work: null, home: "kollwitz", core: [], pool: ["loyaal", "westfam", "rias", "klager", "drank", "schulden"], temper: 0, loyal: 70 },
   { id: "micha", fn: "Micha", ln: "Seidel", age: 19, sex: "m", job: "apprentice welder, punk", work: "fabriek", home: "dimi", core: ["punk"], pool: ["vrede", "vlucht", "samizdat", "zwart", "drank", "rias"], temper: 20, loyal: 5 },
 ];
@@ -283,7 +322,7 @@ function assignRoles(people, r) {
   const f = give(pick(fc), "flight");
   if (!f.traits.includes("vlucht")) f.traits.push("vlucht");
   f.traits = f.traits.filter(t => t !== "loyaal");
-  f.flightAt = 14 + Math.floor(r() * 14);   // beurtindex: ergens tussen 1986 en 1989
+  f.flightAt = TURNS.findIndex(t => t.key === "1986-mrt") + Math.floor(r() * 12);   // beurtindex: ergens tussen 1986 en 1989
   // de dubbelspeler: wordt hij IM, dan praat hij met de andere kant
   give(pick(people.filter(p => ok(p) && p.id !== "pohl")), "double");
   // de pamflettenschrijver
@@ -332,6 +371,7 @@ export function generatePeople(seed) {
   people.forEach(p => { if (!p.family) { p.dis = calcDis(p, r); if (p.traits.includes("loyaal")) p.loyal = Math.max(p.loyal, 60); } delete p.temper; });
   return people.map(p => ({
     ...p,
+    by: 1983 - p.age, job83: p.job, tr83: [...p.traits],   // R4: geboortejaar, baan en kenmerken van 1983
     name: p.ln ? `${p.fn} ${p.ln}` : p.fn,
     known: {},          // traitId -> "zeker" | "IM" (onbevestigd)
     status: "vrij",     // vrij | im | gevangen | zersetzt | uitgereisd | gevlucht | overgeplaatst
@@ -344,7 +384,12 @@ export function generatePeople(seed) {
 }
 
 // Pamfletten / anonieme acties — sjablonen
-export const INCIDENTS = [   // from = earliest year in which it fits
+export const INCIDENTS = [   // from = earliest year in which it fits, to = last year (R4)
+  { t: "A leaflet about the Wall", d: "‘They have locked us in and call it peace.’ Handwritten, copied with carbon paper, in letterboxes on Lychener Straße.", from: 1961, to: 1962 },
+  { t: "Chalk on a wall", d: "In white chalk on a house front, a metre high: ‘KZ’. Next to it, smaller: ‘13.8.’", from: 1961, to: 1962 },
+  { t: "A typed poem", d: "A typed poem about ‘a city cut in half like bread’, left on the seats of the 46 tram.", from: 1961, to: 1977 },
+  { t: "Biermann lyrics", d: "Typed song lyrics by the banned songwriter, with ‘Pass it on’ at the bottom. Found in the Kaufhalle and in two stairwells.", from: 1976, to: 1977 },
+  { t: "An open letter", d: "A letter to the Volkskammer quoting the Helsinki Final Act on travel and family, asking readers to retype it.", from: 1976, to: 1977 },
   { t: "An anonymous leaflet", d: "‘We don't want a country where you have to fear your own neighbours.’ Found in letterboxes.", from: 1983 },
   { t: "Slogans on a wall", d: "Painted in white on a facade: ‘GORBI GORBI’. Next to it a typed note with Article 27 of the constitution: freedom of expression.", from: 1987 },
   { t: "A typed call", d: "A call to come to Alexanderplatz on the 7th of the month, against the rigged election result.", from: 1989 },
@@ -372,6 +417,8 @@ export const OVERHEARD = {
   punk: ["‘They're playing in the church on Saturday, don't tell anyone.’"],
   loyaal: ["‘The Party knows what it's doing. End of.’"],
   klager: ["‘I'm writing another Eingabe about the heating. Third time.’"],
+  grenzg: ["‘I had a job in Wedding. Now I sweep the yard at the Konsum.’", "‘Twelve years at Siemens, and they want to know why I'm bitter.’"],
+  biermann: ["(a guitar on a bad tape, a man singing about a Prussian Icarus)", "‘Copy it tonight, I need the tape back by Friday.’"],
   tw: ["(the clatter of a typewriter, for a long time)", "‘The ribbon's nearly gone, and the ‘e’ is crooked again.’"],
 };
 
@@ -434,8 +481,44 @@ export const VITA = [
 ];
 export function vitaOf(p) {
   if (VITA_FIXED[p.id]) return VITA_FIXED[p.id];
-  const by = 1983 - p.age;
+  const by = p.by ?? (1983 - p.age);
   const row = VITA.find(([a, b]) => by >= a && by <= b) || VITA[VITA.length - 1];
   let h = 7; for (const c of p.id + p.fn + p.ln) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return row[2][h % row[2].length];
+}
+
+// ---------- R4: de tijd per hoofdstuk ----------
+// Banen van de verhaalpersonages in Akte I en II (in Akte III de gewone baan).
+const ERA_JOBS = {
+  kuehn: { 1: "curate at the Zionskirche", 2: "pastor" },
+  richter: { 1: "trainee teacher", 2: "history teacher" },
+  lena: { 1: "trainee nurse" },
+  jutta: { 1: "sixth-former at the EOS" },
+  pohl: { 1: "railwayman — your neighbour", 2: "railwayman — your neighbour" },
+  thomas: { 1: "engineering student — your brother" },
+  herta: { 1: "caretaker" },
+};
+const ERA_DROP = { 1: ["punk", "vrede", "milieu", "ausreise", "kindstudie"], 2: ["punk", "vrede", "milieu", "kindstudie"] };
+// kenmerken die bij het hoofdstuk passen: punk en Schwerter zu Pflugscharen bestaan in 1961 nog niet, Grenzgänger wel
+export function eraPerson(p, n, r) {
+  const base = p.tr83 || (p.tr83 = [...p.traits]);
+  if (!p.job83) p.job83 = p.job;
+  p.job = (ERA_JOBS[p.id] || {})[n] || p.job83;
+  if (n === 3) { p.traits = [...base]; return p; }
+  const t = base.filter(x => !ERA_DROP[n].includes(x));
+  const loyal = t.includes("loyaal");
+  if (n === 1 && base.includes("ausreise") && !t.includes("vlucht")) t.push("vlucht");
+  if (n === 1 && !p.family && !loyal && r() < 0.3) t.push("grenzg");
+  if (n === 2 && !p.family && !loyal && (base.includes("samizdat") || r() < 0.15)) t.push("biermann");
+  p.traits = t;
+  return p;
+}
+// gebouwen en plekken die er in 1961/1976 anders uitzagen (de Plattenbauten kwamen pas later)
+const ERA_B = {
+  greif: { 1: { name: "Greifswalder Straße 210", desc: "Grey tenement with two back courtyards and a toilet on the half-landing." } },
+  dimi: { 1: { name: "Dimitroffstraße 88", desc: "Old tenement on the tram line. The plaster comes off in plates." }, 2: { name: "Dimitroffstraße 88", desc: "Old tenement on the tram line, due for demolition. Everyone says so; nobody knows when." } },
+  thaelmann: { 1: { name: "Gasanstalt Dimitroffstraße", desc: "The gasworks: gasometers and the smell of coal gas when the wind turns." }, 2: { name: "Gasanstalt Dimitroffstraße", desc: "The gasworks: gasometers and the smell of coal gas when the wind turns." } },
+};
+export function applyEra(n) {
+  [...BUILDINGS, ...LANDMARKS].forEach(b => { b._o = b._o || { name: b.name, desc: b.desc }; Object.assign(b, b._o, (ERA_B[b.id] || {})[n] || {}); });
 }

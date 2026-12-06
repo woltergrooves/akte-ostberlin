@@ -68,14 +68,19 @@ const STORY_GOALS = {
   kuehn: ["protect", "micha"], richter: ["protect", "micha"], herta: ["child"], anna: ["exit"], jutta: ["publish"],
   micha: ["publish"], brandt: ["flat"], lena: ["protect", "anna"], pohl: ["quiet"],
 };
-export function assignLife(people, links, seed) {
-  const r = makeRng(seed + 31), pick = a => a[Math.floor(r() * a.length)];
+// R4: andere wensen per hoofdstuk (1961: weg, nu het nog kan; 1976: Helsinki in de zak)
+const ERA_GOALS = {
+  1: { lena: ["flee"], kuehn: ["protect"], richter: ["rise"], herta: ["flat"], pohl: ["quiet"], jutta: ["quiet"] },
+  2: { brandt: ["flat"], kuehn: ["protect"], richter: ["protect"], lena: ["exit"], jutta: ["publish"], herta: ["flat"], pohl: ["quiet"] },
+};
+export function assignLife(people, links, seed, era = 3) {
+  const r = makeRng(seed + 31 + era * 101), pick = a => a[Math.floor(r() * a.length)];
   const P = id => people.find(p => p.id === id);
   const lover = p => { const l = links.find(l => l.k === "affaire" && (l.a === p.id || l.b === p.id)); return l ? P(l.a === p.id ? l.b : l.a) : null; };
   people.forEach(p => {
     if (p.family) return;
     let k = null, tgt = null;
-    const sg = STORY_GOALS[p.id];
+    const sg = era === 3 ? STORY_GOALS[p.id] : (ERA_GOALS[era] || {})[p.id];
     if (p.role === "flight") k = "flee";
     else if (p.role === "watcher") k = "quiet";
     else if (sg && (!sg[1] || P(sg[1]))) { k = sg[0]; tgt = sg[1] || null; if (p.id === "kuehn" && r() < 0.5) { const c = people.filter(q => q !== p && has(q, "kerk") && !q.secretIM && q.age < 40); if (c.length) tgt = pick(c).id; } }
@@ -90,6 +95,8 @@ export function assignLife(people, links, seed) {
       if (x < 0.3) { const c = people.filter(q => q !== p && !q.family && !q.secretIM && (q.home === p.home || q.work === p.work) && q.age < p.age); if (c.length) { k = "protect"; tgt = pick(c).id; } }
       if (!k) k = x < 0.6 ? "flat" : x < 0.75 ? "rise" : "quiet";
     }
+    if (k === "protect" && !tgt) { const c = people.filter(q => q !== p && !q.family && !q.secretIM && (q.home === p.home || q.work === p.work || has(q, "kerk")) && q.age < p.age); if (c.length) tgt = pick(c).id; else k = "quiet"; }
+    if (era === 1 && k === "exit") k = "flee";
     p.goal = { k, tgt, prog: Math.round(r() * 30), seen: false };
     p.day = makeRoutine(p, r, k === "love" ? P(tgt) : lover(p));
   });
@@ -106,7 +113,7 @@ export const SECRET_LINE = {
   ausreise: "Has asked colleagues how an exit application works.", affaire: "Leaves early on Tuesdays and does not go home.", schulden: "Owes money to half the canteen.",
   zwart: "Has West marks and knows where to change them.", drank: "Drinks on the job, and more after it.", kindstudie: "Talks about nothing but his son's grades.",
   milieu: "Brought a petition about the air in Bitterfeld to work.", vrede: "Wears a ‘Swords into Ploughshares’ badge under his collar.", samizdat: "Lends out books that are not in any library.",
-  vlucht: "Keeps asking about holidays in Hungary.", punk: "Goes to concerts in church cellars.", loyaal: "Reliable at Party meetings.", klager: "Writes Eingaben about everything.",
+  vlucht: "Keeps asking about holidays in Hungary.", grenzg: "Worked in West Berlin until August and talks about it.", biermann: "Plays Biermann tapes with the window open.", punk: "Goes to concerts in church cellars.", loyaal: "Reliable at Party meetings.", klager: "Writes Eingaben about everything.",
 };
 
 // ---------- de wijk leeft: elke beurt ----------
@@ -270,6 +277,13 @@ function reach(S, h, p, out) {
   }
   if (g.k === "child") { if (!S.life.fired["eos" + p.id]) { S.life.fired["eos" + p.id] = true; h.queue("eos", { pid: p.id }); } return; }
   if (g.k === "protect") { g.prog = 40; return; }
+  if (g.k === "flee" && h.year <= 1962 && p.status === "vrij") {
+    // R4: in 1961/62 is vluchten nog een sprong, een kanaal of een tunnel
+    if (!p.id.startsWith("p") || h.R() < 0.5) { h.addLog(p, "Got as far as the wire at night, and turned back"); g.prog = 40; return; }
+    if (h.R() < 0.6) { p.status = "gevlucht"; h.addLog(p, "Went over the wire at night"); S.fates[p.id] = S.fates[p.id] || `Got across in ${h.year}, at night, with one bag. Sent a postcard from Wedding every Christmas, to an address that no longer answered.`; }
+    else { p.status = "gevangen"; h.addLog(p, "Caught at the wire by the border police"); }
+    return;
+  }
   if (g.k === "flee") { if (p.role !== "flight" && h.year >= 1987 && p.status === "vrij" && h.R() < 0.5) { p.role = "flight"; p.flightAt = h.t + 2 + Math.floor(h.R() * 3); h.addLog(p, "Made up their mind to go"); } g.prog = 50; return; }
   g.prog = 0;
 }

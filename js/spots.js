@@ -27,6 +27,11 @@ export const SPOT_ICON = { konnopke: "W", kino: "▶", kegel: "9", eis: "E", dyn
 export const spotById = id => SPOTS.find(s => s.id === id);
 
 const FILMS = {
+  // R4: DEFA-films in Akte I en II (gecontroleerd 6 dec: Der Fall Gleiwitz première 24-8-1961, Kino Babylon; Königskinder in de bioscoop 7-9-1962; Mama, ich lebe 24-2-1977)
+  1961: ["Der Fall Gleiwitz", "how the SS staged an attack on a German radio station in 1939 to start a war. The première was eleven days after the border closed"],
+  1962: ["Königskinder", "two young lovers in the thirties, one a communist, one not, and a war that keeps them apart"],
+  1976: ["an Indianerfilm with Gojko Mitić", "the Yugoslav who plays every noble chief in the East. The cinema is full of fathers who pretend they came for the children"],
+  1977: ["Mama, ich lebe", "four German soldiers who have gone over to the Red Army in 1944, and are sent back across the front"],
   1983: ["Insel der Schwäne", "a boy from the countryside is moved into a new Plattenbau in Marzahn and hates it. The Party papers did not like it either"],
   1984: ["Erscheinen Pflicht", "a functionary's daughter, an FDJ rally where attendance is compulsory, and a girl who starts to look properly"],
   1985: ["Ete und Ali", "two lads just out of the army, a borrowed motorbike, a village that does not want them back"],
@@ -39,11 +44,14 @@ const FILMS = {
 // is de plek er (nog) in deze beurt?
 export function spotOpen(sp, S, T) {
   if (sp.id === "planet") return S.t >= turnIndex("1987-okt");
+  if (sp.id === "dynamo" && T.y < 1966) return false;
   if (sp.id === "dynamo") return T.y !== 1986 && !(T.y === 1987 && S.t < turnIndex("1987-sep"));
   if (sp.id === "eis") return !T.winter;
   return true;
 }
 export function spotClosedLine(sp, T) {
+  if (sp.id === "planet" && T.y < 1984) return "The gasworks. Gasometers, a fence, and the smell of coal gas when the wind turns.";
+  if (sp.id === "dynamo" && T.y < 1966) return "Floodlights off. No league match here tonight.";
   if (sp.id === "planet") return T.y >= 1986 ? "Behind the fence, a dome is going up. ‘For the 750th,’ says the sign." : "A building site. Nobody will say what for.";
   if (sp.id === "dynamo") return "The Sportpark is being rebuilt. BFC plays its home games elsewhere this season.";
   if (sp.id === "eis") return "Closed for the winter. A cardboard sign: ‘Back in spring’.";
@@ -64,7 +72,7 @@ export function spotChoices(sp, H) {
     case "kino": {
       const f = T.key === "1989-nov" ? ["Coming Out", "tonight's premiere is at the Kino International, not here. The Colosseum shows whatever it showed last week. Nobody is watching anyway"] : FILMS[T.y];
       return {
-        intro: `Tonight at the Colosseum: „${f[0]}“: ${f[1]}. ${meet}`,
+        intro: `Tonight at the Colosseum: ${/^[a-z]/.test(f[0]) ? f[0] : `„${f[0]}“`}: ${f[1]}. ${meet}`,
         ch: [
           { t: "Take Katrin", d: "Family +6, Conscience +2", e: { fam: 6, c: 2 }, r: "In the dark she takes your hand. Afterwards you walk home the long way, along the Hochbahn, and for once you talk about the film and not about work." },
           { t: "Sit at the back and watch the audience", d: "Who laughs at the wrong moment?", go: () => H.watch(here, "kino") },

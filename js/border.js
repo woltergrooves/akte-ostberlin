@@ -91,6 +91,7 @@ export function buildSurroundings(D, K) {
   const grass = mat(0x5d5f45); out.groundMats.push(grass);
   const flat = (w, d, m, x, z, y) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); s.rotation.x = -Math.PI / 2; s.position.set(x, y, z); s.receiveShadow = true; g.add(s); return s; };
   flat(SZ, Z_WALL - Z_HINT + 0.6, grass, 0, (Z_WALL + Z_HINT) / 2, 0.035);                 // dekt het straatraster af
+  const keep = g.children.length;   // R4: alles hierna is de grens van na 1975 (wordt een eigen groep)
   const sandM = mat(0xffffff, { map: sand }); out.groundMats.push(sandM);
   flat(SZ, 2.6, sandM, 0, Z_SAND, 0.04);
   flat(SZ, 1.9, mat(0xffffff, { map: slab }), 0, Z_ROAD, 0.045);
@@ -183,6 +184,27 @@ export function buildSurroundings(D, K) {
     const me = new THREE.Mesh(geo, m); me.castShadow = true; me.receiveShadow = true; g.add(me); geos.forEach(x => x.dispose());
   });
   out.Z = { hint: Z_HINT, fence: Z_FENCE, light: Z_LIGHT, road: Z_ROAD, sand: Z_SAND, wall: Z_WALL };
+  // R4: twee grenzen. Modern (Grenzmauer 75, strook, torens) vanaf Akte II; in 1961 een muur van holle blokken met prikkeldraad.
+  const M = new THREE.Group(); g.children.slice(keep).forEach(o => M.add(o)); g.add(M);
+  const E = new THREE.Group(); E.visible = false; g.add(E);
+  {
+    const blk = canvasTex(64, 32, (c, w, h) => { const r = rng(61); c.fillStyle = "#8d8a82"; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) for (let x = (y / 8) % 2 ? -8 : 0; x < w; x += 16) { const v = 120 + Math.floor(r() * 30); c.fillStyle = `rgb(${v},${v - 3},${v - 10})`; c.fillRect(x + 1, y + 1, 14, 6); } }, 1);
+    blk.wrapS = THREE.RepeatWrapping; blk.repeat.set(SZ / 3, 1);
+    const bm = lam({ map: blk }), side = mat(0x77746c);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(SZ, 2.2, 0.35), [side, side, mat(0x6f6c64), side, bm, bm]); wall.position.set(0, 1.1, Z_WALL); wall.castShadow = true; wall.receiveShadow = true; E.add(wall);
+    const wire = mat(0x3a3a36), geos = [];
+    for (let x = -SZ / 2; x <= SZ / 2; x += 2.6) { tmp.position.set(x, 2.55, Z_WALL); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); geos.push(new THREE.BoxGeometry(0.06, 0.7, 0.06).applyMatrix4(tmp.matrix)); [-0.25, 0.25].forEach(dz => { tmp.position.set(x, 2.95, Z_WALL + dz); tmp.rotation.set(dz > 0 ? -0.6 : 0.6, 0, 0); tmp.updateMatrix(); geos.push(new THREE.BoxGeometry(0.05, 0.4, 0.05).applyMatrix4(tmp.matrix)); }); }
+    [[2.4, 0], [2.7, -0.18], [2.7, 0.18], [3.05, -0.32], [3.05, 0.32]].forEach(([y, dz]) => { tmp.position.set(0, y, Z_WALL + dz); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); geos.push(new THREE.BoxGeometry(SZ, 0.02, 0.02).applyMatrix4(tmp.matrix)); });
+    // rollen prikkeldraad aan de oostkant, en spanische Reiter
+    for (let x = -50; x <= 50; x += 3.4 + ((x * 13) % 4 + 4) % 4) for (let k = 0; k < 7; k++) { tmp.position.set(x + k * 0.35, 0.45, Z_WALL - 1.6); tmp.rotation.set(0, Math.PI / 2, k * 0.5); tmp.updateMatrix(); geos.push(new THREE.TorusGeometry(0.42, 0.015, 3, 10).applyMatrix4(tmp.matrix)); }
+    E.add(new THREE.Mesh(mergeGeometries(geos), wire));
+    // houten uitkijkpost
+    const wood = mat(0x5a4632); const t = new THREE.Group();
+    [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.2, 0.14), wood); l.position.set(x, 2.1, z); t.add(l); });
+    const hut = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.6), wood); hut.position.y = 4.7; t.add(hut); const rf = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.6, 4), mat(0x3a3430)); rf.position.y = 5.55; rf.rotation.y = Math.PI / 4; t.add(rf);
+    t.position.set(12, 0, Z_WALL - 3); t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); E.add(t);
+  }
+  out.setEra = era => { M.visible = era >= 2; E.visible = era < 2; };
   // West: stoep en straat langs de Muur, uitkijkplatform met toeristen
   const pl = new THREE.Group(); pl.add(new THREE.Mesh(new THREE.BoxGeometry(3, 0.15, 1.6), mat(0x6b5a44))); pl.children[0].position.y = 2.4;
   [[-1.4, -0.7], [1.4, -0.7], [-1.4, 0.7], [1.4, 0.7]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.4, 0.1), mat(0x4a3e30)); l.position.set(x, 1.2, z); pl.add(l); });

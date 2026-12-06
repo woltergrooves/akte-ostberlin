@@ -704,3 +704,9 @@ body[data-mode=district]:not(.walking):not(.plan-open):not(.sheet-open):not(.fil
 #abar button.pl{background:#2a2620;color:#efe7cf;border-color:#000}
 body[data-mode=district]:not(.walking) #viewBtn{top:calc(var(--st) + 140px)}
 @media (orientation:landscape) and (max-height:500px){#abar{top:calc(var(--st) + 70px)}body[data-mode=district]:not(.walking) #viewBtn{top:calc(var(--st) + 108px)}}
+/* R4: tussenstuk tussen de hoofdstukken */
+.chap{text-align:center;padding:6px 2px 2px}
+.chap h1{font-size:34px;margin:6px 0 8px}
+.chap p{font:italic 17px/1.45 "EB Garamond",Georgia,serif;margin:0 0 6px}
+.chap .ep-item{text-align:left}
+.chap .ep-item p{font:14.5px/1.45 var(--body, inherit);font-style:normal}
