@@ -26,14 +26,14 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 
 ## Nu: van scènes naar questlines
 
-### Q0 Fundament: Dienstbuch en quest-motor
+### Q0 Fundament: Dienstbuch en quest-motor — KLAAR (7 dec 2026)
 - [ ] Quest-motor: `QUESTS` met stappen, voorwaarden, vlaggen, doel in de wereld (gebouw, persoon, tijdstip) en afloop. Oude `STORY`-scènes worden stappen van een quest.
 - [ ] **Dienstbuch** op het bureau: tabbladen *Auftrag* / *Nebenvorgänge* / *Erledigt*; één Vorgang volgen = gele wijzer + minikaart (`world.pointer`).
 - [ ] 3D-acties als queststap: *ga naar*, *volg* (schaduwen zonder gezien te worden), *luister af* (bestaande minigame), *zoek* (voorwerp in een binnenruimte), *geef af* (dode brievenbus, envelop).
 - [ ] 5g-3: Files/Family en `resultSheet` als kaartjes.
 - [ ] „Eigen dossier“-bord in je kantoorla: aanwijzingen over wie over jou schrijft (`S.own`), alleen wat je echt gezien hebt.
 
-### Q1 Proefstuk: Akte I „Akte Tunnel“
+### Q1 Proefstuk: Akte I „Akte Tunnel“ — KLAAR (7 dec 2026)
 - [ ] Hoofdlijn Akte I bouwen volgens `claude/akte-tunnel-akte1.md` (6 quests, tunnelnacht, dode per save, vier dossierkandidaten met aanwijzingen).
 - [ ] Nieuwe personages: Gerd Mahlow, Ilse Brenner, Bernd Kalinke, Uffz. Achim Lenz (fictief, met vaste stem en geheimen per seed).
 - [ ] Terminologie Akte I: GI/GHI/GM in plaats van IM; Grepo/Grenztruppen; overige punten uit de historicus-pass.

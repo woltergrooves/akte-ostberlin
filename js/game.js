@@ -18,6 +18,7 @@ import { assignLife, lifeTick, LIFE_EVENTS, whereNow, outNow, regular, goalText,
 import { SPOTS, spotById, spotOpen, spotClosedLine, spotChoices } from "./spots.js";
 import { drawPlan, fitView, toWorld } from "./plan.js";
 import { SKILLS, SK_MAX, XP_PER_POINT, XP, REP, repWord, ERRANDS, errandFor, buildStory, DENIALS } from "./rpg.js";
+import { QUESTS, QEV, qDef, PLACES, SEARCH, NIGHT, TUNNEL_DEAD, KEEPERS, chooseKeeper, clue, tunnelLines } from "./quest.js";
 
 const SAVE = "akte-save-v9", ENDS = "akte-endings-v2";
 const QUOTA = { 1961: { res: 1, ims: 1 }, 1962: { res: 2, ims: 1 }, 1976: { res: 2, ims: 1 }, 1977: { res: 2, ims: 2 }, 1983: { res: 1, ims: 1 }, 1984: { res: 2, ims: 1 }, 1985: { res: 2, ims: 2 }, 1986: { res: 3, ims: 2 }, 1987: { res: 4, ims: 3 }, 1988: { res: 4, ims: 3 }, 1989: { res: 4, ims: 3 } };
@@ -131,7 +132,7 @@ function addLog(p, text) { if (p) p.log.push(`${turn().label}: ${text}`); }
 function deed(k, x) { if (!S) return; S.wk = S.wk || {}; if (x === undefined) S.wk[k] = (S.wk[k] || 0) + 1; else (S.wk[k] = S.wk[k] || []).push(x); }
 function inbox(k, title, text, pid) { S.inbox.unshift({ id: uid(), k, title, text, pid, t: S.t, read: false }); if (S.inbox.length > 60) S.inbox.length = 60; }
 function nextCode() { const c = CODES.find(c => !S.codes.includes(c)) || "X-" + S.codes.length; S.codes.push(c); return c; }
-function makeIM(p, code) { if (!p) return; p.status = "im"; p.code = code || nextCode(); if (code) S.codes.push(code); p.lies = 0; S.stats.recruits++; deed("recruit"); addLog(p, `Recruited as IM „${p.code}“`); svc("im", `${p.name} signs as IM „${p.code}“.`);
+function makeIM(p, code) { if (!p) return; p.status = "im"; p.code = code || nextCode(); if (code) S.codes.push(code); p.lies = 0; S.stats.recruits++; deed("recruit"); const gi = turn() && turn().ch === 1 ? "GI" : "IM"; addLog(p, `Recruited as ${gi} „${p.code}“`); svc("im", `${p.name} signs as ${gi} „${p.code}“.`);
   p.need = p.need || rand(Object.keys(NEEDS)); p.loyal = Math.max(20, p.loyal || 30); p.lastTreff = S.t; if (imCount() >= 6) medal("netz"); }
 
 const A = {
@@ -225,6 +226,7 @@ function enterChapter(n, quiet) {
   // jij: rang, gezin
   if (S.rank < C.rank) { S.rank = C.rank; S.xp = Math.max(S.xp, RANKS[C.rank].xp); }
   if (!quiet) lines.unshift(["You", n === 2 ? `${RANKS[S.rank].id}, ${y - YOU_BORN}. Married Katrin in 1966. Jens was born in November 1975.` : `${RANKS[S.rank].id}, ${y - YOU_BORN}. Jens is seven. Thomas builds turbines at Bergmann-Borsig.${S.flags.thomasRep61 ? " He never asks about 1961." : ""}`]);
+  if (!quiet && n === 2) lines.splice(1, 0, ...tunnelLines(S));   // Q1: wat er van de tunnelnacht werd
   if (!quiet && S.flags.tunnelTip) lines.push(["Kessler", "Major now. He still keeps a report from September 1962 in his bottom drawer."]);
   // nieuwe start van het bureau
   Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: QUOTA[y].res, ims: QUOTA[y].ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
@@ -277,6 +279,7 @@ function newGame(mods = [], ch = 1) {
   if (mods.includes("hase")) { S.rank = 1; S.xp = RANKS[1].xp; S.spent = Math.floor(S.xp / XP_PER_POINT); }
   enterChapter(ch, true);
   S.service = []; svc("start", `Assigned to the Kreisdienststelle Prenzlauer Berg as ${RANKS[S.rank].id}.`);
+  S.quests = {}; S.tunnel = {}; S.own = { keeper: chooseKeeper(S), clues: [], guess: null }; S.track = null;
   startTurn();
 }
 
@@ -290,7 +293,7 @@ function startTurn() {
   const before = { onrust: S.onrust };
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
-  lifePending(); queueEvents(); satTick();
+  lifePending(); queueEvents(); questsStart(); satTick();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }
@@ -537,7 +540,7 @@ function clueText(c, k) {
 }
 
 // ---------- gebeurtenissen ----------
-function ev(q) { return q.src === "life" ? LIFE_EVENTS[q.id] : q.src === "sat" ? LEAK_EVENT : q.src === "story" ? STORY[q.key][q.idx] : CONDITIONAL.find(c => c.id === q.id); }
+function ev(q) { return q.src === "quest" ? QEV[q.key] : q.src === "life" ? LIFE_EVENTS[q.id] : q.src === "sat" ? LEAK_EVENT : q.src === "story" ? STORY[q.key][q.idx] : CONDITIONAL.find(c => c.id === q.id); }
 function queueEvents() {
   const T = turn();
   [T.key, T.key + "b"].forEach(key => (STORY[key] || []).forEach((e, idx) => { if (!e.cond || e.cond(S)) { const q = { src: "story", key, idx }; if (e.dyn) q.ctx = e.dyn(S, A); S.queue.push(q); } }));
@@ -635,6 +638,7 @@ function chooseEvent(q, c) {
   if (c.fx) c.fx(S, A, q.ctx);
   if (c.fate) S.fates[c.fate[0]] = c.fate[1];
   const e = ev(q); if (e.person) addLog(P(e.person), `${e.title}: ${c.t}`);
+  questOnChoice(q, e);
   if (e.id && e.id.startsWith("intro")) tutDone(0);
   if (e.id === "fuchs") S.flags.fuchsMet = true;
   save(); refresh(); rerender();
@@ -647,7 +651,7 @@ function showChoice(q, c, e) {
   modal(`${h.html}<h1>${esc(c.t)}</h1>
     <div class="result">${esc(sub(molSub(S, c.r || c.rs), q.ctx))}</div>${chips(c.e)}<button class="next" id="nx">${c.end ? "Continue →" : e.via === "telefoon" ? "Hang up" : "Back to work"}</button>`,
     m => m.querySelector("#nx").onclick = () => { closeModal();
-      const go = () => { if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => finish()); if (c.end) return finish(c.flag === "fled" ? "overgelopen" : null); if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
+      const go = () => { if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => finish()); if (c.end) return finish(c.flag === "fled" ? "overgelopen" : null); if (qRunAuto()) return; if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
       // fase 4: 9 november, de Muur gaat open
       if (e.id === "muur" && !S.flags._mauerFilm) { S.flags._mauerFilm = true; save(); return world.cinematic("mauer", { caption: "<b>9 November 1989 · 23:30</b>Bornholmer Straße. The barrier goes up." }, go); }
       go(); }, { lock: true, kind: h.k });
@@ -785,6 +789,7 @@ function accuse(p) {
 // ---------- maand afsluiten ----------
 function endTurn() {
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
+  const mq = mainPending(); if (mq) return auftragOpen(mq);
   const c = S.case;
   if (c) { c.turns--; if (c.turns <= 0) { S.case = null; applyE({ g: -6, o: 4 }); inbox("warn", "Case unsolved", `${INCIDENTS[c.tmpl].t}: the culprit was never found. Kessler makes a note of it. (Favour −6)`); } }
   if (checkOver()) return;
@@ -800,7 +805,9 @@ function teaser(next) {
   if (S.flags._arrested) hook = `Zugriff 05:00. Tomorrow at five, a grey Wartburg stops outside ${S.flags._arrested}'s door.`;
   else {
     const e = [...(STORY[N.key] || []), ...(STORY[N.key + "b"] || [])].find(e => !e.cond || e.cond(S));
-    if (e) hook = e.tease || (e.via === "telefoon" ? `The phone rings as you lock your office. ${(e.who || "").split(" — ")[0]}. ‘Tomorrow. Early.’` : e.via === "gezin" ? `At home the kitchen light is still on. ${(e.who || "Katrin").split(",")[0]} wants to talk.` : `A sealed envelope for the morning, stamped TOP SECRET: ‘${e.title}’.`);
+    const nq = QUESTS.find(d => d.from === N.key && d.tease);
+    if (nq) hook = nq.tease;
+    else if (e) hook = e.tease || (e.via === "telefoon" ? `The phone rings as you lock your office. ${(e.who || "").split(" — ")[0]}. ‘Tomorrow. Early.’` : e.via === "gezin" ? `At home the kitchen light is still on. ${(e.who || "Katrin").split(",")[0]} wants to talk.` : `A sealed envelope for the morning, stamped TOP SECRET: ‘${e.title}’.`);
     else if (S.case && S.case.turns === 1) hook = "The case folder is still on your desk. One turn left. Then the culprit is gone for good.";
     else if (N.news && N.news[0]) hook = `On the late news: ${N.news[0][1]}`;
     else hook = rand([fillW("The door of {W} opens a crack as you climb the stairs. Then it closes."), "Someone has left a carnation on your car. Red. You don't know if it is a joke.", "The tram is late. On the platform, a man reads a newspaper upside down."]);
@@ -875,6 +882,8 @@ function finish(cause) {
   S.shredded.filter(id => id !== "own").forEach(id => { const p = P(id); if (p) { lines.push([p.name, `Requested their file in 1992. It had gone through a shredder in November 1989. Archivists are still piecing the scraps together. ${p.name.split(" ")[0]} never found out who did what.`]); seen.add(id); } });
   // R1: wat de geheime rollen achteraf bleken
   // R5: de onthulling van IM „Rimbaud“ staat bovenaan
+  if (S.own && S.own.keeper) lines.unshift(["Your own file", `In 1992 you read it in the reading room on Normannenstraße. The hand behind it was ${KEEPERS[S.own.keeper]}’s.${S.own.guess ? (S.own.guess === S.own.keeper ? " You had known for years." : ` You had been sure it was ${KEEPERS[S.own.guess]}.`) : ""}`]);
+  if (S.tunnel && S.tunnel.dead) lines.unshift([S.tunnel.dead, `Died at number 9, September 1962. Your report of that night is in a grey folder: ${{ true: "the truth", edited: "the useful version", false: "what Berlin wanted" }[S.tunnel.report62] || "never written"}.`]);
   const mr = S.ch >= 2 ? revealLine(S, P) : null; if (mr) { lines.unshift(mr); const m = mole(S); if (m) seen.add(m.id); }
   Object.entries(S.fates).forEach(([pid, txt]) => { const p = P(pid); if (p && !seen.has(pid)) { lines.push([p.name, txt]); seen.add(pid); } });
   S.wrongs.forEach(w => { const p = P(w.innocent); if (p && !seen.has(p.id)) { lines.push([p.name, `Was named in ${w.month} for something ${P(w.culprit).name} had done. ${p.status === "gevangen" ? "Spent months in prison for nothing." : "For years did not understand why everything went wrong."}`]); seen.add(p.id); } });
@@ -898,6 +907,208 @@ function finish(cause) {
     <p class="note"><i>In 1989 the Stasi had some 91,000 full-time staff and almost 190,000 informers. Since 1992 more than three million people have asked to see their files.</i></p>
     <button class="next" id="nx">Play again</button>`,
     m => m.querySelector("#nx").onclick = () => { closeModal(); showTitle(); }, { lock: true, wide: true });
+}
+
+// ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
+const QST = () => (S.quests = S.quests || {});
+const qState = id => QST()[id];
+function qStepOf(id) { const d = qDef(id), s = qState(id); return d && s && !s.done ? d.steps[s.s] : null; }
+const qActive = () => QUESTS.filter(d => { const s = qState(d.id); return s && !s.done; });
+const qVal = (v) => typeof v === "function" ? v(S) : v;
+const QAPI = { inbox: (k, title, text) => inbox(k, title, text) };
+// begin van een beurt: oude open Vorgänge verlopen, nieuwe beginnen
+function questsStart() {
+  if (!S.quests) S.quests = {}; if (!S.tunnel) S.tunnel = {}; if (!S.own) S.own = { keeper: chooseKeeper(S), clues: [], guess: null };
+  qActive().forEach(d => { if (turnIndex(d.from) < S.t) { const s = qState(d.id); s.done = true; s.lapsed = true; s.at = S.t; } });
+  QUESTS.forEach(d => { if (d.from === turn().key && !qState(d.id)) { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); } });
+  // verhaalstap waarvan de scène al weg is (bv. na laden): doorschuiven
+  qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && !S.queue.some(q => q.src === "story" && ev(q).id === st.ev)) qAdvance(d.id, true); });
+  if (!S.track || !qStepOf(S.track)) S.track = (qActive().find(d => d.kind === "main") || {}).id || null;
+}
+function qAdvance(id, quiet) {
+  const d = qDef(id), s = qState(id); if (!s || s.done) return;
+  s.s++;
+  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) toast(`<b>Vorgang closed:</b> ${esc(d.title)}`); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
+  else if (d.steps[s.s].auto) S.qAuto = id;
+  if (!quiet) { save(); refresh(); }
+}
+function qRunAuto() { if (!S || !S.qAuto) return false; const id = S.qAuto; S.qAuto = null; save(); questDo(id); return true; }
+function questOnChoice(q, e) {
+  if (q.src === "quest") return qAdvance(q.qid);
+  qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && st.ev === e.id) qAdvance(d.id); });
+}
+// openstaande hoofdstap (blokkeert het einde van de beurt)
+function mainPending() { if (!S || !S.quests) return null; return qActive().find(d => { const st = qStepOf(d.id); return d.kind === "main" && st && !st.opt && st.k !== "story"; }) || null; }
+function trackedPlace() {
+  if (!S || !S.quests) return null;
+  const id = S.track && qStepOf(S.track) ? S.track : (mainPending() || {}).id;
+  const st = id && qStepOf(id); return st && st.at ? PLACES[st.at] : null;
+}
+function questMarks() {
+  if (!S || !S.quests) return [];
+  return qActive().map(d => { const st = qStepOf(d.id); if (!st || !st.at || st.k === "story") return null; const pl = PLACES[st.at]; return { id: d.id, x: pl.x, z: pl.z, fig: st.fig || null, label: st.who || pl.label, main: d.kind === "main" }; }).filter(Boolean);
+}
+// een stap uitvoeren (ook zonder erheen te lopen: ‘Go now’)
+function questDo(id) {
+  const st = qStepOf(id); if (!st) return;
+  closeSheet(); closePlan();
+  if (st.k === "story") { const q = S.queue.find(q => q.src === "story" && ev(q).id === st.ev); if (q) return openEvent(q); return qAdvance(id); }
+  if (st.k === "go") return qAdvance(id);
+  if (st.k === "talk" || st.k === "card") return questCard(id, st.ev);
+  if (st.k === "listen") return questListen(id, st);
+  if (st.k === "search") return questSearch(id, st);
+  if (st.k === "night") return questNight(id);
+}
+function questCard(id, key) {
+  let q = S.queue.find(q => q.src === "quest" && q.key === key);
+  if (!q) { const e = QEV[key]; q = { src: "quest", key, qid: id }; if (e.dyn) q.ctx = e.dyn(S, A); S.queue.push(q); save(); }
+  if (key === "t6b" && world.getMode() === "office") return world.act("type", () => openEvent(q));
+  openEvent(q);
+}
+// volgen: wijzer + baken; zonder plek meteen uitvoeren
+function follow(id) {
+  S.track = id; save(); const st = qStepOf(id); if (!st) return;
+  if (st.k === "story") return questDo(id);
+  if (st.office) { closeSheet(); setMode("office"); toast("Tap the <b>typewriter</b> on your desk."); return; }
+  if (st.at) { const pl = PLACES[st.at]; return walkThere(pl.x, pl.z, st.who || pl.label); }
+  questDo(id);
+}
+// aankomst in de loopmodus
+setInterval(() => {
+  if (!S || S.over || !S.quests || !world || !world.walking() || world.getMode() !== "district" || world.inFilm()) return;
+  if ($("#modal").classList.contains("open") || $("#sheet").classList.contains("open")) return;
+  const pl = world._pl();
+  for (const d of qActive()) {
+    const st = qStepOf(d.id); if (!st || !st.at || st.k === "story") continue;
+    if (d.kind !== "main" && S.track !== d.id) continue;
+    const g = PLACES[st.at]; if (Math.hypot(g.x - pl.x, g.z - pl.z) < (st.r || 3.2)) { if (wayP) { wayP = null; world.beacon(null); world.pointer(null); } questDo(d.id); break; }
+  }
+}, 400);
+// einde beurt met een open Auftrag
+function auftragOpen(d) {
+  const st = qStepOf(d.id);
+  modal(`<div class="kicker">Dienstbuch · Auftrag</div><h1>${esc(d.title)}</h1><div class="report">${esc(st.txt)}</div>
+    <div class="choices row"><button class="ch" id="fw"><b>${st.at ? "Walk there" : "Go"}</b></button><button class="ch" id="dn"><b>${st.at ? "Go now" : "Do it now"}</b></button></div><button class="next ghost" id="nx">Not yet</button>`,
+    m => { m.querySelector("#fw").onclick = () => { closeModal(); follow(d.id); }; m.querySelector("#dn").onclick = () => { closeModal(); questDo(d.id); }; m.querySelector("#nx").onclick = closeModal; });
+}
+// --- afluisteren (T3) ---
+const LISTEN_T3 = [
+  { t: "‘A coal sack takes forty kilos of sand, if you don't mind your back.’", hit: true },
+  { t: "‘The 1910 sewer runs under the strip. Dry since the war.’", hit: true },
+  { t: "Someone laughs at his own sums.", hit: true },
+  { t: "‘Groundwater at four metres. We stay above it.’", hit: true },
+  { t: "‘Another round?’" }, { t: "‘Who's paying?’" }, { t: "‘Union beat Dynamo, you'll see.’" }, { t: "‘My landlady counts the coal.’" },
+];
+function questListen(id, st) {
+  modal(`<div class="kicker">Zum Hufeisen · Thursday</div><h1>Behind the partition</h1><div id="lgame"></div>`, m => {
+    const lines = LISTEN_T3.slice(4).sort(() => R() - 0.5); LISTEN_T3.slice(0, 4).forEach((l, i) => lines.splice(1 + i * 2, 0, l));
+    eavesdrop(m.querySelector("#lgame"), "Three voices behind the partition. Tap what matters.", lines, good => {
+      S.tunnel.heard = good; if (good >= 2) gainXP(10);
+      questCard(id, st.ev);
+    });
+  }, { lock: true });
+}
+// --- doorzoeken (T5) ---
+function questSearch(id, st) {
+  const D = SEARCH[st.find], seen = new Set(); let msg = D.intro;
+  const finds = () => D.spots.filter(sp => seen.has(sp.k) && sp.find).length;
+  const draw = () => modal(`<div class="kicker">Number 9 · coal cellar</div><h1>${esc(D.title)}</h1><div class="report">${esc(msg)}</div>
+    <div class="choices">${D.spots.map(sp => `<button class="ch${seen.has(sp.k) ? " on" : ""}" data-s="${sp.k}"><b>${seen.has(sp.k) ? (sp.find ? "▣" : "·") : "□"} ${esc(sp.t)}</b></button>`).join("")}</div>
+    <button class="next" id="nx">${finds() >= 3 ? "Lock up and leave" : `Leave (${finds()} of 3 found)`}</button>`, m => {
+    m.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
+      const sp = D.spots.find(x => x.k === b.dataset.s); if (seen.has(sp.k)) return; seen.add(sp.k); sfx.paper();
+      if (sp.find) { const where = S.flags.kellerFile ? "OV „Kellerassel“" : "your own notebook"; msg = `${sp.find}\n\n✓ Noted in ${where}.`; (S.tunnel.finds = S.tunnel.finds || []).push(sp.k); if (S.flags.kellerFile) gainXP(4); }
+      else msg = sp.nil;
+      draw();
+    });
+    m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); };
+  }, { lock: true });
+  draw();
+}
+// --- de nacht (T6): de klok loopt, je kiest met daden ---
+let nightTimer = null;
+const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}.${String(m % 60).padStart(2, "0")}`;
+const NIGHT_END = {
+  A: "You lift the receiver. ‘Number 9. Now.’ Four minutes later the courtyard is full of torches, and you are on the stairs with them.",
+  Afix: "01.00. Zugriff. Kessler's men come in from the courtyard, exactly when Thomas thought the patrol would be gone.",
+  B: "You sit until the window turns grey. Somewhere under the street, people are crawling west. You write nothing down at all.",
+  C: "You go down and knock on the cellar door: three short, one long. Then you walk to the phone box and report it. Slowly.",
+};
+const NIGHT_E = { A: { g: 10, c: -12, res: 1 }, B: { g: -8, c: 10, d: 10 }, C: { g: 2, c: 4, d: 14 } };
+function questNight(id) {
+  const N = NIGHT, t = S.tunnel, fixed = !!S.flags.timesFalse; let now = N.start, over = false;
+  const log = [`${hhmm(now)}  The flat smells of someone else's stove. Number 9 is dark. ${N.patrol}`];
+  const end = (path, fix) => {
+    if (over) return; over = true; clearInterval(nightTimer);
+    const d = TUNNEL_DEAD[path][(S.seed || 0) % 2];
+    Object.assign(t, { path, dead: d.dead, child: d.child, at: hhmm(now) });
+    S.flags[{ A: "tunnelSealed", B: "tunnelLet", C: "tunnelTip" }[path]] = true;
+    evCtx = "The night of number 9"; applyE(NIGHT_E[path]); evCtx = "";
+    svc(path === "A" ? "arrest" : "case", { A: "Zugriff at number 9, Bernauer Straße (1962).", B: "Observation of number 9: ‘nothing to report’ (1962).", C: "Report on number 9, filed after the event (1962)." }[path]);
+    if (path === "A") { S.stats.arrests++; deed("arrest"); }
+    save(); refresh(); sfx.stamp();
+    modal(`<div class="kicker">${hhmm(now)} · Number 9</div><h1>${{ A: "The telephone", B: "Until morning", C: "Three short, one long" }[path]}</h1><div class="result">${esc(NIGHT_END[fix ? "Afix" : path])}</div>${chips(NIGHT_E[path])}<button class="next" id="nx">Continue →</button>`,
+      m => m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); }, { lock: true });
+  };
+  const tick = n => {
+    if (over) return; const prev = now; now = Math.min(N.end, now + n);
+    N.arrivals.forEach(([at, txt]) => { if (at > prev && at <= now) log.unshift(`${hhmm(at)}  ${txt}`); });
+    if (fixed && now >= N.zugriff) return end("A", true);
+    if (now >= N.end) return end(fixed ? "A" : "B");
+    draw();
+  };
+  const draw = () => {
+    const canPhone = now < N.phoneUntil, canKnock = now < N.knockUntil && !fixed;
+    modal(`<div class="kicker">Saturday night · flat 3, opposite number 9</div><h1 class="clock">${hhmm(now)}</h1>
+      <div class="report nightlog">${log.slice(0, 3).map(l => esc(l)).join("\n")}</div>
+      <p class="note">${fixed ? "Kessler's men are waiting in the next courtyard. Zugriff at 01.00." : "Knocking is possible until 01.00, while people still go in. The phone works until 02.00. Doing nothing is also a choice."}</p>
+      <div class="choices">
+        <button class="ch" id="ph" ${canPhone ? "" : "disabled"}><b>Pick up the telephone</b><span>The black W48 by the window.</span></button>
+        <button class="ch" id="kn" ${canKnock ? "" : "disabled"}><b>Go down and knock</b><span>On the cellar door. Then report it.</span></button>
+        <button class="ch" id="wt"><b>Wait twenty minutes</b><span>Watch the street.</span></button>
+        <button class="ch" id="mo"><b>Sit until morning</b><span>Whatever happens.</span></button>
+      </div>`, m => {
+      m.querySelector("#ph").onclick = () => end("A");
+      m.querySelector("#kn").onclick = () => end("C");
+      m.querySelector("#wt").onclick = () => { sfx.click(); tick(20); };
+      m.querySelector("#mo").onclick = () => { let k = 0; while (!over && k++ < 60) tick(10); };
+    }, { lock: true, kind: "slip" });
+  };
+  clearInterval(nightTimer);
+  nightTimer = setInterval(() => { if (over || !$("#modal").classList.contains("open")) return clearInterval(nightTimer); tick(10); }, 7000);
+  draw();
+}
+// --- het Dienstbuch ---
+let dbTab = "auftrag";
+function openDienstbuch(tab) { if (!S) return; if (tab) dbTab = tab; sfx.paper(); sheet(dienstbuch); }
+function qCard(d, active) {
+  const s = qState(d.id), st = active && qStepOf(d.id), tracked = S.track === d.id;
+  const steps = d.steps.map((x, i) => i < s.s || s.done ? `<li class="ok">${esc(x.txt)}</li>` : i === s.s ? `<li class="now">${esc(x.txt)}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
+  const btns = !st ? "" : `<div class="acts${st.at || st.office ? "" : " one"}">${st.at || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (st.at ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${st.at ? "Skip the walk" : "Straight away"}</span></button></div>`;
+  return `<div class="vorgang${tracked && active ? " tracked" : ""}${d.kind === "side" ? " side" : ""}"><div class="kicker">${esc(d.line)}${s.lapsed ? " · let go" : ""}</div><h3>${esc(d.title)}</h3><p class="mono dline">${esc(qVal(d.dienst))}${d.id === "t6" && S.flags.timesFalse ? " Zugriff 01.00." : ""}</p><ul class="qsteps">${steps}</ul>${btns}</div>`;
+}
+const CAND = ["katrin", "kessler", "pohl", "gerd"];
+function dienstbuch(el) {
+  const act = qActive(), done = QUESTS.filter(d => { const s = qState(d.id); return s && s.done; });
+  const tabs = [["auftrag", "Auftrag", act.filter(d => d.kind === "main").length], ["neben", "Nebenvorgänge", act.filter(d => d.kind === "side").length], ["erledigt", "Erledigt", 0], ["akte", "Your file", 0]];
+  let body = "";
+  if (dbTab === "auftrag") body = act.filter(d => d.kind === "main").map(d => qCard(d, true)).join("") || `<p class="muted">No open orders this month. Kessler is pleased, or busy.</p>`;
+  else if (dbTab === "neben") body = act.filter(d => d.kind === "side").map(d => qCard(d, true)).join("") || `<p class="muted">Nothing on the side. For now.</p>`;
+  else if (dbTab === "erledigt") body = done.slice().reverse().map(d => qCard(d, false)).join("") || `<p class="muted">Nothing closed yet.</p>`;
+  else {
+    const own = S.own || { clues: [] };
+    const known = CAND.filter(k => k !== "gerd" || (S.tunnel && (S.tunnel.gerdMet || S.tunnel.gerd)) || own.clues.some(c => c.who === "gerd"));
+    body = `<p class="who">Every officer has a Kaderakte. Kessler said so on your first day, smiling: ‘Even you, Genosse. Even me.’ Someone adds to yours that isn't Kessler's secretary. Pin what you notice here.</p>
+      ${known.map(k => { const cs = own.clues.filter(c => c.who === k); return `<div class="ownpin"><b>${esc(KEEPERS[k])}</b>${cs.length ? cs.map(c => `<p>${esc(c.txt)}<small> · ${esc(TURNS[c.t].label)}</small></p>`).join("") : `<p class="muted">Nothing noted.</p>`}</div>`; }).join("")}
+      <div class="kicker" style="margin-top:10px">Who writes about you?</div>
+      <div class="choices row">${known.map(k => `<button class="ch${own.guess === k ? " on" : ""}" data-g="${k}"><b>${esc(KEEPERS[k].split(" ").pop())}</b></button>`).join("")}</div>
+      <p class="muted small">${own.guess ? `Your guess: ${esc(KEEPERS[own.guess])}. ` : ""}Optional. You can change your mind until 1992.</p>`;
+  }
+  el.innerHTML = `<div class="kicker">${esc(turn().label)}</div><h2>Dienstbuch</h2><div class="dbtabs">${tabs.map(([k, l, n]) => `<button data-t="${k}" class="${k === dbTab ? "on" : ""}">${l}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div><div class="dbbody">${body}</div>`;
+  el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.click(); rerender(); });
+  el.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => follow(b.dataset.fw));
+  el.querySelectorAll("[data-do]").forEach(b => b.onclick = () => questDo(b.dataset.do));
+  el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); });
 }
 
 // ===================== UI =====================
@@ -936,6 +1147,8 @@ function refresh() {
   if (walkTurn !== S.t) assignWalkers();
   else walkMap.forEach(w => { const p = w && w.pid && P(w.pid); if (p) { w.name = p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null; w.hot = p.status !== "im" && evidence(p); } });
   $("#navEnd").innerHTML = `End turn<small>to ${esc((TURNS[S.t + 1] || T).label)}</small>`;
+  if (world.setMarks) world.setMarks(questMarks());
+  const nb = $("#navDb"); if (nb) nb.innerHTML = `Dienstbuch${mainPending() ? "<b>!</b>" : ""}`;
   updateCoach();
 }
 
@@ -1749,6 +1962,7 @@ function nextStep() {
   if ((q = pend("telefoon"))) return { text: "<b>The phone is ringing.</b> Tap here to answer.", go: () => openEvent(q), target: '#labels [data-id="o:telefoon"]' };
   if ((q = pend("dossier"))) return { text: `<b>Order:</b> ${esc(ev(q).title)}. Tap to decide.`, go: () => openEvent(q) };
   if ((q = pend("gezin"))) return { text: `<b>At home:</b> ${esc(ev(q).title)}. Tap to have a look.`, go: () => openEvent(q) };
+  const mq = mainPending(); if (mq) return { text: `<b>Auftrag:</b> ${esc(qStepOf(mq.id).txt)}`, go: () => follow(mq.id) };
   const unread = S.inbox.filter(i => !i.read).length;
   if (unread) return { text: `<b>${unread} new report${unread > 1 ? "s" : ""}.</b> Tap to read what you found out.`, go: () => { setMode("office"); sheet(inboxView); } };
   if (S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length && !(IX && IX.kind === "flat")) return { text: "<b>Something is wrong at home.</b> Search your flat: Kollwitzstraße 12 → stairwell → Your flat.", go: () => enterInterior("flat", "kollwitz") };
@@ -1773,9 +1987,10 @@ function updateCoach() {
   coachStep = nextStep();
   // R4b: doel van de coach (of een gekozen route) = lichtzuil + gele pijl van bovenaf
   const bid = coachStep && (coachStep.beacon || ((String(coachStep.target || "")).match(/data-id="b:(\w+)"/) || [])[1]);
-  const tgt = bid || (wayP ? { x: wayP.x, z: wayP.z } : null);
+  const qp = !bid && !wayP ? trackedPlace() : null;
+  const tgt = bid || (wayP ? { x: wayP.x, z: wayP.z } : qp ? { x: qp.x, z: qp.z } : null);
   if (world && world.beacon) world.beacon(tgt);
-  if (world && world.pointer) world.pointer(tgt, bid ? (bid === "kollwitz" ? "Home" : (Bd(bid) || {}).name) : wayP ? wayP.label : "");
+  if (world && world.pointer) world.pointer(tgt, bid ? (bid === "kollwitz" ? "Home" : (Bd(bid) || {}).name) : wayP ? wayP.label : qp ? qp.label : "");
   if (!coachStep || $("#title").classList.contains("open")) { el.className = ""; return; }
   el.className = "show" + (coachStep.tut ? " tut" : "");
   el.innerHTML = `<div class="ct">${coachStep.text}</div>${coachStep.tut ? `<button class="skip" id="tutSkip">Skip tutorial</button>` : '<span class="arr">›</span>'}`;
@@ -1856,7 +2071,7 @@ async function boot() {
       if (k === "kartotheek") return world.act("drawer", () => sheet(e => cartotheek(e)));
       if (k === "gezin") return sheet(familyView);
       if (k === "kalender") return sheet(calendarView);
-      if (k === "typemachine") return confirmEnd();
+      if (k === "typemachine") { const tq = qActive().find(d => (qStepOf(d.id) || {}).office); return tq ? questDo(tq.id) : confirmEnd(); }
       if (k === "radio") return radioTap();
       if (k === "krant") return newspaperTap();
       if (k === "knipsel") return clipTap();
@@ -1867,6 +2082,7 @@ async function boot() {
     onBuilding: id => { if (S && !S.over) openBuilding(id); },
     onInterior: k => onInterior(k),
     onWalker: i => { if (S && !S.over) walkerCard(i); },
+    onQuest: id => { if (S && !S.over) questDo(id); },
     canIdle: () => !!S && !S.over && !$("#modal").classList.contains("open") && !$("#sheet").classList.contains("open") && !$("#title").classList.contains("open") && !$("#kader")?.classList.contains("open"),
   }, models);
   world.setWalking(viewPref() === "walk");
@@ -1875,6 +2091,7 @@ async function boot() {
   $("#navOffice").onclick = () => { closeSheet(); setMode("office"); };
   $("#navWijk").onclick = () => { closeSheet(); goAerial(); };
   $("#navCart").onclick = () => sheet(e => cartotheek(e));
+  $("#navDb").onclick = () => openDienstbuch();
   $("#navEnd").onclick = confirmEnd;
   $("#coach").onclick = () => { if (coachStep && coachStep.go) coachStep.go(); };
   $("#leave").onclick = leaveInterior;

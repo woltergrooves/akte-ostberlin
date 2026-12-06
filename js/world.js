@@ -1163,6 +1163,16 @@ export function createWorld(container, H, M = {}) {
   for (let i = 0; i < 90; i++) { const p = person(coatCols[i % coatCols.length], i * 7); let x, z; do { x = -11 + Math.random() * 22; z = SUR.Z.fence + 0.8 + Math.random() * 13; } while (Math.abs(z - SUR.Z.wall) < 0.9 && Math.abs(x) > 3.6); p.position.set(x, 0, z); p.rotation.y = Math.PI + (Math.random() - 0.5); p.userData.ph = Math.random() * 6; p.userData.home = p.position.clone(); crowd.add(p); }
   crowd.traverse(o => { if (o.isMesh) o.castShadow = false; });
   const mixGroups = [queueG, ...Object.values(groups)];
+  // Q0: figuren en plekken van het Dienstbuch (quest-stappen), tikbaar via label "q:<id>"
+  const markG = new THREE.Group(); D.add(markG); mixGroups.push(markG);
+  const marks = new Map();
+  function setMarks(list) {
+    const key = m => `${m.id}|${m.fig || ""}|${m.x}|${m.z}`, want = new Set(list.map(key));
+    marks.forEach((m, k) => { if (want.has(k)) return; if (m.g) markG.remove(m.g); const el = labelMap.get("q:" + m.id); if (el) { el.remove(); labelMap.delete("q:" + m.id); } marks.delete(k); });
+    list.forEach(m => { const k = key(m); if (marks.has(k)) { Object.assign(marks.get(k), { label: m.label, main: m.main }); return; }
+      let g = null; if (m.fig) { g = person(0x4a4a52, 0, m.fig); g.position.set(m.x, 0, m.z); g.rotation.y = m.face || 0; markG.add(g); }
+      marks.set(k, { ...m, g }); });
+  }
   const fireworks = [];
   for (let i = 0; i < 5; i++) { const g = new THREE.BufferGeometry(); const n = 80; const arr = new Float32Array(n * 3); g.setAttribute("position", new THREE.BufferAttribute(arr, 3)); const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: [0xffd54f, 0xff4f8a, 0x4fd7ff, 0xffffff, 0x7dff6a][i], size: 0.5, transparent: true })); pts.userData = { t: Math.random() * 3, n, origin: new THREE.Vector3(-10 + i * 5, 14 + i % 3 * 3, WALL_Z + 5), dirs: Array.from({ length: n }, () => new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize()) }; pts.visible = false; D.add(pts); fireworks.push(pts); }
 
@@ -1321,7 +1331,7 @@ export function createWorld(container, H, M = {}) {
   const labelMap = new Map();
   function labelEl(id, text, cls) {
     let el = labelMap.get(id);
-    if (!el) { el = document.createElement("button"); el.className = "lbl3d " + (cls || ""); el.dataset.id = id; labelsEl.appendChild(el); labelMap.set(id, el); el.addEventListener("click", ev => { ev.stopPropagation(); const kind = id.slice(0, id.indexOf(":")), key = id.slice(id.indexOf(":") + 1); if (kind === "o") H.onOffice(key); else if (kind === "i") H.onInterior(key); else if (kind === "w") H.onWalker(+key); else H.onBuilding(key); }); }
+    if (!el) { el = document.createElement("button"); el.className = "lbl3d " + (cls || ""); el.dataset.id = id; labelsEl.appendChild(el); labelMap.set(id, el); el.addEventListener("click", ev => { ev.stopPropagation(); const kind = id.slice(0, id.indexOf(":")), key = id.slice(id.indexOf(":") + 1); if (kind === "o") H.onOffice(key); else if (kind === "i") H.onInterior(key); else if (kind === "w") H.onWalker(+key); else if (kind === "q") { if (H.onQuest) H.onQuest(key); } else H.onBuilding(key); }); }
     if (el._t !== text) { el.innerHTML = text; el._t = text; }
     return el;
   }
@@ -1383,6 +1393,7 @@ export function createWorld(container, H, M = {}) {
         sl.forEach(([id, name, x, z, x2, z2, main]) => { v.set(x, 0.05, z).project(LC); if (v.z > 1) return; const ax = (v.x + 1) / 2 * w, ay = (1 - v.y) / 2 * h; if (ax < -40 || ax > w + 40 || ay < 60 || ay > h - 40) return; v.set(x2, 0.05, z2).project(LC); const bx = (v.x + 1) / 2 * w, by = (1 - v.y) / 2 * h; let ang = Math.atan2(by - ay, bx - ax); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
           const el = labelEl(id, name, "street" + (main ? " main" : "")); el.style.display = "block"; el.style.transform = `translate(${ax}px,${ay}px) translate(-50%,-50%) rotate(${ang}rad)`; }); }
       SPECIAL.forEach(sp => { if (far(sp.anchor.x, sp.anchor.z, 14)) return; v.copy(sp.anchor).project(LC); const isSpot = sp.id.startsWith("s:"), isL = sp.id.startsWith("l:"); const extra = spotInfo[sp.id] || ""; const el = labelEl("b:" + sp.id, isSpot ? `<i class="pi">${SPOT_ICON[sp.id.slice(2)] || "•"}</i>${sp.label}${extra}` : sp.label, isSpot ? "pin" + (spotDim[sp.id] ? " dim" : "") : isL ? "sm lm" : "sm"); if (v.z > 1) return; el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
+      marks.forEach(m => { if (far(m.x, m.z, 45)) return; v.set(m.x, m.g ? (walking && !film ? 1.9 : 2.4) : 1.2, m.z).project(LC); if (v.z > 1) return; const el = labelEl("q:" + m.id, m.label, "quest" + (m.main ? "" : " side")); el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
       // fase 5: bewoners met naam: wie in je kartotheek staat, krijgt in de loopmodus een naamkaartje als je dichtbij bent
       if (walking && !film) walkers.forEach((p, i) => { const wi = walkInfo[i]; if (!wi || !wi.name || !p.visible || (walkSel && walkSel.i === i)) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d > 7) return; v.set(p.position.x, 1.75, p.position.z).project(LC); if (v.z > 1) return; const el = labelEl("w:" + i, wi.name, "sm nm" + (wi.hot ? " red" : "")); el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
       if (walkSel) { const p = walkers[walkSel.i]; if (p) { v.set(p.position.x, walking ? 1.6 : 2.1, p.position.z).project(LC); const el = labelEl("w:" + walkSel.i, walkSel.label, "sel"); el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; } }
@@ -1642,6 +1653,7 @@ export function createWorld(container, H, M = {}) {
     setClip(c) { const k = c ? c.head + c.leak : ""; if (k === (clipData ? clipData.head + clipData.leak : "")) { clipM.visible = !!c; clipM.layers.set(c ? 0 : 1); return; } clipData = c; clipM.visible = !!c; clipM.layers.set(c ? 0 : 1); if (c) drawClip(); },
     setKassette(b) { kasOpen = b; },
     setPinboard(d) { if (d.cards !== pinData.cards || d.threads !== pinData.threads) { pinData = d; drawPins(); } },
+    setMarks,
     setWalkers(list) { for (let i = 0; i < walkers.length; i++) walkInfo[i] = list[i] || null; },
     walkerFig: i => walkers[i] && walkers[i].userData.fig,
     selectWalker(i, label) { walkSel = i == null ? null : { i, label }; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); },

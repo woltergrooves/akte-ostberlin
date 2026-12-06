@@ -1,5 +1,6 @@
 // ===================== STORY: fixed and conditional events (English) =====================
 import { TURNS } from "./data.js";
+import { clue } from "./quest.js";
 const free = q => q.status === "vrij" || q.status === "zersetzt";
 // e: g=favour c=conscience o=unrest d=own file (suspicion) fam=family fu=rivalry Fuchs res=results mk=manpower next turn (negative = less)
 
@@ -26,7 +27,7 @@ export const STORY = {
     text: "On 24 September the Volkspolizei clears the houses on the border whose front doors open onto Western pavement. Families out, windows bricked up. People have been climbing out of those windows since August.\n\nHerta Schulz, caretaker, has the keys and knows which tenants are still packing.",
     choices: [
       { t: "Get her list", d: "Names and floors.", e: { g: 6, c: -8, res: 1 }, flag: "hertaList", fx: (S, A) => { A.p("herta").fear += 20; A.log("herta", "Gave the Volkspolizei a list of tenants (1961)"); }, rs: "Herta writes the names on the back of a coal bill. By night every window on the list is bricked up.", fate: ["herta", "Gave a list of tenants in 1961. Never spoke about it, not even in 1990."] },
-      { t: "Recruit her as IM „Schlüssel“", d: "She has the keys to half the district.", e: { g: 8, c: -10 }, flag: "hertaIM61", fx: (S, A) => A.makeIM("herta", "Schlüssel"), rs: "She signs at her kitchen table. ‘Someone has to keep order.’" },
+      { t: "Recruit her as GI „Schlüssel“", d: "She has the keys to half the district.", e: { g: 8, c: -10 }, flag: "hertaIM61", fx: (S, A) => A.makeIM("herta", "Schlüssel"), rs: "She signs at her kitchen table. ‘Someone has to keep order.’" },
       { t: "Give the tenants an hour", d: "Knock, say ‘one hour’, leave.", e: { g: -5, c: 8, d: 6, o: 2 }, flag: "bernauerHour", rs: "That night a rope goes down from a window on the fourth floor. In the morning the flat is empty." },
     ]
   }],
@@ -36,7 +37,7 @@ export const STORY = {
     text: "Thomas is at your door at midnight, a rucksack on his back and his engineering books inside it. ‘There are still gaps along the canal by the Humboldthafen. Tonight, maybe tomorrow, then never.\n\nCome with me. Or at least don't stop me.’",
     choices: [
       { t: "Talk him out of it", d: "‘Mother can't lose us both.’", e: { fam: 4 }, flag: "thomasStay61", rs: "He stays. He puts the rucksack back on the wardrobe and leaves it there for years.", fate: ["thomas", "Stayed in 1961 because his brother asked him to."] },
-      { t: "Make a phone call", d: "Quietly. He'll never know it was you.", e: { g: 8, c: -16, fam: -6 }, flag: "thomasRep61", fx: (S, A) => { A.pages("thomas", 20); A.log("thomas", "Arrested near the Humboldthafen, eighteen months (1961)"); }, rs: "A patrol picks him up near the Humboldthafen. Eighteen months. He never finds out who rang." },
+      { t: "Make a phone call", d: "Quietly. He'll never know it was you.", e: { g: 8, c: -16, fam: -6 }, flag: "thomasRep61", fx: (S, A) => { A.pages("thomas", 20); A.log("thomas", "Arrested near the Humboldthafen, eight months (1961)"); }, rs: "A patrol picks him up near the Humboldthafen. Eight months. He never finds out who rang." },
       { t: "Look away", d: "You were asleep.", e: { c: 6, d: 6 }, flag: "thomasTried61", rs: "At four he is back, soaked to the waist: the canal was lit up like a stage. He never tries again. Not for a long time." },
     ]
   }],
@@ -55,14 +56,14 @@ export const STORY = {
     short: "Her name is Katrin, she is twenty, and she laughs at the wrong moments. Where did you meet her?",
     text: "Her name is Katrin. She is twenty, she laughs at the wrong moments, and she does not yet know what you do for a living.\n\nWhere did you meet her?",
     choices: [
-      { t: "At a dance in the Kulturhaus", d: "She asked you. Nobody asks you.", e: { fam: 6 }, fx: S => { S.flags.katrinHow = "dance"; }, rs: "She leads. You let her. On the way home you tell her you work ‘for the Ministry of the Interior’. It is almost true." },
-      { t: "She types in the Kreisdienststelle", d: "Two floors down. She knows what you do.", e: { fam: 4, d: 2 }, fx: S => { S.flags.katrinHow = "office"; }, rs: "She types your reports. She corrects your spelling in pencil. Kessler raises an eyebrow and says nothing." },
-      { t: "In the queue at the Poliklinik", d: "She was there for her mother. So were you.", e: { fam: 5, c: 2 }, fx: S => { S.flags.katrinHow = "clinic"; }, rs: "Two hours on a wooden bench. By the time your names are called, you have agreed on a film." },
+      { t: "At a dance in the Kulturhaus", d: "She asked you. Nobody asks you.", e: { fam: 6 }, fx: S => { S.flags.katrinHow = "dance"; clue(S, "katrin1", "katrin", "Katrin corrects spelling in pencil: the menu, the cinema programme, your letters. And she always asks about your shifts next week."); }, rs: "She leads. You let her. You say you work ‘for the Interior Ministry’. She corrects the spelling on the menu in pencil, and then on your letter." },
+      { t: "She types in the Kreisdienststelle", d: "Two floors down. She knows what you do.", e: { fam: 4, d: 2 }, fx: S => { S.flags.katrinHow = "office"; clue(S, "katrin1", "katrin", "Katrin corrects spelling in pencil: the menu, the cinema programme, your letters. And she always asks about your shifts next week."); }, rs: "She types your reports. She corrects your spelling in pencil. Kessler raises an eyebrow and says nothing." },
+      { t: "In the queue at the Poliklinik", d: "She was there for her mother. So were you.", e: { fam: 5, c: 2 }, fx: S => { S.flags.katrinHow = "clinic"; clue(S, "katrin1", "katrin", "Katrin corrects spelling in pencil: the menu, the cinema programme, your letters. And she always asks about your shifts next week."); }, rs: "Two hours on a bench. You agree on a film. She corrects the spelling on its programme in pencil, and then on your letter." },
     ]
   }],
   "1962-jan": [{
     id: "wehrpflicht", via: "dossier", person: "kuehn", title: "Eighteen months", who: "Martin Kühn, 25, curate — Zionskirche",
-    src: "IM report", short: "Conscription is law since 24 January. The young curate Kühn tells the boys in his youth group that the Gospel forbids taking up arms.",
+    src: "GI report", short: "Conscription is law since 24 January. The young curate Kühn tells the boys in his youth group that the Gospel forbids taking up arms.",
     text: "On 24 January the Volkskammer passed general conscription. Eighteen months, no exceptions.\n\nThe young curate at the Zionskirche, Martin Kühn, tells the boys in his youth group that the Gospel forbids taking up arms. Two of them say they will refuse.",
     choices: [
       { t: "Warning interview", d: "Make him understand.", e: { g: 3, c: -2 }, fx: (S, A) => { A.p("kuehn").fear += 20; }, rs: "Kühn listens politely and quotes Matthew at you. He keeps preaching. More quietly." },
@@ -74,30 +75,30 @@ export const STORY = {
     id: "kessler62", via: "telefoon", title: "After midnight", who: "Hauptmann Kessler — New Year party",
     text: "Kessler has had four Nordhäuser. In the corridor he presses an envelope into your hand.\n\n‘My sister. Spandau. Abteilung M reads every letter, you know that. You know a postman. I know you do.’",
     choices: [
-      { t: "Get it past Abteilung M", d: "One favour. Between the two of you.", e: { c: 2, d: 4 }, flag: "kesslerLetter", r: "The card reaches Spandau. Kessler never mentions it again. He never forgets it either." },
-      { t: "Give it back", d: "‘I didn't see anything, Genosse Hauptmann.’", e: { g: -2 }, flag: "kesslerCold", r: "‘Forget I asked.’ He forgets. You are not so sure." },
-      { t: "Report it upstairs", d: "Rules are rules.", e: { g: 6, c: -6 }, flag: "kesslerReported", r: "The report goes up and comes back down, to Kessler's desk. He reads it, folds it, and is very friendly to you all year." },
+      { t: "Get it past Abteilung M", d: "One favour. Between the two of you.", e: { c: 2, d: 4 }, flag: "kesslerLetter", fx: S => clue(S, "kessler0", "kessler", "Kessler: four Nordhäuser, a letter to his sister in Spandau, and now you owe each other."), r: "The card reaches Spandau. Kessler never mentions it again. He never forgets it either." },
+      { t: "Give it back", d: "‘I didn't see anything, Genosse Hauptmann.’", e: { g: -2 }, flag: "kesslerCold", fx: S => clue(S, "kessler0", "kessler", "Kessler: four Nordhäuser, a letter to his sister in Spandau. You gave it back. He keeps track of who does."), r: "‘Forget I asked.’ He forgets. You are not so sure." },
+      { t: "Report it upstairs", d: "Rules are rules.", e: { g: 6, c: -6 }, flag: "kesslerReported", fx: S => clue(S, "kessler0", "kessler", "Kessler: you reported his letter to Spandau. The report came back to his own desk."), r: "The report goes up and comes back down, to Kessler's desk. He reads it, folds it, and is very friendly to you all year." },
+    ]
+  }, {
+    id: "rummelsburg", via: "gezin", person: "thomas", title: "Visiting hours", who: "Rummelsburg prison",
+    cond: S => S.flags.thomasRep61,
+    text: "Your mother wants you to come. Thomas gets twenty minutes behind glass. He is thinner. Four more months, then May.\n\n‘They knew exactly where I'd be,’ he says. ‘Exactly.’",
+    choices: [
+      { t: "‘Someone must have seen you.’", d: "Hold his eyes.", e: { fam: 2, c: -3 }, r: "He nods slowly. Your mother holds your arm all the way home." },
+      { t: "Say nothing", d: "Let the guard end it.", e: { fam: -2, c: 1 }, r: "Thomas looks at you for a long time. Then the guard says: ‘Zeit.’" },
     ]
   }],
   "1962-aug": [{
     id: "fechter", via: "telefoon", title: "A name on a wall", who: "Hauptmann Kessler",
-    short: "A boy of eighteen bled to death at the Wall on Zimmerstraße, and someone has painted his name on the Kaufhalle. ‘Find out who.’",
-    text: "‘Peter Fechter, eighteen, bricklayer. He was shot at the Wall on Zimmerstraße this afternoon and lay in the strip for almost an hour. West Berlin is rioting.\n\nIn your district someone has painted his name on the side of the Kaufhalle. In letters a metre high. Find out who.’",
+    short: "A boy of eighteen bled to death at the Wall on Zimmerstraße, and someone has painted his name on the HO shop. ‘Find out who.’",
+    text: "‘Peter Fechter, eighteen, bricklayer. He was shot at the Wall on Zimmerstraße this afternoon and lay in the strip for almost an hour. West Berlin is rioting.\n\nIn your district someone has painted his name on the side of the HO shop. In letters a metre high. Find out who.’",
     choices: [
-      { t: "Find the painter", d: "Watchers, house books, paint shops.", e: { g: 5, c: -6, res: 1 }, fx: (S, A) => { const p = A.rand(A.people().filter(p => p.status === "vrij" && !p.family && p.age < 35 && p.id.startsWith("p"))); if (p) { p.pages += 6; p.known.vlucht = { s: "zeker" }; if (!p.traits.includes("vlucht")) p.traits.push("vlucht"); A.log(p.id, "Painted a name on the Kaufhalle (1962)"); } }, rs: "A young man with white paint under his nails. He says he knew the boy from the building site." },
+      { t: "Find the painter", d: "Watchers, house books, paint shops.", e: { g: 5, c: -6, res: 1 }, fx: (S, A) => { const p = A.rand(A.people().filter(p => p.status === "vrij" && !p.family && p.age < 35 && p.id.startsWith("p"))); if (p) { p.pages += 6; p.known.vlucht = { s: "zeker" }; if (!p.traits.includes("vlucht")) p.traits.push("vlucht"); A.log(p.id, "Painted a name on the HO shop (1962)"); } }, rs: "A young man with white paint under his nails. He says he knew the boy from the building site." },
       { t: "Just paint it over", d: "By morning nobody saw anything.", e: { g: -2, c: 2 }, rs: "Grey paint, two coats. In the right light you can still read the name for years." },
       { t: "Write an honest report", d: "‘The population is shaken.’", e: { c: 5, d: 6, g: -3 }, rs: "Kessler sends it back with one line crossed out and another written in: ‘The population is calm.’" },
     ]
   }],
   "1962-augb": [{
-    id: "rummelsburg", via: "gezin", person: "thomas", title: "Visiting hours", who: "Rummelsburg prison",
-    cond: S => S.flags.thomasRep61,
-    text: "Your mother wants you to come. Thomas gets twenty minutes behind glass. He is thinner.\n\n‘They knew exactly where I'd be,’ he says. ‘Exactly.’",
-    choices: [
-      { t: "‘Someone must have seen you.’", d: "Hold his eyes.", e: { fam: 2, c: -3 }, r: "He nods slowly. Your mother holds your arm all the way home." },
-      { t: "Say nothing", d: "Let the guard end it.", e: { fam: -2, c: 1 }, r: "Thomas looks at you for a long time. Then the guard says: ‘Zeit.’" },
-    ]
-  }, {
     id: "diploma62", via: "gezin", person: "thomas", title: "The diploma", who: "Thomas, your brother, 25",
     cond: S => !S.flags.thomasRep61,
     text: "Thomas passes his engineering exam with distinction. Bergmann-Borsig wants him.\n\nThe cadre department asks you, his brother, for a short assessment.",
@@ -106,17 +107,7 @@ export const STORY = {
       { t: "Mention the rucksack", d: "One honest line.", e: { g: 5, c: -8, fam: -6 }, flag: "thomasNote62", fx: (S, A) => { A.pages("thomas", 8); A.log("thomas", "Brother's assessment: ‘wavered in autumn 1961’ (1962)"); }, r: "‘Showed signs of wavering in autumn 1961.’ He is sent to a small works in Köpenick instead.", fate: ["thomas", "Read his brother's assessment of 1962 in the files, thirty years later."] },
     ]
   }],
-  "1962-sep": [{
-    id: "tunnel", via: "dossier", title: "A cellar on the border", who: "IM report — Bernauer Straße",
-    dyn: (S) => { const free = q => q.status === "vrij"; const c = S.people.filter(p => free(p) && !p.family && p.id.startsWith("p") && p.age >= 18 && p.age < 60).sort((a, b) => ((b.goal && b.goal.k === "flee") ? 1 : 0) - ((a.goal && a.goal.k === "flee") ? 1 : 0)); const p = c[0]; return p ? { pid: p.id, X: p.name } : { X: "a young family" }; },
-    short: "Men from the West are digging under Bernauer Straße into a cellar in your district. {X} has been told: Friday night, a coat, no luggage.",
-    text: "An IM report: students from the West are digging under Bernauer Straße. The tunnel ends in a cellar on your side. Friday night.\n\n{X} has been told to come in a coat, with no luggage and no children's toys that rattle.",
-    choices: [
-      { t: "Seal the cellar on Friday", d: "Arrest everyone who comes.", e: { g: 10, c: -12, res: 1 }, flag: "tunnelSealed", fx: (S, A, ctx) => { if (ctx && ctx.pid) { A.setStatus(ctx.pid, "gevangen"); A.log(ctx.pid, "Arrested in a tunnel cellar (1962)"); } }, rs: "You wait in the dark with six men. At one in the morning the first footsteps come down the stairs." },
-      { t: "Lose the report until Monday", d: "Papers get mislaid.", e: { g: -8, c: 10, d: 10 }, flag: "tunnelLet", fx: (S, A, ctx) => { if (ctx && ctx.pid) { A.setStatus(ctx.pid, "gevlucht"); A.log(ctx.pid, "Fled through a tunnel under Bernauer Straße (1962)"); } }, rs: "On Monday RIAS reports twenty-nine people through a tunnel. You file the report under ‘received too late’." },
-      { t: "Report it, then warn the cellar", d: "Both sides covered. Almost.", e: { g: 2, c: 4, d: 14 }, flag: "tunnelTip", fx: (S, A, ctx) => { if (ctx && ctx.pid) { A.setStatus(ctx.pid, "gevlucht"); } }, rs: "When your colleagues arrive, the cellar is empty and the hole is full of water. Kessler looks at you for a long time." },
-    ]
-  }],
+  // 1962-sep: de tunnelnacht is nu de Vorgang „Kellerassel“ (quest.js, T6)
   // ================ AKTE II · 1976–1977 ================
   "1976-apr": [{
     id: "intro2", more: S => S.flags.kesslerLetter ? "Kessler's sister still writes from Spandau. The letters arrive. He has never asked how." : S.flags.kesslerReported ? "Your 1962 report about his letter is somewhere in his drawer. He has been a Major for six years, and polite to you for fourteen." : S.flags.kesslerCold ? "‘Forget I asked,’ he said in 1962. He has asked you for nothing since." : "", via: "telefoon", title: "Fifteen years later", who: "Major Horst Kessler — your chief",
