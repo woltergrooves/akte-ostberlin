@@ -50,6 +50,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Scènes: `STORY["1961-…"]`, `["1976-…"]` (events.js), kort (`short`/`rs`). `dyn` werkt nu ook bij verhaalscènes (`{X}` = naam), `more: S => tekst` = verwijzing naar een vorig hoofdstuk, `{R}` = jouw rang. CONDITIONAL alleen in Akte III tenzij `ch: [..]`.
 - 3D: `setDistrict({ era })` wisselt Plattenbau/Altbau (`userData.eraNew/eraOld`, greif nieuw vanaf II, dimi vanaf III) en de grens (`SUR.setEra`: 1961 = blokkenmuur met prikkeldraad). `applyEra(n)` (data.js) zet namen (gasfabriek, Altbau-adressen); gebeurt in `refresh()`.
 - Speler: geboren 1940; Jens nov. 1975; Thomas geb. 1937. Spots in 1961: Katrin/Jens → moeder/Thomas.
+- **Wijzer (6 dec, wens Sam)**: `world.pointer(doel, label)` = gele 3D-pijl boven het doel van bovenaf + ronde pijl aan de schermrand als het doel buiten beeld is (tik = camera erheen). Gezet in `updateCoach()` (tutorial-`beacon` of een `b:<id>` in de coach-target) en door ‘Walk there’ (`wayP`). Lichtzuil (`beacon`) nu ook van bovenaf.
 - Feedback (6 dec, vriend van Sam): **te veel tekst**. Akte I/II zijn kort gehouden; Akte III en de menu's nog inkorten.
 
 ## Bronnen

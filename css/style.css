@@ -710,3 +710,11 @@ body[data-mode=district]:not(.walking) #viewBtn{top:calc(var(--st) + 140px)}
 .chap p{font:italic 17px/1.45 "EB Garamond",Georgia,serif;margin:0 0 6px}
 .chap .ep-item{text-align:left}
 .chap .ep-item p{font:14.5px/1.45 var(--body, inherit);font-style:normal}
+/* R4b: wijzer naar het doel aan de schermrand (van bovenaf) */
+#wayArrow{position:absolute;left:0;top:0;z-index:6;pointer-events:auto;cursor:pointer;display:none;margin:-22px 0 0 -22px}
+#wayArrow.on{display:block}
+#wayArrow i{display:block;width:44px;height:44px;border-radius:50%;background:#ffd54f;box-shadow:0 2px 8px rgba(0,0,0,.5);position:relative;animation:wayPulse 1s ease-in-out infinite alternate}
+#wayArrow i::after{content:"";position:absolute;left:15px;top:12px;border-left:18px solid #1a1a16;border-top:10px solid transparent;border-bottom:10px solid transparent}
+#wayArrow span{position:absolute;left:50%;top:48px;transform:translateX(-50%);white-space:nowrap;font:600 12px var(--head);letter-spacing:1px;text-transform:uppercase;background:#1a1a16;color:#ffd54f;padding:2px 6px;border-radius:2px}
+#wayArrow span:empty{display:none}
+@keyframes wayPulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}

@@ -1725,7 +1725,11 @@ let coachStep = null;
 function updateCoach() {
   const el = $("#coach"); if (!el) return;
   coachStep = nextStep();
-  if (world && world.beacon) world.beacon(coachStep && coachStep.beacon && world.walking() ? coachStep.beacon : null);
+  // R4b: doel van de coach (of een gekozen route) = lichtzuil + gele pijl van bovenaf
+  const bid = coachStep && (coachStep.beacon || ((String(coachStep.target || "")).match(/data-id="b:(\w+)"/) || [])[1]);
+  const tgt = bid || (wayP ? { x: wayP.x, z: wayP.z } : null);
+  if (world && world.beacon) world.beacon(tgt);
+  if (world && world.pointer) world.pointer(tgt, bid ? (bid === "kollwitz" ? "Home" : (Bd(bid) || {}).name) : wayP ? wayP.label : "");
   if (!coachStep || $("#title").classList.contains("open")) { el.className = ""; return; }
   el.className = "show" + (coachStep.tut ? " tut" : "");
   el.innerHTML = `<div class="ct">${coachStep.text}</div>${coachStep.tut ? `<button class="skip" id="tutSkip">Skip tutorial</button>` : '<span class="arr">›</span>'}`;
@@ -1923,7 +1927,7 @@ function mapBar() {
 // --- route: ‘Walk there’ zet een baken en een pijl op de minikaart ---
 let wayP = null;
 function walkThere(x, z, label) {
-  wayP = { x, z, label }; world.beacon({ x, z }); closeModal(); closeSheet(); closePlan();
+  wayP = { x, z, label }; world.beacon({ x, z }); world.pointer({ x, z }, label); closeModal(); closeSheet(); closePlan();
   setMode("district"); world.setWalking(true); try { localStorage.setItem(VIEW_KEY, "walk"); } catch (e) {}
   toast(`Route set: <b>${esc(label)}</b>. Follow the beacon, or the arrow on the small map.`);
 }
@@ -1998,7 +2002,7 @@ function miniTick() {
     drawPlan(g, D, D, { cx: pl.x, cz: pl.z, s: 2.3, rot: pl.yaw || 0, mini: true }, { info: miniInfo, planet: S.t >= turnIndex("1987-okt"), player: { x: pl.x, z: pl.z, rot: pl.rot } });
     // route: doel op de kaart, of een pijl op de rand als het verder weg is
     if (wayP) { const dx = wayP.x - pl.x, dz = wayP.z - pl.z, dist = Math.hypot(dx, dz), c = Math.cos(pl.yaw || 0), sn = Math.sin(pl.yaw || 0);
-      if (dist < 3) { wayP = null; world.beacon(null); toast("You are there."); }
+      if (dist < 3) { wayP = null; world.beacon(null); world.pointer(null); toast("You are there."); updateCoach(); }
       else { let sx = (dx * c - dz * sn) * 2.3, sy = (dx * sn + dz * c) * 2.3; const L = Math.hypot(sx, sy), lim = D / 2 - 12; const out = L > lim; if (out) { sx *= lim / L; sy *= lim / L; }
         g.save(); g.translate(D / 2 + sx, D / 2 + sy); if (out) { g.rotate(Math.atan2(sy, sx)); g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, -7); g.lineTo(-6, 7); g.closePath(); } else { g.beginPath(); g.arc(0, 0, 6, 0, 7); } g.fillStyle = "#f2b01e"; g.fill(); g.strokeStyle = "#2a2620"; g.lineWidth = 2; g.stroke(); g.restore(); } }
     g.restore(); g.beginPath(); g.arc(D / 2, D / 2, D / 2 - 2, 0, 7); g.strokeStyle = "#2a2620"; g.lineWidth = 3; g.stroke();

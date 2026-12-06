@@ -1320,6 +1320,22 @@ export function createWorld(container, H, M = {}) {
       for (let k = 0; k < 6; k++) { const hit = placed.find(p => Math.abs(p.x - L.x) < (p.w + wd) / 2 + 4 && Math.abs(p.y - y) < ht + 3); if (!hit) break; y = hit.y + ht + 4; }
       placed.push({ x: L.x, y, w: wd }); L.el.style.transform = `translate(-50%,-100%) translate(${L.x}px,${y}px)`; });
   }
+  function updatePointer(t) {
+    if (!ptrM) return;
+    const show = !!wayT && mode === "district" && !walking && !topV && !film;
+    ptrM.visible = show; if (!show) { ptrEl.classList.remove("on"); return; }
+    const sc = Math.max(0.8, Math.min(3, 1.4 / (dCam.zoom || 1)));
+    ptrM.scale.setScalar(sc); ptrM.position.set(wayT.x, wayT.h + Math.abs(Math.sin(t * 3)) * 1.2 * sc, wayT.z);
+    const v = new THREE.Vector3(wayT.x, wayT.h, wayT.z).project(dCam);
+    const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    const out = Math.abs(v.x) > 0.88 || Math.abs(v.y) > 0.82;
+    ptrEl.classList.toggle("on", out);
+    if (out) {
+      const ang = Math.atan2(-v.y, v.x), k = Math.min(0.8 / Math.max(1e-3, Math.abs(Math.cos(ang))), 0.72 / Math.max(1e-3, Math.abs(Math.sin(ang))));
+      const px = (Math.cos(ang) * k * 0.5 + 0.5) * w, py = (Math.sin(ang) * k * 0.5 + 0.5) * h;
+      ptrEl.style.transform = `translate(${px}px, ${py}px)`; ptrEl.querySelector("i").style.transform = `rotate(${ang}rad)`;
+    }
+  }
   function updateLabels() {
     labelsEl.style.visibility = (mode === "office" && hands.busy()) || film ? "hidden" : "";
     const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
@@ -1471,7 +1487,7 @@ export function createWorld(container, H, M = {}) {
   }
 
   // ======================= LOOP =======================
-  let beaconM = null;
+  let beaconM = null, ptrM = null, ptrEl = null, wayT = null;
   let ringing = false, selected = null, finale = false, winter = false, film = null, camTw = null, fly = null, lastWalkView = null, tramX = -40;
   function carBlocked(c, u) { const fx = u.horiz ? u.dir : 0, fz = u.horiz ? 0 : u.dir; const dx = PL.x - c.position.x, dz = PL.z - c.position.z; const al = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); return al > 0 && al < 2.4 && lat < 0.7; }
   function camTo(x, z, zoom, dur = 0.8, done) { camTw = { a: controls.target.clone(), b: new THREE.Vector3(x, 0, z), za: dCam.zoom, zb: zoom == null ? dCam.zoom : zoom, t: 0, dur, done }; }
@@ -1561,7 +1577,7 @@ export function createWorld(container, H, M = {}) {
       if (!film) postMat.uniforms.night.value = envNight;
       draw(D, walkView ? wCam : dCam);
     }
-    updateLabels();
+    updateLabels(); updatePointer(t);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -1652,6 +1668,21 @@ export function createWorld(container, H, M = {}) {
       if (v && !topV) { topPrev = { t: controls.target.clone(), p: dCam.position.clone(), z: dCam.zoom }; controls.enabled = false; labelsEl.style.display = "none"; }
       if (!v && topV) { dCam.up.set(0, 1, 0); controls.target.copy(topPrev.t); dCam.position.copy(topPrev.p); dCam.zoom = topPrev.z; dCam.updateProjectionMatrix(); dCam.lookAt(controls.target); controls.enabled = mode === "district" && !walking; labelsEl.style.display = ""; }
       topV = v ? { ...v } : null;
+    },
+    // R4b: wijzer voor het overzicht van bovenaf: grote gele pijl boven het doel, en een pijl aan de schermrand als het doel buiten beeld is
+    pointer(t, label) {
+      if (!ptrM) {
+        ptrM = new THREE.Group(); const pm = new THREE.MeshBasicMaterial({ color: 0xffd54f, depthTest: false, fog: false, transparent: true });
+        const head = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.4, 4), pm); head.rotation.x = Math.PI; head.position.y = 1.2;
+        const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.6, 0.7), pm); shaft.position.y = 3.6;
+        ptrM.add(head, shaft); ptrM.traverse(o => { o.renderOrder = 999; o.userData.noCol = true; }); ptrM.userData.noCol = true; D.add(ptrM);
+        ptrEl = document.createElement("div"); ptrEl.id = "wayArrow"; ptrEl.innerHTML = '<i></i><span></span>'; labelsEl.parentNode.appendChild(ptrEl);
+        ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "mouseup"].forEach(k => ptrEl.addEventListener(k, ev => ev.stopPropagation()));
+        ptrEl.addEventListener("click", ev => { ev.stopPropagation(); setTimeout(() => { if (wayT) camTo(wayT.x, wayT.z, dCam.zoom, 0.7); }, 0); });
+      }
+      const g = t && (typeof t === "object" ? { position: new THREE.Vector3(t.x, 0, t.z) } : bGroups[t]);
+      wayT = g ? { x: g.position.x, z: g.position.z, h: typeof t === "string" ? 9 : 4 } : null;
+      ptrEl.querySelector("span").textContent = label || "";
     },
     beacon(id) {
       if (!beaconM) { beaconM = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 40, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); beaconM.userData.noCol = true; D.add(beaconM); }
