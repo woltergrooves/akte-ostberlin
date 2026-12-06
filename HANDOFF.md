@@ -14,7 +14,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 
 ## Bestanden
 - `index.html` (importmap, laadscherm), `css/style.css` (huisstijl DDR × PS2; Oswald, VT323, Plex, EB Garamond). Geen emoji's.
-- `js/data.js` (`TURNS` 32 beurten maart 1983 – 9 nov 1989, rangen, `BUILDINGS`, `STORY_PEOPLE` (10 vaste, geheimen geloot uit `core` + `pool`) + `generatePeople(seed)` (22 geloot) + `ROLES`/`assignRoles`, `TRAITS` met `sev`/`law`, `INCIDENTS`, `NEWS`, `HOLIDAYS`, `SLOGANS`, `makeRng`, `makeLinks`, `VITA`/`VITA_FIXED`/`vitaOf`), `js/events.js` (`STORY`, `CONDITIONAL`, `ROLE_TWIST`, `ROLE_SCENES`).
+- `js/data.js` (`CHAPTERS`, `TURNS` 41 beurten aug 1961 – 9 nov 1989 met `ch`/`end`, rangen, `BUILDINGS`, `STORY_PEOPLE` (10 vaste, geheimen geloot uit `core` + `pool`) + `generatePeople(seed)` (22 geloot) + `ROLES`/`assignRoles`, `TRAITS` met `sev`/`law`, `INCIDENTS`, `NEWS`, `HOLIDAYS`, `SLOGANS`, `makeRng`, `makeLinks`, `VITA`/`VITA_FIXED`/`vitaOf`), `js/events.js` (`STORY`, `CONDITIONAL`, `ROLE_TWIST`, `ROLE_SCENES`).
 - `js/game.js`: regels, interface, coach/tutorial (`TUT`), `envFor()`, `evView()`, `boot()`.
 - `js/world.js`: 3D-kantoor en -wijk (`createWorld`), `setSky`. Modules: `assets.js`, `anim.js`, `hands.js`, `interiors.js`, `border.js`, `west.js`, `street.js`, `walk.js`, `vehicles.js`, `wardrobe.js`, `book.js`, `audio.js` (ook `rainSound`), `minigames.js`, `daily.js`, `meta.js`, `lexicon.js`, `rpg.js`, `satire.js`, **`life.js` (R2)**, **`plan.js`, `spots.js`, `landmarks.js` (R3)**.
 - `assets/models/`: 19 `.glb` (meshopt). `tools/build-models.mjs`, `tools/build-figures.mjs`. `cd tools && npm i` eerst.
@@ -43,6 +43,15 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **R3b (wens Sam, 4 dec)**: knop District = meteen de wijk van bovenaf (`goAerial`), met straatnamen op de straten, gele pinnen voor de vrijetijdsplekken (`SPOT_ICON`) en een filterbalk `#abar` (All, Free time, Who is where, Informers, Suspects, Bugs, Stadtplan) die de labels stuurt (`setDistrict({ spots, spotsDim })`, `planFilter`). Het stadsplan legt de kaartlaag over de 3D-wijk recht van boven (`world.topView({cx, cz, s})`, `drawPlan(..., { over: true })`); knop „Paper map“ wisselt naar papier. Kaartknop in de loopmodus en tik op de minikaart → van bovenaf. „Walk there“ bij gebouw/plek/herkenningspunt zet een baken (`world.beacon({x, z})`) en een pijl op de minikaart (`wayP`). Minikaart 150 px.
 - Feiten gecontroleerd 4 dec (zie kop spots.js): DEFA-films per jaar, Jahn-Sportpark/BFC, planetarium 9-10-1987, U-Bhf Dimitroffstraße.
 
+## Drie hoofdstukken (R4)
+- `CHAPTERS` (data.js): I *The Wall* 1961–62 (beurt 0–5), II *The Songwriter* 1976–77 (6–11), III *The Fall* 1983–89 (12–40). `chapterOf(t)`, `chapterStart(n)`; `end: true` op de laatste beurt → `advance()` roept `interlude(n)` aan (game.js).
+- `enterChapter(n, quiet)`: leeftijden (`p.age = jaar − p.by`), onder 16 → `S.kids` (niet in `S.people`; `linksOf` filtert), `eraPerson` (banen en kenmerken per tijd; `p.tr83`/`p.job83` = basis), tijdsprong (gevangen → vrij, of vrijgekocht als het een gegenereerde bewoner is; verhaalpersonages komen altijd terug; IM's van verhaalpersonages stoppen), bureau leeg (bugs, taps, zaak, later), rang-minimum, `assignLife(…, n)`. Geeft regels voor ‘what became of them’.
+- Nieuw spel kiest het hoofdstuk (`newGame(mods, ch)`, `pickCh` op het titelscherm; FRESH bewaart `{mods, ch}`).
+- Scènes: `STORY["1961-…"]`, `["1976-…"]` (events.js), kort (`short`/`rs`). `dyn` werkt nu ook bij verhaalscènes (`{X}` = naam), `more: S => tekst` = verwijzing naar een vorig hoofdstuk, `{R}` = jouw rang. CONDITIONAL alleen in Akte III tenzij `ch: [..]`.
+- 3D: `setDistrict({ era })` wisselt Plattenbau/Altbau (`userData.eraNew/eraOld`, greif nieuw vanaf II, dimi vanaf III) en de grens (`SUR.setEra`: 1961 = blokkenmuur met prikkeldraad). `applyEra(n)` (data.js) zet namen (gasfabriek, Altbau-adressen); gebeurt in `refresh()`.
+- Speler: geboren 1940; Jens nov. 1975; Thomas geb. 1937. Spots in 1961: Katrin/Jens → moeder/Thomas.
+- Feedback (6 dec, vriend van Sam): **te veel tekst**. Akte I/II zijn kort gehouden; Akte III en de menu's nog inkorten.
+
 ## Bronnen
 - Sam gaf (4 dec) een PDF-sample van Katja Hoyer, *Beyond the Wall: East Germany 1949–1990* (Penguin 2024): voorwoord + h. 1 (1918–1945). Alleen feiten in eigen woorden, nooit tekst overnemen. Gebruikt voor `VITA` en `VITA_FIXED.pohl`.
 
@@ -51,7 +60,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Modelnodes: telefoon `Handset`, `Dial`; typemachine `Carriage`, `Paper`; stempel `Stamp`, `Pad`; tram `SectionA/B`, `Joint`, `Pantograph`, `Dest`; auto's `PlateF`/`PlateR`.
 - Figuren: Quaternius-skelet; kijken bij rotatie 0 naar +Z; schaal wijk 0,78. Accessoires: `hang()` in `wardrobe.js`.
 - Wereldmaten: `CELL` 9,5, `ROAD` 2,9, `GF` 1,4. Gebouwen: voorgevel = +Z.
-- Save-key `akte-save-v8` (ophogen bij een nieuw NPC-model). Dagdeel/weer berekend (`envFor`).
+- Save-key `akte-save-v9` (ophogen bij een nieuw NPC-model). Dagdeel/weer berekend (`envFor`).
 - Kantoorobjecten: `tappable(obj, key, label, anchor)`; afhandeling in `onOffice` (game.js).
 
 ## Werkwijze
@@ -66,6 +75,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - 1950-modus (5e) weggehaald; vervangen door het plan „Akte I–III“.
 - **R1 (4 dec)**: NPC's per save anders: geloote geheimen, rollenpot, rol-twists in scènes, 3 varianten buurman-scène, rol-epiloog.
 - **R2 (4 dec)**: levende NPC's (zie boven). Getest: volledige doorloop 31 beurten zonder fouten, 390×844 en 844×390.
+- **R4 (6 dec)**: drie hoofdstukken (zie boven). Getest: drie volledige doorlopen Akte I → einde zonder fouten (390×844), start in Akte III, tussenstuk staand en liggend.
 - **R3 (4 dec)**: nieuwe kaart, minikaart, herkenningspunten, vrije tijd (zie boven). Getest: doorloop 31 beurten, stadsplan staand en liggend.
 - 5g-3 (Files/Family/resultSheet als kaartjes) staat nog open, lagere prioriteit dan het herontwerp.
 
@@ -76,7 +86,8 @@ Volgorde (details in ROADMAP, sectie „Herontwerp“):
 1. ~~R1 NPC's per save anders~~ (klaar).
 2. ~~R2 Levende NPC's~~ (klaar). Mogelijke nazorg: balans (te veel uitreis-kaarsen? angst te sterk in de Platte), meer doel-scènes.
 3. ~~R3 Nieuwe kaart~~ (klaar). Nazorg mogelijk: labels op het stadsplan overlappen bij ver uitzoomen; Hochbahn zonder treinen.
-4. **R4 Drie hoofdstukken** ← begin hier: Akte I 1961, Akte II 1976, Akte III tot 1989, tussenstukken.
-5. R5 Echte namen op afstand (Mielke, Wolf, Honecker, Biermann, Bohley), geen verzonnen misdaden voor echte mensen.
-6. R6 Bandopnames doorzoeken (*Her Story*), morele tijdsdruk, eigen verhaallijn (Fuchs, Thomas).
-7. R7 Koppeling Berlin Metro Life (aparte repo's): archief Lichtenberg als poort, dezelfde personen 35 jaar later, save-code.
+4. ~~R4 Drie hoofdstukken~~ (klaar, 6 dec). Nazorg: meer scènes per hoofdstuk in Akte I/II (nu 6 + 2 thuis), Kessler/Fuchs-lijn over de hoofdstukken, CHRONICLE-teksten voor 1961–77 (nu alleen nieuws).
+5. **Tekst inkorten (wens n.a.v. feedback)** óf R5 ← vraag Sam wat eerst.
+6. R5 Echte namen op afstand (Mielke, Wolf, Honecker, Biermann, Bohley), geen verzonnen misdaden voor echte mensen.
+7. R6 Bandopnames doorzoeken (*Her Story*), morele tijdsdruk, eigen verhaallijn (Fuchs, Thomas).
+8. R7 Koppeling Berlin Metro Life (aparte repo's): archief Lichtenberg als poort, dezelfde personen 35 jaar later, save-code.
