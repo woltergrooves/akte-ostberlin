@@ -946,6 +946,7 @@ function resultSheet(html, e) {
 function modal(html, mount, opt = {}) {
   stopRing();
   const m = $("#modal"); m.className = "modal open" + (opt.wide ? " wide" : "") + (opt.kind ? " k-" + opt.kind : ""); m.dataset.lock = opt.lock ? "1" : "";
+  m.style.zIndex = $("#title").classList.contains("open") ? "60" : "";   // boven het titelscherm (keuze hoofdstuk, voorwaarden)
   $("#modalCard").innerHTML = html; $("#modalCard").scrollTop = 0; if (mount) mount($("#modalCard"));
 }
 function closeModal() { $("#modal").className = "modal"; if (world && world.holding()) world.act("phoneDown"); }
