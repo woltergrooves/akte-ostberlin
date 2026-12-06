@@ -41,6 +41,16 @@ export const STORY = {
       { t: "Leave the aerials alone", d: "There may be a war tomorrow.", e: { g: -4, c: 3 }, rs: "On the 28th the tanks pull back. The aerials stay. Kessler notices." },
     ]
   }],
+  "1961-oktb": [{
+    id: "katrin61", via: "gezin", title: "A girl called Katrin", who: "Saturday evening",
+    short: "Her name is Katrin, she is twenty, and she laughs at the wrong moments. Where did you meet her?",
+    text: "Her name is Katrin. She is twenty, she laughs at the wrong moments, and she does not yet know what you do for a living.\n\nWhere did you meet her?",
+    choices: [
+      { t: "At a dance in the Kulturhaus", d: "She asked you. Nobody asks you.", e: { fam: 6 }, fx: S => { S.flags.katrinHow = "dance"; }, rs: "She leads. You let her. On the way home you tell her you work ‘for the Ministry of the Interior’. It is almost true." },
+      { t: "She types in the Kreisdienststelle", d: "Two floors down. She knows what you do.", e: { fam: 4, d: 2 }, fx: S => { S.flags.katrinHow = "office"; }, rs: "She types your reports. She corrects your spelling in pencil. Kessler raises an eyebrow and says nothing." },
+      { t: "In the queue at the Poliklinik", d: "She was there for her mother. So were you.", e: { fam: 5, c: 2 }, fx: S => { S.flags.katrinHow = "clinic"; }, rs: "Two hours on a wooden bench. By the time your names are called, you have agreed on a film." },
+    ]
+  }],
   "1962-jan": [{
     id: "wehrpflicht", via: "dossier", person: "kuehn", title: "Eighteen months", who: "Martin Kühn, 25, curate — Zionskirche",
     src: "IM report", short: "Conscription is law since 24 January. The young curate Kühn tells the boys in his youth group that the Gospel forbids taking up arms.",
@@ -80,7 +90,7 @@ export const STORY = {
     choices: [{ t: "‘Jawohl, Genosse Major.’", e: {}, rs: "The files from 1962 are still in your cupboard. Some of the names are older now. Some are gone." }]
   }],
   "1976-aprb": [{
-    id: "flat76", via: "gezin", title: "A bigger flat", who: "Katrin, your wife",
+    id: "flat76", more: S => S.flags.katrinHow === "office" ? "She stopped typing for the Ministry when Jens came. She still knows what you do." : S.flags.katrinHow === "dance" ? "She still leads when you dance. You haven't danced in a long time." : S.flags.katrinHow === "clinic" ? "She works at the Poliklinik now, the same building where you met." : "", via: "gezin", title: "A bigger flat", who: "Katrin, your wife",
     short: "Jens is five months old and does not sleep. ‘You're an Oberleutnant. Ask for the flat on Kollwitzplatz.’",
     text: "Jens is five months old and does not sleep. Katrin rocks him by the window of your one-and-a-half rooms.\n\n‘The flat on the first floor at Kollwitzstraße 12 is free. The family applied to leave. You're an Oberleutnant. Ask.’",
     choices: [

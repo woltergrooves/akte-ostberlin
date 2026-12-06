@@ -18,7 +18,7 @@ export function openBook(o) {
     tocRules.push({ t: c.cat, p: pages.length });
     pages.push({ head: `Part One · Allowed or not?`, part: "rules", html:
       `<div class="bk-chap">Chapter ${ROMAN[i] || i + 1}</div><h2 class="bk-h">${esc(c.cat)}</h2>
-       ${i === 0 ? `<p class="bk-lead">What was allowed in the GDR, what was a crime, and the large grey area in between. Paragraphs (§) refer to the criminal code of 1968.</p>` : ""}
+       ${i === 0 ? `<p class="bk-lead">What was allowed in the GDR, what was a crime, and the large grey area in between. Paragraphs (§) refer to the criminal code of 1968. Before that, the old code and the Passgesetz of 1957 applied: leaving without permission was ‘Republikflucht’ even then.</p>` : ""}
        ${c.items.map(([k, t, d], n) => `<section class="bk-entry"><div class="bk-stamp ${STAMP[k][1]}">${STAMP[k][0]}</div><h3>${esc(t)}</h3><p${n === 0 ? ' class="drop"' : ""}>${esc(d)}</p></section>`).join("")}` });
   });
   // kroniek: per jaar, alleen beurten tot nu toe

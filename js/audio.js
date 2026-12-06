@@ -81,6 +81,9 @@ function mTone(t0, freq, dur, type, g, dest, slide) {
   gn.gain.setValueAtTime(g, t0); gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur); o.connect(gn); gn.connect(dest); o.start(t0); o.stop(t0 + dur + 0.02);
 }
 const ROOTS = [55, 43.65, 65.41, 49];   // A F C G
+// R4: muziek uit het Westen per tijd. 1961: shuffle zonder disco-bas; 1976 en later: four-on-the-floor
+let wEra = 3;
+export function setWestEra(e) { wEra = e || 3; }
 export function westMusic(level) {
   if (!ctx || !on || ctx.state !== "running") level = 0;
   if (level < 0.01) { if (mus && !mus.off) { mus.off = true; mus.g.gain.setTargetAtTime(0, ctx.currentTime, 0.5); mus.kill = setTimeout(() => { clearInterval(mus.iv); mus.g.disconnect(); mus = null; }, 2500); } return; }
@@ -92,6 +95,7 @@ export function westMusic(level) {
     const SP = 60 / 122 / 4;
     mus.iv = setInterval(() => { if (!mus) return; const now = ctx.currentTime; if (mus.next < now) mus.next = now + 0.05;
       while (mus.next < now + 0.25) { const t = mus.next, s = mus.step % 16, bar = Math.floor(mus.step / 16) % 4, r = ROOTS[bar];
+        if (wEra === 1) { if (s === 0 || s === 8) mTone(t, 110, 0.22, "sine", 0.8, mus.bus, 0.33); if (s % 4 === 3) mNoise(t, 0.04, 5000, "highpass", 0.15, mus.bus); if (s % 4 === 0) mTone(t, [r, r * 1.26, r * 1.5, r * 1.26][(s / 4) | 0], 0.2, "triangle", 0.2, mus.bus); mus.step++; mus.next += SP * (s % 2 ? 0.8 : 1.2); continue; }
         if (s % 4 === 0) mTone(t, 130, 0.2, "sine", 0.9, mus.bus, 0.33);
         if (s % 4 === 2) mNoise(t, 0.05, 7000, "highpass", 0.22, mus.bus);
         if (s === 4 || s === 12) mNoise(t, 0.14, 1600, "bandpass", 0.4, mus.bus);

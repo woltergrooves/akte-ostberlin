@@ -718,3 +718,17 @@ body[data-mode=district]:not(.walking) #viewBtn{top:calc(var(--st) + 140px)}
 #wayArrow span{position:absolute;left:50%;top:48px;transform:translateX(-50%);white-space:nowrap;font:600 12px var(--head);letter-spacing:1px;text-transform:uppercase;background:#1a1a16;color:#ffd54f;padding:2px 6px;border-radius:2px}
 #wayArrow span:empty{display:none}
 @keyframes wayPulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+/* R4: interactieve vrije tijd */
+.film{display:flex;flex-direction:column;align-items:center;gap:8px}
+.film canvas{width:100%;max-width:420px;background:#000;border:6px solid #111;border-radius:3px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.film.bowl canvas{max-width:240px}
+.film .sub{min-height:2.6em;text-align:center;font:italic 16px/1.35 "EB Garamond",Georgia,serif;color:inherit}
+.film .fbtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.film .fbtn button{font:600 13px var(--head);letter-spacing:1px;text-transform:uppercase;padding:8px 12px;border:2px solid #222;background:transparent;color:inherit;border-radius:2px}
+.film .fbtn button:disabled{opacity:.5}
+.film.listen .voices{width:100%;min-height:190px;display:flex;flex-direction:column;gap:6px;justify-content:flex-end}
+.voice{display:block;max-width:88%;text-align:left;background:#f4efe2;border:1px solid rgba(0,0,0,.2);border-radius:12px;padding:8px 11px;font:15px/1.3 var(--body);color:#222;transition:opacity .8s,background .2s;animation:vin .3s ease-out}
+.voice.good{background:#d8ecc8;border-color:#4a7a2a}
+.voice.bad{background:#f0d0c8;border-color:#a03a2a}
+.voice.fade{opacity:.25}
+@keyframes vin{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}

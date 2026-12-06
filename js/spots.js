@@ -66,7 +66,7 @@ export function spotChoices(sp, H) {
     case "konnopke": return {
       intro: `A Currywurst ohne Darm, a paper plate, a wooden fork. The trains rattle overhead every few minutes. ${meet}`,
       ch: [
-        { t: "Eat standing at the counter", d: "Listen. Under the railway people talk.", go: () => H.gossip(here, "konnopke") },
+        { t: "Eat standing at the counter", d: "Listen. Tap what matters.", mini: "listen", go: m => H.listened(here, "konnopke", m) },
         { t: "Bring two home for Katrin and Jens", d: "Family +4", e: { fam: 4 }, r: "Jens eats his on the stairs before you are even inside. Katrin pretends she isn't hungry, then eats half of yours." },
       ] };
     case "kino": {
@@ -74,14 +74,14 @@ export function spotChoices(sp, H) {
       return {
         intro: `Tonight at the Colosseum: ${/^[a-z]/.test(f[0]) ? f[0] : `„${f[0]}“`}: ${f[1]}. ${meet}`,
         ch: [
-          { t: "Take Katrin", d: "Family +6, Conscience +2", e: { fam: 6, c: 2 }, r: "In the dark she takes your hand. Afterwards you walk home the long way, along the Hochbahn, and for once you talk about the film and not about work." },
-          { t: "Sit at the back and watch the audience", d: "Who laughs at the wrong moment?", go: () => H.watch(here, "kino") },
+          { t: "Take Katrin", d: "Family +6, Conscience +2", mini: "film", e: { fam: 6, c: 2 }, r: "In the dark she takes your hand. Afterwards you walk home the long way, along the Hochbahn, and for once you talk about the film and not about work." },
+          { t: "Sit at the back and watch the audience", d: "Who laughs at the wrong moment?", mini: "film", audience: true, go: m => m ? H.watch(here, "kino") : { r: "You watched the film. Only the film. It was better than you expected.", e: { c: 1 } } },
         ] };
     }
     case "kegel": return {
       intro: `Two lanes in the cellar, a scoreboard in chalk, smoke you could stand a skittle on. ${meet}`,
       ch: [
-        { t: "Bowl a round with the regulars", d: "Persuasion check. District +2 if it goes well.", go: () => H.bowl(here) },
+        { t: "Bowl a round with the regulars", d: "Three balls. Bowl well and they talk.", mini: "bowl", go: m => H.bowl(here, m) },
         { t: "Buy a round", d: "Costs 1 West coffee as a prize for the best throw. Buys goodwill and a true story.", need: "kaffee", go: () => H.gossip(here, "kegel", true) },
       ] };
     case "eis": return {
@@ -94,13 +94,13 @@ export function spotChoices(sp, H) {
       intro: `BFC against whoever it is this week. The floodlights come on at half time. ${meet}`,
       ch: [
         { t: "Sit with Kessler in the main stand", d: "Favour +4. He likes to be seen with his officers.", e: { g: 4 }, r: "A soft penalty in the 80th minute. Kessler applauds politely. In the away block they chant something about who the referee works for. Nobody writes it down. Today." },
-        { t: "Stand on the terrace with the fans", d: "District +2. Young men, beer, the odd chant you should report.", go: () => H.terrace(here) },
+        { t: "Stand on the terrace with the fans", d: "Listen between the chants. Tap what matters.", mini: "listen", go: m => H.listened(here, "dynamo", m) },
       ] };
     case "planet": return {
       intro: "A silver dome among the new blocks of the Thälmann-Park. Inside, the projector turns the ceiling into a night without lamp-posts.",
       ch: [
-        { t: "Go with Katrin and Jens", d: "Family +6, Conscience +3", e: { fam: 6, c: 3 }, r: "For an hour the sky has no Wall in it. Jens wants to be a cosmonaut now, like Sigmund Jähn. Katrin leans her head on your shoulder." },
-        { t: "Go alone", d: "Conscience +4", e: { c: 4 }, r: "The voice explains how far away everything is. It helps, a little, to be small." },
+        { t: "Go with Katrin and Jens", d: "Family +6, Conscience +3", mini: "stars", e: { fam: 6, c: 3 }, r: "For an hour the sky has no Wall in it. Jens wants to be a cosmonaut now, like Sigmund Jähn. Katrin leans her head on your shoulder." },
+        { t: "Go alone", d: "Conscience +4", mini: "stars", e: { c: 4 }, r: "The voice explains how far away everything is. It helps, a little, to be small." },
       ] };
   }
   return { intro: "", ch: [] };

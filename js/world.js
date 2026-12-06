@@ -10,7 +10,7 @@ import { buildInterior, radioModel } from "./interiors.js";
 import { buildSurroundings } from "./border.js";
 import { animate } from "./anim.js";
 import { createHands } from "./hands.js";
-import { sfx, westMusic, boom, rainSound } from "./audio.js";
+import { sfx, westMusic, boom, rainSound, setWestEra } from "./audio.js";
 import { buildWest } from "./west.js";
 import { dressStreets, wasteLot } from "./street.js";
 import { createWalkInput } from "./walk.js";
@@ -1052,8 +1052,14 @@ export function createWorld(container, H, M = {}) {
     HZ.forEach(z => { if (busy(z, true)) return; run(-HL + 3, HL - 3, VX, x => spots.push({ x, z: z + off, rot: Math.PI })); });
     const MIX = ["trabant601", "trabant601", "trabant601k", "wartburg353", "trabant601", "barkas_b1000", "trabant601k", "wartburg353"];
     const cols = [0xd9d3b8, 0x7f9aa8, 0x9aa87f, 0xc79a6a, 0x8b5a4a, 0xe4e1d6, 0x6a7f6a, 0x5a6a8a, 0xb8b0a0, 0x9a4a3a];
-    const P = parkCars(spots.slice(0, 40), k => instance(M, MIX[k % MIX.length]) || instance(M, "trabant601"), PLATES, cols);
-    D.add(P.group); return P;
+    const sp40 = spots.slice(0, 40);
+    const P = parkCars(sp40, k => instance(M, MIX[k % MIX.length]) || instance(M, "trabant601"), PLATES, cols);
+    // R4: in 1961 stonden er veel minder auto's (en nog geen Trabant 601): een dunne set met alleen Wartburg en Barkas
+    const oldK = sp40.map((s2, k) => k).filter(k => k % 3 === 0 && !MIX[k % MIX.length].startsWith("trabant"));
+    P.old = parkCars(oldK.map(k => sp40[k]), j => instance(M, MIX[oldK[j] % MIX.length]), PLATES, oldK.map(k => cols[k % cols.length]));
+    P.old.group.visible = false; D.add(P.group, P.old.group);
+    P.boxes.forEach((b, k) => { if (!oldK.includes(k)) b.eraMin = 2; });
+    return P;
   })();
 
   // voetgangers
@@ -1183,6 +1189,7 @@ export function createWorld(container, H, M = {}) {
   function addBox(x0, x1, z0, z1, y0 = 0, y1 = 5, bld = null) {
     const c = { x0, x1, z0, z1, y0, y1, bld }; COLS.push(c);
     for (let gx = Math.floor(x0 / GS); gx <= Math.floor(x1 / GS); gx++) for (let gz = Math.floor(z0 / GS); gz <= Math.floor(z1 / GS); gz++) { const k = gx + "," + gz; if (!GRID.has(k)) GRID.set(k, []); GRID.get(k).push(c); }
+    return c;
   }
   function near(x, z, r) { const out = new Set(); for (let gx = Math.floor((x - r) / GS); gx <= Math.floor((x + r) / GS); gx++) for (let gz = Math.floor((z - r) / GS); gz <= Math.floor((z + r) / GS); gz++) { const L = GRID.get(gx + "," + gz); if (L) L.forEach(c => out.add(c)); } return out; }
   // voetafdruk per gebouw (voor 'naar binnen')
@@ -1190,7 +1197,7 @@ export function createWorld(container, H, M = {}) {
   function buildColliders() {
     D.children.forEach(ch => { if (ch === player || ch === treeG || ch === crowd || ch === queueG || ch === tram || cars.includes(ch) || walkers.includes(ch) || Object.values(groups).includes(ch)) return; collide(ch); });
     treeG.children.forEach(t => collide(t));
-    PARK.boxes.forEach(b => addBox(...b));
+    PARK.boxes.forEach(b => { const c = addBox(...b); if (b.eraMin) c.eraMin = b.eraMin; });
     COLS.forEach(c => { if (!c.bld) return; const f = FOOT[c.bld] || (FOOT[c.bld] = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 }); f.x0 = Math.min(f.x0, c.x0); f.x1 = Math.max(f.x1, c.x1); f.z0 = Math.min(f.z0, c.z0); f.z1 = Math.max(f.z1, c.z1); });
     // blokken van de stad rondom die aan de speelwijk grenzen
     for (let bz = -3; bz <= 2; bz++) [-6, 6].forEach(bx => addBox(bx * CELL - 1.9, bx * CELL + 1.9, bz * CELL - 1.9, bz * CELL + 1.9));
@@ -1199,6 +1206,7 @@ export function createWorld(container, H, M = {}) {
   const PR = 0.26;
   function pushOut(x, z) {
     for (let it = 0; it < 2; it++) near(x, z, 1).forEach(c => {
+      if (c.eraMin && curEra && curEra < c.eraMin) return;   // R4: auto's die er in 1961 niet stonden
       const cx = Math.max(c.x0, Math.min(c.x1, x)), cz = Math.max(c.z0, Math.min(c.z1, z)); const dx = x - cx, dz = z - cz; const d2 = dx * dx + dz * dz;
       if (d2 >= PR * PR) return;
       if (d2 > 1e-8) { const d = Math.sqrt(d2); x = cx + dx / d * PR; z = cz + dz / d * PR; }
@@ -1613,7 +1621,7 @@ export function createWorld(container, H, M = {}) {
     rain.visible = env.weather === "rain"; snow.visible = winter && env.weather === "snow";
     // bij regen en 's nachts zijn er minder mensen op straat
     const few = env.weather === "rain" || env.tod === "night";
-    walkers.forEach((p, i) => { p.visible = !(few && i % 2 === 1); });
+    walkers.forEach((p, i) => { p.visible = !(few && i % 2 === 1) && !(p.userData.fig === "fig_punk" && curEra && curEra < 3); });   // R4: geen punks vóór de jaren 80
   }
 
   let sealKey = "", topV = null, topPrev = null;
@@ -1645,7 +1653,7 @@ export function createWorld(container, H, M = {}) {
     },
     setDistrict({ era, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
-      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); }
+      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
       if (lGroups.thaelmann) { const open = !!planet; lGroups.thaelmann.userData.dome.visible = open; lGroups.thaelmann.userData.site.visible = !open; }

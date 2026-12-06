@@ -30,7 +30,7 @@ export function drawPlan(g, W, H, v, D = {}) {
     const outer = bx < -5 || bx > 5 || bz < -2;
     const x = bx * CELL, z = bz * CELL; if (z + half > WALL_Z - 2) continue;
     const lm = LANDMARKS.find(l => l.x === bx && l.z === bz);
-    const fill = lm && (lm.kind === "park" || lm.kind === "planet" || lm.kind === "stadium") ? GREEN : outer ? "#eadabb" : BLOCK;
+    const fill = lm && lm.kind === "planet" && D.gas ? "#b9b3a6" : lm && (lm.kind === "park" || lm.kind === "planet" || lm.kind === "stadium") ? GREEN : outer ? "#eadabb" : BLOCK;
     rect(x - half, z - half, x + half, z + half, fill, BLOCK_E, Math.max(0.6, v.s * 0.08));
   }
   // straten: hoofdwegen geel met een donkere rand

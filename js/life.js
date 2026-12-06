@@ -234,7 +234,7 @@ function reach(S, h, p, out) {
   const g = p.goal, P = h.P, B = h.Bd;
   g.prog = 0;
   if (g.k === "exit") {
-    if (p.dis >= 25 && p.status === "vrij" && !S.life.fired["cand" + p.id]) { S.life.fired["cand" + p.id] = true; h.queue("candle", { pid: p.id }); return; }
+    if (h.year >= 1980 && p.dis >= 25 && p.status === "vrij" && !S.life.fired["cand" + p.id]) { S.life.fired["cand" + p.id] = true; h.queue("candle", { pid: p.id }); return; }
     if (p.status === "vrij" && h.R() < 0.4) { p.status = "uitgereisd"; h.addLog(p, "Exit application approved"); h.inbox("life", "Exit approved", `${p.name}'s application has been approved, after ${2 + Math.floor(h.R() * 5)} years. Twenty-four hours to leave. ${h.Pron(p)} gives the plants to the neighbours.`, p.id); S.fates[p.id] = S.fates[p.id] || "Left with an approved application and a suitcase of books. Came back in 1990 to see the old street. Nobody recognised " + h.obj(p) + "."; return; }
     g.prog = 60; return;
   }

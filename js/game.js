@@ -10,6 +10,7 @@ import { openDaily, dailyResult, todayKey } from "./daily.js";
 import { MEDALS, medals, award, ARCHIVE, MODS, unlockedMods } from "./meta.js";
 import { RULES, CHRONICLE } from "./lexicon.js";
 import { openBook } from "./book.js";
+import { FILM_REELS, STAR_SHOW, playFilm, bowlGame, eavesdrop } from "./leisure.js";
 import { assignLife, lifeTick, LIFE_EVENTS, whereNow, outNow, regular, goalText, GOALS, TOD_WORD, TODS, SECRET_LINE } from "./life.js";
 import { SPOTS, spotById, spotOpen, spotClosedLine, spotChoices } from "./spots.js";
 import { drawPlan, fitView, toWorld } from "./plan.js";
@@ -230,6 +231,19 @@ function enterChapter(n, quiet) {
   walkTurn = -1;
   return lines.slice(0, 8);
 }
+// R4: de jaren tussen de hoofdstukken kiest de speler zelf
+const YEARS_BETWEEN = {
+  2: [
+    { t: "Study law at the Ministry's college", d: "Potsdam-Eiche, evenings and weekends. Favour +, experience +.", e: { g: 6, xp: 60 }, flag: "yrsStudy", svc: "Studied at the Ministry's college in Potsdam-Eiche (1960s).", r: "Four years of evening classes in Potsdam. You can quote the criminal code of 1968 by heart." },
+    { t: "Ask for the quiet desk", d: "Home by six, Sundays free. Family +, favour −.", e: { fam: 15, g: -5 }, flag: "yrsFamily", svc: "Asked for a quieter post for some years.", r: "Ten quiet years. You know the name of every teacher Katrin ever had. Kessler stopped inviting you to his Skat evenings." },
+    { t: "Keep a private notebook", d: "Everything you are told to forget. Conscience +, suspicion +.", e: { c: 8, d: 6 }, flag: "yrsNotebook", svc: "—", r: "A school exercise book, hidden behind the boiler. By 1976 there are three of them." },
+  ],
+  3: [
+    { t: "Become Kessler's right hand", d: "His reports, his evenings, his enemies. Favour +, conscience −.", e: { g: 8, xp: 40, c: -4 }, flag: "yrsKessler", svc: "Seconded to Major Kessler's staff (1978–1982).", r: "Four years at Kessler's elbow. You learned how he thinks. He learned how you do." },
+    { t: "Keep Thomas out of trouble", d: "A word here, a file there. Family +, suspicion +.", e: { fam: 8, c: 3, d: 6 }, flag: "yrsThomas", svc: "—", r: "Twice his name came across your desk. Twice it went no further. He never asked how." },
+    { t: "Look away more often", d: "Minimal reports, minimal trouble. Conscience +, favour −.", e: { c: 6, g: -5 }, flag: "yrsAway", svc: "Assessments 1978–1982: ‘lacks initiative’.", r: "Your reports got shorter. So did the sentences of the people in them, now and then." },
+  ],
+};
 // R4: tussenstuk tussen twee hoofdstukken: einde, wat werd er van ze, titelkaart. Kort.
 function interlude(n, done) {
   const P0 = CHAPTERS[n - 2], C = CHAPTERS[n - 1], last = TURNS[S.t - 1], gap = C.y0 - last.y;
@@ -237,9 +251,13 @@ function interlude(n, done) {
   const lines = enterChapter(n); save();
   sfx.type && sfx.type(6);
   const card = (html, btn, next) => modal(`<div class="chap">${html}</div><button class="next" id="nx">${btn}</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); next(); }, { lock: true });
-  card(`<div class="kicker">End of Akte ${P0.roman} · ${esc(last.label)}</div><h1>${esc(P0.title)}</h1><p>${esc(close)}</p>`, `${NUMW[gap] || gap} years later →`, () =>
+  // jouw eigen verhaal: wat deed jij in de jaren ertussen?
+  const YRS = YEARS_BETWEEN[n] || [];
+  const pickYears = next => modal(`<div class="chap"><div class="kicker">${last.y + 1}–${C.y0 - 1}</div><h1>The years between</h1><p>What did you do with them?</p></div><div class="choices">${YRS.map((y, k) => `<button class="ch" data-y="${k}"><b>${esc(y.t)}</b><span>${esc(y.d)}</span></button>`).join("")}</div>`,
+    m => m.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { const y = YRS[+b.dataset.y]; S.flags[y.flag] = true; applyE(y.e); if (y.svc !== "—") svc("start", y.svc); lines.splice(1, 0, ["Those years", y.r]); save(); closeModal(); next(); }), { lock: true });
+  card(`<div class="kicker">End of Akte ${P0.roman} · ${esc(last.label)}</div><h1>${esc(P0.title)}</h1><p>${esc(close)}</p>`, `${NUMW[gap] || gap} years later →`, () => pickYears(() =>
     card(`<div class="kicker">${C.y0} · what became of them</div>${lines.map(([a, b]) => `<div class="ep-item"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join("")}`, "Continue →", () =>
-      card(`<div class="kicker">Akte ${C.roman} · ${C.years}</div><h1>${esc(C.title)}</h1><p>${esc(C.line)}</p>`, "Begin", done)));
+      card(`<div class="kicker">Akte ${C.roman} · ${C.years}</div><h1>${esc(C.title)}</h1><p>${esc(C.line)}</p>`, "Begin", done))));
 }
 
 function newGame(mods = [], ch = 1) {
@@ -838,7 +856,8 @@ function finish(cause) {
   if (!cause || cause === "nee") { medal("treue"); if (g >= 70) medal("rein"); }
   const ownShred = S.shredded.includes("own");
   const own = ownShred ? `In 1992 you request your own file. A few pages are left: you shredded the rest yourself, that night in November. But the reports of IM „Lerche“ were filed elsewhere. ${fillW("{Wn}")}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it." : ""} Even the Stasi did not trust the Stasi.` : `In 1992 you request your own file. ${60 + S.dossier * 3} pages. Informer: IM „Lerche“: ${fillW("{Wn}")}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it. That doesn't make it any less cold." : ""} Even the Stasi did not trust the Stasi.`;
-  const fam = F.alone ? "Katrin never came back from Rostock. Jens phones at Christmas." : S.gezin >= 60 ? "Katrin and Jens are still there. In 1996, when he is twenty, Jens asks what you actually did. This time you tell him." : S.gezin >= 30 ? "Katrin stays. At home, nobody talks about the eighties." : "Katrin files for divorce in 1991. ‘I read my own file,’ she says. ‘You weren't in it. But you could have stopped it.’";
+  const yrs = [F.yrsNotebook ? "The three exercise books from behind the boiler are in the archive now, donated by you in 1991." : "", F.yrsThomas ? "Thomas found out in 1992 why his name never got further than your desk." : "", F.yrsKessler ? "Kessler's files mention you on almost every page, as ‘reliable’." : ""].filter(Boolean).join(" ");
+  const fam = S.ch === 1 ? (S.flags.katrinHow ? "Katrin waited a year, then married a teacher from Pankow. In 1992 she sends you a card. It says nothing at all." : "You never married. Your mother kept a photo of you in uniform on the dresser until she died.") : F.alone ? "Katrin never came back from Rostock. Jens phones at Christmas." : S.gezin >= 60 ? "Katrin and Jens are still there. In 1996, when he is twenty, Jens asks what you actually did. This time you tell him." : S.gezin >= 30 ? "Katrin stays. At home, nobody talks about the eighties." : "Katrin files for divorce in 1991. ‘I read my own file,’ she says. ‘You weren't in it. But you could have stopped it.’";
   const repTxt = [S.rep.kerk >= 60 ? "In 1991 Pastor Kühn writes to the commission. ‘He warned us more than once,’ the letter says. It is not the whole truth. It is part of it." : S.rep.kerk < 20 ? "In 1990 the congregation pins a list to the church door. Your name is on it." : "",
     S.rep.buurt >= 65 ? "In Kollwitzstraße people still greet you. Some of them have read their files." : S.rep.buurt < 20 ? "Someone sprays one word on your front door in Kollwitzstraße. You paint over it. It comes back." : ""].filter(Boolean).join("\n\n");
   // lotgevallen
@@ -859,7 +878,7 @@ function finish(cause) {
   modal(`<div class="stamp">${id === "gearresteerd" ? "VERHAFTET" : "AKTE GEÖFFNET"}</div>
     <div class="kicker">${cause === "gearresteerd" || cause === "overgeplaatst" ? esc(turn().label) : "Epilogue · Stasi Records Act, 1992"}</div>
     <h1>${esc(T[0])}</h1>
-    <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}\n\n${esc(fam)}${repTxt ? "\n\n" + esc(repTxt) : ""}</div>
+    <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}\n\n${esc(fam)}${repTxt ? "\n\n" + esc(repTxt) : ""}</div>
     <div class="kicker" style="margin-top:8px">What became of them</div>
     ${lines.map(([n, t]) => `<div class="ep-item"><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join("")}
     <div class="ep-item"><b>Your service record</b><p>Rank ${esc(rank().id)} · ${S.xp} XP · ${Object.keys(SKILLS).map(k => `${SKILLS[k].short} ${sk(k)}`).join(" ")} · conscience ${S.geweten} · ${S.stats.errands || 0} favours done · ${st.recruits} IMs recruited · ${st.arrests} arrests · ${st.zersetzung}× Zersetzung · ${st.solved + st.wrong} cases ‘solved’, ${st.wrong} of them with the wrong culprit</p></div>
@@ -1169,6 +1188,18 @@ function caseView(el) {
 function familyView(el) {
   const pend = S.queue.filter(q => ev(q).via === "gezin");
   const g = S.gezin;
+  const ch = turn().ch;
+  if (ch < 3) {
+    const kt = S.flags.katrinHow ? "Katrin" : "nobody yet";
+    const k1 = ch === 1 ? (g >= 60 ? `Sunday dinner at your mother's. Thomas talks about bridges, your mother about prices. ${S.flags.katrinHow ? "Katrin brings a cake and charms everyone except Thomas." : "Your mother asks when you will bring a girl home."}` : g >= 35 ? "You miss Sunday dinner more often than you go. Thomas no longer asks about your work." : "Your mother phones the Kreisdienststelle to ask if you are still alive. Thomas does not phone at all.")
+      : (g >= 60 ? "Jens is learning to sit up. Katrin hums while she works. The flat smells of coal and milk." : g >= 35 ? "Katrin is tired. So are you. Jens cries at three every night, as if on a schedule." : "Katrin eats alone. Jens knows your voice better from the telephone.");
+    el.innerHTML = `<div class="kicker">Family</div><h2>${ch === 1 ? `Mother, Thomas & ${esc(kt)}` : "Katrin & Jens"}</h2><div class="statline">${bar("Family", g, "sf")}</div><p class="who">${esc(k1)}</p>
+     ${pend.map((q, i) => `<button class="row hot" data-q="${i}"><span class="rn"><b>${esc(ev(q).title)}</b><small>${esc(ev(q).who || "")}</small></span><span class="rp">!</span></button>`).join("")}
+     <div class="acts"><button class="act" id="home" ${S.home || S.mk < 1 ? "disabled" : ""}><b>${ch === 1 ? "Sunday dinner at your mother's" : "Go home early"}</b><span>1 MP · family +7${S.home ? " · already done" : ""}</span></button></div>`;
+    el.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { b.disabled = true; openEvent(pend[+b.dataset.q]); });
+    el.querySelector("#home").onclick = () => ACT.home();
+    return;
+  }
   const k = S.flags.alone ? "Katrin and Jens live in Rostock. The flat is quiet." : g >= 70 ? "Katrin laughs at your bad jokes again. Jens wants to do ‘something with computers’ when he grows up." : g >= 45 ? "It's quiet at home. Maybe too quiet." : g >= 25 ? "Katrin no longer asks what time you'll be home. Jens stays in his room." : "Katrin sleeps on the sofa. Or you do. It no longer matters who.";
   el.innerHTML = `<div class="kicker">Family</div><h2>Katrin & Jens</h2><div class="statline">${bar("Family", g, "sf")}</div><p class="who">${esc(k)}</p>
    ${pend.map((q, i) => `<button class="row hot" data-q="${i}"><span class="rn"><b>${esc(ev(q).title)}</b><small>${esc(ev(q).who || "")}</small></span><span class="rp">!</span></button>`).join("")}
@@ -1249,10 +1280,10 @@ function showTitle() {
   const pickCh = () => { unlockAudio(); modal(`<div class="kicker">New game</div><h1>Where do you start?</h1><div class="choices">${CHAPTERS.map(c => `<button class="ch" data-c="${c.n}"><b>Akte ${c.roman} · ${c.years}</b><span>${esc(c.title)}${c.n === 1 ? " · the whole story" : ""}</span></button>`).join("")}</div>`, m => m.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { startCh = +b.dataset.c; closeModal(); pickNew(); })); };
   const pickNew = () => { unlockAudio(); const um = unlockedMods(); if (!um.length) return start([]); const sel = new Set(); const draw = () => modal(`<div class="kicker">New game</div><h1>Conditions</h1><div class="result">You have found endings, so you can make it harder. Optional.</div><div class="choices">${Object.entries(MODS).map(([k, m]) => `<button class="ch pick${sel.has(k) ? " on" : ""}" data-m="${k}" ${um.includes(k) ? "" : "disabled"}><b>${sel.has(k) ? "▣" : "□"} ${esc(m.t)}</b><span>${um.includes(k) ? esc(m.d) : `Unlocks after ${m.need} ending${m.need > 1 ? "s" : ""}.`}</span></button>`).join("")}</div><button class="next" id="go">Start</button>`, m => { m.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; sel.has(k) ? sel.delete(k) : sel.add(k); draw(); }); m.querySelector("#go").onclick = () => { closeModal(); start([...sel]); }; }, { lock: true }); draw(); };
   $("#ng").onclick = () => {
-    if (!(sv && !sv.over && TURNS[sv.t])) return pickCh();
+    if (!(sv && !sv.over && TURNS[sv.t])) return pickNew();
     unlockAudio();
     modal(`<div class="kicker">New game</div><h1>Start over?</h1><div class="result">Your current game (${esc(TURNS[sv.t].label)}) will be deleted for good. Endings, archive and decorations stay.</div><button class="next" id="yes">Delete and start a new game</button><button class="next ghost" id="no">Keep my game</button>`,
-      m => { m.querySelector("#yes").onclick = () => { closeModal(); pickCh(); }; m.querySelector("#no").onclick = closeModal; });
+      m => { m.querySelector("#yes").onclick = () => { closeModal(); pickNew(); }; m.querySelector("#no").onclick = closeModal; });
   };
   $("#dly").onclick = () => { unlockAudio(); openDaily({ modal, closeModal, toast, sfx, esc, twLabel: t => TRAITS[t].l }, () => { if (dailyResult(todayKey()) && dailyResult(todayKey()).ok) medal("daily"); showTitle(); }); };
   $("#arc").onclick = archiveView;
@@ -1406,7 +1437,7 @@ function renderKader() {
   $("#kader").innerHTML = `<div class="kpaper">
     <div class="khead"><div class="kstamp">VERTRAULICHE DIENSTSACHE</div><div class="kmin">Ministerium für Staatssicherheit · Kreisdienststelle Prenzlauer Berg</div><h1>Kaderakte</h1></div>
     <div class="kid"><div class="kphoto"><div class="kface"></div><div class="kepau r${S.rank}"><i></i><i></i></div><small>Lichtbild</small></div>
-      <dl><dt>Name</dt><dd><span class="kblack">████████████</span></dd><dt>Rank</dt><dd><b>${esc(r.id)}</b></dd><dt>Unit</dt><dd>Abteilung XX · Kirche, Kultur, Untergrund</dd><dt>In service</dt><dd>since March 1983 · ${years ? `${years} year${years > 1 ? "s" : ""}` : "first year"}</dd><dt>Conscience</dt><dd>${bar10(S.geweten)}</dd></dl></div>
+      <dl><dt>Name</dt><dd><span class="kblack">████████████</span></dd><dt>Rank</dt><dd><b>${esc(r.id)}</b></dd><dt>Unit</dt><dd>${turn().ch === 1 ? "Abteilung V · Underground and churches" : "Abteilung XX · Kirche, Kultur, Untergrund"}</dd><dt>In service</dt><dd>since March 1983 · ${years ? `${years} year${years > 1 ? "s" : ""}` : "first year"}</dd><dt>Conscience</dt><dd>${bar10(S.geweten)}</dd></dl></div>
     <div class="kxp"><span>${nr ? `To ${esc(nr.id)}` : "Highest rank"}</span><div class="cbar"><i style="width:${prog}%"></i></div><b>${S.xp} XP</b></div>
     <div class="ktabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${kaderTab === k ? "on" : ""}">${l}</button>`).join("")}</div>
     <div class="kbody">${body}</div></div>
@@ -1446,7 +1477,7 @@ function postersFor(T) {
   const y = T.y, P2 = [];
   const yearP = { 1961: ["FÜR FRIEDEN\nUND SOZIALISMUS", "In the weeks after 13 August every wall carried the same message: the border protects the peace. Posters went up faster than the Wall itself."], 1962: ["DIENT DER\nREPUBLIK", "From January 1962 every young man served eighteen months in the Nationale Volksarmee. Posters made it look like an adventure."], 1976: ["IX. PARTEITAG\nDER SED", "The Party congress of May 1976 was the first in the new Palast der Republik. Honecker promised more flats and more consumer goods."], 1977: ["60 JAHRE\nROTER OKTOBER", "1977 was the 60th anniversary of the October Revolution. Every factory had a banner, every school a project."], 1983: ["KARL-MARX-\nJAHR 1983", "The state's big anniversary of the year: 100 years since Marx's death. Every school did a project on it."], 1984: ["35 JAHRE\nDDR", "The GDR was founded on 7 October 1949. Round anniversaries came with parades and new buildings."], 1985: ["40. JAHRESTAG\nDER BEFREIUNG", "8 May 1945, the end of the war in Europe, was celebrated in the GDR as the Day of Liberation by the Soviet Army."], 1986: ["XI. PARTEITAG\nDER SED", "Party congresses set the line for the next five years. Factories made pledges to ‘honour’ them with extra output."], 1987: ["750 JAHRE\nBERLIN", "In 1987 East and West Berlin both celebrated the city's 750th anniversary, each with their own programme. East Berlin restored the Nikolaiviertel for it."], 1988: ["SPRINGSTEEN\nWEISSENSEE\n19. JULI", "The FDJ brought Bruce Springsteen to East Berlin in July 1988. Officially a concert ‘for Nicaragua’."], 1989: T.key === "1989-mei" ? ["7. MAI\nKOMMUNAL-\nWAHLEN", "Elections in the GDR were a vote for one joint list. ‘Folding’ the ballot and dropping it in the box counted as a yes. Using the booth was suspicious."] : ["40 JAHRE\nDDR", "The 40th anniversary on 7 October 1989 was the last big state celebration. Gorbachev was the guest of honour."] };
   const yp = yearP[y]; P2.push({ t: yp[0], s: "", bg: "#c42a1f", fg: "#f3ecd7", lab: "Poster: " + yp[0].split("\n")[0], info: yp[1] });
-  P2.push(rand([{ t: "BFC DYNAMO\n–\nUNION", s: "Sportforum\nSonntag 14 Uhr", bg: "#e6dcc0", fg: "#1f4f86", lab: "Football", info: "BFC Dynamo was the club of the Ministry; Mielke was its patron. It won ten league titles in a row from 1979. Union fans in Köpenick sang against them." },
+  P2.push(rand([y < 1966 ? { t: "SC DYNAMO\nBERLIN", s: "Oberliga\nSonntag 14 Uhr", bg: "#e6dcc0", fg: "#7a1a2a", lab: "Football", info: "The sports club of the security organs. In 1966 its football section became BFC Dynamo, with Mielke as its patron." } : { t: "BFC DYNAMO\n–\nUNION", s: "Sportforum\nSonntag 14 Uhr", bg: "#e6dcc0", fg: "#1f4f86", lab: "Football", info: "BFC Dynamo was the club of the Ministry; Mielke was its patron. It won ten league titles in a row from 1979. Union fans in Köpenick sang against them." },
     { t: "ZIRKUS\nAEROS", s: "Am Plänterwald\nab Freitag", bg: "#d8b23e", fg: "#2a1d12", lab: "Circus", info: "State circuses toured the country. Tickets were cheap; the queue was long. Like everything." },
     { t: "KINO\nCOLOSSEUM", s: "Schönhauser Allee\nDEFA-Premiere", bg: "#2a4a7a", fg: "#efe9d8", lab: "Cinema", info: "The Colosseum on Schönhauser Allee was the big cinema of Prenzlauer Berg. DEFA, the state film studio, made around fifteen feature films a year." }]));
   P2.push({ t: "TAUSCHE", s: "2-Raum-Whg., Ofen\ngegen 3-Raum\nmit Bad", bg: "#efe9d8", fg: "#222", torn: true, lab: "Small ads", info: "Flats were allocated by the state. The only way to get a bigger one quickly was to swap. ‘Ofen’ meant coal heating, ‘Bad’ meant you did not have to wash at the kitchen sink." });
@@ -1876,9 +1907,21 @@ const SH = {
   watch(here) {
     if (!here.length) return { r: "Couples, pensioners, a class of FDJ pupils with their teacher. Nobody from your card index. You watch the film after all.", e: { c: 1 } };
     const out = here.map(q => { q.pages += 2; const t = R() < 0.45 ? rand(q.traits.filter(t => !conf(q, t) && TRAITS[t] && !TRAITS[t].tw)) : null; if (t) q.known[t] = { s: "zeker" }; addLog(q, "Seen at the Colosseum"); return `${q.name}${t ? `: ${trLabel(t).toLowerCase()}` : ": nothing remarkable"}`; });
-    discoverLinks(); return { r: `From the back row you can see who sits with whom, and who laughs when the Party secretary on screen falls in the lake.\n\n${out.join("\n")}`, e: { c: -1, xp: XP.observe } };
+    discoverLinks(); return { r: `From the back row you can see who sits with whom, and who reacts at the wrong moment.\n\n${out.join("\n")}`, e: { c: -1, xp: XP.observe } };
   },
-  bowl(here) {
+  // R4: afluisteren (minigame). m = { good, bad, pid, t }
+  listened(here, where, m) {
+    if (!m || !m.pid) return { r: where === "dynamo" ? "Bratwurst, a thermos with something in it that isn't tea, and a 3–0 nobody doubted. Nobody you know." : "The talk is about football and the price of a car exhaust. Nothing for you.", e: { bu: 1 } };
+    const q = P(m.pid);
+    if (!m.good) return { r: `You were listening to the wrong table. Something about ${q.fn} went past, and you missed it.`, e: {} };
+    q.known[m.t] = { s: m.bad ? "talk" : "zeker" }; q.pages += 1; discoverLinks();
+    return { r: `You caught it: ‘${q.name}? ${GOSSIP[m.t].charAt(0).toUpperCase() + GOSSIP[m.t].slice(1)}.’\n\n${m.bad ? "Gossip, unconfirmed (you were distracted)" : "Confirmed"}: ${q.name} · ${trLabel(m.t).toLowerCase()}.`, e: { xp: XP.talk, bu: where === "dynamo" ? 2 : 0 }, pid: q.id };
+  },
+  bowl(here, score) {
+    if (score != null) {
+      if (score >= 15) { const g = SH.gossip(here, "kegel", true); return { r: `${score} skittles in three balls. The regulars buy you a Pilsner and stop lowering their voices.\n\n${g.r}`, e: { bu: 2, xp: XP.talk }, pid: g.pid, note: `${score}/27` }; }
+      return { r: `${score} skittles. They are kind about it, which is worse. Nobody says anything that matters while you are there.`, e: { bu: score >= 9 ? 0 : -1 }, note: `${score}/27` };
+    }
     const ch = Math.min(90, 45 + sk("ueb") * 9 + (S.rep.buurt - 50) / 4);
     if (R() * 100 < ch) { const g = SH.gossip(here, "kegel", true); return { r: `Alle Neune with your third ball. The regulars buy you a Pilsner and stop lowering their voices.\n\n${g.r}`, e: { bu: 2, xp: XP.talk }, pid: g.pid, note: `✓ Check passed (${Math.round(ch)}%)` }; }
     return { r: "Three skittles, then a gutter ball. They are kind about it, which is worse. Nobody says anything that matters while you are there.", e: { bu: -1 }, note: `✗ Check failed (${Math.round(ch)}%)` };
@@ -1908,11 +1951,33 @@ function spotView(id) {
     m.querySelector("#bk").onclick = closeModal; bindWay(m);
     m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
       const c = C.ch[+b.dataset.k]; S.used.act = true; if (c.need) invAdd(c.need, -1);
-      const res = c.go ? c.go() : { r: c.r, e: c.e }; S.stats.leisure = (S.stats.leisure || 0) + 1;
+      if (c.mini && !c._played) { c._played = true; save(); return runMini(sp, c, m, here => { c._m = here; b.onclick(); }); }
+      const res = c.go ? c.go(c._m) : { r: c.r, e: c.e }; S.stats.leisure = (S.stats.leisure || 0) + 1;
       applyE(res.e); save(); refresh(); sfx.paper();
       modal(`<div class="kicker">${esc(sp.short)}${res.note ? " · " + esc(res.note) : ""}</div><h1>${esc(c.t)}</h1><div class="report">${esc(res.r)}</div>${chips(res.e)}<button class="next" id="nx">Home</button>${res.pid ? `<button class="next ghost" id="op">Open file ${esc(P(res.pid).name)}</button>` : ""}`, m2 => { m2.querySelector("#nx").onclick = closeModal; const o = m2.querySelector("#op"); if (o) o.onclick = () => { closeModal(); sheet(e => personView(e, P(res.pid))); }; });
     });
   });
+}
+// R4: interactieve vrije tijd (leisure.js): film, sterrenshow, kegelen, afluisteren
+function runMini(sp, c, m, done) {
+  const card = $("#modalCard"); card.innerHTML = `<div class="kicker">${esc(sp.short)}</div><h1>${esc(c.t)}</h1><div id="lgame"></div>`;
+  const host = card.querySelector("#lgame"), T = turn();
+  if (c.mini === "film") {
+    const reel = FILM_REELS[T.y] || FILM_REELS[1988];
+    return playFilm(host, reel, { audience: c.audience ? () => sfx.paper() : null, color: T.y >= 1976 }, seen => done(seen));
+  }
+  if (c.mini === "stars") return playFilm(host, STAR_SHOW, { color: true, studio: "VEB Carl Zeiss Jena" }, () => done(1));
+  if (c.mini === "bowl") return bowlGame(host, score => done(score));
+  if (c.mini === "listen") {
+    const here = spotHere(sp.id), pool2 = [...here, ...S.people.filter(q => free(q) && !q.secretIM && !q.family)];
+    const q = pool2.find(q => q.traits.some(t => !q.known[t] && GOSSIP[t])); const t = q && rand(q.traits.filter(t => !q.known[t] && GOSSIP[t]));
+    const chat = sp.id === "dynamo" ? ["‘Ref! Are you blind or just paid?’", "‘Pass me the thermos.’", "‘Two-nil by half time, I'm telling you.’", "‘My brother-in-law has tickets for the cup.’", "‘Who's got a light?’", "‘Watch the left wing, he's slow.’"]
+      : ["‘Extra mustard, please.’", "‘The 46 was late again.’", "‘Our foreman has a new Wartburg. Don't ask me how.’", "‘Rain tomorrow, they say.’", "‘Is the Kaufhalle open on Saturday?’", "‘My knee is killing me.’"];
+    const lines = chat.sort(() => R() - 0.5).slice(0, 5).map(x => ({ t: x }));
+    if (q) lines.splice(2 + Math.floor(R() * 3), 0, { t: `‘${q.fn}? ${GOSSIP[t].charAt(0).toUpperCase() + GOSSIP[t].slice(1)}.’`, hit: true });
+    return eavesdrop(host, "Voices around you. Tap the one that matters.", lines, (good, bad) => done({ good, bad, pid: q && q.id, t }));
+  }
+  done(null);
 }
 // --- filterbalk boven de wijk van bovenaf ---
 function mapBar() {
@@ -1981,7 +2046,7 @@ function drawPlanNow() {
   const cv = $("#pC"); if (!cv || !S) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const pl = world._pl();
-  planHits = drawPlan(g, r.width, r.height, planV, { over: !planPaper, closed: Object.fromEntries(SPOTS.filter(sp => !spotOpen(sp, S, turn())).map(sp => [sp.id, 1])), info: planInfo(), filter: planFilter, planet: S.t >= turnIndex("1987-okt"), player: { x: pl.x, z: pl.z, rot: pl.rot } });
+  planHits = drawPlan(g, r.width, r.height, planV, { over: !planPaper, closed: Object.fromEntries(SPOTS.filter(sp => !spotOpen(sp, S, turn())).map(sp => [sp.id, 1])), info: planInfo(), filter: planFilter, planet: S.t >= turnIndex("1987-okt"), gas: turn().y < 1984, player: { x: pl.x, z: pl.z, rot: pl.rot } });
   // de 3D-wijk recht van boven, precies onder de kaart: het midden van het canvas = planV.cx/cz
   const st = $("#stage").getBoundingClientRect(); world.topView({ cx: planV.cx - (r.left + r.width / 2 - st.left - st.width / 2) / planV.s, cz: planV.cz - (r.top + r.height / 2 - st.top - st.height / 2) / planV.s, s: planV.s });
   const pp = $("#pPaper"); if (pp) pp.textContent = planPaper ? "3D underneath" : "Paper map";
@@ -1999,7 +2064,7 @@ function miniTick() {
     const g = el.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); const pl = world._pl();
     if (!miniInfo || ++miniT % 20 === 0) miniInfo = planInfo();
     g.save(); g.beginPath(); g.arc(D / 2, D / 2, D / 2 - 2, 0, 7); g.clip();
-    drawPlan(g, D, D, { cx: pl.x, cz: pl.z, s: 2.3, rot: pl.yaw || 0, mini: true }, { info: miniInfo, planet: S.t >= turnIndex("1987-okt"), player: { x: pl.x, z: pl.z, rot: pl.rot } });
+    drawPlan(g, D, D, { cx: pl.x, cz: pl.z, s: 2.3, rot: pl.yaw || 0, mini: true }, { info: miniInfo, planet: S.t >= turnIndex("1987-okt"), gas: turn().y < 1984, player: { x: pl.x, z: pl.z, rot: pl.rot } });
     // route: doel op de kaart, of een pijl op de rand als het verder weg is
     if (wayP) { const dx = wayP.x - pl.x, dz = wayP.z - pl.z, dist = Math.hypot(dx, dz), c = Math.cos(pl.yaw || 0), sn = Math.sin(pl.yaw || 0);
       if (dist < 3) { wayP = null; world.beacon(null); world.pointer(null); toast("You are there."); updateCoach(); }
