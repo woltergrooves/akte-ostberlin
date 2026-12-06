@@ -1,6 +1,9 @@
 // ===================== ENGINE + UI =====================
 import { TURNS, RANKS, BUILDINGS, WORKPLACES, TYPEWRITERS, TRAITS, FAKEABLE, generatePeople, INCIDENTS, OVERHEARD, NEWS_SRC, HOLIDAYS, monthOf, makeLinks, LINKS, NEEDS, SLOGANS, makeRng, vitaOf, LANDMARKS, turnIndex, CHAPTERS, chapterOf, chapterStart, eraPerson, applyEra, YOU_BORN } from "./data.js";
 import { STORY, CONDITIONAL, ROLE_TWIST, ROLE_SCENES } from "./events.js";
+import { MOLE_STORY, mole, molState, molNote, molSub, blockNote, boardHTML, revealLine, REAL_MOLE, CODE as MOL_CODE } from "./mole.js";
+// R5: de scènes van het mol-mysterie bij de verhaalscènes voegen
+Object.entries(MOLE_STORY).forEach(([k, a]) => (STORY[k] = STORY[k] || []).push(...a));
 import { createWorld } from "./world.js";
 import { loadModels } from "./assets.js";
 import { makeClip, LEAK_EVENT, SAT_SRC, RADIO_INTRO } from "./satire.js";
@@ -143,6 +146,7 @@ const A = {
   workers: w => S.people.filter(p => p.work === w),
   bd: Bd, recruitRoom: () => imCount() < rank().ims, year: () => turn().y,
   later: (n, id) => S.later.push({ t: S.t + n, id }),
+  molNote: t => molNote(S, turn().y, t),
   plantHomeBugs: () => { if (S.homeBugs) return; const sp = ["s_radio", "s_phone", "s_socket", "s_lamp", "s_pic", "s_oven", "s_sofa"].sort(() => R() - 0.5); S.homeBugs = { spots: sp.slice(0, 2), found: [], searched: [], since: S.t }; },
 };
 
@@ -641,7 +645,7 @@ function chooseEvent(q, c) {
 function showChoice(q, c, e) {
   const h = cardHead(e, q);
   modal(`${h.html}<h1>${esc(c.t)}</h1>
-    <div class="result">${esc(sub(c.r || c.rs, q.ctx))}</div>${chips(c.e)}<button class="next" id="nx">${c.end ? "Continue →" : e.via === "telefoon" ? "Hang up" : "Back to work"}</button>`,
+    <div class="result">${esc(sub(molSub(S, c.r || c.rs), q.ctx))}</div>${chips(c.e)}<button class="next" id="nx">${c.end ? "Continue →" : e.via === "telefoon" ? "Hang up" : "Back to work"}</button>`,
     m => m.querySelector("#nx").onclick = () => { closeModal();
       const go = () => { if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => finish()); if (c.end) return finish(c.flag === "fled" ? "overgelopen" : null); if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
       // fase 4: 9 november, de Muur gaat open
@@ -682,7 +686,7 @@ const ACT = {
     while (got < minGot) { const t = rand(hidden.filter(t => !conf(p, t))); if (!t) break; p.known[t] = { s: "zeker" }; lines.push("✓ " + trLabel(t) + (got ? " (Minox)" : "")); got++; }
     if (S.inv.minox) p.pages += 2;
     if (p.status === "im" && p.doubleAgent && !p.known.dubbel && R() < 0.5) { p.known.dubbel = { s: "zeker" }; lines.push("" + trLabel("dubbel")); }
-    if (p.role === "mole" && !p.known.mol && p.pages >= 20 && R() < 0.4) { p.known.mol = { s: "zeker" }; lines.push("! Every other Thursday a grey Lada at the same corner. The plates are ours.\n✓ " + trLabel("mol")); }
+    if (p.role === "mole" && !p.known.mol && p.pages >= 20 && R() < 0.4) { p.known.mol = { s: "zeker" }; lines.push("! Every other Thursday a grey Lada at the same corner. The plates are ours.\n✓ " + trLabel("mol")); molNote(S, turn().y, `A grey Lada with Ministry plates meets ${p.name} every other Thursday.`); }
     if (p.goal && !p.goal.seen && p.goal.k !== "quiet" && p.pages >= 10 && R() < 0.5 + sk("obs") * 0.08) { p.goal.seen = true; lines.push("✓ What " + pron(p) + " wants: " + goalText(p, P)); }
     if (p.hide > S.t) lines.push("! " + p.fn + " checks behind " + (p.sex === "f" ? "her" : "him") + " twice on every street. Somebody warned " + obj(p) + ".");
     if (!lines.length) lines.push("Nothing new. A dull life, or a careful one.");
@@ -870,7 +874,8 @@ function finish(cause) {
   const seen = new Set();
   S.shredded.filter(id => id !== "own").forEach(id => { const p = P(id); if (p) { lines.push([p.name, `Requested their file in 1992. It had gone through a shredder in November 1989. Archivists are still piecing the scraps together. ${p.name.split(" ")[0]} never found out who did what.`]); seen.add(id); } });
   // R1: wat de geheime rollen achteraf bleken
-  S.people.filter(p => p.role === "mole" && !seen.has(p.id)).forEach(p => { seen.add(p.id); lines.push([p.name, `The heart of every circle in the district. In 1992 the files showed ${pron(p)} had reported to Hauptabteilung XX all along.${p.known.mol ? " You had known. You let it run." : " Not even you knew."}`]); });
+  // R5: de onthulling van IM „Rimbaud“ staat bovenaan
+  const mr = S.ch >= 2 ? revealLine(S, P) : null; if (mr) { lines.unshift(mr); const m = mole(S); if (m) seen.add(m.id); }
   Object.entries(S.fates).forEach(([pid, txt]) => { const p = P(pid); if (p && !seen.has(pid)) { lines.push([p.name, txt]); seen.add(pid); } });
   S.wrongs.forEach(w => { const p = P(w.innocent); if (p && !seen.has(p.id)) { lines.push([p.name, `Was named in ${w.month} for something ${P(w.culprit).name} had done. ${p.status === "gevangen" ? "Spent months in prison for nothing." : "For years did not understand why everything went wrong."}`]); seen.add(p.id); } });
   S.people.filter(p => p.role === "writer" && !seen.has(p.id) && p.status === "vrij").forEach(p => { seen.add(p.id); lines.push([p.name, `Stood up at a meeting in the Gethsemanekirche in 1990 and admitted to typing the pamphlets that kept your office busy for years. Nobody had ever caught ${obj(p)}.`]); });
@@ -883,7 +888,7 @@ function finish(cause) {
   modal(`<div class="stamp">${id === "gearresteerd" ? "VERHAFTET" : "AKTE GEÖFFNET"}</div>
     <div class="kicker">${cause === "gearresteerd" || cause === "overgeplaatst" ? esc(turn().label) : "Epilogue · Stasi Records Act, 1992"}</div>
     <h1>${esc(T[0])}</h1>
-    <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}\n\n${esc(fam)}${repTxt ? "\n\n" + esc(repTxt) : ""}${real ? "\n\n" + esc(real) : ""}</div>
+    <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}\n\n${esc(fam)}${repTxt ? "\n\n" + esc(repTxt) : ""}${real ? "\n\n" + esc(real) : ""}${real && mole(S) ? "\n\n" + esc(REAL_MOLE) : ""}</div>
     <div class="kicker" style="margin-top:8px">What became of them</div>
     ${lines.map(([n, t]) => `<div class="ep-item"><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join("")}
     <div class="ep-item"><b>Your service record</b><p>Rank ${esc(rank().id)} · ${S.xp} XP · ${Object.keys(SKILLS).map(k => `${SKILLS[k].short} ${sk(k)}`).join(" ")} · conscience ${S.geweten} · ${S.stats.errands || 0} favours done · ${st.recruits} IMs recruited · ${st.arrests} arrests · ${st.zersetzung}× Zersetzung · ${st.solved + st.wrong} cases ‘solved’, ${st.wrong} of them with the wrong culprit</p></div>
@@ -1000,15 +1005,15 @@ function personView(el, p) {
   const linkHTML = `<div class="kicker">Connections <small class="muted">· ${lkF.length} of ${lk.length}</small></div>${lkF.length ? `<ul class="traits">${lkF.map(l => { const o = P(l.a === p.id ? l.b : l.a); return `<li><span class="thr" style="background:${LINKS[l.k].col}"></span>${l.a === p.id ? "" : esc(o.name) + " "}${esc(LINKS[l.k].l)}${l.a === p.id ? " " + `<a data-pid="${o.id}">${esc(o.name)}</a>` : " " + esc(p.fn)}</li>`; }).join("")}</ul>` : `<p class="muted small">${lk.length ? `${lk.length} hidden thread${lk.length > 1 ? "s" : ""} to someone else. Confirm traits to find out who.` : "No known ties to other residents."}</p>`}`;
   const r = rank(); const info = [], hard = [];
   const can = free(p) || p.status === "im";
-  const btn = (arr, k, l, cost, dis, why) => arr.push(`<button class="act" data-a="${k}" ${dis ? "disabled" : ""}><b>${l} <em>${cost ? cost + " MP" : "free"}</em></b><span>${why}</span></button>`);
+  const btn = (arr, k, l, cost, dis, why) => arr.push(`<button class="act" data-a="${k}" ${dis ? "disabled" : ""}><b>${l} <em>${cost ? cost + " MP" : "free"}</em></b>${dis && why ? `<span>${why}</span>` : ""}</button>`);
   if (can) {
     btn(info, "observe", "Observe", 1, S.mk < 1, "Find out what they hide.");
     if (p.status !== "im") btn(info, "post", "Check post", 1, S.mk < 1, "Abteilung M reads their letters.");
   }
   if (free(p) && p.status === "vrij") {
     btn(hard, "warn", "Warn", 1, S.mk < 1, "Scare them. Less defiant.");
-    btn(hard, "verhoor", "Interrogate", 2, S.mk < 2 || p.pages < 10 || S.used["v" + p.id], S.used["v" + p.id] ? "Done this turn." : p.pages < 10 ? `Needs 10+ pages (now ${p.pages}).` : `Room 4. Skill ${sk("verh")}.`);
-    btn(hard, "arrest", "Arrest", 2, S.mk < 2 || !evidence(p), evidence(p) ? "Enough evidence." : `Evidence ${evScore(p)}/${EV_NEED}.`);
+    btn(hard, "verhoor", "Interrogate", 2, S.mk < 2 || p.pages < 10 || S.used["v" + p.id], S.used["v" + p.id] ? "Done this turn." : p.pages < 10 ? `Needs 10 pages (${p.pages}).` : "");
+    btn(hard, "arrest", "Arrest", 2, S.mk < 2 || !evidence(p), evidence(p) ? "" : `Evidence ${evScore(p)}/${EV_NEED}.`);
   }
   const levs = Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev);
   const recruitable = p.status === "vrij" && !p.family && !p.secretIM;
@@ -1036,20 +1041,21 @@ function personView(el, p) {
    <dl><dt>Lives</dt><dd><a data-b="${b.id}">${esc(b.name)}</a></dd><dt>Works</dt><dd>${p.work && Bd(p.work) ? `<a data-b="${p.work}">${esc(work)}</a>` : esc(work)}</dd><dt>Attitude</dt><dd>${hostility(p)}</dd>${p.secretIM ? "" : `<dt>File</dt><dd><span class="cbar"><i style="width:${pct}%"></i></span> ${pct}%</dd>`}</dl></div>
    ${stamp ? `<div class="fstamp">${esc(stamp)}</div>` : ""}</div>
    <div class="vita">${esc(vitaOf(p))}</div>
-   ${(() => { const r = lifeRows(p); return r ? `<div class="kicker">Daily life</div><dl class="lifebox">${r}</dl>` : ""; })()}
+   ${(() => { const r = lifeRows(p); return r ? `<details class="ibt fold"><summary><span>Daily life</span></summary><dl class="lifebox">${r}</dl></details>` : ""; })()}
    ${p.secretIM ? `<div class="fstamp big">GESPERRT</div>` : ""}
    <div class="advice">${personAdvice(p)}</div>
    ${erBox}${caseBox}${imBox}
-   <div class="kicker">Findings</div><ul class="traits">${known}</ul>${p.secretIM ? "" : linkHTML}
-   ${p.secretIM ? "" : `${info.length ? `<div class="kicker">Gather information</div><div class="acts">${info.join("")}</div>` : ""}${hard.length ? `<div class="kicker">Intervene</div><div class="acts">${hard.join("")}</div>` : ""}`}
+   <div class="kicker">Findings</div><ul class="traits">${known}</ul>
+   ${p.secretIM || !(info.length + hard.length) ? "" : `<div class="kicker">Actions</div><div class="acts">${[...info, ...hard].join("")}</div>`}
    ${recruitable ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${r.ims}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= r.ims ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
-   ${p.log.length ? `<div class="kicker">Notes</div><ul class="log">${p.log.slice(-8).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}`;
+   ${p.secretIM ? "" : `<details class="ibt fold"><summary><span>Connections</span><small>${lkF.length}/${lk.length}</small></summary>${linkHTML.replace(/^<div class="kicker">.*?<\/div>/, "")}</details>`}
+   ${p.log.length ? `<details class="ibt fold"><summary><span>Notes</span><small>${p.log.length}</small></summary><ul class="log">${p.log.slice(-6).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}`;
   el.querySelectorAll("[data-b]").forEach(a => a.onclick = () => openBuilding(a.dataset.b));
   el.querySelectorAll("ul.traits a[data-pid]").forEach(a => a.onclick = () => sheet(e => personView(e, P(a.dataset.pid))));
   el.querySelectorAll("button.act").forEach(bt => bt.onclick = () => {
     const a = bt.dataset.a;
     if (a === "accuse") return modal(`<h1>Name ${esc(p.name)}?</h1><div class="result">You can't undo this. If you are wrong, the real culprit stays free.</div><div class="choices"><button class="ch" id="y"><b>Yes, it's ${obj(p)}</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`, m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); accuse(p); }; m.querySelector("#n").onclick = closeModal; });
-    if (p.role === "mole" && ["warn", "verhoor", "arrest", "zersetzung", "recruit", "accuse"].includes(a)) return moleBlock(p);
+    if ((p.role === "mole" || p.haxx) && ["warn", "verhoor", "arrest", "zersetzung", "recruit", "accuse"].includes(a)) return moleBlock(p);
     if (a === "recruit") return ACT.recruit(p, bt.dataset.h);
     if (a === "drop") return ACT.drop(p);
     if (a === "treff") return treffView(p);
@@ -1160,18 +1166,25 @@ function inboxView(el) {
   el.innerHTML = `<div class="kicker">In-tray</div><h2>Files</h2>
    ${todo ? `<div class="ibh red">Waiting for you · ${todo}</div>` : ""}
    ${pend.map((q, i) => `<button class="row hot" data-q="${i}"><span class="rn"><b>Order: ${esc(ev(q).title)}</b><small>Awaiting your decision</small></span><span class="rp">!</span></button>`).join("")}
+   ${S.mol && S.mol.notes.length ? `<button class="row" id="molRow"><span class="rn"><b>Who is IM „${MOL_CODE}“?</b><small>${S.mol.notes.length} note${S.mol.notes.length > 1 ? "s" : ""}${S.mol.guess && P(S.mol.guess) ? " · your guess: " + esc(P(S.mol.guess).name) : ""}</small></span><span class="rp">→</span></button>` : ""}
    ${S.case ? `<button class="row red" id="caseRow"><span class="rn"><b>Case: ${esc(INCIDENTS[S.case.tmpl].t)}</b><small>${S.case.turns} turn(s) left to find the culprit</small></span><span class="rp">→</span></button>` : ""}
    ${nw.length ? `<div class="ibh">New · ${nw.length}</div>${nw.map(msgHTML).join("")}` : ""}
-   ${turnsOld.map(t => { const its = old.filter(i => i.t === t); const cur = t === S.t;
-     return `<details class="ibt"${cur ? " open" : ""}><summary><span>${esc(TURNS[t].label)}</span><small>${its.length} message${its.length > 1 ? "s" : ""}</small></summary>${its.map(msgHTML).join("")}</details>`; }).join("")}
-   ${!S.inbox.length && !todo ? "<p class='muted'>No new files. Use IMs or bugs to bring in information.</p>" : ""}`;
+   ${turnsOld.slice(0, 3).map(t => { const its = old.filter(i => i.t === t); const cur = t === S.t;
+     return `<details class="ibt"${cur ? " open" : ""}><summary><span>${esc(TURNS[t].label)}</span><small>${its.length}</small></summary>${its.map(msgHTML).join("")}</details>`; }).join("")}
+   ${turnsOld.length > 3 ? (() => { const its = old.filter(i => turnsOld.slice(3).includes(i.t)).slice(0, 30); return `<details class="ibt"><summary><span>Older</span><small>${its.length}</small></summary>${its.map(msgHTML).join("")}</details>`; })() : ""}
+   ${!S.inbox.length && !todo ? "<p class='muted'>Nothing new. IMs and bugs bring in files.</p>" : ""}`;
   S.inbox.forEach(i => i.read = true);
   el.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { b.disabled = true; openEvent(pend[+b.dataset.q]); });
   el.querySelectorAll(".msg.fold").forEach(m => m.onclick = e => { if (e.target.closest(".lnk")) return; m.classList.toggle("open"); });
   const cr = el.querySelector("#caseRow"); if (cr) cr.onclick = () => sheet(caseView);
+  const mr = el.querySelector("#molRow"); if (mr) mr.onclick = () => sheet(molView);
   bindRows(el); save(); setTimeout(refresh, 50);
 }
 
+function molView(el) {
+  el.innerHTML = boardHTML(S, esc);
+  const g = el.querySelector("#molGuess"); if (g) g.onchange = () => { molState(S).guess = g.value || null; sfx.paper(); save(); toast(g.value ? `Noted: <b>${esc(P(g.value).name)}</b>` : "No name"); };
+}
 function caseView(el) {
   const c = S.case; if (!c) { el.innerHTML = "<h2>No open case</h2>"; return; }
   const sus = S.people.filter(p => free(p) && matchesShown(p, c));
@@ -1421,28 +1434,25 @@ function renderKader() {
   const tabs = [["overview", "Overview"], ["skills", `Skills${pts ? ` <em>${pts}</em>` : ""}`], ["record", "Service record"], ["kit", "Favours & kit"]];
   let body = "";
   if (kaderTab === "overview") body = `
-    <div class="ktiles">${tile(st.recruits, "IMs recruited")}${tile(imCount(), "IMs active")}${tile(st.arrests, "Arrests")}${tile(st.zersetzung, "Zersetzung")}${tile(st.solved, "Cases solved")}${tile(st.complete || 0, "Files complete")}${tile(st.observe, "Observations")}${tile(st.errands || 0, "Favours done")}${tile(S.resTotal, "Results total")}</div>
+    <div class="ktiles">${tile(imCount(), "IMs active")}${tile(st.arrests, "Arrests")}${tile(st.zersetzung, "Zersetzung")}${tile(st.solved, "Cases solved")}${tile(st.complete || 0, "Files complete")}${tile(S.resTotal, "Results")}</div>
     <h3>Reputation</h3>
     <div class="reps">${Object.entries(REP).map(([k, v]) => `<div class="rep"><small>${esc(v.t)}</small>${bar10(repV(k))}<span>${repWord(repV(k))}</span></div>`).join("")}</div>
-    <p class="kmuted">${esc(REP.buurt.d)} ${esc(REP.kerk.d)}</p>
-    <h3>Assessment by Major Kessler</h3>
+    <h3>Kessler's assessment</h3>
     <p class="kquote">${S.gunst >= 70 ? "‘Reliable, ideologically firm. Recommended for further responsibility.’" : S.gunst >= 40 ? "‘Performs adequately. Needs to show more initiative and vigilance.’" : "‘Lacks zeal. His attitude requires observation.’"}${S.dossier >= 40 ? " <span class='kred'>Handwritten in the margin: ‘Check his contacts.’</span>" : ""}</p>`;
   else if (kaderTab === "skills") body = `
-    <p class="kmuted">Every ${XP_PER_POINT} XP gives one skill point. ${pts ? `<b class="kred">${pts} point${pts > 1 ? "s" : ""} to spend.</b> Tap a skill to train it.` : "No points to spend right now."}</p>
+    <p class="kmuted">One point per ${XP_PER_POINT} XP. ${pts ? `<b class="kred">${pts} to spend.</b>` : "None to spend."}</p>
     <div class="kskills">${Object.entries(SKILLS).map(([k, v]) => `<button class="kskill" data-sk="${k}" ${!pts || sk(k) >= SK_MAX ? "disabled" : ""}><span class="kst"><b>${esc(v.t)}</b>${dots(sk(k))}</span><span class="ksd">${esc(v.d)}</span>${pts && sk(k) < SK_MAX ? `<span class="kplus">+1</span>` : ""}</button>`).join("")}</div>`;
   else if (kaderTab === "record") body = `
-    <p class="kmuted">Everything that went into your personnel file, newest first.</p>
-    <ol class="ksvc">${svcList.map(x => `<li class="k-${x.k}"><span class="kd">${esc((TURNS[x.t] || TURNS[0]).label)}</span><span class="kk">${esc(SVC_L[x.k] || x.k)}</span><span class="kt">${esc(x.txt)}</span></li>`).join("") || "<li><span class='kt'>Nothing yet.</span></li>"}</ol>`;
+    <ol class="ksvc">${svcList.slice(0, 10).map(x => `<li class="k-${x.k}"><span class="kd">${esc((TURNS[x.t] || TURNS[0]).label)}</span><span class="kk">${esc(SVC_L[x.k] || x.k)}</span><span class="kt">${esc(x.txt)}</span></li>`).join("") || "<li><span class='kt'>Nothing yet.</span></li>"}</ol>`;
   else body = `
     <h3>Favours you promised <small>${S.errands.length}/3</small></h3>
-    ${S.errands.map(x => { const p = P(x.pid); return `<button class="row" data-pid="${p.id}"><span class="rn"><b>${esc(p.name)}</b><small>${esc(ERRANDS[x.k].t)}</small></span><span class="rp">${x.due - S.t + 1}<small> t. left</small></span></button>`; }).join("") || "<p class='kmuted'>None. Talk to people in the street; sometimes they ask you for something.</p>"}
+    ${S.errands.map(x => { const p = P(x.pid); return `<button class="row" data-pid="${p.id}"><span class="rn"><b>${esc(p.name)}</b><small>${esc(ERRANDS[x.k].t)}</small></span><span class="rp">${x.due - S.t + 1}<small> t. left</small></span></button>`; }).join("") || "<p class='kmuted'>None.</p>"}
     <h3>Equipment</h3>
-    <div class="ktiles">${tile(`${pool()}/${bugCap()}`, "Bugging sets")}${tile(S.inv.kas || 0, "Cassettes")}${tile(S.inv.minox ? "Yes" : "No", "Minox camera")}${tile(S.inv.dm || 0, "Westgeld")}${tile(S.inv.kaffee || 0, "West coffee")}${tile(S.inv.buck || 0, "Bückware")}</div>
-    <p class="kmuted">More from the strongbox on your desk: Requisition.</p>`;
+    <div class="ktiles">${tile(`${pool()}/${bugCap()}`, "Bugging sets")}${tile(S.inv.kas || 0, "Cassettes")}${tile(S.inv.minox ? "Yes" : "No", "Minox camera")}${tile(S.inv.dm || 0, "Westgeld")}${tile(S.inv.kaffee || 0, "West coffee")}${tile(S.inv.buck || 0, "Bückware")}</div>`;
   $("#kader").innerHTML = `<div class="kpaper">
     <div class="khead"><div class="kstamp">VERTRAULICHE DIENSTSACHE</div><div class="kmin">Ministerium für Staatssicherheit · Kreisdienststelle Prenzlauer Berg</div><h1>Kaderakte</h1></div>
     <div class="kid"><div class="kphoto"><div class="kface"></div><div class="kepau r${S.rank}"><i></i><i></i></div><small>Lichtbild</small></div>
-      <dl><dt>Name</dt><dd><span class="kblack">████████████</span></dd><dt>Rank</dt><dd><b>${esc(r.id)}</b></dd><dt>Unit</dt><dd>${turn().ch === 1 ? "Abteilung V · Underground and churches" : "Abteilung XX · Kirche, Kultur, Untergrund"}</dd><dt>In service</dt><dd>since March 1983 · ${years ? `${years} year${years > 1 ? "s" : ""}` : "first year"}</dd><dt>Conscience</dt><dd>${bar10(S.geweten)}</dd></dl></div>
+      <dl><dt>Name</dt><dd><span class="kblack">████████████</span></dd><dt>Rank</dt><dd><b>${esc(r.id)}</b></dd><dt>Unit</dt><dd>${turn().ch === 1 ? "Abteilung V · Underground and churches" : "Abteilung XX · Kirche, Kultur, Untergrund"}</dd><dt>In service</dt><dd>since 1961 · ${years ? `${years} year${years > 1 ? "s" : ""}` : "first year"}</dd><dt>Conscience</dt><dd>${bar10(S.geweten)}</dd></dl></div>
     <div class="kxp"><span>${nr ? `To ${esc(nr.id)}` : "Highest rank"}</span><div class="cbar"><i style="width:${prog}%"></i></div><b>${S.xp} XP</b></div>
     <div class="ktabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${kaderTab === k ? "on" : ""}">${l}</button>`).join("")}</div>
     <div class="kbody">${body}</div></div>
@@ -1807,16 +1817,17 @@ function explainMeters() {
 <b>Annual target</b>: what Kessler wants to see by the end of the year. Meet it and you are promoted.</div><button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = closeModal);
 }
 
-// R1: de mol is van HA XX; wie hem aanpakt krijgt een telefoontje van boven
+// R5: HA XX beschermt de mol, maar ook een lokvogel. Het telefoontje zegt niet waarom.
 function moleBlock(p) {
-  if (!p.known.mol) { p.known.mol = { s: "zeker" }; addLog(p, "Identified as an IM of HA XX"); applyE({ xp: 15 }); save(); }
+  if (!p.haxxSeen) { p.haxxSeen = true; addLog(p, "HA XX: hands off"); blockNote(S, p, turn().y); applyE({ xp: 10 }); save(); }
   sfx.bad && sfx.bad();
-  modal(`<div class="callhd"><i class="led"></i><span>On the line</span><b>Hauptabteilung XX</b></div><h1>Hands off</h1><div class="result">The phone rings before you have finished the form. A voice you don't know: ‘${esc(p.name)} is one of ours, ${esc(rank().id)}. Has been for years. Whatever you had in mind, forget it.’\n\nThe person half the district trusts reports to Normannenstraße.</div><button class="next" id="nx">Hang up</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); rerender(); }, { kind: "call" });
+  modal(`<div class="callhd"><i class="led"></i><span>On the line</span><b>Hauptabteilung XX</b></div><h1>Hands off</h1><div class="result">The phone rings before you finish the form. ‘Leave ${esc(p.name)} alone, ${esc(rank().id)}. We have an interest. Don't ask what kind.’</div><button class="next" id="nx">Hang up</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); rerender(); }, { kind: "call" });
 }
 function susCount(p) { return Object.keys(p.known).filter(t => p.known[t].s === "zeker" && TRAITS[t] && (TRAITS[t].sev || 0) > 0).length; }
 function personAdvice(p) {
   if (p.secretIM) return "Someone above you protects this person.";
-  if (p.known.mol) return "An IM of HA XX. Untouchable. Everything said near " + obj(p) + " reaches Normannenstraße.";
+  if (p.known.mol) return "IM „" + MOL_CODE + "“ of HA XX. Untouchable.";
+  if (p.haxxSeen) return "HA XX has an interest. Untouchable.";
   if (p.status === "im") return p.known.dubbel ? "Double agent. Drop them." : p.lies ? "Has lied to you. Distrust the reports." : "Reports every turn. You can give an assignment.";
   if (!free(p)) return "Beyond your reach.";
   const levs = Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker");

@@ -313,8 +313,14 @@ function assignRoles(people, r) {
   if (w.id !== "pohl") { w.home = "kollwitz"; w.job += " — your neighbour"; }
   w.secretIM = true; w.code = ROLES.watcher.code;
   // de mol: iemand die eruitziet als de kern van de oppositie
-  const mc = people.filter(p => ok(p) && p.id !== "pohl" && p.id !== "herta" && p.age < 60);
+  // R5: IM „Rimbaud“ is in 1983 28–35 jaar (geboren 1948–1955): kind in Akte I, geworven in Akte II
+  let mc = people.filter(p => ok(p) && p.id !== "pohl" && p.id !== "herta" && p.age >= 28 && p.age <= 35);
+  if (!mc.length) { mc = people.filter(p => ok(p) && p.id.startsWith("p") && p.age < 60); }
   const m = give(pick(mc), "mole");
+  if (m.age < 28 || m.age > 35) m.age = 28 + Math.floor(r() * 8);
+  // lokvogel: HA XX beschermt ook iemand anders (een contact van de HV A), zodat ‘hands off’ niets bewijst
+  const dc = people.filter(p => ok(p) && p.id !== "pohl" && p.age >= 22 && p.age <= 50);
+  if (dc.length) { const d = pick(dc); d.haxx = true; taken.add(d.id); }
   if (!m.traits.some(t => ["samizdat", "milieu", "vrede"].includes(t))) m.traits.push(pick(["samizdat", "milieu", "vrede"]));
   m.traits = m.traits.filter(t => t !== "loyaal");
   // de vluchteling

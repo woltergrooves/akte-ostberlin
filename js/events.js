@@ -222,7 +222,7 @@ export const STORY = {
     src: "School management", text: "Three pupils wear the ‘Schwerter zu Pflugscharen’ badge on their jackets. The head has told them to take it off. In the staff room Richter said: ‘A Bible verse is no threat to the state.’\n\nOn 24 September, at the church congress in Wittenberg, a sword was reforged into a ploughshare. A Western camera crew filmed it.",
     choices: [
       { t: "Leave it to the school", d: "A badge is a badge.", e: { g: -3, c: 2 }, r: "The pupils cut the badge off their jackets. A pale circle stays behind in the fabric. Everyone knows what was there." },
-      { t: "Summon pupils and parents", d: "A meeting at school, with you present.", e: { g: 5, c: -6 }, fx: (S, A) => { A.pages("richter", 8); }, r: "Two pupils promise to do better. The third points out that the statue was a gift from the Soviet Union to the United Nations. That is true. Which makes the meeting even longer." },
+      { t: "Summon pupils and parents", d: "A meeting at school, with you present.", e: { g: 5, c: -6 }, fx: (S, A) => { A.pages("richter", 8); }, r: "Two pupils promise to do better. The third points out that the statue was the Soviet Union's gift to the UN. True. The meeting gets longer." },
       { t: "Put a note on Richter's record", d: "‘Ideologically unreliable.’", e: { g: 7, c: -8, res: 1 }, fx: (S, A) => { A.pages("richter", 25); A.know("richter", "kerk"); A.log("richter", "Note: ideologically unreliable (1983)"); }, r: "Richter may no longer teach the final-year classes. He says nothing about it. From now on he wears a tie." },
     ]
   }],
@@ -376,7 +376,7 @@ export const STORY = {
     text: "17 October, after a concert in the Zionskirche: around thirty skinheads storm the church, shouting Nazi slogans and beating concert-goers. Micha Seidel, the punk from Dimitroffstraße, is in the Poliklinik with a broken nose. The Vopo want to know how the report should read.",
     choices: [
       { t: "‘Rowdies on both sides’", d: "Officially there are no Nazis in the GDR.", e: { g: 5, c: -8 }, fx: (S, A) => { A.pages("micha", 10); A.log("micha", "Named as a ‘rowdy’ in the Zionskirche report"); }, r: "The report mentions punks and skinheads in the same sentence. Micha never reads it. But at the next check it is him they search, not them." },
-      { t: "An honest report", d: "Skinheads, organised, with slogans.", e: { g: -3, c: 6, d: 3 }, r: "Your report goes upstairs. At the end of November four skinheads stand trial. The sentences are so light that there are protests, even inside the Party. On appeal they go up." },
+      { t: "An honest report", d: "Skinheads, organised, with slogans.", e: { g: -3, c: 6, d: 3 }, r: "Four skinheads stand trial in November. The sentences are so light that even the Party protests. On appeal they go up." },
       { t: "Visit Micha in the clinic", d: "With oranges from the Delikat shop.", e: { g: 3, c: -2 }, fx: (S, A) => { A.know("micha", "punk"); A.p("micha").loyal += 10; }, r: "‘Why are you being so nice?’ Micha asks. He eats the oranges. And tells you who plays in his band." },
     ]
   }],
@@ -394,7 +394,7 @@ export const STORY = {
     id: "llDemo", via: "telefoon", title: "Rosa Luxemburg", who: "Major Kessler",
     text: "‘On Sunday 17 January there is the annual march for Luxemburg and Liebknecht. Our intelligence says dissidents and exit applicants want to join it with a banner of their own: Freedom is always the freedom of those who think differently. A quote from Rosa herself, the nerve of it.’",
     choices: [
-      { t: "Pre-emptive arrests", d: "Anyone with a file stays home on Sunday.", e: { g: 9, c: -10, o: 3, res: 1 }, fx: (S, A) => { A.people().filter(p => p.status === "vrij" && p.dis > 45).slice(0, 3).forEach(p => { A.pages(p.id, 15); A.log(p.id, "Held pre-emptively (January 1988)"); }); }, r: "Dozens of people are picked up before they can unroll the banner. West German TV shows it the same evening. In the churches in your district they pray for the arrested." },
+      { t: "Pre-emptive arrests", d: "Anyone with a file stays home on Sunday.", e: { g: 9, c: -10, o: 3, res: 1 }, fx: (S, A) => { A.people().filter(p => p.status === "vrij" && p.dis > 45).slice(0, 3).forEach(p => { A.pages(p.id, 15); A.log(p.id, "Held pre-emptively (January 1988)"); }); }, r: "Dozens are picked up before the banner is unrolled. West German TV shows it that evening. Your district's churches pray for them." },
       { t: "Just observe", d: "Let them march, take photos.", e: { g: 2, c: -2 }, fx: (S, A) => { A.people().filter(p => p.dis > 45).forEach(p => A.pages(p.id, 4)); }, r: "Your photographers shoot five rolls of film. The banners are gone within thirty seconds." },
     ]
   }],
@@ -464,7 +464,7 @@ export const STORY = {
     text: "Thomas is at your door, unannounced. ‘Hungary is tearing down its fence. At a picnic near Sopron hundreds of ours just walked across. We go next week, in the Trabi.\n\nCome with us. Katrin and Jens too.’",
     choices: [
       { t: "Let him go, say nothing", d: "You never saw him tonight.", e: { c: 8, d: 10 }, fx: (S, A) => A.setStatus("thomas", "gevlucht"), r: "Two weeks later a postcard arrives from Passau. No sender. Just: ‘Danke.’", fate: ["thomas", "Escaped via Hungary in August 1989. Built up an engineering firm in Passau."] },
-      { t: "Go with your family", d: "Leave everything behind. Yourself too.", e: { fam: 20 }, flag: "fled", r: "You pack one suitcase. You leave your service pistol behind. Near Sopron you walk through a field of maize, holding Jens's hand. On the other side an Austrian farmer is waiting with tea.", fate: ["thomas", "Escaped together with his brother, the Stasi officer. They never talk about it."], end: true },
+      { t: "Go with your family", d: "Leave everything behind. Yourself too.", e: { fam: 20 }, flag: "fled", r: "One suitcase, no service pistol. Near Sopron you walk through a maize field, holding Jens's hand. On the other side, an Austrian farmer with tea.", fate: ["thomas", "Escaped together with his brother, the Stasi officer. They never talk about it."], end: true },
       { t: "Stop him", d: "Have the passports withdrawn. For his own good.", e: { g: 8, c: -15, fam: -15 }, fx: (S, A) => { A.pages("thomas", 20); }, flag: "betray", r: "Thomas is turned back at the Czechoslovak border. He isn't sure it was you. He suspects it.", fate: ["thomas", "Stayed in the GDR until the Wall fell. Requested his file in 1992 and found his brother in it."] },
     ]
   }],
@@ -490,7 +490,7 @@ export const STORY = {
     id: "alex", more: S => S.flags.kesslerLetter ? "You think of an envelope in 1962, and a sister in Spandau." : "", via: "telefoon", title: "Alexanderplatz", who: "Kreisdienststelle, Saturday morning",
     text: "A demonstration, applied for by actors, and approved. At ten o'clock they gather at the ADN building on Prenzlauer Allee, then march to the Alex. Television is broadcasting it live.\n\nKessler isn't here. Nobody knows where he is.",
     choices: [
-      { t: "Observe, as always", d: "A balcony, a camera.", e: { g: 2, c: -2 }, r: "Below you, hundreds of thousands of people walk past. Their placards quote their own constitution: Articles 27 and 28, freedom of expression and of assembly. You stop taking pictures." },
+      { t: "Observe, as always", d: "A balcony, a camera.", e: { g: 2, c: -2 }, r: "Hundreds of thousands walk past below you. Their placards quote their own constitution, Articles 27 and 28. You stop taking pictures." },
       { t: "Join in, in plain clothes", d: "Just one of them.", e: { c: 6, fam: 4, d: 4 }, r: "You walk among the people. On the stage: writers, actors, a pastor. And Markus Wolf, the former spymaster. You know his voice from the canteen." },
       { t: "Stay at the office", d: "Sort files. Just in case.", e: { c: -3, d: -5 }, flag: "sorted", r: "The building is quiet. There's a television in the corridor. You watch the Alex full of people, live on state TV. You turn the sound off and keep sorting." },
     ]
@@ -585,7 +585,7 @@ export const CONDITIONAL = [
     cond: (S, t) => TURNS[t].y >= 1986 && S.flags.brandtSpared && S.people.some(p => p.id === "brandt" && p.status === "vrij"), chance: 0.6,
     text: "The Wartburg from the motor pool dies at a red light. Of all the people in Prenzlauer Berg, it is Dieter Brandt who stops. He has the bonnet up before you can say anything.\n\n‘Three years ago someone made a report about me disappear,’ he says to the engine. ‘I don't know who. But I'd buy him a beer.’",
     choices: [
-      { t: "Accept the help", d: "And listen.", e: { c: 2 }, fx: (S, A) => { const c = A.workers("fabriek").filter(p => p.id !== "brandt" && p.status === "vrij"); const q = A.rand(c); if (q) { const t = A.rand(q.traits.filter(t => !q.known[t])); if (t) { q.known[t] = { s: "zeker" }; A.log(q.id, "Mentioned by Brandt"); } } }, r: "While he works he talks about the factory: who is fiddling the overtime, who wants to leave. He doesn't know he is talking to the Ministry. Or he knows exactly." },
+      { t: "Accept the help", d: "And listen.", e: { c: 2 }, fx: (S, A) => { const c = A.workers("fabriek").filter(p => p.id !== "brandt" && p.status === "vrij"); const q = A.rand(c); if (q) { const t = A.rand(q.traits.filter(t => !q.known[t])); if (t) { q.known[t] = { s: "zeker" }; A.log(q.id, "Mentioned by Brandt"); } } }, r: "He talks while he works: who fiddles the overtime, who wants to leave. He doesn't know he is talking to the Ministry. Or he knows exactly." },
       { t: "‘I'll manage.’", d: "Keep your distance.", e: {}, r: "Brandt shrugs and wipes his hands. ‘As you like, comrade.’" },
     ]
   },
@@ -707,11 +707,10 @@ export const CONDITIONAL = [
 // ===================== R1: rol-twists =====================
 // Heeft de hoofdpersoon van een verhaalscène een geheime rol (per save geloot), dan komt er een alinea en
 // een extra keuze bij. Specifieke scènes kunnen eigen varianten hebben via `roles` (zie ROLE_SCENES).
-const knowMol = id => (S, A) => { const p = A.p(id); p.known.mol = { s: "zeker" }; A.log(id, "Identified as an IM of HA XX"); };
 export const ROLE_TWIST = {
   mole: p => ({
     add: `Clipped to the file, a slip initialled by Hauptabteilung XX: ‘Coordinate any measures concerning ${p.name} with us first.’`,
-    choices: [{ t: "Ask HA XX what that means", d: "One phone call, one manpower.", e: { mk: -1, xp: 10 }, fx: knowMol(p.id), r: `A tired voice on the line: ‘${p.fn} is one of ours, comrade. Has been for years. Hands off.’ The person the district trusts most reports to Normannenstraße.` }],
+    choices: [{ t: "Ask HA XX why", d: "One phone call, one manpower.", e: { mk: -1, xp: 10 }, fx: (S, A) => A.molNote(`HA XX wants to be asked first about ${p.name}.`), r: "‘Not your concern, comrade.’ The line goes dead. Whatever they have, they want it untouched." }],
   }),
   flight: p => ({
     add: `The source adds one line: ${p.fn} has been asking around about the Czech border, and about someone with a car and a big boot.`,
