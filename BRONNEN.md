@@ -1,0 +1,48 @@
+# Bronnen en gecontroleerde feiten
+
+Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier toevoegen na de historicus-pass. Projectkopie: `claude/akte-bronnen.md`.
+
+## Akte I (1961–62)
+
+- Gecontroleerd (6 dec 2026): grens dicht 13-8-1961 · ontruiming Bernauer Straße vanaf 24-9-1961 (chronik-der-mauer.de, bpb.de) ·
+- FDJ-actie „Blitz kontra NATO-Sender“ sept. 1961 · tanks Checkpoint Charlie 25–28-10-1961 (berlin.de, dhm.de) ·
+- Wehrpflichtgesetz 24-1-1962 (bpb.de) · Peter Fechter 17-8-1962 (chronik-der-mauer.de) · Tunnel 29, 14/15-9-1962 (stiftung-berliner-mauer.de) ·
+
+## Akte I: hoofdlijn „Akte Tunnel“ (historicus-pass 6 dec 2026)
+
+| Feit / inspiratie | Datum | Bron |
+|---|---|---|
+| Tunnel 29: van Bernauer Straße 78 (West) naar Schönholzer Straße 7 (Oost), ±130 m, 29 mensen | 14/15-9-1962 | stiftung-berliner-mauer.de; visitberlin.de; berliner-zeitung.de |
+| Rond de Bernauer Straße minstens 12–15 tunnels; 7 op 350 m | 1961–64 | berlin.de gedenktafel 218; dhm.de; berliner-zeitung.de |
+| Heinz Jercha, Fluchthelfer: hinderlaag van het MfS aan de Oost-kant (Heidelberger Str. 75), geraakt door een afketsende kogel toen hij terugvluchtte door de tunnel, stierf in West-Berlijn; verraden door informant „Naumann“ | 27-3-1962 | chronik-der-mauer.de/en/victims/180492/jercha-heinz |
+| Siegfried Noffke: tunnel vanuit Sebastianstraße 82, doodgeschoten toen hij de kelder van Heinrich-Heine-Str. 49 binnenkwam; MfS-operatie „Maulwürfe“, verraden door GI „Pankow“ | 28-6-1962 | chronik-der-mauer.de/en/victims/180501/noffke-siegfried; berliner-unterwelten.de |
+| Informant „Hardy“ in de Girrmann-groep (sinds maart 1962) verraadt de tunnel Kiefholzstraße; identificatie met Siegfried Uhse via Merriman, *Tunnel 29* (2021), niet geverifieerd | aug. 1962 | NARA, Berlin Wall 1962–87, vignette 4 V 10 |
+| Informanten heetten 1950–1968 GI (Geheimer Informator), daarna IM/IMS | 1950–68 | bundesarchiv.de MfS-Lexikon „Geheimer Informator“; Richtlinie 1/58 en 1/68 |
+| Abteilung 26: in 1955 opgericht als Abteilung O, sinds 1960 Abt. 26; luisterde ook eigen medewerkers af bij verdenking | 1955/1960 | bundesarchiv.de MfS-Lexikon „Abteilung 26“; stasi-mediathek.de |
+| Reinhold Huhn, grenssoldaat, doodgeschoten door Fluchthelfer Rudolf Müller; ND 20 en 23-6, plaquette jan. 1963, straatnaam pas 1966 (inspiratie pad B) | 18-6-1962 | chronik-der-mauer.de/en/victims/180607/huhn-reinhold |
+| Egon Schultz, Tunnel 57, gedood door een kogel van eigen kant, pas na 1990 bekend (inspiratie pad A/B ‘wie schoot’) | 5-10-1964 | chronik-der-mauer.de |
+| Ontruimingen Bernauer Straße vanaf 21-8, op 24-9-1961 ±2.000 mensen | 1961 | bpb.de deutschlandarchiv 53114 |
+| Häftlingsfreikauf | 1963–1989 | bundesarchiv.de/nachricht/haeftlingsfreikauf-aus-der-ddr |
+| Oost-Berlijnse grens tot ±23-8-1962 bewaakt door de 1. Grenzbrigade (B) van de Bereitschaftspolizei, daarna NVA | 1961–62 | bpb.de deutschland-chronik 22-8-1962 (nog te controleren) |
+| Vera Wollenberger/Lengsfeld bespioneerd door haar man Knud Wollenberger (IM „Donald“, IM sinds 1972) | bekend 1991/92 | snl.no; bpb.de |
+| Peter Fechter | 17-8-1962 | chronik-der-mauer.de (al in de game) |
+| Dienstplichtwet | 24-1-1962 | bpb.de (al in de game) |
+
+## Akte II (1976–77)
+
+- Palast der Republik open 23-4-1976, IX. Parteitag 18–22-5-1976 (bpb.de) · Biermann uitgebürgerd 16-11-1976, protestbrief 17-11,
+- Havemann huisarrest 26-11-1976 (bundesarchiv.de, chronik-der-mauer.de) · Kaffee-Mix vanaf aug. 1977, prijs omlaag in sept. (bundesarchiv.de) ·
+- Alexanderplatz 7-10-1977, „Die Mauer muss weg“ (chronik-der-mauer.de)
+
+## Akte III (1983–89): verhaal (gecontroleerd 17 nov 2026)
+
+- Schwerter zu Pflugscharen in Wittenberg, 24-9-1983 (evangelisch.de) · arrestatie Bohley en Poppe, 12-12-1983, zes weken vast (jugendopposition.de, dissidenten.eu) · uitreisgolf 1984, ±40.000 (germanhistorydocs.org) · Ständige Vertretung gesloten 27-6 t/m 31-7-1984 (bpb.de) · Gorbatsjov gekozen 11-3-1985 (bpb.de) · Tsjernobyl 26-4-1986, ND drukt TASS-melding (bpb.de, freitag.de) · Umwelt-Bibliothek geopend 2-9-1986 (germanhistorydocs.org) · Concert for Berlin 6–8-6-1987 (museum-digital.de) · Honecker in de BRD 7–11-9-1987, Olof-Palme-mars 1–18-9 (bundesarchiv.de) · skinheads in de Zionskirche 17-10-1987, ±30 man (stasi-mediathek.de) · Aktion „Falle“ 24/25-11-1987 (stasi-mediathek.de) · Liebknecht-Luxemburg-demo 17-1-1988 (bundesarchiv.de) · Springsteen Weißensee 19-7-1988, 160.000 kaarten (l-iz.de) · Sputnik geschrapt 18/19-11-1988 (stasi-mediathek.de) · Chris Gueffroy 5-2-1989, rouwadvertentie 21-2 (chronik-der-mauer.de) · verkiezingen 7-5-1989, 98,85% (bundestag.de) · Hongaarse grens: afbraak vanaf 2-5, picknick 19-8, open 11-9-1989 · Neues Forum 9/10-9-1989 (bpb.de) · Alexanderplatz 4-11-1989, ADN-gebouw, live op tv (dhm.de, germanhistorydocs.org) · Bornholmer Straße open ±23.30 uur, 9-11-1989
+
+## Akte III: nieuws (gecontroleerd 17 nov 2026)
+
+- SM-70 weg eind 1984 (bpb.de, chronik-der-mauer.de) · Tiedge 19-8-1985 (bpb.de) · Honecker in Polen dec. 1985 (SED-documenten 1985) · Vijfjarenplan 27-11-1986, 1.064.000 woningen (GBl. DDR I nr. 36/1986) · kerkpers 1988 meest gecensureerd (communicatio-socialis.de) · Honecker–Leich 3-3-1988, ND ingekort (gospelstudies/RCL) · Ossietzky-school 30-9-1988 (stasi-mediathek.de) · overige uit algemene kronieken (Karl-Marx-/Lutherjaar 1983, Strauß-krediet 29-6-1983, KAL 007 1-9-1983, Pershing 22-11-1983, Olympische boycot 10-5-1984, Honecker-bezoek afgezegd 4-9-1984, Nicholson 24-3-1985, Glienicker Brücke 11-6-1985, cultuurakkoord 6-5-1986, 750 jaar Berlijn, Reagan 12-6-1987, amnestie en afschaffing doodstraf juli 1987, Gorbatsjov 2-11-1987, Lenné-driehoek 1-7-1988, Honecker ‘50 en 100 jaar’ jan. 1989, Tiananmen-steun Volkskammer 8-6-1989, Fackelzug 6-10-1989, Praagse treinen, Honecker af 18-10-1989, Schabowski 9-11-1989)
+
+## Mol „Rimbaud“ (R5)
+
+- Sascha Anderson: IM sinds 1975 (o.a. „David Menzer“), 1986 naar West-Berlijn, 1991 door Biermann ontmaskerd bij de Büchnerprijs (Wikipedia, DHM ‘Boheme & Diktatur’, Tagesspiegel).
+- Achtergrond oudste generatie: Katja Hoyer, *Beyond the Wall* h. 1 (PDF-sample van Sam), alleen feiten in eigen woorden.
