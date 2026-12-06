@@ -162,12 +162,13 @@ export function createWorld(container, H, M = {}) {
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), mat(0x8e8670)); ceil.rotation.x = Math.PI / 2; ceil.position.y = 3.2; O.add(ceil);
 
   // raam met uitzicht
-  const cityTex = canvasTex(512, 320, (g, w, h) => {
+  const mkCity = tower => canvasTex(512, 320, (g, w, h) => {
     const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, "#5b6472"); grd.addColorStop(1, "#a7a296"); g.fillStyle = grd; g.fillRect(0, 0, w, h);
-    // tv-toren
-    g.fillStyle = "#3a3f46"; g.fillRect(w * 0.7, h * 0.08, 6, h); g.beginPath(); g.arc(w * 0.7 + 3, h * 0.3, 16, 0, Math.PI * 2); g.fill(); g.fillRect(w * 0.7 + 1, 0, 2, h * 0.1);
+    // tv-toren (pas vanaf 1969; R4: in 1961 niet)
+    g.fillStyle = "#3a3f46"; if (tower) { g.fillRect(w * 0.7, h * 0.08, 6, h); g.beginPath(); g.arc(w * 0.7 + 3, h * 0.3, 16, 0, Math.PI * 2); g.fill(); g.fillRect(w * 0.7 + 1, 0, 2, h * 0.1); }
     let x = 0; while (x < w) { const bw = 30 + Math.random() * 60, bh = 60 + Math.random() * 140; g.fillStyle = `rgb(${60 + Math.random() * 20},${62 + Math.random() * 20},${66 + Math.random() * 20})`; g.fillRect(x, h - bh, bw, bh); for (let yy = h - bh + 8; yy < h - 6; yy += 12) for (let xx = x + 5; xx < x + bw - 6; xx += 10) if (Math.random() < 0.25) { g.fillStyle = "#e2c07a"; g.fillRect(xx, yy, 4, 5); } x += bw + 2; }
   });
+  const cityTex = mkCity(true), cityOld = mkCity(false);
   const win = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.05), new THREE.MeshBasicMaterial({ map: cityTex }));
   win.position.set(0.55, 1.75, -1.595); O.add(win);
   const frameMat = mat(0xe5e0d2);
@@ -1653,7 +1654,7 @@ export function createWorld(container, H, M = {}) {
     },
     setDistrict({ era, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
-      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
+      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
       if (lGroups.thaelmann) { const open = !!planet; lGroups.thaelmann.userData.dome.visible = open; lGroups.thaelmann.userData.site.visible = !open; }

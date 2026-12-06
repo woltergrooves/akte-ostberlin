@@ -574,7 +574,9 @@ function secLine(s) { return String(s).replace(/\{sec:(\w+)\}/g, (m, id) => { co
 function evView(e, q) {
   const ctx = q.ctx;
   let text = ctx && ctx.text ? ctx.text : e.variants ? e.variants[(S.seed || 0) % e.variants.length] : e.text;
-  let short = e.short ? sub(e.short, ctx) : null, choices = e.choices.filter(c => !c.cond || c.cond(S));
+  // R4b (wens Sam): het kaartje toont het begin van dezelfde tekst als ‘Full text’, nooit een andere samenvatting.
+  // Rapporten (dossier) tonen altijd de hele tekst.
+  let short = null, choices = e.choices.filter(c => !c.cond || c.cond(S));
   const p = q.src === "story" && e.person && P(e.person);
   if (p && p.role && free(p) && !(p.role === "mole" && p.known.mol)) {
     const g = ROLE_TWIST[p.role], sc = ROLE_SCENES[e.id] && ROLE_SCENES[e.id][p.role];
@@ -586,9 +588,10 @@ function evView(e, q) {
     }
   }
   const more = e.more ? e.more(S) : "";   // R4: verwijzing naar wat je in een eerder hoofdstuk deed
-  if (more) { text += "\n\n" + more; if (short || e.short) short = (short || sub(e.short, ctx)) + "\n\n" + more; }
+  if (more) { text += "\n\n" + more; if (short) short += "\n\n" + more; }
   text = sub(text, ctx);
-  return { text, short: short || sub(brief(text), ctx), choices };
+  if (e.via === "dossier" || q.src === "sat" || text.length <= 320) short = text;
+  return { text, short: short ? sub(short, ctx) : sub(brief(text, 3), ctx) + (more ? "\n\n" + sub(more, ctx) : ""), choices };
 }
 
 // fase 5g: korte kaartjes in plaats van een webpagina. Max. twee zinnen, de rest achter "Full text".
@@ -596,7 +599,7 @@ function brief(t, n = 2) {
   const para = String(t || "").trim().split(/\n\s*\n/)[0].trim();
   const parts = para.match(/[^.!?…]+(?:[.!?…]+[’”“'"]?|$)\s*/g) || [para];
   let out = "";
-  for (let i = 0; i < parts.length && i < n; i++) { out += parts[i]; if (out.length > 150) break; }
+  for (let i = 0; i < parts.length && i < n; i++) { out += parts[i]; if (out.length > 240) break; }
   out = out.trim();
   if ((out.match(/‘/g) || []).length > (out.match(/’/g) || []).length) out += "’";
   return out;
@@ -638,7 +641,7 @@ function chooseEvent(q, c) {
 function showChoice(q, c, e) {
   const h = cardHead(e, q);
   modal(`${h.html}<h1>${esc(c.t)}</h1>
-    <div class="result">${esc(sub(c.rs || brief(c.r), q.ctx))}</div>${chips(c.e)}<button class="next" id="nx">${c.end ? "Continue →" : e.via === "telefoon" ? "Hang up" : "Back to work"}</button>`,
+    <div class="result">${esc(sub(c.r || c.rs, q.ctx))}</div>${chips(c.e)}<button class="next" id="nx">${c.end ? "Continue →" : e.via === "telefoon" ? "Hang up" : "Back to work"}</button>`,
     m => m.querySelector("#nx").onclick = () => { closeModal();
       const go = () => { if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => finish()); if (c.end) return finish(c.flag === "fled" ? "overgelopen" : null); if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
       // fase 4: 9 november, de Muur gaat open

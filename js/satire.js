@@ -8,52 +8,75 @@ export const SAT_SRC = { MS: "Der Mauerspecht", MB: "Radio Mauerblick" };
 // algemene koppen per jaar: [kop, onderregel]
 const GEN = {
   1961: [
+    ["West Berlin offers East Berlin a ladder. East Berlin declines, builds a higher wall", "‘A purely architectural matter,’ says a spokesman, standing on a box."],
+    ["Border guard asked why the wire faces inwards. ‘Wind,’ he says", "Meteorologists in Wedding are investigating an unusually one-sided wind."],
+    ["Ulbricht in June: nobody intends to build a wall. Wall now built by nobody", "Engineers named Nobody have been awarded the Order of Merit."],
     ["East Berlin builds a wall ‘to protect the peace’. Peace not available for comment", "The wall faces the wrong way, say engineers. The government says that is the point."],
     ["Aerials turned East: viewers now enjoy the full programme of the test card", "The FDJ climbs on roofs for socialism. Several also fall off for it."],
   ],
   1962: [
+    ["New GDR export: tunnels", "Demand outstrips supply. Quality control is carried out by the Volkspolizei, with a hose."],
+    ["East Berlin bans shovels within 300 metres of the border", "Gardeners in Prenzlauer Berg now dig with spoons. Progress is slow but loyal."],
     ["Conscription arrives in the GDR: ‘Finally, everyone gets to see the border up close’", "Eighteen months. Uniform included. Return ticket not included."],
     ["Tunnel traffic under Bernauer Straße exceeds the U-Bahn", "The Volkspolizei promises to dig deeper. Literally."],
   ],
   1976: [
+    ["Final Act of Helsinki now available in the GDR. Reading it, less so", "Copies may be inspected at the passport office, by appointment, in 1984."],
+    ["Party congress in the new Palast: 2,500 delegates, 2,500 votes, one opinion", "The bowling alley downstairs reports a record number of strikes. Upstairs, none."],
     ["Palast der Republik opens with a thousand lamps. Electricity rationed in Prenzlauer Berg", "‘Erich's lamp shop’ is open daily. The rest of the country is open by appointment."],
     ["Biermann sings in Cologne, the GDR revokes the audience", "A spokesman: ‘He may keep his guitar. We keep the country.’"],
   ],
   1977: [
+    ["East Berlin youth chant ‘The Wall must go’. The Wall stays, the youth go", "A ministry spokesman confirms both are ‘in good condition’."],
+    ["Coffee crisis over: the GDR has run out of complaints forms", "A new form for complaining about the shortage of forms is in preparation."],
     ["GDR invents coffee without coffee", "Kaffee-Mix: 51 per cent coffee, 49 per cent patience. Pensioners report the patience tastes better."],
     ["Youth chants on Alexanderplatz. Volkspolizei confirms: ‘It was the acoustics’", "Officials say the Wall must not go. It has a contract until the year 2000."],
   ],
   1983: [
+    ["GDR celebrates Luther year: ‘Here I stand, I can do no other.’ Applications to stand elsewhere refused", "The reformer would have needed an exit visa for Worms."],
+    ["Peace activists in East Berlin arrested for wanting peace too loudly", "The state says it wants peace quietly, with rockets."],
     ["East Berlin celebrates Karl Marx Year with record queues", "Organisers confirm the queues were spontaneous. The bananas were not."],
     ["Peace movement in the GDR: ‘Swords to Ploughshares’ badge declared a weapon", "Wearers are asked to remove the badge, the sleeve or, if necessary, the student."],
     ["Stasi recruits 2,000 new staff: ‘We simply had not heard enough’", "The ministry denies having ears in every flat. It says it has two."],
   ],
   1984: [
+    ["Big Brother turns 35. ‘We prefer Big Brother of the People’", "Orwell's novel remains unavailable. A ministry reader says it is ‘too optimistic’."],
+    ["Ausreise wave: last one out of Prenzlauer Berg please switch off the coal stove", "The stove will be switched off anyway. There is no coal."],
     ["Orwell's year passes quietly in the East", "A spokesman: ‘We did not need a novel. We had a five-year plan.’"],
     ["Thousands allowed to leave for the West. The rest asked to stop asking", "Applications are now processed in the order they are lost."],
     ["GDR at 35: still too young to travel alone", "Citizens may visit the West on reaching pensionable age. The state reaches it in 1999."],
   ],
   1985: [
+    ["Gorbachev says ‘glasnost’. Neues Deutschland prints it as ‘weather: clear’", "Readers who understood are asked to report to the passport office."],
+    ["Liberation day: East Berlin liberates itself from the last bananas", "A queue of four hundred people celebrates the anniversary in silence."],
     ["Moscow gets a new man who talks. East Berlin turns the volume down", "Honecker sends congratulations and a list of words not to translate."],
     ["Forty years since liberation. Liberation postponed for further review", "The relevant form is out of stock."],
     ["Trabant waiting list reaches twelve years: ‘Plenty of time to choose the colour’", "The colour is beige."],
   ],
   1986: [
+    ["Chernobyl: GDR spinach declared ‘extra nourishing’", "The salad is glowing with pride, says the agriculture ministry."],
+    ["Five-year plan promises a million flats. Citizens ask for one", "The plan says ‘a million’. It does not say ‘each’."],
     ["Party congress re-elects everyone, including the applause", "Delegates clapped for nine minutes. Stopping first is not recommended."],
     ["Chernobyl cloud stops at the GDR border, says Neues Deutschland", "Officials praise the cloud for its discipline. Spinach sales collapse anyway."],
     ["Prenzlauer Berg poets publish in editions of twelve", "Eleven copies are read by the Stasi. The twelfth is the poet's."],
   ],
   1987: [
+    ["Berlin turns 750. East and West celebrate separately, as tradition demands", "Both halves agree on one thing: the other half's fireworks were louder."],
+    ["Reagan says ‘tear down this wall’. East Berlin repaints it instead", "Fresh white, says the border command. Easier to see who is climbing."],
     ["Berlin is 750. Both halves celebrate. Separately", "East Berlin builds a stage. West Berlin builds a louder one, facing the Wall."],
     ["Concert at the Reichstag: East Berlin youths listen, police listen to them", "Several arrests for ‘singing in the wrong direction’."],
     ["Gorbachev reforms Russia. The GDR redecorates instead", "Kurt Hager: ‘If your neighbour re-papers his flat, must you re-paper yours?’"],
   ],
   1988: [
+    ["Sputnik banned in the GDR: Soviet magazine ‘too Soviet’", "Readers are asked to return their copies, preferably unread."],
+    ["Springsteen sings ‘Born in the USA’ in Weißensee. 160,000 East Berliners sing along, carefully", "The FDJ called it a concert for Nicaragua. Nobody in Weißensee mentioned Nicaragua."],
     ["Soviet magazine Sputnik banned in the GDR for being too Soviet", "Readers now smuggle Moscow press from West Berlin. History enjoys this."],
     ["Zion Church raided: Stasi confiscates a printing press and its own reputation", "Next week's vigil is expected to be the largest so far. Thanks are due."],
     ["East Berlin protestors quote Rosa Luxemburg. They are arrested for it", "Luxemburg could not be reached for comment, having been a martyr since 1919."],
   ],
   1989: [
+    ["Honecker: the Wall will stand for a hundred years. Hungary: we'll see", "Hungarian border guards have been seen measuring the fence for scrap value."],
+    ["Election result: 98.85 percent. Counters in Prenzlauer Berg get a different number", "The Electoral Commission praises the counters for their imagination."],
     ["Local elections: 98.85% approval. The other 1.15% are being looked into", "Church observers counted the votes. The state counted the church observers."],
     ["Hungary cuts the fence. Thousands of East Germans discover a sudden love of Lake Balaton", "Holiday bookings for Hungary are up. Return bookings are not."],
     ["Fortieth birthday: the GDR blows out the candles and some of the guests", "Gorbachev's present was a sentence: ‘Life punishes those who come too late.’"],
@@ -63,30 +86,38 @@ const GEN = {
 // koppen bij wat jij deed. {who} = beschrijving zonder naam, {street} = straat, {item} = Kaufhalle-waar
 const DEED = {
   arrest: [
+    ["Prenzlauer Berg: a doorbell at dawn, then silence", "Neighbours did not look out of the window. Everyone saw everything anyway."],
+    ["New flat available in {street}. Previous tenant ‘travelling’", "His coffee was still warm. So is the case, apparently."],
     ["Prenzlauer Berg: {who} fetched at five in the morning", "Neighbours note the grey Wartburg was, for once, on time. The building is now very quiet and extremely loyal."],
     ["{street}: one tenant fewer, one file thicker", "Our source says the arrest took nine minutes. The paperwork is expected to take forty years."],
     ["East Berlin eases its housing shortage", "{Who} in {street} no longer needs a flat. Applicants for it are asked not to ask why."],
   ],
   zers: [
+    ["{Who} loses job, friends and keys. ‘Bad luck,’ say the experts", "Our experts are the ones who stole the keys, says an anonymous source."],
     ["{Who} in Prenzlauer Berg reports strange luck: everything goes wrong", "Friends keep their distance, letters arrive opened, the bicycle moves two metres every night. Officially, it is all imagination."],
     ["New GDR sport: making {who} doubt their own front door", "The ministry calls it ‘Zersetzung’. Psychologists call it something else. They are not asked."],
   ],
   wrong: [
+    ["Stasi solves {case}: arrests the one person in the district who didn't do it", "Statistically impressive, say colleagues in Leipzig."],
     ["Case solved in Prenzlauer Berg. The culprit, unfortunately, was someone else", "The real author of the {case} is said to be ‘pleased with the outcome’."],
     ["Stasi closes {case} investigation: ‘The wrong man is better than no man’", "Our correspondent asks whether the leaflets will now stop. They will not."],
   ],
   solved: [
+    ["{Case} solved. Typewriter confesses", "The suspect's Erika has been taken into custody. Its ribbon has been very cooperative."],
     ["{Case} in Prenzlauer Berg: Stasi catches someone. Possibly even the right one", "The Kreisdienststelle celebrates with coffee. The real kind, for once."],
   ],
   recruit: [
+    ["Prenzlauer Berg: new hobby clubs for listening", "Membership is free. Leaving costs extra."],
     ["Survey in Prenzlauer Berg: every third resident informs on the other two", "Response rate 100%. The forms were filled in by the residents and then, separately, about them."],
     ["Informer shortage over: {street} now reports on itself", "Residents are advised to argue only in the cellar. The cellar is advised to listen."],
   ],
   bug: [
+    ["{street}: residents now whisper to their lamps", "The lamps have been heard whispering back. On Tuesdays, in shorthand."],
     ["Plumbers in Prenzlauer Berg overwhelmed: the walls are full of wires", "‘We open a pipe and someone says: please close that, we are recording,’ one tradesman tells us."],
     ["{street}: tenants talk loudly about the weather, just in case", "A new phrase is spreading: ‘Say hello to the lamp.’"],
   ],
   observe: [
+    ["Prenzlauer Berg pensioner followed for three weeks: ‘Finally someone takes an interest’", "She has asked the gentlemen in parkas to carry her shopping. They refused. They are on duty."],
     ["Kollwitzplatz: men in identical parkas now outnumber the pigeons", "Both groups watch the same benches. Only the pigeons are paid in breadcrumbs."],
     ["East Berlin's busiest profession: standing in a doorway reading the same newspaper", "Some agents have now read Neues Deutschland of 12 March forty times. It does not improve."],
   ],
@@ -95,6 +126,7 @@ const DEED = {
     ["‘{slogan}’, says the banner. The building opposite has had no hot water since spring", "A spokesman explains that the banner had priority. It is red, it is new and it does not leak."],
   ],
   queue: [
+    ["{item} sighted. Experts confirm: not a mirage", "Queue organisers ask that fainting be done in turns."],
     ["{item} spotted in a Prenzlauer Berg Kaufhalle. Queue reaches Poland", "The first customers joined at dawn. The last joined out of habit and did not ask what for."],
     ["Kaufhalle report: {item} available, briefly", "One resident bought four. ‘Not to eat. To swap for a spare part for the Trabant I'll get in 1996.’"],
   ],
