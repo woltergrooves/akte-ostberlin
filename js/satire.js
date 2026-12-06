@@ -167,13 +167,41 @@ export function makeClip(wk, ctx) {
   if (v.street) v.street = v.street.replace(/ \d+$/, "");
   if (kind && ctx.rnd() < chance * leakP) {
     const [h, s] = pickN(DEED[kind], n);
-    return { src: n % 3 === 0 ? "MB" : "MS", head: fill(h, v), sub: fill(s, v), leak: ["arrest", "zers", "wrong", "bug"].includes(kind), kind, pid };
+    return { src: n % 3 === 0 ? "MB" : "MS", head: fill(h, v), sub: fill(s, v), leak: ["arrest", "zers", "wrong", "bug"].includes(kind), kind, pid, joke: pickJoke(JOKE_KIND[kind], ctx.year, n) };
   }
-  if (ctx.buck && ctx.rnd() < 0.5) { const [h, s] = pickN(DEED.queue, n); return { src: "MS", head: fill(h, { item: ctx.buck }), sub: fill(s, { item: ctx.buck }), leak: false, kind: "queue" }; }
-  if (ctx.slogan && ctx.rnd() < 0.3) { const [h, s] = pickN(DEED.slogan, n); return { src: "MS", head: fill(h, { slogan: ctx.slogan }), sub: s, leak: false, kind: "slogan" }; }
+  if (ctx.buck && ctx.rnd() < 0.5) { const [h, s] = pickN(DEED.queue, n); return { src: "MS", head: fill(h, { item: ctx.buck }), sub: fill(s, { item: ctx.buck }), leak: false, kind: "queue", joke: pickJoke("queue", ctx.year, n) }; }
+  if (ctx.slogan && ctx.rnd() < 0.3) { const [h, s] = pickN(DEED.slogan, n); return { src: "MS", head: fill(h, { slogan: ctx.slogan }), sub: s, leak: false, kind: "slogan", joke: pickJoke("leader", ctx.year, n) }; }
   const [h, s] = pickN(GEN[ctx.year] || GEN[1983], n + (MONTHS[ctx.key && ctx.key.slice(5)] || 0));
-  return { src: n % 4 === 1 ? "MB" : "MS", head: h, sub: s, leak: false, kind: "gen" };
+  const jk = ctx.key === "1989-mei" ? "vote" : ctx.year === 1961 || ctx.year === 1962 ? "wall" : ctx.year === 1984 ? "leave" : ["trabant", "leader", "queue", "stasi", "wall"][Math.abs(n) % 5];
+  return { src: n % 4 === 1 ? "MB" : "MS", head: h, sub: s, leak: false, kind: "gen", joke: pickJoke(jk, ctx.year, n) };
 }
+
+// ---------- Flüsterwitze: echte DDR-moppen (volksmond, in eigen woorden), passend bij de situatie ----------
+// Bronnen ter inspiratie: verzamelingen van DDR-moppen (Wikipedia „East German jokes“, Berliner Kurier, BND-moppenarchief). from/to = jaren waarin de mop past.
+const JOKES = {
+  bug: [["How do you know the Stasi has bugged your flat? There is a new wardrobe in the living room, and a lorry with a generator outside.", 1961]],
+  stasi: [["Why do Stasi men make the best taxi drivers? You get in, and they already know your name and where you live.", 1961],
+    ["A man runs down the street shouting: ‘Rotten government!’ He gets ten years. Two for insulting the state, eight for giving away a state secret.", 1961]],
+  queue: [["Did we East Germans descend from apes? Impossible. No ape could survive on two bananas a year.", 1961],
+    ["How do you turn a banana into a compass? Put it on the Wall. The bitten end points East.", 1961],
+    ["A man walks into the butcher's: ‘No fish today?’ ‘Here we have no meat. No fish is across the road.’", 1961]],
+  trabant: [["What is the best thing about a Trabant? The heated rear window. It keeps your hands warm while you push.", 1964],
+    ["How do you double the value of a Trabant? Fill the tank.", 1964],
+    ["When does a Trabant reach top speed? When it is being towed.", 1964]],
+  leader: [["Every morning {L} opens the window: ‘Good morning, sun!’ ‘Good morning, {Ln}!’ In the evening he tries again. ‘Get lost,’ says the sun, ‘I'm in the West now.’", 1961]],
+  wall: [["Two border guards on patrol. ‘What do you really think of our state?’ ‘The same as you.’ ‘Then I'm afraid I have to arrest you.’", 1961],
+    ["What would happen if they opened the Wall? Honecker and Mielke would be the only ones left. ‘And you?’ ‘Am I mad?’", 1971]],
+  leave: [["The last one out of the GDR, please turn off the light at the border.", 1975]],
+  vote: [["Why are our elections so cheap? The result is printed before the ballots.", 1961]],
+};
+const LEADER = y => y < 1971 ? ["Ulbricht", "Walter"] : ["Honecker", "Erich"];
+export function pickJoke(kind, year, n) {
+  const pool = (JOKES[kind] || []).filter(j => year >= j[1]);
+  const all = Object.values(JOKES).flat().filter(j => year >= j[1]);
+  const L = pool.length ? pool : all; const [l, ln] = LEADER(year);
+  return L[Math.abs(n) % L.length][0].replace("{L}", l).replace("{Ln}", ln);
+}
+const JOKE_KIND = { arrest: "stasi", zers: "stasi", wrong: "stasi", solved: "stasi", recruit: "stasi", bug: "bug", observe: "stasi", queue: "queue", slogan: "leader" };
 
 // radiopresentator van Mauerblick
 export const RADIO_INTRO = [

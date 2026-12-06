@@ -302,7 +302,7 @@ function satTick() {
 }
 const clip = () => S && S.clips && turn() ? S.clips[turn().key] : null;
 function clipHTML(c, big) {
-  return `<div class="clip${big ? " big" : ""}"><div class="mast">${c.src === "MB" ? "RADIO MAUERBLICK · 88,8" : "DER MAUERSPECHT"}<small>${c.src === "MB" ? "transcript" : "West Berlin · satirical weekly · 1,20 DM"}</small></div><h3>${esc(c.head)}</h3><p>${esc(c.sub)}</p></div>`;
+  return `<div class="clip${big ? " big" : ""}"><div class="mast">${c.src === "MB" ? "RADIO MAUERBLICK · 88,8" : "DER MAUERSPECHT"}<small>${c.src === "MB" ? "transcript" : "West Berlin · satirical weekly · 1,20 DM"}</small></div><h3>${esc(c.head)}</h3><p>${esc(c.sub)}</p>${c.joke ? `<p class="joke"><b>${c.src === "MB" ? "A listener from the East writes" : "Whispered over there this week"}:</b> ${esc(c.joke)}</p>` : ""}</div>`;
 }
 function clipTap() {
   const c = clip(); if (!c) return; sfx.paper();

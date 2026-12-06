@@ -732,3 +732,5 @@ body[data-mode=district]:not(.walking) #viewBtn{top:calc(var(--st) + 140px)}
 .voice.bad{background:#f0d0c8;border-color:#a03a2a}
 .voice.fade{opacity:.25}
 @keyframes vin{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.clip .joke{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.3);font-style:italic}
+.clip .joke b{font-style:normal}
