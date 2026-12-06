@@ -286,6 +286,10 @@ export function createWorld(container, H, M = {}) {
   const phoneM = instance(M, "telefoon");
   if (phoneM) { phone.clear(); phoneM.position.y = DESK_Y; phoneM.scale.setScalar(1.05); phone.add(phoneM); const hs = phoneM.getObjectByName("Handset"); if (hs) { handset = hs; hsBaseY = hs.position.y; } }
   tappable(phone, "telefoon", "Telephone", new THREE.Vector3(-0.45, DESK_Y + 0.32, -0.08));
+  // R4b: in 1961 nog geen W63 (pas vanaf 1963) maar een zwarte bakelieten W48; rood wordt zwart
+  const phBlack = mat(0x181614, { roughness: 0.3 });
+  const inDial = o => { for (let x = o; x && x !== phone; x = x.parent) if (x.name === "Dial") return true; return false; };
+  const phoneEra = era => phone.traverse(o => { if (!o.isMesh || inDial(o)) return; if (!o.userData.m0) o.userData.m0 = o.material; o.material = era < 2 ? phBlack : o.userData.m0; });
 
   // dossierstapel
   const folders = new THREE.Group(); folders.position.set(0.05, DESK_Y, 0.02); O.add(folders);
@@ -972,8 +976,10 @@ export function createWorld(container, H, M = {}) {
   [-1.75, 1.75].forEach(dx => { tram.add(box(3.4, 1.3, 0.95, [mat(0xe8d8a0), mat(0xe8d8a0), mat(0xbab6aa), mat(0xbab6aa), tm, tm], dx, 0.9, 0)); });
   tram.add(box(0.5, 0.5, 0.05, mat(0x222222), 0.5, 1.9, 0));
   tram.position.set(0, 0, TRAM_Z); D.add(tram);
+  // R4b: tot en met Akte II rijdt hier een oude tweeassige Reko-tram (crème/oker); de Tatra KT4D pas in Akte III
+  const oldTram = new THREE.Group(); tram.children.slice().forEach(c => oldTram.add(c)); tram.add(oldTram);
   const tramM = instance(M, "tatra_kt4d");
-  if (tramM) { tramSign(tramM, "46", "PANKOW"); tram.clear(); tramM.scale.setScalar(0.4); tram.add(tramM); }
+  if (tramM) { tramSign(tramM, "46", "PANKOW"); tramM.scale.setScalar(0.4); tram.add(tramM); oldTram.visible = false; }
 
   // bomen: linden met bladkaarten (alpha-test), zoals de bomen in San Andreas; in de winter kale takken
   const treeMat = mat(0x3f4e2e), trunkMat = mat(0x4a3a2a);
@@ -1654,7 +1660,7 @@ export function createWorld(container, H, M = {}) {
     },
     setDistrict({ era, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
-      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
+      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
       if (lGroups.thaelmann) { const open = !!planet; lGroups.thaelmann.userData.dome.visible = open; lGroups.thaelmann.userData.site.visible = !open; }

@@ -347,9 +347,9 @@ function briefing(before) {
   const hol = HOL_T[T.key] || HOLIDAYS[monthOf(T)], ov = overtimeKind();
   sfx.telex(12);
   modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>
-   ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}${hol ? `<div class="holi"><b>Calendar</b> ${esc(hol)}</div>` : ""}<div class="holi"><b>Outside</b> ${esc(envLabel())}</div>
-   <ul class="brief">${li.slice(0, 4).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} turn${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> this turn</li></ul>
-   ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional, about 30 seconds. Success: +1 manpower this turn.</span></button>` : ""}
+   ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}<div class="holi"><b>Outside</b> ${esc(envLabel())}${hol ? ` · ${esc(hol)}` : ""}</div>
+   <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} turn${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> this turn</li></ul>
+   ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional. Success: +1 manpower.</span></button>` : ""}
    <button class="next" id="nx">Get to work</button>${CHRONICLE[T.key] ? `<button class="next ghost" id="hb">What happened? (Handbook)</button>` : ""}`, m => {
     m.querySelector("#nx").onclick = () => { closeModal(); setMode("office"); };
     const hb = m.querySelector("#hb"); if (hb) hb.onclick = () => handbook("kroniek", () => briefing(before));
@@ -359,7 +359,7 @@ function briefing(before) {
 
 function newsHTML(T) {
   if (!T.news || !T.news.length) return "";
-  return `<div class="news">${T.news.map(([src, t]) => `<div class="nw"><span class="nsrc ${src === "RIAS" || src === "ARD" ? "west" : ""}">${esc(NEWS_SRC[src] || src)}</span>${esc(t)}</div>`).join("")}</div>`;
+  return `<div class="news">${T.news.slice(0, 2).map(([src, t]) => `<div class="nw"><span class="nsrc ${src === "RIAS" || src === "ARD" ? "west" : ""}">${esc(NEWS_SRC[src] || src)}</span>${esc(t)}</div>`).join("")}</div>`;
 }
 // Überstunden: om de beurt een korte minigame voor 1 extra MP
 function overtimeKind() { if (S.t < 2 || S.used.ot || turn().late) return null; return ["darkroom", "tape", "letter"][S.t % 3]; }
@@ -861,6 +861,8 @@ function finish(cause) {
   const own = ownShred ? `In 1992 you request your own file. A few pages are left: you shredded the rest yourself, that night in November. But the reports of IM „Lerche“ were filed elsewhere. ${fillW("{Wn}")}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it." : ""} Even the Stasi did not trust the Stasi.` : `In 1992 you request your own file. ${60 + S.dossier * 3} pages. Informer: IM „Lerche“: ${fillW("{Wn}")}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it. That doesn't make it any less cold." : ""} Even the Stasi did not trust the Stasi.`;
   const yrs = [F.yrsNotebook ? "The three exercise books from behind the boiler are in the archive now, donated by you in 1991." : "", F.yrsThomas ? "Thomas found out in 1992 why his name never got further than your desk." : "", F.yrsKessler ? "Kessler's files mention you on almost every page, as ‘reliable’." : ""].filter(Boolean).join(" ");
   const fam = S.ch === 1 ? (S.flags.katrinHow ? "Katrin waited a year, then married a teacher from Pankow. In 1992 she sends you a card. It says nothing at all." : "You never married. Your mother kept a photo of you in uniform on the dresser until she died.") : F.alone ? "Katrin never came back from Rostock. Jens phones at Christmas." : S.gezin >= 60 ? "Katrin and Jens are still there. In 1996, when he is twenty, Jens asks what you actually did. This time you tell him." : S.gezin >= 30 ? "Katrin stays. At home, nobody talks about the eighties." : "Katrin files for divorce in 1991. ‘I read my own file,’ she says. ‘You weren't in it. But you could have stopped it.’";
+  // R5: echte uitspraak (13-11-1989), alleen als je het einde van Akte III haalt
+  const real = S.ch === 3 && cause !== "gearresteerd" && cause !== "overgeplaatst" ? "On 13 November Minister Mielke has to answer to the Volkskammer. ‘Ich liebe doch alle, alle Menschen,’ he says. The chamber laughs out loud. You hear it on the radio, and don't laugh." + (S.flags.kesslerLetter ? " Kessler moves to Spandau in 1991, two streets from his sister." : "") : "";
   const repTxt = [S.rep.kerk >= 60 ? "In 1991 Pastor Kühn writes to the commission. ‘He warned us more than once,’ the letter says. It is not the whole truth. It is part of it." : S.rep.kerk < 20 ? "In 1990 the congregation pins a list to the church door. Your name is on it." : "",
     S.rep.buurt >= 65 ? "In Kollwitzstraße people still greet you. Some of them have read their files." : S.rep.buurt < 20 ? "Someone sprays one word on your front door in Kollwitzstraße. You paint over it. It comes back." : ""].filter(Boolean).join("\n\n");
   // lotgevallen
@@ -881,7 +883,7 @@ function finish(cause) {
   modal(`<div class="stamp">${id === "gearresteerd" ? "VERHAFTET" : "AKTE GEÖFFNET"}</div>
     <div class="kicker">${cause === "gearresteerd" || cause === "overgeplaatst" ? esc(turn().label) : "Epilogue · Stasi Records Act, 1992"}</div>
     <h1>${esc(T[0])}</h1>
-    <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}\n\n${esc(fam)}${repTxt ? "\n\n" + esc(repTxt) : ""}</div>
+    <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}\n\n${esc(fam)}${repTxt ? "\n\n" + esc(repTxt) : ""}${real ? "\n\n" + esc(real) : ""}</div>
     <div class="kicker" style="margin-top:8px">What became of them</div>
     ${lines.map(([n, t]) => `<div class="ep-item"><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join("")}
     <div class="ep-item"><b>Your service record</b><p>Rank ${esc(rank().id)} · ${S.xp} XP · ${Object.keys(SKILLS).map(k => `${SKILLS[k].short} ${sk(k)}`).join(" ")} · conscience ${S.geweten} · ${S.stats.errands || 0} favours done · ${st.recruits} IMs recruited · ${st.arrests} arrests · ${st.zersetzung}× Zersetzung · ${st.solved + st.wrong} cases ‘solved’, ${st.wrong} of them with the wrong culprit</p></div>
@@ -1713,15 +1715,15 @@ const TUT = [
   { t: "The phone is ringing. Tap the <b>telephone</b> on your desk to answer.", target: '#labels [data-id="o:telefoon"]', go: () => { setMode("office"); phoneTap(); } },
   { t: () => `Look at your district: tap <b>District</b> at the bottom and choose <b>${walkTut() ? "3D · Walk" : "Map"}</b>.`, target: "#navWijk", go: () => { closeSheet(); setMode("district"); } },
   { t: () => walkTut()
-      ? "Walk to <b>Kollwitz 12</b>, where you live: follow the <b>yellow beam of light</b>. Left thumb on the screen = walk, right side = look around. At the door, tap <b>Enter</b>. Lost? Tap here."
+      ? "Walk home to <b>Kollwitz 12</b>: follow the <b>yellow light</b>. Left thumb walks, right side looks. At the door, tap <b>Enter</b>."
       : "Tap the building <b>Kollwitz 12</b>. You live there, with your neighbours.",
     target: () => walkTut() ? "#act.on" : '#labels [data-id="b:kollwitz"]', beacon: "kollwitz", go: () => { setMode("district"); openBuilding("kollwitz"); } },
   { t: "You can see who lives there. Tap <b>Jutta Lang</b> to open her file.", target: '#sheetBody [data-pid="jutta"]', go: () => { openBuilding("kollwitz"); sheet(e => personView(e, P("jutta"))); } },
-  { t: "You know nothing about her yet. Tap <b>Observe</b>. It costs 1 manpower (one yellow block).", target: '#sheetBody [data-a="observe"]', go: () => sheet(e => personView(e, P("jutta"))) },
+  { t: "Tap <b>Observe</b>. It costs 1 manpower.", target: '#sheetBody [data-a="observe"]', go: () => sheet(e => personView(e, P("jutta"))) },
   { t: () => walkTut()
-      ? "That's how you gather information. Use your last manpower: <b>observe someone else</b> in your building, or walk up to someone on the street and tap <b>Talk</b>. Tap here when you're done."
-      : "That's how you gather information. Use your last manpower: <b>observe someone else</b> in your building, or tap a passer-by. Tap here when you're done.", target: null, go: () => tutDone(5) },
-  { t: "Tap <b>End turn</b> (bottom right) or here. Next turn you will receive new reports.", target: "#navEnd", go: () => confirmEnd() },
+      ? "Now spend your last manpower: <b>observe</b> someone else, or <b>Talk</b> to someone on the street. Tap here when done."
+      : "Now spend your last manpower: <b>observe</b> someone else, or tap a passer-by. Tap here when done.", target: null, go: () => tutDone(5) },
+  { t: "Tap <b>End turn</b> (bottom right) or here.", target: "#navEnd", go: () => confirmEnd() },
 ];
 const val = v => typeof v === "function" ? v() : v;
 function tutDone(n) { if (!S || S.tut !== n) return; S.tut++; if (S.tut === 5 && S.mk <= 0) S.tut = 6; save(); updateCoach(); }

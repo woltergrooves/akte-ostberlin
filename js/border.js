@@ -149,6 +149,8 @@ export function buildSurroundings(D, K) {
     c.fillStyle = "rgba(70,60,45,.25)"; c.fillRect(0, h - 14, w, 14);
   }, 1);
   const eastM = [0, 1, 2].map(i => lam({ map: segTex(i) })), westM = [0, 1, 2, 3].map(i => lam({ map: graff(i) }));
+  // R4b: in 1976 was de westkant nog kaal; graffiti pas in de jaren tachtig
+  const gMaps = westM.map(m => m.map), bareMaps = [3, 4, 5, 6].map(i => segTex(i));
   const topM = mat(0xdedbd0), sideM = mat(0xbdb9ad);
   const segGeo = new THREE.BoxGeometry(1.18, 3.6, 0.2); segGeo.translate(0, 1.8, 0);
   const footGeo = new THREE.BoxGeometry(1.18, 0.14, 1.1); footGeo.translate(0, 0.07, -0.6);
@@ -204,7 +206,7 @@ export function buildSurroundings(D, K) {
     const hut = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.6), wood); hut.position.y = 4.7; t.add(hut); const rf = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.6, 4), mat(0x3a3430)); rf.position.y = 5.55; rf.rotation.y = Math.PI / 4; t.add(rf);
     t.position.set(12, 0, Z_WALL - 3); t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); E.add(t);
   }
-  out.setEra = era => { M.visible = era >= 2; E.visible = era < 2; };
+  out.setEra = era => { M.visible = era >= 2; E.visible = era < 2; westM.forEach((m, k) => { m.map = era >= 3 ? gMaps[k] : bareMaps[k]; m.needsUpdate = true; }); };
   // West: stoep en straat langs de Muur, uitkijkplatform met toeristen
   const pl = new THREE.Group(); pl.add(new THREE.Mesh(new THREE.BoxGeometry(3, 0.15, 1.6), mat(0x6b5a44))); pl.children[0].position.y = 2.4;
   [[-1.4, -0.7], [1.4, -0.7], [-1.4, 0.7], [1.4, 0.7]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.4, 0.1), mat(0x4a3e30)); l.position.set(x, 1.2, z); pl.add(l); });

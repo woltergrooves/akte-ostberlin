@@ -11,6 +11,15 @@ export const STORY = {
     text: "‘{R}. Since one o'clock tonight the sector border is closed. Barbed wire along Bernauer Straße, the masons come tomorrow. Your district runs right up to it.\n\nI want every Grenzgänger, every loose tongue, every family with a suitcase under the bed. Use your manpower, order bugs, recruit informers. At the end of the year I judge your results.\n\nWelcome to the Kreisdienststelle.’",
     choices: [{ t: "‘Jawohl, Genosse Hauptmann.’", e: {}, r: "Outside, the trams to Wedding have stopped. Tap the map on the wall to look at your district.", rs: "The trams to Wedding have stopped. Tap the map on the wall to see your district." }]
   }],
+  "1961-augb": [{
+    id: "telex61", via: "dossier", title: "A telex from Normannenstraße", who: "Minister Erich Mielke — circular",
+    src: "Telex, Ministry for State Security",
+    text: "In June, Walter Ulbricht told Western journalists: ‘Niemand hat die Absicht, eine Mauer zu errichten.’ Nobody intends to build a wall.\n\nThis morning's telex, signed by Minister Mielke, wants a report on the mood of the population from every district. Daily.",
+    choices: [
+      { t: "Report what you see", d: "Fear, queues, suitcases.", e: { c: 3, d: 3, g: -2 }, r: "Your report says people are afraid. The next telex asks again. Daily means daily." },
+      { t: "Write what Berlin wants to read", d: "‘Mood: disciplined.’", e: { g: 4, c: -3 }, flag: "moodLie61", r: "‘Mood: disciplined. Isolated provocations.’ You will write that sentence for twenty-eight years." },
+    ]
+  }],
   "1961-sep": [{
     id: "bernauer", via: "dossier", person: "herta", title: "The houses on the border", who: "Herta Schulz, 36, caretaker",
     src: "Volkspolizei-Inspektion", short: "On the 24th the houses whose doors open onto the West will be cleared. Caretaker Herta Schulz knows which tenants are still packing.",
@@ -61,6 +70,15 @@ export const STORY = {
       { t: "Leave it to the church", d: "Their bishop can deal with him.", e: { g: -4, c: 3 }, rs: "Both boys serve in the end. One writes to Kühn every month from the barracks." },
     ]
   }],
+  "1962-janb": [{
+    id: "kessler62", via: "telefoon", title: "After midnight", who: "Hauptmann Kessler — New Year party",
+    text: "Kessler has had four Nordhäuser. In the corridor he presses an envelope into your hand.\n\n‘My sister. Spandau. Abteilung M reads every letter, you know that. You know a postman. I know you do.’",
+    choices: [
+      { t: "Get it past Abteilung M", d: "One favour. Between the two of you.", e: { c: 2, d: 4 }, flag: "kesslerLetter", r: "The card reaches Spandau. Kessler never mentions it again. He never forgets it either." },
+      { t: "Give it back", d: "‘I didn't see anything, Genosse Hauptmann.’", e: { g: -2 }, flag: "kesslerCold", r: "‘Forget I asked.’ He forgets. You are not so sure." },
+      { t: "Report it upstairs", d: "Rules are rules.", e: { g: 6, c: -6 }, flag: "kesslerReported", r: "The report goes up and comes back down, to Kessler's desk. He reads it, folds it, and is very friendly to you all year." },
+    ]
+  }],
   "1962-aug": [{
     id: "fechter", via: "telefoon", title: "A name on a wall", who: "Hauptmann Kessler",
     short: "A boy of eighteen bled to death at the Wall on Zimmerstraße, and someone has painted his name on the Kaufhalle. ‘Find out who.’",
@@ -69,6 +87,23 @@ export const STORY = {
       { t: "Find the painter", d: "Watchers, house books, paint shops.", e: { g: 5, c: -6, res: 1 }, fx: (S, A) => { const p = A.rand(A.people().filter(p => p.status === "vrij" && !p.family && p.age < 35 && p.id.startsWith("p"))); if (p) { p.pages += 6; p.known.vlucht = { s: "zeker" }; if (!p.traits.includes("vlucht")) p.traits.push("vlucht"); A.log(p.id, "Painted a name on the Kaufhalle (1962)"); } }, rs: "A young man with white paint under his nails. He says he knew the boy from the building site." },
       { t: "Just paint it over", d: "By morning nobody saw anything.", e: { g: -2, c: 2 }, rs: "Grey paint, two coats. In the right light you can still read the name for years." },
       { t: "Write an honest report", d: "‘The population is shaken.’", e: { c: 5, d: 6, g: -3 }, rs: "Kessler sends it back with one line crossed out and another written in: ‘The population is calm.’" },
+    ]
+  }],
+  "1962-augb": [{
+    id: "rummelsburg", via: "gezin", person: "thomas", title: "Visiting hours", who: "Rummelsburg prison",
+    cond: S => S.flags.thomasRep61,
+    text: "Your mother wants you to come. Thomas gets twenty minutes behind glass. He is thinner.\n\n‘They knew exactly where I'd be,’ he says. ‘Exactly.’",
+    choices: [
+      { t: "‘Someone must have seen you.’", d: "Hold his eyes.", e: { fam: 2, c: -3 }, r: "He nods slowly. Your mother holds your arm all the way home." },
+      { t: "Say nothing", d: "Let the guard end it.", e: { fam: -2, c: 1 }, r: "Thomas looks at you for a long time. Then the guard says: ‘Zeit.’" },
+    ]
+  }, {
+    id: "diploma62", via: "gezin", person: "thomas", title: "The diploma", who: "Thomas, your brother, 25",
+    cond: S => !S.flags.thomasRep61,
+    text: "Thomas passes his engineering exam with distinction. Bergmann-Borsig wants him.\n\nThe cadre department asks you, his brother, for a short assessment.",
+    choices: [
+      { t: "Write a glowing one", d: "He earned it.", e: { fam: 4, d: 2 }, r: "He gets the post. He thinks it was his marks. Mostly it was." },
+      { t: "Mention the rucksack", d: "One honest line.", e: { g: 5, c: -8, fam: -6 }, flag: "thomasNote62", fx: (S, A) => { A.pages("thomas", 8); A.log("thomas", "Brother's assessment: ‘wavered in autumn 1961’ (1962)"); }, r: "‘Showed signs of wavering in autumn 1961.’ He is sent to a small works in Köpenick instead.", fate: ["thomas", "Read his brother's assessment of 1962 in the files, thirty years later."] },
     ]
   }],
   "1962-sep": [{
@@ -84,7 +119,7 @@ export const STORY = {
   }],
   // ================ AKTE II · 1976–1977 ================
   "1976-apr": [{
-    id: "intro2", via: "telefoon", title: "Fifteen years later", who: "Major Horst Kessler — your chief",
+    id: "intro2", more: S => S.flags.kesslerLetter ? "Kessler's sister still writes from Spandau. The letters arrive. He has never asked how." : S.flags.kesslerReported ? "Your 1962 report about his letter is somewhere in his drawer. He has been a Major for six years, and polite to you for fourteen." : S.flags.kesslerCold ? "‘Forget I asked,’ he said in 1962. He has asked you for nothing since." : "", via: "telefoon", title: "Fifteen years later", who: "Major Horst Kessler — your chief",
     short: "‘Oberleutnant. The Palast der Republik opens today; Prenzlauer Berg has painters in its back courtyards and the Helsinki Final Act in its pockets. You knew some of them as children.’",
     text: "‘Oberleutnant. The Palast der Republik opens today: marble, a thousand lamps, a bowling alley. Very modern.\n\nPrenzlauer Berg is modern too, in its way. Painters in the back courtyards, poets in the cafés, and since Helsinki everybody has the Final Act in his pocket. You know the district. You knew some of them when they were children.’",
     choices: [{ t: "‘Jawohl, Genosse Major.’", e: {}, rs: "The files from 1962 are still in your cupboard. Some of the names are older now. Some are gone." }]
@@ -128,6 +163,14 @@ export const STORY = {
       { t: "Leave it", d: "Paper burns by itself.", e: { g: -5, c: 4, d: 4 }, rs: "Kühn burns it himself on 6 January, in the stove of the parish hall." },
     ]
   }],
+  "1976-decb": [{
+    id: "grunheide", via: "telefoon", title: "Grünheide", who: "Major Kessler — duty roster",
+    text: "Since 26 November the chemist Robert Havemann, Biermann's friend, is under house arrest in Grünheide. Every district sends men to the cordon round his house.\n\nKessler has put you down for Christmas week.",
+    choices: [
+      { t: "Go", d: "Five days in a Wartburg by a frozen lake.", e: { g: 4, fam: -6 }, r: "Once, an old man waves from the window. You don't wave back. Jens's first Christmas, without you." },
+      { t: "Send a younger man", d: "You have a baby at home.", e: { g: -3, fam: 5 }, r: "Katrin is pleased. Kessler writes ‘family’ in the margin of something." },
+    ]
+  }],
   "1977-aug": [{
     id: "kaffee", via: "dossier", person: "pohl", title: "Roasted peas", who: "Erich Pohl, 61, railwayman — your neighbour",
     src: "Party group, Bahnbetriebswerk", short: "Your neighbour Pohl, Party member since 1931, has written an Eingabe about Kaffee-Mix. ‘I did not sit in a camp in 1933 to drink roasted peas.’",
@@ -149,8 +192,18 @@ export const STORY = {
     ]
   }],
   // ---------------- 1983 ----------------
+  "1977-oktb": [{
+    id: "fuchs77", via: "dossier", title: "A candidate", who: "Rüdiger Fuchs, 18 — FDJ secretary, EOS",
+    src: "Cadre department",
+    text: "A candidate for the Ministry: Rüdiger Fuchs, eighteen, top marks, father in the Party apparatus. Kessler wants your assessment.\n\nIn the interview Fuchs knew which district you run. And how.",
+    choices: [
+      { t: "‘Exceptional’", d: "A future Chekist.", e: { fu: -10 }, flag: "fuchsVet", r: "He sends you a thank-you card. Nobody in the Ministry sends thank-you cards." },
+      { t: "‘Ambitious. Watch where.’", d: "Cautious, on paper.", e: { fu: 10 }, flag: "fuchsDoubt", r: "He is accepted anyway. Your note goes into his file. One day he will read it." },
+      { t: "Advise against", d: "Something about his eyes.", e: { fu: 25, g: -2 }, flag: "fuchsBlock", r: "His father makes one phone call. Fuchs starts at Potsdam-Eiche anyway. He knows who wrote no." },
+    ]
+  }],
   "1983-mrt": [{
-    id: "intro3", via: "telefoon", title: "The eighties", who: "Major Horst Kessler — your chief",
+    id: "intro3", more: S => S.flags.fuchsBlock ? "A name you know is on the transfer list: Rüdiger Fuchs, the boy you advised against in 1977." : "", via: "telefoon", title: "The eighties", who: "Major Horst Kessler — your chief",
     short: "‘{R}, Prenzlauer Berg has changed: punks, peace badges, pastors with duplicators. Same district, new enemies.’",
     text: "‘{R}. Twenty-two years you have had this district. It has changed: punks in the church cellars, peace badges on school jackets, pastors with duplicators.\n\nSame rules. Use your manpower, order bugs, recruit IMs. Every year I judge your results.\n\nAnd {R}: everyone is being watched. Us too.’",
     choices: [{ t: "‘Jawohl, Genosse Major.’", d: "The line clicks.", e: {}, rs: "Katrin and Jens are asleep at Kollwitzstraße 12. On your desk: a new stack of files." }]
@@ -237,6 +290,14 @@ export const STORY = {
       { t: "Pass it on to Kessler", d: "No exceptions. Not even for family.", e: { g: 12, c: -22, fam: -15, res: 1 }, flag: "betray", fx: (S, A) => { A.pages("thomas", 30); A.p("thomas").job = "engineer — transferred to Bitterfeld"; }, r: "Kessler claps you on the shoulder. ‘That is a Chekist.’ Thomas is transferred to a chemical plant in Bitterfeld.", fate: ["thomas", "Read in 1992 who had passed on his report. He never spoke to you again."] },
     ]
   }],
+  "1985-sepb": [{
+    id: "hva", via: "telefoon", title: "A call from the HV A", who: "A colonel — Hauptverwaltung Aufklärung",
+    text: "A colonel from the HV A, Markus Wolf's foreign intelligence, wants one of your people with relatives in the West. Harmless: letters, a Western address.\n\n‘You won't hear from us again.’",
+    choices: [
+      { t: "Hand over a name", d: "Orders from above.", e: { g: 6, c: -4 }, fx: (S, A) => { const p = A.people().find(p => p.status === "im"); if (p) A.log(p.id, "Passed to the HV A (1985)"); }, r: "Two months later your IM is ‘no longer available’. The HV A does not give people back." },
+      { t: "‘I have nobody suitable.’", d: "Your network is yours.", e: { g: -3, fu: 5 }, r: "The colonel laughs. ‘Everybody has somebody.’ He does not call again. Fuchs hears about it." },
+    ]
+  }],
   "1985-dec": [{
     id: "jens", via: "gezin", title: "‘What do you actually do?’", who: "Jens, your son, 10",
     text: "At dinner: ‘Dad, in class we had to say what our parents do. I didn't know. What do you actually do?’",
@@ -264,6 +325,15 @@ export const STORY = {
       { t: "Work comes first", d: "They go without you.", e: { fam: -12, g: 4 }, r: "Katrin says nothing. Jens sends a postcard addressed to ‘Mum and Dad’, but only Mum is in the picture." },
     ]
   }],
+  "1986-mrtb": [{
+    id: "mielke86", via: "dossier", title: "A handshake", who: "Normannenstraße, Haus 1",
+    cond: S => S.gunst >= 55,
+    text: "For the Ministry's anniversary in February you were called to Normannenstraße with a dozen officers. Minister Mielke walked down the line, pinned on medals, shook hands.\n\nHe is shorter than on television. He read your name off a card and moved on.",
+    choices: [
+      { t: "Hang the photo at home", d: "Katrin can look at it.", e: { g: 2, fam: -2 }, r: "Katrin dusts round it. Jens shows it to his friends, once." },
+      { t: "Put it in a drawer", d: "Some things are not for the wall.", e: { c: 2 }, r: "The drawer sticks. You never quite manage to close it." },
+    ]
+  }],
   "1986-sep": [{
     id: "umweltbib", via: "dossier", person: "kuehn", title: "A library in the cellar", who: "Zion parish, Prenzlauer Berg",
     src: "IM reporting", text: "Since 2 September an ‘Umwelt-Bibliothek’ has been running in the cellar of the parish hall at the Zionskirche: books on the environment, peace and human rights, talks, an exhibition. Pastor Kühn helped. There is talk of a newsletter of their own.",
@@ -275,7 +345,7 @@ export const STORY = {
   }],
   // ---------------- 1987 ----------------
   "1987-mrt": [{
-    id: "fuchs", tease: "In the canteen they say a young Oberleutnant from Potsdam-Eiche is coming to your department.", via: "telefoon", title: "A new colleague", who: "Major Kessler and Oberleutnant Fuchs",
+    id: "fuchs", more: S => S.flags.fuchsVet ? "In 1977 you called him ‘exceptional’. He still has your words by heart." : S.flags.fuchsDoubt ? "‘Ambitious. Watch where.’ Your note of 1977. He has read his file." : S.flags.fuchsBlock ? "In 1977 you advised against him. He smiles at you as if he had forgotten." : "", tease: "In the canteen they say a young Oberleutnant from Potsdam-Eiche is coming to your department.", via: "telefoon", title: "A new colleague", who: "Major Kessler and Oberleutnant Fuchs",
     text: "Kessler introduces Oberleutnant Rüdiger Fuchs: young, ambitious, just back from the college in Potsdam-Eiche. ‘Fuchs will take Greifswalder Straße off your hands, unless you show me you need him.’\n\nFuchs smiles. ‘We can work together. You share your IMs with me, I share my successes.’",
     choices: [
       { t: "Work together", d: "He gets access to your network.", e: { g: -2, fu: -20 }, r: "Fuchs is charming. You are not quite sure what he does with your information.", flag: "fuchsAlly" },
@@ -372,7 +442,7 @@ export const STORY = {
   // ---------------- 1989 ----------------
   "1989-feb": [{
     id: "gueffroy", via: "telefoon", title: "A note in the café", who: "Major Kessler",
-    text: "‘On Sunday evening a border violator was shot dead at the Britzer Zweigkanal in Treptow. Twenty years old. His friend was arrested, wounded. Officially nothing happened. But now there's a note with his name in Café Mosaik, and a candle next to it. Who put it there?’",
+    text: "‘In January Honecker said the Wall will stand for another hundred years. On Sunday a boy of twenty was shot dead at the Britzer Zweigkanal. Officially nothing happened.\n\nNow there's a note with his name in Café Mosaik, and a candle. Who put it there?’",
     choices: [
       { t: "Find out who", d: "Ask your IMs in the café.", e: { g: 5, c: -6 }, fx: (S, A) => A.workers("cafe").forEach(p => A.pages(p.id, 4)), r: "Your IM gives a name: the waitress. She didn't even know him. She just thought someone had to do it." },
       { t: "Have it removed, nothing more", d: "No paper, no problem.", e: { g: 1, c: -1 }, r: "A man in plain clothes takes the note down. The next morning there is a new one. Then a third." },
@@ -391,7 +461,7 @@ export const STORY = {
   "1989-aug": [{
     id: "hongarije", more: S => S.flags.thomasStay61 ? "‘In sixty-one I stayed for you. Not this time.’" : S.flags.thomasTried61 ? "‘The canal, in sixty-one. You let me go then too. Remember?’" : S.flags.thomasRep61 ? "‘Eighteen months in Rummelsburg, in sixty-two. I always wondered who rang.’" : "", tease: "At ten at night the doorbell rings. Three short rings: the way your brother always rang.", via: "gezin", person: "thomas", title: "Across the lake", who: "Thomas, your brother",
     cond: S => !S.flags.betray,
-    text: "Thomas turns up at your door one evening, unannounced. Quietly: ‘Since May, Hungary has been tearing down the fence on the Austrian border. At a picnic near Sopron, hundreds of our people just walked across. We're going next week, in the Trabi, the whole family. I'm telling you because you're my brother.’ A pause. ‘Come with us. Katrin and Jens too.’",
+    text: "Thomas is at your door, unannounced. ‘Hungary is tearing down its fence. At a picnic near Sopron hundreds of ours just walked across. We go next week, in the Trabi.\n\nCome with us. Katrin and Jens too.’",
     choices: [
       { t: "Let him go, say nothing", d: "You never saw him tonight.", e: { c: 8, d: 10 }, fx: (S, A) => A.setStatus("thomas", "gevlucht"), r: "Two weeks later a postcard arrives from Passau. No sender. Just: ‘Danke.’", fate: ["thomas", "Escaped via Hungary in August 1989. Built up an engineering firm in Passau."] },
       { t: "Go with your family", d: "Leave everything behind. Yourself too.", e: { fam: 20 }, flag: "fled", r: "You pack one suitcase. You leave your service pistol behind. Near Sopron you walk through a field of maize, holding Jens's hand. On the other side an Austrian farmer is waiting with tea.", fate: ["thomas", "Escaped together with his brother, the Stasi officer. They never talk about it."], end: true },
@@ -400,7 +470,7 @@ export const STORY = {
   }],
   "1989-sep": [{
     id: "nf", via: "dossier", person: "jutta", title: "A signature", who: "Jutta Lang, architect",
-    src: "IM reporting", text: "Lang has signed the appeal ‘Aufbruch 89 – Neues Forum’ and is handing out copies in Café Mosaik. On 11 September Hungary opened its border to GDR citizens; thousands are driving west. In Leipzig there are demonstrations every Monday.", note: "Everyone in the office can feel it. Something is changing.",
+    src: "IM reporting", text: "Lang has signed the Neues Forum appeal and hands out copies in Café Mosaik. Hungary has opened its border; thousands drive west. Leipzig marches every Monday.\n\nOn 31 August Minister Mielke asked his generals: ‘Ist es so, dass morgen der 17. Juni ausbricht?’ Is 17 June about to break out tomorrow?", note: "Everyone in the office can feel it. Something is changing.",
     choices: [
       { t: "Do nothing", d: "You can't hold back the sea.", e: { g: -6, c: 4, o: 3 }, r: "Your file on Lang stays thin. The office is too busy panicking to notice.", fate: ["jutta", "Designed a school in Pankow after the Wende."] },
       { t: "Round-the-clock surveillance", d: "Kessler wants names.", e: { g: 6, c: -6, o: 2 }, fx: (S, A) => A.pages("jutta", 30), r: "Two men in a grey Wartburg outside her door. She waves at them every morning.", fate: ["jutta", "In 1992 she hung a copy of her surveillance report in her kitchen: ‘Waves at the car. Provocative.’"] },
@@ -417,7 +487,7 @@ export const STORY = {
     ]
   }],
   "1989-nov4": [{
-    id: "alex", via: "telefoon", title: "Alexanderplatz", who: "Kreisdienststelle, Saturday morning",
+    id: "alex", more: S => S.flags.kesslerLetter ? "You think of an envelope in 1962, and a sister in Spandau." : "", via: "telefoon", title: "Alexanderplatz", who: "Kreisdienststelle, Saturday morning",
     text: "A demonstration, applied for by actors, and approved. At ten o'clock they gather at the ADN building on Prenzlauer Allee, then march to the Alex. Television is broadcasting it live.\n\nKessler isn't here. Nobody knows where he is.",
     choices: [
       { t: "Observe, as always", d: "A balcony, a camera.", e: { g: 2, c: -2 }, r: "Below you, hundreds of thousands of people walk past. Their placards quote their own constitution: Articles 27 and 28, freedom of expression and of assembly. You stop taking pictures." },
