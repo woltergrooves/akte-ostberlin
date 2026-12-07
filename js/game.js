@@ -276,7 +276,7 @@ function newGame(mods = [], ch = 1) {
     mods, links: [], inv: { dm: 1, kaffee: 1, buck: 0, kas: 1, minox: 0, set: 0 }, xp: 0, spent: 0, sk: { obs: 0, verh: 0, ueb: 0, tech: 0, geh: 0 }, rep: { buurt: 50, kerk: 40 }, errands: [], promo: 0, warned: [], ownLog: [], homeBugs: null, talked: {}, used: {}, shredded: [],
     seed, t: 0, gunst: 50, geweten: 70, onrust: 18, dossier: 5, gezin: 60, fuchs: 0, rank: 0, mk: 0, mkNext: 0, res: 0, resTotal: 0,
     people: generatePeople(seed), bugs: {}, taps: {}, inbox: [], queue: [], case: null, caseN: 0, wrongs: [], flags: {}, fates: {}, fired: {},
-    quota: null, later: [], home: false, tut: 0, stats: { arrests: 0, recruits: 0, zersetzung: 0, solved: 0, wrong: 0, observe: 0, complete: 0 }, codes: [], over: null,
+    quota: null, later: [], home: false, stats: { arrests: 0, recruits: 0, zersetzung: 0, solved: 0, wrong: 0, observe: 0, complete: 0 }, codes: [], over: null,
   };
   S.links = makeLinks(S.people, seed);
   S.kids = []; S.t = chapterStart(ch); S.ch = ch;
@@ -343,7 +343,6 @@ function briefing(before) {
   const T = turn(); const items = S.inbox.filter(i => i.t === S.t);
   const cnt = k => items.filter(i => i.k === k).length;
   const li = [];
-  if (S.tut === 99 && S.flags._tutJustDone) { delete S.flags._tutJustDone; li.push("<b>The tutorial is over.</b> From now on, the strip at the bottom always shows your best next move."); }
   if (cnt("im")) li.push(`<b>${cnt("im")} report${cnt("im") > 1 ? "s" : ""}</b> from your informers ${cnt("im") > 1 ? "are" : "is"} waiting in <b>Files</b>.`);
   if (cnt("bug")) li.push(`<b>${cnt("bug")} bugged conversation${cnt("bug") > 1 ? "s" : ""}</b> waiting in <b>Files</b>.`);
   items.filter(i => i.k === "case").forEach(i => li.push(`<b>New case:</b> ${esc(i.title.replace("Case: ", ""))}. Find the culprit within 2 turns.`));
@@ -643,7 +642,6 @@ function chooseEvent(q, c) {
   if (c.fate) S.fates[c.fate[0]] = c.fate[1];
   const e = ev(q); if (e.person) addLog(P(e.person), `${e.title}: ${c.t}`);
   questOnChoice(q, e);
-  if (e.id && e.id.startsWith("intro")) tutDone(0);
   if (e.id === "fuchs") S.flags.fuchsMet = true;
   save(); refresh(); rerender();
   // fase 4: in het kantoor eerst de stempel op het papier, dan het resultaat
@@ -683,7 +681,7 @@ function after(msg, e) { applyE(e); save(); refresh(); if (checkOver()) return; 
 
 const ACT = {
   observe(p) {
-    if (!spend(1)) return; S.stats.observe++; deed("observe"); tutDone(4); p.pages += 5; addLog(p, "Observed"); sfx.shutter();
+    if (!spend(1)) return; S.stats.observe++; deed("observe"); p.pages += 5; addLog(p, "Observed"); sfx.shutter();
     const lines = []; const hidden = p.traits.filter(t => !p.known[t] || p.known[t].s !== "zeker");
     Object.keys(p.known).forEach(t => { const k = p.known[t]; if (k.s === "IM" && !p.traits.includes(t)) { const im = P(k.im); delete p.known[t]; if (im) { im.lies = (im.lies || 0) + 1; lines.push(`✗ Disproved: „${trLabel(t)}“. IM „${im.code}“ lied.`); } }
       if (k.s === "talk" && !p.traits.includes(t)) { delete p.known[t]; lines.push(`✗ Disproved: „${trLabel(t)}“. Just gossip.`); } });
@@ -820,7 +818,6 @@ function teaser(next) {
 }
 function advance() {
   if (checkOver()) return;
-  if (S.tut !== undefined && S.tut < 99) { S.tut = 99; S.flags._tutJustDone = true; }
   S.t++;
   if (S.t >= TURNS.length) return finish();
   // R4: na de laatste beurt van een hoofdstuk eerst het tussenstuk (tijdsprong)
@@ -1142,9 +1139,10 @@ function qCard(d, active) {
 const CAND = ["katrin", "kessler", "pohl", "gerd"];
 function dienstbuch(el) {
   const act = qActive(), done = QUESTS.filter(d => { const s = qState(d.id); return s && s.done; });
-  const tabs = [["auftrag", "Auftrag", act.filter(d => d.kind === "main").length], ["neben", "Nebenvorgänge", act.filter(d => d.kind === "side").length], ["erledigt", "Erledigt", 0], ["akte", "Your file", 0]];
+  const tabs = [["auftrag", "Auftrag", act.filter(d => d.kind === "main").length + deskItems().length], ["neben", "Nebenvorgänge", act.filter(d => d.kind === "side").length], ["erledigt", "Erledigt", 0], ["akte", "Your file", 0]];
   let body = "";
-  if (dbTab === "auftrag") body = act.filter(d => d.kind === "main").map(d => qCard(d, true)).join("") || `<p class="muted">No open orders this month. Kessler is pleased, or busy.</p>`;
+  let gs = null;
+  if (dbTab === "auftrag") { gs = guideSections(); body = (act.filter(d => d.kind === "main").map(d => qCard(d, true)).join("") || `<p class="muted">No open orders this month. Kessler is pleased, or busy.</p>`) + gs.h; }
   else if (dbTab === "neben") body = act.filter(d => d.kind === "side").map(d => qCard(d, true)).join("") || `<p class="muted">Nothing on the side. For now.</p>`;
   else if (dbTab === "erledigt") body = done.slice().reverse().map(d => qCard(d, false)).join("") || `<p class="muted">Nothing closed yet.</p>`;
   else {
@@ -1161,6 +1159,11 @@ function dienstbuch(el) {
   el.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => follow(b.dataset.fw));
   el.querySelectorAll("[data-do]").forEach(b => b.onclick = () => questDo(b.dataset.do));
   el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); });
+  if (gs) {
+    el.querySelectorAll("[data-desk]").forEach(b => b.onclick = () => { closeSheet(); openEvent(gs.desk[+b.dataset.desk]); });
+    el.querySelectorAll("[data-free]").forEach(b => b.onclick = () => { const f = gs.free[+b.dataset.free]; if (f && f.go) f.go(); });
+    el.querySelectorAll("[data-end]").forEach(b => b.onclick = () => confirmEnd());
+  }
 }
 
 // ===================== UI =====================
@@ -1200,7 +1203,7 @@ function refresh() {
   else walkMap.forEach(w => { const p = w && w.pid && P(w.pid); if (p) { w.name = p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null; w.hot = p.status !== "im" && evidence(p); } });
   $("#navEnd").innerHTML = `End turn<small>to ${esc((TURNS[S.t + 1] || T).label)}</small>`;
   if (world.setMarks) world.setMarks(questMarks());
-  const nb = $("#navDb"); if (nb) nb.innerHTML = `Dienstbuch${mainPending() ? "<b>!</b>" : ""}`;
+  const nb = $("#navDb"); if (nb) { const n = deskItems().length; nb.innerHTML = `Dienstbuch${mainPending() || n ? `<b>${n || "!"}</b>` : ""}`; }
   updateCoach();
 }
 
@@ -1263,7 +1266,6 @@ function hostility(p) {
   return s >= 35 ? "high" : s >= 15 ? "medium" : s > 0 ? "low" : "no signs";
 }
 function personView(el, p) {
-  tutDone(3);
   const b = Bd(p.home); const work = p.work ? WORKPLACES[p.work].name : "—";
   const known = Object.entries(p.known).map(([t, k]) => `<li>${esc(trLabel(t))}${TRAITS[t] && TRAITS[t].law ? ` <span class="tag sev${TRAITS[t].sev || 0}" title="${esc(TRAITS[t].law)}">${TRAITS[t].sev ? SEV_TAG[TRAITS[t].sev] + " · " + esc(TRAITS[t].law.split(":")[0]) : "no crime"}</span>` : ""} <span class="tag ${k.s === "zeker" ? "green" : "amber"}">${k.s === "zeker" ? "confirmed" : k.s === "talk" ? "gossip, unconfirmed" : `IM „${esc((P(k.im) || {}).code || "?")}“, unconfirmed`}</span></li>`).join("") || "<li class='muted'>Nothing yet.</li>";
   const pct = completion(p), lk = linksOf(p), lkF = lk.filter(l => l.found);
@@ -1332,10 +1334,10 @@ function personView(el, p) {
 }
 
 function openBuilding(id) {
-  if (id === "booth" || id === "litfass") { tutDone(99); return enterInterior(id); }
+  if (id === "booth" || id === "litfass") { return enterInterior(id); }
   if (id.startsWith("s:")) return spotView(id.slice(2));
   if (id.startsWith("l:")) return landmarkView(id.slice(2));
-  world.select(id); if (world.getMode() === "district") world.focus(id); sheet(el => buildingView(el, id)); tutDone(2);
+  world.select(id); if (world.getMode() === "district") world.focus(id); sheet(el => buildingView(el, id));
 }
 function buildingView(el, id) {
   const b = Bd(id);
@@ -1528,7 +1530,7 @@ function showHelp() {
 }
 
 function setMode(m) {
-  IX = null; world.setMode(m); document.body.dataset.mode = m; if (m === "district") tutDone(1); if (m !== "office") stopRing(); else refresh();
+  IX = null; world.setMode(m); document.body.dataset.mode = m; if (m !== "office") stopRing(); else refresh();
   $("#navOffice").classList.toggle("on", m === "office"); $("#navWijk").classList.toggle("on", m === "district");
   if (m === "district" && S && !S.flags._wijkHint) { S.flags._wijkHint = true; toast("Drag to look around. Tap a building to see who lives or works there."); }
   updateCoach();
@@ -1571,7 +1573,7 @@ function showTitle() {
   $("#dly").onclick = () => { unlockAudio(); openDaily({ modal, closeModal, toast, sfx, esc, twLabel: t => TRAITS[t].l }, () => { if (dailyResult(todayKey()) && dailyResult(todayKey()).ok) medal("daily"); showTitle(); }); };
   $("#arc").onclick = archiveView;
   $("#hbk").onclick = () => handbook("regels");
-  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); S = sv; $("#title").classList.remove("open"); if (S.tut === undefined) S.tut = 99; if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode("office"); refresh(); toast(`<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
+  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); S = sv; $("#title").classList.remove("open"); if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode("office"); refresh(); toast(`<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
 }
 
 
@@ -1594,7 +1596,7 @@ function gossip(srcName, sure) {
   return { line: `‘${q.name}? ${GOSSIP[t].charAt(0).toUpperCase() + GOSSIP[t].slice(1)}.’`, q, t, sure };
 }
 function walkerCard(i) {
-  const w = walkMap[i]; if (!w || S.over) return; tutDone(99);
+  const w = walkMap[i]; if (!w || S.over) return;
   const p = w.pid ? P(w.pid) : null; sfx.click();
   world.selectWalker(i, p ? p.name : w.anon === "vopo" ? "Volkspolizist" : w.anon === "stasi" ? "Leather coat" : "Passer-by");
   if (!p) {
@@ -1661,7 +1663,7 @@ function doErrand(p) {
 }
 // ---------- verhoor (Befragung) ----------
 function interrogate(p) {
-  if (!spend(2)) return; S.used["v" + p.id] = 1; tutDone(99);
+  if (!spend(2)) return; S.used["v" + p.id] = 1;
   const known = p.traits.filter(t => conf(p, t));
   const nb = rand(S.people.filter(q => q !== p && (q.home === p.home || q.work === p.work)));
   const story = buildStory(p, known, nb && nb.name, R);
@@ -1983,75 +1985,75 @@ function handbook(tab = "regels", back = null) {
     RULES, CHRONICLE, TURNS, NEWS_SRC, CLIPS: (S && S.clips) || {}, SAT_SRC, esc, sound: () => sfx.paper() });
 }
 
-// ===================== UITLEG & BEGELEIDING =====================
-// tutorial: tekst en aanwijzing verschillen tussen kaart (van boven tikken) en 3D (zelf lopen)
-const walkTut = () => world && (world.walking() || (world.getMode() !== "district" && viewPref() === "walk"));
-const TUT = [
-  { t: "The phone is ringing. Tap the <b>telephone</b> on your desk to answer.", target: '#labels [data-id="o:telefoon"]', go: () => { setMode("office"); phoneTap(); } },
-  { t: () => `Look at your district: tap <b>District</b> at the bottom and choose <b>${walkTut() ? "3D · Walk" : "Map"}</b>.`, target: "#navWijk", go: () => { closeSheet(); setMode("district"); } },
-  { t: () => walkTut()
-      ? "Walk home to <b>Kollwitz 12</b>: follow the <b>yellow light</b>. Left thumb walks, right side looks. At the door, tap <b>Enter</b>."
-      : "Tap the building <b>Kollwitz 12</b>. You live there, with your neighbours.",
-    target: () => walkTut() ? "#act.on" : '#labels [data-id="b:kollwitz"]', beacon: "kollwitz", go: () => { setMode("district"); openBuilding("kollwitz"); } },
-  { t: "You can see who lives there. Tap <b>Jutta Lang</b> to open her file.", target: '#sheetBody [data-pid="jutta"]', go: () => { openBuilding("kollwitz"); sheet(e => personView(e, P("jutta"))); } },
-  { t: "Tap <b>Observe</b>. It costs 1 manpower.", target: '#sheetBody [data-a="observe"]', go: () => sheet(e => personView(e, P("jutta"))) },
-  { t: () => walkTut()
-      ? "Now spend your last manpower: <b>observe</b> someone else, or <b>Talk</b> to someone on the street. Tap here when done."
-      : "Now spend your last manpower: <b>observe</b> someone else, or tap a passer-by. Tap here when done.", target: null, go: () => tutDone(5) },
-  { t: "Tap <b>End turn</b> (bottom right) or here.", target: "#navEnd", go: () => confirmEnd() },
-];
-const val = v => typeof v === "function" ? v() : v;
-function tutDone(n) { if (!S || S.tut !== n) return; S.tut++; if (S.tut === 5 && S.mk <= 0) S.tut = 6; save(); updateCoach(); }
-
-function nextStep() {
-  if (!S || S.over) return null;
-  if (S.tut !== undefined && S.tut < TUT.length) {
-    if (S.tut === 5 && S.mk <= 0) S.tut = 6;
-    const st = TUT[S.tut]; return { text: `<span class="step">Step ${S.tut + 1}/${TUT.length}</span> ${val(st.t)}`, go: st.go, target: val(st.target), beacon: st.beacon, tut: true };
-  }
-  const pend = via => S.queue.find(q => ev(q).via === via);
-  let q;
-  if ((q = pend("telefoon"))) return { text: "<b>The phone is ringing.</b> Tap here to answer.", go: () => openEvent(q), target: '#labels [data-id="o:telefoon"]' };
-  if ((q = pend("dossier"))) return { text: `<b>Order:</b> ${esc(ev(q).title)}. Tap to decide.`, go: () => openEvent(q) };
-  if ((q = pend("gezin"))) return { text: `<b>At home:</b> ${esc(ev(q).title)}. Tap to have a look.`, go: () => openEvent(q) };
-  const mq = mainPending(); if (mq) return { text: `<b>Auftrag:</b> ${esc(qStepOf(mq.id).txt)}`, go: () => follow(mq.id) };
+// ===================== F1: ÉÉN GIDS =====================
+// De strook onderaan toont altijd het bovenste punt van het Dienstbuch (tab Auftrag). Geen tweede systeem.
+// Volgorde: gevolgde Vorgang → open hoofdstap → zaken op je bureau → vrije tijd → einde van de maand.
+const DESK_L = { telefoon: "Telephone", dossier: "Report", gezin: "At home" };
+// een kaartje dat al als stap in een open Vorgang staat, hoort bij die Vorgang (niet los op het bureau)
+function questScene(q) {
+  if (q.src === "quest") return true;
+  if (q.src !== "story") return false;
+  const id = ev(q).id;
+  return qActive().some(d => { const st = qStepOf(d.id); return st && st.k === "story" && st.ev === id; });
+}
+const deskItems = () => S && S.queue ? S.queue.filter(q => !questScene(q)) : [];
+// vrije tijd: wat je tussen de missies kunt doen (bureaulaag), als korte zijklussen
+function freeItems() {
+  const o = [];
   const unread = S.inbox.filter(i => !i.read).length;
-  if (unread) return { text: `<b>${unread} new report${unread > 1 ? "s" : ""}.</b> Tap to read what you found out.`, go: () => { setMode("office"); sheet(inboxView); } };
-  if (S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length && !(IX && IX.kind === "flat")) return { text: "<b>Something is wrong at home.</b> Search your flat: Kollwitzstraße 12 → stairwell → Your flat.", go: () => enterInterior("flat", "kollwitz") };
-  if (IX && IX.kind === "flat" && S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length) return { text: "Tap the objects in your flat to search them for bugs." };
+  if (unread) o.push({ t: `${unread} new report${unread > 1 ? "s" : ""}`, s: "Read what you found out.", go: () => { setMode("office"); sheet(inboxView); } });
+  if (S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length) o.push(IX && IX.kind === "flat" ? { t: "Search your flat", s: "Tap the objects in your flat to look for bugs." } : { t: "Something is wrong at home", s: "Search your flat: Kollwitzstraße 12, stairwell, your flat.", go: () => enterInterior("flat", "kollwitz") });
   const lowIM = S.people.find(p => p.status === "im" && S.t - (p.lastTreff ?? S.t) > 2 && !S.used["t" + p.id]);
-  if (lowIM && S.t % 2 === 0 && !(IX && IX.kind === "kw")) return { text: `IM <b>„${esc(lowIM.code)}“</b> has not seen you for a while. Loyalty is dropping. Tap for a Treff.`, go: () => treffView(lowIM) };
-  if (points() > 0 && !$("#sheet").classList.contains("open")) return { text: `<b>${points()} skill point${points() > 1 ? "s" : ""}</b> to spend. Tap to open your Kaderakte.`, go: () => openKader(), target: "#rkBtn" };
-  if (S.case && S.mk > 0) return { text: `<b>Case:</b> find the culprit (${S.case.turns} turn${S.case.turns > 1 ? "s" : ""} left). Tap for the suspects.`, go: () => sheet(caseView) };
+  if (lowIM) o.push({ t: `Treff with IM „${lowIM.code}“`, s: "Has not seen you for a while. Loyalty is dropping.", go: () => treffView(lowIM) });
+  if (points() > 0) o.push({ t: `${points()} skill point${points() > 1 ? "s" : ""}`, s: "Spend them in your Kaderakte.", go: () => openKader() });
+  if (S.case && S.mk > 0) o.push({ t: "Case: find the culprit", s: `${S.case.turns} turn${S.case.turns > 1 ? "s" : ""} left.`, go: () => sheet(caseView) });
   if (S.mk > 0) {
     const lev = S.people.find(p => p.status === "vrij" && !p.family && !p.secretIM && Object.keys(p.known).some(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker"));
-    if (lev && imCount() < Math.min(rank().ims, S.quota.ims)) return { text: `You have leverage on <b>${esc(lev.name)}</b>. Recruit ${obj(lev)} as an informer (you have ${imCount()}/${S.quota.ims} of the IMs you need).`, go: () => sheet(e => personView(e, lev)) };
+    if (lev && imCount() < Math.min(rank().ims, S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
     const arr = S.people.find(p => p.status === "vrij" && !p.family && evidence(p) && p.dis >= 30);
-    if (arr && S.mk >= 2 && S.res < S.quota.res) return { text: `You have enough evidence against <b>${esc(arr.name)}</b>. An arrest counts as a result. Or will you let it go?`, go: () => sheet(e => personView(e, arr)) };
-    if (pool() < bugCap() && S.mk >= 2) return { text: `Order <b>bugs</b> for a building (2 manpower, Abteilung 26 installs them): you will hear conversations every turn.`, go: () => setMode("district") };
-    return { text: `<b>${S.mk} manpower</b> left. Go to the district and observe someone you don't know yet.`, go: () => setMode("district") };
+    if (arr && S.mk >= 2 && S.res < S.quota.res) o.push({ t: `Evidence against ${arr.name}`, s: "An arrest counts as a result. Or let it go.", go: () => sheet(e => personView(e, arr)) });
+    o.push({ t: `${S.mk} manpower left`, s: "Observe someone in the district you don't know yet.", go: () => { closeSheet(); setMode("district"); } });
   }
-  return { text: "<b>All done.</b> Tap here to end the turn.", go: () => confirmEnd(), target: "#navEnd" };
+  return o;
 }
+// het bovenste punt van de gids
+function guideTop() {
+  if (!S || S.over) return null;
+  const tid = S.track && qStepOf(S.track) ? S.track : (mainPending() || {}).id;
+  if (tid) {
+    const d = qDef(tid), s = qState(tid), st = qStepOf(tid);
+    return { kind: "quest", id: tid, text: `<span class="step">${d.kind === "main" ? "Auftrag" : "Nebenvorgang"} ${s.s + 1}/${d.steps.length}</span> ${esc(qVal(st.txt))}`, go: () => follow(tid), target: st.office && world.getMode() === "office" ? '#labels [data-id="o:typemachine"]' : null };
+  }
+  const q = deskItems()[0];
+  if (q) { const e = ev(q); return { kind: "desk", q, text: `<span class="step">On your desk</span> <b>${esc(DESK_L[e.via] || "Report")}:</b> ${esc(e.title)}`, go: () => openEvent(q), target: e.via === "telefoon" && world.getMode() === "office" ? '#labels [data-id="o:telefoon"]' : null }; }
+  const f = freeItems();
+  if (f.length) return { kind: "free", text: `<span class="step">Free time</span> Orders done. <b>${esc(f[0].t)}</b>${f.length > 1 ? ` and ${f.length - 1} more` : ""}. Tap to choose.`, go: () => openDienstbuch("auftrag") };
+  return { kind: "end", text: "<span class=\"step\">Month done</span> Tap here to end the turn.", go: () => confirmEnd(), target: "#navEnd" };
+}
+// Dienstbuch, tab Auftrag: onder de hoofdmissies de zaken op je bureau en de vrije tijd
+function guideSections() {
+  const desk = deskItems(), free = freeItems();
+  let h = "";
+  if (desk.length) h += `<div class="kicker dbsec">On your desk</div>` + desk.map((q, i) => { const e = ev(q); return `<button class="act dbrow" data-desk="${i}"><b>${esc(e.title)}</b><span>${esc(DESK_L[e.via] || "Report")}</span></button>`; }).join("");
+  if (free.length) h += `<div class="kicker dbsec">Free time</div>` + free.map((f, i) => `<button class="act dbrow" data-free="${i}"${f.go ? "" : " disabled"}><b>${esc(f.t)}</b><span>${esc(f.s)}</span></button>`).join("");
+  h += `<button class="next ghost" data-end="1">End the month</button>`;
+  return { h, desk, free };
+}
+
 let coachStep = null;
 function updateCoach() {
   const el = $("#coach"); if (!el) return;
-  coachStep = nextStep();
-  // R4b: doel van de coach (of een gekozen route) = lichtzuil + gele pijl van bovenaf
-  const bid = coachStep && (coachStep.beacon || ((String(coachStep.target || "")).match(/data-id="b:(\w+)"/) || [])[1]);
-  const qp = !bid && !wayP ? trackedPlace() : null;
-  const tgt = bid || (wayP ? { x: wayP.x, z: wayP.z } : qp ? { x: qp.x, z: qp.z } : null);
+  coachStep = guideTop();
+  // baken + gele pijl: gekozen route, anders de plek van de gevolgde stap
+  const qp = !wayP ? trackedPlace() : null;
+  const tgt = wayP ? { x: wayP.x, z: wayP.z } : qp ? { x: qp.x, z: qp.z } : null;
   if (world && world.beacon) world.beacon(tgt);
-  if (world && world.pointer) world.pointer(tgt, bid ? (bid === "kollwitz" ? "Home" : (Bd(bid) || {}).name) : wayP ? wayP.label : qp ? qp.label : "");
+  if (world && world.pointer) world.pointer(tgt, wayP ? wayP.label : qp ? qp.label : "");
   if (!coachStep || $("#title").classList.contains("open")) { el.className = ""; return; }
-  el.className = "show" + (coachStep.tut ? " tut" : "");
-  el.innerHTML = `<div class="ct">${coachStep.text}</div>${coachStep.tut ? `<button class="skip" id="tutSkip">Skip tutorial</button>` : '<span class="arr">›</span>'}`;
-  const sk = el.querySelector("#tutSkip"); if (sk) sk.onclick = ev2 => { ev2.stopPropagation(); S.tut = 99; save(); updateCoach(); };
+  el.className = "show " + coachStep.kind;
+  el.innerHTML = `<div class="ct">${coachStep.text}</div><span class="arr">›</span>`;
 }
-let coachWalk = null;
 setInterval(() => {
-  // wissel kaart/3D: tutorialtekst en baken bijwerken
-  const wk = world ? walkTut() + "" + world.getMode() : null; if (wk !== coachWalk) { coachWalk = wk; if (coachStep && coachStep.tut) updateCoach(); }
   document.querySelectorAll(".coachT").forEach(e => e.classList.remove("coachT"));
   if (coachStep && coachStep.target && !$("#modal").classList.contains("open")) { const t = document.querySelector(coachStep.target); if (t) t.classList.add("coachT"); }
 }, 300);
@@ -2061,7 +2063,7 @@ function showIntro() {
   const fam = C.n === 1 ? "You are single and live in your parents' old flat at <b>Kollwitzstraße 12</b>. Your brother <b>Thomas</b> studies engineering." : C.n === 2 ? "You live with <b>Katrin</b> and your baby son <b>Jens</b>. Your brother <b>Thomas</b> is an engineer." : "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is seven.";
   const pages = [
     [`Akte ${C.roman} · ${C.title}`, "", `East Berlin, ${T.label}. You are a <b>${rank().id}</b> of the Stasi, ${T.y - YOU_BORN}, at the <b>${S.ch === 1 ? "MfS district office, Prenzlauer Berg" : "Kreisdienststelle Prenzlauer Berg"}</b>. Your chief: <b>${C.chief}</b>.\n\n${fam}`],
-    ["How to play", "", "<b>1.</b> Decide when the phone rings.\n<b>2.</b> Use your <b>manpower</b>: observe, recruit informers, arrest.\n<b>3.</b> Tap <b>End turn</b>.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested. Your <b>conscience</b> decides the ending."],
+    ["How to play", "", "The <b>strip at the bottom</b> always shows your next step. Tap it to go there.\n\nYour <b>Dienstbuch</b> holds everything: this month's Auftrag, side matters, what waits on your desk and what you can do in your free time.\n\nWhen the month is done, tap <b>End turn</b>.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested. Your <b>conscience</b> decides the ending."],
   ];
   let i = 0;
   const draw = () => {
@@ -2070,7 +2072,7 @@ function showIntro() {
       <div class="dots">${pages.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
       <button class="next" id="nx">${i < pages.length - 1 ? "Next" : "Play"}</button>${i === 0 ? '<button class="next ghost" id="sk">Skip</button>' : ""}`, m => {
       m.querySelector("#nx").onclick = () => { if (i < pages.length - 1) { i++; draw(); } else { closeModal(); updateCoach(); } };
-      const sk = m.querySelector("#sk"); if (sk) sk.onclick = () => { S.tut = 99; closeModal(); updateCoach(); };
+      const sk = m.querySelector("#sk"); if (sk) sk.onclick = () => { closeModal(); updateCoach(); };
     }, { lock: true });
   };
   draw();
@@ -2224,7 +2226,7 @@ const SH = {
   },
 };
 function spotView(id) {
-  const sp = spotById(id); if (!sp || !S || S.over) return; sfx.paper(); tutDone(99);
+  const sp = spotById(id); if (!sp || !S || S.over) return; sfx.paper();
   if (!spotOpen(sp, S, turn())) return modal(`<div class="kicker">Feierabend</div><h1>${esc(sp.name)}</h1><div class="result">${esc(spotClosedLine(sp, turn()))}</div><button class="next" id="nx">Walk on</button>${world.walking() ? "" : wayBtn(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name)}`, m => { m.querySelector("#nx").onclick = closeModal; bindWay(m); });
   const C = spotChoices(sp, SH), used = S.used.act;
   // R4: in 1961 heb je nog geen gezin; Katrin en Jens worden je moeder en je broer

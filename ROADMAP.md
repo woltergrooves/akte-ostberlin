@@ -24,6 +24,11 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 
 ---
 
+## Fase F: het fundament voor missies (7 dec 2026)
+Besluiten Sam: manpower/quota/jaarbeoordeling worden gereedschap binnen missies; de vrije bureaulaag blijft, gecombineerd als korte zijklussen in het Dienstbuch; beurten blijven per maand met tijdsprongen (briefing → vrij spelen → rapport).
+- **F1 · Eén gids — KLAAR (branch `fase-F1`).** Oude 1983-tutorial (`TUT`) weg. De strook onderaan toont altijd het bovenste punt van het Dienstbuch (`guideTop()`): gevolgde Vorgang → open hoofdstap → zaken op je bureau → vrije tijd → einde maand. Dienstbuch-tab Auftrag toont dezelfde lijst (`guideSections()`); verhaalkaartjes die al een missiestap zijn, staan niet los op het bureau (`questScene()`).
+- F2 tutorial = T1 · F3 beurtmodel · F4 Dienstbuch als hub · F5 missie-acties in 3D.
+
 ## Nu: van scènes naar questlines
 
 ### Q0 Fundament: Dienstbuch en quest-motor — KLAAR (7 dec 2026)
