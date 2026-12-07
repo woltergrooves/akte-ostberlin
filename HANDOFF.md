@@ -16,7 +16,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 
 ## Branches (7 dec)
 - `main` = `4f0145e` (F0 + F3 + F4 + F5.1 live). Vercel READY.
-- `fase-F5` (vanaf main): opzet in `F5-OPZET.md` (projectkopie `claude/akte-f5-opzet.md`) + F5.1 (nu ook op `main`) + **F5.2 (`3954cd3`, nog niet op `main`; wacht op akkoord Sam)**.
+- `fase-F5` (vanaf main): opzet in `F5-OPZET.md` (projectkopie `claude/akte-f5-opzet.md`) + F5.1 (nu ook op `main`) + **F5.2 (`9f6800b`, nog niet op `main`; wacht op akkoord Sam)**.
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -69,7 +69,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Schaduwen: alleen `postman` heeft een route; `kid`/`fuchs`/`vols` vallen terug op het kaartje.
 - Getest: bot I/II/III tot het einde zonder fouten; `node tools/bot/ops.mjs` (390×844, piloot) → *Unseen*, *Give up* → *Lost*, geen fouten; terugvalkaartje zonder force-vlag.
 
-## F5.2 (GEBOUWD 7 dec, `fase-F5` 3954cd3, nog niet live)
+## F5.2 (GEBOUWD 7 dec, `fase-F5` 9f6800b, nog niet live)
 - Afgeven in 3D voor `spandau` en `vol3b` (Kollwitzplatz); `vol4b` blijft kaartje. Hond los (Lotte II haalt de koffie) en aan de lijn (`lead`, voor *Cocci*, nog geen missie). Details: `F5-OPZET.md` → *Stand F5.2*.
 - Wereld: `PL.pose`/`PL.y` in `world.js`, `sit`-clip, plein met poortjes + banken + prullenbakken (`landmarks.js`), `wardrobe.js` `HELD` (parcel/packet/jar/paper).
 - Getest: bot I/II/III (40 beurten, KEEP+TEAM) tot het einde zonder fouten; `ops.mjs` postman → *Unseen*, spandau en vol3b → kaartje, lead → win; *Give up* netjes.
