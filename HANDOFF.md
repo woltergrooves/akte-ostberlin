@@ -47,9 +47,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 
 ## Status (klaar)
 - Fase 1 t/m 5g-2, R1–R5, visie-fase. Q0 + Q1 (79a2afe). Q1-nazorg + Q2 (7e0a471). F1 · één gids (10ad516). Q3-WIP (67240ad, live).
-- **F2 · tutorial = T1 (7 dec): branch `fase-F2`, commit `b43ede0`. Getest (Akte I en II, geen fouten). Push naar `main` wacht op akkoord Sam.**
+- F2 · tutorial = T1 (b43ede0) + F2b · paneel altijd onder infobalk en strook (`fitSheet()` meet onderkant `#hud`/`#coach` → CSS-var `--sheetTop`; `.chelp` verborgen bij open paneel) — beide live (4eb11f8).
 
 ## Volgende fase
-1. F2 naar `main` na akkoord (ff-only vanaf `fase-F2`).
-2. **F3 · beurtmodel** (beurt = maand met tijdsprongen), daarna F4 (Dienstbuch als hub) en F5 (missie-acties in 3D) volgens `claude/akte-fundament.md`. Q3 meenemen in F3.
-3. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+1. **F3 · beurtmodel** (beurt = maand met tijdsprongen), daarna F4 (Dienstbuch als hub) en F5 (missie-acties in 3D) volgens `claude/akte-fundament.md`. Q3 meenemen in F3.
+2. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
