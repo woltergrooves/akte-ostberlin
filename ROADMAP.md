@@ -1,8 +1,10 @@
 # Roadmap
 
-Opgeschoond op 6 dec 2026. Richting: `claude/akte-visie.md`. Schrijfregels: `claude/akte-schrijfbijbel.md`. Hoofdlijn Akte I: `claude/akte-tunnel-akte1.md`. Gecontroleerde feiten en bronnen: `BRONNEN.md`.
+Opgeschoond op 6 dec 2026, aangevuld 7 dec (fase F, W, L). Richting: `claude/akte-visie.md`. Schrijfregels: `claude/akte-schrijfbijbel.md`. Hoofdlijn Akte I: `claude/akte-tunnel-akte1.md`. Gecontroleerde feiten en bronnen: `BRONNEN.md`. Fundament: `claude/akte-fundament.md`. Stand van de branches: `claude/akte-handoff.md`.
 
 Werkwijze: elke fase een eigen branch, daarna `--ff-only` in `main`. `main` is altijd speelbaar. Elke push naar `main` gaat live op Vercel (alleen de hoofdlink).
+
+Volgorde (Sam, 7 dec): **F0 naar main → F3 → F4 → F5 → Q3 afmaken → W1–W6 → L1–L6**, daarna Q4–Q9.
 
 ---
 
@@ -19,80 +21,139 @@ Werkwijze: elke fase een eigen branch, daarna `--ff-only` in `main`. `main` is a
 | R1–R3b | NPC's per save anders (rollen), levende NPC's (`life.js`), echt stratenplan, stadsplan, vrije tijd |
 | R4–R4c | Drie Aktes (1961–62, 1976–77, 1983–89), alles per tijd, eigen keuzes tussen de Aktes, interactieve vrije tijd |
 | R5 | Echte namen op afstand, mol-mysterie IM „Rimbaud“, kortere menu's |
+| Q0–Q2 | Quest-motor + Dienstbuch, Akte I en II hoofdlijn en zijlijnen |
+| F1, F2 | Eén gids (strook = Dienstbuch), tutorial = missie T1 |
+| F0, F3 | Testbot, save-versies, module-split; beurtmodel (briefing → vrij spelen → maandrapport) |
 
 Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `c1f3017`).
 
 ---
 
-## Fase F: het fundament voor missies (7 dec 2026)
-Besluiten Sam: manpower/quota/jaarbeoordeling worden gereedschap binnen missies; de vrije bureaulaag blijft, gecombineerd als korte zijklussen in het Dienstbuch; beurten blijven per maand met tijdsprongen (briefing → vrij spelen → rapport).
-- **F1 · Eén gids — KLAAR (branch `fase-F1`).** Oude 1983-tutorial (`TUT`) weg. De strook onderaan toont altijd het bovenste punt van het Dienstbuch (`guideTop()`): gevolgde Vorgang → open hoofdstap → zaken op je bureau → vrije tijd → einde maand. Dienstbuch-tab Auftrag toont dezelfde lijst (`guideSections()`); verhaalkaartjes die al een missiestap zijn, staan niet los op het bureau (`questScene()`).
-- **F2 · Tutorial = T1 — KLAAR (branch `fase-F2`).** Stapveld `help` + standaardregel per mechaniek (`HELP`, `helpKey()`, `helpFor()` in game.js); getoond in de strook (`.chelp`), alleen tot die mechaniek één keer is afgerond (`S.helpSeen`). T1 = telefoon opnemen (telex voorgelezen door de centrale, `phone: true`) → lopen met wijzer (`go`) → op Thomas tikken (`tap: true`, geen automatische aankomst) → Pohl op de trap → rapport typen (`t1rep`, keuzes van de oude telex). ‘How to play’ ingekort.
-- **F0 · Onderhoud vóór F3 — KLAAR (branch `fase-F0`).** (1) Testbot in de repo (`tools/bot/`: `sync.sh` + `run.mjs`). (2) Saves met versienummer (`SAVE_V`, `MIGRATE`, `migrate()`). (3) `game.js` (2450 regels) gesplitst in modules zonder gedragswijziging: `state.js` (S, helpers, opslaan; `S`/`world` zijn live exports, wijzigen via `setS()`/`setWorld()`), `turn.js`, `rules.js`, `ending.js`, `qengine.js`, `dienstbuch.js` (+ gids), `ui.js`, `kartei.js`, `wijk.js`, `interior.js`, `map.js`; `game.js` = alleen start. `world.js` (één `createWorld`-closure, sterk verweven) bewust niet gesplitst; nieuwe 3D-missiecode in F5 komt in een eigen module.
-- Q3 (Akte III, WIP) staat sinds 7 dec op `main` (67240ad), getest t/m V7 + einde.
-- **F0 · Fundament-techniek — LIVE (7 dec, `main` 8001ded).** Testbot `tools/bot/`, saves met versienummer (`SAVE_V`/`MIGRATE`), game.js gesplitst in modules.
-- **F3 · Beurtmodel — LIVE (7 dec).** Maand = briefing → vrij spelen → maandrapport. Briefing toont *This month* en opent het Dienstbuch (`briefOrders()`). Zijmissies lopen door binnen dezelfde Akte, hoogstens 3 maanden (`SIDE_MONTHS`); veld `once` voor datumgebonden missies (canary, t5a, vol5, vol6). Maandrapport (`monthReport()`): per gesloten Vorgang *Report it* / *Leave it out*; Plan telt de hoofdmissies van het jaar mee (`mainsInPlan()`); *Round up the figures*. Manpower: `questTeam()` (Abteilung VIII, 1 MP, geen XP, schaduwen 30% kwijt). Alles in `qengine.js`. `SAVE_V` 2 (`MIGRATE[1]`: Plan + maandlog).
-- **F4 · Dienstbuch als hub — KLAAR (branch `fase-F4`).** Tabs *Auftrag* · *Neben* (met ingeklapt *Erledigt*) · *Akten* (subtabs Card index, Case, IM-bord) · *Post* (inbox) · *Your file* (Who writes, Targets, Family, Kaderakte). Bestaande views (`cartotheek`, `caseView`, `molView`, `inboxView`, `calendarView`, `familyView`) renderen in de hub-body. `openDienstbuch(tab, sub)`; opent niet dubbel op de stapel (`sheetTop()`). Kantoor-hotspots openen het juiste tabblad (map → Post, kast → Akten, rode map → Case, kalender → Targets, foto → Family; map heeft een vangnet van 1,6 s als de handanimatie hangt). Nav: knop *Card index* weg (4 knoppen). Badge Dienstbuch telt ook ongelezen post.
-- F5 missie-acties in 3D.
+## Fase F: het fundament (zie `claude/akte-fundament.md`)
+- **F0 — LIVE (7 dec, `main` 8001ded).** Testbot in de repo (`tools/bot/`), saves met versienummer en omzetting (`SAVE_V`, `MIGRATE`), game.js gesplitst in modules (`state`, `turn`, `rules`, `ending`, `qengine`, `dienstbuch`, `ui`, `kartei`, `wijk`, `interior`, `map`; `game.js` alleen nog boot). `world.js` bewust niet gesplitst.
+- **F3 — LIVE (7 dec, `main` 8b9bc57).** Maand = briefing → vrij spelen → maandrapport. Zijmissies lopen door binnen dezelfde Akte (hoogstens 3 maanden, `once` voor datumgebonden). Maandrapport: *Report it* / *Leave it out*, Plan telt hoofdmissies mee. Manpower-teams (Abteilung VIII). `SAVE_V` 2.
+- **F4 · Dienstbuch als hub — KLAAR op `fase-F4`, wacht op akkoord voor `main`.** Tabs *Auftrag* · *Neben* (met ingeklapt *Erledigt*) · *Akten* (Card index, Case, IM-bord) · *Post* (inbox) · *Your file* (Who writes, Targets, Family, Kaderakte). Kantoor-hotspots openen het juiste tabblad; nav zonder *Card index* (4 knoppen); badge telt ook ongelezen post. Getest Akte I, II, III.
+- **F5** — missie-acties in 3D (eigen module naast `world.js`) + grappige zijmissies op echte gevallen.
+
+---
 
 ## Nu: van scènes naar questlines
 
-### Q0 Fundament: Dienstbuch en quest-motor — KLAAR (7 dec 2026)
-- [x] Quest-motor (`QUESTS`, stappen, voorwaarden `cond`/`story`, stapvelden als functie van de save).
-- [x] Dienstbuch met Auftrag / Nebenvorgänge / Erledigt / Your file; volgen = wijzer + baken.
-- [x] 3D-stappen: ga naar, praat, luister af (generiek `LISTEN`), zoek (generiek `SEARCH`), **volg/schaduw** (`SHADOW`, gezien/kwijt-meter), **geef af** (`drop`).
-- [x] Eigen-dossierbord (`S.own`).
-- [ ] 5g-3: Files/Family als kaartjes (naar Q8).
-
-### Q1 Proefstuk: Akte I „Akte Tunnel“ — KLAAR (7 dec 2026)
-- [x] T1–T6b, T5a; dode per save; vier dossierkandidaten. GI-terminologie, straf acht maanden.
-- [x] Zijlijnen Akte I: *The canary* (serieus, ontruiming Bernauer Straße), *Sunday* (serieus/warm), *Muckefuck* en *Visitor: Adenauer, K.* (grappig), begin questketen **The Volunteers** (grappig).
-- [x] Era-nazorg: geen Kaufhalle/Intershop/„Kreisdienststelle“ in Akte I, winkelschappen en prikbord per tijd, epiloog eigen dossier per keeper.
-- [x] Speltest paden A/B/C door Akte I en II, 0 pageerrors.
-
-### Q2 Akte II hoofdlijn en zijlijnen — KLAAR (7 dec 2026)
-- [x] U1–U6: het kind van de dode (Monika Wendt / Peter Brenner Oost of West / Sabine Lenz), Kesslers grijze map, Thomas en de Biermann-lijst, OPK „Turbine“ (broer of staat), de bank, Republiktag, de map naar Abteilung XII (Fuchs leest het etiket).
-- [x] Tweede ronde dossier-aanwijzingen: Katrin (de naam), Kessler (Dymo-sleutel), Pohl (telefoon), Gerd (de deurbel).
-- [x] Mol „Rimbaud“ als zijlijn in het Dienstbuch (alle vijf scènes, Akte I–III).
-- [x] Zijlijnen: *A parcel for Spandau* (Kessler en zijn zus), *Brandt's flat* (Schwarzwohnen), *The telephone*, **The Volunteers** deel 2–3 (*Operation Banana*, *Payment in kind*).
-- [x] Historicus-pass (aparte agent), punten verwerkt (BRONNEN.md).
-
-### Q3 Akte III hoofdlijn en zijlijnen
-- [ ] Fuchs vindt het tunneldossier van 1962; wat erin staat, hangt af van wat jij toen schreef.
-- [ ] **Bandopnames doorzoeken** (*Her Story*): transcripties op trefwoord, ook voor het eigen dossier en de mol.
-- [ ] **Jouw rapport typen** aan het eind van een beurt: wat je weglaat, beschermt mensen en verhoogt de verdenking.
+### Q3 Akte III hoofdlijn en zijlijnen — WIP op `main`
+- [x] V1–V7, zijlijnen Volunteers 4–6, Golden house number, Contract workers, bandopnames (`tapes`), epiloog.
+- [x] Jouw rapport typen aan het eind van een maand (F3, maandrapport).
 - [ ] Morele keuzes onder tijdsdruk (*Papers, Please*) bij 7 oktober en 9 november 1989.
-- [ ] Zijlijnen Akte III.
+- [ ] Aanpassen aan het beurtmodel F3.
 
 ### Q4 Finale en epiloog
 - [ ] November 1989: welke dossiers vernietig je (bestaat, koppelen aan de hoofdlijn).
-- [ ] **Epiloog in 3D**: leeszaal van het archief, 1992. Je leest wat er over je geschreven is, en door wie. Onthullingsscène per dossierkandidaat.
+- [ ] **Epiloog in 3D**: leeszaal van het archief, 1992. Onthullingsscène per dossierkandidaat.
 - [ ] Galerij van eindes en gevonden waarheden.
 
+---
+
+## Fase W: de wereld groter (wens Sam, 7 dec)
+Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per Akte historisch juist (historicus-pass per onderdeel, bronnen in `BRONNEN.md`). Humor droog, absurd en satirisch, nooit ten koste van slachtoffers.
+
+### W1 · Een levende wijk
+- [ ] Bewoners met dagritmes die je kunt leren (wie gaat wanneer de deur uit, wie praat met wie), zichtbaar in 3D.
+- [ ] Zelf iets ontdekken zonder opdracht → wordt een zijklus in *Free time*.
+- [ ] De vaste cast in de straat (Volunteers op hun bank, de teckel, Pohl aan het raam, het gouden huisnummer).
+- [ ] Straatgebeurtenissen: een rij voor de winkel als er iets binnenkomt, Subbotnik, een verhuizing, een kapotte Trabant.
+
+### W2 · Je eigen leven
+- [ ] Thuis als eigen 3D-scène: Katrin, Thomas, later de kinderen; gesprekken aan tafel.
+- [ ] De Kneipe, de datsja, de volkstuin; Skat met vaste spelers.
+- [ ] Tekorten als spel: ruilen, aansluiten in de rij, *Bückware*, de Trabant-wachtlijst (jaren), de telefoonaanvraag.
+- [ ] Werk en thuis drukken op elkaar (geweten, gezin, verdenking).
+
+### W3 · Echte gevallen, tweede ronde
+- [ ] De tien uit `claude/akte-zijmissies-echt.md` (in F5), daarna nieuw bronnenonderzoek voor nog eens 10.
+
+### W4 · Rollen en eindes
+- [ ] Tweede loopbaan: Abteilung M (post openen), de grens (Passkontrolle), of zelf IM worden.
+- [ ] Meer eindes uit dossier, familie, rang en wie over jou schreef.
+
+### W5 · Het Westen
+- [ ] Dienstreizen naar West-Berlijn als missie (eigen sfeer, eigen risico, terugkomen of niet).
+
+### W6 · Media zoals in GTA (televisie, radio, krant)
+- [ ] **Televisie thuis en in de Kneipe**, per Akte de echte zenders en formats, met gegenereerde afleveringen die per beurt anders zijn en reageren op wat jij deed:
+  - DFF (Oost): *Aktuelle Kamera* (planvervulling, oogstcijfers, delegaties), *Der schwarze Kanal* (het Westen „ontmaskerd“), *Ein Kessel Buntes*, *Polizeiruf 110*, *Unser Sandmännchen*, *Tele-BZ*.
+  - Westfernsehen (ARD/ZDF, in Berlijn te ontvangen): *Tagesschau*, reclame, het weer. Kijken is niet verboden, wel opvallend: de antenne op het dak wijst naar het Westen.
+  - Afleveringen = fictieve inhoud in echte formats (fictieve namen, echte stijl); in het handboek staat wat echt is.
+- [ ] **Gegenereerde satire (wens Sam, 7 dec), zoals de parodiezenders in GTA.** Regel: zenders en programma's mogen verzonnen zijn (zoals Radio Mauerblick en Der Mauerspecht al zijn), maar waar ze over gaan klopt met de tijd (tekorten, Plan, Muur, Westpaket, Jugendweihe …) en de toon ook. Elke maand nieuw, uit bouwstenen: nieuws van de beurt, wat jij deed, mensen uit je wijk. Ideeën:
+  - Oost (DFF-stijl): *Plan erfüllt!* (spelshow: raad het productiecijfer; het officiële getal stond al vast), *Kochen mit dem, was da ist* (kookshow met wat er die maand in de winkel lag), *Unser ABV* (sitcom over de wijkagent die alles weet en niets mag zeggen), reportage „voorbeeldige wijk“ (jouw straat, net na jouw arrestatie).
+  - West: praatprogramma met „Oost-deskundigen“ die er nooit geweest zijn; reclame voor wat jij niet kunt kopen (Pohl hoort het door de muur).
+  - Moppen: echte DDR-fluistermoppen (*Flüsterwitze*), met bron.
+  - Alles fictief gemarkeerd in het handboek; historicus-pass op de onderwerpen, niet op de verzonnen titels.
+- [ ] **Radio**: DT64, Radio DDR, RIAS en SFB uit het Westen; muziek en presentatoren per Akte (zonder echte songteksten).
+- [ ] **Krant**: *Neues Deutschland* en *Berliner Zeitung* met de nieuwsregels per beurt; je eigen operatie soms als drie regels op pagina 6.
+- [ ] Kino: een echte film van die tijd kijken (wens 6 dec).
+- [ ] Verzamelbaar: *Mosaik*-strips, Ampelmännchen-ansichtkaarten, insignes, je eigen medailles.
+
+---
+
+## Fase L: lange adem (roguelite, wens Sam, 7 dec)
+Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over runs heen, en gevolgen die terugkomen. **Harde regel: de geschiedenis is vast** (Muur, Biermann, 7 oktober, 9 november). Alleen jouw leven en de mensen om je heen zijn per run anders. Geen „dood en opnieuw“: een run eindigt met een einde (overplaatsing, arrestatie, overlopen, 1989) en dat einde telt mee.
+
+### L1 · Elke run een ander leven
+- [ ] Willekeurige start: achtergrond (arbeiderskind, partijfamilie, oom in het Westen …), familie, eerste chef, een eigen geheim (tante in Hamburg, een vroeg gedicht). Opent andere deuren en wantrouwen.
+- [ ] Willekeurige cast als kern: mol, wie over jou schrijft, wie in de tunnel sterft, welke buren IM zijn (deels al zo).
+- [ ] Stapel gebeurtenissen en zijmissies per maand: je trekt er een paar, geen twee jaren gelijk.
+- [ ] Geen terugdraaien binnen een run (maandrapport en arrestaties blijven staan).
+
+### L2 · Het archief als meta-spel
+- [ ] Na elke run de leeszaal (1992, Q4): wat je ontdekt, gaat op een bord met waarheden over alle runs heen (*Outer Wilds*, *Obra Dinn*). Pas na 5–10 runs het hele plaatje.
+- [ ] Een ontdekte waarheid gaat mee als „vermoeden“ dat je in de volgende run kunt testen.
+- [ ] Eindscherm: je loopbaan samengevat in DDR-ambtenarentaal.
+
+### L3 · Ontgrendelen (lite)
+- [ ] Nieuwe achtergronden, rollen (Abteilung M, grens, IM; zie W4) en startpunten (beginnen in Akte II of III).
+- [ ] Eigenschappen als relikwieën, elk met een nadeel (*Darkest Dungeon*): partijboek van je vader, een Westtante, Kesslers Dymo-tang …
+- [ ] Kaderakte over runs heen: rangen geven een paar extra startkeuzes, geen kracht.
+
+### L4 · Builds en het spel dat jou kent
+- [ ] Speelstijlen: carrière-officier (Plan, rang), beschermer (weglaten, waarschuwen, verdenking managen), overloper (contact in het Westen, weg vóór november 1989).
+- [ ] IM's als „deck“: elk IM een eigen effect en risico.
+- [ ] Kessler en Fuchs onthouden je gewoontes („Je laat altijd de kerk weg“); te herkenbaar patroon = verdenking.
+
+### L5 · Gevolgen over jaren
+- [ ] Wie je in 1962 liet lopen of liet oppakken, komt in 1976 of 1989 terug (bij de demonstratie, in het archief).
+- [ ] Koppeling Berlin Metro Life (Q7): iemand die je verraadde, leest in 2026 je naam.
+- [ ] Epiloog 1990–1992: Gauck-Behörde, buren lezen hun dossier, een sollicitatie waar iemand je naam herkent.
+
+### L6 · Moeilijkheid en uitdagingen
+- [ ] Heat-niveaus zoals *Hades* (strengere chef, minder manpower, Fuchs eerder op je spoor); hogere niveaus geven nieuwe eindes of archiefstukken. Bouwt voort op de bestaande `mods`.
+- [ ] Uitdagingen: 1961–1989 zonder arrestatie; elk Plan alleen met verzonnen cijfers; Katrin merkt nooit iets.
+- [ ] Daily Akte uitbreiden: één echt geval per dag, voor iedereen gelijk, met een korte uitslag.
+
+---
+
 ### Q5 Vrijheid buiten het boekje
-- [ ] Zelf handelen zonder opdracht: West-radio, smokkelen, iemand beschermen, verraden, overlopen. De geschiedenis blijft vast als ankerpunten.
+- [ ] Zelf handelen zonder opdracht: West-radio, smokkelen, iemand beschermen, verraden, overlopen. De geschiedenis blijft vast als ankerpunten. (Overlapt met W1–W5.)
 
 ### Q6 Gezichten, stemmen, geluid
 - [ ] Portretten in één stijl voor de hoofdpersonages, ouder per Akte.
 - [ ] Een paar ingesproken zinnen of goede TTS (Kessler, Thomas, Katrin, Fuchs, Pohl eerst).
 - [ ] Muziek per Akte (1961 kil koper, 1976 folk en jazz, 1989 synthesizer); geluid tram, regen, voetstappen.
-- [ ] Thuis als eigen 3D-scène (Katrin, Thomas, later Jens).
 
 ### Q7 Koppeling Berlin Metro Life
 - [ ] Archief Lichtenberg (U5 Magdalenenstraße) als poort, dezelfde mensen 35 jaar later via een save-code, spookstations op de U8.
 
 ### Q8 Techniek
 - [ ] Prestaties op oudere iPhones, PWA met app-icoon.
-- [ ] Modellen: kartotheekkast, bandrecorder, Kessler/Fuchs/Katrin/Jens als eigen figuren, Ikarus-bus.
-- [ ] Nazorg: Brandt is vaak de mol (pool 28–35 jaar te klein), Hochbahn zonder treinen, labels stadsplan overlappen bij ver uitzoomen, tram van bovenaf controleren.
+- [ ] Modellen: kartotheekkast, bandrecorder, televisie (RFT), radio, Kessler/Fuchs/Katrin/Jens als eigen figuren, Ikarus-bus.
+- [ ] Nazorg: Brandt is vaak de mol (pool 28–35 jaar te klein), Hochbahn zonder treinen, labels stadsplan overlappen bij ver uitzoomen, tram van bovenaf controleren, Trabant-boodschap niet era-gebonden.
+- [ ] Map-hotspot op het bureau: handanimatie `openFile` kan blijven hangen (gezien in de headless test); F4 heeft een vangnet van 1,6 s, oorzaak nog uitzoeken.
 
 ### Q9 Balans (als laatste)
 - [ ] Moeilijkheid, kansen, meters, XP-tempo, aantal MP per beurt.
 - [ ] Moeilijkheidsgraden en een vrije modus zonder verhaal.
-- [ ] Pas na Q1–Q4: balanceren op een spel dat nog verandert, is dubbel werk.
 
 ---
 
 ## Geparkeerd
 - 1950-modus (Aufbau 1950–1983): gebouwd en op 4 dec teruggedraaid, commits `736a35a`, `ca4936a`, `7e1674b`.
 - Zelf microfoons plaatsen: past niet bij een bureau-officier; Abteilung 26 aansturen via de telefoon.
+- Multiplayer (7 dec): past niet bij de kern. Eventueel later: einde vergelijken met andere spelers, of je eindsave als dossier in het spel van een ander.
