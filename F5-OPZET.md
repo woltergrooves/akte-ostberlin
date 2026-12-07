@@ -1,0 +1,71 @@
+# AKTE · F5 opzet: missie-acties in 3D (7 dec 2026)
+
+Doel: de zes stap-spellen die nu modale kaartjes met knoppen zijn, worden echte handelingen in de wijk of in een binnenruimte. Eén herbruikbaar systeem voor alle missies; de quest-motor (`qengine.js`) en de missiedata (`quest.js`) blijven hetzelfde. Een stap roept alleen een andere speler aan.
+
+## Architectuur
+
+- **Nieuwe module `js/ops.js`** (naast `hands.js`, `anim.js`): `createOps(ctx)` → `ops.run(kind, def, done)`.
+- **`world.js` krijgt alleen een klein haakje** (geen splitsing): `world.opsCtx()` geeft `{ THREE, D (scene), cam, PL, walkers, person(fig), bGroups, BUILDINGS, CELL, onTick(fn), offTick(fn), hud (DOM-laag) }`. Eén regel in de render-lus roept de tick-lijst aan.
+- **Uitkomst blijft gelijk**: elke actie levert precies wat de oude modal leverde (`S.tunnel.shadow[find] = "win"|"seen"|"lost"`, `heard`, `finds`, …). Daardoor werken briefing, maandrapport, Dienstbuch en eindes zonder aanpassing.
+- **Terugval**: zonder WebGL, met de test-bot (`navigator.webdriver`) of met de instelling *Simple missions* draait het oude kaartje. De bot blijft dus groen.
+- **HUD**: één smalle balk bovenin (meters, ondertitel, *Give up*), groot genoeg voor duimen op 390×844. Geen emoji's, huisstijl DDR × PS2.
+- **Team (Abteilung VIII)** blijft: *Send a team* slaat de 3D-actie over, zoals nu.
+
+## De zes acties
+
+### 1. Schaduwen (`shadow`) — eerst bouwen
+Gebruikt door: `postman`, `kid`, `fuchs`, `vols` (+ later *Moustache*).
+- Het doelwit is een echte figuur die een route loopt langs de `legs` (elke leg = een stuk route tussen twee plekken uit `PLACES`). De legtekst verschijnt als ondertitel wanneer je dat punt bereikt.
+- Jij loopt met de bestaande joystick. Twee meters:
+  - **Sicht**: loopt leeg als je verder dan ±18 m bent of het doelwit achter een hoek is; leeg = *lost*.
+  - **Verdacht**: loopt vol als je binnen ±6 m in zijn blikveld bent; vol = *seen*.
+- **Sicherungsverhalten**: op vaste momenten blijft het doelwit staan, kijkt in een etalage of draait zich om. Wie dan stilstaat bij een etalage, kiosk of halte (dekkingszones, gele rand) blijft ongezien.
+- **Vermomming**: één keer per missie hoed/jas wisselen (bestaande `wardrobe.js`), dat zakt de Verdacht-meter en maakt je even minder herkenbaar.
+- Afloop: bestaande teksten `SHADOW[find].win/seen/lost`.
+
+### 2. Afgeven en ophalen (`drop`, nieuw: `carry`)
+Gebruikt door: `spandau`, `vol3b`, `vol4b`; later *Cocci*.
+- Voorwerp zichtbaar in je hand (aan het handbot). Bij de plek tik je de bergplaats aan (onder de bank, achter de radiator, de vuilnisbak) in plaats van één knop.
+- Bijna niemand mag kijken: voorbijgangers binnen 8 m met blik op jou → wachten.
+- **Hond aan de lijn** (Cocci): volgt met vertraging, trekt naar bomen en lantaarnpalen; jij trekt terug. Gedeelde volgcode met schaduwen.
+
+### 3. Afluisteren (`listen`)
+Gebruikt door: `hufeisen` (T3), `banana`, `jury`, `count`; later *The pig*.
+- In de Kneipe of kantine (binnenruimte `kneipe`) of bij de rij voor de Kaufhalle (wijk). Zinnen uit `LISTEN[find].lines` verschijnen als **tekstballonnen boven de juiste hoofden** en vervagen.
+- Je kiest waar je zit of staat: dichterbij = hoorbaar, maar te lang staren maakt de spreker stil.
+- Tik een ballon om hem in je notitieboek te zetten (max. 4 regels). Telt als nu: aantal `hit`-regels = `good`.
+
+### 4. Zoeken (`search`)
+Gebruikt door: `cellar`, `flat`, `paint`, `store`, `brandt`, `hoa`, `archive`, `folder`, `kdesk`.
+- In de bestaande binnenruimtes: elke `spot` uit `SEARCH[find]` krijgt een 3D-plek (lade, kolenhoop, matras, kastje). Tikken = de hand pakt, het voorwerp beweegt.
+- **Alles terugleggen**: bij een geheime huiszoeking moest de kamer er daarna precies zo uitzien. Eerst een foto van de kamer (één tik), en wat je verplaatst moet terug; laat je sporen achter, dan merkt de bewoner het later (gevolg in de missie). *Historicus-pass: werkwijze konspirative Wohnungsdurchsuchung controleren.*
+- Na 20 s zonder vondst glimt één plek even (hulp, geen kaart).
+
+### 5. Opmeten en fotograferen (nieuw: `measure`, `photo`)
+Gebruikt door: *25 metres*, *Cocci*, *The cast*; eerder ook bruikbaar in de tunnel-lijn.
+- **Camera**: zoeker over het beeld; het onderwerp moet in het kader en scherp (even stilhouden). De foto komt als *Lichtbild* met onderschrift in de Akte.
+- **Meetlint**: tik twee punten op de grond, de afstand verschijnt op de centimeter. Stasi-precisie als grap: het rapport wil 25,00 m, niet „ongeveer 25“.
+
+### 6. Formulier op tijd (nieuw: `form`)
+Gebruikt door: *Cocci* (overdracht Bornholmer Straße minuut voor minuut), rapporten.
+- DOM-laag (geen 3D): een protocol met velden, de klok loopt (gecomprimeerde minuten). Waarden kies je uit wat je in de missie zag (tijden, kenteken, ras, kleur).
+- Fouten geven geen game-over maar een droge terechtwijzing en een slechtere beoordeling in het maandrapport.
+
+### Later in F5
+- De tunnelnacht (`night`) vanuit het raam van flat 3 met echte silhouetten.
+- Vaste cast zichtbaar in de wijk (The Volunteers op hun bank, de teckel, het gouden huisnummer).
+- De zijmissies op echte gevallen (`claude/akte-zijmissies-echt.md`), elk pas na de historicus-pass.
+
+## Bouwvolgorde (één actie per stap, elk getest)
+1. Haakje in `world.js` + `ops.js`-skelet + HUD + terugval. **Schaduwen** (`postman` als eerste test).
+2. Afgeven/ophalen + hond (hergebruikt de volgcode).
+3. Afluisteren.
+4. Zoeken (met terugleggen).
+5. Opmeten en fotograferen.
+6. Formulier op tijd.
+
+Per stap: bot Akte I/II/III zonder fouten (terugval), plus een Playwright-rooktest op 390×844 die de 3D-actie zelf speelt (ops heeft een testhaak `__akg.ops.cheat()`), en een screenshot.
+
+## Open vragen voor Sam
+1. Mag een mislukte actie opnieuw (*Try again*), of telt de eerste poging, zoals bij echt werk?
+2. *Simple missions* als instelling houden voor wie het oude kaartje wil?

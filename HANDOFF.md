@@ -15,8 +15,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Wens Sam (7 dec)**: zijmissies = echte missies met vaste cast en spel in 3D. **Alles moet historisch kloppen.** Eerst het fundament (fase F, `claude/akte-fundament.md`), daarna Q3 afmaken.
 
 ## Branches (7 dec)
-- `main` = `8b9bc57` (F0 + F3 live). Vercel READY.
-- `fase-F4` (vanaf main): **F4 klaar en getest**. Wacht op akkoord Sam voor `main` (`--ff-only`).
+- `main` = `c4a784b` (F0 + F3 + F4 live). Vercel READY.
+- `fase-F5` (vanaf main): **opzet F5** in `F5-OPZET.md` (projectkopie `claude/akte-f5-opzet.md`). Nog geen code.
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -44,7 +44,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Maandrapport: per gesloten Vorgang *Report it* / *Leave it out*; Plan = basis + hoofdmissies van het jaar; *Round up the figures*.
 - Manpower: *Send a team · 1 MP* bij luister- en schaduwstappen (Abteilung VIII, geen XP, schaduwen 30% kwijt). Bot-optie `TEAM=1` werkt.
 
-## F4 (op `fase-F4`)
+## F4 (live)
 - Dienstbuch = hub, alles in `dienstbuch.js`: tabs `auftrag` · `neben` (+ ingeklapt *Erledigt*) · `akten` (sub `people`/`case`/`mol`) · `post` · `akte` (sub `own`/`targets`/`family`; *Kaderakte* opent de overlay). `openDienstbuch(tab, sub)`; `sheetTop()` in `ui.js` voorkomt dubbele stapel.
 - Views uit `kartei.js` renderen in `.dbbody`; tab-handlers zitten op `.dbhead` (geen botsing met de data-attributen van de views).
 - Kantoor-hotspots in `game.js` (`onOffice`) openen het juiste tabblad. Nav heeft 4 knoppen (Card index weg). Hulptekst (`showHelp`) noemt de hub.
@@ -61,9 +61,10 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Fase 1 t/m 5g-2, R1–R5, visie-fase. Q0–Q2. F1. Q3-WIP (live). F2 + F2b (live).
 - **F0 live** (7 dec, `main` 8001ded, Vercel READY).
 - **F3 live** (7 dec, `main` 8b9bc57, Vercel READY).
-- **F4 op `fase-F4`**, getest (bot I/II/III zonder fouten, hub-rooktest).
+- **F4 live** (7 dec, `main` c4a784b, Vercel READY).
 
 ## Volgende fase
-1. **F4 (`fase-F4`) naar `main`** na akkoord Sam (`--ff-only`), Vercel READY.
-2. F5 (missie-acties in 3D, eigen module naast world.js) volgens `claude/akte-fundament.md`: eerst opzet per actie (schaduwen, zoeken, afluisteren, opmeten/fotograferen, formulier op tijd, afgeven/ophalen), daarna één actie per stap bouwen en testen.
-3. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+1. Sam leest `claude/akte-f5-opzet.md` en beantwoordt de twee open vragen (opnieuw proberen? *Simple missions* houden?).
+2. F5 stap 1 op `fase-F5`: haakje `world.opsCtx()` + tick-lijst in `world.js`, nieuwe `js/ops.js` (HUD, terugval bij `navigator.webdriver`/geen WebGL), **schaduwen in 3D** met `postman` als eerste test. Bot I/II/III + rooktest 390×844 + screenshot. Daarna akkoord Sam voor `main`.
+3. Daarna één actie per stap volgens de opzet: afgeven/hond → afluisteren → zoeken → opmeten/foto → formulier.
+4. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
