@@ -15,9 +15,9 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Wens Sam (7 dec)**: zijmissies = echte missies met vaste cast en spel in 3D. **Alles moet historisch kloppen.** Eerst het fundament (fase F, `claude/akte-fundament.md`), daarna Q3 afmaken.
 
 ## Branches (7 dec)
-- `main` = F0 + F3 + F4 + F5.1–F5.5 + maandrapport + minikaart + kantoor, alles live. Vercel READY.
+- `main` = F0 + F3 + F4 + F5.1–F5.5 + maandrapport + minikaart + kantoor + zijmissies stapelen, alles live. Vercel READY.
 - `fase-F5` = `main` (alles live).
-- `fase-side` (vanaf main): zijmissies stapelen op, nog niet op `main`; wacht op akkoord Sam.
+- `fase-side` = `main` (live).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -90,15 +90,16 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 ## Minikaart herzien (LIVE 7 dec, wens Sam)
 - `map.js` `miniTick`: afgeronde vierkante kaart (136 px) net onder de HUD (positie gemeten), kijkrichting boven (zacht gevolgd), jij als rode pijl in het midden, noorden als bolletje op de rand. Doel = route (*Walk there*) of anders `trackedPlace()` (gevolgde Vorgang), met randpijl en strook „naam · afstand m“. Strook met de straat waar je loopt (`streetAt`). Knop +/− (3 zoomstanden), tik = stadsplan (`openPlan`). Verborgen tijdens 3D-acties.
 
-## Zijmissies stapelen (GEBOUWD 7 dec, `fase-side`, wacht op akkoord Sam)
+## Zijmissies stapelen (LIVE 7 dec, akkoord Sam)
 - Wens: tijdsprongen te groot voor het aantal missies; je was alleen nog bezig met missies omdat ze verliepen. Nu zoals in andere games: zijmissies stapelen op.
 - `questsStart` (`qengine.js`): zijmissies zonder `once` blijven open tot het eind van hun Akte (geen 3-maandengrens meer); bij een nieuwe Akte gaan ze „to the archive unfinished“, tenzij `carry: true` (voor een zijmissie die ook in de volgende Akte past; nog geen enkele). `once` (canary, t5a, vol5, vol6) en hoofdmissies sluiten na hun maand zoals voorheen.
 - Hoogstens `SIDE_NEW` = 2 nieuwe flexibele zijmissies per maand; de rest wacht in `S.sideWait` (briefing: „… on Kessler's desk, comes to you next month“). Een vervolg waarvan de `cond` nog niet klopt (eerste deel nog open), wacht ook, binnen de Akte. In de laatste maand van een Akte komt alles wat wacht erbij.
 - Getest: bot I/II/III 40 beurten zonder fouten; alleen de datumgebonden `vol5`/`vol6` (en in Akte I twee `once`) sloten zonder resultaat.
+- `carry` bewust nergens aan (besluit 7 dec): alle bestaande zijmissies hangen aan hun jaar (brief van 1962, bananen 1976, flat leeg sinds 1975, verhaalscènes van HA XX). Tussen de Aktes zitten 14 en 6 jaar; doorlopen breekt de geschiedenis. Alternatief: bij de Akte-overgang per onafgemaakte zijmissie één regel „what became of it“ in het tussenstuk (schrijven + historicus-pass).
 - Briefing: open zijmissies als „Waiting“ (max. 3, daarna „…and n more, none of them has a deadline“). Maandrapport: fate-tekst „No deadline“ / „Last month of this Akte“.
 
 ## Volgende fase
-1. Akkoord Sam → `fase-side` `--ff-only` naar `main`, push, Vercel READY. Sam speelt de 3D-acties, het kantoor en de minikaart op de iPhone en geeft feedback.
+1. Sam speelt de 3D-acties, het kantoor en de minikaart op de iPhone en geeft feedback.
 2. Gevolg van sporen bij huiszoeking (`S.tunnel.traces`) in de missies schrijven (schrijfbijbel + historicus-pass).
 3. F5.6 formulier op tijd; *25 metres*, *Cocci* (gebruikt `lead`, `measure`, `photo`, `form`) en *The cast* schrijven + historicus-pass.
 4. Na F5: **fase G (graphics)**, plan in ROADMAP (G1 licht + G2 nabewerking eerst; three.js blijft).
