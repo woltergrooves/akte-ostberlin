@@ -10,45 +10,53 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Na de push met de Vercel-tools (list_deployments) controleren dat productie `READY` is; alleen de hoofdlink geven.
 - Doelapparaat: iPhone/iPad Safari.
 - **Taal: de game is volledig Engels** (Britse spelling). Alleen Duitse periodetermen en echte citaten blijven Duits. **Geen Duits dat als Nederlands leest.** Code-commentaar mag Nederlands. Met Sam communiceren in het Nederlands.
-- Repo moet als bron aan de sessie gekoppeld zijn om te kunnen pushen (`add_repo` met push). Geen force-push (wordt geweigerd); alleen fast-forward.
+- Repo moet als bron aan de sessie gekoppeld zijn om te kunnen pushen (`add_repo` met push; clone met `--depth 50 --no-single-branch` om de branches te zien). Geen force-push (wordt geweigerd); alleen fast-forward. Branches (niet `main`) mogen zonder akkoord gepusht worden om werk te bewaren.
 - Sam let op zijn gebruikslimiet: kort antwoorden, aan het eind een korte prompt voor de volgende chat.
-- **Wens Sam (7 dec)**: zijmissies moeten echte missies zijn: grappige taken en doorlopende questketens met een vaste cast, met spel in 3D (volgen, afluisteren, zoeken, afgeven), niet alleen losse kaartjes. **Alles moet historisch kloppen.**
-- **Wens Sam (7 dec, later)**: eerst het fundament herbouwen (fase F, `claude/akte-fundament.md`), daarna Q3 afmaken. Besluiten: manpower/quota als gereedschap in missies; bureaulaag gecombineerd als zijklussen (*Free time*); beurt = maand met tijdsprongen.
+- **Wens Sam (7 dec)**: zijmissies = echte missies met vaste cast en spel in 3D. **Alles moet historisch kloppen.** Eerst het fundament (fase F, `claude/akte-fundament.md`), daarna Q3 afmaken.
 
-## Bestanden
-- `index.html` (importmap, laadscherm, nav met **Dienstbuch**), `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
-- `js/data.js` (`CHAPTERS`, `TURNS` 41 beurten, rangen, `BUILDINGS` + `ERA_B` per Akte, `STORY_PEOPLE`, `generatePeople`, `ROLES`, `TRAITS`, `NEWS`, …), `js/events.js` (`STORY`, `CONDITIONAL`, `ROLE_TWIST`, `ROLE_SCENES`), `js/lexicon.js`.
-- `js/quest.js` (Q0–Q3): `QUESTS`, `QEV`, `PLACES`, `SEARCH`, `LISTEN`, `SHADOW`, `NIGHT`, `DEAD`, `KID`/`kidOf`, `KEEPERS`, `chooseKeeper`, `clue`, `tunnelLines`, `TAPES`, `akte3Lines`.
-- `js/game.js`: regels, interface, `envFor()`, `evView()`, `briefing()`, `finish()`, blok „Q0: QUEST-MOTOR + DIENSTBUCH“ (r. ±940, `questTapes()`), blok „F1: ÉÉN GIDS“ (`questScene()`, `deskItems()`, `freeItems()`, **F2: `HELP`, `helpKey()`, `helpFor()`**, `guideTop()`, `guideSections()`, `updateCoach()`), `boot()`.
-- `js/mole.js` (R5): mol IM „Rimbaud“, zijlijn `m_<scène-id>` in het Dienstbuch.
-- `js/world.js` + modules (zie repo), `js/walk.js` (joystick linkerhelft, slepen rechts). Kantoor-tappables: `telefoon`, `typemachine`, `dossiers`, `kalender`, `krant`, `onderzoek`, `gezin`, `kartotheek` (label-id `o:<key>`). `assets/models/`: 19 `.glb`. `cd tools && npm i` eerst.
+## Branches (7 dec)
+- `main` = `8001ded` (F0 live: testbot, save-versies, module-split). Vercel READY.
+- `fase-F3b` (vanaf main): **F3 opnieuw op de modules, klaar en getest**. Wacht op akkoord Sam voor `main` (`--ff-only`). Oude `fase-F3` (`e0501fd`) vervalt.
 
-## Quest-motor (Q0, uitgebreid in Q2/F2)
-- Vorgang: `id, kind main|side, line, from, title, dienst, tease, start, cond(S), story, steps[]`. `story: <id>` = alleen starten als die scène deze beurt komt.
-- Stapsoorten: `story`, `go`, `talk`, `card` (`office` = typemachine), `listen`, `search`, `night`, `shadow`, `drop`, `tapes`. `opt`, `auto`. Stapvelden mogen functies van `S` zijn. `A.qEnd(id)` sluit een Vorgang na een „nee“.
-- **F2-stapvelden**: `help` (eigen uitlegregel), `phone: true` (telefoonstap; strook wijst het telefoon-label aan, opnemen opent de scène), `tap: true` (geen automatische aankomst; speler tikt het naamlabel), `hk` (eigen help-sleutel).
-- State: `S.quests[id] = {s, t, done, lapsed, short}`, `S.track`, `S.qAuto`, `S.tunnel`, `S.own = {keeper, clues[], guess}`, `S.helpSeen`.
+## Bestanden (na de split)
+- `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
+- Gegevens: `js/data.js`, `js/events.js`, `js/lexicon.js`, `js/quest.js` (QUESTS, QEV, PLACES, LISTEN, SHADOW, NIGHT, TAPES, …), `js/mole.js`, `js/rpg.js`, `js/life.js`, `js/spots.js`.
+- Spel (was één game.js van 2450 regels):
+  - `state.js`: `S`, `world`, constanten (SAVE, QUOTA, CODES, ENDINGS), helpers (`$`, `esc`, `P`, `rand`, `clamp`, …), RPG-helpers, prikbord-logica, eigen dossier, `A` (helpers voor life/spots), `SAVE_V`/`MIGRATE`/`save()`/`load()`.
+  - `turn.js`: `enterChapter`, `interlude`, `newGame`, `startTurn`, satire, `envFor`, `briefing`, maandtikken (IM, bugs, taps, vluchten).
+  - `rules.js`: onderzoeken, gebeurtenissen (`applyE`, `openEvent`, `chooseEvent`), shredder 1989, `ACT` (acties), `accuse`, `endTurn`, `teaser`, `advance`, `review`.
+  - `ending.js`: `finish`. `qengine.js`: quest-motor + stap-spellen (listen/search/tapes/drop/shadow/night) + F3 (beurtmodel, maandrapport, teams). `dienstbuch.js`: Dienstbuch + F1/F2-gids (`guideTop`, `HELP`, `updateCoach`, `coachStep`, intro).
+  - `ui.js`: `refresh`, sheet/modal/toast, persoon/gebouw, `setMode`, `showTitle`, view-keuze, `confirmEnd`. `kartei.js`: kartotheek, inbox, zaak, gezin, kalender, telefoon, Kaderakte. `wijk.js`: wandelaars, praten, verhoor. `interior.js`: binnenruimtes, Treff, kantoor (prikbord, kistje, radio, krant), handboek. `map.js`: spots, stadsplan, minikaart, route.
+  - `game.js`: alleen imports, mol-scènes in STORY, `boot()`.
+- **Regel voor gedeelde staat**: `let`-variabelen zijn live exports; lezen mag overal, **toewijzen alleen via de setter** in de eigen module: `setS`, `setWorld`, `setEvCtx` (state), `setWalkTurn` (ui), `setIX` (interior), `setWayP` (map). Nieuwe functie: in de juiste module zetten, exporteren, en importeren waar nodig (cirkelimports zijn ok, zolang er geen bovenste-niveau-code is die bij het laden functies uit andere modules aanroept).
+- `js/world.js` (1727, één `createWorld`-closure met ±100 gedeelde variabelen) is **bewust niet gesplitst**. Nieuwe 3D-missiecode in F5 in een eigen module (zoals `hands.js`, `anim.js`) met een klein ctx-object.
+- `js/walk.js`, overige 3D-modules. `assets/models/`: 19 `.glb`. `cd tools && npm i` eerst.
 
-## De gids (F1 + F2)
-- De strook onderaan = bovenste punt van het Dienstbuch (`guideTop()`): gevolgde Vorgang → open hoofdstap → *On your desk* → *Free time* → *Month done*. CSS-klasse op `#coach` = soort (`quest|desk|free|end`).
-- Onder een queststap staat een uitlegregel (`.chelp`) zolang die mechaniek nog nooit is afgerond (`S.helpSeen[helpKey]`, gezet in `qAdvance`).
-- T1 (5 stappen): telefoon → centrale leest de telex voor (`telex61`, via telefoon) → `go` Bernauer Straße → op Thomas tikken (`t1`) → Pohl op de trap (`t1pohl`) → rapport typen (`t1rep`, oude telex-keuzes, flag `moodLie61`). ‘How to play’ (Einweisung p.2) ingekort.
+## Quest-motor (Q0, uitgebreid in Q2/F2/F3)
+- Vorgang: `id, kind main|side, line, from, title, dienst, tease, start, cond(S), story, steps[]`, `once` (F3: datumgebonden, loopt niet door).
+- Stapsoorten: `story`, `go`, `talk`, `card` (`office`), `listen`, `search`, `night`, `shadow`, `drop`, `tapes`. `opt`, `auto`, `help`, `phone`, `tap`, `hk`. `A.qEnd(id)` sluit een Vorgang na een „nee“.
+- State: `S.quests[id] = {s, t, done, lapsed, short}`, `S.track`, `S.qAuto`, `S.tunnel`, `S.own`, `S.helpSeen`, `S.v` (saveversie), `S.mlog` (gesloten deze maand), `S.lapsedNow`.
 
-## Q3 (Akte III) — WIP, staat op `main`
-- 7 dec op F1 gerebased en gepusht (`67240ad`, Vercel READY). Getest: Akte III V1–V7 + einde, geen fouten. (Branch `fase-q3` op GitHub is nog de versie vóór de rebase.)
-- Inhoud: hoofdlijn V1–V7, zijlijnen The Volunteers 4–6, The golden house number, Contract workers, stapsoort `tapes`, epiloog `akte3Lines`. Historicus-pass verwerkt. Nog te doen: aanpassen aan het nieuwe beurtmodel (F3).
+## F3 (op `fase-F3b`)
+- Alle F3-functies in `qengine.js`: `SIDE_MONTHS`, `TEAM_K`, `mainsInPlan`, `briefOrders`, `questTeam`, `monthReport`. `repDone` in `rules.js` (`endTurn`). `SAVE_V` 2, `MIGRATE[1]` = maandlog + Plan ophogen met de hoofdmissies van de rest van het jaar.
+- Maand = briefing → vrij spelen → maandrapport. Briefing toont *This month* en opent het Dienstbuch.
+- Zijmissies lopen door binnen dezelfde Akte, hoogstens 3 maanden; `once` op canary, t5a, vol5, vol6. Sluiten zichtbaar (briefing, Dienstbuch „closed without result“, Service record).
+- Maandrapport: per gesloten Vorgang *Report it* / *Leave it out*; Plan = basis + hoofdmissies van het jaar; *Round up the figures*.
+- Manpower: *Send a team · 1 MP* bij luister- en schaduwstappen (Abteilung VIII, geen XP, schaduwen 30% kwijt). Bot-optie `TEAM=1` werkt.
 
 ## Werkwijze
-1. Repo clonen, branch per fase.
-2. Testen: `/tmp/akt/sync.sh` (kopie site naar `/tmp/akt/site` + `window.__akg = {S, newGame, save, setMode, endTurn, closeModal, closeSheet, coach, guideTop, updateCoach, questDo, qStepOf}` aan einde game.js; serveren met `python3 -m http.server 8765` in die map) en `node /tmp/akt/run.mjs <beurten> [hoofdstuk]` (Playwright `/opt/npm-tools/node_modules/playwright/index.mjs`, `/usr/bin/google-chrome --use-gl=swiftshader --enable-unsafe-swiftshader --no-sandbox`, three via `ctx.route` naar `npm pack three@0.160.0` uitgepakt in `/tmp/akt/package`; start via sessionStorage `akte-fresh` = `{mods:[],ch}`). De bot volgt de strook (`coach.go()`); blijft een queststap twee keer gelijk, dan `questDo` (simuleert aankomst/tikken). Modals: sla knoppen met `.on` over; bij `tapes` woordknoppen aftikken, dan `#nx`. Free time → *End turn*. `KEEP=1` houdt de bot in dienst (gunst/resultaten). Scripts opnieuw maken in een nieuwe sessie.
-3. Commit, `--ff-only` in `main`, push (`-c push.negotiate=true`) — **eerst Sam om akkoord vragen**. ROADMAP en dit bestand bijwerken.
+1. Repo clonen (`add_repo` push), juiste branch.
+2. Testen: `sh tools/bot/sync.sh`, dan `cd /tmp/akt/site && python3 -m http.server 8765 &`, dan `cd tools && node bot/run.mjs <beurten> [akte]` met env `KEEP=1`, `TEAM=1`, `SKIPSIDE=1`. Akte I/II/III parallel op de achtergrond naar bestanden (±15 min). De bot meldt `STUCK`/`MODAL STUCK`.
+3. Commit, `--ff-only` in `main`, push (`-c push.negotiate=true`) — **eerst Sam om akkoord vragen**. ROADMAP en dit bestand bijwerken (repo `HANDOFF.md` en projectdoc gelijk houden).
 4. Vercel `READY` controleren, alleen de hoofdlink.
 5. Schrijven volgens de schrijfbijbel: opzet → tekst → redactie → historicus-pass (aparte agent) → bouwen.
 
 ## Status (klaar)
-- Fase 1 t/m 5g-2, R1–R5, visie-fase. Q0 + Q1 (79a2afe). Q1-nazorg + Q2 (7e0a471). F1 · één gids (10ad516). Q3-WIP (67240ad, live).
-- F2 · tutorial = T1 (b43ede0) + F2b · paneel altijd onder infobalk en strook (`fitSheet()` meet onderkant `#hud`/`#coach` → CSS-var `--sheetTop`; `.chelp` verborgen bij open paneel) — beide live (4eb11f8).
+- Fase 1 t/m 5g-2, R1–R5, visie-fase. Q0–Q2. F1. Q3-WIP (live). F2 + F2b (live).
+- **F0 live** (7 dec, `main` 8001ded, Vercel READY).
+- **F3 op `fase-F3b`**, getest met bot (KEEP=1 TEAM=1): Akte I t/m 30 beurten, Akte II en III tot het einde, geen fouten; elke maand een rapport, teams ingezet. Migratie v1 → v2 getest (Plan 1961: 4 → 6, gelijk aan nieuw spel).
 
 ## Volgende fase
-1. **F3 · beurtmodel** (beurt = maand met tijdsprongen), daarna F4 (Dienstbuch als hub) en F5 (missie-acties in 3D) volgens `claude/akte-fundament.md`. Q3 meenemen in F3.
-2. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+1. **F3 (`fase-F3b`) naar `main`** na akkoord Sam (`--ff-only`), Vercel READY.
+2. F4 (Dienstbuch als hub), F5 (missie-acties in 3D, eigen module naast world.js) volgens `claude/akte-fundament.md`.
+3. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
