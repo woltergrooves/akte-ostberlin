@@ -26,11 +26,25 @@ const QAPI = { inbox: (k, title, text) => inbox(k, title, text) };
 // begin van een beurt: oude open Vorgänge verlopen, nieuwe beginnen
 function questsStart() {
   if (!S.quests) S.quests = {}; if (!S.tunnel) S.tunnel = {}; if (!S.own) S.own = { keeper: chooseKeeper(S), clues: [], guess: null };
-  // F3: een zijmissie loopt door (zelfde Akte, hoogstens SIDE_MONTHS maanden); anders zichtbaar gesloten
+  // Zijmissies stapelen op (wens Sam, 7 dec): zonder datum (`once`) blijven ze open tot het eind van hun Akte, zodat je
+  // zelf kiest wanneer. Bij een nieuwe Akte gaan ze onafgemaakt naar het archief, tenzij `carry` (past ook in de volgende Akte).
+  // Datumgebonden zijmissies (`once`) en hoofdmissies sluiten zoals voorheen na hun maand.
   qActive().forEach(d => { const s = qState(d.id); if (s.t >= S.t) return;
-    if (d.kind === "side" && !d.once && TURNS[s.t].ch === turn().ch && S.t - s.t < SIDE_MONTHS) return;
-    s.done = true; s.lapsed = true; s.at = S.t; (S.lapsedNow = S.lapsedNow || []).push(d.id); svc("report", `Vorgang „${d.title}“ closed without result.`); });
-  QUESTS.forEach(d => { if (d.from === turn().key && !qState(d.id) && (!d.cond || d.cond(S)) && (!d.story || storyQueued(d.story))) { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); } });
+    if (d.kind === "side" && !d.once && (TURNS[s.t].ch === turn().ch || d.carry)) return;
+    s.done = true; s.lapsed = true; s.at = S.t; (S.lapsedNow = S.lapsedNow || []).push(d.id);
+    svc("report", TURNS[s.t].ch !== turn().ch ? `Vorgang „${d.title}“ went to the archive unfinished.` : `Vorgang „${d.title}“ closed without result.`); });
+  // nieuwe zijmissies: hoogstens SIDE_NEW per maand; de rest wacht een maand (niet bij datumgebonden of verhaalgebonden,
+  // en in de laatste maand van een Akte komt alles wat nog wacht erbij)
+  const wait = S.sideWait = (S.sideWait || []).filter(id => { const d = qDef(id); return d && !qState(id) && TURNS[turnIndex(d.from)] && TURNS[turnIndex(d.from)].ch === turn().ch; });
+  const flexD = d => d.kind === "side" && !d.once && !d.story, ok = d => !d.cond || d.cond(S);
+  const fresh = QUESTS.filter(d => d.from === turn().key && !qState(d.id) && !wait.includes(d.id) && (flexD(d) || ok(d)) && (!d.story || storyQueued(d.story)));
+  const begin = d => { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); };
+  fresh.filter(d => !flexD(d)).forEach(begin);
+  // flexibele zijmissies: eerst wat al wachtte; een vervolg waarvan het eerste deel nog open staat, wacht ook (binnen de Akte)
+  const flex = [...wait.map(qDef), ...fresh.filter(flexD)];
+  const last = TURNS[S.t + 1] ? TURNS[S.t + 1].ch !== turn().ch : true;
+  S.sideWait = []; let n = 0;
+  flex.forEach(d => { if (!ok(d)) { if (!last) S.sideWait.push(d.id); return; } if (n < SIDE_NEW || last) { n++; begin(d); } else S.sideWait.push(d.id); });
   // verhaalstap waarvan de scène al weg is (bv. na laden): doorschuiven
   qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && !storyQueued(st.ev)) qAdvance(d.id, true); });
   if (!S.track || !qStepOf(S.track)) S.track = (qActive().find(d => d.kind === "main") || {}).id || null;
@@ -304,7 +318,8 @@ function questNight(id) {
 }
 
 // ===================== F3: BEURTMODEL (maand = briefing → vrij spelen → rapport) =====================
-const SIDE_MONTHS = 3;            // zo lang blijft een zijmissie open binnen dezelfde Akte
+const SIDE_MONTHS = 3;            // (oud) niet meer gebruikt voor verlopen: zijmissies blijven open binnen hun Akte
+const SIDE_NEW = 2;               // zoveel nieuwe zijmissies per maand; de rest wacht een maand
 const TEAM_K = ["listen", "shadow"]; // stappen die je aan Abteilung VIII (Beobachtung) kunt geven
 // hoofdmissies van dit jaar tot en met de jaarbeoordeling: die tellen mee in het Plan
 function mainsInPlan() {
@@ -317,7 +332,9 @@ function briefOrders() {
   const act = qActive(), nw = act.filter(d => qState(d.id).t === S.t), cont = act.filter(d => qState(d.id).t < S.t), gone = (S.lapsedNow || []).map(qDef).filter(Boolean);
   if (!nw.length && !cont.length && !gone.length) return { h: "", n: 0 };
   const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}</span></li>`;
-  return { n: nw.length, h: `<div class="kicker dbsec">This month</div><ul class="aufb">${nw.map(d => row(["New", "new"], d)).join("")}${cont.map(d => row(["Still open", "open"], d)).join("")}${gone.map(d => row(["Closed, no result", "gone"], d)).join("")}</ul>` };
+  const contM = cont.filter(d => d.kind === "main"), contS = cont.filter(d => d.kind !== "main"), more = contS.length > 3 ? contS.length - 3 : 0;
+  const wait = (S.sideWait || []).filter(id => { const d = qDef(id); return d && (!d.cond || d.cond(S)); }).length;
+  return { n: nw.length, h: `<div class="kicker dbsec">This month</div><ul class="aufb">${nw.map(d => row(["New", "new"], d)).join("")}${contM.map(d => row(["Still open", "open"], d)).join("")}${contS.slice(0, 3).map(d => row(["Waiting", "open"], d)).join("")}${more ? `<li class="muted">…and ${more} more side Vorgänge in the Dienstbuch. None of them has a deadline.</li>` : ""}${gone.map(d => row(["Closed, no result", "gone"], d)).join("")}</ul>${wait ? `<p class="note">${wait} more side ${wait > 1 ? "matters are" : "matter is"} on Kessler's desk. ${wait > 1 ? "They come" : "It comes"} to you next month.</p>` : ""}` };
 }
 // manpower als gereedschap: een stap laten doen door een team
 function questTeam(id) {
@@ -354,7 +371,7 @@ function monthReport(done) {
   const canPad = mr && mr <= 2 && S.res < q.res;
   if (!closed.length && !open.length && !rec.length && !canPad) return done();
   const pick = {}; closed.forEach(d => pick[d.id] = true); let pad = false;
-  const fate = d => turn().end ? "Goes to the archive unfinished when the Akte ends." : d.once ? "Tied to this month. After this it is closed without result." : S.t - qState(d.id).t >= SIDE_MONTHS - 1 ? "Last month. After this it is closed without result." : "Stays open. It carries over to next month.";
+  const fate = d => d.once ? "Tied to this month. After this it is closed without result." : d.carry ? "Stays open. It can wait, even into the next Akte." : (TURNS[S.t + 1] ? TURNS[S.t + 1].ch !== turn().ch : true) ? "Last month of this Akte. After this it goes to the archive unfinished." : "Stays open. No deadline: it waits until you have time.";
   const draw = () => modal(`<div class="kicker">Monatsbericht · ${esc(turn().label)}</div><h1>The monthly report</h1>
     <div class="report">Kessler reads these on Monday morning, with a red pencil. What goes in is on record. What stays out is your business, until somebody else writes it down.</div>
     ${closed.length ? `<div class="kicker dbsec">Closed this month · <span id="repn"></span></div><p class="note">Choose for each Vorgang separately.</p>${closed.map(d => `<div class="reprow"><b>${esc(d.title)}</b>${repSum(d)}<div class="choices row"><button class="ch${pick[d.id] ? " on" : ""}" data-r="${d.id}" data-v="1"><b>Report it</b><span>${d.kind === "main" ? "Counts for the Plan: +1 result" : "Kessler likes paperwork"}</span></button><button class="ch${pick[d.id] ? "" : " on"}" data-r="${d.id}" data-v="0"><b>Leave it out</b><span>${d.kind === "main" ? "Gaps get noticed" : "Nobody will miss it"}</span></button></div></div>`).join("")}` : ""}
@@ -382,4 +399,4 @@ function monthReport(done) {
 }
 
 
-export { SIDE_MONTHS, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };
+export { SIDE_MONTHS, SIDE_NEW, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };
