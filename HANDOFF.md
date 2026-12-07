@@ -15,8 +15,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Wens Sam (7 dec)**: zijmissies = echte missies met vaste cast en spel in 3D. **Alles moet historisch kloppen.** Eerst het fundament (fase F, `claude/akte-fundament.md`), daarna Q3 afmaken.
 
 ## Branches (7 dec)
-- `main` = `c3b4f43` (F0 + F3 + F4 + F5.1–F5.5 + maandrapport + minikaart live). Vercel READY.
-- `fase-F5` (vanaf main): F5.1 + F5.2 (live) + F5.3–F5.5 + maandrapport (live) + **kantoor afgewerkt (nog niet op `main`; wacht op akkoord Sam)**.
+- `main` = F0 + F3 + F4 + F5.1–F5.5 + maandrapport + minikaart + kantoor, alles live. Vercel READY.
+- `fase-F5` = `main` (alles live).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -81,15 +81,16 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Maandrapport** (wens Sam): keuze per Vorgang was wel los, maar niet zichtbaar; nu ■/□ + donkere knop, in-place (scrollstand blijft), teller „n of m to be reported“, en per Vorgang een samenvatting: opdracht (`dienst`) + wat je deed (`S.quests[id].log`, via `qNote`: keuzes in kaartjes, afluisteren, zoeken, schaduwen).
 - Getest: bot I/II/III (40 beurten, KEEP+TEAM) zonder fouten; `ops.mjs` alle listen:/search:-finds + measure + photo → klaar, *Give up* netjes, geen fouten; maandrapport-test met 3 Vorgänge (alle drie los te kiezen).
 
-## Kantoor afgewerkt (GEBOUWD 7 dec, `fase-F5`, wacht op akkoord Sam)
+## Kantoor afgewerkt (LIVE 7 dec, akkoord Sam)
 - **Raam = echt uitzicht**: `winTick` in `world.js` rendert de wijk (`D`) vanaf de Kreisdienststelle (`bGroups.mfs`, kant met de meeste open ruimte, 6,2 m hoog) om de 1,5 s naar `winRT`; alleen in het kantoor. Getekende stad (`cityTex/cityOld`) blijft als terugval.
 - Muren Raufaser (lichtgeel, vergeeld), lambrisering met planken + afdeklijst, plinten, schilderijlijst, kroonlijst; dagkanten + terrazzo-vensterbank + stores; gietijzeren radiator; opaalglazen plafondlamp; elektrische wandklok (echte tijd); Polstertür (kunstleer met knopen) met kozijn; wimpel *Kollektiv der sozialistischen Arbeit*; kapstok met jas en hoed.
 - Getest: schermafdrukken 1961/1983, bot Akte I 12 beurten zonder fouten.
+
 ## Minikaart herzien (LIVE 7 dec, wens Sam)
 - `map.js` `miniTick`: afgeronde vierkante kaart (136 px) net onder de HUD (positie gemeten), kijkrichting boven (zacht gevolgd), jij als rode pijl in het midden, noorden als bolletje op de rand. Doel = route (*Walk there*) of anders `trackedPlace()` (gevolgde Vorgang), met randpijl en strook „naam · afstand m“. Strook met de straat waar je loopt (`streetAt`). Knop +/− (3 zoomstanden), tik = stadsplan (`openPlan`). Verborgen tijdens 3D-acties.
 
 ## Volgende fase
-1. Akkoord Sam → kantoor (`fase-F5`) `--ff-only` naar `main`, push, Vercel READY. Sam speelt de 3D-acties en het kantoor op de iPhone.
+1. Sam speelt de 3D-acties, het kantoor en de minikaart op de iPhone en geeft feedback.
 2. Gevolg van sporen bij huiszoeking (`S.tunnel.traces`) in de missies schrijven (schrijfbijbel + historicus-pass).
 3. F5.6 formulier op tijd; *25 metres*, *Cocci* (gebruikt `lead`, `measure`, `photo`, `form`) en *The cast* schrijven + historicus-pass.
 4. Na F5: **fase G (graphics)**, plan in ROADMAP (G1 licht + G2 nabewerking eerst; three.js blijft).
