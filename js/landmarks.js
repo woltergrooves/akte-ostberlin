@@ -12,14 +12,27 @@ export function buildLandmark(g, kind, K) {
   const tree = (x, z, s = 1) => { g.add(cyl(0.12 * s, 0.16 * s, 1.6 * s, mat(0x4a3a2a), x, 0.8 * s, z, 6)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05 * s, 0), mat(0x3f5a2c)); c.position.set(x, 2.1 * s, z); c.castShadow = true; g.add(c); };
   const fence = (w, d) => { [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, 1], [w / 2, 0, d, 1]].forEach(([x, z, l, r]) => { const b = box(r ? 0.05 : l, 0.45, r ? l : 0.05, iron, x, 0.25, z); g.add(b); }); };
   if (kind === "park") {
-    flat(gravel, 6.2, 6.2); flat(grass, 5.2, 5.2, 0, 0, 0.03); fence(5.6, 5.6);
+    // F5.2: hek met twee poortjes (zuid bij x +0,6, noord bij x −1,0), anders kom je nooit bij een bank
+    flat(gravel, 6.2, 6.2); flat(grass, 5.2, 5.2, 0, 0, 0.03);
+    { const H = 2.8, G = 0.65, rail = (x0, x1, z) => g.add(box(x1 - x0, 0.45, 0.05, iron, (x0 + x1) / 2, 0.25, z));
+      rail(-H, 0.6 - G, H); rail(0.6 + G, H, H); rail(-H, -1.0 - G, -H); rail(-1.0 + G, H, -H);
+      [-H, H].forEach(x => g.add(box(0.05, 0.45, 2 * H, iron, x, 0.25, 0)));
+      [[0.6 - G, H], [0.6 + G, H], [-1.0 - G, -H], [-1.0 + G, -H]].forEach(([x, z]) => g.add(box(0.09, 0.7, 0.09, iron, x, 0.35, z))); }
     [[-1.9, -1.9], [1.9, -1.9], [-1.9, 1.9], [1.8, 1.4], [0.2, -2.1]].forEach(([x, z]) => tree(x, z, 1.1));
     flat(mat(0xd9c995), 1.6, 1.2, 1.2, -0.4, 0.04);                                     // zandbak
     g.add(box(0.9, 0.9, 0.9, mat(0x8a8a84), -0.6, 0.45, 0.4));                         // sokkel
     const fig = new THREE.Group(); const bronze = mat(0x3f4a3c);                          // Käthe Kollwitz, zittend
     fig.add(box(0.55, 0.5, 0.5, bronze, 0, 0.25, 0)); fig.add(box(0.5, 0.6, 0.35, bronze, 0, 0.75, -0.08)); fig.add(cyl(0.15, 0.15, 0.25, bronze, 0, 1.2, -0.05, 6));
     fig.position.set(-0.6, 0.9, 0.4); g.add(fig);
-    [[-2.5, 1.2], [2.5, -0.6]].forEach(([x, z]) => g.add(box(1.1, 0.4, 0.35, mat(0x6a4a30), x, 0.25, z)));   // banken
+    // banken langs het hek, met de rug naar de straat (west bij z 1,2 kijkt naar het oosten; oost bij de zandbak kijkt naar het westen)
+    { const wood = mat(0x6a4a30), legM = mat(0x2c302c);
+      [[-2.45, 1.2, 1], [2.45, -0.6, -1]].forEach(([x, z, sd]) => {
+        g.add(box(0.4, 0.05, 1.2, wood, x + sd * 0.02, 0.42, z));                       // zitting
+        g.add(box(0.05, 0.3, 1.2, wood, x - sd * 0.2, 0.68, z));                        // rugleuning
+        [-0.5, 0.5].forEach(dz => g.add(box(0.4, 0.42, 0.06, legM, x, 0.21, z + dz)));  // poten
+      });
+      g.add(cyl(0.2, 0.17, 0.6, mat(0x4a5a48), -2.45, 0.3, 2.25, 8));                 // prullenbak bij de westbank
+      g.add(cyl(0.2, 0.17, 0.6, mat(0x4a5a48), 2.45, 0.3, 0.45, 8)); }                // en bij de oostbank
   } else if (kind === "tower") {
     flat(grass, 6, 6);
     const brick = canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#8a4e3a"; c.fillRect(0, 0, w, h); c.strokeStyle = "#5e3426"; for (let y = 0; y < h; y += 8) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); for (let x = (y / 8) % 2 * 8; x < w; x += 16) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 8); c.stroke(); } } c.fillStyle = "#2a2622"; for (let k = 0; k < 4; k++) c.fillRect(10 + k * 30, 30, 9, 20); });

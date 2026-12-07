@@ -77,3 +77,12 @@ De twee open vragen kwamen zonder antwoord terug; gebouwd met deze aannames (mak
 - `qengine.js`: `opsFor()` + `opsNow()`; `questShadow` speelt 3D als er een route is, anders het kaartje.
 - Test: `tools/bot/ops.mjs` (390×844, sessionStorage `akte-ops-force=1`, `__akg.ops.cheat("auto", 4)`), schermafdrukken `$AKT/ops-*.png`.
 - Nog te doen voor schaduwen: routes voor `kid`/`fuchs` (Hochbahn ligt buiten de loopgrens x ±37), `vols` blijft kaartje (Friedrichstraße ligt buiten de wijk).
+
+## Stand F5.2 (afgeven + hond, `fase-F5`)
+- `js/ops.js`: `DROPS` (nu `spandau`, `vol3b`), `drop(def, done)`, `lead(def, done)`, `makeDog(THREE, col)`, gedeelde volgcode `stepTo`/`walkPath`. `hasOp("drop", ev)`; `vol4b` (kelder van het kantoor, buiten de wijk) blijft kaartje.
+- Afgeven: voorwerp in de rechterhand (`wardrobe.js`: `parcel`, `packet`, `jar`, `HELD`). Labels boven de bergplaatsen (tikken) + duimknop rechtsonder voor de dichtstbijzijnde plek. Verkeerde plek = droge opmerking. Neerleggen kan alleen als niemand kijkt: de **ABV** loopt om het hek en kijkt op de hoeken naar binnen (11 m), voorbijgangers 8 m; meter *Eyes on you*.
+- `spandau`: Kesslers zuster zit op de westbank; jij gaat naast haar zitten, daarna het kaartje (keuzes ongewijzigd). `vol3b`: koffie onder de oostbank, dan zitten en *Neues Deutschland* lezen (klok 11.00–11.05); Lotte II steekt de Sredzkistraße over, snuffelt, neemt het pak mee naar de Volunteers. Opstaan = de hond wacht.
+- **Hond aan de lijn** (`lead`, voor *Cocci*): volgt 1,3 m achter over jouw spoor, trekt naar bomen en lantaarnpalen (cilinders 1,4–3,8 m uit de scène), lijn max. 2,4 m, knop *Tug*, meter *Lead*. Nog geen missie; eerst *Cocci* schrijven + historicus-pass.
+- Wereld: `PL.pose`/`PL.y` (zitten) in `world.js`; `sit`-clip in `anim.js`; Kollwitzplatz kreeg twee poortjes in het hek (zuid x −18,4, noord x −20,0), echte banken langs het hek met rugleuning en prullenbakken (`landmarks.js`). Vroeger was het plein dicht.
+- *Give up* bij afgeven = gewoon het kaartje (geen „lost“: afgeven had nooit een faalstand).
+- Test: `node tools/bot/ops.mjs spandau|vol3b|lead` (env `SHOTS=n` = elke n s een schermafdruk).

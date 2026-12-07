@@ -26,7 +26,13 @@ const KINDS = {
   case: c => [[new THREE.BoxGeometry(0.075, 0.24, 0.32).translate(0, -0.2, 0), c], [new THREE.BoxGeometry(0.02, 0.05, 0.1).translate(0, -0.06, 0), 0x2a1f16], [new THREE.BoxGeometry(0.08, 0.02, 0.02).translate(0, -0.12, 0.08), 0xb8a060]],
   net: c => [[new THREE.IcosahedronGeometry(0.11, 1).scale(0.8, 1.1, 0.8).translate(0, -0.24, 0), c], [cyl(0.006, 0.006, 0.12, 4, -0.09), 0x3a3a3a]],
   bag: c => [[new THREE.BoxGeometry(0.06, 0.26, 0.24).translate(0, -0.24, 0), c], [new THREE.BoxGeometry(0.01, 0.1, 0.12).translate(0, -0.08, 0), c]],
+  // F5.2: wat je afgeeft. Pakje in krantenpapier (schoenendoos), pak koffie, weckpot met stofdoek, de krant om te lezen
+  parcel: c => [[new THREE.BoxGeometry(0.13, 0.12, 0.3).translate(0, -0.1, 0.03), c], [new THREE.BoxGeometry(0.132, 0.008, 0.302).translate(0, -0.07, 0.03), 0x3a3428], [new THREE.BoxGeometry(0.132, 0.122, 0.008).translate(0, -0.1, 0.06), 0x3a3428]],
+  packet: c => [[new THREE.BoxGeometry(0.07, 0.15, 0.1).translate(0, -0.09, 0.02), c], [new THREE.BoxGeometry(0.072, 0.04, 0.102).translate(0, -0.06, 0.02), 0xc8a040]],
+  jar: c => [[cyl(0.055, 0.055, 0.13, 10, -0.1, 0.02), c], [cyl(0.045, 0.045, 0.09, 8, -0.11, 0.02), 0xe0c040], [cyl(0.058, 0.058, 0.02, 10, -0.03, 0.02), 0x8a8a84]],
+  paper: c => [[new THREE.BoxGeometry(0.42, 0.3, 0.008).translate(0.18, 0.02, 0.12), c], [new THREE.BoxGeometry(0.4, 0.05, 0.009).translate(0.18, 0.13, 0.12), 0x2a2a2a]],
 };
+export const HELD = { parcel: 0xd8d0b8, packet: 0x7a2e22, jar: 0xc8d8d0, paper: 0xe4e0d2 };
 function piece(kind, col) {
   const key = kind + col; if (cache.has(key)) return cache.get(key);
   const geo = mergeGeometries(KINDS[kind](col).map(([g, c]) => colored(g, c))); geo.computeVertexNormals();

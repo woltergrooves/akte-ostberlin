@@ -812,4 +812,10 @@ ul.aufb li{padding:3px 0;border-bottom:1px dotted var(--paper3);font-size:.92em}
 #ops .opcue.on{opacity:1}
 #ops .ophat{pointer-events:auto;position:fixed;right:12px;bottom:calc(var(--sb) + 196px);background:var(--paper2);color:var(--ink)}
 #ops .ophat:disabled{opacity:.5;cursor:default}
+/* F5.2: afgeven en de hond */
+#ops .opdo{pointer-events:auto;position:fixed;right:12px;bottom:calc(var(--sb) + 196px);background:var(--gold);color:#111;display:none;max-width:52vw}
+#ops[data-mode=drop] .ophat,#ops[data-mode=lead] .ophat,#ops[data-mode=drop] .sight,#ops[data-mode=lead] .sight{display:none}
+#ops .opspots{position:fixed;inset:0;pointer-events:none}
+#ops .opspot{all:unset;pointer-events:auto;position:absolute;left:0;top:0;display:none;cursor:pointer;font:600 12px var(--head);letter-spacing:1.2px;text-transform:uppercase;background:rgba(18,20,15,.85);color:var(--paper);padding:7px 9px 6px;border:1px solid var(--gold);box-shadow:2px 2px 0 rgba(0,0,0,.45);white-space:nowrap}
+#ops .opspot.near{background:var(--gold);color:#111}
 body.ops #hud,body.ops #nav,body.ops #coach,body.ops #act,body.ops #viewBtn,body.ops #mini,body.ops #abar,body.ops #leave{display:none!important}

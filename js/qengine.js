@@ -170,6 +170,9 @@ function questTapes(id, st) {
 }
 // --- afgeven (Q0/Q2): iets achterlaten op een plek, dan het kaartje ---
 function questDrop(id, st) {
+  // F5.2: in 3D, als er een plek voor is (spandau, vol3b); anders het kaartje
+  const op = opsFor("drop", st.ev);
+  if (op) return op.run("drop", { find: st.ev, kicker: PLACES[stAt(st)] ? PLACES[stAt(st)].label : "Hand-over" }, () => { sfx.paper(); questCard(id, stEv(st)); });
   modal(`<div class="kicker">${esc(PLACES[stAt(st)] ? PLACES[stAt(st)].label : "Hand-over")}</div><h1>Hand-over</h1><div class="report">You have ${esc(qVal(st.item) || "it")} with you. Nobody is watching. Nobody is ever watching, until somebody is.</div><button class="next" id="nx">Put it down</button>`,
     m => m.querySelector("#nx").onclick = () => { closeModal(); sfx.paper(); questCard(id, stEv(st)); }, { lock: true, kind: "note" });
 }

@@ -1302,9 +1302,10 @@ export function createWorld(container, H, M = {}) {
       // GTA: camera draait langzaam mee achter de speler als je niet zelf kijkt
       if (PL.lookT < 0 && mag > 0.2) { let d = (PL.rot + Math.PI) - PL.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); PL.yaw += d * Math.min(1, dt * 0.9 * Math.abs(inp.y < 0 ? 1 : 0.35)); }
     }
-    player.position.set(PL.x, 0, PL.z); player.rotation.y = PL.rot;
+    player.position.set(PL.x, PL.y || 0, PL.z); player.rotation.y = PL.rot;
     const A = player.userData.A;
-    if (A) { const an = PL.speed > 2.4 ? "run" : PL.speed > 0.15 ? "walk" : "idle"; A.play(an, 0.2, an === "run" ? PL.speed / 3.6 : an === "walk" ? PL.speed / 0.95 : 1); A.update(dt); }
+    // F5.2: PL.pose (bv. "sit") zet ops.js tijdelijk; PL.y tilt de speler op een bank
+    if (A) { const an = PL.pose || (PL.speed > 2.4 ? "run" : PL.speed > 0.15 ? "walk" : "idle"); A.play(an, 0.2, an === "run" ? PL.speed / 3.6 : an === "walk" ? PL.speed / 0.95 : 1); A.update(dt); }
     else posePerson(player, PL.speed > 0.15 ? Math.sin(t * 8) * 0.6 : 0, false);
     // camera
     head.set(PL.x, 1.35, PL.z);

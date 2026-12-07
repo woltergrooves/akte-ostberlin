@@ -61,6 +61,13 @@ const POSES = {
       UpperLegL: [[AZ, h * 0.12]], UpperLegR: [[AZ, h * 0.12]],
       LowerLegL: [[AX, 0.12 + k(s) * 0.4]], LowerLegR: [[AX, 0.12 + k(-s) * 0.4]], Head: [[AX, s * 0.14]],
     }; } },
+  // F5.2: zitten (op een bank): dijen naar voren, knieën 90°, handen voor de buik (krant)
+  sit: { dur: 4.0, pose: ph => { const s2 = Math.sin(ph * TAU * 2);
+    return {
+      UpperLegL: [[AZ, 1.5]], UpperLegR: [[AZ, -1.5]], LowerLegL: [[AX, 1.5]], LowerLegR: [[AX, 1.5]],
+      UpperArmL: [[AX, -1.25], [AZ, -0.55]], UpperArmR: [[AX, -1.25], [AZ, 0.55]], LowerArmL: [[AZ, -1.0]], LowerArmR: [[AZ, 1.0]],
+      Chest: [[AX, s2 * 0.02]], Head: [[AX, 0.18], [AY, Math.sin(ph * TAU) * 0.12]],
+    }; } },
   // vegen (Subbotnik): beide armen naar voren, heen en weer, licht door de knieën
   sweep: { dur: 1.4, pose: ph => { const s = Math.sin(ph * TAU);
     return {
