@@ -6,7 +6,7 @@ import { KEEPERS, QUESTS, qDef } from "./quest.js";
 import { IX, enterInterior, treffView } from "./interior.js";
 import { caseView, inboxView, openKader } from "./kartei.js";
 import { wayP } from "./map.js";
-import { follow, mainPending, qActive, qState, qStepOf, qVal, questDo, stAt, trackedPlace } from "./qengine.js";
+import { follow, mainPending, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
 import { $, S, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
 import { closeModal, closeSheet, confirmEnd, modal, personView, rerender, setMode, sheet } from "./ui.js";
@@ -17,9 +17,9 @@ function openDienstbuch(tab) { if (!S) return; if (tab) dbTab = tab; sfx.paper()
 function qCard(d, active) {
   const s = qState(d.id), st = active && qStepOf(d.id), tracked = S.track === d.id;
   const steps = d.steps.map((x, i) => (i < s.s || s.done) && !(s.short && i >= s.s) ? `<li class="ok">${esc(qVal(x.txt))}</li>` : i === s.s && !s.done ? `<li class="now">${esc(qVal(x.txt))}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
-  const sa = stAt(st);
-  const btns = !st ? "" : `<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
-  return `<div class="vorgang${tracked && active ? " tracked" : ""}${d.kind === "side" ? " side" : ""}"><div class="kicker">${esc(d.line)}${s.lapsed ? " · let go" : ""}</div><h3>${esc(d.title)}</h3><p class="mono dline">${esc(qVal(d.dienst))}${d.id === "t6" && S.flags.timesFalse ? " Zugriff 01.00." : ""}</p><ul class="qsteps">${steps}</ul>${btns}</div>`;
+  const sa = stAt(st), team = st && TEAM_K.includes(st.k);
+  const btns = !st ? "" : `${team ? `<div class="acts one"><button class="act" data-team="${d.id}" ${S.mk ? "" : "disabled"}><b>Send a team · 1 MP</b><span>${S.mk ? "Abteilung VIII does it for you. Less careful, no credit." : "No manpower left this month."}</span></button></div>` : ""}<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
+  return `<div class="vorgang${tracked && active ? " tracked" : ""}${d.kind === "side" ? " side" : ""}"><div class="kicker">${esc(d.line)}${s.lapsed ? " · closed without result" : active && s.t < S.t ? ` · open since ${esc(TURNS[s.t].label)}` : ""}</div><h3>${esc(d.title)}</h3><p class="mono dline">${esc(qVal(d.dienst))}${d.id === "t6" && S.flags.timesFalse ? " Zugriff 01.00." : ""}</p><ul class="qsteps">${steps}</ul>${btns}</div>`;
 }
 const CAND = ["katrin", "kessler", "pohl", "gerd"];
 function dienstbuch(el) {
@@ -43,6 +43,7 @@ function dienstbuch(el) {
   el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.click(); rerender(); });
   el.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => follow(b.dataset.fw));
   el.querySelectorAll("[data-do]").forEach(b => b.onclick = () => questDo(b.dataset.do));
+  el.querySelectorAll("[data-team]").forEach(b => b.onclick = () => questTeam(b.dataset.team));
   el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); });
   if (gs) {
     el.querySelectorAll("[data-desk]").forEach(b => b.onclick = () => { closeSheet(); openEvent(gs.desk[+b.dataset.desk]); });

@@ -1,6 +1,6 @@
 // ===================== SPELSTAAT + HELPERS =====================
 // S en world zijn live exports: andere modules lezen ze direct, maar wijzigen ze alleen via setS()/setWorld().
-import { BUILDINGS, LINKS, NEEDS, RANKS, TRAITS, TURNS } from "./data.js";
+import { BUILDINGS, LINKS, NEEDS, RANKS, TRAITS, TURNS, turnIndex } from "./data.js";
 import { molNote } from "./mole.js";
 import { sfx } from "./audio.js";
 import { MEDALS, award } from "./meta.js";
@@ -174,10 +174,14 @@ function lifePending() { if (!S.life || !S.life.pend.length || S.queue.some(q =>
 
 // ---------- opslaan ----------
 // F0: saves krijgen een versienummer; oude saves worden stap voor stap omgezet (MIGRATE[n] zet n → n+1)
-const SAVE_V = 1;
+const SAVE_V = 2;
 const MIGRATE = {
   // 0 → 1: T1 werd in F2 de tutorial (5 nieuwe stappen). Een lopende T1 van vóór F2 begint opnieuw bij stap 1.
   0: s => { const q = s.quests && s.quests.t1; if (q && !q.done) { q.s = 0; if (s.queue) s.queue = s.queue.filter(x => !(x.src === "quest" && x.qid === "t1")); } },
+  // 1 → 2 (F3): maandlog voor het rapport; het Plan telt voortaan de hoofdmissies van het jaar mee (vanaf nu tot de beoordeling)
+  1: s => { s.mlog = s.mlog || []; s.lapsedNow = null; const T = TURNS[s.t]; if (!T || !s.quota) return;
+    const rv = TURNS.findIndex((t, i) => i >= s.t && t.y === T.y && t.review); if (rv < 0) return;
+    s.quota.res += QUESTS.filter(d => { const i = turnIndex(d.from); return d.kind === "main" && i >= s.t && i <= rv && TURNS[i] && TURNS[i].y === T.y; }).length; },
 };
 function migrate(s) {
   if (!s || typeof s !== "object") return null;

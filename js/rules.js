@@ -10,7 +10,7 @@ import { XP } from "./rpg.js";
 import { QEV, QUESTS } from "./quest.js";
 import { personAdvice } from "./dienstbuch.js";
 import { finish } from "./ending.js";
-import { auftragOpen, mainPending, qRunAuto, questOnChoice } from "./qengine.js";
+import { auftragOpen, mainPending, monthReport, qRunAuto, questOnChoice } from "./qengine.js";
 import { $, A, Bd, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
 import { interlude, mgUI, startTurn } from "./turn.js";
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
@@ -298,9 +298,11 @@ function accuse(p) {
 }
 
 // ---------- maand afsluiten ----------
+let repDone = -1; // F3: maandrapport al getypt in deze beurt
 function endTurn() {
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
   const mq = mainPending(); if (mq) return auftragOpen(mq);
+  if (repDone !== S.t) return monthReport(() => { repDone = S.t; endTurn(); });
   const c = S.case;
   if (c) { c.turns--; if (c.turns <= 0) { S.case = null; applyE({ g: -6, o: 4 }); inbox("warn", "Case unsolved", `${INCIDENTS[c.tmpl].t}: the culprit was never found. Kessler makes a note of it. (Favour −6)`); } }
   if (checkOver()) return;

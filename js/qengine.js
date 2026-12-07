@@ -1,13 +1,14 @@
 // ===================== QUEST-MOTOR (Q0–Q3) + stap-spellen =====================
-import { turnIndex } from "./data.js";
+import { turnIndex, TURNS } from "./data.js";
 import { sfx, stopRing } from "./audio.js";
 import { eavesdrop } from "./leisure.js";
 import { LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
 import { helpKey } from "./dienstbuch.js";
 import { closePlan, setWayP, walkThere, wayP } from "./map.js";
-import { applyE, chips, ev, openEvent, sub } from "./rules.js";
+import { applyE, chips, ev, openEvent, spend, sub } from "./rules.js";
 import { $, A, R, S, deed, esc, gainXP, inbox, save, setEvCtx, svc, turn, world } from "./state.js";
-import { closeModal, closeSheet, modal, refresh, setMode, toast } from "./ui.js";
+import { closeModal, closeSheet, flash, modal, refresh, setMode, toast } from "./ui.js";
+import { monthsToReview } from "./turn.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -24,7 +25,10 @@ const QAPI = { inbox: (k, title, text) => inbox(k, title, text) };
 // begin van een beurt: oude open Vorgänge verlopen, nieuwe beginnen
 function questsStart() {
   if (!S.quests) S.quests = {}; if (!S.tunnel) S.tunnel = {}; if (!S.own) S.own = { keeper: chooseKeeper(S), clues: [], guess: null };
-  qActive().forEach(d => { if (turnIndex(d.from) < S.t) { const s = qState(d.id); s.done = true; s.lapsed = true; s.at = S.t; } });
+  // F3: een zijmissie loopt door (zelfde Akte, hoogstens SIDE_MONTHS maanden); anders zichtbaar gesloten
+  qActive().forEach(d => { const s = qState(d.id); if (s.t >= S.t) return;
+    if (d.kind === "side" && !d.once && TURNS[s.t].ch === turn().ch && S.t - s.t < SIDE_MONTHS) return;
+    s.done = true; s.lapsed = true; s.at = S.t; (S.lapsedNow = S.lapsedNow || []).push(d.id); svc("report", `Vorgang „${d.title}“ closed without result.`); });
   QUESTS.forEach(d => { if (d.from === turn().key && !qState(d.id) && (!d.cond || d.cond(S)) && (!d.story || storyQueued(d.story))) { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); } });
   // verhaalstap waarvan de scène al weg is (bv. na laden): doorschuiven
   qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && !storyQueued(st.ev)) qAdvance(d.id, true); });
@@ -34,7 +38,7 @@ function qAdvance(id, quiet) {
   const d = qDef(id), s = qState(id); if (!s || s.done) return;
   const was = d.steps[s.s]; if (was) (S.helpSeen = S.helpSeen || {})[helpKey(was)] = 1;
   s.s++;
-  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) toast(`<b>Vorgang closed:</b> ${esc(d.title)}`); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
+  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) (S.mlog = S.mlog || []).push(id); if (!quiet) toast(`<b>Vorgang closed:</b> ${esc(d.title)}`); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
   else if (d.steps[s.s].auto) S.qAuto = id;
   if (!quiet) { save(); refresh(); }
 }
@@ -251,4 +255,75 @@ function questNight(id) {
   draw();
 }
 
-export { QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, questTapes, questDrop, questShadow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };
+// ===================== F3: BEURTMODEL (maand = briefing → vrij spelen → rapport) =====================
+const SIDE_MONTHS = 3;            // zo lang blijft een zijmissie open binnen dezelfde Akte
+const TEAM_K = ["listen", "shadow"]; // stappen die je aan Abteilung VIII (Beobachtung) kunt geven
+// hoofdmissies van dit jaar tot en met de jaarbeoordeling: die tellen mee in het Plan
+function mainsInPlan() {
+  const y = turn().y, rv = TURNS.findIndex((t, i) => i >= S.t && t.y === y && t.review);
+  if (rv < 0) return 0;
+  return QUESTS.filter(d => d.kind === "main" && TURNS[turnIndex(d.from)] && TURNS[turnIndex(d.from)].y === y && turnIndex(d.from) >= S.t && turnIndex(d.from) <= rv).length;
+}
+// briefing: wat er deze maand op je wacht
+function briefOrders() {
+  const act = qActive(), nw = act.filter(d => qState(d.id).t === S.t), cont = act.filter(d => qState(d.id).t < S.t), gone = (S.lapsedNow || []).map(qDef).filter(Boolean);
+  if (!nw.length && !cont.length && !gone.length) return { h: "", n: 0 };
+  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}</span></li>`;
+  return { n: nw.length, h: `<div class="kicker dbsec">This month</div><ul class="aufb">${nw.map(d => row(["New", "new"], d)).join("")}${cont.map(d => row(["Still open", "open"], d)).join("")}${gone.map(d => row(["Closed, no result", "gone"], d)).join("")}</ul>` };
+}
+// manpower als gereedschap: een stap laten doen door een team
+function questTeam(id) {
+  const st = qStepOf(id); if (!st || !TEAM_K.includes(st.k)) return;
+  if (!spend(1)) return;
+  closeSheet(); deed("team"); sfx.telex && sfx.telex(4);
+  let how = "", txt;
+  if (st.k === "listen") {
+    if (!st.find) S.tunnel.heard = 2; else (S.tunnel.heardQ = S.tunnel.heardQ || {})[st.find] = 2;
+    txt = "Two men from Abteilung VIII sat at the bar all evening and drank on expenses. Their notes are thin, typed on the wrong form and signed twice. But they are notes.";
+  } else {
+    how = R() < 0.7 ? "win" : "lost";
+    S.tunnel.shadow = S.tunnel.shadow || {}; S.tunnel.shadow[st.find] = how;
+    if (st.find === "postman") S.tunnel.shadowOk = how === "win";
+    txt = how === "win" ? "Abteilung VIII sends a Beobachtungsbericht: times, tram numbers, a sketch of a doorway. Correct to the minute. Nobody saw them, they write." : "Abteilung VIII sends a Beobachtungsbericht. It ends at a tram stop: ‘Target boarded the tram. Pursuit not possible: the next tram was full.’";
+  }
+  svc("team", `Manpower to Abteilung VIII: ${qDef(id).title}.`);
+  save(); refresh();
+  modal(`<div class="kicker">Abteilung VIII · Beobachtung</div><h1>${how === "lost" ? "Lost" : "Report received"}</h1><div class="report">${esc(txt)}</div><button class="next" id="nx">Continue →</button>`,
+    m => m.querySelector("#nx").onclick = () => { closeModal(); if (st.k === "listen" && st.ev) return questCard(id, stEv(st)); qAdvance(id); qRunAuto(); }, { lock: true, kind: "note" });
+}
+// het maandrapport: wat je meldt en wat je weglaat
+function monthReport(done) {
+  const closed = [...new Set(S.mlog || [])].map(qDef).filter(d => d && !qState(d.id).lapsed);
+  const open = qActive().filter(d => d.kind === "side");
+  const rec = (S.service || []).filter(x => x.t === S.t && ["arrest", "im", "case"].includes(x.k)).slice(-3);
+  const mr = monthsToReview(), q = S.quota;
+  const short = () => S.res + closed.filter(d => d.kind === "main" && pick[d.id]).length < q.res;
+  const canPad = mr && mr <= 2 && S.res < q.res;
+  if (!closed.length && !open.length && !rec.length && !canPad) return done();
+  const pick = {}; closed.forEach(d => pick[d.id] = true); let pad = false;
+  const fate = d => turn().end ? "Goes to the archive unfinished when the Akte ends." : d.once ? "Tied to this month. After this it is closed without result." : S.t - qState(d.id).t >= SIDE_MONTHS - 1 ? "Last month. After this it is closed without result." : "Stays open. It carries over to next month.";
+  const draw = () => modal(`<div class="kicker">Monatsbericht · ${esc(turn().label)}</div><h1>The monthly report</h1>
+    <div class="report">Kessler reads these on Monday morning, with a red pencil. What goes in is on record. What stays out is your business, until somebody else writes it down.</div>
+    ${closed.length ? `<div class="kicker dbsec">Closed this month</div>${closed.map(d => `<div class="reprow"><b>${esc(d.title)}</b><div class="choices row"><button class="ch${pick[d.id] ? " on" : ""}" data-r="${d.id}" data-v="1"><b>Report it</b><span>${d.kind === "main" ? "Counts for the Plan: +1 result" : "Kessler likes paperwork"}</span></button><button class="ch${pick[d.id] ? "" : " on"}" data-r="${d.id}" data-v="0"><b>Leave it out</b><span>${d.kind === "main" ? "Gaps get noticed" : "Nobody will miss it"}</span></button></div></div>`).join("")}` : ""}
+    ${rec.length ? `<div class="kicker dbsec">Already on record</div><ul class="aufb">${rec.map(x => `<li class="muted">${esc(x.txt)}</li>`).join("")}</ul>` : ""}
+    ${open.length ? `<div class="kicker dbsec">Still open</div><ul class="aufb">${open.map(d => `<li><b>${esc(d.title)}</b> <span class="muted">${esc(fate(d))}</span></li>`).join("")}</ul>` : ""}
+    <p class="note">Plan ${turn().y}: <b>${S.res}/${q.res}</b> results so far${mr ? ` · assessment in ${mr} turn${mr > 1 ? "s" : ""}` : ""}.</p>
+    ${canPad && short() ? `<button class="ch${pad ? " on" : ""}" id="pad"><b>Round up the figures</b><span>Write one evening in the Kneipe up as an operational result. +1 result. Figures that do not add up get noticed.</span></button>` : ""}
+    <button class="next" id="nx">Sign and send</button>`, m => {
+    m.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { pick[b.dataset.r] = b.dataset.v === "1"; sfx.click(); draw(); });
+    const pb = m.querySelector("#pad"); if (pb) pb.onclick = () => { pad = !pad; sfx.click(); draw(); };
+    m.querySelector("#nx").onclick = () => {
+      const e = { g: 0, c: 0, d: 0, res: 0 }; let gaps = 0;
+      closed.forEach(d => { if (pick[d.id]) { if (d.kind === "main") { e.res++; e.g += 1; } else e.g += 2; } else { e.c += d.kind === "main" ? 3 : 1; if (d.kind === "main") { e.d += 3; gaps++; } } });
+      if (pad && short()) { e.res++; e.d += 6; e.c -= 3; }
+      svc("report", `Monthly report: ${closed.filter(d => pick[d.id]).length} of ${closed.length} Vorgänge reported${pad ? ", figures rounded up" : ""}.`);
+      setEvCtx(pad ? "figures in your monthly report that do not add up" : gaps ? "a gap in your monthly report" : ""); applyE(e); setEvCtx("");
+      sfx.stamp(); save(); refresh(); closeModal();
+      flash(`<h1>Report sent</h1><div class="result">Signed, stamped, in the tray for Monday.</div>` + chips(e)); done();
+    };
+  }, { lock: true });
+  draw();
+}
+
+
+export { SIDE_MONTHS, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, questTapes, questDrop, questShadow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };

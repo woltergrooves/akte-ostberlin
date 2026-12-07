@@ -8,10 +8,11 @@ import { assignLife, goalText, lifeTick, regular } from "./life.js";
 import { ERRANDS, XP, XP_PER_POINT } from "./rpg.js";
 import { KID, chooseKeeper, tunnelLines } from "./quest.js";
 import { handbook } from "./interior.js";
-import { questsStart } from "./qengine.js";
+import { briefOrders, mainsInPlan, questsStart } from "./qengine.js";
 import { applyE, maybeCase, queueEvents } from "./rules.js";
 import { Bd, LH, P, Pron, QUOTA, R, S, addLog, clamp, discoverLinks, esc, free, gainXP, imCount, inbox, invAdd, lifePending, points, pron, rand, rank, rep, save, setS, showPromo, sk, svc, trLabel, turn, whereLabel } from "./state.js";
 import { back, closeModal, modal, refresh, setMode, setWalkTurn } from "./ui.js";
+import { openDienstbuch } from "./dienstbuch.js";
 
 // ===================== SPELVERLOOP =====================
 // R4: vaste data die in een bepaalde maand anders zijn dan het feestdagenlijstje
@@ -59,7 +60,7 @@ function enterChapter(n, quiet) {
   // Q2: wat er van het kind en van Thomas werd, voor Akte III
   if (!quiet && n === 3 && S.tunnel && S.tunnel.kid) { const k = KID[S.tunnel.kid], e = S.tunnel.kidEnd; lines.push([k.who.split(",")[0], { freed: "Finished his apprenticeship. Asked once more, in 1980, who rang Keibelstraße that night.", court: "Lost his place at the EOS. Works nights at the gasworks.", im: "Still reporting. Never about you, as far as you know.", ban: "Has not been back since 1977. The flowers still come by post.", free: "Still comes over twice a year, as far as the sign.", moved: "Types invoices in Lichtenberg. Married, two children, no card.", read: "Left the Ministry in 1979, quietly, for a job in a library.", line: "Studies history in Leipzig. Her essay is still pinned up at the school.", pin: "A Pioneer leader now. Keeps the photograph of you on her wall.", none: "Stopped asking. Or stopped asking you." }[e] || "You lost track. Or chose to."]); }
   // nieuwe start van het bureau
-  Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: QUOTA[y].res, ims: QUOTA[y].ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
+  Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: QUOTA[y].res + mainsInPlan(), ims: QUOTA[y].ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
   if (!quiet) { S.gunst = clamp(55 + (S.gunst - 50) / 3); S.dossier = clamp(S.dossier * 0.5); S.onrust = 18; S.gezin = Math.max(S.gezin, n === 2 ? 65 : 55); }
   Object.keys(S.flags).filter(k => k.startsWith("_")).forEach(k => delete S.flags[k]);
   assignLife(S.people, S.links, S.seed, n);
@@ -115,7 +116,8 @@ function newGame(mods = [], ch = 1) {
 
 function startTurn() {
   const T = turn();
-  if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: q.res + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
+  if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: q.res + mainsInPlan() + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
+  S.mlog = [];
   S.mk = Math.max(1, rank().mk + S.mkNext - (S.mods.includes("leine") ? 1 : 0)); S.mkNext = 0; S.home = false; S.used = {}; S.talked = {}; S.flags._arrested = null;
   S.buck = R() < 0.4 ? rand(["bananas", "tinned pineapple", "Spreewald gherkins in a jar", "Nordhäuser tights", "a Westpaket-size bag of coffee"]) : null;
   S.later = S.later.filter(l => { if (l.t <= S.t) { runLater(l.id); return false; } return true; });
@@ -181,13 +183,14 @@ function briefing(before) {
   const due = S.errands.filter(x => x.due === S.t); if (due.length) li.push(`<b>Last chance:</b> ${due.map(x => esc(P(x.pid).name)).join(", ")} still ${due.length > 1 ? "wait" : "waits"} for the favour you promised.`);
   const mr = monthsToReview(); const q = S.quota;
   const hol = HOL_T[T.key] || HOLIDAYS[monthOf(T)], ov = overtimeKind();
+  const auf = briefOrders();
   sfx.telex(12);
-  modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>
+  modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>${auf.h}
    ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}<div class="holi"><b>Outside</b> ${esc(envLabel())}${hol ? ` · ${esc(hol)}` : ""}</div>
    <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} turn${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> this turn</li></ul>
    ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional. Success: +1 manpower.</span></button>` : ""}
-   <button class="next" id="nx">Get to work</button>${CHRONICLE[T.key] ? `<button class="next ghost" id="hb">What happened? (Handbook)</button>` : ""}`, m => {
-    m.querySelector("#nx").onclick = () => { closeModal(); setMode("office"); };
+   <button class="next" id="nx">${auf.n ? "Open the Dienstbuch" : "Get to work"}</button>${CHRONICLE[T.key] ? `<button class="next ghost" id="hb">What happened? (Handbook)</button>` : ""}`, m => {
+    m.querySelector("#nx").onclick = () => { closeModal(); S.lapsedNow = null; save(); setMode("office"); if (auf.n) openDienstbuch("auftrag"); };
     const hb = m.querySelector("#hb"); if (hb) hb.onclick = () => handbook("kroniek", () => briefing(before));
     const o = m.querySelector("#ot"); if (o) o.onclick = () => overtime(ov, () => briefing(before));
   }, { lock: true });
