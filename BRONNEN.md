@@ -56,3 +56,21 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Wapens 1962: PPSh-41 en karabijnen, AK (MPi-K) pas later; in de game alleen „7.62 mm“, geen merk.
 - Trams onder de BVB, niet de Reichsbahn. Thälmann-pioniers rode das sinds 1973; FDJ-hemd vanaf 14. West-Berlijners met dagvisum sinds 1972; PKE (MfS) aan de Friedrichstraße. KWV en Schwarzwohnen in de jaren 70. Kaffee-Mix aug. 1977. Keibelstraße = VP-Präsidium; §215 StGB 1968; OPK sinds 1971.
 - Republiktag 1977: geen centrale parade (alleen jubileumjaren), dus „her FDJ group marched through the district“.
+
+## Q3 · Akte III (historicus-pass 7 dec 2026)
+| Feit | Datum | Bron |
+|---|---|---|
+| Goldene Hausnummer: onderscheiding van de Nationale Front voor Hausgemeinschaften, speciaal huisnummerbord | 1970s–89 | de.wikipedia.org/wiki/Goldene_Hausnummer; ddr-museum.de (blog Subbotnik/Goldene Hausnummer) |
+| JHS Potsdam-Eiche: Diplomarbeiten (±50 p.), ook afstandsstudie | 1965–89 | bundesarchiv.de glossar JHS; uni-potsdam.de standortgeschichte-golm |
+| Abt. XII alleen centraal en in de BV; Kreisdienststellen archiveerden niet zelf | — | bundesarchiv.de MfS-Lexikon Abteilung XII |
+| Abt. 26: telefoon- en ruimtecontrole op verzoek van andere eenheden | 1960–89 | bundesarchiv.de MfS-Lexikon Abteilung 26 |
+| OPK sinds 1971 (Richtlijnen 1/71, 1/81) | 1971 | bundesarchiv.de MfS-Lexikon OPK |
+| Geurmonsters (doekjes in potten) bij de Stasi | 1979–89 | deutsches-spionagemuseum.de odour-capture |
+| Gepensioneerden mogen naar het Westen reizen | 9-9-1964 | deutschlandmuseum.de kalender 1964-09-09 |
+| Concert for Berlin bij de Rijksdag, Bowie; „Die Mauer muss weg“, arrestaties Unter den Linden | 6–8-6-1987 | germanhistorydocs.ghi-dc.org Chapter16Doc11 |
+| Friedrichstraße: schermen tussen de perrons, paspoortcontrole HA VI | 1962–89 | bundesarchiv.de themenbeitrag festung-bahnhof-friedrichstrasse |
+| Vertragsarbeiter Vietnam (verdrag 11-4-1980), jeans naaien, zwangerschapsregel (abortus of vroege terugkeer) tot feb. 1989 | 1980–89 | boell.de 2020/04/24; germanhistory-intersections.org ghis:document-92 |
+| Kist van 2 m³: fietsen, naaimachines, suiker | 1980s | bpb.de apuz 28970 |
+| Gemeenteraadsverkiezingen: officieel 98,85 % ja; burgers volgen de telling; ±7 % nee-stemmen, max. 10–20 % per stembureau; nee = alle namen doorstrepen | 7-5-1989 | bpb.de hintergrund-aktuell 290562; bundestag.de PDF kommunalwahlen 7. Mai 1989 |
+| Begrüßungsgeld 100 DM | 1988 | en.wikipedia.org/wiki/Begrüßungsgeld |
+| Cabinet-sigaretten sinds 1972; Springsteen Weißensee 19-7-1988; Honecker weg 18-10-1989; Alexanderplatz 4-11-1989 | | wikipedia; bpb.de |
