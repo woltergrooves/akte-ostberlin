@@ -2,6 +2,11 @@
 
 Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier toevoegen na de historicus-pass. Projectkopie: `claude/akte-bronnen.md`.
 
+## Grote bronnen (doorlopend raadplegen)
+
+- **YouTube-kanaal *East Germany Investigated*** (Engelstalig, toegevoegd 7 dec 2026 op verzoek van Sam). Geschiedenis van de DDR met verhaal én bezoeken ter plekke aan de echte plekken. Bruikbaar voor sfeer, plekken, objecten en alledaagse details (Volkspolizei, Fernsehturm, DDR-producten, Margot Honecker, spionnen en overlopers, Stasi-agentendossiers, RAF, SED-partijgeld, grensmuseum Helmstedt). **Gebruik**: als ingang en inspiratie bij opzet en tekst; elk feit dat in de game komt, in de historicus-pass nog controleren tegen een primaire of institutionele bron (bundesarchiv.de, bpb.de, chronik-der-mauer.de, stasi-mediathek.de) en hier noteren met die bron. Video's die we gebruiken: titel + datum hieronder bij het feit vermelden.
+- Katja Hoyer, *Beyond the Wall* (achtergrond, zie Mol „Rimbaud“).
+
 ## Akte I (1961–62)
 
 - Gecontroleerd (6 dec 2026): grens dicht 13-8-1961 · ontruiming Bernauer Straße vanaf 24-9-1961 (chronik-der-mauer.de, bpb.de) ·
