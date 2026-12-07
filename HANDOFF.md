@@ -15,8 +15,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Wens Sam (7 dec)**: zijmissies = echte missies met vaste cast en spel in 3D. **Alles moet historisch kloppen.** Eerst het fundament (fase F, `claude/akte-fundament.md`), daarna Q3 afmaken.
 
 ## Branches (7 dec)
-- `main` = `8001ded` (F0 live: testbot, save-versies, module-split). Vercel READY.
-- `fase-F3b` (vanaf main): **F3 opnieuw op de modules, klaar en getest**. Wacht op akkoord Sam voor `main` (`--ff-only`). Oude `fase-F3` (`e0501fd`) vervalt.
+- `main` = `8b9bc57` (F0 + F3 live). Vercel READY.
+- `fase-F4` (vanaf main): **F4 klaar en getest**. Wacht op akkoord Sam voor `main` (`--ff-only`).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -37,12 +37,18 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Stapsoorten: `story`, `go`, `talk`, `card` (`office`), `listen`, `search`, `night`, `shadow`, `drop`, `tapes`. `opt`, `auto`, `help`, `phone`, `tap`, `hk`. `A.qEnd(id)` sluit een Vorgang na een „nee“.
 - State: `S.quests[id] = {s, t, done, lapsed, short}`, `S.track`, `S.qAuto`, `S.tunnel`, `S.own`, `S.helpSeen`, `S.v` (saveversie), `S.mlog` (gesloten deze maand), `S.lapsedNow`.
 
-## F3 (op `fase-F3b`)
+## F3 (live)
 - Alle F3-functies in `qengine.js`: `SIDE_MONTHS`, `TEAM_K`, `mainsInPlan`, `briefOrders`, `questTeam`, `monthReport`. `repDone` in `rules.js` (`endTurn`). `SAVE_V` 2, `MIGRATE[1]` = maandlog + Plan ophogen met de hoofdmissies van de rest van het jaar.
 - Maand = briefing → vrij spelen → maandrapport. Briefing toont *This month* en opent het Dienstbuch.
 - Zijmissies lopen door binnen dezelfde Akte, hoogstens 3 maanden; `once` op canary, t5a, vol5, vol6. Sluiten zichtbaar (briefing, Dienstbuch „closed without result“, Service record).
 - Maandrapport: per gesloten Vorgang *Report it* / *Leave it out*; Plan = basis + hoofdmissies van het jaar; *Round up the figures*.
 - Manpower: *Send a team · 1 MP* bij luister- en schaduwstappen (Abteilung VIII, geen XP, schaduwen 30% kwijt). Bot-optie `TEAM=1` werkt.
+
+## F4 (op `fase-F4`)
+- Dienstbuch = hub, alles in `dienstbuch.js`: tabs `auftrag` · `neben` (+ ingeklapt *Erledigt*) · `akten` (sub `people`/`case`/`mol`) · `post` · `akte` (sub `own`/`targets`/`family`; *Kaderakte* opent de overlay). `openDienstbuch(tab, sub)`; `sheetTop()` in `ui.js` voorkomt dubbele stapel.
+- Views uit `kartei.js` renderen in `.dbbody`; tab-handlers zitten op `.dbhead` (geen botsing met de data-attributen van de views).
+- Kantoor-hotspots in `game.js` (`onOffice`) openen het juiste tabblad. Nav heeft 4 knoppen (Card index weg). Hulptekst (`showHelp`) noemt de hub.
+- Test: bot Akte I (30), II, III tot het einde zonder fouten; plus `/tmp/f4t/hub.mjs`-achtige rooktest (alle tabs/subtabs + hotspots op 390×844).
 
 ## Werkwijze
 1. Repo clonen (`add_repo` push), juiste branch.
@@ -54,9 +60,10 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 ## Status (klaar)
 - Fase 1 t/m 5g-2, R1–R5, visie-fase. Q0–Q2. F1. Q3-WIP (live). F2 + F2b (live).
 - **F0 live** (7 dec, `main` 8001ded, Vercel READY).
-- **F3 op `fase-F3b`**, getest met bot (KEEP=1 TEAM=1): Akte I t/m 30 beurten, Akte II en III tot het einde, geen fouten; elke maand een rapport, teams ingezet. Migratie v1 → v2 getest (Plan 1961: 4 → 6, gelijk aan nieuw spel).
+- **F3 live** (7 dec, `main` 8b9bc57, Vercel READY).
+- **F4 op `fase-F4`**, getest (bot I/II/III zonder fouten, hub-rooktest).
 
 ## Volgende fase
-1. **F3 (`fase-F3b`) naar `main`** na akkoord Sam (`--ff-only`), Vercel READY.
-2. F4 (Dienstbuch als hub), F5 (missie-acties in 3D, eigen module naast world.js) volgens `claude/akte-fundament.md`.
+1. **F4 (`fase-F4`) naar `main`** na akkoord Sam (`--ff-only`), Vercel READY.
+2. F5 (missie-acties in 3D, eigen module naast world.js) volgens `claude/akte-fundament.md`: eerst opzet per actie (schaduwen, zoeken, afluisteren, opmeten/fotograferen, formulier op tijd, afgeven/ophalen), daarna één actie per stap bouwen en testen.
 3. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

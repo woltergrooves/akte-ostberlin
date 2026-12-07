@@ -4,16 +4,24 @@ import { CODE as MOL_CODE, blockNote } from "./mole.js";
 import { sfx } from "./audio.js";
 import { KEEPERS, QUESTS, qDef } from "./quest.js";
 import { IX, enterInterior, treffView } from "./interior.js";
-import { caseView, inboxView, openKader } from "./kartei.js";
+import { calendarView, cartotheek, caseView, familyView, inboxView, molView, openKader } from "./kartei.js";
 import { wayP } from "./map.js";
 import { follow, mainPending, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
 import { $, S, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
-import { closeModal, closeSheet, confirmEnd, modal, personView, rerender, setMode, sheet } from "./ui.js";
+import { closeModal, closeSheet, confirmEnd, modal, personView, rerender, setMode, sheet, sheetTop } from "./ui.js";
 
-// --- het Dienstbuch ---
-let dbTab = "auftrag";
-function openDienstbuch(tab) { if (!S) return; if (tab) dbTab = tab; sfx.paper(); sheet(dienstbuch); }
+// --- het Dienstbuch (F4: de hub) ---
+// Tabs: Auftrag · Neben · Akten (kartotheek, zaak, mol) · Post (inbox) · Your file (eigen dossier, doelen, gezin, Kaderakte).
+let dbTab = "auftrag", akSub = "people", fileSub = "own";
+const DB_OLD = { erledigt: "neben" };
+function openDienstbuch(tab, sub) {
+  if (!S) return;
+  if (tab) dbTab = DB_OLD[tab] || tab;
+  if (sub) { if (dbTab === "akten") akSub = sub; else if (dbTab === "akte") fileSub = sub; }
+  sfx.paper();
+  if (sheetTop() === dienstbuch) rerender(); else sheet(dienstbuch);
+}
 function qCard(d, active) {
   const s = qState(d.id), st = active && qStepOf(d.id), tracked = S.track === d.id;
   const steps = d.steps.map((x, i) => (i < s.s || s.done) && !(s.short && i >= s.s) ? `<li class="ok">${esc(qVal(x.txt))}</li>` : i === s.s && !s.done ? `<li class="now">${esc(qVal(x.txt))}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
@@ -22,33 +30,64 @@ function qCard(d, active) {
   return `<div class="vorgang${tracked && active ? " tracked" : ""}${d.kind === "side" ? " side" : ""}"><div class="kicker">${esc(d.line)}${s.lapsed ? " · closed without result" : active && s.t < S.t ? ` · open since ${esc(TURNS[s.t].label)}` : ""}</div><h3>${esc(d.title)}</h3><p class="mono dline">${esc(qVal(d.dienst))}${d.id === "t6" && S.flags.timesFalse ? " Zugriff 01.00." : ""}</p><ul class="qsteps">${steps}</ul>${btns}</div>`;
 }
 const CAND = ["katrin", "kessler", "pohl", "gerd"];
-function dienstbuch(el) {
-  const act = qActive(), done = QUESTS.filter(d => { const s = qState(d.id); return s && s.done; });
-  const tabs = [["auftrag", "Auftrag", act.filter(d => d.kind === "main").length + deskItems().length], ["neben", "Nebenvorgänge", act.filter(d => d.kind === "side").length], ["erledigt", "Erledigt", 0], ["akte", "Your file", 0]];
-  let body = "";
-  let gs = null;
-  if (dbTab === "auftrag") { gs = guideSections(); body = (act.filter(d => d.kind === "main").map(d => qCard(d, true)).join("") || `<p class="muted">No open orders this month. Kessler is pleased, or busy.</p>`) + gs.h; }
-  else if (dbTab === "neben") body = act.filter(d => d.kind === "side").map(d => qCard(d, true)).join("") || `<p class="muted">Nothing on the side. For now.</p>`;
-  else if (dbTab === "erledigt") body = done.slice().reverse().map(d => qCard(d, false)).join("") || `<p class="muted">Nothing closed yet.</p>`;
-  else {
-    const own = S.own || { clues: [] };
-    const known = CAND.filter(k => k !== "gerd" || (S.tunnel && (S.tunnel.gerdMet || S.tunnel.gerd)) || own.clues.some(c => c.who === "gerd"));
-    body = `<p class="who">Every officer has a Kaderakte. Kessler said so on your first day, smiling: ‘Even you, Genosse. Even me.’ Someone adds to yours that isn't Kessler's secretary. Pin what you notice here.</p>
+const dbBadges = () => {
+  const act = qActive();
+  return {
+    auftrag: act.filter(d => d.kind === "main").length + deskItems().length,
+    neben: act.filter(d => d.kind === "side").length,
+    akten: S.case ? 1 : 0,
+    post: S.inbox.filter(i => !i.read).length + S.queue.filter(q => ev(q).via === "dossier" && !questScene(q)).length,
+    akte: points(),
+  };
+};
+function ownFileHTML() {
+  const own = S.own || { clues: [] };
+  const known = CAND.filter(k => k !== "gerd" || (S.tunnel && (S.tunnel.gerdMet || S.tunnel.gerd)) || own.clues.some(c => c.who === "gerd"));
+  return `<p class="who">Every officer has a Kaderakte. Kessler said so on your first day, smiling: ‘Even you, Genosse. Even me.’ Someone adds to yours that isn't Kessler's secretary. Pin what you notice here.</p>
       ${known.map(k => { const cs = own.clues.filter(c => c.who === k); return `<div class="ownpin"><b>${esc(KEEPERS[k])}</b>${cs.length ? cs.map(c => `<p>${esc(c.txt)}<small> · ${esc(TURNS[c.t].label)}</small></p>`).join("") : `<p class="muted">Nothing noted.</p>`}</div>`; }).join("")}
       <div class="kicker" style="margin-top:10px">Who writes about you?</div>
       <div class="choices row">${known.map(k => `<button class="ch${own.guess === k ? " on" : ""}" data-g="${k}"><b>${esc(KEEPERS[k].split(" ").pop())}</b></button>`).join("")}</div>
       <p class="muted small">${own.guess ? `Your guess: ${esc(KEEPERS[own.guess])}. ` : ""}Optional. You can change your mind until 1992.</p>`;
-  }
-  el.innerHTML = `<div class="kicker">${esc(turn().label)}</div><h2>Dienstbuch</h2><div class="dbtabs">${tabs.map(([k, l, n]) => `<button data-t="${k}" class="${k === dbTab ? "on" : ""}">${l}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div><div class="dbbody">${body}</div>`;
-  el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.click(); rerender(); });
-  el.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => follow(b.dataset.fw));
-  el.querySelectorAll("[data-do]").forEach(b => b.onclick = () => questDo(b.dataset.do));
-  el.querySelectorAll("[data-team]").forEach(b => b.onclick = () => questTeam(b.dataset.team));
-  el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); });
-  if (gs) {
-    el.querySelectorAll("[data-desk]").forEach(b => b.onclick = () => { closeSheet(); openEvent(gs.desk[+b.dataset.desk]); });
-    el.querySelectorAll("[data-free]").forEach(b => b.onclick = () => { const f = gs.free[+b.dataset.free]; if (f && f.go) f.go(); });
-    el.querySelectorAll("[data-end]").forEach(b => b.onclick = () => confirmEnd());
+}
+function subChips(list, cur, key) { return `<div class="dbsub">${list.map(([k, l, n]) => `<button data-${key}="${k}" class="${k === cur ? "on" : ""}">${l}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div>`; }
+function dienstbuch(el) {
+  const act = qActive(), bd = dbBadges();
+  const tabs = [["auftrag", "Auftrag"], ["neben", "Neben"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"]];
+  if (dbTab === "akten" && akSub === "case" && !S.case) akSub = "people";
+  if (dbTab === "akten" && akSub === "mol" && !(S.mol && S.mol.notes.length)) akSub = "people";
+  let sub = "";
+  if (dbTab === "akten") sub = subChips([["people", "Card index"], ...(S.case ? [["case", "Case", 1]] : []), ...(S.mol && S.mol.notes.length ? [["mol", `IM „${MOL_CODE}“`]] : [])], akSub, "ak");
+  if (dbTab === "akte") sub = subChips([["own", "Who writes"], ["targets", "Targets"], ["family", "Family"], ["kader", "Kaderakte", points()]], fileSub, "fs");
+  el.innerHTML = `<div class="dbhead"><div class="kicker">${esc(turn().label)} · Dienstbuch</div><div class="dbtabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === dbTab ? "on" : ""}">${l}${bd[k] ? ` <b>${bd[k]}</b>` : ""}</button>`).join("")}</div>${sub}</div><div class="dbbody"></div>`;
+  const hd = el.querySelector(".dbhead"), body = el.querySelector(".dbbody");
+  hd.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.click(); rerender(); });
+  hd.querySelectorAll("[data-ak]").forEach(b => b.onclick = () => { akSub = b.dataset.ak; sfx.click(); rerender(); });
+  hd.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => { if (b.dataset.fs === "kader") return openKader(); fileSub = b.dataset.fs; sfx.click(); rerender(); });
+  const bindQ = () => {
+    body.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => follow(b.dataset.fw));
+    body.querySelectorAll("[data-do]").forEach(b => b.onclick = () => questDo(b.dataset.do));
+    body.querySelectorAll("[data-team]").forEach(b => b.onclick = () => questTeam(b.dataset.team));
+  };
+  if (dbTab === "auftrag") {
+    const gs = guideSections();
+    body.innerHTML = (act.filter(d => d.kind === "main").map(d => qCard(d, true)).join("") || `<p class="muted">No open orders this month. Kessler is pleased, or busy.</p>`) + gs.h;
+    bindQ();
+    body.querySelectorAll("[data-desk]").forEach(b => b.onclick = () => { closeSheet(); openEvent(gs.desk[+b.dataset.desk]); });
+    body.querySelectorAll("[data-free]").forEach(b => b.onclick = () => { const f = gs.free[+b.dataset.free]; if (f && f.go) f.go(); });
+    body.querySelectorAll("[data-end]").forEach(b => b.onclick = () => confirmEnd());
+  } else if (dbTab === "neben") {
+    const done = QUESTS.filter(d => { const s = qState(d.id); return s && s.done; }).reverse();
+    body.innerHTML = (act.filter(d => d.kind === "side").map(d => qCard(d, true)).join("") || `<p class="muted">Nothing on the side. For now.</p>`)
+      + (done.length ? `<details class="ibt dbdone"><summary><span>Erledigt · closed</span><small>${done.length}</small></summary>${done.map(d => qCard(d, false)).join("")}</details>` : "");
+    bindQ();
+  } else if (dbTab === "akten") {
+    if (akSub === "case") caseView(body); else if (akSub === "mol") molView(body); else cartotheek(body);
+  } else if (dbTab === "post") {
+    inboxView(body);
+  } else {
+    if (fileSub === "targets") calendarView(body);
+    else if (fileSub === "family") familyView(body);
+    else { body.innerHTML = ownFileHTML(); body.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); }); }
   }
 }
 
@@ -68,12 +107,12 @@ const deskItems = () => S && S.queue ? S.queue.filter(q => !questScene(q)) : [];
 function freeItems() {
   const o = [];
   const unread = S.inbox.filter(i => !i.read).length;
-  if (unread) o.push({ t: `${unread} new report${unread > 1 ? "s" : ""}`, s: "Read what you found out.", go: () => { setMode("office"); sheet(inboxView); } });
+  if (unread) o.push({ t: `${unread} new report${unread > 1 ? "s" : ""}`, s: "Read what you found out.", go: () => openDienstbuch("post") });
   if (S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length) o.push(IX && IX.kind === "flat" ? { t: "Search your flat", s: "Tap the objects in your flat to look for bugs." } : { t: "Something is wrong at home", s: "Search your flat: Kollwitzstraße 12, stairwell, your flat.", go: () => enterInterior("flat", "kollwitz") });
   const lowIM = S.people.find(p => p.status === "im" && S.t - (p.lastTreff ?? S.t) > 2 && !S.used["t" + p.id]);
   if (lowIM) o.push({ t: `Treff with IM „${lowIM.code}“`, s: "Has not seen you for a while. Loyalty is dropping.", go: () => treffView(lowIM) });
   if (points() > 0) o.push({ t: `${points()} skill point${points() > 1 ? "s" : ""}`, s: "Spend them in your Kaderakte.", go: () => openKader() });
-  if (S.case && S.mk > 0) o.push({ t: "Case: find the culprit", s: `${S.case.turns} turn${S.case.turns > 1 ? "s" : ""} left.`, go: () => sheet(caseView) });
+  if (S.case && S.mk > 0) o.push({ t: "Case: find the culprit", s: `${S.case.turns} turn${S.case.turns > 1 ? "s" : ""} left.`, go: () => openDienstbuch("akten", "case") });
   if (S.mk > 0) {
     const lev = S.people.find(p => p.status === "vrij" && !p.family && !p.secretIM && Object.keys(p.known).some(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker"));
     if (lev && imCount() < Math.min(rank().ims, S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
@@ -206,4 +245,4 @@ function personAdvice(p) {
 }
 
 
-export { dbTab, openDienstbuch, qCard, CAND, dienstbuch, DESK_L, questScene, deskItems, freeItems, HELP, helpKey, helpFor, guideTop, guideSections, fitSheet, coachStep, updateCoach, showIntro, explainMeters, moleBlock, susCount, personAdvice };
+export { dbTab, akSub, fileSub, dbBadges, ownFileHTML, openDienstbuch, qCard, CAND, dienstbuch, DESK_L, questScene, deskItems, freeItems, HELP, helpKey, helpFor, guideTop, guideSections, fitSheet, coachStep, updateCoach, showIntro, explainMeters, moleBlock, susCount, personAdvice };

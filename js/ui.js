@@ -53,7 +53,7 @@ function refresh() {
   else walkMap.forEach(w => { const p = w && w.pid && P(w.pid); if (p) { w.name = p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null; w.hot = p.status !== "im" && evidence(p); } });
   $("#navEnd").innerHTML = `End turn<small>to ${esc((TURNS[S.t + 1] || T).label)}</small>`;
   if (world.setMarks) world.setMarks(questMarks());
-  const nb = $("#navDb"); if (nb) { const n = deskItems().length; nb.innerHTML = `Dienstbuch${mainPending() || n ? `<b>${n || "!"}</b>` : ""}`; }
+  const nb = $("#navDb"); if (nb) { const n = deskItems().length + S.inbox.filter(i => !i.read).length; nb.innerHTML = `Dienstbuch${mainPending() || n ? `<b>${n || "!"}</b>` : ""}`; }
   updateCoach();
 }
 
@@ -86,6 +86,7 @@ function sheet(fn, push = true) {
 }
 function closeSheet() { stack = []; $("#sheet").classList.remove("open", "folder"); document.body.classList.remove("sheet-open"); world.select(null); world.setKassette(false); updateCoach(); }
 function back() { stack.pop(); const f = stack[stack.length - 1]; if (f) sheet(f, false); else closeSheet(); }
+function sheetTop() { return stack[stack.length - 1]; }
 function rerender() { const f = stack[stack.length - 1]; if (f) sheet(f, false); }
 function resultSheet(html, e) {
   modal(`${html}${chips(e)}<button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); rerender(); });
@@ -278,4 +279,4 @@ function confirmEnd() {
     m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); if (S.queue.length) return endTurn(); world.act("type", endTurn); }; m.querySelector("#n").onclick = closeModal; });
 }
 
-export { bar10, bar, refresh, lastV, walkTurn, walkMap, setWalkTurn, FIGSEX, assignWalkers, stack, sheet, closeSheet, back, rerender, resultSheet, modal, closeModal, flashT, flash, toastT, toast, personRow, bindRows, hostility, personView, openBuilding, buildingView, setMode, archiveView, showTitle, VIEW_KEY, viewPref, chooseView, viewChooser, confirmEnd };
+export { sheetTop, bar10, bar, refresh, lastV, walkTurn, walkMap, setWalkTurn, FIGSEX, assignWalkers, stack, sheet, closeSheet, back, rerender, resultSheet, modal, closeModal, flashT, flash, toastT, toast, personRow, bindRows, hostility, personView, openBuilding, buildingView, setMode, archiveView, showTitle, VIEW_KEY, viewPref, chooseView, viewChooser, confirmEnd };

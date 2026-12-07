@@ -10,7 +10,7 @@ import { loadModels } from "./assets.js";
 import { unlock as unlockAudio } from "./audio.js";
 import { coachStep, openDienstbuch, showIntro } from "./dienstbuch.js";
 import { handbook, leaveInterior, newspaperTap, onInterior, pinboardView, radioTap, strongboxView } from "./interior.js";
-import { calendarView, cartotheek, caseView, familyView, inboxView, phoneTap } from "./kartei.js";
+import { phoneTap } from "./kartei.js";
 import { goAerial, miniTick, openPlan } from "./map.js";
 import { qActive, qStepOf, questDo } from "./qengine.js";
 import { $, FRESH, S, clearSave, save, setWorld, world } from "./state.js";
@@ -31,11 +31,11 @@ async function boot() {
       if (!S || S.over) return;
       if (k === "wijk") { setMode("district"); return openPlan(); }
       if (k === "telefoon") return phoneTap();
-      if (k === "dossiers") return world.act("openFile", () => sheet(inboxView));
-      if (k === "onderzoek") return sheet(caseView);
-      if (k === "kartotheek") return world.act("drawer", () => sheet(e => cartotheek(e)));
-      if (k === "gezin") return sheet(familyView);
-      if (k === "kalender") return sheet(calendarView);
+      if (k === "dossiers") { let done = false; const go = () => { if (!done) { done = true; openDienstbuch("post"); } }; setTimeout(go, 1600); return world.act("openFile", go); }  // F4: vangnet als de handanimatie blijft hangen
+      if (k === "onderzoek") return openDienstbuch("akten", "case");
+      if (k === "kartotheek") return world.act("drawer", () => openDienstbuch("akten", "people"));
+      if (k === "gezin") return openDienstbuch("akte", "family");
+      if (k === "kalender") return openDienstbuch("akte", "targets");
       if (k === "typemachine") { const tq = qActive().find(d => (qStepOf(d.id) || {}).office); return tq ? questDo(tq.id) : confirmEnd(); }
       if (k === "radio") return radioTap();
       if (k === "krant") return newspaperTap();
@@ -55,7 +55,6 @@ async function boot() {
   $("#modal").onclick = e => { if (e.target.id === "modal" && !$("#modal").dataset.lock) closeModal(); };
   $("#navOffice").onclick = () => { closeSheet(); setMode("office"); };
   $("#navWijk").onclick = () => { closeSheet(); goAerial(); };
-  $("#navCart").onclick = () => sheet(e => cartotheek(e));
   $("#navDb").onclick = () => openDienstbuch();
   $("#navEnd").onclick = confirmEnd;
   $("#coach").onclick = () => { if (coachStep && coachStep.go) coachStep.go(); };

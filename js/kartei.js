@@ -164,7 +164,8 @@ function phoneTap() {
 }
 
 function showHelp() {
-  modal(`<h1>Help</h1><div class="result"><b>Office</b>: tap objects. Telephone = orders, folder = reports, red folder = case, cabinet = everyone, photo = family, map = district.
+  modal(`<h1>Help</h1><div class="result"><b>Dienstbuch</b>: everything in one place. Auftrag (orders), Neben (side matters), Akten (card index, case), Post (reports), Your file (targets, family, Kaderakte).
+<b>Office</b>: tap objects; each opens the right page of the Dienstbuch. Telephone = orders, folder = reports, red folder = case, cabinet = everyone, photo = family, map = district.
 <b>District</b>: drag to look around, tap a building.
 <b>Observe</b> (1 MP): discover someone's traits.
 <b>Recruit</b> (1 MP): make someone an informer (IM). They inform on a neighbour every turn. Leverage makes it more likely. IMs sometimes lie.
