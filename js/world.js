@@ -151,11 +151,20 @@ export function createWorld(container, H, M = {}) {
   const floorTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#5e503d"; g.fillRect(0, 0, w, h); g.strokeStyle = "#4a3f30"; g.lineWidth = 2; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); } });
   floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(4, 4); floor.material.map = floorTex; floor.material.color.set(0xffffff);
 
-  const wallMat = mat(0xb8ad8c);
+  // muren: Raufaser (houtvezelbehang, overal in DDR-kantoren), lichtgeel gesausd, met wat vergeling en vlekken
+  const wallTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#c9bd98"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2600; i++) { const v = Math.random(); g.fillStyle = v < 0.5 ? `rgba(255,250,230,${0.10 + Math.random() * 0.18})` : `rgba(90,75,45,${0.06 + Math.random() * 0.12})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.4, 1 + Math.random() * 2); }
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(80,60,30,.16)"); gr.addColorStop(0.35, "rgba(80,60,30,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping; wallTex.repeat.set(3, 1.3);
+  const wallMat = lam({ map: wallTex });
   const back = box(8, 3.2, 0.1, wallMat, 0, 1.6, -1.65, false); O.add(back);
   const left = box(0.1, 3.2, 6, wallMat, -2.4, 1.6, 0, false); O.add(left);
   const right = box(0.1, 3.2, 6, wallMat, 2.4, 1.6, 0, false); O.add(right);
-  const panelMat = mat(0x6b5236, { roughness: 0.6 });
+  // lambrisering: verticale planken (gefineerd), met een afdeklijst
+  const panelTex = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#6b5236"; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 32) { g.fillStyle = `rgb(${96 + Math.random() * 18},${72 + Math.random() * 12},${46 + Math.random() * 10})`; g.fillRect(x + 1, 0, 30, h); g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(x, 0, 1.5, h);
+    for (let k = 0; k < 7; k++) { g.strokeStyle = `rgba(40,25,12,${0.12 + Math.random() * 0.15})`; g.beginPath(); const xx = x + 4 + Math.random() * 24; g.moveTo(xx, 0); g.bezierCurveTo(xx + 4, h * 0.3, xx - 4, h * 0.6, xx + 2, h); g.stroke(); } } });
+  panelTex.wrapS = THREE.RepeatWrapping; panelTex.repeat.set(4, 1);
+  const panelMat = lam({ map: panelTex });
   O.add(box(8, 0.95, 0.06, panelMat, 0, 0.475, -1.58, false));
   O.add(box(0.06, 0.95, 6, panelMat, -2.33, 0.475, 0, false));
   O.add(box(0.06, 0.95, 6, panelMat, 2.33, 0.475, 0, false));
@@ -171,6 +180,10 @@ export function createWorld(container, H, M = {}) {
   const cityTex = mkCity(true), cityOld = mkCity(false);
   const win = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.05), new THREE.MeshBasicMaterial({ map: cityTex }));
   win.position.set(0.55, 1.75, -1.595); O.add(win);
+  // Echt uitzicht (wens Sam, 7 dec): de wijk zelf (gebouwen, .glb-modellen, weer, tijd, Akte) gerenderd vanuit het raam
+  // van de Kreisdienststelle naar een textuur; om de 1,5 s bijgewerkt, alleen in het kantoor. Getekend plaatje = terugval.
+  const winRT = new THREE.WebGLRenderTarget(640, 448, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType });
+  const winCam = new THREE.PerspectiveCamera(52, 1.5 / 1.05, 0.3, 230); let winT = 99, winOn = false, winAim = null;
   const frameMat = mat(0xe5e0d2);
   [[0, 0.55, 1.6, 0.05], [0, -0.55, 1.6, 0.05], [-0.77, 0, 0.05, 1.15], [0.77, 0, 0.05, 1.15], [0, 0, 0.03, 1.1]].forEach(([x, y, w, h]) => O.add(box(w, h, 0.05, frameMat, 0.55 + x, 1.75 + y, -1.58, false)));
   for (let i = 0; i < 9; i++) O.add(box(1.5, 0.025, 0.02, mat(0xd8d0b8), 0.55, 2.25 - i * 0.055, -1.555, false)); // jaloezie, half open
@@ -408,6 +421,49 @@ export function createWorld(container, H, M = {}) {
   // deur
   const door = new THREE.Group(); door.add(box(0.95, 2.1, 0.05, mat(0x6b5236, { roughness: 0.5 }), 0, 1.05, 0)); door.add(cyl(0.03, 0.03, 0.08, brass, 0.38, 1.05, 0.05)); door.children[1].rotation.x = Math.PI / 2;
   door.position.set(-2.33, 0, -0.6); door.rotation.y = Math.PI / 2; O.add(door);
+  // ---- kantoor afgewerkt (wens Sam, 7 dec) ----
+  {
+    const trim = mat(0xe0d8c2), dark = mat(0x3e2e1e), iron = mat(0xd8d2c0);
+    // Polstertür: gecapitonneerde deur met kunstleer en knopen (zo zaten MfS-kantoren dicht), in een houten kozijn
+    const pad = canvasTex(128, 256, (g, w, h) => { g.fillStyle = "#5a3a26"; g.fillRect(0, 0, w, h); for (let y = 12; y < h; y += 28) for (let x = (y / 28 % 2) * 16 + 12; x < w; x += 32) { const r = g.createRadialGradient(x, y, 1, x, y, 16); r.addColorStop(0, "rgba(0,0,0,.45)"); r.addColorStop(0.3, "rgba(255,220,180,.10)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(x - 16, y - 16, 32, 32); g.fillStyle = "#c8a860"; g.fillRect(x - 1.5, y - 1.5, 3, 3); } });
+    door.add(box(0.86, 1.98, 0.06, lam({ map: pad }), 0, 1.03, 0.04));
+    door.add(box(1.12, 0.08, 0.1, dark, 0, 2.16, 0)); door.add(box(0.08, 2.2, 0.1, dark, -0.52, 1.1, 0)); door.add(box(0.08, 2.2, 0.1, dark, 0.52, 1.1, 0));
+    // plinten, schilderijlijst en kroonlijst rondom
+    O.add(box(8, 0.1, 0.03, dark, 0, 0.05, -1.545, false)); O.add(box(0.03, 0.1, 6, dark, -2.295, 0.05, 0, false)); O.add(box(0.03, 0.1, 6, dark, 2.295, 0.05, 0, false));
+    O.add(box(8, 0.05, 0.05, dark, 0, 0.97, -1.54, false)); O.add(box(0.05, 0.05, 6, dark, -2.29, 0.97, 0, false)); O.add(box(0.05, 0.05, 6, dark, 2.29, 0.97, 0, false));
+    O.add(box(8, 0.03, 0.025, trim, 0, 2.55, -1.59, false)); O.add(box(0.025, 0.03, 6, trim, -2.34, 2.55, 0, false));
+    O.add(box(8, 0.14, 0.12, trim, 0, 3.13, -1.55, false)); O.add(box(0.12, 0.14, 6, trim, -2.3, 3.13, 0, false)); O.add(box(0.12, 0.14, 6, trim, 2.3, 3.13, 0, false));
+    // raam: diepe dagkant, vensterbank (terrazzo), gordijnen
+    const reveal = mat(0xd8d0b8);
+    O.add(box(1.62, 0.04, 0.32, mat(0x9a948a), 0.55, 1.2, -1.47, false));
+    O.add(box(0.06, 1.15, 0.3, reveal, -0.24, 1.75, -1.48, false)); O.add(box(0.06, 1.15, 0.3, reveal, 1.34, 1.75, -1.48, false)); O.add(box(1.62, 0.06, 0.3, reveal, 0.55, 2.33, -1.48, false));
+    const curt = canvasTex(64, 128, (g, w, h) => { g.fillStyle = "#8a6a3a"; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 8) { const gr = g.createLinearGradient(x, 0, x + 8, 0); gr.addColorStop(0, "rgba(0,0,0,.25)"); gr.addColorStop(0.5, "rgba(255,230,170,.15)"); gr.addColorStop(1, "rgba(0,0,0,.25)"); g.fillStyle = gr; g.fillRect(x, 0, 8, h); } for (let y = 6; y < h; y += 14) { g.fillStyle = "rgba(60,40,20,.25)"; g.fillRect(0, y, w, 2); } });
+    [-0.1, 1.2].forEach(x => { const c = box(0.2, 1.05, 0.03, lam({ map: curt }), x, 1.78, -1.38, false); O.add(c); });
+    O.add(cyl(0.012, 0.012, 1.56, brass, 0.55, 2.3, -1.38, 6)); O.children[O.children.length - 1].rotation.z = Math.PI / 2;
+    // gietijzeren radiator onder het raam (Rippenheizkörper), met een thermostaatkraan uit de jaren vijftig
+    const rad = new THREE.Group(); for (let i = 0; i < 16; i++) rad.add(box(0.05, 0.6, 0.14, iron, -0.42 + i * 0.056, 0.62, 0, false));
+    rad.add(cyl(0.018, 0.018, 0.92, iron, 0, 0.36, 0, 6)); rad.children[rad.children.length - 1].rotation.z = Math.PI / 2; rad.add(cyl(0.025, 0.025, 0.06, brass, 0.5, 0.36, 0, 8));
+    rad.position.set(0.55, 0, -1.47); O.add(rad);
+    // plafondlamp: opaalglazen bol aan een stang
+    const lampG = new THREE.Group(); lampG.add(cyl(0.008, 0.008, 0.3, dark, 0, 3.05, 0, 4)); const bol = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), new THREE.MeshBasicMaterial({ color: 0xf2e6c8 })); bol.position.y = 2.8; lampG.add(bol); lampG.add(cyl(0.06, 0.08, 0.05, brass, 0, 2.94, 0, 10));
+    lampG.position.set(0.2, 0, -0.5); O.add(lampG);
+    // elektrische wandklok (Nebenuhr): cijferblad als textuur, wijzers echt
+    const face = canvasTex(128, 128, (g, w, h) => { g.fillStyle = "#f0ead8"; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.fillStyle = "#222"; for (let i = 0; i < 12; i++) { g.save(); g.translate(64, 64); g.rotate(i * Math.PI / 6); g.fillRect(-2, -58, 4, i % 3 ? 8 : 14); g.restore(); } g.font = "bold 9px Arial"; g.textAlign = "center"; g.fillText("VEB", 64, 92); });
+    const clk = new THREE.Group(); clk.add(cyl(0.2, 0.2, 0.05, dark, 0, 0, 0, 24)); clk.children[0].rotation.x = Math.PI / 2;
+    const cf = new THREE.Mesh(new THREE.CircleGeometry(0.185, 24), lam({ map: face })); cf.position.z = 0.027; clk.add(cf);
+    const hH = box(0.014, 0.1, 0.006, mat(0x111111), 0, 0.04, 0.035, false), hM = box(0.01, 0.15, 0.006, mat(0x111111), 0, 0.065, 0.04, false);
+    const pH = new THREE.Group(), pM = new THREE.Group(); pH.add(hH); pM.add(hM); pH.position.z = pM.position.z = 0; clk.add(pH, pM);
+    clk.position.set(-2.33, 2.45, 0.6); clk.rotation.y = Math.PI / 2; O.add(clk);
+    O.userData.clockHands = { pH, pM };
+    // wimpel aan de muur: ‘Kollektiv der sozialistischen Arbeit’ (eretitel voor arbeidsteams, sinds 1959)
+    const pen = canvasTex(128, 192, (g, w, h) => { g.fillStyle = "#b5231a"; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, h * 0.72); g.lineTo(w / 2, h); g.lineTo(0, h * 0.72); g.closePath(); g.fill(); g.strokeStyle = "#d8b23e"; g.lineWidth = 4; g.stroke();
+      g.fillStyle = "#e6c35a"; g.textAlign = "center"; g.font = "bold 12px Arial"; ["KOLLEKTIV", "DER", "SOZIALISTISCHEN", "ARBEIT"].forEach((t, i) => g.fillText(t, w / 2, 44 + i * 18)); });
+    const wim = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.42), lam({ map: pen, transparent: true, alphaTest: 0.5 }));
+    wim.position.set(-2.335, 1.85, 1.2); wim.rotation.y = Math.PI / 2; O.add(wim); O.add(cyl(0.006, 0.006, 0.34, brass, -2.33, 2.07, 1.2, 4)); O.children[O.children.length - 1].rotation.x = Math.PI / 2;
+    // kapstok met jas en hoed naast de deur
+    const coat = new THREE.Group(); coat.add(box(0.5, 0.04, 0.04, dark, 0, 1.85, 0)); coat.add(box(0.36, 0.95, 0.14, mat(0x3a3a34), 0.08, 1.33, 0.06)); coat.add(cyl(0.14, 0.15, 0.09, mat(0x2e2a26), -0.15, 1.92, 0.08, 12)); coat.add(cyl(0.2, 0.2, 0.012, mat(0x2e2a26), -0.15, 1.875, 0.08, 14));
+    coat.position.set(-2.3, 0, -1.4); coat.rotation.y = Math.PI / 2; O.add(coat);
+  }
 
   // ======================= WIJK =======================
   const D = new THREE.Scene();
@@ -1520,6 +1576,27 @@ export function createWorld(container, H, M = {}) {
   function camTo(x, z, zoom, dur = 0.8, done) { camTw = { a: controls.target.clone(), b: new THREE.Vector3(x, 0, z), za: dCam.zoom, zb: zoom == null ? dCam.zoom : zoom, t: 0, dur, done }; }
   const basePhone = phone.position.clone();
   // F5: missie-acties (ops.js) haken hier in; ze draaien elke frame na de loopmodus
+  // uitzicht uit het kantoorraam: camera op de tweede verdieping van de Kreisdienststelle, over de straat heen
+  function winSetup() {
+    const g = bGroups.mfs; if (!g) return false;
+    const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(new THREE.Vector3());
+    // naar de dichtstbijzijnde straat: kies de zijde van het gebouw waar het meeste open ruimte is (Prenzlauer Allee ligt op x 4,75)
+    const sides = [[1, 0, bb.max.x], [-1, 0, bb.min.x], [0, 1, bb.max.z], [0, -1, bb.min.z]];
+    let best = sides[0], bd = -1; sides.forEach(sd => { const [dx, dz, e] = sd, o = new THREE.Vector3(dx ? e + dx * 0.4 : c.x, 6, dz ? e + dz * 0.4 : c.z), d = rayClip(o, new THREE.Vector3(dx, 0, dz), 60); if (d > bd) { bd = d; best = sd; } });
+    const [dx, dz, e] = best; winCam.position.set(dx ? e + dx * 0.35 : c.x + 1.2, 6.2, dz ? e + dz * 0.35 : c.z + 1.2);
+    winAim = winCam.position.clone().add(new THREE.Vector3(dx * 20 + dz * 3, -3.2, dz * 20 + dx * 3)); winCam.lookAt(winAim); return true;
+  }
+  function winTick(dt) {
+    winT += dt; if (winT < 1.5) return; winT = 0;
+    if (!winAim && !winSetup()) return;
+    try {
+      const sv = sky.visible, pv = player.visible; sky.visible = true; player.visible = false;
+      winCam.position.y = 6.2 + Math.sin(performance.now() / 4000) * 0.01;
+      renderer.setRenderTarget(winRT); renderer.render(D, winCam); renderer.setRenderTarget(null);
+      sky.visible = sv; player.visible = pv;
+      if (!winOn) { winOn = true; win.material.map = winRT.texture; win.material.needsUpdate = true; }
+    } catch (e) { winOn = false; }
+  }
   const opsTicks = new Set();
   function loop() {
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
@@ -1550,7 +1627,8 @@ export function createWorld(container, H, M = {}) {
       if (radioOn && radio.userData.dial) radio.userData.dial.material.color.setHex(Math.sin(t * 3) > -0.6 ? 0xe9c86a : 0xb89a4a);
       lidOpen += ((kasOpen ? 1 : 0) - lidOpen) * 0.15; lid.rotation.x = -lidOpen * 1.4;
       postMat.uniforms.night.value = envNight * 0.35; rainSound(rain.visible ? 0.12 : 0);
-      draw(O, oCam);
+      if (O.userData.clockHands) { const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, h = (d.getHours() % 12) + m / 60; O.userData.clockHands.pM.rotation.z = -m / 60 * Math.PI * 2; O.userData.clockHands.pH.rotation.z = -h / 12 * Math.PI * 2; }
+      winTick(dt); draw(O, oCam);
     } else if (mode === "interior" && IN) {
       interiorTick(dt); IN.update(t, dt); if (opsTicks.size) opsTicks.forEach(f => f(dt, t)); if (IN) draw(IN.scene, IN.cam);
     } else {
@@ -1677,7 +1755,7 @@ export function createWorld(container, H, M = {}) {
     },
     setDistrict({ era, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
-      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
+      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; if (!winOn) { win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; } walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
       if (lGroups.thaelmann) { const open = !!planet; lGroups.thaelmann.userData.dome.visible = open; lGroups.thaelmann.userData.site.visible = !open; }
