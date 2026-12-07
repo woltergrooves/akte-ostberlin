@@ -1,10 +1,11 @@
 // ===================== VRIJE TIJD, HERKENNINGSPUNTEN, STADSPLAN, MINIKAART =====================
-import { BUILDINGS, LANDMARKS, LINKS, TRAITS, turnIndex } from "./data.js";
+import { BUILDINGS, LANDMARKS, LINKS, STREET_H, TRAITS, turnIndex, vName } from "./data.js";
 import { sfx } from "./audio.js";
 import { FILM_REELS, STAR_SHOW, bowlGame, eavesdrop, playFilm } from "./leisure.js";
 import { TODS, whereNow } from "./life.js";
 import { SPOTS, spotById, spotChoices, spotClosedLine, spotOpen } from "./spots.js";
-import { drawPlan, fitView } from "./plan.js";
+import { CELL, drawPlan, fitView } from "./plan.js";
+import { trackedPlace } from "./qengine.js";
 import { XP } from "./rpg.js";
 import { updateCoach } from "./dienstbuch.js";
 import { applyE, chips, evidence } from "./rules.js";
@@ -177,30 +178,64 @@ function drawPlanNow() {
   const pp = $("#pPaper"); if (pp) pp.textContent = planPaper ? "3D underneath" : "Paper map";
   $("#plan").querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === planFilter));
 }
-// --- minikaart in de loopmodus ---
-let miniInfo = null, miniT = 0;
+// --- minikaart in de loopmodus (herzien 7 dec, wens Sam: werkend en handig) ---
+// Kijkrichting boven; jij altijd in het midden. Doel = route (‘Walk there’) of anders de plek van de gevolgde Vorgang,
+// met een pijl op de rand en de afstand. Onderin de straat waar je loopt. Tik = stadsplan, knop = in- en uitzoomen.
+let miniInfo = null, miniT = 0, miniZ = 1, miniRot = null;
+const MINI_Z = [1.5, 2.4, 3.6];
+function streetAt(x, z) {
+  const i = Math.round(x / CELL - 0.5), j = Math.round(z / CELL - 0.5), dv = Math.abs(x - (i + 0.5) * CELL), dh = Math.abs(z - (j + 0.5) * CELL);
+  if (dv < dh && i >= -5 && i <= 4) return vName(i, z);
+  if (j >= -3 && j <= 2) return STREET_H[j + 3];
+  return i >= -5 && i <= 4 ? vName(i, z) : "";
+}
+function miniEl() {
+  let w = $("#miniw");
+  if (!w) {
+    w = document.createElement("div"); w.id = "miniw";
+    w.innerHTML = `<canvas id="mini"></canvas><div class="mstreet"></div><div class="mgoal"></div><button class="mzoom" type="button" aria-label="Zoom">+</button>`;
+    document.body.appendChild(w);
+    ["pointerdown", "touchstart", "mousedown"].forEach(k => w.addEventListener(k, e => e.stopPropagation()));
+    w.querySelector("#mini").onclick = () => { sfx.click(); openPlan(); };
+    w.querySelector(".mzoom").onclick = e => { e.stopPropagation(); sfx.click(); miniZ = (miniZ + 1) % MINI_Z.length; w.querySelector(".mzoom").textContent = miniZ === 2 ? "−" : "+"; };
+  }
+  return w;
+}
 function miniTick() {
   const show = S && !S.over && world && world.walking() && world.getMode() === "district" && !document.body.classList.contains("plan-open") && !world.inFilm();
-  let el = $("#mini");
-  if (!el) { el = document.createElement("canvas"); el.id = "mini"; document.body.appendChild(el); el.onclick = () => { sfx.click(); goAerial(); }; }
-  el.style.display = show ? "block" : "none";
+  const w = miniEl(), el = w.querySelector("#mini");
+  w.style.display = show ? "block" : "none";
   if (show) {
-    const D = window.innerHeight < 500 ? 112 : 150, dpr = Math.min(2, window.devicePixelRatio || 1); if (el.width !== D * dpr) { el.width = el.height = D * dpr; }
-    const g = el.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); const pl = world._pl();
+    // net onder de HUD, wat die ook hoog is
+    const hud = $("#hud"), hb = hud ? hud.getBoundingClientRect().bottom : 110; w.style.top = Math.round(hb + 8) + "px";
+    const D = window.innerHeight < 500 ? 104 : 136, dpr = Math.min(2, window.devicePixelRatio || 1); if (el.width !== D * dpr) { el.width = el.height = D * dpr; el.style.width = el.style.height = D + "px"; }
+    const g = el.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); const pl = world._pl(), sc = MINI_Z[miniZ];
     if (!miniInfo || ++miniT % 20 === 0) miniInfo = planInfo();
-    g.save(); g.beginPath(); g.arc(D / 2, D / 2, D / 2 - 2, 0, 7); g.clip();
-    drawPlan(g, D, D, { cx: pl.x, cz: pl.z, s: 2.3, rot: pl.yaw || 0, mini: true }, { info: miniInfo, planet: S.t >= turnIndex("1987-okt"), gas: turn().y < 1984, player: { x: pl.x, z: pl.z, rot: pl.rot } });
-    // route: doel op de kaart, of een pijl op de rand als het verder weg is
-    if (wayP) { const dx = wayP.x - pl.x, dz = wayP.z - pl.z, dist = Math.hypot(dx, dz), c = Math.cos(pl.yaw || 0), sn = Math.sin(pl.yaw || 0);
-      if (dist < 3) { wayP = null; world.beacon(null); world.pointer(null); toast("You are there."); updateCoach(); }
-      else { let sx = (dx * c - dz * sn) * 2.3, sy = (dx * sn + dz * c) * 2.3; const L = Math.hypot(sx, sy), lim = D / 2 - 12; const out = L > lim; if (out) { sx *= lim / L; sy *= lim / L; }
-        g.save(); g.translate(D / 2 + sx, D / 2 + sy); if (out) { g.rotate(Math.atan2(sy, sx)); g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, -7); g.lineTo(-6, 7); g.closePath(); } else { g.beginPath(); g.arc(0, 0, 6, 0, 7); } g.fillStyle = "#f2b01e"; g.fill(); g.strokeStyle = "#2a2620"; g.lineWidth = 2; g.stroke(); g.restore(); } }
-    g.restore(); g.beginPath(); g.arc(D / 2, D / 2, D / 2 - 2, 0, 7); g.strokeStyle = "#2a2620"; g.lineWidth = 3; g.stroke();
-    // noordpijl op de rand
-    const yw = pl.yaw || 0, ax = D / 2 + Math.sin(yw) * (D / 2 - 9), ay = D / 2 - Math.cos(yw) * (D / 2 - 9);
-    g.fillStyle = "#b8231a"; g.font = "700 11px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("N", ax, ay);
+    // kijkrichting zacht volgen (geen geschud bij rondkijken)
+    const yaw = pl.yaw || 0; if (miniRot == null) miniRot = yaw; let dr = yaw - miniRot; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); miniRot += dr * 0.35;
+    const c = Math.cos(miniRot), sn = Math.sin(miniRot), r0 = 10;
+    g.clearRect(0, 0, D, D); g.save(); g.beginPath(); g.roundRect ? g.roundRect(2, 2, D - 4, D - 4, r0) : g.rect(2, 2, D - 4, D - 4); g.clip();
+    drawPlan(g, D, D, { cx: pl.x, cz: pl.z, s: sc, rot: miniRot, mini: true }, { info: miniInfo, planet: S.t >= turnIndex("1987-okt"), gas: turn().y < 1984 });
+    // doel: route of gevolgde Vorgang
+    let goal = wayP ? { x: wayP.x, z: wayP.z, label: wayP.label, route: true } : null;
+    if (!goal) { const tp = trackedPlace(); if (tp) goal = { x: tp.x, z: tp.z, label: tp.label }; }
+    const gl = w.querySelector(".mgoal");
+    if (goal) { const dx = goal.x - pl.x, dz = goal.z - pl.z, dist = Math.hypot(dx, dz);
+      if (goal.route && dist < 3) { wayP = null; world.beacon(null); world.pointer(null); toast("You are there."); updateCoach(); gl.style.display = "none"; }
+      else { let sx = (dx * c - dz * sn) * sc, sy = (dx * sn + dz * c) * sc; const lim = D / 2 - 11, out = Math.max(Math.abs(sx), Math.abs(sy)) > lim; if (out) { const k = lim / Math.max(Math.abs(sx), Math.abs(sy)); sx *= k; sy *= k; }
+        g.save(); g.translate(D / 2 + sx, D / 2 + sy); if (out) { g.rotate(Math.atan2(sy, sx)); g.beginPath(); g.moveTo(10, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.closePath(); } else { g.beginPath(); g.arc(0, 0, 6.5, 0, 7); }
+        g.fillStyle = goal.route ? "#f2b01e" : "#e8d05a"; g.fill(); g.strokeStyle = "#2a2620"; g.lineWidth = 2; g.stroke(); g.restore();
+        gl.style.display = "block"; gl.textContent = `${goal.label} · ${Math.round(dist)} m`; } }
+    else gl.style.display = "none";
+    // jij: pijl in het midden, wijst omhoog = jouw looprichting t.o.v. de kijkrichting
+    { let a = (pl.rot || 0) - miniRot; g.save(); g.translate(D / 2, D / 2); g.rotate(Math.PI - a); g.beginPath(); g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.5); g.lineTo(-6.5, 7); g.closePath(); g.fillStyle = "#b8231a"; g.fill(); g.strokeStyle = "#f6efdc"; g.lineWidth = 2; g.stroke(); g.restore(); }
+    g.restore();
+    g.beginPath(); g.roundRect ? g.roundRect(2, 2, D - 4, D - 4, r0) : g.rect(2, 2, D - 4, D - 4); g.strokeStyle = "#2a2620"; g.lineWidth = 3; g.stroke();
+    // noorden op de rand
+    const nx = -sn, ny = -c, k = (D / 2 - 10) / Math.max(Math.abs(nx), Math.abs(ny), 1e-3), ax = D / 2 + nx * k, ay = D / 2 + ny * k;
+    g.beginPath(); g.arc(ax, ay, 7, 0, 7); g.fillStyle = "#2a2620"; g.fill(); g.fillStyle = "#f6efdc"; g.font = "700 10px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("N", ax, ay + 0.5);
+    w.querySelector(".mstreet").textContent = streetAt(pl.x, pl.z);
   }
-  setTimeout(miniTick, show ? 120 : 400);
+  setTimeout(miniTick, show ? 80 : 400);
 }
-
 export { spotHere, landmarkView, SH, spotView, runMini, mapBar, wayP, setWayP, walkThere, wayBtn, bindWay, MAP_FILTERS, planV, planFilter, planHits, planInfo, openPlan, closePlan, goAerial, planPaper, drawPlanNow, miniInfo, miniT, miniTick };

@@ -682,9 +682,14 @@ body.walking #labels .lbl3d{opacity:.92}
 #plan .lg{display:inline-block;width:14px;height:6px;margin-right:4px;vertical-align:middle;border:1px solid #6a5a40}
 #plan .lg.y{background:#f1d35a}#plan .lg.r{background:repeating-linear-gradient(90deg,#b8231a 0 4px,transparent 4px 7px);border:0}#plan .lg.b{background:#1f4f86;border:0}#plan .lg.g{background:#b7cc8a}#plan .lg.w{background:#f2d24a;border-radius:50%;width:8px;height:8px}
 body.plan-open #viewBtn,body.plan-open #coach{display:none}
-#mini{position:fixed;left:8px;top:calc(var(--st) + 104px);width:150px;height:150px;z-index:11;display:none;border-radius:50%;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.45)}
-body.sheet-open #mini,body.kader-open #mini{display:none!important}
-@media (orientation:landscape) and (max-height:500px){#mini{width:96px;height:96px;top:calc(var(--st) + 74px)}#plan{top:calc(var(--st) + 70px)}}
+#miniw{position:fixed;left:8px;top:120px;z-index:11;display:none;pointer-events:auto}
+#mini{display:block;width:136px;height:136px;cursor:pointer;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.45))}
+#miniw .mstreet{margin-top:3px;max-width:136px;background:var(--steel);color:var(--paper);font:600 11px var(--head);letter-spacing:1.2px;text-transform:uppercase;padding:4px 7px 3px;border:1px solid var(--edge-lo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 2px 0 rgba(0,0,0,.45)}
+#miniw .mstreet:empty{display:none}
+#miniw .mgoal{margin-top:3px;max-width:180px;background:var(--gold);color:#111;font:600 11px var(--head);letter-spacing:1px;text-transform:uppercase;padding:4px 7px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 2px 0 rgba(0,0,0,.45);display:none}
+#miniw .mzoom{all:unset;position:absolute;left:104px;top:104px;width:28px;height:28px;line-height:28px;text-align:center;cursor:pointer;background:var(--steel);color:var(--paper);font:700 18px var(--head);border:1px solid var(--edge-lo);box-shadow:1px 1px 0 rgba(0,0,0,.5)}
+body.sheet-open #miniw,body.kader-open #miniw,body.ops #miniw{display:none!important}
+@media (orientation:landscape) and (max-height:500px){#mini{width:104px;height:104px}#miniw .mzoom{left:74px;top:74px}#plan{top:calc(var(--st) + 70px)}}
 @media (orientation:landscape) and (max-height:500px){#plan .pleg,#plan .pcart small{display:none}#plan .ptop{padding:3px 8px}#plan .pfil{padding:3px 8px}#plan .pzoom{top:64px}#plan .pbot{bottom:8px}}
 /* R3b: van bovenaf: straatnamen en vrijetijdspinnen */
 .lbl3d.street{pointer-events:none;background:none;box-shadow:none;color:#f4efe0;font:600 10px var(--mono);letter-spacing:.5px;text-transform:none;padding:0;text-shadow:0 0 3px #000,0 0 2px #000,1px 1px 0 #000}
