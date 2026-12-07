@@ -27,25 +27,24 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 ## Nu: van scènes naar questlines
 
 ### Q0 Fundament: Dienstbuch en quest-motor — KLAAR (7 dec 2026)
-- [ ] Quest-motor: `QUESTS` met stappen, voorwaarden, vlaggen, doel in de wereld (gebouw, persoon, tijdstip) en afloop. Oude `STORY`-scènes worden stappen van een quest.
-- [ ] **Dienstbuch** op het bureau: tabbladen *Auftrag* / *Nebenvorgänge* / *Erledigt*; één Vorgang volgen = gele wijzer + minikaart (`world.pointer`).
-- [ ] 3D-acties als queststap: *ga naar*, *volg* (schaduwen zonder gezien te worden), *luister af* (bestaande minigame), *zoek* (voorwerp in een binnenruimte), *geef af* (dode brievenbus, envelop).
-- [ ] 5g-3: Files/Family en `resultSheet` als kaartjes.
-- [ ] „Eigen dossier“-bord in je kantoorla: aanwijzingen over wie over jou schrijft (`S.own`), alleen wat je echt gezien hebt.
+- [x] Quest-motor (`QUESTS`, stappen, voorwaarden `cond`/`story`, stapvelden als functie van de save).
+- [x] Dienstbuch met Auftrag / Nebenvorgänge / Erledigt / Your file; volgen = wijzer + baken.
+- [x] 3D-stappen: ga naar, praat, luister af (generiek `LISTEN`), zoek (generiek `SEARCH`), **volg/schaduw** (`SHADOW`, gezien/kwijt-meter), **geef af** (`drop`).
+- [x] Eigen-dossierbord (`S.own`).
+- [ ] 5g-3: Files/Family als kaartjes (naar Q8).
 
 ### Q1 Proefstuk: Akte I „Akte Tunnel“ — KLAAR (7 dec 2026)
-- [ ] Hoofdlijn Akte I bouwen volgens `claude/akte-tunnel-akte1.md` (6 quests, tunnelnacht, dode per save, vier dossierkandidaten met aanwijzingen).
-- [ ] Nieuwe personages: Gerd Mahlow, Ilse Brenner, Bernd Kalinke, Uffz. Achim Lenz (fictief, met vaste stem en geheimen per seed).
-- [ ] Terminologie Akte I: GI/GHI/GM in plaats van IM; Grepo/Grenztruppen; overige punten uit de historicus-pass.
-- [ ] Thomas' straf in 1961 naar acht maanden, bezoekuur naar januari 1962 (zodat hij in 1962 in de tunnelgroep kan zitten).
-- [ ] Twee serieuze en twee grappige zijlijnen voor Akte I (opzet eerst, zelfde werkwijze).
-- [ ] Speltest: drie runs met verschillende seeds, check de criteria uit de visie.
+- [x] T1–T6b, T5a; dode per save; vier dossierkandidaten. GI-terminologie, straf acht maanden.
+- [x] Zijlijnen Akte I: *The canary* (serieus, ontruiming Bernauer Straße), *Sunday* (serieus/warm), *Muckefuck* en *Visitor: Adenauer, K.* (grappig), begin questketen **The Volunteers** (grappig).
+- [x] Era-nazorg: geen Kaufhalle/Intershop/„Kreisdienststelle“ in Akte I, winkelschappen en prikbord per tijd, epiloog eigen dossier per keeper.
+- [x] Speltest paden A/B/C door Akte I en II, 0 pageerrors.
 
-### Q2 Akte II hoofdlijn en zijlijnen
-- [ ] Het kind van de dode zoekt de waarheid; Thomas en de Biermann-petitie (broer of staat).
-- [ ] Dossierkandidaten: tweede ronde aanwijzingen.
-- [ ] Mol „Rimbaud“ omzetten naar een zijlijn in het Dienstbuch.
-- [ ] Zijlijnen Akte II (o.a. Kessler en zijn zus, Kaffee-Mix, Brandts flat).
+### Q2 Akte II hoofdlijn en zijlijnen — KLAAR (7 dec 2026)
+- [x] U1–U6: het kind van de dode (Monika Wendt / Peter Brenner Oost of West / Sabine Lenz), Kesslers grijze map, Thomas en de Biermann-lijst, OPK „Turbine“ (broer of staat), de bank, Republiktag, de map naar Abteilung XII (Fuchs leest het etiket).
+- [x] Tweede ronde dossier-aanwijzingen: Katrin (de naam), Kessler (Dymo-sleutel), Pohl (telefoon), Gerd (de deurbel).
+- [x] Mol „Rimbaud“ als zijlijn in het Dienstbuch (alle vijf scènes, Akte I–III).
+- [x] Zijlijnen: *A parcel for Spandau* (Kessler en zijn zus), *Brandt's flat* (Schwarzwohnen), *The telephone*, **The Volunteers** deel 2–3 (*Operation Banana*, *Payment in kind*).
+- [x] Historicus-pass (aparte agent), punten verwerkt (BRONNEN.md).
 
 ### Q3 Akte III hoofdlijn en zijlijnen
 - [ ] Fuchs vindt het tunneldossier van 1962; wat erin staat, hangt af van wat jij toen schreef.

@@ -78,6 +78,19 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 4. Vercel `READY` controleren, alleen de hoofdlink.
 5. Kort antwoorden in het Nederlands, eindigen met de prompt voor de volgende chat.
 
+## Quest-motor na Q2
+- Stapvelden `at`, `fig`, `who`, `txt`, `ev` mogen functies van `S` zijn (`stAt`, `stEv`, `qVal`). Quest-def: `cond(S)` en `story: <STORY-id>` (start alleen als die scène deze beurt in de queue zit).
+- Nieuwe stapsoorten: `shadow` (`SHADOW[find]`: drie keuzes per etappe, meter gezien/kwijt, uitkomst in `S.tunnel.shadow[find]`, stap gaat altijd door), `drop` (afgeven op een plek, dan kaartje `ev`). `listen` en `search` zijn generiek (`LISTEN[find]`, `SEARCH[find]` met `need`, `kicker`, `where`, `find` als functie, `clue: [id, keeper]`).
+- `A.qEnd(id)` sluit een Vorgang voortijdig (keuze „nee“), status `short`. `sub()` kent `{Y}` naast `{N}`/`{X}`.
+- Kaartjes met `dyn` mogen `text`, `N`, `X`, `Y`, `C` teruggeven; `C` gaat als ctx naar `fx(S, A, ctx)`.
+
+## Akte II tunnellijn (Q2, klaar)
+- Kind per pad/seed (`kidOf`): A0 Monika Wendt (typiste in de KD), A1/C0/C1 Peter Brenner Oost, B0 Sabine Lenz (Pionier, opstelwedstrijd), B1 Peter Brenner West (dagvisum). Opgeslagen in `S.tunnel.kid`.
+- U1 (apr 76) loket → `tunnel.u1` lie/file/meet · U2 (jul) schaduwen naar Thomas (Herta gaf het adres), Kesslers la (rapport, sectie, lijst, sleutel), kopie/terug/vragen (`folderCopy`, `folderAsk`) · U3 (nov) de lijst: `thomasListed/Covered/Ask`, bij Thomas `thomasDeal/Truth` · U4 (dec) OPK „Turbine“: `thomasPlan/Soft/Recuse/Leave` · U5 (aug 77) de bank: `tunnel.told` truth/blame/none · U6 (okt) per kind `tunnel.kidEnd`, daarna de map naar Abteilung XII (`archived`, evt. `keptPage` / `report62Kept`); Fuchs leest het etiket.
+- Tussenstuk 1977→1983 toont wat er van het kind en Thomas werd.
+- Keeper-bevestigingen Akte II: Katrin `katrin3`, Kessler `kessler2`, Pohl `pohl3`, Gerd `gerd2` (zaadjes in alle saves, bevestiging alleen bij de echte schrijver).
+- Zijlijnen: Akte I `canary`, `adenauer`, `vol1`; Akte II `tel`, `spandau` (niet bij `kesslerReported/Cold`), `vol2`, `brandt`, `vol3`. **The Volunteers** (Frau Grabowski, Herr Mundt, teckel Lotte / Lotte II) is een grappige doorlopende questketen: in Akte III doorzetten.
+
 ## Status (klaar)
 - Fase 1 t/m 4, 5a–5d, 5 („De wijk leeft“), 5f, 5g-1, 5g-2. Zie ROADMAP.
 - 1950-modus (5e) weggehaald; vervangen door het plan „Akte I–III“.
@@ -87,15 +100,6 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **R3 (4 dec)**: nieuwe kaart, minikaart, herkenningspunten, vrije tijd (zie boven). Getest: doorloop 31 beurten, stadsplan staand en liggend.
 - 5g-3 (Files/Family/resultSheet als kaartjes) staat nog open, lagere prioriteit dan het herontwerp.
 
-## Volgende fase: herontwerp „Akte I–III“ (wens Sam, 4 dec)
-**Wens Sam (4 dec): in R2–R7 moet álles mee veranderen, ook het verhaal, de scènes en de personages, niet alleen de mechaniek.** Huidig verhaal + AAA-plan: `claude/akte-verhaal.md`. Pas dat document bij elke stap aan.
-
-Volgorde (details in ROADMAP, sectie „Herontwerp“):
-1. ~~R1 NPC's per save anders~~ (klaar).
-2. ~~R2 Levende NPC's~~ (klaar). Mogelijke nazorg: balans (te veel uitreis-kaarsen? angst te sterk in de Platte), meer doel-scènes.
-3. ~~R3 Nieuwe kaart~~ (klaar). Nazorg mogelijk: labels op het stadsplan overlappen bij ver uitzoomen; Hochbahn zonder treinen.
-4. ~~R4 Drie hoofdstukken~~ (klaar, 6 dec). Nazorg: meer scènes per hoofdstuk in Akte I/II (nu 6 + 2 thuis), Kessler/Fuchs-lijn over de hoofdstukken, CHRONICLE-teksten voor 1961–77 (nu alleen nieuws).
-5. **Tekst inkorten (wens n.a.v. feedback)** óf R5 ← vraag Sam wat eerst.
-6. R5 Echte namen op afstand (Mielke, Wolf, Honecker, Biermann, Bohley), geen verzonnen misdaden voor echte mensen.
-7. R6 Bandopnames doorzoeken (*Her Story*), morele tijdsdruk, eigen verhaallijn (Fuchs, Thomas).
-8. R7 Koppeling Berlin Metro Life (aparte repo's): archief Lichtenberg als poort, dezelfde personen 35 jaar later, save-code.
+## Volgende fase
+1. **Q3**: Akte III van de tunnellijn: Fuchs vindt de grijze map in Abteilung XII (inhoud = `report62`, `keptPage`, `folderCopy`), het kind komt terug (`kidEnd`), bandopnames doorzoeken, derde ronde dossier-aanwijzingen. The Volunteers deel 4+ (1980s: punks, Westfernsehen, Gorbi). Zijlijnen Akte III.
+2. Kleine nazorg (Q8): 5g-3 (Files/Family als kaartjes); Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden; de tunnelnacht is nog een kaart met klok, geen 3D-flat; schaduwen gebeurt in een kaart, nog niet met een lopende figuur in 3D.

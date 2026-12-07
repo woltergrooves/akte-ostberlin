@@ -46,3 +46,13 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 
 - Sascha Anderson: IM sinds 1975 (o.a. „David Menzer“), 1986 naar West-Berlijn, 1991 door Biermann ontmaskerd bij de Büchnerprijs (Wikipedia, DHM ‘Boheme & Diktatur’, Tagesspiegel).
 - Achtergrond oudste generatie: Katja Hoyer, *Beyond the Wall* h. 1 (PDF-sample van Sam), alleen feiten in eigen woorden.
+
+## Q1-nazorg en Q2 (historicus-pass 7 dec 2026)
+
+- „Kreisdienststelle“ voor Berlijn pas aantoonbaar vanaf 1970 (bestand KD Prenzlauer Berg 1970–1989, bundesarchiv.de); in 1961–62 in de game „MfS district office“ / Verwaltung Groß-Berlin. Sovjet-Kommandantur opgeheven 22-8-1962, NVA-stadscommandant 23-8 (bpb.de deutschland-chronik). Musterungsordnung 24-1-1962, Zurückstellung o.a. bij ziekte (GBl. I 1962 S. 15).
+- Bernauer Straße: massaontruiming 24-9-1961, bewoners naar noodopvang en leeggevluchte woningen (bpb.de deutschlandarchiv 53114).
+- Biermann-protest: schrijversbrief 17-11-1976; ARD-uitzending Keulen 19-11; kopieën met extra handtekeningen in bedrijven vanaf ±19-11 (jugendopposition.de). Daarom de Dienstbuch-regel op 23.11.76.
+- Hochbahn bij Dimitroffstraße is U-Bahn (station Dimitroffstraße, nu Eberswalder Straße), geen S-Bahn.
+- Wapens 1962: PPSh-41 en karabijnen, AK (MPi-K) pas later; in de game alleen „7.62 mm“, geen merk.
+- Trams onder de BVB, niet de Reichsbahn. Thälmann-pioniers rode das sinds 1973; FDJ-hemd vanaf 14. West-Berlijners met dagvisum sinds 1972; PKE (MfS) aan de Friedrichstraße. KWV en Schwarzwohnen in de jaren 70. Kaffee-Mix aug. 1977. Keibelstraße = VP-Präsidium; §215 StGB 1968; OPK sinds 1971.
+- Republiktag 1977: geen centrale parade (alleen jubileumjaren), dus „her FDJ group marched through the district“.

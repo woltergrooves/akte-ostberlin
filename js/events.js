@@ -9,7 +9,7 @@ export const STORY = {
   "1961-aug": [{
     id: "intro", via: "telefoon", title: "Sunday, 13 August", who: "Hauptmann Horst Kessler — your chief",
     short: "‘{R}, since one o'clock tonight the sector border is closed. Your district runs right up to it: I want every Grenzgänger and every loose tongue.’",
-    text: "‘{R}. Since one o'clock tonight the sector border is closed. Barbed wire along Bernauer Straße, the masons come tomorrow. Your district runs right up to it.\n\nI want every Grenzgänger, every loose tongue, every family with a suitcase under the bed. Use your manpower, order bugs, recruit informers. At the end of the year I judge your results.\n\nWelcome to the Kreisdienststelle.’",
+    text: "‘{R}. Since one o'clock tonight the sector border is closed. Barbed wire along Bernauer Straße, the masons come tomorrow. Your district runs right up to it.\n\nI want every Grenzgänger, every loose tongue, every family with a suitcase under the bed. Use your manpower, order bugs, recruit informers. At the end of the year I judge your results.\n\nWelcome to the Prenzlauer Berg office.’",
     choices: [{ t: "‘Jawohl, Genosse Hauptmann.’", e: {}, r: "Outside, the trams to Wedding have stopped. Tap the map on the wall to look at your district.", rs: "The trams to Wedding have stopped. Tap the map on the wall to see your district." }]
   }],
   "1961-augb": [{
@@ -57,7 +57,7 @@ export const STORY = {
     text: "Her name is Katrin. She is twenty, she laughs at the wrong moments, and she does not yet know what you do for a living.\n\nWhere did you meet her?",
     choices: [
       { t: "At a dance in the Kulturhaus", d: "She asked you. Nobody asks you.", e: { fam: 6 }, fx: S => { S.flags.katrinHow = "dance"; clue(S, "katrin1", "katrin", "Katrin corrects spelling in pencil: the menu, the cinema programme, your letters. And she always asks about your shifts next week."); }, rs: "She leads. You let her. You say you work ‘for the Interior Ministry’. She corrects the spelling on the menu in pencil, and then on your letter." },
-      { t: "She types in the Kreisdienststelle", d: "Two floors down. She knows what you do.", e: { fam: 4, d: 2 }, fx: S => { S.flags.katrinHow = "office"; clue(S, "katrin1", "katrin", "Katrin corrects spelling in pencil: the menu, the cinema programme, your letters. And she always asks about your shifts next week."); }, rs: "She types your reports. She corrects your spelling in pencil. Kessler raises an eyebrow and says nothing." },
+      { t: "She types in your office", d: "Two floors down. She knows what you do.", e: { fam: 4, d: 2 }, fx: S => { S.flags.katrinHow = "office"; clue(S, "katrin1", "katrin", "Katrin corrects spelling in pencil: the menu, the cinema programme, your letters. And she always asks about your shifts next week."); }, rs: "She types your reports. She corrects your spelling in pencil. Kessler raises an eyebrow and says nothing." },
       { t: "In the queue at the Poliklinik", d: "She was there for her mother. So were you.", e: { fam: 5, c: 2 }, fx: S => { S.flags.katrinHow = "clinic"; clue(S, "katrin1", "katrin", "Katrin corrects spelling in pencil: the menu, the cinema programme, your letters. And she always asks about your shifts next week."); }, rs: "Two hours on a bench. You agree on a film. She corrects the spelling on its programme in pencil, and then on your letter." },
     ]
   }],
@@ -110,7 +110,7 @@ export const STORY = {
   // 1962-sep: de tunnelnacht is nu de Vorgang „Kellerassel“ (quest.js, T6)
   // ================ AKTE II · 1976–1977 ================
   "1976-apr": [{
-    id: "intro2", more: S => S.flags.kesslerLetter ? "Kessler's sister still writes from Spandau. The letters arrive. He has never asked how." : S.flags.kesslerReported ? "Your 1962 report about his letter is somewhere in his drawer. He has been a Major for six years, and polite to you for fourteen." : S.flags.kesslerCold ? "‘Forget I asked,’ he said in 1962. He has asked you for nothing since." : "", via: "telefoon", title: "Fifteen years later", who: "Major Horst Kessler — your chief",
+    id: "intro2", more: S => S.flags.kesslerLetter ? "Kessler's sister still writes from Spandau. The letters arrive. He has never asked how." : S.flags.kesslerReported ? "Your 1962 report about his letter is somewhere in his drawer. He has been a Major for six years, and polite to you for fourteen." : S.flags.kesslerCold ? "‘Forget I asked,’ he said in 1962. He has asked you for nothing since." : "", via: "telefoon", title: "Fourteen years later", who: "Major Horst Kessler — your chief",
     short: "‘Oberleutnant. The Palast der Republik opens today; Prenzlauer Berg has painters in its back courtyards and the Helsinki Final Act in its pockets. You knew some of them as children.’",
     text: "‘Oberleutnant. The Palast der Republik opens today: marble, a thousand lamps, a bowling alley. Very modern.\n\nPrenzlauer Berg is modern too, in its way. Painters in the back courtyards, poets in the cafés, and since Helsinki everybody has the Final Act in his pocket. You know the district. You knew some of them when they were children.’",
     choices: [{ t: "‘Jawohl, Genosse Major.’", e: {}, rs: "The files from 1962 are still in your cupboard. Some of the names are older now. Some are gone." }]

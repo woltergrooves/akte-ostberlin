@@ -521,6 +521,10 @@ export function eraPerson(p, n, r) {
 }
 // gebouwen en plekken die er in 1961/1976 anders uitzagen (de Plattenbauten kwamen pas later)
 const ERA_B = {
+  // historicus: „Kreisdienststelle“ voor Berlijn pas aantoonbaar vanaf 1970 (bundesarchiv.de, bestand KD Prenzlauer Berg 1970–1989); in 1961 een afdeling van de Verwaltung Groß-Berlin
+  mfs: { 1: { name: "MfS district office", desc: "Your office: the Prenzlauer Berg department of the Verwaltung Groß-Berlin. No nameplate." } },
+  // geen Kaufhalle in 1961–62 (historicus-pass Q1): een Konsum-winkel met toonbank
+  konsum: { 1: { name: "Konsum shop", desc: "Counter service, brown paper bags, a queue. Self-service hasn't reached Kollwitzplatz yet." } },
   greif: { 1: { name: "Greifswalder Straße 210", desc: "Grey tenement with two back courtyards and a toilet on the half-landing." } },
   dimi: { 1: { name: "Dimitroffstraße 88", desc: "Old tenement on the tram line. The plaster comes off in plates." }, 2: { name: "Dimitroffstraße 88", desc: "Old tenement on the tram line, due for demolition. Everyone says so; nobody knows when." } },
   thaelmann: { 1: { name: "Gasanstalt Dimitroffstraße", desc: "The gasworks: gasometers and the smell of coal gas when the wind turns." }, 2: { name: "Gasanstalt Dimitroffstraße", desc: "The gasworks: gasometers and the smell of coal gas when the wind turns." } },

@@ -962,7 +962,7 @@ export function createWorld(container, H, M = {}) {
   const ishop = new THREE.Group(); ishop.add(box(2.2, 1.6, 1.4, mat(0xe8e2d0), 0, 0.8, 0)); ishop.add(box(2.3, 0.1, 1.5, mat(0x3a3a3a), 0, 1.65, 0));
   const isTex = canvasTex(128, 24, (gg, w, h) => { gg.fillStyle = "#1d1d1d"; gg.fillRect(0, 0, w, h); gg.fillStyle = "#ffd54f"; gg.font = "bold 16px Arial"; gg.textAlign = "center"; gg.fillText("INTERSHOP", w / 2, 18); }, 1);
   const isM = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.34), new THREE.MeshBasicMaterial({ map: isTex })); isM.position.set(0, 1.4, 0.71); ishop.add(isM); ishop.add(box(1.4, 0.8, 0.03, lam({ color: 0xcbd8d8, emissive: 0x2a3030 }), 0, 0.7, 0.71, false));
-  ishop.position.set(2.0 * CELL - 1.2, 0, 1.5 * CELL + 1.0); ishop.rotation.y = 0; D.add(ishop);
+  ishop.position.set(2.0 * CELL - 1.2, 0, 1.5 * CELL + 1.0); ishop.rotation.y = 0; D.add(ishop); ishop.userData.eraMin = 2;
 
   // tram (Tatra) op de Dimitroffstraße-as
   const TRAM_Z = -1.5 * CELL;
@@ -1672,7 +1672,7 @@ export function createWorld(container, H, M = {}) {
     },
     setDistrict({ era, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
-      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
+      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
       if (lGroups.thaelmann) { const open = !!planet; lGroups.thaelmann.userData.dome.visible = open; lGroups.thaelmann.userData.site.visible = !open; }

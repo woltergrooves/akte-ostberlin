@@ -41,7 +41,7 @@ export function openBook(o) {
   });
   if (!years.length) pages.push({ head: "Part Two · Chronicle", part: "chron", html: `<div class="bk-year">—</div><p class="bk-lead">Nothing has happened yet. The chronicle fills up turn by turn.</p>` });
   pages[0].html = `<div class="bk-chap">Contents</div><h2 class="bk-h">Handbook</h2>
-    <p class="bk-lead">For the new Leutnant of the Kreisdienststelle Prenzlauer Berg. Read, learn, return to the Abteilung when transferred.</p>
+    <p class="bk-lead">For the new Leutnant at the Prenzlauer Berg office of the Ministry. Read, learn, return to the Abteilung when transferred.</p>
     <div class="bk-part">Part One — Allowed or not?</div>
     ${tocRules.map((r, i) => `<button class="bk-toc" data-go="${r.p}"><span>${ROMAN[i]}. ${esc(r.t)}</span><i></i><b>${r.p + 1}</b></button>`).join("")}
     <div class="bk-legend"><span class="bk-stamp ok">Allowed</span><span class="bk-stamp grey">Grey area</span><span class="bk-stamp no">Crime</span></div>

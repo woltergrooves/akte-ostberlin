@@ -18,7 +18,7 @@ import { assignLife, lifeTick, LIFE_EVENTS, whereNow, outNow, regular, goalText,
 import { SPOTS, spotById, spotOpen, spotClosedLine, spotChoices } from "./spots.js";
 import { drawPlan, fitView, toWorld } from "./plan.js";
 import { SKILLS, SK_MAX, XP_PER_POINT, XP, REP, repWord, ERRANDS, errandFor, buildStory, DENIALS } from "./rpg.js";
-import { QUESTS, QEV, qDef, PLACES, SEARCH, NIGHT, TUNNEL_DEAD, KEEPERS, chooseKeeper, clue, tunnelLines } from "./quest.js";
+import { QUESTS, QEV, qDef, PLACES, SEARCH, NIGHT, TUNNEL_DEAD, KEEPERS, chooseKeeper, clue, tunnelLines, LISTEN, SHADOW, KID, kidOf } from "./quest.js";
 
 const SAVE = "akte-save-v9", ENDS = "akte-endings-v2";
 const QUOTA = { 1961: { res: 1, ims: 1 }, 1962: { res: 2, ims: 1 }, 1976: { res: 2, ims: 1 }, 1977: { res: 2, ims: 2 }, 1983: { res: 1, ims: 1 }, 1984: { res: 2, ims: 1 }, 1985: { res: 2, ims: 2 }, 1986: { res: 3, ims: 2 }, 1987: { res: 4, ims: 3 }, 1988: { res: 4, ims: 3 }, 1989: { res: 4, ims: 3 } };
@@ -148,6 +148,7 @@ const A = {
   bd: Bd, recruitRoom: () => imCount() < rank().ims, year: () => turn().y,
   later: (n, id) => S.later.push({ t: S.t + n, id }),
   molNote: t => molNote(S, turn().y, t),
+  qEnd: id => { const s = S.quests && S.quests[id]; if (s && !s.done) { s.done = true; s.at = S.t; s.short = true; if (S.track === id) S.track = null; } },
   plantHomeBugs: () => { if (S.homeBugs) return; const sp = ["s_radio", "s_phone", "s_socket", "s_lamp", "s_pic", "s_oven", "s_sofa"].sort(() => R() - 0.5); S.homeBugs = { spots: sp.slice(0, 2), found: [], searched: [], since: S.t }; },
 };
 
@@ -225,9 +226,12 @@ function enterChapter(n, quiet) {
   S.ch = n;
   // jij: rang, gezin
   if (S.rank < C.rank) { S.rank = C.rank; S.xp = Math.max(S.xp, RANKS[C.rank].xp); }
-  if (!quiet) lines.unshift(["You", n === 2 ? `${RANKS[S.rank].id}, ${y - YOU_BORN}. Married Katrin in 1966. Jens was born in November 1975.` : `${RANKS[S.rank].id}, ${y - YOU_BORN}. Jens is seven. Thomas builds turbines at Bergmann-Borsig.${S.flags.thomasRep61 ? " He never asks about 1961." : ""}`]);
+  if (!quiet) lines.unshift(["You", n === 2 ? `${RANKS[S.rank].id}, ${y - YOU_BORN}. Married Katrin in 1966. Jens was born in November 1975.` : `${RANKS[S.rank].id}, ${y - YOU_BORN}. Jens is seven. ${S.flags.thomasPlan ? "Thomas tests turbines in the test bay at Bergmann-Borsig, since 1977." : S.flags.thomasRecuse ? "Thomas lost his drawing board in 1977. Someone else wrote the plan." : "Thomas still draws turbines at Bergmann-Borsig."}${S.flags.thomasRep61 ? " He never asks about 1961." : ""}`]);
   if (!quiet && n === 2) lines.splice(1, 0, ...tunnelLines(S));   // Q1: wat er van de tunnelnacht werd
-  if (!quiet && S.flags.tunnelTip) lines.push(["Kessler", "Major now. He still keeps a report from September 1962 in his bottom drawer."]);
+  if (!quiet && n === 2 && S.tunnel && S.tunnel.report62) lines.push(["Kessler", "Major now. The grey folder from September 1962 is still in his bottom drawer. The lock hasn't worked since 1971."]);
+  else if (!quiet && n === 2 && S.flags.tunnelTip) lines.push(["Kessler", "Major now. He still keeps a report from September 1962 in his bottom drawer."]);
+  // Q2: wat er van het kind en van Thomas werd, voor Akte III
+  if (!quiet && n === 3 && S.tunnel && S.tunnel.kid) { const k = KID[S.tunnel.kid], e = S.tunnel.kidEnd; lines.push([k.who.split(",")[0], { freed: "Finished his apprenticeship. Asked once more, in 1980, who rang Keibelstraße that night.", court: "Lost his place at the EOS. Works nights at the gasworks.", im: "Still reporting. Never about you, as far as you know.", ban: "Has not been back since 1977. The flowers still come by post.", free: "Still comes over twice a year, as far as the sign.", moved: "Types invoices in Lichtenberg. Married, two children, no card.", read: "Left the Ministry in 1979, quietly, for a job in a library.", line: "Studies history in Leipzig. Her essay is still pinned up at the school.", pin: "A Pioneer leader now. Keeps the photograph of you on her wall.", none: "Stopped asking. Or stopped asking you." }[e] || "You lost track. Or chose to."]); }
   // nieuwe start van het bureau
   Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: QUOTA[y].res, ims: QUOTA[y].ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
   if (!quiet) { S.gunst = clamp(55 + (S.gunst - 50) / 3); S.dossier = clamp(S.dossier * 0.5); S.onrust = 18; S.gezin = Math.max(S.gezin, n === 2 ? 65 : 55); }
@@ -278,7 +282,7 @@ function newGame(mods = [], ch = 1) {
   S.kids = []; S.t = chapterStart(ch); S.ch = ch;
   if (mods.includes("hase")) { S.rank = 1; S.xp = RANKS[1].xp; S.spent = Math.floor(S.xp / XP_PER_POINT); }
   enterChapter(ch, true);
-  S.service = []; svc("start", `Assigned to the Kreisdienststelle Prenzlauer Berg as ${RANKS[S.rank].id}.`);
+  S.service = []; svc("start", ch === 1 ? `Assigned to the MfS district office, Prenzlauer Berg, as ${RANKS[S.rank].id}.` : `Assigned to the Kreisdienststelle Prenzlauer Berg as ${RANKS[S.rank].id}.`);
   S.quests = {}; S.tunnel = {}; S.own = { keeper: chooseKeeper(S), clues: [], guess: null }; S.track = null;
   startTurn();
 }
@@ -574,7 +578,7 @@ function fillW(s) {
   const f = w.sex === "f";
   return s.replace(/\{Wn\}/g, w.name).replace(/\{Wdesc\}/g, `${w.age}, ${w.job.split(" — ")[0]}`).replace(/\{Wh\}/g, f ? "She" : "He").replace(/\{Wo\}/g, f ? "her" : "him").replace(/\{W\}/g, `${f ? "Frau" : "Herr"} ${w.ln}`);
 }
-const sub = (s, ctx) => fillW(secLine((ctx ? String(s).replace(/\{Z\}/g, ctx.Z || "He").replace(/\{N\}/g, ctx.N || "").replace(/\{X\}/g, ctx.X || "Someone") : String(s)).replace(/\{R\}/g, S ? rank().id : "Leutnant")));
+const sub = (s, ctx) => fillW(secLine((ctx ? String(s).replace(/\{Z\}/g, ctx.Z || "He").replace(/\{N\}/g, ctx.N || "").replace(/\{X\}/g, ctx.X || "Someone").replace(/\{Y\}/g, ctx.Y || "") : String(s)).replace(/\{R\}/g, S ? rank().id : "Leutnant")));
 // R2: {sec:brandt} = één écht geheim van die persoon, als IM-zin
 function secLine(s) { return String(s).replace(/\{sec:(\w+)\}/g, (m, id) => { const p = P(id); const t = p && (p.traits.find(t => SECRET_LINE[t] && (TRAITS[t].dis || 0) > 0) || p.traits.find(t => SECRET_LINE[t])); return t ? SECRET_LINE[t] : "Keeps his head down otherwise."; }); }
 // R1: scène + rol-twist van de hoofdpersoon samenvoegen
@@ -869,7 +873,16 @@ function finish(cause) {
         : "";
   if (!cause || cause === "nee") { medal("treue"); if (g >= 70) medal("rein"); }
   const ownShred = S.shredded.includes("own");
-  const own = ownShred ? `In 1992 you request your own file. A few pages are left: you shredded the rest yourself, that night in November. But the reports of IM „Lerche“ were filed elsewhere. ${fillW("{Wn}")}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it." : ""} Even the Stasi did not trust the Stasi.` : `In 1992 you request your own file. ${60 + S.dossier * 3} pages. Informer: IM „Lerche“: ${fillW("{Wn}")}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it. That doesn't make it any less cold." : ""} Even the Stasi did not trust the Stasi.`;
+  // Q2: het eigen dossier volgt de keeper (Q1), niet langer altijd IM „Lerche“
+  const kp = S.own && S.own.keeper, pages = 60 + S.dossier * 3, wn = fillW("{Wn}");
+  const byK = {
+    pohl: `Informer: IM „Lerche“: ${wn}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it. That doesn't make it any less cold." : ""}`,
+    katrin: `Informer: IM „Heide“. Every week since 1961: when you came home, what you said in your sleep, how your clothes smelled. The spelling in the margins has been corrected in pencil.`,
+    kessler: `The official file is thin: assessments, promotions, ‘reliable’. The other one was never registered. It lay in Kessler's desk for twenty-eight years, under a Dymo strip with your name.`,
+    gerd: `Informer: IM „Sicherung“. Reports from 1962 to 1989, in pencil, neat as wiring diagrams. On the first page, in the margin: ‘Bet: which mark.’`,
+  };
+  const minor = kp && kp !== "pohl" && wn ? ` And a neighbour, ${wn}, who wrote down when you came home. Small things.` : "";
+  const own = (ownShred ? `In 1992 you request your own file. A few pages are left: you shredded the rest yourself, that night in November. But not everything about you was filed in your own office. ` : `In 1992 you request your own file. ${pages} pages. `) + (byK[kp] || byK.pohl) + (kp === "pohl" || !kp ? "" : minor) + " Even the Stasi did not trust the Stasi.";
   const yrs = [F.yrsNotebook ? "The three exercise books from behind the boiler are in the archive now, donated by you in 1991." : "", F.yrsThomas ? "Thomas found out in 1992 why his name never got further than your desk." : "", F.yrsKessler ? "Kessler's files mention you on almost every page, as ‘reliable’." : ""].filter(Boolean).join(" ");
   const fam = S.ch === 1 ? (S.flags.katrinHow ? "Katrin waited a year, then married a teacher from Pankow. In 1992 she sends you a card. It says nothing at all." : "You never married. Your mother kept a photo of you in uniform on the dresser until she died.") : F.alone ? "Katrin never came back from Rostock. Jens phones at Christmas." : S.gezin >= 60 ? "Katrin and Jens are still there. In 1996, when he is twenty, Jens asks what you actually did. This time you tell him." : S.gezin >= 30 ? "Katrin stays. At home, nobody talks about the eighties." : "Katrin files for divorce in 1991. ‘I read my own file,’ she says. ‘You weren't in it. But you could have stopped it.’";
   // R5: echte uitspraak (13-11-1989), alleen als je het einde van Akte III haalt
@@ -915,14 +928,19 @@ const qState = id => QST()[id];
 function qStepOf(id) { const d = qDef(id), s = qState(id); return d && s && !s.done ? d.steps[s.s] : null; }
 const qActive = () => QUESTS.filter(d => { const s = qState(d.id); return s && !s.done; });
 const qVal = (v) => typeof v === "function" ? v(S) : v;
+// Q2: stapvelden mogen functies van S zijn (per save een ander kind, een andere plek)
+const stAt = st => st && st.at ? qVal(st.at) : null;
+const stEv = st => qVal(st.ev);
+// een verhaalscène die als zijlijn verpakt is: alleen starten als die scène deze beurt echt komt
+const storyQueued = id => S.queue.some(q => q.src === "story" && ev(q).id === id);
 const QAPI = { inbox: (k, title, text) => inbox(k, title, text) };
 // begin van een beurt: oude open Vorgänge verlopen, nieuwe beginnen
 function questsStart() {
   if (!S.quests) S.quests = {}; if (!S.tunnel) S.tunnel = {}; if (!S.own) S.own = { keeper: chooseKeeper(S), clues: [], guess: null };
   qActive().forEach(d => { if (turnIndex(d.from) < S.t) { const s = qState(d.id); s.done = true; s.lapsed = true; s.at = S.t; } });
-  QUESTS.forEach(d => { if (d.from === turn().key && !qState(d.id)) { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); } });
+  QUESTS.forEach(d => { if (d.from === turn().key && !qState(d.id) && (!d.cond || d.cond(S)) && (!d.story || storyQueued(d.story))) { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); } });
   // verhaalstap waarvan de scène al weg is (bv. na laden): doorschuiven
-  qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && !S.queue.some(q => q.src === "story" && ev(q).id === st.ev)) qAdvance(d.id, true); });
+  qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && !storyQueued(st.ev)) qAdvance(d.id, true); });
   if (!S.track || !qStepOf(S.track)) S.track = (qActive().find(d => d.kind === "main") || {}).id || null;
 }
 function qAdvance(id, quiet) {
@@ -942,11 +960,11 @@ function mainPending() { if (!S || !S.quests) return null; return qActive().find
 function trackedPlace() {
   if (!S || !S.quests) return null;
   const id = S.track && qStepOf(S.track) ? S.track : (mainPending() || {}).id;
-  const st = id && qStepOf(id); return st && st.at ? PLACES[st.at] : null;
+  const st = id && qStepOf(id); return stAt(st) ? PLACES[stAt(st)] : null;
 }
 function questMarks() {
   if (!S || !S.quests) return [];
-  return qActive().map(d => { const st = qStepOf(d.id); if (!st || !st.at || st.k === "story") return null; const pl = PLACES[st.at]; return { id: d.id, x: pl.x, z: pl.z, fig: st.fig || null, label: st.who || pl.label, main: d.kind === "main" }; }).filter(Boolean);
+  return qActive().map(d => { const st = qStepOf(d.id); if (!st || !stAt(st) || st.k === "story") return null; const pl = PLACES[stAt(st)]; return { id: d.id, x: pl.x, z: pl.z, fig: qVal(st.fig) || null, label: qVal(st.who) || pl.label, main: d.kind === "main" }; }).filter(Boolean);
 }
 // een stap uitvoeren (ook zonder erheen te lopen: ‘Go now’)
 function questDo(id) {
@@ -954,7 +972,9 @@ function questDo(id) {
   closeSheet(); closePlan();
   if (st.k === "story") { const q = S.queue.find(q => q.src === "story" && ev(q).id === st.ev); if (q) return openEvent(q); return qAdvance(id); }
   if (st.k === "go") return qAdvance(id);
-  if (st.k === "talk" || st.k === "card") return questCard(id, st.ev);
+  if (st.k === "talk" || st.k === "card") return questCard(id, stEv(st));
+  if (st.k === "drop") return questDrop(id, st);
+  if (st.k === "shadow") return questShadow(id, st);
   if (st.k === "listen") return questListen(id, st);
   if (st.k === "search") return questSearch(id, st);
   if (st.k === "night") return questNight(id);
@@ -962,7 +982,8 @@ function questDo(id) {
 function questCard(id, key) {
   let q = S.queue.find(q => q.src === "quest" && q.key === key);
   if (!q) { const e = QEV[key]; q = { src: "quest", key, qid: id }; if (e.dyn) q.ctx = e.dyn(S, A); S.queue.push(q); save(); }
-  if (key === "t6b" && world.getMode() === "office") return world.act("type", () => openEvent(q));
+  const st = qStepOf(id);
+  if ((key === "t6b" || (st && st.office)) && world.getMode() === "office") return world.act("type", () => openEvent(q));
   openEvent(q);
 }
 // volgen: wijzer + baken; zonder plek meteen uitvoeren
@@ -970,7 +991,7 @@ function follow(id) {
   S.track = id; save(); const st = qStepOf(id); if (!st) return;
   if (st.k === "story") return questDo(id);
   if (st.office) { closeSheet(); setMode("office"); toast("Tap the <b>typewriter</b> on your desk."); return; }
-  if (st.at) { const pl = PLACES[st.at]; return walkThere(pl.x, pl.z, st.who || pl.label); }
+  if (stAt(st)) { const pl = PLACES[stAt(st)]; return walkThere(pl.x, pl.z, qVal(st.who) || pl.label); }
   questDo(id);
 }
 // aankomst in de loopmodus
@@ -979,51 +1000,81 @@ setInterval(() => {
   if ($("#modal").classList.contains("open") || $("#sheet").classList.contains("open")) return;
   const pl = world._pl();
   for (const d of qActive()) {
-    const st = qStepOf(d.id); if (!st || !st.at || st.k === "story") continue;
+    const st = qStepOf(d.id); if (!st || !stAt(st) || st.k === "story") continue;
     if (d.kind !== "main" && S.track !== d.id) continue;
-    const g = PLACES[st.at]; if (Math.hypot(g.x - pl.x, g.z - pl.z) < (st.r || 3.2)) { if (wayP) { wayP = null; world.beacon(null); world.pointer(null); } questDo(d.id); break; }
+    const g = PLACES[stAt(st)]; if (Math.hypot(g.x - pl.x, g.z - pl.z) < (st.r || 3.2)) { if (wayP) { wayP = null; world.beacon(null); world.pointer(null); } questDo(d.id); break; }
   }
 }, 400);
 // einde beurt met een open Auftrag
 function auftragOpen(d) {
   const st = qStepOf(d.id);
-  modal(`<div class="kicker">Dienstbuch · Auftrag</div><h1>${esc(d.title)}</h1><div class="report">${esc(st.txt)}</div>
-    <div class="choices row"><button class="ch" id="fw"><b>${st.at ? "Walk there" : "Go"}</b></button><button class="ch" id="dn"><b>${st.at ? "Go now" : "Do it now"}</b></button></div><button class="next ghost" id="nx">Not yet</button>`,
+  modal(`<div class="kicker">Dienstbuch · Auftrag</div><h1>${esc(d.title)}</h1><div class="report">${esc(qVal(st.txt))}</div>
+    <div class="choices row"><button class="ch" id="fw"><b>${stAt(st) ? "Walk there" : "Go"}</b></button><button class="ch" id="dn"><b>${stAt(st) ? "Go now" : "Do it now"}</b></button></div><button class="next ghost" id="nx">Not yet</button>`,
     m => { m.querySelector("#fw").onclick = () => { closeModal(); follow(d.id); }; m.querySelector("#dn").onclick = () => { closeModal(); questDo(d.id); }; m.querySelector("#nx").onclick = closeModal; });
 }
-// --- afluisteren (T3) ---
-const LISTEN_T3 = [
-  { t: "‘A coal sack takes forty kilos of sand, if you don't mind your back.’", hit: true },
-  { t: "‘The 1910 sewer runs under the strip. Dry since the war.’", hit: true },
-  { t: "Someone laughs at his own sums.", hit: true },
-  { t: "‘Groundwater at four metres. We stay above it.’", hit: true },
-  { t: "‘Another round?’" }, { t: "‘Who's paying?’" }, { t: "‘Union beat Dynamo, you'll see.’" }, { t: "‘My landlady counts the coal.’" },
-];
+// --- afluisteren (T3 en later): LISTEN[find], standaard het Hufeisen ---
 function questListen(id, st) {
-  modal(`<div class="kicker">Zum Hufeisen · Thursday</div><h1>Behind the partition</h1><div id="lgame"></div>`, m => {
-    const lines = LISTEN_T3.slice(4).sort(() => R() - 0.5); LISTEN_T3.slice(0, 4).forEach((l, i) => lines.splice(1 + i * 2, 0, l));
-    eavesdrop(m.querySelector("#lgame"), "Three voices behind the partition. Tap what matters.", lines, good => {
-      S.tunnel.heard = good; if (good >= 2) gainXP(10);
-      questCard(id, st.ev);
+  const L = LISTEN[st.find || "hufeisen"];
+  modal(`<div class="kicker">${esc(L.kicker)}</div><h1>${esc(L.title)}</h1><div id="lgame"></div>`, m => {
+    const hits = L.lines.filter(l => l.hit), rest = L.lines.filter(l => !l.hit).sort(() => R() - 0.5), lines = rest.slice();
+    hits.forEach((l, i) => lines.splice(1 + i * 2, 0, l));
+    eavesdrop(m.querySelector("#lgame"), L.intro, lines, good => {
+      if (!st.find) S.tunnel.heard = good; else (S.tunnel.heardQ = S.tunnel.heardQ || {})[st.find] = good;
+      if (good >= 2) gainXP(10);
+      if (st.ev) questCard(id, stEv(st)); else { qAdvance(id); qRunAuto(); }
     });
   }, { lock: true });
 }
 // --- doorzoeken (T5) ---
 function questSearch(id, st) {
-  const D = SEARCH[st.find], seen = new Set(); let msg = D.intro;
+  const D = SEARCH[st.find], seen = new Set(); let msg = D.intro; const need = D.need || 3;
   const finds = () => D.spots.filter(sp => seen.has(sp.k) && sp.find).length;
-  const draw = () => modal(`<div class="kicker">Number 9 · coal cellar</div><h1>${esc(D.title)}</h1><div class="report">${esc(msg)}</div>
+  const draw = () => modal(`<div class="kicker">${esc(D.kicker || "Number 9 · coal cellar")}</div><h1>${esc(D.title)}</h1><div class="report">${esc(msg)}</div>
     <div class="choices">${D.spots.map(sp => `<button class="ch${seen.has(sp.k) ? " on" : ""}" data-s="${sp.k}"><b>${seen.has(sp.k) ? (sp.find ? "▣" : "·") : "□"} ${esc(sp.t)}</b></button>`).join("")}</div>
-    <button class="next" id="nx">${finds() >= 3 ? "Lock up and leave" : `Leave (${finds()} of 3 found)`}</button>`, m => {
+    <button class="next" id="nx">${finds() >= need ? (D.done || "Close up and leave") : `Leave (${finds()} of ${need} found)`}</button>`, m => {
     m.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
       const sp = D.spots.find(x => x.k === b.dataset.s); if (seen.has(sp.k)) return; seen.add(sp.k); sfx.paper();
-      if (sp.find) { const where = S.flags.kellerFile ? "OV „Kellerassel“" : "your own notebook"; msg = `${sp.find}\n\n✓ Noted in ${where}.`; (S.tunnel.finds = S.tunnel.finds || []).push(sp.k); if (S.flags.kellerFile) gainXP(4); }
+      if (sp.find) { const where = D.where || (S.flags.kellerFile ? "OV „Kellerassel“" : "your own notebook"); const f = qVal(sp.find); msg = `${f}\n\n✓ Noted in ${where}.`; if (sp.clue) clue(S, sp.clue[0], sp.clue[1], f); if (st.find === "cellar") { (S.tunnel.finds = S.tunnel.finds || []).push(sp.k); if (S.flags.kellerFile) gainXP(4); } else { (S.tunnel["f_" + st.find] = S.tunnel["f_" + st.find] || []).push(sp.k); gainXP(3); } }
       else msg = sp.nil;
       draw();
     });
     m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); };
   }, { lock: true });
   draw();
+}
+// --- afgeven (Q0/Q2): iets achterlaten op een plek, dan het kaartje ---
+function questDrop(id, st) {
+  modal(`<div class="kicker">${esc(PLACES[stAt(st)] ? PLACES[stAt(st)].label : "Hand-over")}</div><h1>Hand-over</h1><div class="report">You have ${esc(qVal(st.item) || "it")} with you. Nobody is watching. Nobody is ever watching, until somebody is.</div><button class="next" id="nx">Put it down</button>`,
+    m => m.querySelector("#nx").onclick = () => { closeModal(); sfx.paper(); questCard(id, stEv(st)); }, { lock: true, kind: "note" });
+}
+// --- volgen (schaduwen): afstand houden of dichterbij, gezien worden of kwijtraken ---
+function questShadow(id, st) {
+  const D = SHADOW[st.find], ctx = D.dyn ? D.dyn(S) : {}, T = x => sub(x, ctx);
+  let leg = 0, seen = 0, lost = 0, msg = T(D.intro);
+  const end = how => {
+    S.tunnel.shadow = S.tunnel.shadow || {}; S.tunnel.shadow[st.find] = how;
+    if (st.find === "postman") S.tunnel.shadowOk = how === "win";
+    if (how === "win") gainXP(8);
+    modal(`<div class="kicker">${esc(D.kicker)}</div><h1>${how === "win" ? "Unseen" : how === "seen" ? "Seen" : "Lost"}</h1><div class="result">${esc(T(D[how]))}</div><button class="next" id="nx">Continue →</button>`,
+      m => m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); }, { lock: true });
+  };
+  const step = k => {
+    sfx.click();
+    if (k === "far" && R() < 0.3) lost++;
+    if (k === "near" && R() < 0.4) seen++;
+    if (k === "win") { if (R() < 0.5) lost++; seen = Math.max(0, seen - 1); }
+    if (seen >= 2) return end("seen"); if (lost >= 2) return end("lost");
+    leg++; if (leg >= D.legs.length) return end("win");
+    msg = T(D.legs[leg]); draw();
+  };
+  const draw = () => modal(`<div class="kicker">${esc(D.kicker)}</div><h1>${esc(D.title)}</h1><div class="report">${esc(msg)}</div>
+    <p class="note">Seen ${"●".repeat(seen)}${"○".repeat(2 - seen)} · Lost sight ${"●".repeat(lost)}${"○".repeat(2 - lost)} · ${leg + 1} of ${D.legs.length}</p>
+    <div class="choices">
+      <button class="ch" data-k="far"><b>Keep your distance</b><span>Safe, but you may lose them.</span></button>
+      <button class="ch" data-k="near"><b>Close in</b><span>You won't lose them. They may see you.</span></button>
+      <button class="ch" data-k="win"><b>Stop at a shop window</b><span>Look in the glass. Let them go ahead.</span></button>
+    </div>`, m => m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => step(b.dataset.k)), { lock: true });
+  msg = T(D.intro) + "\n\n" + T(D.legs[0]); draw();
 }
 // --- de nacht (T6): de klok loopt, je kiest met daden ---
 let nightTimer = null;
@@ -1083,8 +1134,9 @@ let dbTab = "auftrag";
 function openDienstbuch(tab) { if (!S) return; if (tab) dbTab = tab; sfx.paper(); sheet(dienstbuch); }
 function qCard(d, active) {
   const s = qState(d.id), st = active && qStepOf(d.id), tracked = S.track === d.id;
-  const steps = d.steps.map((x, i) => i < s.s || s.done ? `<li class="ok">${esc(x.txt)}</li>` : i === s.s ? `<li class="now">${esc(x.txt)}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
-  const btns = !st ? "" : `<div class="acts${st.at || st.office ? "" : " one"}">${st.at || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (st.at ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${st.at ? "Skip the walk" : "Straight away"}</span></button></div>`;
+  const steps = d.steps.map((x, i) => (i < s.s || s.done) && !(s.short && i >= s.s) ? `<li class="ok">${esc(qVal(x.txt))}</li>` : i === s.s && !s.done ? `<li class="now">${esc(qVal(x.txt))}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
+  const sa = stAt(st);
+  const btns = !st ? "" : `<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
   return `<div class="vorgang${tracked && active ? " tracked" : ""}${d.kind === "side" ? " side" : ""}"><div class="kicker">${esc(d.line)}${s.lapsed ? " · let go" : ""}</div><h3>${esc(d.title)}</h3><p class="mono dline">${esc(qVal(d.dienst))}${d.id === "t6" && S.flags.timesFalse ? " Zugriff 01.00." : ""}</p><ul class="qsteps">${steps}</ul>${btns}</div>`;
 }
 const CAND = ["katrin", "kessler", "pohl", "gerd"];
@@ -1422,7 +1474,7 @@ function familyView(el) {
   const ch = turn().ch;
   if (ch < 3) {
     const kt = S.flags.katrinHow ? "Katrin" : "nobody yet";
-    const k1 = ch === 1 ? (g >= 60 ? `Sunday dinner at your mother's. Thomas talks about bridges, your mother about prices. ${S.flags.katrinHow ? "Katrin brings a cake and charms everyone except Thomas." : "Your mother asks when you will bring a girl home."}` : g >= 35 ? "You miss Sunday dinner more often than you go. Thomas no longer asks about your work." : "Your mother phones the Kreisdienststelle to ask if you are still alive. Thomas does not phone at all.")
+    const k1 = ch === 1 ? (g >= 60 ? `Sunday dinner at your mother's. Thomas talks about bridges, your mother about prices. ${S.flags.katrinHow ? "Katrin brings a cake and charms everyone except Thomas." : "Your mother asks when you will bring a girl home."}` : g >= 35 ? "You miss Sunday dinner more often than you go. Thomas no longer asks about your work." : "Your mother phones the office to ask if you are still alive. Thomas does not phone at all.")
       : (g >= 60 ? "Jens is learning to sit up. Katrin hums while she works. The flat smells of coal and milk." : g >= 35 ? "Katrin is tired. So are you. Jens cries at three every night, as if on a schedule." : "Katrin eats alone. Jens knows your voice better from the telephone.");
     el.innerHTML = `<div class="kicker">Family</div><h2>${ch === 1 ? `Mother, Thomas & ${esc(kt)}` : "Katrin & Jens"}</h2><div class="statline">${bar("Family", g, "sf")}</div><p class="who">${esc(k1)}</p>
      ${pend.map((q, i) => `<button class="row hot" data-q="${i}"><span class="rn"><b>${esc(ev(q).title)}</b><small>${esc(ev(q).who || "")}</small></span><span class="rp">!</span></button>`).join("")}
@@ -1615,7 +1667,7 @@ function interrogate(p) {
   const story = buildStory(p, known, nb && nb.name, R);
   const file = known.filter(t => TRAITS[t] && !TRAITS[t].tw).map(trLabel);
   const kas = (S.inv.kas || 0) > 0, lives = 1 + Math.floor(sk("verh") / 2) + (kas ? 1 : 0);
-  addLog(p, "Questioned at the Kreisdienststelle");
+  addLog(p, S.ch === 1 ? "Questioned at the district office" : "Questioned at the Kreisdienststelle");
   playMinigame("verhoor", mgUI, { kicker: `Befragung · Interrogation ${sk("verh")}${kas ? " · cassette running" : ""}`, name: p.name, story, file, time: 30 + sk("verh") * 4, lives }, res => {
     closeModal(); const base = lives - (kas ? 1 : 0); let kasNote = "";
     if (kas && (res.used || 0) >= base) { invAdd("kas", -1); kasNote = "\n\n(You replayed the cassette to catch your mistake. It is used up.)"; }
@@ -1663,7 +1715,7 @@ function renderKader() {
     <h3>Equipment</h3>
     <div class="ktiles">${tile(`${pool()}/${bugCap()}`, "Bugging sets")}${tile(S.inv.kas || 0, "Cassettes")}${tile(S.inv.minox ? "Yes" : "No", "Minox camera")}${tile(S.inv.dm || 0, "Westgeld")}${tile(S.inv.kaffee || 0, "West coffee")}${tile(S.inv.buck || 0, "Bückware")}</div>`;
   $("#kader").innerHTML = `<div class="kpaper">
-    <div class="khead"><div class="kstamp">VERTRAULICHE DIENSTSACHE</div><div class="kmin">Ministerium für Staatssicherheit · Kreisdienststelle Prenzlauer Berg</div><h1>Kaderakte</h1></div>
+    <div class="khead"><div class="kstamp">VERTRAULICHE DIENSTSACHE</div><div class="kmin">Ministerium für Staatssicherheit · ${S.ch === 1 ? "Verwaltung Groß-Berlin · Prenzlauer Berg" : "Kreisdienststelle Prenzlauer Berg"}</div><h1>Kaderakte</h1></div>
     <div class="kid"><div class="kphoto"><div class="kface"></div><div class="kepau r${S.rank}"><i></i><i></i></div><small>Lichtbild</small></div>
       <dl><dt>Name</dt><dd><span class="kblack">████████████</span></dd><dt>Rank</dt><dd><b>${esc(r.id)}</b></dd><dt>Unit</dt><dd>${turn().ch === 1 ? "Abteilung V · Underground and churches" : "Abteilung XX · Kirche, Kultur, Untergrund"}</dd><dt>In service</dt><dd>since 1961 · ${years ? `${years} year${years > 1 ? "s" : ""}` : "first year"}</dd><dt>Conscience</dt><dd>${bar10(S.geweten)}</dd></dl></div>
     <div class="kxp"><span>${nr ? `To ${esc(nr.id)}` : "Highest rank"}</span><div class="cbar"><i style="width:${prog}%"></i></div><b>${S.xp} XP</b></div>
@@ -1745,7 +1797,7 @@ function onInterior(key) {
       if (p) { const t = rand(p.traits.filter(t => !conf(p, t))); p.known[t] = { s: "zeker" }; p.pages += 3; txt = `You order a Pilsner and listen.\n\n${esc(p.name)}: ${esc(overheardLine(t, p))}\n\n✓ ${esc(trLabel(t))}`; discoverLinks(); }
       save(); refresh(); return info("Listening in (1 MP)", txt);
     }
-    if (key === "note") return info(turn().key === "1989-feb" ? "A note and a candle" : "Notice", turn().key === "1989-feb" ? "A handwritten name, a date: 5 February. A candle that someone keeps relighting.\n\nOfficially nothing happened at the Britzer Zweigkanal." : "‘Room to let? No.’ ‘Searching: Trabant parts, 601, any condition.’ ‘Lost: brown cat, answers to Gorbi.’", turn().key === "1989-feb" ? `<button class="next ghost" id="hb2">Read in the Handbook</button>` : "");
+    if (key === "note") return info(turn().key === "1989-feb" ? "A note and a candle" : "Notice", turn().key === "1989-feb" ? "A handwritten name, a date: 5 February. A candle that someone keeps relighting.\n\nOfficially nothing happened at the Britzer Zweigkanal." : (S.ch === 1 ? "‘Room to let? No.’ ‘Searching: tyres for a P70, any condition.’ ‘Lost: grey cat, answers to Mieze.’" : S.ch === 2 ? "‘Room to let? No.’ ‘Searching: Trabant parts, 601, any condition.’ ‘Lost: brown cat, answers to Sigmund.’" : "‘Room to let? No.’ ‘Searching: Trabant parts, 601, any condition.’ ‘Lost: brown cat, answers to Gorbi.’"), turn().key === "1989-feb" ? `<button class="next ghost" id="hb2">Read in the Handbook</button>` : "");
     if (key === "wc") {
       if (S.used.wc) return info("The toilet", "You already checked the cistern.");
       S.used.wc = 1; const c = S.people.filter(p => free(p) && p.traits.includes("samizdat") && !conf(p, "samizdat"));
@@ -1754,7 +1806,7 @@ function onInterior(key) {
     }
   }
   if (k === "kaufhalle") {
-    if (key === "shelves") return info("Shelves", esc(rand(["Mixed pickles, Spreewald gherkins, Rondo coffee. Three kinds of tinned fish. No oranges.", "A whole shelf of Bulgarian jam. Nothing else on it.", "Club cola, Vita cola, Margonwasser. Bread for 52 Pfennig: the price has not changed in thirty years."])), `<p class="note">Basic food was heavily subsidised and cheap. Anything special was ‘Bückware’ or only available in the Delikat and Intershop shops.</p>`);
+    if (key === "shelves") return info("Shelves", esc(rand(S.ch === 1 ? ["Spreewald gherkins, Kathreiner malt coffee, three kinds of tinned fish. No oranges.", "Sauerkraut from the barrel, weighed out into your own bowl.", "Vita Cola, Margonwasser, a crate of empties nobody has collected."] : ["Mixed pickles, Spreewald gherkins, Rondo coffee. Three kinds of tinned fish. No oranges.", "A whole shelf of Bulgarian jam. Nothing else on it.", S.ch === 3 ? "Club Cola, Vita Cola, Margonwasser. Bread for 52 Pfennig: the price has not changed in thirty years." : "Club Cola, Vita Cola, Margonwasser. Bread for 52 Pfennig, as always."])), `<p class="note">${S.ch === 1 ? "Basic food was rationed until 1958 and heavily subsidised after. Anything special was ‘Bückware’, or came in a Westpaket." : "Basic food was heavily subsidised and cheap. Anything special was ‘Bückware’ or only available in the Delikat and Intershop shops."}</p>`);
     if (key === "till" || key === "queue") { if (S.used[key]) return info(key === "till" ? "The cashier" : "The queue", "Nobody wants to talk to you twice in one day."); S.used[key] = 1; const g = gossip(key); save(); refresh(); return info(key === "till" ? "The cashier" : "The queue", `${key === "queue" ? "Nobody knows what the queue is for. Everyone joins it anyway.\n\n" : ""}<span class="mono">${esc(g.line)}</span>${g.q ? `\n\n<i>Gossip, unconfirmed: ${esc(g.q.name)}.</i>` : ""}`); }
     if (key === "counter") {
       if (!S.buck) return info("Under the counter", "‘We don't have anything under the counter, comrade.’ She says it as if she has said it a thousand times.");
@@ -2008,7 +2060,7 @@ function showIntro() {
   const C = chapterOf(S.t), T = turn();
   const fam = C.n === 1 ? "You are single and live in your parents' old flat at <b>Kollwitzstraße 12</b>. Your brother <b>Thomas</b> studies engineering." : C.n === 2 ? "You live with <b>Katrin</b> and your baby son <b>Jens</b>. Your brother <b>Thomas</b> is an engineer." : "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is seven.";
   const pages = [
-    [`Akte ${C.roman} · ${C.title}`, "", `East Berlin, ${T.label}. You are a <b>${rank().id}</b> of the Stasi, ${T.y - YOU_BORN}, at the <b>Kreisdienststelle Prenzlauer Berg</b>. Your chief: <b>${C.chief}</b>.\n\n${fam}`],
+    [`Akte ${C.roman} · ${C.title}`, "", `East Berlin, ${T.label}. You are a <b>${rank().id}</b> of the Stasi, ${T.y - YOU_BORN}, at the <b>${S.ch === 1 ? "MfS district office, Prenzlauer Berg" : "Kreisdienststelle Prenzlauer Berg"}</b>. Your chief: <b>${C.chief}</b>.\n\n${fam}`],
     ["How to play", "", "<b>1.</b> Decide when the phone rings.\n<b>2.</b> Use your <b>manpower</b>: observe, recruit informers, arrest.\n<b>3.</b> Tap <b>End turn</b>.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested. Your <b>conscience</b> decides the ending."],
   ];
   let i = 0;
