@@ -81,6 +81,9 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Maandrapport** (wens Sam): keuze per Vorgang was wel los, maar niet zichtbaar; nu ■/□ + donkere knop, in-place (scrollstand blijft), teller „n of m to be reported“, en per Vorgang een samenvatting: opdracht (`dienst`) + wat je deed (`S.quests[id].log`, via `qNote`: keuzes in kaartjes, afluisteren, zoeken, schaduwen).
 - Getest: bot I/II/III (40 beurten, KEEP+TEAM) zonder fouten; `ops.mjs` alle listen:/search:-finds + measure + photo → klaar, *Give up* netjes, geen fouten; maandrapport-test met 3 Vorgänge (alle drie los te kiezen).
 
+## Minikaart herzien (LIVE 7 dec, wens Sam)
+- `map.js` `miniTick`: afgeronde vierkante kaart (136 px) net onder de HUD (positie gemeten), kijkrichting boven (zacht gevolgd), jij als rode pijl in het midden, noorden als bolletje op de rand. Doel = route (*Walk there*) of anders `trackedPlace()` (gevolgde Vorgang), met randpijl en strook „naam · afstand m“. Strook met de straat waar je loopt (`streetAt`). Knop +/− (3 zoomstanden), tik = stadsplan (`openPlan`). Verborgen tijdens 3D-acties.
+
 ## Volgende fase
 1. Sam speelt op de iPhone: `spandau`/`vol3b` (live) en geeft feedback; daarna akkoord voor F5.3–F5.5 → `--ff-only` naar `main`, push, Vercel READY.
 2. Gevolg van sporen bij huiszoeking (`S.tunnel.traces`) in de missies schrijven (schrijfbijbel + historicus-pass).
