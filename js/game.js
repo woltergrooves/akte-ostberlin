@@ -233,7 +233,7 @@ function enterChapter(n, quiet) {
   // Q2: wat er van het kind en van Thomas werd, voor Akte III
   if (!quiet && n === 3 && S.tunnel && S.tunnel.kid) { const k = KID[S.tunnel.kid], e = S.tunnel.kidEnd; lines.push([k.who.split(",")[0], { freed: "Finished his apprenticeship. Asked once more, in 1980, who rang Keibelstraße that night.", court: "Lost his place at the EOS. Works nights at the gasworks.", im: "Still reporting. Never about you, as far as you know.", ban: "Has not been back since 1977. The flowers still come by post.", free: "Still comes over twice a year, as far as the sign.", moved: "Types invoices in Lichtenberg. Married, two children, no card.", read: "Left the Ministry in 1979, quietly, for a job in a library.", line: "Studies history in Leipzig. Her essay is still pinned up at the school.", pin: "A Pioneer leader now. Keeps the photograph of you on her wall.", none: "Stopped asking. Or stopped asking you." }[e] || "You lost track. Or chose to."]); }
   // nieuwe start van het bureau
-  Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: QUOTA[y].res, ims: QUOTA[y].ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
+  Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: QUOTA[y].res + mainsInPlan(), ims: QUOTA[y].ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
   if (!quiet) { S.gunst = clamp(55 + (S.gunst - 50) / 3); S.dossier = clamp(S.dossier * 0.5); S.onrust = 18; S.gezin = Math.max(S.gezin, n === 2 ? 65 : 55); }
   Object.keys(S.flags).filter(k => k.startsWith("_")).forEach(k => delete S.flags[k]);
   assignLife(S.people, S.links, S.seed, n);
@@ -289,7 +289,8 @@ function newGame(mods = [], ch = 1) {
 
 function startTurn() {
   const T = turn();
-  if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: q.res + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
+  if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: q.res + mainsInPlan() + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
+  S.mlog = [];
   S.mk = Math.max(1, rank().mk + S.mkNext - (S.mods.includes("leine") ? 1 : 0)); S.mkNext = 0; S.home = false; S.used = {}; S.talked = {}; S.flags._arrested = null;
   S.buck = R() < 0.4 ? rand(["bananas", "tinned pineapple", "Spreewald gherkins in a jar", "Nordhäuser tights", "a Westpaket-size bag of coffee"]) : null;
   S.later = S.later.filter(l => { if (l.t <= S.t) { runLater(l.id); return false; } return true; });
@@ -355,13 +356,14 @@ function briefing(before) {
   const due = S.errands.filter(x => x.due === S.t); if (due.length) li.push(`<b>Last chance:</b> ${due.map(x => esc(P(x.pid).name)).join(", ")} still ${due.length > 1 ? "wait" : "waits"} for the favour you promised.`);
   const mr = monthsToReview(); const q = S.quota;
   const hol = HOL_T[T.key] || HOLIDAYS[monthOf(T)], ov = overtimeKind();
+  const auf = briefOrders();
   sfx.telex(12);
-  modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>
+  modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>${auf.h}
    ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}<div class="holi"><b>Outside</b> ${esc(envLabel())}${hol ? ` · ${esc(hol)}` : ""}</div>
    <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} turn${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> this turn</li></ul>
    ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional. Success: +1 manpower.</span></button>` : ""}
-   <button class="next" id="nx">Get to work</button>${CHRONICLE[T.key] ? `<button class="next ghost" id="hb">What happened? (Handbook)</button>` : ""}`, m => {
-    m.querySelector("#nx").onclick = () => { closeModal(); setMode("office"); };
+   <button class="next" id="nx">${auf.n ? "Open the Dienstbuch" : "Get to work"}</button>${CHRONICLE[T.key] ? `<button class="next ghost" id="hb">What happened? (Handbook)</button>` : ""}`, m => {
+    m.querySelector("#nx").onclick = () => { closeModal(); S.lapsedNow = null; save(); setMode("office"); if (auf.n) openDienstbuch("auftrag"); };
     const hb = m.querySelector("#hb"); if (hb) hb.onclick = () => handbook("kroniek", () => briefing(before));
     const o = m.querySelector("#ot"); if (o) o.onclick = () => overtime(ov, () => briefing(before));
   }, { lock: true });
@@ -788,10 +790,82 @@ function accuse(p) {
     m => m.querySelectorAll("button.ch").forEach(b => b.onclick = () => { const e = opts[+b.dataset.k].f(); applyE(e); save(); refresh(); closeModal(); if (!checkOver()) { if (S.promo) showPromo(); flash(`<h1>Case closed</h1><div class="result">${esc(p.name)}: the file gets its stamp.</div>` + chips(e)); } }), { lock: true });
 }
 
+// ===================== F3: BEURTMODEL (maand = briefing → vrij spelen → rapport) =====================
+const SIDE_MONTHS = 3;            // zo lang blijft een zijmissie open binnen dezelfde Akte
+const TEAM_K = ["listen", "shadow"]; // stappen die je aan Abteilung VIII (Beobachtung) kunt geven
+let repDone = -1;
+// hoofdmissies van dit jaar tot en met de jaarbeoordeling: die tellen mee in het Plan
+function mainsInPlan() {
+  const y = turn().y, rv = TURNS.findIndex((t, i) => i >= S.t && t.y === y && t.review);
+  if (rv < 0) return 0;
+  return QUESTS.filter(d => d.kind === "main" && TURNS[turnIndex(d.from)] && TURNS[turnIndex(d.from)].y === y && turnIndex(d.from) >= S.t && turnIndex(d.from) <= rv).length;
+}
+// briefing: wat er deze maand op je wacht
+function briefOrders() {
+  const act = qActive(), nw = act.filter(d => qState(d.id).t === S.t), cont = act.filter(d => qState(d.id).t < S.t), gone = (S.lapsedNow || []).map(qDef).filter(Boolean);
+  if (!nw.length && !cont.length && !gone.length) return { h: "", n: 0 };
+  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}</span></li>`;
+  return { n: nw.length, h: `<div class="kicker dbsec">This month</div><ul class="aufb">${nw.map(d => row(["New", "new"], d)).join("")}${cont.map(d => row(["Still open", "open"], d)).join("")}${gone.map(d => row(["Closed, no result", "gone"], d)).join("")}</ul>` };
+}
+// manpower als gereedschap: een stap laten doen door een team
+function questTeam(id) {
+  const st = qStepOf(id); if (!st || !TEAM_K.includes(st.k)) return;
+  if (!spend(1)) return;
+  closeSheet(); deed("team"); sfx.telex && sfx.telex(4);
+  let how = "", txt;
+  if (st.k === "listen") {
+    if (!st.find) S.tunnel.heard = 2; else (S.tunnel.heardQ = S.tunnel.heardQ || {})[st.find] = 2;
+    txt = "Two men from Abteilung VIII sat at the bar all evening and drank on expenses. Their notes are thin, typed on the wrong form and signed twice. But they are notes.";
+  } else {
+    how = R() < 0.7 ? "win" : "lost";
+    S.tunnel.shadow = S.tunnel.shadow || {}; S.tunnel.shadow[st.find] = how;
+    if (st.find === "postman") S.tunnel.shadowOk = how === "win";
+    txt = how === "win" ? "Abteilung VIII sends a Beobachtungsbericht: times, tram numbers, a sketch of a doorway. Correct to the minute. Nobody saw them, they write." : "Abteilung VIII sends a Beobachtungsbericht. It ends at a tram stop: ‘Target boarded the tram. Pursuit not possible: the next tram was full.’";
+  }
+  svc("team", `Manpower to Abteilung VIII: ${qDef(id).title}.`);
+  save(); refresh();
+  modal(`<div class="kicker">Abteilung VIII · Beobachtung</div><h1>${how === "lost" ? "Lost" : "Report received"}</h1><div class="report">${esc(txt)}</div><button class="next" id="nx">Continue →</button>`,
+    m => m.querySelector("#nx").onclick = () => { closeModal(); if (st.k === "listen" && st.ev) return questCard(id, stEv(st)); qAdvance(id); qRunAuto(); }, { lock: true, kind: "note" });
+}
+// het maandrapport: wat je meldt en wat je weglaat
+function monthReport(done) {
+  const closed = [...new Set(S.mlog || [])].map(qDef).filter(d => d && !qState(d.id).lapsed);
+  const open = qActive().filter(d => d.kind === "side");
+  const rec = (S.service || []).filter(x => x.t === S.t && ["arrest", "im", "case"].includes(x.k)).slice(-3);
+  const mr = monthsToReview(), q = S.quota;
+  const short = () => S.res + closed.filter(d => d.kind === "main" && pick[d.id]).length < q.res;
+  const canPad = mr && mr <= 2 && S.res < q.res;
+  if (!closed.length && !open.length && !rec.length && !canPad) return done();
+  const pick = {}; closed.forEach(d => pick[d.id] = true); let pad = false;
+  const fate = d => turn().end ? "Goes to the archive unfinished when the Akte ends." : d.once ? "Tied to this month. After this it is closed without result." : S.t - qState(d.id).t >= SIDE_MONTHS - 1 ? "Last month. After this it is closed without result." : "Stays open. It carries over to next month.";
+  const draw = () => modal(`<div class="kicker">Monatsbericht · ${esc(turn().label)}</div><h1>The monthly report</h1>
+    <div class="report">Kessler reads these on Monday morning, with a red pencil. What goes in is on record. What stays out is your business, until somebody else writes it down.</div>
+    ${closed.length ? `<div class="kicker dbsec">Closed this month</div>${closed.map(d => `<div class="reprow"><b>${esc(d.title)}</b><div class="choices row"><button class="ch${pick[d.id] ? " on" : ""}" data-r="${d.id}" data-v="1"><b>Report it</b><span>${d.kind === "main" ? "Counts for the Plan: +1 result" : "Kessler likes paperwork"}</span></button><button class="ch${pick[d.id] ? "" : " on"}" data-r="${d.id}" data-v="0"><b>Leave it out</b><span>${d.kind === "main" ? "Gaps get noticed" : "Nobody will miss it"}</span></button></div></div>`).join("")}` : ""}
+    ${rec.length ? `<div class="kicker dbsec">Already on record</div><ul class="aufb">${rec.map(x => `<li class="muted">${esc(x.txt)}</li>`).join("")}</ul>` : ""}
+    ${open.length ? `<div class="kicker dbsec">Still open</div><ul class="aufb">${open.map(d => `<li><b>${esc(d.title)}</b> <span class="muted">${esc(fate(d))}</span></li>`).join("")}</ul>` : ""}
+    <p class="note">Plan ${turn().y}: <b>${S.res}/${q.res}</b> results so far${mr ? ` · assessment in ${mr} turn${mr > 1 ? "s" : ""}` : ""}.</p>
+    ${canPad && short() ? `<button class="ch${pad ? " on" : ""}" id="pad"><b>Round up the figures</b><span>Write one evening in the Kneipe up as an operational result. +1 result. Figures that do not add up get noticed.</span></button>` : ""}
+    <button class="next" id="nx">Sign and send</button>`, m => {
+    m.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { pick[b.dataset.r] = b.dataset.v === "1"; sfx.click(); draw(); });
+    const pb = m.querySelector("#pad"); if (pb) pb.onclick = () => { pad = !pad; sfx.click(); draw(); };
+    m.querySelector("#nx").onclick = () => {
+      const e = { g: 0, c: 0, d: 0, res: 0 }; let gaps = 0;
+      closed.forEach(d => { if (pick[d.id]) { if (d.kind === "main") { e.res++; e.g += 1; } else e.g += 2; } else { e.c += d.kind === "main" ? 3 : 1; if (d.kind === "main") { e.d += 3; gaps++; } } });
+      if (pad && short()) { e.res++; e.d += 6; e.c -= 3; }
+      svc("report", `Monthly report: ${closed.filter(d => pick[d.id]).length} of ${closed.length} Vorgänge reported${pad ? ", figures rounded up" : ""}.`);
+      evCtx = pad ? "figures in your monthly report that do not add up" : gaps ? "a gap in your monthly report" : ""; applyE(e); evCtx = "";
+      sfx.stamp(); save(); refresh(); closeModal();
+      flash(`<h1>Report sent</h1><div class="result">Signed, stamped, in the tray for Monday.</div>` + chips(e)); done();
+    };
+  }, { lock: true });
+  draw();
+}
+
 // ---------- maand afsluiten ----------
 function endTurn() {
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
   const mq = mainPending(); if (mq) return auftragOpen(mq);
+  if (repDone !== S.t) return monthReport(() => { repDone = S.t; endTurn(); });
   const c = S.case;
   if (c) { c.turns--; if (c.turns <= 0) { S.case = null; applyE({ g: -6, o: 4 }); inbox("warn", "Case unsolved", `${INCIDENTS[c.tmpl].t}: the culprit was never found. Kessler makes a note of it. (Favour −6)`); } }
   if (checkOver()) return;
@@ -935,7 +1009,10 @@ const QAPI = { inbox: (k, title, text) => inbox(k, title, text) };
 // begin van een beurt: oude open Vorgänge verlopen, nieuwe beginnen
 function questsStart() {
   if (!S.quests) S.quests = {}; if (!S.tunnel) S.tunnel = {}; if (!S.own) S.own = { keeper: chooseKeeper(S), clues: [], guess: null };
-  qActive().forEach(d => { if (turnIndex(d.from) < S.t) { const s = qState(d.id); s.done = true; s.lapsed = true; s.at = S.t; } });
+  // F3: een zijmissie loopt door (zelfde Akte, hoogstens SIDE_MONTHS maanden); anders zichtbaar gesloten
+  qActive().forEach(d => { const s = qState(d.id); if (s.t >= S.t) return;
+    if (d.kind === "side" && !d.once && TURNS[s.t].ch === turn().ch && S.t - s.t < SIDE_MONTHS) return;
+    s.done = true; s.lapsed = true; s.at = S.t; (S.lapsedNow = S.lapsedNow || []).push(d.id); svc("report", `Vorgang „${d.title}“ closed without result.`); });
   QUESTS.forEach(d => { if (d.from === turn().key && !qState(d.id) && (!d.cond || d.cond(S)) && (!d.story || storyQueued(d.story))) { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); } });
   // verhaalstap waarvan de scène al weg is (bv. na laden): doorschuiven
   qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && !storyQueued(st.ev)) qAdvance(d.id, true); });
@@ -945,7 +1022,7 @@ function qAdvance(id, quiet) {
   const d = qDef(id), s = qState(id); if (!s || s.done) return;
   const was = d.steps[s.s]; if (was) (S.helpSeen = S.helpSeen || {})[helpKey(was)] = 1;
   s.s++;
-  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) toast(`<b>Vorgang closed:</b> ${esc(d.title)}`); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
+  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) (S.mlog = S.mlog || []).push(id); if (!quiet) toast(`<b>Vorgang closed:</b> ${esc(d.title)}`); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
   else if (d.steps[s.s].auto) S.qAuto = id;
   if (!quiet) { save(); refresh(); }
 }
@@ -1167,9 +1244,9 @@ function openDienstbuch(tab) { if (!S) return; if (tab) dbTab = tab; sfx.paper()
 function qCard(d, active) {
   const s = qState(d.id), st = active && qStepOf(d.id), tracked = S.track === d.id;
   const steps = d.steps.map((x, i) => (i < s.s || s.done) && !(s.short && i >= s.s) ? `<li class="ok">${esc(qVal(x.txt))}</li>` : i === s.s && !s.done ? `<li class="now">${esc(qVal(x.txt))}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
-  const sa = stAt(st);
-  const btns = !st ? "" : `<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
-  return `<div class="vorgang${tracked && active ? " tracked" : ""}${d.kind === "side" ? " side" : ""}"><div class="kicker">${esc(d.line)}${s.lapsed ? " · let go" : ""}</div><h3>${esc(d.title)}</h3><p class="mono dline">${esc(qVal(d.dienst))}${d.id === "t6" && S.flags.timesFalse ? " Zugriff 01.00." : ""}</p><ul class="qsteps">${steps}</ul>${btns}</div>`;
+  const sa = stAt(st), team = st && TEAM_K.includes(st.k);
+  const btns = !st ? "" : `${team ? `<div class="acts one"><button class="act" data-team="${d.id}" ${S.mk ? "" : "disabled"}><b>Send a team · 1 MP</b><span>${S.mk ? "Abteilung VIII does it for you. Less careful, no credit." : "No manpower left this month."}</span></button></div>` : ""}<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
+  return `<div class="vorgang${tracked && active ? " tracked" : ""}${d.kind === "side" ? " side" : ""}"><div class="kicker">${esc(d.line)}${s.lapsed ? " · closed without result" : active && s.t < S.t ? ` · open since ${esc(TURNS[s.t].label)}` : ""}</div><h3>${esc(d.title)}</h3><p class="mono dline">${esc(qVal(d.dienst))}${d.id === "t6" && S.flags.timesFalse ? " Zugriff 01.00." : ""}</p><ul class="qsteps">${steps}</ul>${btns}</div>`;
 }
 const CAND = ["katrin", "kessler", "pohl", "gerd"];
 function dienstbuch(el) {
@@ -1193,6 +1270,7 @@ function dienstbuch(el) {
   el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.click(); rerender(); });
   el.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => follow(b.dataset.fw));
   el.querySelectorAll("[data-do]").forEach(b => b.onclick = () => questDo(b.dataset.do));
+  el.querySelectorAll("[data-team]").forEach(b => b.onclick = () => questTeam(b.dataset.team));
   el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); });
   if (gs) {
     el.querySelectorAll("[data-desk]").forEach(b => b.onclick = () => { closeSheet(); openEvent(gs.desk[+b.dataset.desk]); });
@@ -2236,7 +2314,7 @@ function confirmEnd() {
   if (!S || S.over) return;
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
   modal(`<h1>End the turn?</h1><div class="result">${S.mk ? `You still have <b>${S.mk} manpower</b> left. It will be lost.\n\nThe next turn is <b>${esc((TURNS[S.t + 1] || turn()).label)}</b>.` : "All manpower has been used."}${S.case ? `\n\nThe case runs for ${S.case.turns} more turn(s).${S.case.turns === 1 ? " After that it is too late." : ""}` : ""}${turn().review ? "\n\nThe annual assessment follows." : ""}</div>
-   <div class="choices"><button class="ch" id="y"><b>Type the report and end the turn</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
+   <div class="choices"><button class="ch" id="y"><b>Type the monthly report</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
     m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); if (S.queue.length) return endTurn(); world.act("type", endTurn); }; m.querySelector("#n").onclick = closeModal; });
 }
 // ===================== R3: vrije tijd, herkenningspunten, stadsplan, minikaart =====================

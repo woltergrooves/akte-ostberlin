@@ -773,3 +773,13 @@ h1.clock{font:400 40px var(--mono);letter-spacing:4px;margin:2px 0}
 .tapesearch input{flex:1;min-width:0;font:400 18px var(--mono);padding:8px 10px;border:2px solid #2a2620;background:#f4efe2;color:#26231b;border-radius:0}
 /* F2: uitleg onder de stap, alleen de eerste keer */
 #coach .chelp{display:block;margin:4px 0 0;padding:0;background:none;width:auto;height:auto;font:400 .8em/1.25 var(--mono);color:#5a5440;font-style:normal}
+/* F3: briefing-Aufträge en maandrapport */
+ul.aufb{list-style:none;padding:0;margin:0 0 8px}
+ul.aufb li{padding:3px 0;border-bottom:1px dotted var(--paper3);font-size:.92em}
+.atag{display:inline-block;font:700 .68em/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;padding:0 5px;margin-right:4px;color:#f3ecd6;background:#4a4636}
+.atag.new{background:var(--red-d)}
+.atag.gone{background:#6b6656}
+.reprow{margin:6px 0 10px}
+.reprow>b{display:block;margin-bottom:4px}
+.reprow .choices.row{display:flex;gap:6px}
+.reprow .choices.row .ch{flex:1}

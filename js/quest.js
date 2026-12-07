@@ -8,7 +8,7 @@
 //   listen — aankomst op `at` → afluisteren (eavesdrop) → kaartje `ev`
 //   search — aankomst op `at` → doorzoeken (SEARCH[`find`]) → klaar
 //   night  — aankomst op `at` → de nacht van de tunnel (klok loopt)
-// `opt` = blokkeert het einde van de beurt niet. `auto` = start meteen na de vorige stap.
+// `opt` = blokkeert het einde van de beurt niet. Vorgang-veld `once` (F3): aan één maand/datum gebonden, loopt niet door. `auto` = start meteen na de vorige stap.
 
 // plekken op het raster (x = (i+0.5)·9,5; z = (j+0.5)·9,5; Muur op z ≈ 32)
 export const PLACES = {
@@ -117,7 +117,7 @@ export const QUESTS = [
       { k: "search", at: "nr9", find: "cellar", txt: "Go to number 9, by the strip, and search the coal cellar." },
       { k: "card", at: "home", ev: "t5", txt: "Thomas is at your flat. Go home." },
     ] },
-  { id: "t5a", kind: "side", line: "Feierabend", from: "1962-aug", title: "Sunday",
+  { id: "t5a", kind: "side", once: true, line: "Feierabend", from: "1962-aug", title: "Sunday",
     dienst: "Private. Sunday at the Müggelsee with Katrin and her mother.",
     steps: [
       { k: "card", ev: "t5a", opt: true, go: "Take the S-Bahn", txt: "Take the S-Bahn out to the Müggelsee." },
@@ -134,7 +134,7 @@ export const QUESTS = [
     ] },
 
   // ---------- Akte I: zijlijnen (serieus + grappig) ----------
-  { id: "canary", kind: "side", line: "Bernauer Straße", from: "1961-sep", title: "The canary",
+  { id: "canary", kind: "side", once: true, line: "Bernauer Straße", from: "1961-sep", title: "The canary",
     dienst: "24.9.61. Clearance of the houses on Bernauer Straße. Support the Volkspolizei on request.",
     steps: [{ k: "talk", at: "bernauer", fig: "fig_vrouw", who: "Frau Ziegler and a removal lorry", ev: "canary", opt: true, txt: "Go to Bernauer Straße, where the lorries are." }] },
   { id: "adenauer", kind: "side", line: "Kollwitzstraße 12", from: "1961-okt", title: "Visitor: Adenauer, K.",
@@ -262,7 +262,7 @@ export const QUESTS = [
       { k: "talk", at: "mfs", fig: "fig_burger", who: "Oberleutnant Fuchs", ev: "v3", txt: "After six. Fuchs is waiting in your office." },
       { k: "shadow", find: "fuchs", auto: true, opt: true, txt: "Follow Fuchs when he leaves." },
     ] },
-  { id: "vol5", kind: "side", line: "The Volunteers", from: "1987-jun", title: "Unter den Linden",
+  { id: "vol5", kind: "side", once: true, line: "The Volunteers", from: "1987-jun", title: "Unter den Linden",
     dienst: "Volkspolizei, Unter den Linden: two pensioners and a dachshund detained by the Gate. They gave your name.",
     steps: [{ k: "card", ev: "vol5", opt: true, go: "Take the S-Bahn", txt: "Fetch them from the Volkspolizei on Unter den Linden." }] },
   { id: "hv1", kind: "side", line: "Contract workers", from: "1987-sep", title: "Two hundred pairs",
@@ -293,7 +293,7 @@ export const QUESTS = [
     dienst: "7.5.89, local elections. Polling station at the EOS: ensure orderly counting. Report figures to Oltn. Fuchs.",
     tease: "Sunday is election day. Fuchs has volunteered to collect the figures. Fuchs never volunteers.",
     steps: [{ k: "listen", at: "school", find: "count", ev: "v6", txt: "Go to the school. The count is in the gym." }] },
-  { id: "vol6", kind: "side", line: "The Volunteers", from: "1989-sep", title: "The other side",
+  { id: "vol6", kind: "side", once: true, line: "The Volunteers", from: "1989-sep", title: "The other side",
     dienst: "Citizens Grabowski and Mundt notify the district office of a journey abroad: West Berlin, one day, ‘for observation’.",
     steps: [
       { k: "talk", at: "kplatz", fig: "fig_vrouw", who: "Frau Grabowski, Herr Mundt and Lotte III", ev: "vol6", opt: true, txt: "Go to the bench. They have packed a thermos." },
