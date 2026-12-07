@@ -66,6 +66,14 @@ Gebruikt door: *Cocci* (overdracht Bornholmer Straße minuut voor minuut), rappo
 
 Per stap: bot Akte I/II/III zonder fouten (terugval), plus een Playwright-rooktest op 390×844 die de 3D-actie zelf speelt (ops heeft een testhaak `__akg.ops.cheat()`), en een screenshot.
 
-## Open vragen voor Sam
-1. Mag een mislukte actie opnieuw (*Try again*), of telt de eerste poging, zoals bij echt werk?
-2. *Simple missions* als instelling houden voor wie het oude kaartje wil?
+## Besluiten (7 dec)
+De twee open vragen kwamen zonder antwoord terug; gebouwd met deze aannames (makkelijk om te draaien):
+1. **De eerste poging telt** (geen *Try again*); *Give up* = *lost*.
+2. ***Simple missions* blijft** als instelling (hulpscherm, knop *Missions: on the street (3D) / simple cards*, `localStorage akte-simple-missions`).
+
+## Stand F5.1 (schaduwen, `fase-F5`)
+- `world.js`: `opsTicks` + één regel in de render-lus; `world.opsCtx()` = `{ THREE, D, cam, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut, onTick, offTick, live(), sight(ax,az,bx,bz) }`.
+- `js/ops.js`: `ops3D()` (terugval), `hasOp(kind, find)`, `createOps(ctx)` → `run/active/cheat/state`. Routes in `ROUTES` (nu alleen `postman`); dekkingszones automatisch 8 m vóór elk omkijkpunt. `wardrobe.js` exporteert `wear()`.
+- `qengine.js`: `opsFor()` + `opsNow()`; `questShadow` speelt 3D als er een route is, anders het kaartje.
+- Test: `tools/bot/ops.mjs` (390×844, sessionStorage `akte-ops-force=1`, `__akg.ops.cheat("auto", 4)`), schermafdrukken `$AKT/ops-*.png`.
+- Nog te doen voor schaduwen: routes voor `kid`/`fuchs` (Hochbahn ligt buiten de loopgrens x ±37), `vols` blijft kaartje (Friedrichstraße ligt buiten de wijk).

@@ -1518,6 +1518,8 @@ export function createWorld(container, H, M = {}) {
   function carBlocked(c, u) { const fx = u.horiz ? u.dir : 0, fz = u.horiz ? 0 : u.dir; const dx = PL.x - c.position.x, dz = PL.z - c.position.z; const al = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); return al > 0 && al < 2.4 && lat < 0.7; }
   function camTo(x, z, zoom, dur = 0.8, done) { camTw = { a: controls.target.clone(), b: new THREE.Vector3(x, 0, z), za: dCam.zoom, zb: zoom == null ? dCam.zoom : zoom, t: 0, dur, done }; }
   const basePhone = phone.position.clone();
+  // F5: missie-acties (ops.js) haken hier in; ze draaien elke frame na de loopmodus
+  const opsTicks = new Set();
   function loop() {
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     // overgang kantoor -> wijk: camera vliegt door het raam, dan zakt de wijk-camera naar zijn plek
@@ -1598,6 +1600,7 @@ export function createWorld(container, H, M = {}) {
       if (film) filmTick(dt);
       const walkView = walking && !film;
       if (walkView) walkTick(dt, t); else if (interact) { interact = null; actBtn.classList.remove("on"); }
+      if (opsTicks.size) opsTicks.forEach(f => f(dt, t));
       if (walkView !== lastWalkView) { lastWalkView = walkView; syncShadowCam(walkView); sky.visible = walkView; player.visible = walkView || !film; if (!film) { hemi.intensity = (walkView ? 1.6 : 1.1) * envK.hemi; sun.intensity = (walkView ? 1.9 : 1.6) * envK.sun; applyFog(walkView); hemi.groundColor.setHex(walkView ? 0x93897a : 0x6b6250); } }
       coronas.forEach(c => c.material.opacity = film ? 0.9 : Math.max(envCor, winter ? 0.55 : 0.3));
       if (!film) postMat.uniforms.night.value = envNight;
@@ -1722,6 +1725,12 @@ export function createWorld(container, H, M = {}) {
     walking: () => walking && mode === "district",
     setWalking: b => setWalking(!!b),
     _pl: () => PL,
+    // F5: klein haakje voor ops.js (geen splitsing van world.js)
+    opsCtx: () => ({ THREE, D, cam: wCam, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
+      onTick: f => opsTicks.add(f), offTick: f => opsTicks.delete(f),
+      live: () => walking && mode === "district" && !film && !fly && !uiBlocked(),
+      // zichtlijn op ooghoogte (boven auto's uit): true als niets ertussen staat
+      sight(ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.5) return true; const o = new THREE.Vector3(ax, 1.6, az), d = new THREE.Vector3(dx / L, 0, dz / L); return rayClip(o, d, L) >= L - 0.35; } }),
     resize,
   };
 }

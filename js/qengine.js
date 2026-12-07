@@ -8,6 +8,7 @@ import { closePlan, setWayP, walkThere, wayP } from "./map.js";
 import { applyE, chips, ev, openEvent, spend, sub } from "./rules.js";
 import { $, A, R, S, deed, esc, gainXP, inbox, save, setEvCtx, svc, turn, world } from "./state.js";
 import { closeModal, closeSheet, flash, modal, refresh, setMode, toast } from "./ui.js";
+import { createOps, hasOp, ops3D } from "./ops.js";
 import { monthsToReview } from "./turn.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
@@ -172,6 +173,16 @@ function questDrop(id, st) {
   modal(`<div class="kicker">${esc(PLACES[stAt(st)] ? PLACES[stAt(st)].label : "Hand-over")}</div><h1>Hand-over</h1><div class="report">You have ${esc(qVal(st.item) || "it")} with you. Nobody is watching. Nobody is ever watching, until somebody is.</div><button class="next" id="nx">Put it down</button>`,
     m => m.querySelector("#nx").onclick = () => { closeModal(); sfx.paper(); questCard(id, stEv(st)); }, { lock: true, kind: "note" });
 }
+// --- F5: missie-acties in 3D (ops.js). Eén instantie, pas gemaakt bij de eerste actie ---
+let OPS = null;
+const opsNow = () => OPS;
+function opsFor(kind, find) {
+  if (!ops3D() || !hasOp(kind, find) || !world || !world.opsCtx) return null;
+  if (S && S.flags) S.flags._wijkHint = true;   // geen uitleg-toast over de HUD heen
+  if (world.getMode() !== "district") setMode("district");
+  world.setWalking(true);
+  return OPS || (OPS = createOps(world.opsCtx()));
+}
 // --- volgen (schaduwen): afstand houden of dichterbij, gezien worden of kwijtraken ---
 function questShadow(id, st) {
   const D = SHADOW[st.find], ctx = D.dyn ? D.dyn(S) : {}, T = x => sub(x, ctx);
@@ -183,6 +194,9 @@ function questShadow(id, st) {
     modal(`<div class="kicker">${esc(D.kicker)}</div><h1>${how === "win" ? "Unseen" : how === "seen" ? "Seen" : "Lost"}</h1><div class="result">${esc(T(D[how]))}</div><button class="next" id="nx">Continue →</button>`,
       m => m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); }, { lock: true });
   };
+  // F5: in 3D, als het kan (anders het kaartje hieronder)
+  const op = opsFor("shadow", st.find);
+  if (op) return op.run("shadow", { kicker: D.kicker, title: T(D.title), intro: T(D.intro), legs: D.legs.map(T), route: st.find }, end);
   const step = k => {
     sfx.click();
     if (k === "far" && R() < 0.3) lost++;
@@ -326,4 +340,4 @@ function monthReport(done) {
 }
 
 
-export { SIDE_MONTHS, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, questTapes, questDrop, questShadow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };
+export { SIDE_MONTHS, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, questTapes, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };

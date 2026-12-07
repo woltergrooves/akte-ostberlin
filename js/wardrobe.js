@@ -79,3 +79,6 @@ export function dress(f, name, rnd) {
   out.winter.forEach(m => m.visible = false);
   return out;
 }
+
+// F5: één stuk aan een bot hangen (bv. de hoed van de speler bij het schaduwen). f: groep met identiteitstransform.
+export function wear(f, boneName, kind, col) { return hang(f, boneName, kind, col); }

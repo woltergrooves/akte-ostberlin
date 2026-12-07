@@ -16,7 +16,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 
 ## Branches (7 dec)
 - `main` = `c4a784b` (F0 + F3 + F4 live). Vercel READY.
-- `fase-F5` (vanaf main): **opzet F5** in `F5-OPZET.md` (projectkopie `claude/akte-f5-opzet.md`). Nog geen code.
+- `fase-F5` (vanaf main): opzet in `F5-OPZET.md` (projectkopie `claude/akte-f5-opzet.md`) + **F5.1 schaduwen in 3D klaar** (wacht op akkoord Sam voor `main`).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -63,8 +63,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **F3 live** (7 dec, `main` 8b9bc57, Vercel READY).
 - **F4 live** (7 dec, `main` c4a784b, Vercel READY).
 
+## F5.1 (op `fase-F5`, nog niet live)
+- Aannames (vragen kwamen leeg terug): **eerste poging telt** (*Give up* = lost), ***Simple missions* blijft** (knop in het hulpscherm).
+- `world.opsCtx()` + `opsTicks` in `world.js`; `js/ops.js` (`ops3D`, `hasOp`, `createOps` → `run/active/cheat/state`, `ROUTES`); `wardrobe.wear()`; `qengine.opsFor/opsNow`; HUD `#ops` in `style.css` (verbergt `#hud`, `#nav`, `#coach`, `#act`, `#viewBtn`, `#mini` via `body.ops`).
+- Schaduwen: alleen `postman` heeft een route; `kid`/`fuchs`/`vols` vallen terug op het kaartje.
+- Getest: bot I/II/III tot het einde zonder fouten; `node tools/bot/ops.mjs` (390×844, piloot) → *Unseen*, *Give up* → *Lost*, geen fouten; terugvalkaartje zonder force-vlag.
+
 ## Volgende fase
-1. Sam leest `claude/akte-f5-opzet.md` en beantwoordt de twee open vragen (opnieuw proberen? *Simple missions* houden?).
-2. F5 stap 1 op `fase-F5`: haakje `world.opsCtx()` + tick-lijst in `world.js`, nieuwe `js/ops.js` (HUD, terugval bij `navigator.webdriver`/geen WebGL), **schaduwen in 3D** met `postman` als eerste test. Bot I/II/III + rooktest 390×844 + screenshot. Daarna akkoord Sam voor `main`.
-3. Daarna één actie per stap volgens de opzet: afgeven/hond → afluisteren → zoeken → opmeten/foto → formulier.
+1. Sam speelt `postman` op de iPhone (na akkoord live) en geeft akkoord voor `main` (`--ff-only`, push, Vercel READY).
+2. F5.2 afgeven/ophalen + hond (hergebruikt de volgcode van de stoet in `ops.js`). Daarna afluisteren → zoeken → opmeten/foto → formulier.
+3. Routes voor `kid`/`fuchs` (Hochbahn ligt buiten de loopgrens x ±37: grens verruimen of route aanpassen).
 4. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

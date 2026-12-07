@@ -32,8 +32,10 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 ## Fase F: het fundament (zie `claude/akte-fundament.md`)
 - **F0 — LIVE (7 dec, `main` 8001ded).** Testbot in de repo (`tools/bot/`), saves met versienummer en omzetting (`SAVE_V`, `MIGRATE`), game.js gesplitst in modules (`state`, `turn`, `rules`, `ending`, `qengine`, `dienstbuch`, `ui`, `kartei`, `wijk`, `interior`, `map`; `game.js` alleen nog boot). `world.js` bewust niet gesplitst.
 - **F3 — LIVE (7 dec, `main` 8b9bc57).** Maand = briefing → vrij spelen → maandrapport. Zijmissies lopen door binnen dezelfde Akte (hoogstens 3 maanden, `once` voor datumgebonden). Maandrapport: *Report it* / *Leave it out*, Plan telt hoofdmissies mee. Manpower-teams (Abteilung VIII). `SAVE_V` 2.
-- **F4 · Dienstbuch als hub — KLAAR op `fase-F4`, wacht op akkoord voor `main`.** Tabs *Auftrag* · *Neben* (met ingeklapt *Erledigt*) · *Akten* (Card index, Case, IM-bord) · *Post* (inbox) · *Your file* (Who writes, Targets, Family, Kaderakte). Kantoor-hotspots openen het juiste tabblad; nav zonder *Card index* (4 knoppen); badge telt ook ongelezen post. Getest Akte I, II, III.
-- **F5** — missie-acties in 3D (eigen module naast `world.js`) + grappige zijmissies op echte gevallen.
+- **F4 · Dienstbuch als hub — LIVE (7 dec, `main` c4a784b).** Tabs *Auftrag* · *Neben* (met ingeklapt *Erledigt*) · *Akten* (Card index, Case, IM-bord) · *Post* (inbox) · *Your file* (Who writes, Targets, Family, Kaderakte). Kantoor-hotspots openen het juiste tabblad; nav zonder *Card index* (4 knoppen); badge telt ook ongelezen post. Getest Akte I, II, III.
+- **F5** — missie-acties in 3D (`js/ops.js`, opzet `F5-OPZET.md`) + grappige zijmissies op echte gevallen.
+  - **F5.1 schaduwen — KLAAR op `fase-F5`, wacht op akkoord voor `main`.** `postman` in 3D (route Kollwitzplatz → Knaackstr. → Sredzkistr. → Rykestr. → Wörther Str. → Prenzlauer Allee → Kaufhalle), meters *Sight*/*Suspicion*, omkijken + dekkingszones, hoed → pet. `kid`, `fuchs`, `vols` nog kaartje (route buiten de speelwijk of nog niet uitgezet).
+  - F5.2 afgeven/hond · F5.3 afluisteren · F5.4 zoeken · F5.5 opmeten/foto · F5.6 formulier.
 
 ---
 
