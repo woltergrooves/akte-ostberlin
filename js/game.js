@@ -943,6 +943,7 @@ function questsStart() {
 }
 function qAdvance(id, quiet) {
   const d = qDef(id), s = qState(id); if (!s || s.done) return;
+  const was = d.steps[s.s]; if (was) (S.helpSeen = S.helpSeen || {})[helpKey(was)] = 1;
   s.s++;
   if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) toast(`<b>Vorgang closed:</b> ${esc(d.title)}`); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
   else if (d.steps[s.s].auto) S.qAuto = id;
@@ -968,7 +969,7 @@ function questMarks() {
 function questDo(id) {
   const st = qStepOf(id); if (!st) return;
   closeSheet(); closePlan();
-  if (st.k === "story") { const q = S.queue.find(q => q.src === "story" && ev(q).id === st.ev); if (q) return openEvent(q); return qAdvance(id); }
+  if (st.k === "story") { const q = S.queue.find(q => q.src === "story" && ev(q).id === st.ev); if (q && st.phone && world.getMode() === "office") { stopRing(); return world.act("phoneUp", () => openEvent(q)); } if (q) return openEvent(q); return qAdvance(id); }
   if (st.k === "go") return qAdvance(id);
   if (st.k === "talk" || st.k === "card") return questCard(id, stEv(st));
   if (st.k === "drop") return questDrop(id, st);
@@ -988,6 +989,7 @@ function questCard(id, key) {
 // volgen: wijzer + baken; zonder plek meteen uitvoeren
 function follow(id) {
   S.track = id; save(); const st = qStepOf(id); if (!st) return;
+  if (st.phone && world.getMode() !== "office") { closeSheet(); setMode("office"); toast("Pick up the <b>telephone</b> on your desk."); return; }
   if (st.k === "story") return questDo(id);
   if (st.office) { closeSheet(); setMode("office"); toast("Tap the <b>typewriter</b> on your desk."); return; }
   if (stAt(st)) { const pl = PLACES[stAt(st)]; return walkThere(pl.x, pl.z, qVal(st.who) || pl.label); }
@@ -999,7 +1001,7 @@ setInterval(() => {
   if ($("#modal").classList.contains("open") || $("#sheet").classList.contains("open")) return;
   const pl = world._pl();
   for (const d of qActive()) {
-    const st = qStepOf(d.id); if (!st || !stAt(st) || st.k === "story") continue;
+    const st = qStepOf(d.id); if (!st || !stAt(st) || st.k === "story" || st.tap) continue;
     if (d.kind !== "main" && S.track !== d.id) continue;
     const g = PLACES[stAt(st)]; if (Math.hypot(g.x - pl.x, g.z - pl.z) < (st.r || 3.2)) { if (wayP) { wayP = null; world.beacon(null); world.pointer(null); } questDo(d.id); break; }
   }
@@ -2049,13 +2051,33 @@ function freeItems() {
   }
   return o;
 }
+// F2: uitleg in de strook, één keer per mechaniek. Een stap kan met `help` een eigen regel geven.
+const HELP = {
+  story: "Something is waiting for you. Tap this strip to open it.",
+  go: "Tap this strip and an arrow shows the way. Thumb on the left half of the screen to walk, drag on the right to look around.",
+  talk: "Walk there. Whoever you are meeting speaks to you when you arrive.",
+  tap: "People with a name above their head can be tapped. Get close and tap the name.",
+  card: "Walk there. What happens next happens when you arrive.",
+  office: "Tap the typewriter on your desk.",
+  phone: "Tap the ringing telephone on your desk.",
+  listen: "Voices drift past and fade. Tap the ones that matter; wrong ones count against you.",
+  search: "Tap a spot to search it. Leave when you have found enough.",
+  night: "A night at the window. The clock runs; what you do, and when, decides how it ends.",
+  shadow: "Stay close and you may be seen. Hang back and you may lose them.",
+  drop: "Leave it at the agreed place and walk on.",
+  tapes: "Type a word, or tap one you have already found. The index shows what was recorded under it.",
+};
+function helpKey(st) { return st.hk || (st.office ? "office" : st.phone ? "phone" : st.tap ? "tap" : st.k); }
+function helpFor(st) { const k = helpKey(st); return S.helpSeen && S.helpSeen[k] ? null : (st.help || HELP[k] || null); }
 // het bovenste punt van de gids
 function guideTop() {
   if (!S || S.over) return null;
   const tid = S.track && qStepOf(S.track) ? S.track : (mainPending() || {}).id;
   if (tid) {
     const d = qDef(tid), s = qState(tid), st = qStepOf(tid);
-    return { kind: "quest", id: tid, text: `<span class="step">${d.kind === "main" ? "Auftrag" : "Nebenvorgang"} ${s.s + 1}/${d.steps.length}</span> ${esc(qVal(st.txt))}`, go: () => follow(tid), target: st.office && world.getMode() === "office" ? '#labels [data-id="o:typemachine"]' : null };
+    const h = helpFor(st);
+    return { kind: "quest", id: tid, text: `<span class="step">${d.kind === "main" ? "Auftrag" : "Nebenvorgang"} ${s.s + 1}/${d.steps.length}</span> ${esc(qVal(st.txt))}${h ? `<span class="chelp">${esc(h)}</span>` : ""}`, go: () => follow(tid),
+      target: world.getMode() !== "office" ? null : st.office ? '#labels [data-id="o:typemachine"]' : st.phone ? '#labels [data-id="o:telefoon"]' : null };
   }
   const q = deskItems()[0];
   if (q) { const e = ev(q); return { kind: "desk", q, text: `<span class="step">On your desk</span> <b>${esc(DESK_L[e.via] || "Report")}:</b> ${esc(e.title)}`, go: () => openEvent(q), target: e.via === "telefoon" && world.getMode() === "office" ? '#labels [data-id="o:telefoon"]' : null }; }
@@ -2096,7 +2118,7 @@ function showIntro() {
   const fam = C.n === 1 ? "You are single and live in your parents' old flat at <b>Kollwitzstraße 12</b>. Your brother <b>Thomas</b> studies engineering." : C.n === 2 ? "You live with <b>Katrin</b> and your baby son <b>Jens</b>. Your brother <b>Thomas</b> is an engineer." : "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is seven.";
   const pages = [
     [`Akte ${C.roman} · ${C.title}`, "", `East Berlin, ${T.label}. You are a <b>${rank().id}</b> of the Stasi, ${T.y - YOU_BORN}, at the <b>${S.ch === 1 ? "MfS district office, Prenzlauer Berg" : "Kreisdienststelle Prenzlauer Berg"}</b>. Your chief: <b>${C.chief}</b>.\n\n${fam}`],
-    ["How to play", "", "The <b>strip at the bottom</b> always shows your next step. Tap it to go there.\n\nYour <b>Dienstbuch</b> holds everything: this month's Auftrag, side matters, what waits on your desk and what you can do in your free time.\n\nWhen the month is done, tap <b>End turn</b>.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested. Your <b>conscience</b> decides the ending."],
+    ["How to play", "", "Follow the <b>strip at the bottom</b>. Tap it to go to your next step; the first time something new comes up, it explains it.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested."],
   ];
   let i = 0;
   const draw = () => {

@@ -13,12 +13,12 @@ export const STORY = {
     choices: [{ t: "‘Jawohl, Genosse Hauptmann.’", e: {}, r: "Outside, the trams to Wedding have stopped. Tap the map on the wall to look at your district.", rs: "The trams to Wedding have stopped. Tap the map on the wall to see your district." }]
   }],
   "1961-augb": [{
-    id: "telex61", via: "dossier", title: "A telex from Normannenstraße", who: "Minister Erich Mielke — circular",
+    id: "telex61", via: "telefoon", title: "A telex from Normannenstraße", who: "The switchboard, reading it out",
     src: "Telex, Ministry for State Security",
-    text: "In June, Walter Ulbricht told Western journalists: ‘Niemand hat die Absicht, eine Mauer zu errichten.’ Nobody intends to build a wall.\n\nThis morning's telex, signed by Minister Mielke, wants a report on the mood of the population from every district. Daily.",
+    text: "‘Fernschreiben for you, Genosse. I'll read it.’\n\nIn June, Walter Ulbricht told Western journalists: ‘Niemand hat die Absicht, eine Mauer zu errichten.’ Nobody intends to build a wall.\n\nThis morning's telex, signed by Minister Mielke, wants a report on the mood of the population from every district. Daily. Starting tonight.",
     choices: [
-      { t: "Report what you see", d: "Fear, queues, suitcases.", e: { c: 3, d: 3, g: -2 }, r: "Your report says people are afraid. The next telex asks again. Daily means daily." },
-      { t: "Write what Berlin wants to read", d: "‘Mood: disciplined.’", e: { g: 4, c: -3 }, flag: "moodLie61", r: "‘Mood: disciplined. Isolated provocations.’ You will write that sentence for twenty-eight years." },
+      { t: "‘Understood.’", d: "Hang up. Get your coat.", e: { g: 1 }, r: "The switchboard has already gone. Outside, a lorry full of concrete posts goes past towards Bernauer Straße." },
+      { t: "‘What exactly is “mood”?’", d: "Ask the obvious.", e: { c: 1 }, r: "‘It says mood, Genosse. Look at people, write it down.’ Click." },
     ]
   }],
   "1961-sep": [{

@@ -770,3 +770,5 @@ h1.clock{font:400 40px var(--mono);letter-spacing:4px;margin:2px 0}
 .report.tape b{display:block;font:700 12px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#8a2a1e;margin-bottom:2px}
 .tapesearch{display:flex;gap:8px;margin:8px 0}
 .tapesearch input{flex:1;min-width:0;font:400 18px var(--mono);padding:8px 10px;border:2px solid #2a2620;background:#f4efe2;color:#26231b;border-radius:0}
+/* F2: uitleg onder de stap, alleen de eerste keer */
+#coach .chelp{display:block;margin:4px 0 0;padding:0;background:none;width:auto;height:auto;font:400 .8em/1.25 var(--mono);color:#5a5440;font-style:normal}

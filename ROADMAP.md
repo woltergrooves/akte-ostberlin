@@ -27,7 +27,9 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 ## Fase F: het fundament voor missies (7 dec 2026)
 Besluiten Sam: manpower/quota/jaarbeoordeling worden gereedschap binnen missies; de vrije bureaulaag blijft, gecombineerd als korte zijklussen in het Dienstbuch; beurten blijven per maand met tijdsprongen (briefing → vrij spelen → rapport).
 - **F1 · Eén gids — KLAAR (branch `fase-F1`).** Oude 1983-tutorial (`TUT`) weg. De strook onderaan toont altijd het bovenste punt van het Dienstbuch (`guideTop()`): gevolgde Vorgang → open hoofdstap → zaken op je bureau → vrije tijd → einde maand. Dienstbuch-tab Auftrag toont dezelfde lijst (`guideSections()`); verhaalkaartjes die al een missiestap zijn, staan niet los op het bureau (`questScene()`).
-- F2 tutorial = T1 · F3 beurtmodel · F4 Dienstbuch als hub · F5 missie-acties in 3D.
+- **F2 · Tutorial = T1 — KLAAR (branch `fase-F2`).** Stapveld `help` + standaardregel per mechaniek (`HELP`, `helpKey()`, `helpFor()` in game.js); getoond in de strook (`.chelp`), alleen tot die mechaniek één keer is afgerond (`S.helpSeen`). T1 = telefoon opnemen (telex voorgelezen door de centrale, `phone: true`) → lopen met wijzer (`go`) → op Thomas tikken (`tap: true`, geen automatische aankomst) → Pohl op de trap → rapport typen (`t1rep`, keuzes van de oude telex). ‘How to play’ ingekort.
+- Q3 (Akte III, WIP) staat sinds 7 dec op `main` (67240ad), getest t/m V7 + einde.
+- F3 beurtmodel · F4 Dienstbuch als hub · F5 missie-acties in 3D.
 
 ## Nu: van scènes naar questlines
 

@@ -72,9 +72,11 @@ export const QUESTS = [
   { id: "t1", kind: "main", line: "Akte Tunnel", from: "1961-aug", title: "The mood of the population",
     dienst: "13.8.61. Report on the mood of the population. Daily. (Telex, Normannenstraße)",
     steps: [
-      { k: "story", ev: "telex61", txt: "Read the telex from Normannenstraße." },
-      { k: "talk", at: "bernauer", fig: "fig_burger", who: "Thomas", ev: "t1", txt: "Go to Bernauer Straße and look at the crowd." },
-      { k: "card", at: "home", ev: "t1pohl", txt: "Go home to Kollwitzstraße 12." },
+      { k: "story", ev: "telex61", phone: true, txt: "The telephone is ringing. Pick it up.", help: "Tap the ringing telephone on your desk. Anything with a label in the office can be tapped." },
+      { k: "go", at: "bernauer", txt: "Go to Bernauer Straße and look at the crowd.", help: "Tap this strip and an arrow shows the way. Thumb on the left half of the screen to walk, drag on the right half to look around." },
+      { k: "talk", at: "bernauer", fig: "fig_burger", who: "Thomas", ev: "t1", tap: true, txt: "Thomas is in the crowd. Tap him.", help: "People with a name above their head can be tapped. Get close and tap the name." },
+      { k: "card", at: "home", ev: "t1pohl", txt: "Go home to Kollwitzstraße 12.", help: "Your stairwell. Neighbours talk on the landing, and some of them listen." },
+      { k: "card", office: true, ev: "t1rep", txt: "Back at the office: type your report on the mood.", help: "Tap the typewriter. Reports are how Berlin sees you. What you write counts." },
     ] },
   { id: "t2", kind: "main", line: "Akte Tunnel", from: "1961-sep", title: "Your brother at midnight",
     dienst: "Private. Thomas is at the door with a rucksack.",
@@ -350,6 +352,12 @@ export const QEV = {
     choices: [
       { t: "‘Goodnight, Herr Pohl.’", d: "Go up.", e: {}, fx: S => clue(S, "pohl1", "pohl", "Herr Pohl knew which tram you took home on 13 August, and how late it was."), r: "He nods and goes on whistling. You have never told him which tram you take." },
       { t: "‘How do you know?’", d: "Stop on the stair.", e: { d: 1 }, fx: S => clue(S, "pohl1", "pohl", "Herr Pohl knew which tram you took home on 13 August, and how late it was."), r: "‘Forty years on the Reichsbahn, Genosse. I hear trams in my sleep.’ He picks up his buckets." },
+    ] },
+  t1rep: { id: "t1rep", via: "dossier", title: "Mood of the population, 13.8.61", who: "Your report, Prenzlauer Berg",
+    text: "The telex wants it by tonight. Bernauer Straße: suitcases on washing lines, a crowd on both pavements, your brother counting rope.\n\nThe form has one line for ‘mood’.",
+    choices: [
+      { t: "Report what you saw", d: "Fear, queues, suitcases.", e: { c: 3, d: 3, g: -2 }, r: "Your report says people are afraid. The next telex asks again. Daily means daily." },
+      { t: "Write what Berlin wants to read", d: "‘Mood: disciplined.’", e: { g: 4, c: -3 }, flag: "moodLie61", r: "‘Mood: disciplined. Isolated provocations.’ You will write that sentence for twenty-eight years." },
     ] },
   t2gerd: { id: "t2gerd", via: "gezin", title: "Under the lamp", who: "Gerd Mahlow, 23, electrician",
     dyn: S => ({ X: gerdLine(S) }),
