@@ -44,10 +44,13 @@ function qAdvance(id, quiet) {
   if (!quiet) { save(); refresh(); }
 }
 function qRunAuto() { if (!S || !S.qAuto) return false; const id = S.qAuto; S.qAuto = null; save(); questDo(id); return true; }
-function questOnChoice(q, e) {
-  if (q.src === "quest") return qAdvance(q.qid);
-  qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && st.ev === e.id) qAdvance(d.id); });
+function questOnChoice(q, e, c) {
+  const t = c && c.t ? String(c.t).replace(/<[^>]+>/g, "") : null;
+  if (q.src === "quest") { if (t) qNote(q.qid, t); return qAdvance(q.qid); }
+  qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && st.ev === e.id) { if (t) qNote(d.id, t); qAdvance(d.id); } });
 }
+// wat je in een Vorgang deed (voor het maandrapport): keuzes en uitkomsten van de acties
+function qNote(id, txt) { const s = qState(id); if (!s || !txt) return; (s.log = s.log || []).push(txt); if (s.log.length > 6) s.log.shift(); }
 // openstaande hoofdstap (blokkeert het einde van de beurt)
 function mainPending() { if (!S || !S.quests) return null; return qActive().find(d => { const st = qStepOf(d.id); return d.kind === "main" && st && !st.opt && st.k !== "story"; }) || null; }
 function trackedPlace() {
@@ -110,30 +113,49 @@ function auftragOpen(d) {
 // --- afluisteren (T3 en later): LISTEN[find], standaard het Hufeisen ---
 function questListen(id, st) {
   const L = LISTEN[st.find || "hufeisen"];
+  const fin = good => {
+    if (!st.find) S.tunnel.heard = good; else (S.tunnel.heardQ = S.tunnel.heardQ || {})[st.find] = good;
+    if (good >= 2) gainXP(10);
+    qNote(id, good >= 3 ? `Listened in: ${good} things that mattered.` : good ? `Listened in: only ${good} thing${good > 1 ? "s" : ""} worth writing down.` : "Listened in: nothing worth writing down.");
+    if (st.ev) questCard(id, stEv(st)); else { qAdvance(id); qRunAuto(); }
+  };
+  const mix = () => { const hits = L.lines.filter(l => l.hit), rest = L.lines.filter(l => !l.hit).sort(() => R() - 0.5), lines = rest.slice(); hits.forEach((l, i) => lines.splice(1 + i * 2, 0, l)); return lines; };
+  // F5.3: in 3D (binnen, eerste persoon), anders het kaartje
+  const op = opsRoom("listen", st.find || "hufeisen");
+  if (op) return op.run("listen", { find: st.find || "hufeisen", kicker: L.kicker, title: L.title, intro: L.intro.replace(/ Tap what matters\.?$/, ""), lines: mix() }, (good, bad, back) => { opsBack(back); if (good == null) return; sfx.paper(); fin(good); });
   modal(`<div class="kicker">${esc(L.kicker)}</div><h1>${esc(L.title)}</h1><div id="lgame"></div>`, m => {
-    const hits = L.lines.filter(l => l.hit), rest = L.lines.filter(l => !l.hit).sort(() => R() - 0.5), lines = rest.slice();
-    hits.forEach((l, i) => lines.splice(1 + i * 2, 0, l));
-    eavesdrop(m.querySelector("#lgame"), L.intro, lines, good => {
-      if (!st.find) S.tunnel.heard = good; else (S.tunnel.heardQ = S.tunnel.heardQ || {})[st.find] = good;
-      if (good >= 2) gainXP(10);
-      if (st.ev) questCard(id, stEv(st)); else { qAdvance(id); qRunAuto(); }
-    });
+    eavesdrop(m.querySelector("#lgame"), L.intro, mix(), fin);
   }, { lock: true });
 }
 // --- doorzoeken (T5) ---
+// één plek bekijken (kaartje en 3D): legt de vondst vast en geeft de tekst terug
+function searchSpot(st, D, sp) {
+  if (!sp.find) return typeof sp.nil === "function" ? sp.nil(S) : sp.nil;
+  const where = D.where || (S.flags.kellerFile ? "OV „Kellerassel“" : "your own notebook"); const f = qVal(sp.find);
+  if (sp.clue) clue(S, sp.clue[0], sp.clue[1], f);
+  if (st.find === "cellar") { (S.tunnel.finds = S.tunnel.finds || []).push(sp.k); if (S.flags.kellerFile) gainXP(4); } else { (S.tunnel["f_" + st.find] = S.tunnel["f_" + st.find] || []).push(sp.k); gainXP(3); }
+  return `${f}\n\nNoted in ${where}.`;
+}
 function questSearch(id, st) {
   const D = SEARCH[st.find], seen = new Set(); let msg = D.intro; const need = D.need || 3;
   const finds = () => D.spots.filter(sp => seen.has(sp.k) && sp.find).length;
+  // F5.4: in 3D (binnen, eerste persoon; bij een geheime huiszoeking eerst een foto en alles terugleggen)
+  const op = opsRoom("search", st.find);
+  if (op) return op.run("search", { find: st.find, kicker: D.kicker || "Number 9 · coal cellar", title: D.title, intro: D.intro, need, spots: D.spots,
+    onSpot: sp => { seen.add(sp.k); return searchSpot(st, D, sp); }, found: finds }, (traces, back) => {
+    opsBack(back); if (traces == null) return;
+    qNote(id, `Searched ${D.title.replace(/^The /, "the ")}: ${finds()} of ${need} found${traces > 0 ? `, ${traces} thing${traces > 1 ? "s" : ""} not put back` : ""}.`);
+    if (traces > 0) { (S.tunnel.traces = S.tunnel.traces || {})[st.find] = traces; toast(traces === 1 ? "One thing is not quite where it was. Somebody will notice. Somebody always does." : `${traces} things are not where they were. Somebody will notice.`); }
+    sfx.paper(); qAdvance(id); qRunAuto(); });
   const draw = () => modal(`<div class="kicker">${esc(D.kicker || "Number 9 · coal cellar")}</div><h1>${esc(D.title)}</h1><div class="report">${esc(msg)}</div>
     <div class="choices">${D.spots.map(sp => `<button class="ch${seen.has(sp.k) ? " on" : ""}" data-s="${sp.k}"><b>${seen.has(sp.k) ? (sp.find ? "▣" : "·") : "□"} ${esc(sp.t)}</b></button>`).join("")}</div>
     <button class="next" id="nx">${finds() >= need ? (D.done || "Close up and leave") : `Leave (${finds()} of ${need} found)`}</button>`, m => {
     m.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
       const sp = D.spots.find(x => x.k === b.dataset.s); if (seen.has(sp.k)) return; seen.add(sp.k); sfx.paper();
-      if (sp.find) { const where = D.where || (S.flags.kellerFile ? "OV „Kellerassel“" : "your own notebook"); const f = qVal(sp.find); msg = `${f}\n\n✓ Noted in ${where}.`; if (sp.clue) clue(S, sp.clue[0], sp.clue[1], f); if (st.find === "cellar") { (S.tunnel.finds = S.tunnel.finds || []).push(sp.k); if (S.flags.kellerFile) gainXP(4); } else { (S.tunnel["f_" + st.find] = S.tunnel["f_" + st.find] || []).push(sp.k); gainXP(3); } }
-      else msg = sp.nil;
+      msg = searchSpot(st, D, sp).replace("\n\nNoted in", "\n\n✓ Noted in");
       draw();
     });
-    m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); };
+    m.querySelector("#nx").onclick = () => { qNote(id, `Searched ${D.title.replace(/^The /, "the ")}: ${finds()} of ${need} found.`); closeModal(); qAdvance(id); qRunAuto(); };
   }, { lock: true });
   draw();
 }
@@ -186,6 +208,14 @@ function opsFor(kind, find) {
   world.setWalking(true);
   return OPS || (OPS = createOps(world.opsCtx()));
 }
+// F5.3/F5.4: binnen. De ruimte wisselt (world.enterRoom); daarna terug naar waar je was
+function opsRoom(kind, find) {
+  if (!ops3D() || !hasOp(kind, find) || !world || !world.opsCtx) return null;
+  if (S && S.flags) S.flags._wijkHint = true;
+  closeSheet(); closeModal();
+  return OPS || (OPS = createOps(world.opsCtx()));
+}
+function opsBack(back) { if (back === "interior") { document.body.dataset.mode = "interior"; return; } setMode(back === "office" ? "office" : "district"); }
 // --- volgen (schaduwen): afstand houden of dichterbij, gezien worden of kwijtraken ---
 function questShadow(id, st) {
   const D = SHADOW[st.find], ctx = D.dyn ? D.dyn(S) : {}, T = x => sub(x, ctx);
@@ -194,6 +224,7 @@ function questShadow(id, st) {
     S.tunnel.shadow = S.tunnel.shadow || {}; S.tunnel.shadow[st.find] = how;
     if (st.find === "postman") S.tunnel.shadowOk = how === "win";
     if (how === "win") gainXP(8);
+    qNote(id, `Followed ${D.title.replace(/^Following ?/, "").replace(/^the /, "the ") || "the target"}: ${how === "win" ? "unseen to the end" : how === "seen" ? "seen" : "lost them"}.`);
     modal(`<div class="kicker">${esc(D.kicker)}</div><h1>${how === "win" ? "Unseen" : how === "seen" ? "Seen" : "Lost"}</h1><div class="result">${esc(T(D[how]))}</div><button class="next" id="nx">Continue →</button>`,
       m => m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); }, { lock: true });
   };
@@ -309,6 +340,11 @@ function questTeam(id) {
     m => m.querySelector("#nx").onclick = () => { closeModal(); if (st.k === "listen" && st.ev) return questCard(id, stEv(st)); qAdvance(id); qRunAuto(); }, { lock: true, kind: "note" });
 }
 // het maandrapport: wat je meldt en wat je weglaat
+// samenvatting voor het maandrapport: de opdracht (Dienstbuch) en wat je deed
+function repSum(d) {
+  const brief = String(qVal(d.dienst) || d.tease || "").replace(/<[^>]+>/g, ""), log = (qState(d.id).log || []).slice(-3);
+  return `<div class="repsum">${brief ? `<p>${esc(brief)}</p>` : ""}${log.length ? `<ul>${log.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`;
+}
 function monthReport(done) {
   const closed = [...new Set(S.mlog || [])].map(qDef).filter(d => d && !qState(d.id).lapsed);
   const open = qActive().filter(d => d.kind === "side");
@@ -321,13 +357,16 @@ function monthReport(done) {
   const fate = d => turn().end ? "Goes to the archive unfinished when the Akte ends." : d.once ? "Tied to this month. After this it is closed without result." : S.t - qState(d.id).t >= SIDE_MONTHS - 1 ? "Last month. After this it is closed without result." : "Stays open. It carries over to next month.";
   const draw = () => modal(`<div class="kicker">Monatsbericht · ${esc(turn().label)}</div><h1>The monthly report</h1>
     <div class="report">Kessler reads these on Monday morning, with a red pencil. What goes in is on record. What stays out is your business, until somebody else writes it down.</div>
-    ${closed.length ? `<div class="kicker dbsec">Closed this month</div>${closed.map(d => `<div class="reprow"><b>${esc(d.title)}</b><div class="choices row"><button class="ch${pick[d.id] ? " on" : ""}" data-r="${d.id}" data-v="1"><b>Report it</b><span>${d.kind === "main" ? "Counts for the Plan: +1 result" : "Kessler likes paperwork"}</span></button><button class="ch${pick[d.id] ? "" : " on"}" data-r="${d.id}" data-v="0"><b>Leave it out</b><span>${d.kind === "main" ? "Gaps get noticed" : "Nobody will miss it"}</span></button></div></div>`).join("")}` : ""}
+    ${closed.length ? `<div class="kicker dbsec">Closed this month · <span id="repn"></span></div><p class="note">Choose for each Vorgang separately.</p>${closed.map(d => `<div class="reprow"><b>${esc(d.title)}</b>${repSum(d)}<div class="choices row"><button class="ch${pick[d.id] ? " on" : ""}" data-r="${d.id}" data-v="1"><b>Report it</b><span>${d.kind === "main" ? "Counts for the Plan: +1 result" : "Kessler likes paperwork"}</span></button><button class="ch${pick[d.id] ? "" : " on"}" data-r="${d.id}" data-v="0"><b>Leave it out</b><span>${d.kind === "main" ? "Gaps get noticed" : "Nobody will miss it"}</span></button></div></div>`).join("")}` : ""}
     ${rec.length ? `<div class="kicker dbsec">Already on record</div><ul class="aufb">${rec.map(x => `<li class="muted">${esc(x.txt)}</li>`).join("")}</ul>` : ""}
     ${open.length ? `<div class="kicker dbsec">Still open</div><ul class="aufb">${open.map(d => `<li><b>${esc(d.title)}</b> <span class="muted">${esc(fate(d))}</span></li>`).join("")}</ul>` : ""}
     <p class="note">Plan ${turn().y}: <b>${S.res}/${q.res}</b> results so far${mr ? ` · assessment in ${mr} turn${mr > 1 ? "s" : ""}` : ""}.</p>
     ${canPad && short() ? `<button class="ch${pad ? " on" : ""}" id="pad"><b>Round up the figures</b><span>Write one evening in the Kneipe up as an operational result. +1 result. Figures that do not add up get noticed.</span></button>` : ""}
     <button class="next" id="nx">Sign and send</button>`, m => {
-    m.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { pick[b.dataset.r] = b.dataset.v === "1"; sfx.click(); draw(); });
+    // per Vorgang een eigen keuze; in-place bijwerken (geen hertekening: de scrollstand blijft staan)
+    const sync = () => { m.querySelectorAll("[data-r]").forEach(b => { const on = pick[b.dataset.r] === (b.dataset.v === "1"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); const n = closed.filter(d => pick[d.id]).length, c = m.querySelector("#repn"); if (c) c.textContent = `${n} of ${closed.length} to be reported`; };
+    m.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { pick[b.dataset.r] = b.dataset.v === "1"; sfx.click(); sync(); const pb = m.querySelector("#pad"); if (pb && !short()) draw(); });
+    sync();
     const pb = m.querySelector("#pad"); if (pb) pb.onclick = () => { pad = !pad; sfx.click(); draw(); };
     m.querySelector("#nx").onclick = () => {
       const e = { g: 0, c: 0, d: 0, res: 0 }; let gaps = 0;
@@ -343,4 +382,4 @@ function monthReport(done) {
 }
 
 
-export { SIDE_MONTHS, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, questTapes, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };
+export { SIDE_MONTHS, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };

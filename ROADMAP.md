@@ -35,8 +35,12 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 - **F4 · Dienstbuch als hub — LIVE (7 dec, `main` c4a784b).** Tabs *Auftrag* · *Neben* (met ingeklapt *Erledigt*) · *Akten* (Card index, Case, IM-bord) · *Post* (inbox) · *Your file* (Who writes, Targets, Family, Kaderakte). Kantoor-hotspots openen het juiste tabblad; nav zonder *Card index* (4 knoppen); badge telt ook ongelezen post. Getest Akte I, II, III.
 - **F5** — missie-acties in 3D (`js/ops.js`, opzet `F5-OPZET.md`) + grappige zijmissies op echte gevallen.
   - **F5.1 schaduwen — LIVE (7 dec, `main` 4f0145e).** `postman` in 3D (route Kollwitzplatz → Knaackstr. → Sredzkistr. → Rykestr. → Wörther Str. → Prenzlauer Allee → Kaufhalle), meters *Sight*/*Suspicion*, omkijken + dekkingszones, hoed → pet. `kid`, `fuchs`, `vols` nog kaartje (route buiten de speelwijk of nog niet uitgezet).
-  - **F5.2 afgeven + hond — gebouwd (7 dec, `fase-F5`).** `spandau` en `vol3b` in 3D op het Kollwitzplatz (ABV, bergplaatsen tikken, zitten en lezen, Lotte II haalt de koffie); hond aan de lijn klaar voor *Cocci*; `vol4b` kaartje. Plein heeft nu poortjes en echte banken.
-  - F5.3 afluisteren · F5.4 zoeken · F5.5 opmeten/foto · F5.6 formulier.
+  - **F5.2 afgeven + hond — LIVE (7 dec, `main` 8c29907).** `spandau` en `vol3b` in 3D op het Kollwitzplatz (ABV, bergplaatsen tikken, zitten en lezen, Lotte II haalt de koffie); hond aan de lijn klaar voor *Cocci*; `vol4b` kaartje. Plein heeft nu poortjes en echte banken.
+  - **F5.3 afluisteren — gebouwd (7 dec, `fase-F5`).** Alle vier (`hufeisen`, `banana`, `jury`, `count`) binnen in eerste persoon (`js/opsroom.js`): tekstballonnen boven de juiste hoofden, ver = onverstaanbaar, staren = de spreker zwijgt, notitieboek max. 4. Gymzaal nieuw.
+  - **F5.4 zoeken — gebouwd (7 dec, `fase-F5`).** Alle negen SEARCH-plekken als 3D-kamers met verplaatsbare voorwerpen (`interiors.js` kind `op`). Geheime huiszoeking: eerst een foto, alles terugleggen; sporen → `S.tunnel.traces[find]` (gevolg in missies nog schrijven). Hint na 20 s.
+  - **F5.5 opmeten + foto — gebouwd (7 dec, `fase-F5`).** `measure` (lint vasthouden, lopen, aflezen op de cm) en `photo` (zoeker, stilstaan = scherp, *Lichtbild*-onderschrift) in `js/opsmeasure.js`; nog geen missie.
+  - **Maandrapport** (wens Sam 7 dec): keuze per Vorgang duidelijk zichtbaar (■/□, in-place, scrollstand blijft) + samenvatting (opdracht + wat je deed, `S.quests[id].log`).
+  - F5.6 formulier · tunnelnacht · vaste cast · zijmissies op echte gevallen.
 
 
 ## Fase G: graphics (wens Sam, 7 dec), na F5, vóór Q3

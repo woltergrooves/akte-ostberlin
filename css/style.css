@@ -819,3 +819,44 @@ ul.aufb li{padding:3px 0;border-bottom:1px dotted var(--paper3);font-size:.92em}
 #ops .opspot{all:unset;pointer-events:auto;position:absolute;left:0;top:0;display:none;cursor:pointer;font:600 12px var(--head);letter-spacing:1.2px;text-transform:uppercase;background:rgba(18,20,15,.85);color:var(--paper);padding:7px 9px 6px;border:1px solid var(--gold);box-shadow:2px 2px 0 rgba(0,0,0,.45);white-space:nowrap}
 #ops .opspot.near{background:var(--gold);color:#111}
 body.ops #hud,body.ops #nav,body.ops #coach,body.ops #act,body.ops #viewBtn,body.ops #mini,body.ops #abar,body.ops #leave{display:none!important}
+/* F5.3–F5.5: afluisteren, zoeken, opmeten, fotograferen */
+#ops[data-mode=listen] .ophat,#ops[data-mode=search] .ophat,#ops[data-mode=measure] .ophat,#ops[data-mode=photo] .ophat,
+#ops[data-mode=listen] .sight,#ops[data-mode=search] .sight,#ops[data-mode=measure] .sight,#ops[data-mode=photo] .sight{display:none}
+#ops[data-mode=listen] .sus span,#ops[data-mode=search] .sus span,#ops[data-mode=measure] .sus span,#ops[data-mode=photo] .sus span{color:var(--lcd)}
+#ops[data-mode=listen] .sus b,#ops[data-mode=search] .sus b,#ops[data-mode=measure] .sus b,#ops[data-mode=photo] .sus b{background:var(--lcd)}
+#ops[data-mode=measure] .sus.high b{background:var(--red)}
+#ops .opdo.dim{opacity:.55}
+#ops .opbubs{position:fixed;inset:0;pointer-events:none}
+#ops .opbub{all:unset;pointer-events:auto;position:absolute;left:0;top:0;display:none;cursor:pointer;max-width:200px;background:var(--paper);color:var(--ink);font:400 14px/1.3 var(--body);padding:7px 10px 8px;border:1px solid var(--edge-lo);box-shadow:2px 2px 0 rgba(0,0,0,.45);transition:opacity .5s}
+#ops .opbub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--paper);border-bottom:0}
+#ops .opbub.far{background:rgba(232,224,200,.55);color:#555;letter-spacing:2px;cursor:default}
+#ops .opbub.noted{background:var(--gold);color:#111}
+#ops .opbub.fade{opacity:0}
+#ops .opnote{position:fixed;left:8px;bottom:calc(var(--sb) + 268px);max-width:58vw;pointer-events:none;display:none}
+#ops[data-mode=listen] .opnote{display:block}
+#ops .opnote div{background:#efe9d8;color:#222;font:400 13px/1.25 var(--mono);padding:4px 8px;margin-top:3px;border-left:3px solid #8a8470;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+#ops .opspot.done{border-color:#6a6a5a;color:#b8b4a4}
+#ops .opspot.out{border-color:var(--red);background:rgba(90,20,14,.88)}
+#ops .opspot.glow{animation:opblink .5s steps(2) infinite}
+#ops .opflash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#ops .opflash.go{animation:opflash .7s ease-out}
+@keyframes opflash{0%{opacity:.95}100%{opacity:0}}
+#ops .opfinder{position:fixed;left:50%;top:47%;width:min(72vw,340px);height:min(40vh,360px);transform:translate(-50%,-50%);pointer-events:none}
+#ops .opfinder i{position:absolute;width:26px;height:26px;border:3px solid rgba(240,236,224,.85)}
+#ops .opfinder .tl{left:0;top:0;border-right:0;border-bottom:0}#ops .opfinder .tr{right:0;top:0;border-left:0;border-bottom:0}
+#ops .opfinder .bl{left:0;bottom:0;border-right:0;border-top:0}#ops .opfinder .br{right:0;bottom:0;border-left:0;border-top:0}
+#ops .opfinder .focus{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border:2px dashed rgba(240,236,224,.7);border-radius:50%}
+#ops .opfinder.in i{border-color:var(--gold)}
+#ops .opfinder.sharp .focus{border:3px solid var(--lcd)}
+#ops .opfinder .fl{position:absolute;left:0;right:0;bottom:-26px;text-align:center;font:400 16px var(--mono);color:var(--lcd);text-shadow:1px 1px 0 #000}
+#ops .opm i{width:100%;align-self:stretch}
+#ops .opspot.done.near{color:#3a382e}
+/* maandrapport: duidelijke keuze per Vorgang + samenvatting */
+.reprow .repsum{font-size:14px;line-height:1.35;color:#4a463c;margin:0 0 6px}
+.reprow .repsum p{margin:0 0 3px}
+.reprow .repsum ul{margin:2px 0 0;padding-left:16px}
+.reprow .repsum li{margin:1px 0}
+.reprow .choices.row .ch.on{background:var(--ink);color:var(--paper);border-color:var(--ink);border-bottom-color:var(--red)}
+.reprow .choices.row .ch.on span{color:#cfc7b0}
+.reprow .choices.row .ch.on b::before{content:"\25A0  "}
+.reprow .choices.row .ch:not(.on) b::before{content:"\25A1  "}

@@ -150,7 +150,7 @@ function chooseEvent(q, c) {
   if (c.fx) c.fx(S, A, q.ctx);
   if (c.fate) S.fates[c.fate[0]] = c.fate[1];
   const e = ev(q); if (e.person) addLog(P(e.person), `${e.title}: ${c.t}`);
-  questOnChoice(q, e);
+  questOnChoice(q, e, c);
   if (e.id === "fuchs") S.flags.fuchsMet = true;
   save(); refresh(); rerender();
   // fase 4: in het kantoor eerst de stempel op het papier, dan het resultaat

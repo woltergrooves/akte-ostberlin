@@ -2,9 +2,13 @@
 // Eén systeem voor alle stap-spellen die vroeger kaartjes met knoppen waren. De quest-motor (qengine.js) roept
 // ops.run(kind, def, done) aan; done(uitkomst) levert precies wat het oude kaartje leverde.
 // Terugval op het oude kaartje: test-bot (navigator.webdriver), geen WebGL, of de instelling *Simple missions*.
-// Stap 1: schaduwen (shadow). Stap 2: afgeven (drop) + de hond (los of aan de lijn). Later: listen, search, measure/photo, form.
+// Stap 1: schaduwen (shadow). Stap 2: afgeven (drop) + de hond (los of aan de lijn). Stap 3: afluisteren (listen, opsroom.js).
+// Stap 4: zoeken met terugleggen (search, opsroom.js). Stap 5: opmeten en fotograferen (measure/photo, opsmeasure.js). Later: form.
 import { wear, HELD } from "./wardrobe.js";
 import { sfx } from "./audio.js";
+import { figure } from "./interiors.js";
+import { hasRoomOp, listen as listenOp, search as searchOp } from "./opsroom.js";
+import { measure as measureOp, photo as photoOp } from "./opsmeasure.js";
 
 // ---------- instelling en terugval ----------
 const SIMPLE_KEY = "akte-simple-missions";
@@ -60,7 +64,7 @@ const DROPS = {
     ],
   },
 };
-export function hasOp(kind, find) { return kind === "shadow" ? !!ROUTES[find] : kind === "drop" ? !!DROPS[find] : kind === "lead"; }
+export function hasOp(kind, find) { return kind === "shadow" ? !!ROUTES[find] : kind === "drop" ? !!DROPS[find] : kind === "listen" || kind === "search" ? hasRoomOp(kind, find) : ["lead", "measure", "photo"].includes(kind); }
 
 // ---------- F5.2: de teckel (Lotte, Lotte II, Lotte III; later Cocci) ----------
 // Laag-poly, ±0,33 m hoog, vier poten die zwaaien. userData.mouth = waar hij iets in de bek draagt; userData.collar = de lijn.
@@ -98,13 +102,13 @@ function stepTo(o, x, z, spd, dt, stopAt = 0.05) {
 function walkPath(o, path, st, spd, dt) { while (st.i < path.length) { const [x, z] = path[st.i]; st.v = stepTo(o, x, z, spd, dt, 0); if (Math.hypot(x - o.position.x, z - o.position.z) < 0.04) { st.i++; continue; } return false; } st.v = 0; return true; }
 
 // ---------- HUD (één smalle balk bovenin) ----------
-function hudEl() {
+export function hudEl() {
   let el = document.getElementById("ops");
   if (!el) {
     el = document.createElement("div"); el.id = "ops";
     el.innerHTML = `<div class="opbar"><div class="opk"></div><button class="opgive" type="button">Give up</button></div>
       <div class="opmeters"><div class="opm sight"><span>Sight</span><i><b></b></i></div><div class="opm sus"><span>Suspicion</span><i><b></b></i></div></div>
-      <div class="opsub"></div><div class="opcue"></div><button class="ophat" type="button">Change hat</button><button class="opdo" type="button"></button><div class="opspots"></div>`;
+      <div class="opsub"></div><div class="opcue"></div><button class="ophat" type="button">Change hat</button><button class="opdo" type="button"></button><div class="opspots"></div><div class="opbubs"></div><div class="opnote"></div>`;
     ["pointerdown", "touchstart", "mousedown"].forEach(k => el.addEventListener(k, e => e.stopPropagation()));
     document.body.appendChild(el);
   }
@@ -117,7 +121,9 @@ export function createOps(ctx) {
   const api = {
     active: () => !!cur,
     run(kind, def, done) { if (cur) cur.stop(); const fin = how => { cur = null; done(how); };
-      cur = kind === "shadow" ? shadow(def, fin) : kind === "drop" ? drop(def, fin) : kind === "lead" ? lead(def, fin) : null; if (!cur) done("lost"); return api; },
+      cur = kind === "shadow" ? shadow(def, fin) : kind === "drop" ? drop(def, fin) : kind === "lead" ? lead(def, fin)
+        : kind === "listen" ? listenOp(ctx, THREE, figure, ctx.M, def, (...a) => { cur = null; done(...a); }) : kind === "search" ? searchOp(ctx, THREE, def, (...a) => { cur = null; done(...a); })
+        : kind === "measure" ? measureOp(ctx, def, fin) : kind === "photo" ? photoOp(ctx, def, fin) : null; if (!cur) done("lost"); return api; },
     // testhaak: "auto" = automatische piloot die echt volgt; "win"|"seen"|"lost" = meteen afsluiten
     cheat(how = "auto", k = 1) { if (!cur) return false; if (how === "auto") { cur.auto = true; cur.k = k; } else cur.finish(how); return true; },
     state: () => cur && cur.peek(),

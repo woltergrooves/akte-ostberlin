@@ -86,3 +86,12 @@ De twee open vragen kwamen zonder antwoord terug; gebouwd met deze aannames (mak
 - Wereld: `PL.pose`/`PL.y` (zitten) in `world.js`; `sit`-clip in `anim.js`; Kollwitzplatz kreeg twee poortjes in het hek (zuid x −18,4, noord x −20,0), echte banken langs het hek met rugleuning en prullenbakken (`landmarks.js`). Vroeger was het plein dicht.
 - *Give up* bij afgeven = gewoon het kaartje (geen „lost“: afgeven had nooit een faalstand).
 - Test: `node tools/bot/ops.mjs spandau|vol3b|lead` (env `SHOTS=n` = elke n s een schermafdruk).
+
+## Stand F5.3–F5.5 (`fase-F5`, 7 dec)
+- **Wereld**: `world.opsCtx()` kreeg `M`, `room()`, `roomLive()`, `enterRoom(kind, data)` (bewaart de vorige ruimte), `leaveRoom()` (geeft de vorige modus terug), `roomStart(x, z, yaw)`, `roomCols()`, `fp()`, `ground(cx, cy)`. In de binnen-tak van de render-lus draaien nu ook de ops-ticks.
+- **`interiors.js`**: `figure` geëxporteerd; nieuw kind `op` = generieke kamer (`OPROOM`: cellar, office, store, flat, archive, dorm, gym) met verplaatsbare voorwerpen (`PROP`: elk `{ g, part, move, top }`). `IN.props` geeft ze aan ops.
+- **`js/opsroom.js`**: `ROOMS` (indeling per SEARCH-find, `restore` = geheime huiszoeking), `EARS` (basisruimte + sprekers per LISTEN-find, `t` = hit-regels, `o` = praatjes), `listen()`, `search()`. Uitkomst = die van het kaartje (`S.tunnel.heard/heardQ`, `finds`, `f_<find>`). Nieuw: `S.tunnel.traces[find]`.
+- **`js/opsmeasure.js`**: `measure()` en `photo()` (wijk). Nog geen missie; testen met `ops.mjs measure|photo`.
+- **`qengine.js`**: `searchSpot()` (gedeeld door kaartje en 3D), `opsRoom()`, `opsBack()`, `qNote()` (logregels voor het maandrapport), `repSum()`.
+- Bron werkwijze foto bij huiszoeking: Bundesarchiv MfS-Lexikon *Durchsuchung, konspirative* (Lichtbild van een doorzochte kamer, BV Halle 1978); Stasi-lesmateriaal BV Neubrandenburg Abt. VIII Nr. 108 (1978).
+- Test: `node tools/bot/ops.mjs listen:<find>|search:<find>|measure|photo` (env `K` = tempo piloot, `SHOTS`).

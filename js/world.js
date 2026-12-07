@@ -1552,7 +1552,7 @@ export function createWorld(container, H, M = {}) {
       postMat.uniforms.night.value = envNight * 0.35; rainSound(rain.visible ? 0.12 : 0);
       draw(O, oCam);
     } else if (mode === "interior" && IN) {
-      interiorTick(dt); IN.update(t, dt); draw(IN.scene, IN.cam);
+      interiorTick(dt); IN.update(t, dt); if (opsTicks.size) opsTicks.forEach(f => f(dt, t)); if (IN) draw(IN.scene, IN.cam);
     } else {
       if (camTw) { camTw.t += dt / camTw.dur; const k = Math.min(1, camTw.t), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; const off = new THREE.Vector3().subVectors(dCam.position, controls.target); controls.target.lerpVectors(camTw.a, camTw.b, e); dCam.position.copy(controls.target).add(off); dCam.zoom = camTw.za + (camTw.zb - camTw.za) * e; dCam.updateProjectionMatrix(); if (k >= 1) { const d = camTw.done; camTw = null; if (d) d(); } }
       if (topV) { dCam.position.set(topV.cx, 90, topV.cz + 0.001); dCam.up.set(0, 0, -1); dCam.lookAt(topV.cx, 0, topV.cz); const z = topV.s * (dCam.top - dCam.bottom) / Math.max(1, renderer.domElement.clientHeight); if (Math.abs(dCam.zoom - z) > 1e-4) { dCam.zoom = z; dCam.updateProjectionMatrix(); } controls.target.set(topV.cx, 0, topV.cz); }
@@ -1648,7 +1648,8 @@ export function createWorld(container, H, M = {}) {
 
   let sealKey = "", topV = null, topPrev = null;
   // ======================= API =======================
-  return {
+  let opsSaved = null;   // F5.3/F5.4: ruimte vóór een missie-actie binnen
+  const out = {
     setMode(m, instant) { if (mode === "office" && m === "district" && !instant && !film) { fly = { t: 0, p0: oCam.position.clone(), z0: dCam.zoom, z1: Math.min(3.2, dCam.zoom * 2.6) }; labelsEl.style.opacity = "0"; if (hands.holding()) hands.phoneDown(); } mode = m; controls.enabled = m === "district"; labelsEl.dataset.mode = m; if (m !== "interior") { IN = null; } if (m !== "district") walkSel = null; setWalking(walking); if (m !== "district") actBtn.classList.remove("on"); },
     enterInterior(kind, data) { IN = buildInterior(kind, data, M); interiorBadges = data.badges || {}; IN.resize(container.clientWidth / Math.max(1, container.clientHeight)); mode = "interior"; interiorSetup(); syncInput(); actBtn.classList.remove("on"); document.body.classList.remove("walking"); controls.enabled = false; labelsEl.dataset.mode = "interior"; labelMap.forEach((el, id) => { if (id.startsWith("i:")) { el.remove(); labelMap.delete(id); } }); },
     setInteriorBadges(b) { interiorBadges = b || {}; },
@@ -1727,11 +1728,21 @@ export function createWorld(container, H, M = {}) {
     setWalking: b => setWalking(!!b),
     _pl: () => PL,
     // F5: klein haakje voor ops.js (geen splitsing van world.js)
-    opsCtx: () => ({ THREE, D, cam: wCam, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
+    opsCtx: () => ({ THREE, D, cam: wCam, M, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
       onTick: f => opsTicks.add(f), offTick: f => opsTicks.delete(f),
       live: () => walking && mode === "district" && !film && !fly && !uiBlocked(),
       // zichtlijn op ooghoogte (boven auto's uit): true als niets ertussen staat
-      sight(ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.5) return true; const o = new THREE.Vector3(ax, 1.6, az), d = new THREE.Vector3(dx / L, 0, dz / L); return rayClip(o, d, L) >= L - 0.35; } }),
+      sight(ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.5) return true; const o = new THREE.Vector3(ax, 1.6, az), d = new THREE.Vector3(dx / L, 0, dz / L); return rayClip(o, d, L) >= L - 0.35; },
+      // F5.3/F5.4: binnen (eerste persoon). enterRoom bewaart de vorige ruimte; leaveRoom geeft de vorige modus terug
+      room: () => (mode === "interior" ? IN : null),
+      roomLive: () => mode === "interior" && !!IN && !uiBlocked(),
+      enterRoom(kind, data) { opsSaved = { mode, IN }; out.enterInterior(kind, data); },
+      leaveRoom() { const sv = opsSaved; opsSaved = null; if (sv && sv.mode === "interior" && sv.IN) { IN = sv.IN; mode = "interior"; interiorSetup(); syncInput(); return "interior"; } return sv ? sv.mode : "district"; },
+      roomStart(x, z, yaw, pitch = -0.1) { if (!IN) return; IN.free = true; FP.yaw = yaw; FP.pitch = pitch; IN.cam.position.set(x, 1.55, z); },
+      roomCols: () => interiorSetup(),
+      fp: () => FP,
+      ground(cx, cy) { const r = renderer.domElement.getBoundingClientRect(); ptr.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, wCam); const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -1e-4) return null; const k = -o.y / d.y; return [o.x + d.x * k, o.z + d.z * k]; } }),
     resize,
   };
+  return out;
 }
