@@ -180,8 +180,23 @@ const LH = {
 function lifePending() { if (!S.life || !S.life.pend.length || S.queue.some(q => q.src === "life")) return; const x = S.life.pend.shift(); const p = P(x.ctx.pid); if (p && (free(p) || p.status === "im")) LH.queue(x.id, x.ctx); }
 
 // ---------- opslaan ----------
-function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { } }
-function load() { try { const s = localStorage.getItem(SAVE); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+// F0: saves krijgen een versienummer; oude saves worden stap voor stap omgezet (MIGRATE[n] zet n → n+1)
+const SAVE_V = 1;
+const MIGRATE = {
+  // 0 → 1: T1 werd in F2 de tutorial (5 nieuwe stappen). Een lopende T1 van vóór F2 begint opnieuw bij stap 1.
+  0: s => { const q = s.quests && s.quests.t1; if (q && !q.done) { q.s = 0; if (s.queue) s.queue = s.queue.filter(x => !(x.src === "quest" && x.qid === "t1")); } },
+};
+function migrate(s) {
+  if (!s || typeof s !== "object") return null;
+  let v = s.v || 0; if (v > SAVE_V) return s;   // nieuwer dan deze code: niet aanraken
+  while (v < SAVE_V) { try { if (MIGRATE[v]) MIGRATE[v](s); } catch (e) { console.warn("save-migratie", v, e); } v++; }
+  s.v = SAVE_V;
+  // vangnet: een open Vorgang mag nooit voorbij zijn laatste stap staan
+  if (s.quests) for (const [id, q] of Object.entries(s.quests)) { const d = QUESTS.find(x => x.id === id); if (!d) continue; if (!q.done && q.s >= d.steps.length) { q.done = true; q.at = s.t; } }
+  return s;
+}
+function save() { try { if (S) S.v = SAVE_V; localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { } }
+function load() { try { const s = localStorage.getItem(SAVE); return s ? migrate(JSON.parse(s)) : null; } catch (e) { return null; } }
 const FRESH = "akte-fresh";
 function clearSave() { try { localStorage.removeItem(SAVE); } catch (e) { } }
 function endings() { try { return JSON.parse(localStorage.getItem(ENDS) || "[]"); } catch (e) { return []; } }

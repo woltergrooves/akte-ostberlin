@@ -1,0 +1,45 @@
+// Testbot, stap 2: speelt N beurten vanaf Akte CH door de strook (coach) te volgen.
+// node tools/bot/run.mjs <beurten> [akte]   env: KEEP=1 (gunst/verdenking bijhouden), TEAM=1 (Abteilung VIII inzetten), SKIPSIDE=1 (zijmissies laten liggen)
+// Vereist: sync.sh gedraaid en http-server op poort 8765. Playwright uit /opt/npm-tools, Chrome in /usr/bin/google-chrome.
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
+const N = +process.argv[2] || 5, CH = +process.argv[3] || 1, KEEP = process.env.KEEP === "1", TEAM = process.env.TEAM === "1";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"] });
+const ctx = await b.newContext({ viewport: { width: 820, height: 1180 } });
+const fs = await import("fs");
+await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, (r) => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); const f = "" + (process.env.AKT || "/tmp/akt") + "/package/" + m[1]; r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync(f) }); });
+const pg = await ctx.newPage(); const errs = [];
+pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
+await pg.addInitScript(ch => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); } catch (e) {} }, CH);
+await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
+const log = []; let last = "", same = 0, t0 = await pg.evaluate(() => __akg.S.t), steps = 0, reports = 0, teams = 0;
+while (steps++ < 2500) {
+  const st = await pg.evaluate(() => { const A = __akg, S = A.S; return { t: S.t, over: S.over, modal: document.querySelector("#modal").classList.contains("open"), sheet: document.querySelector("#sheet").classList.contains("open"), h1: (document.querySelector("#modalCard h1") || {}).textContent || "", top: A.guideTop() }; });
+  if (st.over || st.t - t0 >= N) break;
+  if (KEEP) await pg.evaluate(() => { const S = __akg.S; S.gunst = Math.max(S.gunst, 50); S.dossier = Math.min(S.dossier, 60); });
+  if (st.modal) {
+    const mk = st.h1 + "|" + st.t; if (mk === globalThis._mk) globalThis._mc = (globalThis._mc || 0) + 1; else { globalThis._mk = mk; globalThis._mc = 0; }
+    if (globalThis._mc > 40) { console.log("MODAL STUCK", st.h1, await pg.evaluate(() => document.querySelector("#modalCard").innerText.slice(0, 900))); break; }
+    if (/monthly report/i.test(st.h1)) reports++;
+    const did = await pg.evaluate(() => { const m = document.querySelector("#modalCard");
+      window.__sw = window.__sw || new Set(); const words = [...m.querySelectorAll("[data-w]")].filter(b => !window.__sw.has(b.dataset.w)); if (words.length) { window.__sw.add(words[0].dataset.w); words[0].click(); return "w"; }
+      const btns = [...m.querySelectorAll("button")].filter(b => !b.disabled && !b.classList.contains("on") && b.offsetParent !== null);
+      const pref = btns.find(b => /^(nx|y)$/.test(b.id)) || btns.find(b => b.classList.contains("ch")) || btns[0];
+      if (pref) { pref.click(); return pref.textContent.slice(0, 30); } return null; });
+    if (!did) await pg.evaluate(() => __akg.closeModal());
+    await pg.waitForTimeout(60); continue;
+  }
+  if (st.sheet) await pg.evaluate(() => __akg.closeSheet());
+  if (st.t !== globalThis._lt) { globalThis._lt = st.t; console.log("turn", st.t, "step", steps); }
+  if (same > 25) { console.log("STUCK", JSON.stringify(st.top && st.top.text).slice(0, 200)); break; }
+  const top = st.top; const key = top ? top.kind + "|" + top.text + "|" + st.t : "none";
+  if (key === last) same++; else { same = 0; last = key; }
+  if (!top || top.kind === "end" || (top.kind === "free" && !KEEP)) { log.push(`t${st.t} end`); await pg.evaluate(() => __akg.endTurn()); await pg.waitForTimeout(80); continue; }
+  if (top.kind === "free") { await pg.evaluate(() => __akg.endTurn()); continue; }
+  if (top.kind === "quest" && process.env.SKIPSIDE === "1" && top.text.includes("Nebenvorgang")) { log.push(`t${st.t} skipside`); await pg.evaluate(() => { __akg.S.track = null; __akg.endTurn(); }); await pg.waitForTimeout(80); continue; }
+  if (top.kind === "quest" && TEAM) { const ok = await pg.evaluate(id => { const st = __akg.qStepOf(id); if (st && ["listen", "shadow"].includes(st.k) && __akg.S.mk) { __akg.questTeam(id); return true; } return false; }, top.id); if (ok) { teams++; continue; } }
+  if (top.kind === "quest" && same >= 2) { await pg.evaluate(id => __akg.questDo(id), top.id); same = 0; await pg.waitForTimeout(80); continue; }
+  await pg.evaluate(() => __akg.coach && __akg.coach.go && __akg.coach.go()); await pg.waitForTimeout(250);
+}
+const S = await pg.evaluate(() => { const S = __akg.S; return { t: S.t, label: S.over || "", res: S.res, quota: S.quota, quests: Object.fromEntries(Object.entries(S.quests).map(([k, v]) => [k, (v.done ? (v.lapsed ? "lapsed" : "done") : "open@" + v.s) + " t" + v.t])) }; });
+console.log(JSON.stringify(S)); console.log("reports", reports, "teams", teams, "steps", steps); console.log(log.join(" ")); console.log(errs.slice(0, 15).join("\n") || "no errors");
+await b.close();
