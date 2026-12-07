@@ -18,7 +18,7 @@ import { assignLife, lifeTick, LIFE_EVENTS, whereNow, outNow, regular, goalText,
 import { SPOTS, spotById, spotOpen, spotClosedLine, spotChoices } from "./spots.js";
 import { drawPlan, fitView, toWorld } from "./plan.js";
 import { SKILLS, SK_MAX, XP_PER_POINT, XP, REP, repWord, ERRANDS, errandFor, buildStory, DENIALS } from "./rpg.js";
-import { QUESTS, QEV, qDef, PLACES, SEARCH, NIGHT, TUNNEL_DEAD, KEEPERS, chooseKeeper, clue, tunnelLines, LISTEN, SHADOW, KID, kidOf } from "./quest.js";
+import { QUESTS, QEV, qDef, PLACES, SEARCH, NIGHT, TUNNEL_DEAD, KEEPERS, chooseKeeper, clue, tunnelLines, LISTEN, SHADOW, KID, kidOf, TAPES, akte3Lines } from "./quest.js";
 
 const SAVE = "akte-save-v9", ENDS = "akte-endings-v2";
 const QUOTA = { 1961: { res: 1, ims: 1 }, 1962: { res: 2, ims: 1 }, 1976: { res: 2, ims: 1 }, 1977: { res: 2, ims: 2 }, 1983: { res: 1, ims: 1 }, 1984: { res: 2, ims: 1 }, 1985: { res: 2, ims: 2 }, 1986: { res: 3, ims: 2 }, 1987: { res: 4, ims: 3 }, 1988: { res: 4, ims: 3 }, 1989: { res: 4, ims: 3 } };
@@ -897,6 +897,7 @@ function finish(cause) {
   // R5: de onthulling van IM „Rimbaud“ staat bovenaan
   if (S.own && S.own.keeper) lines.unshift(["Your own file", `In 1992 you read it in the reading room on Normannenstraße. The hand behind it was ${KEEPERS[S.own.keeper]}’s.${S.own.guess ? (S.own.guess === S.own.keeper ? " You had known for years." : ` You had been sure it was ${KEEPERS[S.own.guess]}.`) : ""}`]);
   if (S.tunnel && S.tunnel.dead) lines.unshift([S.tunnel.dead, `Died at number 9, September 1962. Your report of that night is in a grey folder: ${{ true: "the truth", edited: "the useful version", false: "what Berlin wanted" }[S.tunnel.report62] || "never written"}.`]);
+  if (S.ch === 3) lines.splice(Math.min(lines.length, 2), 0, ...akte3Lines(S));   // Q3: de grijze map, Hoa, de vrijwilligers
   const mr = S.ch >= 2 ? revealLine(S, P) : null; if (mr) { lines.unshift(mr); const m = mole(S); if (m) seen.add(m.id); }
   Object.entries(S.fates).forEach(([pid, txt]) => { const p = P(pid); if (p && !seen.has(pid)) { lines.push([p.name, txt]); seen.add(pid); } });
   S.wrongs.forEach(w => { const p = P(w.innocent); if (p && !seen.has(p.id)) { lines.push([p.name, `Was named in ${w.month} for something ${P(w.culprit).name} had done. ${p.status === "gevangen" ? "Spent months in prison for nothing." : "For years did not understand why everything went wrong."}`]); seen.add(p.id); } });
@@ -978,6 +979,7 @@ function questDo(id) {
   if (st.k === "listen") return questListen(id, st);
   if (st.k === "search") return questSearch(id, st);
   if (st.k === "night") return questNight(id);
+  if (st.k === "tapes") return questTapes(id, st);
 }
 function questCard(id, key) {
   let q = S.queue.find(q => q.src === "quest" && q.key === key);
@@ -1039,6 +1041,37 @@ function questSearch(id, st) {
       draw();
     });
     m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); };
+  }, { lock: true });
+  draw();
+}
+// --- Q3: bandopnames doorzoeken (Her Story): trefwoord typen of tikken, transcripties lezen ---
+function questTapes(id, st) {
+  const D = TAPES[st.find], ctx = D.dyn ? D.dyn(S) : {}, T = x => sub(x, ctx);
+  const kws = it => (typeof it.kw === "function" ? it.kw(S) : it.kw);
+  const words = [...D.start], seen = new Set(), need = D.need || 3;
+  let q = "", hits = null;
+  const keyN = () => D.items.filter(it => it.key && seen.has(it.id)).length;
+  const search = w => {
+    const s = String(w || "").toLowerCase().trim(); q = w || "";
+    hits = s.length < 3 ? [] : D.items.filter(it => kws(it).some(k => { const kk = k.toLowerCase(); return kk.includes(s) || (s.length >= 4 && s.includes(kk)); })).slice(0, 3);
+    hits.forEach(it => {
+      if (!seen.has(it.id)) { seen.add(it.id); if (it.key) gainXP(3); }
+      (it.shows || []).forEach(x => { if (!words.includes(x)) words.push(x); });
+      if (it.clue) clue(S, it.clue[0], it.clue[1], `Transcript, ${it.d}: ${T(qVal(it.txt))}`);
+    });
+    sfx.paper(); draw();
+  };
+  const draw = () => modal(`<div class="kicker">${esc(D.kicker)}</div><h1>${esc(D.title)}</h1>
+    ${hits && hits.length ? "" : `<div class="report">${esc(hits === null ? D.intro : `Nothing under ‘${q}’. The transcriber's index is thorough, but it isn't psychic.`)}</div>`}
+    ${hits && hits.length ? hits.map(it => `<div class="report tape"><b>${esc(it.d)}</b>\n${esc(T(qVal(it.txt)))}</div>`).join("") : ""}
+    <div class="tapesearch"><input id="tq" type="text" autocomplete="off" autocapitalize="off" placeholder="A word…" value="${esc(q)}"><button class="mini" id="tgo">Search</button></div>
+    <div class="choices row">${words.map(w => `<button class="ch${w === q ? " on" : ""}" data-w="${esc(w)}"><b>${esc(w)}</b></button>`).join("")}</div>
+    <button class="next" id="nx">${keyN() >= need ? "Close the binder" : `Close the binder (${keyN()} of ${need} that matter)`}</button>`, m => {
+    const inp = m.querySelector("#tq");
+    m.querySelector("#tgo").onclick = () => search(inp.value);
+    inp.onkeydown = e => { if (e.key === "Enter") search(inp.value); };
+    m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => search(b.dataset.w));
+    m.querySelector("#nx").onclick = () => { (S.tunnel.tapes = S.tunnel.tapes || {})[st.find] = [...seen]; closeModal(); qAdvance(id); qRunAuto(); };
   }, { lock: true });
   draw();
 }
