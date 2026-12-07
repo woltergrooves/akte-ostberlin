@@ -1265,7 +1265,7 @@ function assignWalkers() {
 // ---------- sheet / modal / toast ----------
 let stack = [];
 function sheet(fn, push = true) {
-  if (push) stack.push(fn); const el = $("#sheet"); el.classList.add("open"); document.body.classList.add("sheet-open");
+  if (push) stack.push(fn); const el = $("#sheet"); el.classList.add("open"); document.body.classList.add("sheet-open"); fitSheet();
   el.classList.remove("folder"); el.dataset.tab = ""; const inner = $("#sheetBody"); inner.innerHTML = ""; fn(inner); inner.scrollTop = 0; updateCoach();
   $("#sheetBack").style.visibility = stack.length > 1 ? "visible" : "hidden";
 }
@@ -2095,6 +2095,14 @@ function guideSections() {
   return { h, desk, free };
 }
 
+// F2b: paneel nooit onder de infobalk of de strook; meet de onderkant van wat er bovenaan staat
+function fitSheet() {
+  if (!document.body.classList.contains("sheet-open")) return;
+  let top = 0;
+  for (const id of ["hud", "coach"]) { const e = document.getElementById(id); if (e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden") top = Math.max(top, e.getBoundingClientRect().bottom); }
+  document.documentElement.style.setProperty("--sheetTop", Math.round(top) + "px");
+}
+addEventListener("resize", fitSheet);
 let coachStep = null;
 function updateCoach() {
   const el = $("#coach"); if (!el) return;
@@ -2104,9 +2112,10 @@ function updateCoach() {
   const tgt = wayP ? { x: wayP.x, z: wayP.z } : qp ? { x: qp.x, z: qp.z } : null;
   if (world && world.beacon) world.beacon(tgt);
   if (world && world.pointer) world.pointer(tgt, wayP ? wayP.label : qp ? qp.label : "");
-  if (!coachStep || $("#title").classList.contains("open")) { el.className = ""; return; }
+  if (!coachStep || $("#title").classList.contains("open")) { el.className = ""; fitSheet(); return; }
   el.className = "show " + coachStep.kind;
   el.innerHTML = `<div class="ct">${coachStep.text}</div><span class="arr">›</span>`;
+  fitSheet();
 }
 setInterval(() => {
   document.querySelectorAll(".coachT").forEach(e => e.classList.remove("coachT"));
