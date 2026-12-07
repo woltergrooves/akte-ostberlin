@@ -1,0 +1,281 @@
+// ===================== UI: balk, sheet/modal/toast, personen en gebouwen =====================
+import { BUILDINGS, CHAPTERS, INCIDENTS, LINKS, NEEDS, TRAITS, TURNS, WORKPLACES, applyEra, monthOf, turnIndex, vitaOf } from "./data.js";
+import { sfx, startRing, stopRing, unlock as unlockAudio } from "./audio.js";
+import { dailyResult, openDaily, todayKey } from "./daily.js";
+import { ARCHIVE, MEDALS, MODS, medals, unlockedMods } from "./meta.js";
+import { outNow, whereNow } from "./life.js";
+import { SPOTS, spotOpen } from "./spots.js";
+import { ERRANDS } from "./rpg.js";
+import { deskItems, explainMeters, fitSheet, moleBlock, personAdvice, showIntro, updateCoach } from "./dienstbuch.js";
+import { INSIDE, IX, enterInterior, handbook, setIX, treffView } from "./interior.js";
+import { GONE, openKader, showHelp } from "./kartei.js";
+import { landmarkView, mapBar, openPlan, planFilter, spotView, walkThere } from "./map.js";
+import { mainPending, questMarks } from "./qengine.js";
+import { ACT, EV_NEED, SEV_TAG, accuse, bestLever, chips, clueText, endTurn, ev, evScore, evidence, openEvent, recruitChance } from "./rules.js";
+import { $, Bd, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
+import { TOD_L, envFor, newGame } from "./turn.js";
+import { doErrand, interrogate } from "./wijk.js";
+
+// ===================== UI =====================
+function bar10(v) { const n = Math.round(clamp(v) / 10); return `<span class="sus3 l10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`; }
+function bar(lbl, v, cls) { const seg = Math.round(v / 10); return `<div class="stat ${cls || ""}"><div class="sl"><span>${lbl}</span><b>${String(v).padStart(3, "0")}</b></div><div class="bar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < seg ? "on" : ""}"></i>`).join("")}</div></div>`; }
+function refresh() {
+  if (S && turn()) applyEra(turn().ch);   // R4: namen van gebouwen per hoofdstuk (ook na laden)
+  if (!S) return;
+  const T = turn();
+  $("#hud").innerHTML = `<div class="hrow"><span class="date">${esc(T.label)}</span><button class="rk" id="rkBtn">${esc(rank().id)}${points() > 0 ? `<b>+${points()}</b>` : ""}</button><button class="help" id="helpBtn" aria-label="Help">?</button></div>
+   <div class="stats">${bar("Favour", S.gunst, "sg")}${bar("Conscience", S.geweten, "sc")}${bar("Suspicion", S.dossier, "sd")}</div>
+   <div class="mk"><span class="mkl">MP</span>${"<i class=on></i>".repeat(S.mk)}${"<i></i>".repeat(Math.max(0, rank().mk - S.mk))}<span class="goal">Plan ${T.y}: <b>${S.res}/${S.quota.res}</b> res. · <b>${imCount()}/${S.quota.ims}</b> IM</span></div>`;
+  $("#helpBtn").onclick = showHelp; $("#rkBtn").onclick = () => openKader();
+  // LED's knipperen bij een verandering
+  const nowV = { sg: S.gunst, sc: S.geweten, sd: S.dossier };
+  Object.entries(nowV).forEach(([k, v]) => { if (lastV[k] !== undefined && lastV[k] !== v) { const e = $(`#hud .stat.${k}`); if (e) { e.classList.add(v > lastV[k] ? "pulseUp" : "pulseDown"); } } lastV[k] = v; });
+  $("#hud .stats").onclick = explainMeters; $("#hud .mk").onclick = explainMeters;
+  const unread = S.inbox.filter(i => !i.read).length;
+  const pend = via => S.queue.filter(q => ev(q).via === via).length;
+  const phone = pend("telefoon");
+  world.setRinging(phone > 0);
+  if (phone > 0 && world.getMode() === "office" && !$("#modal").classList.contains("open")) startRing(); else stopRing();
+  world.setOffice({ folders: unread + pend("dossier"), caseOpen: !!S.case, date: T.label.split(" ").slice(0, -1).join(" ").replace(/^\d+ /, m => m), month: String(T.y), badges: { telefoon: phone ? "!" : "", dossiers: (unread + pend("dossier")) || "", gezin: pend("gezin") ? "!" : "", onderzoek: S.case ? `${S.case.turns} t.` : "", typemachine: "" } });
+  const ims = {}; S.people.filter(p => p.status === "im").forEach(p => ims[p.home] = (ims[p.home] || 0) + 1);
+  // R3b: wat de kaart van bovenaf toont hangt af van het filter (zelfde filters als het stadsplan)
+  const f = planFilter, tod0 = envFor().tod, info = {}, spI = {}, spD = {};
+  BUILDINGS.forEach(b => { let t = ""; if (S.bugs[b.id] && (!f || f === "bugs")) t += " "; if (ims[b.id] && (!f || f === "ims")) t += ` <b style="background:#2f5a8a">IM ${ims[b.id]}</b>`; const sus = S.people.filter(p => p.home === b.id && free(p) && !p.family && !p.secretIM && evidence(p)).length; if (sus && (!f || f === "sus")) t += ` <b>${sus} susp.</b>`; if (S.case && S.case.shown.includes("place") && S.case.home === b.id) t += " <b>!</b>"; if (f === "now") { const n = S.people.filter(p => (free(p) || p.status === "im") && !p.family && !p.secretIM && whereNow(p, tod0) === b.id).length; if (n) t += ` <b style="background:#2f6a1c">${n} here</b>`; } info[b.id] = t; });
+  SPOTS.forEach(sp => { const k = "s:" + sp.id; if (!spotOpen(sp, S, T) || (f && f !== "fun" && f !== "now")) spD[k] = 1; if (f === "now") { const n = S.people.filter(p => (free(p) || p.status === "im") && !p.family && !p.secretIM && whereNow(p, tod0) === sp.id).length; if (n) spI[k] = ` <b>${n}</b>`; } });
+  mapBar();
+  const mo = monthOf(T); const env = envFor(); world.setSky(env);
+  const gone = {}; S.people.forEach(p => { if (GONE.includes(p.status) && !(S.life && S.life.taken[p.id])) gone[p.home] = (gone[p.home] || 0) + 1; });
+  world.setDistrict({ era: T.ch, spots: spI, spotsDim: spD, gone, planet: S.t >= turnIndex("1987-okt"), info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: mo === 3 || mo === 4, fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
+  world.setClip(S.clips && S.clips[T.key] || null);
+  world.setNews((T.news.find(n => n[0] === "ND" || n[0] === "AK") || ["", "Plan fulfilled: our factories report record figures."])[1]);
+  world.setPinboard({ cards: S.people.filter(p => !p.secretIM && Object.keys(p.known).length).length, threads: S.links.filter(l => l.found).length });
+  if (walkTurn !== S.t) assignWalkers();
+  else walkMap.forEach(w => { const p = w && w.pid && P(w.pid); if (p) { w.name = p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null; w.hot = p.status !== "im" && evidence(p); } });
+  $("#navEnd").innerHTML = `End turn<small>to ${esc((TURNS[S.t + 1] || T).label)}</small>`;
+  if (world.setMarks) world.setMarks(questMarks());
+  const nb = $("#navDb"); if (nb) { const n = deskItems().length; nb.innerHTML = `Dienstbuch${mainPending() || n ? `<b>${n || "!"}</b>` : ""}`; }
+  updateCoach();
+}
+
+let lastV = {}, walkTurn = -1, walkMap = []; function setWalkTurn(v) { walkTurn = v; }
+// voorbijgangers koppelen aan bewoners: zelfde soort figuur, alleen wie vrij rondloopt
+const FIGSEX = { fig_burger: "m", fig_arbeider: "m", fig_dominee: "m", fig_punk: "m", fig_burgeres: "f", fig_vrouw: "f" };
+function assignWalkers() {
+  walkTurn = S.t; walkMap = [];
+  const tod = envFor().tod;
+  const pool = S.people.filter(p => (free(p) || p.status === "im") && !p.family && outNow(p, tod)).sort(() => R() - 0.5);
+  const used = new Set();
+  for (let i = 0; i < 32; i++) {
+    const fig = world.walkerFig(i); const sx = FIGSEX[fig];
+    let p = null;
+    if (fig === "fig_dominee") p = pool.find(q => q.id === "kuehn" && !used.has(q.id));
+    else if (fig === "fig_punk") p = pool.find(q => q.traits.includes("punk") && !used.has(q.id)) || pool.find(q => q.sex === "m" && q.age < 30 && !used.has(q.id));
+    else if (sx && used.size < 16) p = pool.find(q => q.sex === sx && !used.has(q.id) && (fig !== "fig_vrouw" || q.age > 45));
+    if (p) used.add(p.id);
+    walkMap[i] = p ? { pid: p.id, name: p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null, hot: p.status !== "im" && evidence(p) } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : "anon" };
+  }
+  world.setWalkers(walkMap);
+}
+
+// ---------- sheet / modal / toast ----------
+let stack = [];
+function sheet(fn, push = true) {
+  if (push) stack.push(fn); const el = $("#sheet"); el.classList.add("open"); document.body.classList.add("sheet-open"); fitSheet();
+  el.classList.remove("folder"); el.dataset.tab = ""; const inner = $("#sheetBody"); inner.innerHTML = ""; fn(inner); inner.scrollTop = 0; updateCoach();
+  $("#sheetBack").style.visibility = stack.length > 1 ? "visible" : "hidden";
+}
+function closeSheet() { stack = []; $("#sheet").classList.remove("open", "folder"); document.body.classList.remove("sheet-open"); world.select(null); world.setKassette(false); updateCoach(); }
+function back() { stack.pop(); const f = stack[stack.length - 1]; if (f) sheet(f, false); else closeSheet(); }
+function rerender() { const f = stack[stack.length - 1]; if (f) sheet(f, false); }
+function resultSheet(html, e) {
+  modal(`${html}${chips(e)}<button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); rerender(); });
+}
+function modal(html, mount, opt = {}) {
+  stopRing();
+  const m = $("#modal"); m.className = "modal open" + (opt.wide ? " wide" : "") + (opt.kind ? " k-" + opt.kind : ""); m.dataset.lock = opt.lock ? "1" : "";
+  m.style.zIndex = $("#title").classList.contains("open") ? "60" : "";   // boven het titelscherm (keuze hoofdstuk, voorwaarden)
+  $("#modalCard").innerHTML = html; $("#modalCard").scrollTop = 0; if (mount) mount($("#modalCard"));
+}
+function closeModal() { $("#modal").className = "modal"; if (world && world.holding()) world.act("phoneDown"); }
+let flashT;
+function flash(html) { const f = $("#flash"); f.innerHTML = html; f.classList.add("show"); clearTimeout(flashT); flashT = setTimeout(() => f.classList.remove("show"), 4500); f.onclick = () => f.classList.remove("show"); }
+let toastT;
+function toast(html) { const t = $("#toast"); t.innerHTML = html; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+
+// ---------- schermen ----------
+function personRow(p, extra = "") {
+  const st = { im: `<span class="tag blue">IM „${esc(p.code)}“</span>`, gevangen: '<span class="tag grey">imprisoned</span>', zersetzt: '<span class="tag red">zersetzt</span>', gevlucht: '<span class="tag grey">fled</span>', uitgereisd: '<span class="tag grey">emigrated</span>' }[p.status] || "";
+  const nk = Object.keys(p.known).length;
+  return `<button class="row" data-pid="${p.id}"><span class="rn"><b>${esc(p.name)}</b> ${st}${S.taps[p.id] ? ' <span class="tag red">tapped</span>' : ""}<small>${esc(p.job)} · ${p.age}</small></span><span class="rp">${extra}<span>${p.pages}<small> pp.</small></span>${nk ? `<small>${nk} trait${nk > 1 ? "s" : ""}</small>` : ""}</span></button>`;
+}
+function bindRows(el) { el.querySelectorAll("[data-pid]").forEach(b => b.onclick = () => sheet(e => personView(e, P(b.dataset.pid)))); }
+
+function hostility(p) {
+  const ks = Object.keys(p.known).filter(t => TRAITS[t]); if (!ks.length) return "unknown";
+  const s = ks.reduce((a, t) => a + (TRAITS[t].dis || 0), 0);
+  return s >= 35 ? "high" : s >= 15 ? "medium" : s > 0 ? "low" : "no signs";
+}
+function personView(el, p) {
+  const b = Bd(p.home); const work = p.work ? WORKPLACES[p.work].name : "—";
+  const known = Object.entries(p.known).map(([t, k]) => `<li>${esc(trLabel(t))}${TRAITS[t] && TRAITS[t].law ? ` <span class="tag sev${TRAITS[t].sev || 0}" title="${esc(TRAITS[t].law)}">${TRAITS[t].sev ? SEV_TAG[TRAITS[t].sev] + " · " + esc(TRAITS[t].law.split(":")[0]) : "no crime"}</span>` : ""} <span class="tag ${k.s === "zeker" ? "green" : "amber"}">${k.s === "zeker" ? "confirmed" : k.s === "talk" ? "gossip, unconfirmed" : `IM „${esc((P(k.im) || {}).code || "?")}“, unconfirmed`}</span></li>`).join("") || "<li class='muted'>Nothing yet.</li>";
+  const pct = completion(p), lk = linksOf(p), lkF = lk.filter(l => l.found);
+  const linkHTML = `<div class="kicker">Connections <small class="muted">· ${lkF.length} of ${lk.length}</small></div>${lkF.length ? `<ul class="traits">${lkF.map(l => { const o = P(l.a === p.id ? l.b : l.a); return `<li><span class="thr" style="background:${LINKS[l.k].col}"></span>${l.a === p.id ? "" : esc(o.name) + " "}${esc(LINKS[l.k].l)}${l.a === p.id ? " " + `<a data-pid="${o.id}">${esc(o.name)}</a>` : " " + esc(p.fn)}</li>`; }).join("")}</ul>` : `<p class="muted small">${lk.length ? `${lk.length} hidden thread${lk.length > 1 ? "s" : ""} to someone else. Confirm traits to find out who.` : "No known ties to other residents."}</p>`}`;
+  const r = rank(); const info = [], hard = [];
+  const can = free(p) || p.status === "im";
+  const btn = (arr, k, l, cost, dis, why) => arr.push(`<button class="act" data-a="${k}" ${dis ? "disabled" : ""}><b>${l} <em>${cost ? cost + " MP" : "free"}</em></b>${dis && why ? `<span>${why}</span>` : ""}</button>`);
+  if (can) {
+    btn(info, "observe", "Observe", 1, S.mk < 1, "Find out what they hide.");
+    if (p.status !== "im") btn(info, "post", "Check post", 1, S.mk < 1, "Abteilung M reads their letters.");
+  }
+  if (free(p) && p.status === "vrij") {
+    btn(hard, "warn", "Warn", 1, S.mk < 1, "Scare them. Less defiant.");
+    btn(hard, "verhoor", "Interrogate", 2, S.mk < 2 || p.pages < 10 || S.used["v" + p.id], S.used["v" + p.id] ? "Done this turn." : p.pages < 10 ? `Needs 10 pages (${p.pages}).` : "");
+    btn(hard, "arrest", "Arrest", 2, S.mk < 2 || !evidence(p), evidence(p) ? "" : `Evidence ${evScore(p)}/${EV_NEED}.`);
+  }
+  const levs = Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev);
+  const recruitable = p.status === "vrij" && !p.family && !p.secretIM;
+  let caseBox = "";
+  if (S.case && free(p)) {
+    const c = S.case; const tw = twOf(p); const twKnown = tw && p.known[tw] && p.known[tw].s === "zeker";
+    const m = k => k === "tw" ? (twKnown ? (tw === c.tw ? "✓" : "✗") : "?") : k === "paper" ? (p.work === c.work ? "✓" : "✗") : (p.home === c.home ? "✓" : "✗");
+    caseBox = `<div class="box red"><div class="kicker">Open case: ${esc(INCIDENTS[c.tmpl].t)}</div>${c.shown.map(k => `<div class="clue">${m(k)} ${esc(clueText(c, k))}</div>`).join("")}${c.geur[p.id] !== undefined ? `<div class="clue">${c.geur[p.id] ? "✓ Scent sample: the dog reacted" : "✗ Scent sample: no reaction"}</div>` : ""}
+     <div class="acts"><button class="act danger" data-a="accuse"><b>Name as culprit</b><span>closes the case</span></button></div></div>`;
+  }
+  let imBox = "";
+  if (p.status === "im") {
+    const rel = p.known.dubbel ? "Double agent exposed" : p.lies ? `Low: ${p.lies} lie${p.lies > 1 ? "s" : ""} caught` : "Unknown (check reports by observing, or cross-check at a Treff)";
+    const targets = S.people.filter(q => q !== p && free(q) && (q.home === p.home || (q.work && q.work === p.work)));
+    imBox = `<div class="box blue"><div class="kicker">Informer „${esc(p.code)}“</div><div class="clue">Reliability: ${esc(rel)}</div><div class="clue">Loyalty: ${bar10(p.loyal || 0)} · Wants: ${esc(NEEDS[p.need] || "nothing you know of")}</div>${S.t - (p.lastTreff ?? S.t) > 2 ? `<div class="clue red">No Treff for ${S.t - p.lastTreff} turns. Loyalty is dropping.</div>` : ""}${p.assign ? `<div class="clue">Assignment: ${esc(P(p.assign).name)}</div>` : ""}
+      <label class="sel">Give an assignment (1 MP): <select id="assignSel"><option value="">— choose a neighbour or colleague —</option>${targets.map(q => `<option value="${q.id}">${esc(q.name)}</option>`).join("")}</select></label>
+      <div class="acts"><button class="act" data-a="treff"><b>Treff in „Linde“</b><span>meet, pay, press or cross-check</span></button><button class="act" data-a="drop"><b>Drop</b><span>0 MP</span></button></div></div>`;
+  }
+  const er = S.errands.find(x => x.pid === p.id);
+  const erBox = er ? (() => { const E = ERRANDS[er.k], ok = E.need ? (S.inv[E.need] || 0) > 0 : S.mk >= (E.mp || 0); return `<div class="box"><div class="kicker">Favour asked · ${er.due - S.t + 1} turn${er.due - S.t ? "s" : ""} left</div><div class="clue">${esc(E.ask)}</div><div class="acts one"><button class="act" data-a="errand" ${ok ? "" : "disabled"}><b>${esc(E.t)} <em>${E.need ? `1×` : `${E.mp} MP`}</em></b><span>${E.need ? `Costs 1 ${esc(INV[E.need][0])} (you have ${S.inv[E.need] || 0}). ` : ""}${ok ? "Do it. They will owe you: easier to recruit, and the district hears about it." : E.need ? `You have no ${esc(INV[E.need][0])}.` : "Not enough manpower."}</span></button></div></div>`; })() : "";
+  const sh = $("#sheet"); sh.classList.add("folder"); sh.dataset.tab = `${p.ln || p.fn} · ${4000 + S.people.indexOf(p) * 37}/85`;
+  const stamp = p.complete ? "VOLLSTÄNDIG" : p.status === "vrij" ? "" : (STATUS_L[p.status] || p.status).toUpperCase();
+  el.innerHTML = `<div class="fhead"><div class="foto ${p.sex}"><i></i><small>${4000 + S.people.indexOf(p) * 37}</small></div>
+   <div class="fid"><h2>${esc(p.name)}</h2><div class="who">${esc(p.job)}, ${p.age}</div>
+   <dl><dt>Lives</dt><dd><a data-b="${b.id}">${esc(b.name)}</a></dd><dt>Works</dt><dd>${p.work && Bd(p.work) ? `<a data-b="${p.work}">${esc(work)}</a>` : esc(work)}</dd><dt>Attitude</dt><dd>${hostility(p)}</dd>${p.secretIM ? "" : `<dt>File</dt><dd><span class="cbar"><i style="width:${pct}%"></i></span> ${pct}%</dd>`}</dl></div>
+   ${stamp ? `<div class="fstamp">${esc(stamp)}</div>` : ""}</div>
+   <div class="vita">${esc(vitaOf(p))}</div>
+   ${(() => { const r = lifeRows(p); return r ? `<details class="ibt fold"><summary><span>Daily life</span></summary><dl class="lifebox">${r}</dl></details>` : ""; })()}
+   ${p.secretIM ? `<div class="fstamp big">GESPERRT</div>` : ""}
+   <div class="advice">${personAdvice(p)}</div>
+   ${erBox}${caseBox}${imBox}
+   <div class="kicker">Findings</div><ul class="traits">${known}</ul>
+   ${p.secretIM || !(info.length + hard.length) ? "" : `<div class="kicker">Actions</div><div class="acts">${[...info, ...hard].join("")}</div>`}
+   ${recruitable ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${r.ims}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= r.ims ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
+   ${p.secretIM ? "" : `<details class="ibt fold"><summary><span>Connections</span><small>${lkF.length}/${lk.length}</small></summary>${linkHTML.replace(/^<div class="kicker">.*?<\/div>/, "")}</details>`}
+   ${p.log.length ? `<details class="ibt fold"><summary><span>Notes</span><small>${p.log.length}</small></summary><ul class="log">${p.log.slice(-6).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}`;
+  el.querySelectorAll("[data-b]").forEach(a => a.onclick = () => openBuilding(a.dataset.b));
+  el.querySelectorAll("ul.traits a[data-pid]").forEach(a => a.onclick = () => sheet(e => personView(e, P(a.dataset.pid))));
+  el.querySelectorAll("button.act").forEach(bt => bt.onclick = () => {
+    const a = bt.dataset.a;
+    if (a === "accuse") return modal(`<h1>Name ${esc(p.name)}?</h1><div class="result">You can't undo this. If you are wrong, the real culprit stays free.</div><div class="choices"><button class="ch" id="y"><b>Yes, it's ${obj(p)}</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`, m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); accuse(p); }; m.querySelector("#n").onclick = closeModal; });
+    if ((p.role === "mole" || p.haxx) && ["warn", "verhoor", "arrest", "zersetzung", "recruit", "accuse"].includes(a)) return moleBlock(p);
+    if (a === "recruit") return ACT.recruit(p, bt.dataset.h);
+    if (a === "drop") return ACT.drop(p);
+    if (a === "treff") return treffView(p);
+    if (a === "errand") return doErrand(p);
+    if (a === "verhoor") return interrogate(p);
+    ACT[a](p);
+  });
+  const sel = el.querySelector("#assignSel"); if (sel) sel.onchange = () => { if (sel.value) ACT.assign(p, P(sel.value)); };
+}
+
+function openBuilding(id) {
+  if (id === "booth" || id === "litfass") { return enterInterior(id); }
+  if (id.startsWith("s:")) return spotView(id.slice(2));
+  if (id.startsWith("l:")) return landmarkView(id.slice(2));
+  world.select(id); if (world.getMode() === "district") world.focus(id); sheet(el => buildingView(el, id));
+}
+function buildingView(el, id) {
+  const b = Bd(id);
+  if (id === "mfs") { el.innerHTML = `<h2>${esc(b.name)}</h2><p class="who">${esc(b.desc)}</p><button class="next" id="go">To your office</button>`; el.querySelector("#go").onclick = () => { closeSheet(); setMode("office"); }; return; }
+  const res = S.people.filter(p => p.home === id), wrk = S.people.filter(p => p.work === id);
+  const r = rank();
+  const inside = INSIDE[id] && !(IX && IX.bid === id);
+  el.innerHTML = `<div class="kicker">${b.res ? "Residential" : "Workplace"}</div><h2>${esc(b.name)}</h2><p class="who">${esc(b.desc)}</p>
+    ${inside ? `<div class="acts one"><button class="act in" id="goIn"><b>${b.res ? "Into the stairwell" : "Go inside"} <em>free</em></b><span>${{ kollwitz: "Letterboxes, the Hausbuch, your own flat.", lychener: "The Hausbuch, and the Konspirative Wohnung „Linde“ on the third floor.", greif: "Letterboxes, the Hausbuch, the lift.", dimi: "Letterboxes, the Hausbuch, thin walls.", cafe: "Listen in at the tables. Talk to the barman.", konsum: "Queues, gossip and Bückware under the counter." }[id]}</span></button></div>` : ""}
+    <div class="acts"><button class="act ${S.bugs[id] ? "danger" : ""}" id="bugBtn" ${!S.bugs[id] && (S.mk < 2 || pool() >= bugCap()) ? "disabled" : ""}><b>${S.bugs[id] ? "Remove bugs" : "Order bugs"}</b><span>${S.bugs[id] ? "frees the equipment" : `2 MP · Abteilung 26 installs them · transcripts every turn · ${pool()}/${bugCap()} in use`}</span></button></div>
+    ${(() => { const tod = envFor().tod; const here = S.people.filter(p => (free(p) || p.status === "im") && !p.family && whereNow(p, tod) === id && (p.pages >= 5 || p.status === "im" || p.home === id || p.work === id)); return here.length ? `<div class="kicker">Here now <small class="muted">· ${esc(TOD_L[tod].toLowerCase())}</small></div>${here.map(p => personRow(p)).join("")}` : ""; })()}
+    ${(() => { const g = res.filter(p => GONE.includes(p.status)); return b.res && g.length ? `<p class="note">${g.length} flat${g.length > 1 ? "s" : ""} with a paper seal on the door or a new name in the Hausbuch: ${g.map(p => esc(p.name)).join(", ")}.</p>` : ""; })()}
+    ${res.length ? `<div class="kicker">Residents</div>${res.map(p => personRow(p)).join("")}` : ""}
+    ${wrk.length ? `<div class="kicker">Works here</div>${wrk.map(p => personRow(p)).join("")}` : ""}`;
+  if (!world.walking()) { const wb = document.createElement("div"); wb.className = "acts one"; wb.innerHTML = `<button class="act" id="wayB"><b>Walk there <em>free</em></b><span>Street level, with a beacon over the door.</span></button>`; el.querySelector(".acts").after(wb); wb.querySelector("#wayB").onclick = () => walkThere(b.x * 9.5, b.z * 9.5 + 3.4, b.name); }
+  el.querySelector("#bugBtn").onclick = () => ACT.bug(id);
+  const gi = el.querySelector("#goIn"); if (gi) gi.onclick = () => enterInterior(INSIDE[id], id);
+  bindRows(el);
+}
+
+function setMode(m) {
+  setIX(null); world.setMode(m); document.body.dataset.mode = m; if (m !== "office") stopRing(); else refresh();
+  $("#navOffice").classList.toggle("on", m === "office"); $("#navWijk").classList.toggle("on", m === "district");
+  if (m === "district" && S && !S.flags._wijkHint) { S.flags._wijkHint = true; toast("Drag to look around. Tap a building to see who lives or works there."); }
+  updateCoach();
+}
+
+function archiveView() {
+  const f = endings(), ms = medals();
+  modal(`<div class="kicker">Archive · Stasi Records Agency</div><h1>Archive</h1>
+    <div class="kicker">Endings · ${f.length} of ${Object.keys(ENDINGS).length}</div><ul class="traits">${Object.entries(ENDINGS).map(([k, v]) => `<li class="${f.includes(k) ? "" : "muted"}">${f.includes(k) ? esc(v) : "???"}</li>`).join("")}</ul>
+    <div class="kicker">Documents · one per ending found</div>${ARCHIVE.map(([t, d], i) => i < f.length ? `<details class="rule"><summary><span class="rk dt">No. ${i + 1}</span>${esc(t)}</summary><p>${esc(d)}</p></details>` : `<div class="rule locked">No. ${i + 1} · sealed</div>`).join("")}
+    <div class="kicker">Decorations · ${ms.length} of ${Object.keys(MEDALS).length}</div><div class="medals">${Object.entries(MEDALS).map(([k, m]) => `<div class="md${ms.includes(k) ? "" : " off"}"><i style="background:${m.col}"></i><b>${ms.includes(k) ? esc(m.t) : "???"}</b><small>${esc(m.d)}</small></div>`).join("")}</div>
+    <div class="kicker">Conditions for a new game</div><ul class="traits">${Object.values(MODS).map(m => `<li class="${f.length >= m.need ? "" : "muted"}"><b>${esc(m.t)}</b>: ${esc(m.d)} ${f.length >= m.need ? "" : `(after ${m.need} ending${m.need > 1 ? "s" : ""})`}</li>`).join("")}</ul>
+    <button class="next" id="nx">Close</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); }, { wide: true });
+}
+function showTitle() {
+  const sv = load(); const f = endings();
+  $("#title").classList.add("open");
+  $("#title").innerHTML = `<div class="tcard"><div class="kicker">East Berlin · 1961–1989</div>
+   <h1 class="logo">AKTE<span>.</span></h1><div class="sub">A Stasi simulator</div>
+   <p>Three Akten, one district, twenty-eight years. From the night the Wall goes up to the night it falls.</p>
+   ${sv && !sv.over && TURNS[sv.t] ? `<button class="next" id="cont">Continue · ${esc(TURNS[sv.t].label)}</button>` : ""}<button class="next${sv && !sv.over ? " ghost" : ""}" id="ng">New game</button>
+   <div class="trow"><button class="next ghost" id="dly">Daily Akte${dailyResult(todayKey()) ? " ✓" : ""}</button><button class="next ghost" id="arc">Archive</button><button class="next ghost" id="hbk">Handbook</button></div>
+   <p class="muted small">Endings found: ${f.length}/${Object.keys(ENDINGS).length} · decorations ${medals().length}/${Object.keys(MEDALS).length} · fictional people, real history</p></div>`;
+  // Nieuw spel = echt helemaal nieuw: save wissen; was er deze sessie al gespeeld, dan de pagina schoon herladen
+  // (3D-wereld, open schermen, losse variabelen) en daarna direct starten (zie FRESH in boot()).
+  const start = mods => {
+    clearSave();
+    if (S) { try { sessionStorage.setItem(FRESH, JSON.stringify({ mods, ch: startCh })); } catch (e) { } location.reload(); return; }
+    $("#title").classList.remove("open"); newGame(mods, startCh); save(); setMode("office"); showIntro();
+  };
+  let startCh = 1;
+  const pickCh = () => { unlockAudio(); modal(`<div class="kicker">New game</div><h1>Where do you start?</h1><div class="choices">${CHAPTERS.map(c => `<button class="ch" data-c="${c.n}"><b>Akte ${c.roman} · ${c.years}</b><span>${esc(c.title)}${c.n === 1 ? " · the whole story" : ""}</span></button>`).join("")}</div>`, m => m.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { startCh = +b.dataset.c; closeModal(); pickNew(); })); };
+  const pickNew = () => { unlockAudio(); const um = unlockedMods(); if (!um.length) return start([]); const sel = new Set(); const draw = () => modal(`<div class="kicker">New game</div><h1>Conditions</h1><div class="result">You have found endings, so you can make it harder. Optional.</div><div class="choices">${Object.entries(MODS).map(([k, m]) => `<button class="ch pick${sel.has(k) ? " on" : ""}" data-m="${k}" ${um.includes(k) ? "" : "disabled"}><b>${sel.has(k) ? "▣" : "□"} ${esc(m.t)}</b><span>${um.includes(k) ? esc(m.d) : `Unlocks after ${m.need} ending${m.need > 1 ? "s" : ""}.`}</span></button>`).join("")}</div><button class="next" id="go">Start</button>`, m => { m.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; sel.has(k) ? sel.delete(k) : sel.add(k); draw(); }); m.querySelector("#go").onclick = () => { closeModal(); start([...sel]); }; }, { lock: true }); draw(); };
+  $("#ng").onclick = () => {
+    if (!(sv && !sv.over && TURNS[sv.t])) return pickNew();
+    unlockAudio();
+    modal(`<div class="kicker">New game</div><h1>Start over?</h1><div class="result">Your current game (${esc(TURNS[sv.t].label)}) will be deleted for good. Endings, archive and decorations stay.</div><button class="next" id="yes">Delete and start a new game</button><button class="next ghost" id="no">Keep my game</button>`,
+      m => { m.querySelector("#yes").onclick = () => { closeModal(); pickNew(); }; m.querySelector("#no").onclick = closeModal; });
+  };
+  $("#dly").onclick = () => { unlockAudio(); openDaily({ modal, closeModal, toast, sfx, esc, twLabel: t => TRAITS[t].l }, () => { if (dailyResult(todayKey()) && dailyResult(todayKey()).ok) medal("daily"); showTitle(); }); };
+  $("#arc").onclick = archiveView;
+  $("#hbk").onclick = () => handbook("regels");
+  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); setS(sv); $("#title").classList.remove("open"); if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode("office"); refresh(); toast(`<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
+}
+
+
+// keuze: wijk als kaart (overzicht) of in 3D lopen; laatste keuze wordt onthouden
+const VIEW_KEY = "akte-view";
+function viewPref() { try { return localStorage.getItem(VIEW_KEY) || "walk"; } catch (e) { return "walk"; } }
+function chooseView(v) { try { localStorage.setItem(VIEW_KEY, v); } catch (e) {} $("#viewPick").classList.remove("open"); world.setWalking(v === "walk" || v === "map"); setMode("district"); if (v === "map") openPlan(); }
+function viewChooser() {
+  let el = $("#viewPick");
+  if (!el) { el = document.createElement("div"); el.id = "viewPick"; document.body.appendChild(el); el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }); }
+  const pref = viewPref();
+  el.innerHTML = `<div class="vp"><div class="kicker">District</div>
+    <button class="vbtn${pref === "map" ? " on" : ""}" data-v="map"><b>Stadtplan</b><span>The district map. Streets, buildings, what you know. Tap to open.</span></button>
+    <button class="vbtn${pref === "walk" ? " on" : ""}" data-v="walk"><b>3D · Walk</b><span>Street level. Walk the district yourself.</span></button></div>`;
+  el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { sfx.click(); chooseView(b.dataset.v); });
+  el.classList.add("open");
+}
+function confirmEnd() {
+  if (!S || S.over) return;
+  if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
+  modal(`<h1>End the turn?</h1><div class="result">${S.mk ? `You still have <b>${S.mk} manpower</b> left. It will be lost.\n\nThe next turn is <b>${esc((TURNS[S.t + 1] || turn()).label)}</b>.` : "All manpower has been used."}${S.case ? `\n\nThe case runs for ${S.case.turns} more turn(s).${S.case.turns === 1 ? " After that it is too late." : ""}` : ""}${turn().review ? "\n\nThe annual assessment follows." : ""}</div>
+   <div class="choices"><button class="ch" id="y"><b>Type the report and end the turn</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
+    m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); if (S.queue.length) return endTurn(); world.act("type", endTurn); }; m.querySelector("#n").onclick = closeModal; });
+}
+
+export { bar10, bar, refresh, lastV, walkTurn, walkMap, setWalkTurn, FIGSEX, assignWalkers, stack, sheet, closeSheet, back, rerender, resultSheet, modal, closeModal, flashT, flash, toastT, toast, personRow, bindRows, hostility, personView, openBuilding, buildingView, setMode, archiveView, showTitle, VIEW_KEY, viewPref, chooseView, viewChooser, confirmEnd };

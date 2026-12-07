@@ -1,0 +1,254 @@
+// ===================== QUEST-MOTOR (Q0–Q3) + stap-spellen =====================
+import { turnIndex } from "./data.js";
+import { sfx, stopRing } from "./audio.js";
+import { eavesdrop } from "./leisure.js";
+import { LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
+import { helpKey } from "./dienstbuch.js";
+import { closePlan, setWayP, walkThere, wayP } from "./map.js";
+import { applyE, chips, ev, openEvent, sub } from "./rules.js";
+import { $, A, R, S, deed, esc, gainXP, inbox, save, setEvCtx, svc, turn, world } from "./state.js";
+import { closeModal, closeSheet, modal, refresh, setMode, toast } from "./ui.js";
+
+// ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
+const QST = () => (S.quests = S.quests || {});
+const qState = id => QST()[id];
+function qStepOf(id) { const d = qDef(id), s = qState(id); return d && s && !s.done ? d.steps[s.s] : null; }
+const qActive = () => QUESTS.filter(d => { const s = qState(d.id); return s && !s.done; });
+const qVal = (v) => typeof v === "function" ? v(S) : v;
+// Q2: stapvelden mogen functies van S zijn (per save een ander kind, een andere plek)
+const stAt = st => st && st.at ? qVal(st.at) : null;
+const stEv = st => qVal(st.ev);
+// een verhaalscène die als zijlijn verpakt is: alleen starten als die scène deze beurt echt komt
+const storyQueued = id => S.queue.some(q => q.src === "story" && ev(q).id === id);
+const QAPI = { inbox: (k, title, text) => inbox(k, title, text) };
+// begin van een beurt: oude open Vorgänge verlopen, nieuwe beginnen
+function questsStart() {
+  if (!S.quests) S.quests = {}; if (!S.tunnel) S.tunnel = {}; if (!S.own) S.own = { keeper: chooseKeeper(S), clues: [], guess: null };
+  qActive().forEach(d => { if (turnIndex(d.from) < S.t) { const s = qState(d.id); s.done = true; s.lapsed = true; s.at = S.t; } });
+  QUESTS.forEach(d => { if (d.from === turn().key && !qState(d.id) && (!d.cond || d.cond(S)) && (!d.story || storyQueued(d.story))) { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); } });
+  // verhaalstap waarvan de scène al weg is (bv. na laden): doorschuiven
+  qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && !storyQueued(st.ev)) qAdvance(d.id, true); });
+  if (!S.track || !qStepOf(S.track)) S.track = (qActive().find(d => d.kind === "main") || {}).id || null;
+}
+function qAdvance(id, quiet) {
+  const d = qDef(id), s = qState(id); if (!s || s.done) return;
+  const was = d.steps[s.s]; if (was) (S.helpSeen = S.helpSeen || {})[helpKey(was)] = 1;
+  s.s++;
+  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) toast(`<b>Vorgang closed:</b> ${esc(d.title)}`); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
+  else if (d.steps[s.s].auto) S.qAuto = id;
+  if (!quiet) { save(); refresh(); }
+}
+function qRunAuto() { if (!S || !S.qAuto) return false; const id = S.qAuto; S.qAuto = null; save(); questDo(id); return true; }
+function questOnChoice(q, e) {
+  if (q.src === "quest") return qAdvance(q.qid);
+  qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && st.ev === e.id) qAdvance(d.id); });
+}
+// openstaande hoofdstap (blokkeert het einde van de beurt)
+function mainPending() { if (!S || !S.quests) return null; return qActive().find(d => { const st = qStepOf(d.id); return d.kind === "main" && st && !st.opt && st.k !== "story"; }) || null; }
+function trackedPlace() {
+  if (!S || !S.quests) return null;
+  const id = S.track && qStepOf(S.track) ? S.track : (mainPending() || {}).id;
+  const st = id && qStepOf(id); return stAt(st) ? PLACES[stAt(st)] : null;
+}
+function questMarks() {
+  if (!S || !S.quests) return [];
+  return qActive().map(d => { const st = qStepOf(d.id); if (!st || !stAt(st) || st.k === "story") return null; const pl = PLACES[stAt(st)]; return { id: d.id, x: pl.x, z: pl.z, fig: qVal(st.fig) || null, label: qVal(st.who) || pl.label, main: d.kind === "main" }; }).filter(Boolean);
+}
+// een stap uitvoeren (ook zonder erheen te lopen: ‘Go now’)
+function questDo(id) {
+  const st = qStepOf(id); if (!st) return;
+  closeSheet(); closePlan();
+  if (st.k === "story") { const q = S.queue.find(q => q.src === "story" && ev(q).id === st.ev); if (q && st.phone && world.getMode() === "office") { stopRing(); return world.act("phoneUp", () => openEvent(q)); } if (q) return openEvent(q); return qAdvance(id); }
+  if (st.k === "go") return qAdvance(id);
+  if (st.k === "talk" || st.k === "card") return questCard(id, stEv(st));
+  if (st.k === "drop") return questDrop(id, st);
+  if (st.k === "shadow") return questShadow(id, st);
+  if (st.k === "listen") return questListen(id, st);
+  if (st.k === "search") return questSearch(id, st);
+  if (st.k === "night") return questNight(id);
+  if (st.k === "tapes") return questTapes(id, st);
+}
+function questCard(id, key) {
+  let q = S.queue.find(q => q.src === "quest" && q.key === key);
+  if (!q) { const e = QEV[key]; q = { src: "quest", key, qid: id }; if (e.dyn) q.ctx = e.dyn(S, A); S.queue.push(q); save(); }
+  const st = qStepOf(id);
+  if ((key === "t6b" || (st && st.office)) && world.getMode() === "office") return world.act("type", () => openEvent(q));
+  openEvent(q);
+}
+// volgen: wijzer + baken; zonder plek meteen uitvoeren
+function follow(id) {
+  S.track = id; save(); const st = qStepOf(id); if (!st) return;
+  if (st.phone && world.getMode() !== "office") { closeSheet(); setMode("office"); toast("Pick up the <b>telephone</b> on your desk."); return; }
+  if (st.k === "story") return questDo(id);
+  if (st.office) { closeSheet(); setMode("office"); toast("Tap the <b>typewriter</b> on your desk."); return; }
+  if (stAt(st)) { const pl = PLACES[stAt(st)]; return walkThere(pl.x, pl.z, qVal(st.who) || pl.label); }
+  questDo(id);
+}
+// aankomst in de loopmodus
+setInterval(() => {
+  if (!S || S.over || !S.quests || !world || !world.walking() || world.getMode() !== "district" || world.inFilm()) return;
+  if ($("#modal").classList.contains("open") || $("#sheet").classList.contains("open")) return;
+  const pl = world._pl();
+  for (const d of qActive()) {
+    const st = qStepOf(d.id); if (!st || !stAt(st) || st.k === "story" || st.tap) continue;
+    if (d.kind !== "main" && S.track !== d.id) continue;
+    const g = PLACES[stAt(st)]; if (Math.hypot(g.x - pl.x, g.z - pl.z) < (st.r || 3.2)) { if (wayP) { setWayP(null); world.beacon(null); world.pointer(null); } questDo(d.id); break; }
+  }
+}, 400);
+// einde beurt met een open Auftrag
+function auftragOpen(d) {
+  const st = qStepOf(d.id);
+  modal(`<div class="kicker">Dienstbuch · Auftrag</div><h1>${esc(d.title)}</h1><div class="report">${esc(qVal(st.txt))}</div>
+    <div class="choices row"><button class="ch" id="fw"><b>${stAt(st) ? "Walk there" : "Go"}</b></button><button class="ch" id="dn"><b>${stAt(st) ? "Go now" : "Do it now"}</b></button></div><button class="next ghost" id="nx">Not yet</button>`,
+    m => { m.querySelector("#fw").onclick = () => { closeModal(); follow(d.id); }; m.querySelector("#dn").onclick = () => { closeModal(); questDo(d.id); }; m.querySelector("#nx").onclick = closeModal; });
+}
+// --- afluisteren (T3 en later): LISTEN[find], standaard het Hufeisen ---
+function questListen(id, st) {
+  const L = LISTEN[st.find || "hufeisen"];
+  modal(`<div class="kicker">${esc(L.kicker)}</div><h1>${esc(L.title)}</h1><div id="lgame"></div>`, m => {
+    const hits = L.lines.filter(l => l.hit), rest = L.lines.filter(l => !l.hit).sort(() => R() - 0.5), lines = rest.slice();
+    hits.forEach((l, i) => lines.splice(1 + i * 2, 0, l));
+    eavesdrop(m.querySelector("#lgame"), L.intro, lines, good => {
+      if (!st.find) S.tunnel.heard = good; else (S.tunnel.heardQ = S.tunnel.heardQ || {})[st.find] = good;
+      if (good >= 2) gainXP(10);
+      if (st.ev) questCard(id, stEv(st)); else { qAdvance(id); qRunAuto(); }
+    });
+  }, { lock: true });
+}
+// --- doorzoeken (T5) ---
+function questSearch(id, st) {
+  const D = SEARCH[st.find], seen = new Set(); let msg = D.intro; const need = D.need || 3;
+  const finds = () => D.spots.filter(sp => seen.has(sp.k) && sp.find).length;
+  const draw = () => modal(`<div class="kicker">${esc(D.kicker || "Number 9 · coal cellar")}</div><h1>${esc(D.title)}</h1><div class="report">${esc(msg)}</div>
+    <div class="choices">${D.spots.map(sp => `<button class="ch${seen.has(sp.k) ? " on" : ""}" data-s="${sp.k}"><b>${seen.has(sp.k) ? (sp.find ? "▣" : "·") : "□"} ${esc(sp.t)}</b></button>`).join("")}</div>
+    <button class="next" id="nx">${finds() >= need ? (D.done || "Close up and leave") : `Leave (${finds()} of ${need} found)`}</button>`, m => {
+    m.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
+      const sp = D.spots.find(x => x.k === b.dataset.s); if (seen.has(sp.k)) return; seen.add(sp.k); sfx.paper();
+      if (sp.find) { const where = D.where || (S.flags.kellerFile ? "OV „Kellerassel“" : "your own notebook"); const f = qVal(sp.find); msg = `${f}\n\n✓ Noted in ${where}.`; if (sp.clue) clue(S, sp.clue[0], sp.clue[1], f); if (st.find === "cellar") { (S.tunnel.finds = S.tunnel.finds || []).push(sp.k); if (S.flags.kellerFile) gainXP(4); } else { (S.tunnel["f_" + st.find] = S.tunnel["f_" + st.find] || []).push(sp.k); gainXP(3); } }
+      else msg = sp.nil;
+      draw();
+    });
+    m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); };
+  }, { lock: true });
+  draw();
+}
+// --- Q3: bandopnames doorzoeken (Her Story): trefwoord typen of tikken, transcripties lezen ---
+function questTapes(id, st) {
+  const D = TAPES[st.find], ctx = D.dyn ? D.dyn(S) : {}, T = x => sub(x, ctx);
+  const kws = it => (typeof it.kw === "function" ? it.kw(S) : it.kw);
+  const words = [...D.start], seen = new Set(), need = D.need || 3;
+  let q = "", hits = null;
+  const keyN = () => D.items.filter(it => it.key && seen.has(it.id)).length;
+  const search = w => {
+    const s = String(w || "").toLowerCase().trim(); q = w || "";
+    hits = s.length < 3 ? [] : D.items.filter(it => kws(it).some(k => { const kk = k.toLowerCase(); return kk.includes(s) || (s.length >= 4 && s.includes(kk)); })).slice(0, 3);
+    hits.forEach(it => {
+      if (!seen.has(it.id)) { seen.add(it.id); if (it.key) gainXP(3); }
+      (it.shows || []).forEach(x => { if (!words.includes(x)) words.push(x); });
+      if (it.clue) clue(S, it.clue[0], it.clue[1], `Transcript, ${it.d}: ${T(qVal(it.txt))}`);
+    });
+    sfx.paper(); draw();
+  };
+  const draw = () => modal(`<div class="kicker">${esc(D.kicker)}</div><h1>${esc(D.title)}</h1>
+    ${hits && hits.length ? "" : `<div class="report">${esc(hits === null ? D.intro : `Nothing under ‘${q}’. The transcriber's index is thorough, but it isn't psychic.`)}</div>`}
+    ${hits && hits.length ? hits.map(it => `<div class="report tape"><b>${esc(it.d)}</b>\n${esc(T(qVal(it.txt)))}</div>`).join("") : ""}
+    <div class="tapesearch"><input id="tq" type="text" autocomplete="off" autocapitalize="off" placeholder="A word…" value="${esc(q)}"><button class="mini" id="tgo">Search</button></div>
+    <div class="choices row">${words.map(w => `<button class="ch${w === q ? " on" : ""}" data-w="${esc(w)}"><b>${esc(w)}</b></button>`).join("")}</div>
+    <button class="next" id="nx">${keyN() >= need ? "Close the binder" : `Close the binder (${keyN()} of ${need} that matter)`}</button>`, m => {
+    const inp = m.querySelector("#tq");
+    m.querySelector("#tgo").onclick = () => search(inp.value);
+    inp.onkeydown = e => { if (e.key === "Enter") search(inp.value); };
+    m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => search(b.dataset.w));
+    m.querySelector("#nx").onclick = () => { (S.tunnel.tapes = S.tunnel.tapes || {})[st.find] = [...seen]; closeModal(); qAdvance(id); qRunAuto(); };
+  }, { lock: true });
+  draw();
+}
+// --- afgeven (Q0/Q2): iets achterlaten op een plek, dan het kaartje ---
+function questDrop(id, st) {
+  modal(`<div class="kicker">${esc(PLACES[stAt(st)] ? PLACES[stAt(st)].label : "Hand-over")}</div><h1>Hand-over</h1><div class="report">You have ${esc(qVal(st.item) || "it")} with you. Nobody is watching. Nobody is ever watching, until somebody is.</div><button class="next" id="nx">Put it down</button>`,
+    m => m.querySelector("#nx").onclick = () => { closeModal(); sfx.paper(); questCard(id, stEv(st)); }, { lock: true, kind: "note" });
+}
+// --- volgen (schaduwen): afstand houden of dichterbij, gezien worden of kwijtraken ---
+function questShadow(id, st) {
+  const D = SHADOW[st.find], ctx = D.dyn ? D.dyn(S) : {}, T = x => sub(x, ctx);
+  let leg = 0, seen = 0, lost = 0, msg = T(D.intro);
+  const end = how => {
+    S.tunnel.shadow = S.tunnel.shadow || {}; S.tunnel.shadow[st.find] = how;
+    if (st.find === "postman") S.tunnel.shadowOk = how === "win";
+    if (how === "win") gainXP(8);
+    modal(`<div class="kicker">${esc(D.kicker)}</div><h1>${how === "win" ? "Unseen" : how === "seen" ? "Seen" : "Lost"}</h1><div class="result">${esc(T(D[how]))}</div><button class="next" id="nx">Continue →</button>`,
+      m => m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); }, { lock: true });
+  };
+  const step = k => {
+    sfx.click();
+    if (k === "far" && R() < 0.3) lost++;
+    if (k === "near" && R() < 0.4) seen++;
+    if (k === "win") { if (R() < 0.5) lost++; seen = Math.max(0, seen - 1); }
+    if (seen >= 2) return end("seen"); if (lost >= 2) return end("lost");
+    leg++; if (leg >= D.legs.length) return end("win");
+    msg = T(D.legs[leg]); draw();
+  };
+  const draw = () => modal(`<div class="kicker">${esc(D.kicker)}</div><h1>${esc(D.title)}</h1><div class="report">${esc(msg)}</div>
+    <p class="note">Seen ${"●".repeat(seen)}${"○".repeat(2 - seen)} · Lost sight ${"●".repeat(lost)}${"○".repeat(2 - lost)} · ${leg + 1} of ${D.legs.length}</p>
+    <div class="choices">
+      <button class="ch" data-k="far"><b>Keep your distance</b><span>Safe, but you may lose them.</span></button>
+      <button class="ch" data-k="near"><b>Close in</b><span>You won't lose them. They may see you.</span></button>
+      <button class="ch" data-k="win"><b>Stop at a shop window</b><span>Look in the glass. Let them go ahead.</span></button>
+    </div>`, m => m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => step(b.dataset.k)), { lock: true });
+  msg = T(D.intro) + "\n\n" + T(D.legs[0]); draw();
+}
+// --- de nacht (T6): de klok loopt, je kiest met daden ---
+let nightTimer = null;
+const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}.${String(m % 60).padStart(2, "0")}`;
+const NIGHT_END = {
+  A: "You lift the receiver. ‘Number 9. Now.’ Four minutes later the courtyard is full of torches, and you are on the stairs with them.",
+  Afix: "01.00. Zugriff. Kessler's men come in from the courtyard, exactly when Thomas thought the patrol would be gone.",
+  B: "You sit until the window turns grey. Somewhere under the street, people are crawling west. You write nothing down at all.",
+  C: "You go down and knock on the cellar door: three short, one long. Then you walk to the phone box and report it. Slowly.",
+};
+const NIGHT_E = { A: { g: 10, c: -12, res: 1 }, B: { g: -8, c: 10, d: 10 }, C: { g: 2, c: 4, d: 14 } };
+function questNight(id) {
+  const N = NIGHT, t = S.tunnel, fixed = !!S.flags.timesFalse; let now = N.start, over = false;
+  const log = [`${hhmm(now)}  The flat smells of someone else's stove. Number 9 is dark. ${N.patrol}`];
+  const end = (path, fix) => {
+    if (over) return; over = true; clearInterval(nightTimer);
+    const d = TUNNEL_DEAD[path][(S.seed || 0) % 2];
+    Object.assign(t, { path, dead: d.dead, child: d.child, at: hhmm(now) });
+    S.flags[{ A: "tunnelSealed", B: "tunnelLet", C: "tunnelTip" }[path]] = true;
+    setEvCtx("The night of number 9"); applyE(NIGHT_E[path]); setEvCtx("");
+    svc(path === "A" ? "arrest" : "case", { A: "Zugriff at number 9, Bernauer Straße (1962).", B: "Observation of number 9: ‘nothing to report’ (1962).", C: "Report on number 9, filed after the event (1962)." }[path]);
+    if (path === "A") { S.stats.arrests++; deed("arrest"); }
+    save(); refresh(); sfx.stamp();
+    modal(`<div class="kicker">${hhmm(now)} · Number 9</div><h1>${{ A: "The telephone", B: "Until morning", C: "Three short, one long" }[path]}</h1><div class="result">${esc(NIGHT_END[fix ? "Afix" : path])}</div>${chips(NIGHT_E[path])}<button class="next" id="nx">Continue →</button>`,
+      m => m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); }, { lock: true });
+  };
+  const tick = n => {
+    if (over) return; const prev = now; now = Math.min(N.end, now + n);
+    N.arrivals.forEach(([at, txt]) => { if (at > prev && at <= now) log.unshift(`${hhmm(at)}  ${txt}`); });
+    if (fixed && now >= N.zugriff) return end("A", true);
+    if (now >= N.end) return end(fixed ? "A" : "B");
+    draw();
+  };
+  const draw = () => {
+    const canPhone = now < N.phoneUntil, canKnock = now < N.knockUntil && !fixed;
+    modal(`<div class="kicker">Saturday night · flat 3, opposite number 9</div><h1 class="clock">${hhmm(now)}</h1>
+      <div class="report nightlog">${log.slice(0, 3).map(l => esc(l)).join("\n")}</div>
+      <p class="note">${fixed ? "Kessler's men are waiting in the next courtyard. Zugriff at 01.00." : "Knocking is possible until 01.00, while people still go in. The phone works until 02.00. Doing nothing is also a choice."}</p>
+      <div class="choices">
+        <button class="ch" id="ph" ${canPhone ? "" : "disabled"}><b>Pick up the telephone</b><span>The black W48 by the window.</span></button>
+        <button class="ch" id="kn" ${canKnock ? "" : "disabled"}><b>Go down and knock</b><span>On the cellar door. Then report it.</span></button>
+        <button class="ch" id="wt"><b>Wait twenty minutes</b><span>Watch the street.</span></button>
+        <button class="ch" id="mo"><b>Sit until morning</b><span>Whatever happens.</span></button>
+      </div>`, m => {
+      m.querySelector("#ph").onclick = () => end("A");
+      m.querySelector("#kn").onclick = () => end("C");
+      m.querySelector("#wt").onclick = () => { sfx.click(); tick(20); };
+      m.querySelector("#mo").onclick = () => { let k = 0; while (!over && k++ < 60) tick(10); };
+    }, { lock: true, kind: "slip" });
+  };
+  clearInterval(nightTimer);
+  nightTimer = setInterval(() => { if (over || !$("#modal").classList.contains("open")) return clearInterval(nightTimer); tick(10); }, 7000);
+  draw();
+}
+
+export { QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, questTapes, questDrop, questShadow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };

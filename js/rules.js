@@ -1,0 +1,361 @@
+// ===================== REGELS: onderzoeken, gebeurtenissen, acties, maand afsluiten =====================
+import { INCIDENTS, TRAITS, TURNS, TYPEWRITERS, WORKPLACES, chapterStart } from "./data.js";
+import { CONDITIONAL, ROLE_SCENES, ROLE_TWIST, STORY } from "./events.js";
+import { molNote, molSub } from "./mole.js";
+import { LEAK_EVENT } from "./satire.js";
+import { sfx } from "./audio.js";
+import { playMinigame } from "./minigames.js";
+import { LIFE_EVENTS, SECRET_LINE, goalText } from "./life.js";
+import { XP } from "./rpg.js";
+import { QEV, QUESTS } from "./quest.js";
+import { personAdvice } from "./dienstbuch.js";
+import { finish } from "./ending.js";
+import { auftragOpen, mainPending, qRunAuto, questOnChoice } from "./qengine.js";
+import { $, A, Bd, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
+import { interlude, mgUI, startTurn } from "./turn.js";
+import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
+
+// ---------- onderzoeken (puzzels) ----------
+function maybeCase() {
+  if (S.case || S.t < 2 || turn().late) return;
+  if (R() < 0.5) newCase();
+}
+function matchesShown(p, c) {
+  return (!c.shown.includes("place") || p.home === c.home) && (!c.shown.includes("paper") || p.work === c.work);
+}
+function newCase() {
+  let prev = S.wrongs.find(w => !w.revealed && P(w.culprit) && P(w.culprit).status === "vrij");
+  let culprit = prev && R() < 0.75 ? P(prev.culprit) : null;
+  if (culprit) prev.revealed = true; else prev = null;
+  if (!culprit) { const w = S.people.find(p => p.role === "writer" && p.status === "vrij"); culprit = w && R() < 0.6 ? w : rand(S.people.filter(p => p.status === "vrij" && p.dis >= 30 && p.work && !p.family && !p.secretIM && p.role !== "mole")); }
+  if (!culprit) return;
+  let tw = twOf(culprit); if (!tw) { tw = rand(TYPEWRITERS).id; culprit.traits.push(tw); culprit.twChecked = false; }
+  const r = R(); let shown = r < 0.4 ? ["tw", "paper"] : r < 0.85 ? ["tw", "place"] : ["paper", "place"];
+  const tmpls = INCIDENTS.map((x, i) => i).filter(i => (INCIDENTS[i].from || 0) <= turn().y && (INCIDENTS[i].to || 9999) >= turn().y); if (!tmpls.length) return;
+  const c = { n: ++S.caseN, tmpl: rand(tmpls), culprit: culprit.id, tw, work: culprit.work, home: culprit.home, shown, turns: 2, geur: {} };
+  if (shown.length === 2 && !shown.includes("tw") && S.people.filter(p => p !== culprit && matchesShown(p, c)).length) c.shown = shown = ["tw", "place"];
+  // verwarring weghalen: anderen die op alle zichtbare aanwijzingen passen krijgen een andere typemachine
+  S.people.forEach(p => { if (p === culprit || !matchesShown(p, c)) return; const ptw = twOf(p); if (ptw === tw && (!p.known[ptw] || p.known[ptw].s !== "zeker")) { p.traits = p.traits.filter(t => t !== ptw); p.traits.push(rand(TYPEWRITERS.filter(x => x.id !== tw)).id); delete p.known[ptw]; p.twChecked = false; } });
+  // misleiding: iemand die níet past heeft dezelfde machine
+  const decoy = rand(S.people.filter(p => p !== culprit && free(p) && !twOf(p) && !matchesShown(p, c)));
+  if (decoy && R() < 0.6) { decoy.traits.push(tw); decoy.twChecked = false; }
+  S.case = c;
+  let note = "";
+  if (prev) { const inn = P(prev.innocent); note = `\n\nTypeface analysis: the same typewriter as in the case of ${prev.month}. But back then ${inn.name} was named as the culprit. So it wasn't ${obj(inn)} after all.`; S.geweten = clamp(S.geweten - 8); prev.note = true; }
+  c.note = note;
+  inbox("case", `Case: ${INCIDENTS[c.tmpl].t}`, INCIDENTS[c.tmpl].d + note);
+}
+function clueText(c, k) {
+  if (k === "tw") return `Typeface analysis: ${TRAITS[c.tw].l.toLowerCase()}.`;
+  if (k === "paper") return `Paper: ${WORKPLACES[c.work].paper}.`;
+  if (k === "place") return `Distributed in the stairwell of ${Bd(c.home).name}; the culprit probably lives there.`;
+}
+
+// ---------- gebeurtenissen ----------
+function ev(q) { return q.src === "quest" ? QEV[q.key] : q.src === "life" ? LIFE_EVENTS[q.id] : q.src === "sat" ? LEAK_EVENT : q.src === "story" ? STORY[q.key][q.idx] : CONDITIONAL.find(c => c.id === q.id); }
+function queueEvents() {
+  const T = turn();
+  [T.key, T.key + "b"].forEach(key => (STORY[key] || []).forEach((e, idx) => { if (!e.cond || e.cond(S)) { const q = { src: "story", key, idx }; if (e.dyn) q.ctx = e.dyn(S, A); S.queue.push(q); } }));
+  if (S.t === chapterStart(T.ch) || T.late) return;
+  const list = CONDITIONAL.filter(c => (c.ch || [3]).includes(T.ch) && (!S.fired[c.id] || c.repeat) && c.cond(S, S.t) && (!c.chance || R() < c.chance));
+  const c = rand(list);
+  if (c) { S.fired[c.id] = true; const q = { src: "cond", id: c.id }; if (c.dyn) { q.ctx = c.dyn(S, A); const p = P(q.ctx.pid); if (p) q.ctx.Z = Pron(p); } S.queue.push(q); }
+}
+function applyE(e) {
+  if (!e) return;
+  S.gunst = clamp(S.gunst + (e.g || 0)); S.geweten = clamp(S.geweten + (e.c || 0)); S.onrust = clamp(S.onrust + (e.o || 0));
+  if ((e.d || 0) >= 3) ownNote(evCtx || "a note from Kader about your conduct"); 
+  const dd = (e.d || 0) > 0 ? Math.round(e.d * (1 - sk("geh") * 0.1)) : (e.d || 0);
+  S.dossier = clamp(S.dossier + dd); S.gezin = clamp(S.gezin + (e.fam || 0)); S.fuchs = clamp(S.fuchs + (e.fu || 0));
+  if (e.res) { S.res += e.res; S.resTotal += e.res; }
+  if (e.mk) S.mkNext += e.mk;
+  if (e.xp) gainXP(e.xp);
+  if (e.bu) rep("buurt", e.bu); if (e.ki) rep("kerk", e.ki);
+}
+function chips(e) {
+  if (!e) return "";
+  const o = []; const f = (k, l, goodUp) => { if (e[k]) { const up = e[k] > 0; o.push(`<span class="chip ${up === goodUp ? "up" : "down"}">${l} ${up ? "+" : ""}${e[k]}</span>`); } };
+  f("g", "Favour", true); f("c", "Conscience", true); f("d", "Suspicion", false); f("fam", "Family", true); f("res", "Result", true); f("mk", "Manpower", true); f("bu", "District", true); f("ki", "Church", true); f("xp", "XP", true);
+  if (e.fu) o.push(`<span class="chip ${e.fu > 0 ? "down" : "up"}">Rivalry Fuchs ${e.fu > 0 ? "+" : ""}${e.fu}</span>`);
+  return o.length ? `<div class="chips">${o.join("")}</div>` : "";
+}
+const watcher = () => S && S.people.find(p => p.role === "watcher");
+// R1: {W} = „Herr Pohl“ / „Frau Krause“, {Wn} volledige naam, {Wdesc} leeftijd + beroep, {Wh}/{Wo} hij/hem
+function fillW(s) {
+  s = String(s); if (!s.includes("{W")) return s; const w = watcher(); if (!w) return s;
+  const f = w.sex === "f";
+  return s.replace(/\{Wn\}/g, w.name).replace(/\{Wdesc\}/g, `${w.age}, ${w.job.split(" — ")[0]}`).replace(/\{Wh\}/g, f ? "She" : "He").replace(/\{Wo\}/g, f ? "her" : "him").replace(/\{W\}/g, `${f ? "Frau" : "Herr"} ${w.ln}`);
+}
+const sub = (s, ctx) => fillW(secLine((ctx ? String(s).replace(/\{Z\}/g, ctx.Z || "He").replace(/\{N\}/g, ctx.N || "").replace(/\{X\}/g, ctx.X || "Someone").replace(/\{Y\}/g, ctx.Y || "") : String(s)).replace(/\{R\}/g, S ? rank().id : "Leutnant")));
+// R2: {sec:brandt} = één écht geheim van die persoon, als IM-zin
+function secLine(s) { return String(s).replace(/\{sec:(\w+)\}/g, (m, id) => { const p = P(id); const t = p && (p.traits.find(t => SECRET_LINE[t] && (TRAITS[t].dis || 0) > 0) || p.traits.find(t => SECRET_LINE[t])); return t ? SECRET_LINE[t] : "Keeps his head down otherwise."; }); }
+// R1: scène + rol-twist van de hoofdpersoon samenvoegen
+function evView(e, q) {
+  const ctx = q.ctx;
+  let text = ctx && ctx.text ? ctx.text : e.variants ? e.variants[(S.seed || 0) % e.variants.length] : e.text;
+  // R4b (wens Sam): het kaartje toont het begin van dezelfde tekst als ‘Full text’, nooit een andere samenvatting.
+  // Rapporten (dossier) tonen altijd de hele tekst.
+  let short = null, choices = e.choices.filter(c => !c.cond || c.cond(S));
+  const p = q.src === "story" && e.person && P(e.person);
+  if (p && p.role && free(p) && !(p.role === "mole" && p.known.mol)) {
+    const g = ROLE_TWIST[p.role], sc = ROLE_SCENES[e.id] && ROLE_SCENES[e.id][p.role];
+    const tw = g || sc ? { ...(g ? g(p) : {}), ...(sc ? sc(p) : {}) } : null;
+    if (tw) {
+      if (!short) short = sub(brief(text), ctx);
+      if (tw.add) { text += "\n\n" + tw.add; short += "\n\n" + brief(tw.add, 1); }
+      if (tw.choices) choices = [...choices, ...tw.choices];
+    }
+  }
+  const more = e.more ? e.more(S) : "";   // R4: verwijzing naar wat je in een eerder hoofdstuk deed
+  if (more) { text += "\n\n" + more; if (short) short += "\n\n" + more; }
+  text = sub(text, ctx);
+  if (e.via === "dossier" || q.src === "sat" || text.length <= 320) short = text;
+  return { text, short: short ? sub(short, ctx) : sub(brief(text, 3), ctx) + (more ? "\n\n" + sub(more, ctx) : ""), choices };
+}
+
+// fase 5g: korte kaartjes in plaats van een webpagina. Max. twee zinnen, de rest achter "Full text".
+function brief(t, n = 2) {
+  const para = String(t || "").trim().split(/\n\s*\n/)[0].trim();
+  const parts = para.match(/[^.!?…]+(?:[.!?…]+[’”“'"]?|$)\s*/g) || [para];
+  let out = "";
+  for (let i = 0; i < parts.length && i < n; i++) { out += parts[i]; if (out.length > 240) break; }
+  out = out.trim();
+  if ((out.match(/‘/g) || []).length > (out.match(/’/g) || []).length) out += "’";
+  return out;
+}
+const KIND = { telefoon: ["call", "On the line"], dossier: ["slip", "Report"], gezin: ["note", "At home"] };
+function cardHead(e, q) {
+  const [k, lbl] = q.src === "sat" ? ["slip", "Clipping"] : KIND[e.via] || ["slip", "Report"];
+  const who = (e.who || e.src || "").split(" — ")[0];
+  return { k, html: `<div class="callhd"><i class="led"></i><span>${lbl}</span>${who ? `<b>${esc(who)}</b>` : ""}</div>` };
+}
+function openEvent(q) {
+  if (!q || !S.queue.includes(q)) { rerender(); return; }   // al afgehandeld
+  const e = ev(q);
+  const { text, short, choices } = evView(e, q);
+  const h = cardHead(e, q);
+  modal(`${h.html}<h1>${esc(e.title)}</h1>
+    <div class="report">${esc(short)}</div>${short.length < text.trim().length - 2 ? `<button class="more">Full text</button>` : ""}
+    <div class="choices row">${choices.map((c, k) => `<button class="ch" data-k="${k}"><b>${esc(c.t)}</b></button>`).join("")}</div>`,
+    m => {
+      const mb = m.querySelector(".more"); if (mb) mb.onclick = () => { m.querySelector(".report").textContent = text; mb.remove(); sfx.paper(); };
+      const bs = m.querySelectorAll("button.ch"); bs.forEach(b => b.onclick = () => { bs.forEach(x => x.disabled = true); chooseEvent(q, choices[+b.dataset.k]); });
+    }, { lock: true, kind: h.k });
+}
+function chooseEvent(q, c) {
+  if (!S.queue.includes(q)) return;   // dubbel tikken of oud scherm: niets doen
+  S.queue = S.queue.filter(x => x !== q);
+  const stampIt = ev(q).via === "dossier" && world.getMode() === "office" && !world.holding();
+  setEvCtx(ev(q).title); applyE(c.e); setEvCtx(""); if (c.flag) S.flags[c.flag] = true; if (!stampIt) sfx.stamp();
+  if (c.fx) c.fx(S, A, q.ctx);
+  if (c.fate) S.fates[c.fate[0]] = c.fate[1];
+  const e = ev(q); if (e.person) addLog(P(e.person), `${e.title}: ${c.t}`);
+  questOnChoice(q, e);
+  if (e.id === "fuchs") S.flags.fuchsMet = true;
+  save(); refresh(); rerender();
+  // fase 4: in het kantoor eerst de stempel op het papier, dan het resultaat
+  if (stampIt) { $("#modal").className = "modal"; return world.act("stamp", (c.e && (c.e.g || 0) < 0) || (c.e && (c.e.c || 0) > 0 && !(c.e.g > 0)) ? "ABGELEHNT" : "GENEHMIGT", () => showChoice(q, c, e)); }
+  showChoice(q, c, e);
+}
+function showChoice(q, c, e) {
+  const h = cardHead(e, q);
+  modal(`${h.html}<h1>${esc(c.t)}</h1>
+    <div class="result">${esc(sub(molSub(S, c.r || c.rs), q.ctx))}</div>${chips(c.e)}<button class="next" id="nx">${c.end ? "Continue →" : e.via === "telefoon" ? "Hang up" : "Back to work"}</button>`,
+    m => m.querySelector("#nx").onclick = () => { closeModal();
+      const go = () => { if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => finish()); if (c.end) return finish(c.flag === "fled" ? "overgelopen" : null); if (qRunAuto()) return; if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
+      // fase 4: 9 november, de Muur gaat open
+      if (e.id === "muur" && !S.flags._mauerFilm) { S.flags._mauerFilm = true; save(); return world.cinematic("mauer", { caption: "<b>9 November 1989 · 23:30</b>Bornholmer Straße. The barrier goes up." }, go); }
+      go(); }, { lock: true, kind: h.k });
+}
+// ---------- november 1989: welke dossiers vernietig je? ----------
+function shredPicker(mode, done) {
+  const files = S.people.filter(p => !p.secretIM && p.pages >= 8).sort((a, b) => b.pages - a.pages).slice(0, 8);
+  const own = [{ id: "own", name: "Your own personnel file", sub: `${S.ownLog.length} notes about your conduct` }];
+  if (mode === "walk") { files.forEach(p => { if (R() < 0.5) S.shredded.push(p.id); }); return done(); }
+  const max = 4 + (S.flags.sorted ? 2 : 0); const pick = new Set();
+  const draw = () => modal(`<div class="stamp">VERNICHTEN</div><div class="kicker">9 November 1989, 23:40</div><h1>Which files?</h1>
+    <div class="result">The shredder overheats every ten minutes. You have time for <b>${max} sacks</b>${S.flags.sorted ? " (you sorted ahead on 4 November)" : ""}. What you shred, nobody reads in 1992. Including the people it was about.</div>
+    <div class="choices">${[...own, ...files.map(p => ({ id: p.id, name: p.name, sub: `${p.pages} pages · ${STATUS_L[p.status]}` }))].map(f => `<button class="ch pick${pick.has(f.id) ? " on" : ""}" data-f="${f.id}"><b>${pick.has(f.id) ? "▣" : "□"} ${esc(f.name)}</b><span>${esc(f.sub)}</span></button>`).join("")}</div>
+    <button class="next" id="go">Shred ${pick.size} of ${max}</button>`, m => {
+    m.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { const f = b.dataset.f; if (pick.has(f)) pick.delete(f); else if (pick.size < max) pick.add(f); sfx.paper(); draw(); });
+    m.querySelector("#go").onclick = () => { S.shredded = [...pick]; sfx.type(14); closeModal(); done(); };
+  }, { lock: true });
+  draw();
+}
+function nextPending() { const q = S.queue.find(q => ev(q).via === "telefoon"); if (q) world.setRinging(true); }
+
+// ---------- acties ----------
+function spend(n) { if (S.mk < n) { toast("Not enough manpower this turn."); return false; } S.mk -= n; return true; }
+function after(msg, e) { applyE(e); save(); refresh(); if (checkOver()) return; rerender(); if (S.promo && !$("#modal").classList.contains("open")) { if (msg) flash(msg + chips(e)); return showPromo(); } if (msg) flash(msg + chips(e)); }
+
+const ACT = {
+  observe(p) {
+    if (!spend(1)) return; S.stats.observe++; deed("observe"); p.pages += 5; addLog(p, "Observed"); sfx.shutter();
+    const lines = []; const hidden = p.traits.filter(t => !p.known[t] || p.known[t].s !== "zeker");
+    Object.keys(p.known).forEach(t => { const k = p.known[t]; if (k.s === "IM" && !p.traits.includes(t)) { const im = P(k.im); delete p.known[t]; if (im) { im.lies = (im.lies || 0) + 1; lines.push(`✗ Disproved: „${trLabel(t)}“. IM „${im.code}“ lied.`); } }
+      if (k.s === "talk" && !p.traits.includes(t)) { delete p.known[t]; lines.push(`✗ Disproved: „${trLabel(t)}“. Just gossip.`); } });
+    let got = 0;
+    p.twChecked = true;
+    hidden.forEach(t => { if (R() < (TRAITS[t].tw ? 1 : 0.55 + sk("obs") * 0.07)) { lines.push("✓ " + trLabel(t)); p.known[t] = { s: "zeker" }; got++; } });
+    const minGot = Math.min(hidden.length, S.inv.minox ? 2 : 1);
+    while (got < minGot) { const t = rand(hidden.filter(t => !conf(p, t))); if (!t) break; p.known[t] = { s: "zeker" }; lines.push("✓ " + trLabel(t) + (got ? " (Minox)" : "")); got++; }
+    if (S.inv.minox) p.pages += 2;
+    if (p.status === "im" && p.doubleAgent && !p.known.dubbel && R() < 0.5) { p.known.dubbel = { s: "zeker" }; lines.push("" + trLabel("dubbel")); }
+    if (p.role === "mole" && !p.known.mol && p.pages >= 20 && R() < 0.4) { p.known.mol = { s: "zeker" }; lines.push("! Every other Thursday a grey Lada at the same corner. The plates are ours.\n✓ " + trLabel("mol")); molNote(S, turn().y, `A grey Lada with Ministry plates meets ${p.name} every other Thursday.`); }
+    if (p.goal && !p.goal.seen && p.goal.k !== "quiet" && p.pages >= 10 && R() < 0.5 + sk("obs") * 0.08) { p.goal.seen = true; lines.push("✓ What " + pron(p) + " wants: " + goalText(p, P)); }
+    if (p.hide > S.t) lines.push("! " + p.fn + " checks behind " + (p.sex === "f" ? "her" : "him") + " twice on every street. Somebody warned " + obj(p) + ".");
+    if (!lines.length) lines.push("Nothing new. A dull life, or a careful one.");
+    discoverLinks();
+    after(`<h1>Observation: ${esc(p.name)}</h1><div class="result">${lines.map(esc).join("\n")}</div><div class="advice">${personAdvice(p)}</div>`, { xp: XP.observe + got * XP.trait });
+  },
+  post(p) {
+    if (!spend(1)) return; p.pages += 4; addLog(p, "Post checked");
+    const set = ["westfam", "ausreise", "samizdat", "klager", "vlucht", "kindstudie", "affaire", "schulden"];
+    playMinigame("letter", mgUI, { to: p.name, addr: Bd(p.home).name + ", 1055 Berlin" }, res => {
+      closeModal();
+      const pool2 = p.traits.filter(t => set.includes(t)); const found = res.skipped ? pool2.slice(0, 1) : res.ok ? pool2 : pool2.slice(0, 2);
+      found.forEach(t => p.known[t] = { s: "zeker" });
+      const noticed = !res.ok && !res.skipped && res.msg === "smudged" && R() > sk("tech") * 0.15;
+      if (noticed) { p.dis = Math.min(95, p.dis + 6); p.fear += 10; }
+      discoverLinks();
+      after(`<h1>Post check: ${esc(p.name)}</h1><div class="result">${found.length ? found.map(t => "✓ " + esc(trLabel(t))).join("\n") : "Letters from an aunt about the weather. Nothing of note."}${noticed ? "\n\nThe envelope arrives rippled. " + esc(p.fn) + " looks at it for a long time." : res.skipped ? "\n\n(Abteilung M only skims it.)" : ""}</div>`, { xp: XP.post + found.length * XP.trait });
+    });
+  },
+  tap(p) {
+    if (S.taps[p.id]) { delete S.taps[p.id]; return after(null); }
+    if (pool() >= bugCap()) return toast(`All your equipment is in use (${bugCap()}).`);
+    if (!spend(1)) return; S.taps[p.id] = S.t; addLog(p, "Phone tapped");
+    after(`<h1>Phone tap installed</h1><div class="result">From next turn you will be listening in on ${esc(p.name)}.</div>`, { c: -1 });
+  },
+  warn(p) {
+    if (!spend(1)) return; p.dis = Math.max(0, p.dis - 18 - sk("verh") * 3); p.fear += 25 + sk("verh") * 4; p.pages += 3; addLog(p, "Warning interview");
+    after(`<h1>Warning interview</h1><div class="result">${esc(p.name)} is picked up for ‘the clarification of a few matters’. Two hours later ${pron(p)} is back outside. Pale.</div>`, { c: -3, g: 1, o: -1, d: p.family ? 3 : 0, bu: -2, ki: churchy(p) ? -2 : 0 });
+  },
+  recruit(p, how) {
+    if (imCount() >= rank().ims) return toast(`As ${rank().id} you can run at most ${rank().ims} IMs.`);
+    if (!spend(1)) return;
+    const chance = recruitChance(p, how), cost = how === "gunst" ? 2 : 5 + (TRAITS[how].lev || 1) * 2;
+    if (R() < chance) {
+      makeIM(p); p.pages += 10; sfx.good();
+      after(`<h1>Signed</h1><div class="result">${esc(p.name)} signs the Verpflichtungserklärung, the pledge to cooperate. Codename: <b>„${esc(p.code)}“</b>.\n\nFrom next turn ${pron(p)} reports on neighbours and colleagues.</div>`, { c: -cost, g: 3, xp: XP.recruit });
+    } else {
+      p.dis = Math.min(95, p.dis + 12); p.fear += 10; p.pages += 5; addLog(p, "Refused to become an IM"); sfx.bad();
+      const told = R() < 0.35;
+      after(`<h1>Refused</h1><div class="result">${esc(p.name)} refuses to sign.${told ? `\n\nWorse: ${pron(p)} tells people in the district.` : ""}</div>`, { c: -Math.ceil(cost / 2), o: told ? 3 : 1, d: told ? 3 : 0, bu: told ? -4 : 0, ki: told && churchy(p) ? -4 : 0 });
+    }
+  },
+  zersetzung(p) {
+    if (p.pages < 15) return toast("You know too little about this person (file < 15 pages).");
+    if (!spend(2)) return;
+    const hostile = p.dis >= 30; p.dis = Math.max(0, p.dis - 45); p.status = "zersetzt"; p.pages += 25; S.stats.zersetzung++; deed("zers", p.id); addLog(p, "Zersetzung"); svc("zers", `Zersetzung ordered against ${p.name}.`);
+    after(`<h1>Maßnahme: Zersetzung</h1><div class="result">${esc(rand(ZERS))}\n\nWithin a few months ${esc(p.name)} trusts nobody any more. Exactly as intended.</div>`, { c: -12, g: hostile ? 5 : 1, res: hostile ? 1 : 0, o: -2, xp: XP.zers, bu: -2, ki: churchy(p) ? -5 : 0 });
+  },
+  arrest(p) {
+    if (!evidence(p)) return toast(`Not enough evidence: weight ${evScore(p)}/${EV_NEED}. One grave offence is enough; minor ones add up.`);
+    if (!spend(2)) return;
+    const hostile = p.dis >= 30; p.status = "gevangen"; p.pages += 20; S.stats.arrests++; deed("arrest", p.id); const named = rollUp(p); addLog(p, "Arrested, taken to Hohenschönhausen"); S.flags._arrested = p.name; S.flags._arrestBld = p.home; svc("arrest", `${p.name} arrested, taken to Hohenschönhausen.`); sfx.stamp();
+    if (p.family) { S.flags.betray = true; S.fates[p.id] = "Was arrested by his own brother. Spent fourteen months in Bautzen. Never exchanged another word with you."; }
+    const late = turn().y >= 1988;
+    after(`<h1>Arrest</h1><div class="result">Five in the morning. ${esc(p.name)} is allowed to pack a bag. The neighbours watch through the cracks of their doors.${named.length ? `\n\nIn interrogation ${p.fn} names ${named.length === 1 ? "one person" : named.length + " people"}: ${named.join(", ")}.` : ""}${late ? "\n\nBut by now fear works differently: the following Sunday the church is fuller than ever." : ""}</div>`, { c: hostile ? -8 : -15, g: hostile ? 6 : 2, res: hostile ? 1 : 0, o: late ? 2 : -4, fam: p.family ? -30 : 0, xp: XP.arrest, bu: -5, ki: churchy(p) ? -8 : 0 });
+  },
+  assign(im, target) { if (!spend(1)) return; im.assign = target.id; addLog(im, `Assignment: ${target.name}`); after(`<h1>Assignment given</h1><div class="result">Next turn IM „${esc(im.code)}“ will focus on ${esc(target.name)}.</div>`); },
+  drop(im) { im.status = "vrij"; addLog(im, "Dropped as an IM"); after(`<h1>IM dropped</h1><div class="result">„${esc(im.code)}“ never hears from you again. The file disappears into the archive.</div>`); },
+  geur(p) { if (!S.case || !spend(1)) return; S.case.geur[p.id] = p.id === S.case.culprit; addLog(p, "Scent sample taken"); after(`<h1>Scent sample</h1><div class="result">A tracker dog sniffs the leaflet and a cloth from ${esc(p.name)}'s chair.\n\n${S.case.geur[p.id] ? "The dog reacts." : "The dog shows no interest."}</div>`, { c: -2 }); },
+  bug(bid) {
+    if (S.bugs[bid]) { delete S.bugs[bid]; return after(null); }
+    if (pool() >= bugCap()) return toast(`All your equipment is in use (${bugCap()}).`);
+    if (!spend(2)) return; S.bugs[bid] = S.t; deed("bug", bid);
+    after(`<h1>Bugs ordered</h1><div class="result">You sign the form for Abteilung 26. Two days later a ‘plumber’ and a ‘chimney sweep’ visit ${esc(Bd(bid).name)}. From next turn the transcripts land on your desk.</div>`, { c: -1 });
+  },
+  home() { if (S.home) return toast("You already went home early this turn."); if (!spend(1)) return; S.home = true; after(`<h1>Home early</h1><div class="result">${rand(["You eat at the table with Katrin and Jens. Nobody asks how your day was.", "Jens shows you his Russian homework. You help him with the cases.", "Katrin puts a record on. You dance in the kitchen, just for a moment."])}</div>`, { fam: 7, c: 1 }); },
+};
+function recruitChance(p, how) { let c = how === "gunst" ? 0.2 + p.loyal / 180 - p.dis / 250 : 0.32 + (TRAITS[how].lev || 1) * 0.16 + p.fear / 250 - p.dis / 300; c += sk("ueb") * 0.04 + (p.owes ? 0.15 : 0) + (kompromat(p) ? 0.12 : 0) + (churchy(p) ? (S.rep.kerk - 50) / 500 : 0); return Math.max(0.05, Math.min(0.95, c)); }
+function bestLever(p) { return Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker").sort((a, b) => TRAITS[b].lev - TRAITS[a].lev)[0] || "gunst"; }
+// bewijs weegt naar ernst: §106/§213 alleen al genoeg (3), lichte zaken tellen op. Kerk of RIAS is geen misdrijf.
+const EV_NEED = 3;
+function evScore(p) { return Object.keys(p.known).filter(t => p.known[t].s === "zeker" && TRAITS[t]).reduce((a, t) => a + (TRAITS[t].sev || 0), 0); }
+function evidence(p) { return p.caught || evScore(p) >= EV_NEED; }
+const SEV_TAG = ["", "minor", "serious", "grave"];
+
+function accuse(p) {
+  const c = S.case; if (!c) return;
+  const right = p.id === c.culprit;
+  S.case = null; p.caught = true; p.pages += 15; addLog(p, `Named as the culprit: ${INCIDENTS[c.tmpl].t.toLowerCase()}`);
+  svc(right ? "case" : "wrong", right ? `Case closed: ${INCIDENTS[c.tmpl].t}. ${p.name} was the culprit.` : `Case closed: ${INCIDENTS[c.tmpl].t}. ${p.name} named. (Wrongly, though nobody knows.)`);
+  deed(right ? "solved" : "wrong", INCIDENTS[c.tmpl].t);
+  if (right) { S.stats.solved++; applyE({ g: 6, res: 1, xp: XP.solved }); if (S.stats.solved >= 5) medal("spuer"); }
+  else { S.stats.wrong++; S.wrongs.push({ innocent: p.id, culprit: c.culprit, month: turn().label }); applyE({ g: 4, res: 1, xp: XP.wrong }); }
+  save(); refresh();
+  const opts = [
+    { t: "Arrest", d: "Hohenschönhausen. An example.", f: () => { p.status = "gevangen"; S.stats.arrests++; deed("arrest", p.id); addLog(p, "Arrested"); rollUp(p); return { c: -8, o: turn().y >= 1988 ? 2 : -4, g: 3, bu: -4, ki: churchy(p) ? -6 : 0 }; } },
+    { t: "Recruit as IM", d: imCount() >= rank().ims ? "No room in your network." : "Those who are caught sign quickly.", dis: imCount() >= rank().ims, f: () => { makeIM(p); return { c: -6 }; } },
+    { t: "Let them go", d: "Frighten and release.", f: () => { p.dis = Math.max(0, p.dis - 25); p.fear += 30; return { c: -2, g: -2 }; } },
+  ];
+  modal(`<div class="stamp">ERMITTELT</div><div class="kicker">Case closed</div><h1>${esc(p.name)}</h1>
+   <div class="result">Kessler is pleased: ‘Good work. The culprit has been found.’ He doesn't ask how sure you are.\n\nWhat happens to ${esc(p.name)}?</div>
+   <div class="choices">${opts.map((o, k) => `<button class="ch" data-k="${k}" ${o.dis ? "disabled" : ""}><b>${o.t}</b><span>${esc(o.d)}</span></button>`).join("")}</div>`,
+    m => m.querySelectorAll("button.ch").forEach(b => b.onclick = () => { const e = opts[+b.dataset.k].f(); applyE(e); save(); refresh(); closeModal(); if (!checkOver()) { if (S.promo) showPromo(); flash(`<h1>Case closed</h1><div class="result">${esc(p.name)}: the file gets its stamp.</div>` + chips(e)); } }), { lock: true });
+}
+
+// ---------- maand afsluiten ----------
+function endTurn() {
+  if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
+  const mq = mainPending(); if (mq) return auftragOpen(mq);
+  const c = S.case;
+  if (c) { c.turns--; if (c.turns <= 0) { S.case = null; applyE({ g: -6, o: 4 }); inbox("warn", "Case unsolved", `${INCIDENTS[c.tmpl].t}: the culprit was never found. Kessler makes a note of it. (Favour −6)`); } }
+  if (checkOver()) return;
+  const T = turn();
+  sfx.type(10);
+  if (T.review) return review(() => teaser(() => advance()));
+  teaser(() => advance());
+}
+// cliffhanger: een stukje van de volgende beurt
+function teaser(next) {
+  const N = TURNS[S.t + 1]; if (!N || S.over || turn().end) return next();
+  let hook = "";
+  if (S.flags._arrested) hook = `Zugriff 05:00. Tomorrow at five, a grey Wartburg stops outside ${S.flags._arrested}'s door.`;
+  else {
+    const e = [...(STORY[N.key] || []), ...(STORY[N.key + "b"] || [])].find(e => !e.cond || e.cond(S));
+    const nq = QUESTS.find(d => d.from === N.key && d.tease);
+    if (nq) hook = nq.tease;
+    else if (e) hook = e.tease || (e.via === "telefoon" ? `The phone rings as you lock your office. ${(e.who || "").split(" — ")[0]}. ‘Tomorrow. Early.’` : e.via === "gezin" ? `At home the kitchen light is still on. ${(e.who || "Katrin").split(",")[0]} wants to talk.` : `A sealed envelope for the morning, stamped TOP SECRET: ‘${e.title}’.`);
+    else if (S.case && S.case.turns === 1) hook = "The case folder is still on your desk. One turn left. Then the culprit is gone for good.";
+    else if (N.news && N.news[0]) hook = `On the late news: ${N.news[0][1]}`;
+    else hook = rand([fillW("The door of {W} opens a crack as you climb the stairs. Then it closes."), "Someone has left a carnation on your car. Red. You don't know if it is a joke.", "The tram is late. On the platform, a man reads a newspaper upside down."]);
+  }
+  modal(`<div class="kicker">Tonight · next: ${esc(N.label)}</div><h1>${esc(rand(["On the way home", "Before you sleep", "Late"]))}</h1><div class="report">${esc(hook)}</div><button class="next" id="nx">Next turn →</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); next(); }, { lock: true });
+}
+function advance() {
+  if (checkOver()) return;
+  S.t++;
+  if (S.t >= TURNS.length) return finish();
+  // R4: na de laatste beurt van een hoofdstuk eerst het tussenstuk (tijdsprong)
+  const go = () => TURNS[S.t - 1].end ? interlude(TURNS[S.t].ch, () => { startTurn(); setMode("office"); }) : startTurn();
+  // fase 4: na een arrestatie eerst het filmpje van vijf uur 's ochtends
+  const zb = S.flags._arrestBld;
+  if (zb) { const nm = S.flags._arrested; S.flags._arrestBld = null; save(); return world.cinematic("zugriff", { bid: zb, caption: `<b>Zugriff · 05:00</b>${esc(nm || "")}` }, () => { setMode("office"); go(); }); }
+  go();
+}
+function review(next) {
+  const q = S.quota, ims = imCount(); const okR = S.res >= q.res, okI = ims >= q.ims;
+  const lines = [`Results: ${S.res} of ${q.res} ${okR ? "✓" : "✗"}`, `Active IMs: ${ims} of ${q.ims} ${okI ? "✓" : "✗"}`];
+  let e = {};
+  if (okR && okI) { lines.push(`\nKessler: ‘Excellent. I am putting it in your Kaderakte.’ (+${XP.review} XP)`); e = { g: 8, xp: XP.review }; }
+  else if (okR || okI) { lines.push("\nKessler: ‘Adequate. But I expect more zeal.’ No promotion this year."); }
+  else { lines.push("\nKessler closes the door. ‘I am beginning to wonder whose side you are on, comrade.’ A note goes into your personnel file."); e = S.mods.includes("kessler") ? { g: -24, d: 16 } : { g: -12, d: 8 }; }
+  if (turn().y === 1987 && S.flags.leak) { lines.push("\nAs you leave: ‘Someone warned that church. I will find out who.’"); e.d = (e.d || 0) + 6; }
+  if (turn().y === 1988 && S.flags.cover) { lines.push("\nKessler puts a copy on the table. The report about your brother. ‘The original went missing. Strange, isn't it?’"); e.d = (e.d || 0) + 8; e.g = (e.g || 0) - 5; }
+  svc("review", `Annual assessment ${turn().y}: ${okR && okI ? "excellent" : okR || okI ? "adequate" : "failed"}.`);
+  setEvCtx("annual assessment"); applyE(e); setEvCtx(""); save(); refresh();
+  modal(`<div class="stamp">BEURTEILUNG</div><div class="kicker">${esc(turn().label)}</div><h1>Annual assessment ${turn().y}</h1><div class="result">${esc(lines.join("\n"))}</div>${chips(e)}<button class="next" id="nx">Continue →</button>`,
+    m => m.querySelector("#nx").onclick = () => { closeModal(); if (S.promo) return showPromo(next); next(); }, { lock: true });
+}
+function checkOver() {
+  if (S.over) return true;
+  if (S.dossier >= 100) { finish("gearresteerd"); return true; }
+  if (S.gunst <= 0) { finish("overgeplaatst"); return true; }
+  return false;
+}
+
+
+export { maybeCase, matchesShown, newCase, clueText, ev, queueEvents, applyE, chips, watcher, fillW, sub, secLine, evView, brief, KIND, cardHead, openEvent, chooseEvent, showChoice, shredPicker, nextPending, spend, after, ACT, recruitChance, bestLever, EV_NEED, evScore, evidence, SEV_TAG, accuse, endTurn, teaser, advance, review, checkOver };

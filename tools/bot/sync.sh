@@ -9,8 +9,11 @@ if [ ! -f "$AKT/package/build/three.module.js" ]; then (cd "$AKT" && npm pack th
 rm -rf "$AKT/site" && mkdir -p "$AKT/site"
 cp -r "$REPO/index.html" "$REPO/css" "$REPO/js" "$REPO/assets" "$AKT/site/"
 cat >> "$AKT/site/js/game.js" <<'X'
-// --- testhaak (alleen in de testkopie) ---
-window.__akg = { get S() { return S; }, newGame, save, setMode, endTurn, closeModal, closeSheet, get coach() { return coachStep; }, guideTop, updateCoach, questDo, qStepOf,
-  questTeam: typeof questTeam === "function" ? questTeam : null };
+// --- testhaak (alleen in de testkopie): leest de live exports van de modules ---
+import * as __st from "./state.js"; import * as __tu from "./turn.js"; import * as __ru from "./rules.js";
+import * as __ui from "./ui.js"; import * as __db from "./dienstbuch.js"; import * as __qe from "./qengine.js";
+window.__akg = { get S() { return __st.S; }, newGame: __tu.newGame, save: __st.save, setMode: __ui.setMode, endTurn: __ru.endTurn,
+  closeModal: __ui.closeModal, closeSheet: __ui.closeSheet, get coach() { return __db.coachStep; }, guideTop: __db.guideTop,
+  updateCoach: __db.updateCoach, questDo: __qe.questDo, qStepOf: __qe.qStepOf, questTeam: __qe.questTeam || null };
 X
 echo "site klaar in $AKT/site"

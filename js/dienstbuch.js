@@ -1,0 +1,208 @@
+// ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
+import { TRAITS, TURNS, YOU_BORN, chapterOf } from "./data.js";
+import { CODE as MOL_CODE, blockNote } from "./mole.js";
+import { sfx } from "./audio.js";
+import { KEEPERS, QUESTS, qDef } from "./quest.js";
+import { IX, enterInterior, treffView } from "./interior.js";
+import { caseView, inboxView, openKader } from "./kartei.js";
+import { wayP } from "./map.js";
+import { follow, mainPending, qActive, qState, qStepOf, qVal, questDo, stAt, trackedPlace } from "./qengine.js";
+import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
+import { $, S, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
+import { closeModal, closeSheet, confirmEnd, modal, personView, rerender, setMode, sheet } from "./ui.js";
+
+// --- het Dienstbuch ---
+let dbTab = "auftrag";
+function openDienstbuch(tab) { if (!S) return; if (tab) dbTab = tab; sfx.paper(); sheet(dienstbuch); }
+function qCard(d, active) {
+  const s = qState(d.id), st = active && qStepOf(d.id), tracked = S.track === d.id;
+  const steps = d.steps.map((x, i) => (i < s.s || s.done) && !(s.short && i >= s.s) ? `<li class="ok">${esc(qVal(x.txt))}</li>` : i === s.s && !s.done ? `<li class="now">${esc(qVal(x.txt))}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
+  const sa = stAt(st);
+  const btns = !st ? "" : `<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
+  return `<div class="vorgang${tracked && active ? " tracked" : ""}${d.kind === "side" ? " side" : ""}"><div class="kicker">${esc(d.line)}${s.lapsed ? " · let go" : ""}</div><h3>${esc(d.title)}</h3><p class="mono dline">${esc(qVal(d.dienst))}${d.id === "t6" && S.flags.timesFalse ? " Zugriff 01.00." : ""}</p><ul class="qsteps">${steps}</ul>${btns}</div>`;
+}
+const CAND = ["katrin", "kessler", "pohl", "gerd"];
+function dienstbuch(el) {
+  const act = qActive(), done = QUESTS.filter(d => { const s = qState(d.id); return s && s.done; });
+  const tabs = [["auftrag", "Auftrag", act.filter(d => d.kind === "main").length + deskItems().length], ["neben", "Nebenvorgänge", act.filter(d => d.kind === "side").length], ["erledigt", "Erledigt", 0], ["akte", "Your file", 0]];
+  let body = "";
+  let gs = null;
+  if (dbTab === "auftrag") { gs = guideSections(); body = (act.filter(d => d.kind === "main").map(d => qCard(d, true)).join("") || `<p class="muted">No open orders this month. Kessler is pleased, or busy.</p>`) + gs.h; }
+  else if (dbTab === "neben") body = act.filter(d => d.kind === "side").map(d => qCard(d, true)).join("") || `<p class="muted">Nothing on the side. For now.</p>`;
+  else if (dbTab === "erledigt") body = done.slice().reverse().map(d => qCard(d, false)).join("") || `<p class="muted">Nothing closed yet.</p>`;
+  else {
+    const own = S.own || { clues: [] };
+    const known = CAND.filter(k => k !== "gerd" || (S.tunnel && (S.tunnel.gerdMet || S.tunnel.gerd)) || own.clues.some(c => c.who === "gerd"));
+    body = `<p class="who">Every officer has a Kaderakte. Kessler said so on your first day, smiling: ‘Even you, Genosse. Even me.’ Someone adds to yours that isn't Kessler's secretary. Pin what you notice here.</p>
+      ${known.map(k => { const cs = own.clues.filter(c => c.who === k); return `<div class="ownpin"><b>${esc(KEEPERS[k])}</b>${cs.length ? cs.map(c => `<p>${esc(c.txt)}<small> · ${esc(TURNS[c.t].label)}</small></p>`).join("") : `<p class="muted">Nothing noted.</p>`}</div>`; }).join("")}
+      <div class="kicker" style="margin-top:10px">Who writes about you?</div>
+      <div class="choices row">${known.map(k => `<button class="ch${own.guess === k ? " on" : ""}" data-g="${k}"><b>${esc(KEEPERS[k].split(" ").pop())}</b></button>`).join("")}</div>
+      <p class="muted small">${own.guess ? `Your guess: ${esc(KEEPERS[own.guess])}. ` : ""}Optional. You can change your mind until 1992.</p>`;
+  }
+  el.innerHTML = `<div class="kicker">${esc(turn().label)}</div><h2>Dienstbuch</h2><div class="dbtabs">${tabs.map(([k, l, n]) => `<button data-t="${k}" class="${k === dbTab ? "on" : ""}">${l}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div><div class="dbbody">${body}</div>`;
+  el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.click(); rerender(); });
+  el.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => follow(b.dataset.fw));
+  el.querySelectorAll("[data-do]").forEach(b => b.onclick = () => questDo(b.dataset.do));
+  el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); });
+  if (gs) {
+    el.querySelectorAll("[data-desk]").forEach(b => b.onclick = () => { closeSheet(); openEvent(gs.desk[+b.dataset.desk]); });
+    el.querySelectorAll("[data-free]").forEach(b => b.onclick = () => { const f = gs.free[+b.dataset.free]; if (f && f.go) f.go(); });
+    el.querySelectorAll("[data-end]").forEach(b => b.onclick = () => confirmEnd());
+  }
+}
+
+// ===================== F1: ÉÉN GIDS =====================
+// De strook onderaan toont altijd het bovenste punt van het Dienstbuch (tab Auftrag). Geen tweede systeem.
+// Volgorde: gevolgde Vorgang → open hoofdstap → zaken op je bureau → vrije tijd → einde van de maand.
+const DESK_L = { telefoon: "Telephone", dossier: "Report", gezin: "At home" };
+// een kaartje dat al als stap in een open Vorgang staat, hoort bij die Vorgang (niet los op het bureau)
+function questScene(q) {
+  if (q.src === "quest") return true;
+  if (q.src !== "story") return false;
+  const id = ev(q).id;
+  return qActive().some(d => { const st = qStepOf(d.id); return st && st.k === "story" && st.ev === id; });
+}
+const deskItems = () => S && S.queue ? S.queue.filter(q => !questScene(q)) : [];
+// vrije tijd: wat je tussen de missies kunt doen (bureaulaag), als korte zijklussen
+function freeItems() {
+  const o = [];
+  const unread = S.inbox.filter(i => !i.read).length;
+  if (unread) o.push({ t: `${unread} new report${unread > 1 ? "s" : ""}`, s: "Read what you found out.", go: () => { setMode("office"); sheet(inboxView); } });
+  if (S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length) o.push(IX && IX.kind === "flat" ? { t: "Search your flat", s: "Tap the objects in your flat to look for bugs." } : { t: "Something is wrong at home", s: "Search your flat: Kollwitzstraße 12, stairwell, your flat.", go: () => enterInterior("flat", "kollwitz") });
+  const lowIM = S.people.find(p => p.status === "im" && S.t - (p.lastTreff ?? S.t) > 2 && !S.used["t" + p.id]);
+  if (lowIM) o.push({ t: `Treff with IM „${lowIM.code}“`, s: "Has not seen you for a while. Loyalty is dropping.", go: () => treffView(lowIM) });
+  if (points() > 0) o.push({ t: `${points()} skill point${points() > 1 ? "s" : ""}`, s: "Spend them in your Kaderakte.", go: () => openKader() });
+  if (S.case && S.mk > 0) o.push({ t: "Case: find the culprit", s: `${S.case.turns} turn${S.case.turns > 1 ? "s" : ""} left.`, go: () => sheet(caseView) });
+  if (S.mk > 0) {
+    const lev = S.people.find(p => p.status === "vrij" && !p.family && !p.secretIM && Object.keys(p.known).some(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker"));
+    if (lev && imCount() < Math.min(rank().ims, S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
+    const arr = S.people.find(p => p.status === "vrij" && !p.family && evidence(p) && p.dis >= 30);
+    if (arr && S.mk >= 2 && S.res < S.quota.res) o.push({ t: `Evidence against ${arr.name}`, s: "An arrest counts as a result. Or let it go.", go: () => sheet(e => personView(e, arr)) });
+    o.push({ t: `${S.mk} manpower left`, s: "Observe someone in the district you don't know yet.", go: () => { closeSheet(); setMode("district"); } });
+  }
+  return o;
+}
+// F2: uitleg in de strook, één keer per mechaniek. Een stap kan met `help` een eigen regel geven.
+const HELP = {
+  story: "Something is waiting for you. Tap this strip to open it.",
+  go: "Tap this strip and an arrow shows the way. Thumb on the left half of the screen to walk, drag on the right to look around.",
+  talk: "Walk there. Whoever you are meeting speaks to you when you arrive.",
+  tap: "People with a name above their head can be tapped. Get close and tap the name.",
+  card: "Walk there. What happens next happens when you arrive.",
+  office: "Tap the typewriter on your desk.",
+  phone: "Tap the ringing telephone on your desk.",
+  listen: "Voices drift past and fade. Tap the ones that matter; wrong ones count against you.",
+  search: "Tap a spot to search it. Leave when you have found enough.",
+  night: "A night at the window. The clock runs; what you do, and when, decides how it ends.",
+  shadow: "Stay close and you may be seen. Hang back and you may lose them.",
+  drop: "Leave it at the agreed place and walk on.",
+  tapes: "Type a word, or tap one you have already found. The index shows what was recorded under it.",
+};
+function helpKey(st) { return st.hk || (st.office ? "office" : st.phone ? "phone" : st.tap ? "tap" : st.k); }
+function helpFor(st) { const k = helpKey(st); return S.helpSeen && S.helpSeen[k] ? null : (st.help || HELP[k] || null); }
+// het bovenste punt van de gids
+function guideTop() {
+  if (!S || S.over) return null;
+  const tid = S.track && qStepOf(S.track) ? S.track : (mainPending() || {}).id;
+  if (tid) {
+    const d = qDef(tid), s = qState(tid), st = qStepOf(tid);
+    const h = helpFor(st);
+    return { kind: "quest", id: tid, text: `<span class="step">${d.kind === "main" ? "Auftrag" : "Nebenvorgang"} ${s.s + 1}/${d.steps.length}</span> ${esc(qVal(st.txt))}${h ? `<span class="chelp">${esc(h)}</span>` : ""}`, go: () => follow(tid),
+      target: world.getMode() !== "office" ? null : st.office ? '#labels [data-id="o:typemachine"]' : st.phone ? '#labels [data-id="o:telefoon"]' : null };
+  }
+  const q = deskItems()[0];
+  if (q) { const e = ev(q); return { kind: "desk", q, text: `<span class="step">On your desk</span> <b>${esc(DESK_L[e.via] || "Report")}:</b> ${esc(e.title)}`, go: () => openEvent(q), target: e.via === "telefoon" && world.getMode() === "office" ? '#labels [data-id="o:telefoon"]' : null }; }
+  const f = freeItems();
+  if (f.length) return { kind: "free", text: `<span class="step">Free time</span> Orders done. <b>${esc(f[0].t)}</b>${f.length > 1 ? ` and ${f.length - 1} more` : ""}. Tap to choose.`, go: () => openDienstbuch("auftrag") };
+  return { kind: "end", text: "<span class=\"step\">Month done</span> Tap here to end the turn.", go: () => confirmEnd(), target: "#navEnd" };
+}
+// Dienstbuch, tab Auftrag: onder de hoofdmissies de zaken op je bureau en de vrije tijd
+function guideSections() {
+  const desk = deskItems(), free = freeItems();
+  let h = "";
+  if (desk.length) h += `<div class="kicker dbsec">On your desk</div>` + desk.map((q, i) => { const e = ev(q); return `<button class="act dbrow" data-desk="${i}"><b>${esc(e.title)}</b><span>${esc(DESK_L[e.via] || "Report")}</span></button>`; }).join("");
+  if (free.length) h += `<div class="kicker dbsec">Free time</div>` + free.map((f, i) => `<button class="act dbrow" data-free="${i}"${f.go ? "" : " disabled"}><b>${esc(f.t)}</b><span>${esc(f.s)}</span></button>`).join("");
+  h += `<button class="next ghost" data-end="1">End the month</button>`;
+  return { h, desk, free };
+}
+
+// F2b: paneel nooit onder de infobalk of de strook; meet de onderkant van wat er bovenaan staat
+function fitSheet() {
+  if (!document.body.classList.contains("sheet-open")) return;
+  let top = 0;
+  for (const id of ["hud", "coach"]) { const e = document.getElementById(id); if (e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden") top = Math.max(top, e.getBoundingClientRect().bottom); }
+  document.documentElement.style.setProperty("--sheetTop", Math.round(top) + "px");
+}
+addEventListener("resize", fitSheet);
+let coachStep = null;
+function updateCoach() {
+  const el = $("#coach"); if (!el) return;
+  coachStep = guideTop();
+  // baken + gele pijl: gekozen route, anders de plek van de gevolgde stap
+  const qp = !wayP ? trackedPlace() : null;
+  const tgt = wayP ? { x: wayP.x, z: wayP.z } : qp ? { x: qp.x, z: qp.z } : null;
+  if (world && world.beacon) world.beacon(tgt);
+  if (world && world.pointer) world.pointer(tgt, wayP ? wayP.label : qp ? qp.label : "");
+  if (!coachStep || $("#title").classList.contains("open")) { el.className = ""; fitSheet(); return; }
+  el.className = "show " + coachStep.kind;
+  el.innerHTML = `<div class="ct">${coachStep.text}</div><span class="arr">›</span>`;
+  fitSheet();
+}
+setInterval(() => {
+  document.querySelectorAll(".coachT").forEach(e => e.classList.remove("coachT"));
+  if (coachStep && coachStep.target && !$("#modal").classList.contains("open")) { const t = document.querySelector(coachStep.target); if (t) t.classList.add("coachT"); }
+}, 300);
+
+function showIntro() {
+  const C = chapterOf(S.t), T = turn();
+  const fam = C.n === 1 ? "You are single and live in your parents' old flat at <b>Kollwitzstraße 12</b>. Your brother <b>Thomas</b> studies engineering." : C.n === 2 ? "You live with <b>Katrin</b> and your baby son <b>Jens</b>. Your brother <b>Thomas</b> is an engineer." : "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is seven.";
+  const pages = [
+    [`Akte ${C.roman} · ${C.title}`, "", `East Berlin, ${T.label}. You are a <b>${rank().id}</b> of the Stasi, ${T.y - YOU_BORN}, at the <b>${S.ch === 1 ? "MfS district office, Prenzlauer Berg" : "Kreisdienststelle Prenzlauer Berg"}</b>. Your chief: <b>${C.chief}</b>.\n\n${fam}`],
+    ["How to play", "", "Follow the <b>strip at the bottom</b>. Tap it to go to your next step; the first time something new comes up, it explains it.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested."],
+  ];
+  let i = 0;
+  const draw = () => {
+    const [h, ic, txt] = pages[i];
+    modal(`<div class="kicker">Einweisung ${i + 1}/${pages.length}</div><h1>${h}</h1><div class="result">${txt}</div>
+      <div class="dots">${pages.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
+      <button class="next" id="nx">${i < pages.length - 1 ? "Next" : "Play"}</button>${i === 0 ? '<button class="next ghost" id="sk">Skip</button>' : ""}`, m => {
+      m.querySelector("#nx").onclick = () => { if (i < pages.length - 1) { i++; draw(); } else { closeModal(); updateCoach(); } };
+      const sk = m.querySelector("#sk"); if (sk) sk.onclick = () => { closeModal(); updateCoach(); };
+    }, { lock: true });
+  };
+  draw();
+}
+
+function explainMeters() {
+  modal(`<h1>The meters</h1><div class="result"><b class="cg">Favour</b>: how pleased Kessler is. At 0 you are dismissed.
+<b class="cc">Conscience</b>: drops when you harm people. Decides your ending.
+<b class="cd">Suspicion</b>: how suspect you yourself are. At 100 you are arrested.
+<b class="cm">Manpower</b> (MP): actions per turn. What you don't use is lost.
+<b>Annual target</b>: what Kessler wants to see by the end of the year. Meet it and you are promoted.</div><button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = closeModal);
+}
+
+// R5: HA XX beschermt de mol, maar ook een lokvogel. Het telefoontje zegt niet waarom.
+function moleBlock(p) {
+  if (!p.haxxSeen) { p.haxxSeen = true; addLog(p, "HA XX: hands off"); blockNote(S, p, turn().y); applyE({ xp: 10 }); save(); }
+  sfx.bad && sfx.bad();
+  modal(`<div class="callhd"><i class="led"></i><span>On the line</span><b>Hauptabteilung XX</b></div><h1>Hands off</h1><div class="result">The phone rings before you finish the form. ‘Leave ${esc(p.name)} alone, ${esc(rank().id)}. We have an interest. Don't ask what kind.’</div><button class="next" id="nx">Hang up</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); rerender(); }, { kind: "call" });
+}
+function susCount(p) { return Object.keys(p.known).filter(t => p.known[t].s === "zeker" && TRAITS[t] && (TRAITS[t].sev || 0) > 0).length; }
+function personAdvice(p) {
+  if (p.secretIM) return "Someone above you protects this person.";
+  if (p.known.mol) return "IM „" + MOL_CODE + "“ of HA XX. Untouchable.";
+  if (p.haxxSeen) return "HA XX has an interest. Untouchable.";
+  if (p.status === "im") return p.known.dubbel ? "Double agent. Drop them." : p.lies ? "Has lied to you. Distrust the reports." : "Reports every turn. You can give an assignment.";
+  if (!free(p)) return "Beyond your reach.";
+  const levs = Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker");
+  const unconf = Object.keys(p.known).filter(t => p.known[t].s === "IM").length;
+  if (evidence(p)) return "<b>Enough evidence</b> to arrest.";
+  if (levs.length && p.status === "vrij" && !p.family) return `<b>Leverage</b>: ${esc(trLabel(levs[0]).toLowerCase())}. Good time to recruit.`;
+  if (unconf) return `${unconf} informer claim${unconf > 1 ? "s" : ""} unchecked. <b>Observe</b>.`;
+  if (!Object.keys(p.known).length) return "Blank file. <b>Observe</b> first.";
+  if (evScore(p) > 0) return `Evidence ${evScore(p)}/${EV_NEED}. Not enough yet.`;
+  return "An ordinary citizen, so far.";
+}
+
+
+export { dbTab, openDienstbuch, qCard, CAND, dienstbuch, DESK_L, questScene, deskItems, freeItems, HELP, helpKey, helpFor, guideTop, guideSections, fitSheet, coachStep, updateCoach, showIntro, explainMeters, moleBlock, susCount, personAdvice };
