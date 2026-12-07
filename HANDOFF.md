@@ -98,9 +98,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `carry` bewust nergens aan (besluit 7 dec): alle bestaande zijmissies hangen aan hun jaar (brief van 1962, bananen 1976, flat leeg sinds 1975, verhaalscènes van HA XX). Tussen de Aktes zitten 14 en 6 jaar; doorlopen breekt de geschiedenis. Alternatief: bij de Akte-overgang per onafgemaakte zijmissie één regel „what became of it“ in het tussenstuk (schrijven + historicus-pass).
 - Briefing: open zijmissies als „Waiting“ (max. 3, daarna „…and n more, none of them has a deadline“). Maandrapport: fate-tekst „No deadline“ / „Last month of this Akte“.
 
+## Sporen bij huiszoeking (7 dec, branch `fase-traces`, nog niet in `main`)
+- Kaartveld `trace: { find, e, more }` in `QEV` (quest.js); `evView` (rules.js) voegt bij `S.tunnel.traces[find]` de regel toe en telt `e` op bij elke keuze (chips tonen het).
+- Zes kaartjes: t5 (Thomas, fam −3), u2 (Kessler, g −2 d +2), vol2c (Kaufhalle, bu −2), brandt (d +2), v2 (archivaris, fu +5 d +2), v4 (Katrin, fam −3). Historicus-pass: alles ok.
+- Getest: evView met/zonder sporen, geen fouten; bot I/II/III 40 beurten.
+
 ## Volgende fase
 1. Sam speelt de 3D-acties, het kantoor en de minikaart op de iPhone en geeft feedback.
-2. Gevolg van sporen bij huiszoeking (`S.tunnel.traces`) in de missies schrijven (schrijfbijbel + historicus-pass).
+2. `fase-traces` naar `main` (na akkoord Sam).
 3. F5.6 formulier op tijd; *25 metres*, *Cocci* (gebruikt `lead`, `measure`, `photo`, `form`) en *The cast* schrijven + historicus-pass.
 4. Na F5: **fase G (graphics)**, plan in ROADMAP (G1 licht + G2 nabewerking eerst; three.js blijft).
 5. Routes voor `kid`/`fuchs` (Hochbahn ligt buiten de loopgrens x ±37: grens verruimen of route aanpassen).

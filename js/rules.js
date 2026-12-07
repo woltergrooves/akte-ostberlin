@@ -106,7 +106,10 @@ function evView(e, q) {
       if (tw.choices) choices = [...choices, ...tw.choices];
     }
   }
-  const more = e.more ? e.more(S) : "";   // R4: verwijzing naar wat je in een eerder hoofdstuk deed
+  // R4: verwijzing naar wat je in een eerder hoofdstuk deed. F5: sporen van een geheime huiszoeking (S.tunnel.traces) → iemand merkt het
+  const tr = e.trace && ((S.tunnel || {}).traces || {})[e.trace.find];
+  const more = [e.more ? e.more(S) : "", tr ? e.trace.more : ""].filter(Boolean).join("\n\n");
+  if (tr) choices = choices.map(c => { const m = { ...(c.e || {}) }; for (const k in e.trace.e) m[k] = (m[k] || 0) + e.trace.e[k]; return { ...c, e: m }; });
   if (more) { text += "\n\n" + more; if (short) short += "\n\n" + more; }
   text = sub(text, ctx);
   if (e.via === "dossier" || q.src === "sat" || text.length <= 320) short = text;

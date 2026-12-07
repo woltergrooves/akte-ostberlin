@@ -388,6 +388,7 @@ export const QEV = {
       { t: "Drink and go", d: "It tastes of roasted barley.", e: { fam: 1 }, r: "‘You work too hard, Genosse,’ he says at the door. He would know." },
     ] },
   t5: { id: "t5", via: "gezin", person: "thomas", title: "The patrol times", who: "Thomas, your brother, 25",
+    trace: { find: "cellar", e: { fam: -3 }, more: "‘Somebody's been in the cellar at number nine. Nothing taken. Everything an inch to the left.’ He looks at your shoes, which are clean." },
     text: "Thomas, very calm, which is worse. ‘They left that boy on Zimmerstraße for an hour. I need the patrol times behind number nine. Not the plan, just the times. You can say no. Then don't ask me anything ever again.’",
     choices: [
       { t: "Give him the times", d: "The real ones.", e: { c: 6, d: 10 }, flag: "timesTrue", fx: S => { tw(S).times = "true"; }, r: "He copies them onto a cigarette paper and eats the paper. ‘Old habit,’ he says. He has no old habits." },
@@ -494,6 +495,7 @@ export const QEV = {
       { t: "Promise to ring him", d: "From the office. Once.", e: { fam: 1 }, fx: S => clue(S, "pohl3", "pohl", isK(S, "pohl") ? "1976: Pohl got a telephone within a week, after eight years on the list. Two men from the Post." : "1976: Pohl has been on the list for a telephone since 1968. Still nothing."), r: "{Y}" },
     ] },
   u2: { id: "u2", via: "dossier", title: "Ten to four", who: "Kessler's bottom drawer",
+    trace: { find: "folder", e: { g: -2, d: 2 }, more: "Kessler keeps that drawer the way he keeps his Skat scores, and something in it has moved." },
     text: "The grey folder is thin: your report, a post-mortem, a list of names. Kessler's meeting ends at four. It is ten to. Somewhere in the building a typewriter stops, and starts again.",
     choices: [
       { t: "Type out a copy", d: "Twenty minutes' work. Ten left.", e: { c: 3, d: 8 }, flag: "folderCopy", fx: S => { tw(S).copy = true; }, r: "You type it out in nine minutes, with two mistakes you leave in. At home, the copy goes behind the boiler." },
@@ -517,6 +519,7 @@ export const QEV = {
     text: "Forty people, one door. The woman in front of you says Tuesday, six o'clock, the back door, a Wartburg with a tarpaulin. The man behind says the Wartburg belongs to someone ‘high up’. Nobody says how high.",
     choices: [{ t: "Go round the back", d: "The storeroom door is ajar.", e: {}, r: "The back door has a padlock that is only for show. In this district, most of them are." }] },
   vol2c: { id: "vol2c", via: "dossier", title: "Thirty-six boxes", who: "The Kaufhalle storeroom",
+    trace: { find: "store", e: { bu: -2 }, more: "By Wednesday the storeroom has a second padlock. The manager tells the queue it was the two pensioners from the square. They do not deny it." },
     text: "The manager's list, in biro: ‘Bückware, Tuesday. SED district office 12. Poliklinik 6. Sports club 6. Kreisdienststelle MfS 12.’ Your own office. Kessler's secretary collects them on Wednesdays. You've eaten some.",
     choices: [
       { t: "Close the ring", d: "Including your own office.", e: { g: -4, c: 4 }, flag: "bananaClosed", r: "All forty-eight boxes go on the shelf. The queue reaches the tram stop. Kessler's secretary doesn't speak to you until Christmas." },
@@ -565,6 +568,7 @@ export const QEV = {
       { t: "Say nothing", d: "Drink the Kaffee-Mix.", e: { d: 2 }, flag: "childSilent", fx: S => { tw(S).told = "none"; }, r: "‘Then I'll keep asking,’ {N} says, and leaves the cup on the bench, full." },
     ] },
   brandt: { id: "brandt", via: "gezin", person: "brandt", title: "Brandt's flat", who: "Dieter Brandt, mechanic",
+    trace: { find: "brandt", e: { d: 2 }, more: "He looks round his kitchen, then at you. ‘Next time knock. I'd have made coffee. Real coffee, for a guest.’" },
     text: "Dieter Brandt, on the stairs with a bucket of plaster. ‘I pay the rent. They take it. Every month since 1975. In any other country that's a contract.’ He puts the bucket down. ‘In this one it's a crime with receipts.’",
     choices: [
       { t: "Evict him", d: "The KWV wants its flat back.", e: { g: 3, c: -2 }, r: "The KWV gives the flat to a family off the list. They find it tiled, painted and plumbed, and send Brandt a bottle of Rotkäppchen, anonymously." },
@@ -648,6 +652,7 @@ export const QEV = {
       { t: "Report the Western paint", d: "Somebody had a Westpaket.", e: { g: 2, c: -3 }, fx: S => { tw(S).house = "rep"; }, r: "The tin goes on file. The white stays on the walls. Nobody can unpaint a stairwell, not even Abteilung M." },
     ] },
   v2: { id: "v2", via: "dossier", title: "The signature", who: "Leutnant R. Fuchs, JHS Potsdam",
+    trace: { find: "archive", e: { fu: 5, d: 2 }, more: "The archivist counts the pages back in and finds two out of order. She writes the time on her lending slip. Slips go to whoever asks." },
     text: "The request is typed on college paper, perfectly centred. Thesis: ‘Hostile tunnel operations on the Berlin state border, 1961–64, and their prevention’. Reason for access: ‘Exemplary case.’ Under that, a dotted line for you.",
     choices: [
       { t: "Sign it", d: "A thesis is a thesis.", e: { g: 3, fu: -10 }, fx: S => { tw(S).v2 = "signed"; }, r: "Fuchs has the box for a fortnight. He returns it a day early, with a thank-you note for the archivist and none for you." },
@@ -700,6 +705,7 @@ export const QEV = {
       { t: "Close the complaint", d: "‘Noise. No findings.’", e: { c: 3, g: -1 }, fx: S => { tw(S).hoa = "closed"; }, r: "‘No findings,’ you write. The machines start again at ten. The neighbour who complained buys a pair in October." },
     ] },
   v4: { id: "v4", via: "gezin", title: "The capsule", who: "Your own flat",
+    trace: { find: "flat", e: { fam: -3 }, more: "At five Katrin stops in the doorway, coat on, and looks at the room for a long time. Then she takes the coat off." },
     text: "A capsule the size of a thumbnail, in your own wall socket. Abteilung 26 doesn't put these in without an order, and somebody signed for your living room. Katrin will be home at five.",
     choices: [
       { t: "Leave it in", d: "Talk for the microphone.", e: { d: -4, fam: -3 }, fx: S => { tw(S).v4 = "left"; }, r: "From now on you talk about the weather at home. Katrin notices on the second day. She doesn't ask. She talks about the weather too." },
