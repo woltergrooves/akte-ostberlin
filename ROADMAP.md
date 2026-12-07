@@ -4,7 +4,7 @@ Opgeschoond op 6 dec 2026, aangevuld 7 dec (fase F, W, L). Richting: `claude/akt
 
 Werkwijze: elke fase een eigen branch, daarna `--ff-only` in `main`. `main` is altijd speelbaar. Elke push naar `main` gaat live op Vercel (alleen de hoofdlink).
 
-Volgorde (Sam, 7 dec): **F0 naar main → F3 → F4 → F5 → Q3 afmaken → W1–W6 → L1–L6**, daarna Q4–Q9.
+Volgorde (Sam, 7 dec): **F0 naar main → F3 → F4 → F5 → G (graphics) → Q3 afmaken → W1–W6 → L1–L6**, daarna Q4–Q9.
 
 ---
 
@@ -36,6 +36,19 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 - **F5** — missie-acties in 3D (`js/ops.js`, opzet `F5-OPZET.md`) + grappige zijmissies op echte gevallen.
   - **F5.1 schaduwen — LIVE (7 dec, `main` 4f0145e).** `postman` in 3D (route Kollwitzplatz → Knaackstr. → Sredzkistr. → Rykestr. → Wörther Str. → Prenzlauer Allee → Kaufhalle), meters *Sight*/*Suspicion*, omkijken + dekkingszones, hoed → pet. `kid`, `fuchs`, `vols` nog kaartje (route buiten de speelwijk of nog niet uitgezet).
   - F5.2 afgeven/hond · F5.3 afluisteren · F5.4 zoeken · F5.5 opmeten/foto · F5.6 formulier.
+
+
+## Fase G: graphics (wens Sam, 7 dec), na F5, vóór Q3
+Besluit: **three.js blijft** (Unity/Unreal/Godot draaien slecht of niet in Safari op iPhone; Babylon/PlayCanvas = alles herbouwen voor weinig winst). Winst halen uit licht, nabewerking en betere `.glb`-modellen. Per stap: screenshots vóór/na op vaste plekken (kantoor, Kollwitzplatz, Bernauer Straße, nacht/regen), bot I/II/III, en meten op 390×844.
+
+- **G1 · Licht** (grootste winst, klein werk): HDRI-omgeving (Poly Haven, CC0) per dagdeel, ACES-tonemapping, nette sRGB-kleuren, zachtere schaduwen die de speler volgen. Binnenruimtes eigen lichtsetting (TL in het kantoor, gloeilamp thuis).
+- **G2 · Nabewerking per Akte**: filmkorrel, vignet, kleurfilter als ORWO-film (1961 koel en hard, 1976 warm en verbleekt, 1989 grauw). Eén pass in de bestaande `postMat`, geen extra kosten.
+- **G3 · Straatmeubilair en voorwerpen** (`.glb`, CC0: Quaternius, Kenney; Sketchfab alleen met passende licentie): lantaarnpalen, bankjes, kiosk, Litfaßsäule, telefooncel, kartotheekkast, bandrecorder, RFT-televisie, Ikarus-bus. **Historicus-pass**: niets wat er in dat jaar niet stond.
+- **G4 · Figuren**: eigen figuren voor Kessler, Fuchs, Katrin, Thomas; postbode in Deutsche Post-uniform, Vopo, Pioniere per Akte. Basis Quaternius + `wardrobe.js`.
+- **G5 · Gevels**: Altbau met grauwe pleister en kogelgaten van 1945, Plattenbau (WBS 70) met naden en balkons; per Akte meer of minder verval.
+- **G6 · Prestaties**: textures als KTX2, minder draw calls (samenvoegen), budget per scène; instelling *Graphics: high / low* voor oudere iPhones.
+
+Volgorde: G1 + G2 samen (één stap), dan G3, G4, G5; G6 loopt mee bij elke stap.
 
 ---
 

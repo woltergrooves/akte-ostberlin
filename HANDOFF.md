@@ -72,5 +72,6 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 ## Volgende fase
 1. Sam speelt `postman` op de iPhone en geeft feedback.
 2. F5.2 afgeven/ophalen + hond (hergebruikt de volgcode van de stoet in `ops.js`). Daarna afluisteren → zoeken → opmeten/foto → formulier.
-3. Routes voor `kid`/`fuchs` (Hochbahn ligt buiten de loopgrens x ±37: grens verruimen of route aanpassen).
+3. Na F5: **fase G (graphics)**, plan in ROADMAP (G1 licht + G2 nabewerking eerst; three.js blijft).
+4. Routes voor `kid`/`fuchs` (Hochbahn ligt buiten de loopgrens x ±37: grens verruimen of route aanpassen).
 4. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
