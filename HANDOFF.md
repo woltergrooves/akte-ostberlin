@@ -15,8 +15,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Wens Sam (7 dec)**: zijmissies = echte missies met vaste cast en spel in 3D. **Alles moet historisch kloppen.** Eerst het fundament (fase F, `claude/akte-fundament.md`), daarna Q3 afmaken.
 
 ## Branches (7 dec)
-- `main` = `4f0145e` (F0 + F3 + F4 + F5.1 live). Vercel READY.
-- `fase-F5` (vanaf main): opzet in `F5-OPZET.md` (projectkopie `claude/akte-f5-opzet.md`) + F5.1 (nu ook op `main`) + **F5.2 (`9f6800b`, nog niet op `main`; wacht op akkoord Sam)**.
+- `main` = `8c29907` (F0 + F3 + F4 + F5.1 + F5.2 live). Vercel READY.
+- `fase-F5` (vanaf main): F5.1 + F5.2 (live) + **F5.3, F5.4, F5.5 + maandrapport-fix (`2f890de`, nog niet op `main`; wacht op akkoord Sam)**.
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -69,15 +69,22 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Schaduwen: alleen `postman` heeft een route; `kid`/`fuchs`/`vols` vallen terug op het kaartje.
 - Getest: bot I/II/III tot het einde zonder fouten; `node tools/bot/ops.mjs` (390×844, piloot) → *Unseen*, *Give up* → *Lost*, geen fouten; terugvalkaartje zonder force-vlag.
 
-## F5.2 (GEBOUWD 7 dec, `fase-F5` 9f6800b, nog niet live)
+## F5.2 (LIVE 7 dec, `main` 8c29907)
 - Afgeven in 3D voor `spandau` en `vol3b` (Kollwitzplatz); `vol4b` blijft kaartje. Hond los (Lotte II haalt de koffie) en aan de lijn (`lead`, voor *Cocci*, nog geen missie). Details: `F5-OPZET.md` → *Stand F5.2*.
 - Wereld: `PL.pose`/`PL.y` in `world.js`, `sit`-clip, plein met poortjes + banken + prullenbakken (`landmarks.js`), `wardrobe.js` `HELD` (parcel/packet/jar/paper).
 - Getest: bot I/II/III (40 beurten, KEEP+TEAM) tot het einde zonder fouten; `ops.mjs` postman → *Unseen*, spandau en vol3b → kaartje, lead → win; *Give up* netjes.
 
+## F5.3–F5.5 + maandrapport (GEBOUWD 7 dec, `fase-F5` 2f890de, nog niet live)
+- **Afluisteren** (alle vier LISTEN) en **zoeken** (alle negen SEARCH) binnen in eerste persoon: `js/opsroom.js` (`EARS`, `ROOMS`, `listen`, `search`). Geheime huiszoeking: foto eerst, alles terugleggen, sporen → `S.tunnel.traces[find]` (+ toast; echt gevolg in missies nog schrijven).
+- **Opmeten/foto**: `js/opsmeasure.js` (`measure`, `photo`), nog geen missie.
+- Wereld: `world.opsCtx()` + `M`, `room`, `roomLive`, `enterRoom`, `leaveRoom`, `roomStart`, `roomCols`, `fp`, `ground`; ops-ticks ook binnen. `interiors.js`: kind `op` (`OPROOM`, `PROP`), `figure` geëxporteerd. Details: `F5-OPZET.md` → *Stand F5.3–F5.5*.
+- **Maandrapport** (wens Sam): keuze per Vorgang was wel los, maar niet zichtbaar; nu ■/□ + donkere knop, in-place (scrollstand blijft), teller „n of m to be reported“, en per Vorgang een samenvatting: opdracht (`dienst`) + wat je deed (`S.quests[id].log`, via `qNote`: keuzes in kaartjes, afluisteren, zoeken, schaduwen).
+- Getest: bot I/II/III (40 beurten, KEEP+TEAM) zonder fouten; `ops.mjs` alle listen:/search:-finds + measure + photo → klaar, *Give up* netjes, geen fouten; maandrapport-test met 3 Vorgänge (alle drie los te kiezen).
+
 ## Volgende fase
-1. Sam speelt `postman` op de iPhone en geeft feedback.
-2. Akkoord Sam → F5.2 `--ff-only` naar `main`, push, Vercel READY. Sam speelt `spandau`/`vol3b` (Akte II) op de iPhone.
-3. F5.3 afluisteren (`listen`), daarna zoeken → opmeten/foto → formulier. *Cocci* schrijven (schrijfbijbel + historicus-pass) gebruikt `lead`.
+1. Sam speelt op de iPhone: `spandau`/`vol3b` (live) en geeft feedback; daarna akkoord voor F5.3–F5.5 → `--ff-only` naar `main`, push, Vercel READY.
+2. Gevolg van sporen bij huiszoeking (`S.tunnel.traces`) in de missies schrijven (schrijfbijbel + historicus-pass).
+3. F5.6 formulier op tijd; *25 metres*, *Cocci* (gebruikt `lead`, `measure`, `photo`, `form`) en *The cast* schrijven + historicus-pass.
 4. Na F5: **fase G (graphics)**, plan in ROADMAP (G1 licht + G2 nabewerking eerst; three.js blijft).
 5. Routes voor `kid`/`fuchs` (Hochbahn ligt buiten de loopgrens x ±37: grens verruimen of route aanpassen).
 6. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
