@@ -24,6 +24,8 @@ export const PLACES = {
   kplatz: { x: -19, z: 2.6, label: "Kollwitzplatz, the bench" },
   lychener: { x: -28.5, z: -15.6, label: "Lychener Straße 40" },
   konsum: { x: 9.5, z: -6.1, label: "The shop" },
+  // Q3
+  wohnheim: { x: 19, z: -15.6, label: "Wohnheim, Dimitroffstraße" },
 };
 
 const pick2 = S => (S.seed || 0) % 2;
@@ -56,6 +58,14 @@ export function kidOf(S) {
   return d === "Horst Wendt" ? "monika" : d === "Achim Lenz" ? "sabine" : t.path === "B" && d === "Bernd Kalinke" ? "peterW" : "peterE";
 }
 const kidN = S => KID[kidOf(S)].N;
+// Q3: het kind in 1983 (volwassen), plek en naamkaartje
+const KID3 = {
+  monika: { at: "kplatz", fig: "fig_burgeres", who: "Monika Wendt, 29" },
+  peterE: { at: "kplatz", fig: "fig_burger", who: "Peter Brenner, 22" },
+  peterW: { at: "bernauer", fig: "fig_burger", who: "Peter Brenner, 22, from West Berlin" },
+  sabine: { at: "kplatz", fig: "fig_burgeres", who: "Sabine Lenz, 20" },
+};
+const kid3 = S => KID3[kidOf(S)];
 
 // ---------- de Vorgänge ----------
 export const QUESTS = [
@@ -210,6 +220,92 @@ export const QUESTS = [
       { k: "story", ev: "alex77", txt: "The Volkspolizei is on the line about Alexanderplatz." },
       { k: "card", ev: S => "u6" + kidOf(S), office: true, txt: "Go through the lists (typewriter, office)." },
       { k: "card", ev: "u6box", auto: true, txt: "Kessler is packing a box." },
+    ] },
+  // ================ AKTE III · Akte Tunnel, derde deel (Q3) ================
+  { id: "v1", kind: "main", line: "Akte Tunnel", from: "1983-mrt", title: "Return address",
+    dienst: S => `Private. A message at the front desk, in a hand you know: ‘Someone from Potsdam asked about 1962. ${S.tunnel && S.tunnel.kid === "peterW" ? "The sign." : "The bench."}’`,
+    tease: "Somebody from Potsdam has been reading old files. Somebody else wants you to know.",
+    steps: [
+      { k: "story", ev: "intro3", txt: "Kessler is on the line." },
+      { k: "talk", at: S => kid3(S).at, fig: S => kid3(S).fig, who: S => kid3(S).who, ev: "v1", txt: S => kidOf(S) === "peterW" ? "Go to Bernauer Straße, to the sign that says Grenzgebiet." : "Go to the bench by the sandpit, Kollwitzplatz." },
+    ] },
+  { id: "hn1", kind: "side", line: "The golden house number", from: "1984-mrt", title: "Mach mit!",
+    dienst: "Private. Kollwitzstraße 12 has entered ‘Mach mit!’. Volunteers wanted for Saturday. You have been volunteered.",
+    steps: [
+      { k: "card", at: "home", ev: "hn1", opt: true, txt: "Go home. Frau Krautz is on the stairs with a clipboard." },
+      { k: "search", at: "home", find: "paint", opt: true, txt: "The house has no green paint. Search the cellars." },
+      { k: "card", ev: "hn1b", auto: true, txt: "Saturday. The stairwell." },
+    ] },
+  { id: "v2", kind: "main", line: "Akte Tunnel", from: "1984-sep", title: "Diplomarbeit",
+    dienst: "Abt. XII: Leutnant R. Fuchs, JHS Potsdam, asks to borrow archive box 1977/0412 for a thesis. Your signature.",
+    tease: "A request from Potsdam for the morning, with an archive number you know by heart.",
+    steps: [
+      { k: "search", find: "archive", go: "Go down to Abteilung XII", txt: "Read the box first. Abteilung XII, the reading room, one hour." },
+      { k: "card", ev: "v2", auto: true, txt: "Sign the request, or don't." },
+    ] },
+  { id: "vol4", kind: "side", line: "The Volunteers", from: "1985-sep", title: "Preserved",
+    dienst: "Citizens Grabowski and Mundt deliver ‘evidence’ to the front desk in a jam jar. The desk officer won't touch it.",
+    steps: [
+      { k: "talk", at: "kplatz", fig: "fig_vrouw", who: "Frau Grabowski, Herr Mundt and Lotte III", ev: "vol4", opt: true, txt: "They are on the bench, waiting for you. They have been waiting since 1962." },
+      { k: "drop", at: "mfs", ev: "vol4b", item: "a jam jar, sealed", opt: true, txt: "Take the jar to the office. The cellar, where the jars are kept." },
+    ] },
+  { id: "hn2", kind: "side", line: "The golden house number", from: "1986-sep", title: "The jury",
+    cond: S => (S.quests.hn1 || {}).done && !(S.quests.hn1 || {}).short,
+    dienst: "Private. The district jury of ‘Mach mit!’ inspects Kollwitzstraße 12 on Saturday. Frau Krautz asks you to ‘be visible’.",
+    steps: [{ k: "listen", at: "home", find: "jury", ev: "hn2", opt: true, txt: "Stand on the landing and listen to the jury." }] },
+  { id: "v3", kind: "main", line: "Akte Tunnel", from: "1987-mrt", title: "Exemplary case",
+    dienst: "Oberleutnant Fuchs asks for ‘a quiet word, comrade to comrade’. Your office, after six.",
+    steps: [
+      { k: "story", ev: "fuchs", txt: "Kessler introduces the new man." },
+      { k: "talk", at: "mfs", fig: "fig_burger", who: "Oberleutnant Fuchs", ev: "v3", txt: "After six. Fuchs is waiting in your office." },
+      { k: "shadow", find: "fuchs", auto: true, opt: true, txt: "Follow Fuchs when he leaves." },
+    ] },
+  { id: "vol5", kind: "side", line: "The Volunteers", from: "1987-jun", title: "Unter den Linden",
+    dienst: "Volkspolizei, Unter den Linden: two pensioners and a dachshund detained by the Gate. They gave your name.",
+    steps: [{ k: "card", ev: "vol5", opt: true, go: "Take the S-Bahn", txt: "Fetch them from the Volkspolizei on Unter den Linden." }] },
+  { id: "hv1", kind: "side", line: "Contract workers", from: "1987-sep", title: "Two hundred pairs",
+    dienst: "Wohnheim Dimitroffstraße: sewing machines at night in rooms let to Vietnamese contract workers. Check.",
+    steps: [
+      { k: "search", at: "wohnheim", find: "hoa", opt: true, txt: "Go to the Wohnheim in Dimitroffstraße, fourth floor, room 412." },
+      { k: "card", ev: "hv1", auto: true, txt: "Nguyen Thi Hoa comes back from the late shift." },
+    ] },
+  { id: "v4", kind: "main", line: "Akte Tunnel", from: "1988-jan", title: "Your own line",
+    dienst: "Private. Your telephone at home clicks twice before it rings. Katrin says two men from the Post were in the cellar.",
+    tease: "Your telephone at home clicks twice before it rings. It never used to.",
+    steps: [
+      { k: "search", at: "home", find: "flat", txt: "Go home. Search your own flat while Katrin is at work." },
+      { k: "card", ev: "v4", auto: true, txt: "Decide what to do about the capsule." },
+    ] },
+  { id: "v5", kind: "main", line: "Akte Tunnel", from: "1988-jul", title: "Transcripts",
+    dienst: "Abteilung 26, two floors down. One hour with the transcripts of your own line. Frau Liebig is back from lunch at two.",
+    tease: "Frau Liebig of Abteilung 26 takes her lunch at one, sharp. She has left a door unlocked before.",
+    steps: [
+      { k: "tapes", find: "own", go: "Go down to Abteilung 26", txt: "Read the transcripts of your own line, Abteilung 26." },
+      { k: "card", ev: "v5", auto: true, txt: "Ten to two. Decide what to do with the binder." },
+    ] },
+  { id: "hv2", kind: "side", line: "Contract workers", from: "1988-nov", title: "The rule",
+    cond: S => !!(S.quests.hv1 || {}).done && !(S.quests.hv1 || {}).lapsed,
+    dienst: "Clothing works, Lichtenberg: a contract worker is pregnant. Under the agreement she is to be sent home. Confirm.",
+    steps: [{ k: "talk", at: "wohnheim", fig: "fig_burgeres", who: "Nguyen Thi Hoa", ev: "hv2", opt: true, txt: "Go to the Wohnheim, room 412." }] },
+  { id: "v6", kind: "main", line: "Akte Tunnel", from: "1989-mei", title: "The tally",
+    dienst: "7.5.89, local elections. Polling station at the EOS: ensure orderly counting. Report figures to Oltn. Fuchs.",
+    tease: "Sunday is election day. Fuchs has volunteered to collect the figures. Fuchs never volunteers.",
+    steps: [{ k: "listen", at: "school", find: "count", ev: "v6", txt: "Go to the school. The count is in the gym." }] },
+  { id: "vol6", kind: "side", line: "The Volunteers", from: "1989-sep", title: "The other side",
+    dienst: "Citizens Grabowski and Mundt notify the district office of a journey abroad: West Berlin, one day, ‘for observation’.",
+    steps: [
+      { k: "talk", at: "kplatz", fig: "fig_vrouw", who: "Frau Grabowski, Herr Mundt and Lotte III", ev: "vol6", opt: true, txt: "Go to the bench. They have packed a thermos." },
+      { k: "shadow", find: "vols", auto: true, opt: true, txt: "Follow them to Friedrichstraße." },
+      { k: "card", ev: "vol6b", auto: true, txt: "Evening. Their report." },
+    ] },
+  { id: "v7", kind: "main", line: "Akte Tunnel", from: "1989-nov4", title: "Box 1977/0412",
+    dienst: "4.11.89. Major Kessler has not come in. His office is unlocked. The shredders upstairs have been running since Thursday.",
+    tease: "Kessler cleared his desk on Friday. Nobody saw him leave.",
+    steps: [
+      { k: "story", ev: "alex", txt: "Saturday morning. The office is half empty." },
+      { k: "search", find: "kdesk", go: "Open Kessler's door", txt: "Kessler's office is unlocked. Look through his desk." },
+      { k: "card", ev: "v7", auto: true, txt: "The grey folder. Decide." },
+      { k: "card", at: "home", ev: "v7home", opt: true, txt: "Go home. Someone has been at your door." },
     ] },
   // de mol „Rimbaud“: zijlijn, verpakt rond de bestaande scènes (mole.js)
   ...[["molStairs", "1962-sep", "Notes from the stairs"], ["molFile", "1977-aug", "A file for HA XX"], ["molReading", "1984-sep", "A reading in a back courtyard"], ["molWest", "1986-sep", "Postmarked Kreuzberg"], ["molShred", "1989-nov4", "Rimbaud's file"]].map(([ev, from, title]) => (
@@ -511,6 +607,156 @@ export const QEV = {
       { t: "Carry it out yourself", d: "It's your report.", e: {}, fx: S => { tw(S).archived = true; }, r: "The box goes to the archive with a number and no name. The young man's name, you learn an hour later, is Rüdiger Fuchs." },
       { t: "Keep one page back", d: "Your report. Nobody counts pages.", e: { c: 2, d: 8 }, flag: "report62Kept", fx: S => { tw(S).archived = true; tw(S).keptPage = true; }, r: "One page less. You feel it in your coat like a second wallet. The young man by the door, you learn later, is called Fuchs." },
     ] },
+
+  // ---------- Akte III · Akte Tunnel (Q3) ----------
+  v1: { id: "v1", via: "gezin", title: "Return address", who: "September 1962, twenty-one years on",
+    dyn: S => {
+      const k = kidOf(S), e = (S.tunnel || {}).kidEnd;
+      const T = {
+        monika: "Monika Wendt, twenty-nine, on the bench with a library book she isn't reading. ‘A Leutnant from the college in Potsdam came to see my mother. A thesis, he said. The families of the fallen.’ She shuts the book. ‘He knew my father's blood group. Not his birthday.’",
+        peterE: "Peter Brenner, twenty-two, on the bench in work clothes, a Cabinet in his fingers. ‘A man from Potsdam came to my grandmother's. A thesis on 1962. He had photographs of number 9.’ He doesn't light it. ‘He asked if I knew who was at the window opposite.’",
+        peterW: "Peter Brenner, twenty-two, a student in West Berlin, at the sign that says Grenzgebiet. ‘At Friedrichstraße a Leutnant from Potsdam kept me two hours. A thesis, he said. On 1962.’ He looks at the sign. ‘He asked me the questions I came here to ask you.’",
+        sabine: "Sabine Lenz, twenty, home from Leipzig, on the bench by the sandpit. ‘A Leutnant from Potsdam interviewed me for his thesis. Heroes of the border.’ She doesn't smile. ‘He asked who else was on duty that night. He knew. He wanted to see if I did.’",
+      };
+      const X = e === "im" ? " {N} puts it in writing as well, as instructed. With a carbon." : "";
+      return { text: T[k], N: KID[k].N, X };
+    },
+    text: "",
+    choices: [
+      { t: "Tell them who he is", d: "His name. His college. His ambition.", e: { c: 3, d: 6 }, fx: S => { tw(S).kid3 = "told"; }, r: "‘Fuchs,’ {N} repeats, the way you'd repeat a diagnosis. ‘Thank you. I'll be careful what I remember.’{X}" },
+      { t: "Ask what they told him", d: "Every word.", e: { g: 2, d: 2 }, fx: S => { tw(S).kid3 = "asked"; }, r: "{N} tells you. It isn't much. It is enough for a thesis, and for a footnote with your name in it.{X}" },
+      { t: "Report the contact", d: "To Kessler, before Fuchs does.", e: { g: 4, c: -4 }, fx: S => { tw(S).kid3 = "reported"; }, r: "Kessler laughs. ‘A student with initiative. Let him write.’ {N} saw you go in. The bench stays empty after that." },
+    ] },
+  hn1: { id: "hn1", via: "gezin", title: "Mach mit!", who: "Frau Krautz, house community, Kollwitzstraße 12",
+    text: "Frau Krautz, chair of the house community, has a clipboard and a dream: the Golden House Number. ‘Stairwell painted, courtyard planted, wall newspaper current. Number 14 got silver. Number 14!’ Your name is already on her list, under ‘Paint (green)’.",
+    choices: [
+      { t: "Agree", d: "Green paint. From where?", e: { fam: 2 }, r: "‘Wonderful,’ says Frau Krautz, and ticks you. On the landing below, Herr Pohl says there hasn't been green paint since 1979." },
+      { t: "‘I work Saturdays.’", d: "Pull rank. Politely.", e: { c: -1 }, fx: (S, A) => A.qEnd("hn1"), r: "‘So does everybody,’ says Frau Krautz, and moves your name to ‘Courtyard (weeding)’, in ink." },
+    ] },
+  hn1b: { id: "hn1b", via: "gezin", title: "Two-tone", who: "Kollwitzstraße 12, Saturday",
+    text: "Saturday. The stairwell is Reichsbahn green from the ground floor to the third, then Western white to the top, because Pohl's tins ran out. Frau Krautz stands in the courtyard and looks up at it the way people look at weather.",
+    choices: [
+      { t: "Call it ‘two-tone’", d: "Modern. Intended.", e: { fam: 2 }, fx: S => { tw(S).house = "two"; }, r: "‘Two-tone,’ says Frau Krautz, and writes it on the form. In the jury's notes it will become ‘a bold contrast’." },
+      { t: "Report the Western paint", d: "Somebody had a Westpaket.", e: { g: 2, c: -3 }, fx: S => { tw(S).house = "rep"; }, r: "The tin goes on file. The white stays on the walls. Nobody can unpaint a stairwell, not even Abteilung M." },
+    ] },
+  v2: { id: "v2", via: "dossier", title: "The signature", who: "Leutnant R. Fuchs, JHS Potsdam",
+    text: "The request is typed on college paper, perfectly centred. Thesis: ‘Hostile tunnel operations on the Berlin state border, 1961–64, and their prevention’. Reason for access: ‘Exemplary case.’ Under that, a dotted line for you.",
+    choices: [
+      { t: "Sign it", d: "A thesis is a thesis.", e: { g: 3, fu: -10 }, fx: S => { tw(S).v2 = "signed"; }, r: "Fuchs has the box for a fortnight. He returns it a day early, with a thank-you note for the archivist and none for you." },
+      { t: "Refuse: operational reasons", d: "He'll get it later. He'll remember.", e: { g: -2, fu: 15 }, fx: S => { tw(S).v2 = "refused"; }, r: "‘Operational reasons,’ in your best capitals. Fuchs writes about a different tunnel. He keeps the box number in his diary." },
+      { t: "Take a page out", d: "Then sign. Nobody counts pages.", e: { c: -2, d: 12, fu: -5 }, fx: S => { tw(S).v2 = "pulled"; }, r: "The list of officers goes into your inside pocket. You sign. The archivist counts the pages back in, stops, and counts again." },
+    ] },
+  vol4: { id: "vol4", via: "gezin", title: "Preserved", who: "Frau Grabowski, 87, and Herr Mundt, 89",
+    text: "Same bench. Lotte III asleep under it. Frau Grabowski holds up a jam jar with a yellow duster inside. ‘The postman's scent. We took it off the bench in 1962. Your dog men do this now. Mundt's nephew is one. We were first.’",
+    choices: [
+      { t: "Accept the jar", d: "Take it to the office.", e: { xp: 3 }, r: "Mundt clicks his stopwatch. ‘Twenty-three years, two months.’ The jar is warm from her handbag." },
+      { t: "‘The postman retired.’", d: "In 1979. To Thuringia.", e: { c: 1 }, fx: (S, A) => A.qEnd("vol4"), r: "‘Then he'll be easy to find,’ says Frau Grabowski. ‘Thuringia is mostly trees.’" },
+    ] },
+  vol4b: { id: "vol4b", via: "dossier", title: "The jar", who: "Kreisdienststelle, the cellar",
+    text: "In the cellar there is a room of jars: yellow dusters, numbered, sealed, each one a person who once sat on a chair for ten minutes. Your volunteers' jar has no number. It has a label in two hands: ‘Postman. Bench. 1962.’",
+    choices: [
+      { t: "Give it a number", d: "File it with the others.", e: { g: 1 }, fx: S => { tw(S).jar = "filed"; }, r: "Jar 4412. The dog handler sniffs it himself, out of habit, and says it smells of 1962, which is to say of nothing at all." },
+      { t: "Keep it on your desk", d: "As a paperweight.", e: { fam: 1 }, fx: S => { tw(S).jar = "desk"; }, r: "It holds down your reports until 1989. Fuchs asks about it once. ‘Evidence,’ you say. He doesn't ask again." },
+    ] },
+  hn2: { id: "hn2", via: "gezin", title: "Gold", who: "Frau Krautz, house community",
+    text: "The jury awards Kollwitzstraße 12 the Golden House Number. Frau Krautz cries. In the minutes, under ‘particular merits’: ‘Exemplary vigilance in the house community.’ That's you. The house got gold because of you.",
+    choices: [
+      { t: "Hang it up", d: "It's the house's, not yours.", e: { fam: 2, c: -1 }, fx: S => { tw(S).house = "gold"; }, r: "The plaque goes up by the door. Within a week someone has scratched ‘Stasi’ under it, very small. Frau Krautz polishes round it." },
+      { t: "Give it back", d: "Ask for a recount.", e: { c: 3, g: -2 }, fx: S => { tw(S).house = "back"; }, r: "There is no form for giving back a Golden House Number. The district invents one. It takes four months. Number 14 gets the gold." },
+      { t: "Ask who wrote ‘vigilance’", d: "The jury chairman goes pink.", e: { d: 2 }, fx: S => { tw(S).house = "gold"; }, r: "‘It was suggested,’ says the chairman. He doesn't say by whom. He glances, briefly, at the Hausbuch." },
+    ] },
+  v3: { id: "v3", via: "dossier", title: "Exemplary case", who: "Oberleutnant Rüdiger Fuchs",
+    dyn: S => {
+      const t = tw(S), gap = t.keptPage || t.v2 === "pulled";
+      const X = gap ? "He taps the cover. ‘The index says fifty-three pages. I counted fifty-one.’" : { true: "‘You wrote the truth. Nobody does. It makes me curious what else you know.’", edited: "‘Information received. From whom? I'd love to know. So would Berlin.’", false: "‘Agents of the West. Beautifully written. The post-mortem disagrees.’" }[t.report62] || "‘Your report is missing. Somebody wanted that. I wonder who.’";
+      return { text: "Fuchs is in your chair, not his. On your desk, his thesis, marked ‘sehr gut’. ‘Chapter four is you,’ he says. ‘Anonymised. For now.’ " + X };
+    },
+    text: "",
+    choices: [
+      { t: "‘What do you want?’", d: "Straight to the price.", e: { fu: 5 }, fx: S => { tw(S).v3 = "price"; }, r: "‘Your district,’ he says pleasantly. ‘Not now. When Kessler goes. I'd like you to recommend me.’ He gets up out of your chair." },
+      { t: "Offer him a name", d: "Someone else's file, for yours.", e: { g: 2, c: -6, fu: -15 }, fx: S => { tw(S).v3 = "trade"; }, r: "He writes the name in a small notebook with a pencil he sharpens with a penknife. ‘A start,’ he says." },
+      { t: "Tell Kessler at once", d: "Before Fuchs tells it his way.", e: { g: -3, d: 4, fu: 20 }, fx: S => { tw(S).v3 = "kessler"; }, r: "Kessler listens, pours two Nordhäuser, and drinks both. ‘Clever, that one,’ he says. ‘Cleverer than either of us was.’" },
+    ] },
+  vol5: { id: "vol5", via: "telefoon", title: "Unter den Linden", who: "Volkspolizei, Unter den Linden",
+    text: "In the Vopo station, among the punks: Frau Grabowski, eighty-nine, Herr Mundt, ninety-one, and Lotte III. ‘We were observing the youth,’ says Mundt. ‘Very loud. I timed the songs.’ His notebook: ‘Bowie, Heroes: six minutes ten. Hostile.’",
+    choices: [
+      { t: "Sign them out", d: "Your name, their release.", e: { c: 1 }, r: "A boy with a mohawk holds the door for Frau Grabowski. She thanks him and notes his description. Lotte III licks his boots." },
+      { t: "Leave them overnight", d: "It might teach them.", e: { g: 1, fam: -1 }, r: "They are released at six, in good spirits. Mundt has timed the night: fourteen arrests, four an hour. ‘Inefficient.’ He posts you the figures." },
+      { t: "Ask what they heard", d: "They were closer than you.", e: { xp: 3 }, r: "‘The Wall must go,’ says Frau Grabowski. ‘They sang it. I'm only reporting.’ She says it twice, to be accurate." },
+    ] },
+  hv1: { id: "hv1", via: "dossier", title: "Two hundred pairs", who: "Nguyen Thi Hoa, 24, contract worker",
+    text: "Nguyen Thi Hoa, twenty-four, four years at a clothing works in Lichtenberg, sews the same seam all day. At night she sews trousers for the Plattenbau, a hundred marks a pair. ‘My brother needs a bicycle,’ she says in careful German. ‘Your shops have none for us.’",
+    choices: [
+      { t: "Confiscate the machine", d: "Unlicensed trade. By the book.", e: { g: 3, c: -4 }, fx: S => { tw(S).hoa = "taken"; }, r: "Two men carry the Veritas out. Hoa holds the door for them. The trousers stay on the bed. Nobody knows what to do with trousers." },
+      { t: "Order a pair", d: "A hundred marks. Cash.", e: { c: 2, fam: 1 }, fx: S => { tw(S).hoa = "customer"; }, r: "She measures you with a tape and writes nothing down. The trousers fit better than anything you own. Katrin asks where they're from." },
+      { t: "Close the complaint", d: "‘Noise. No findings.’", e: { c: 3, g: -1 }, fx: S => { tw(S).hoa = "closed"; }, r: "‘No findings,’ you write. The machines start again at ten. The neighbour who complained buys a pair in October." },
+    ] },
+  v4: { id: "v4", via: "gezin", title: "The capsule", who: "Your own flat",
+    text: "A capsule the size of a thumbnail, in your own wall socket. Abteilung 26 doesn't put these in without an order, and somebody signed for your living room. Katrin will be home at five.",
+    choices: [
+      { t: "Leave it in", d: "Talk for the microphone.", e: { d: -4, fam: -3 }, fx: S => { tw(S).v4 = "left"; }, r: "From now on you talk about the weather at home. Katrin notices on the second day. She doesn't ask. She talks about the weather too." },
+      { t: "Tear it out", d: "Let them know you know.", e: { d: 10, fu: 10 }, fx: S => { tw(S).v4 = "torn"; }, r: "You leave the capsule in an envelope on Fuchs's desk. Next morning the envelope is on yours, empty. On it: ‘Thank you.’" },
+      { t: "Find out who signed", d: "Abteilung 26 keeps transcripts.", e: { c: 2, d: 4 }, fx: S => { tw(S).v4 = "ask"; }, r: "Abteilung 26 is two floors down. The woman who types the transcripts owes Kessler a favour. Kessler says he owes you one." },
+    ] },
+  v5: { id: "v5", via: "dossier", title: "Ten to two", who: "Abteilung 26",
+    text: "OPK „Assel“. The person concerned: you. Opened by Fuchs in February, approved by Kessler with a question mark. The binder is two hundred pages of your kitchen. Frau Liebig's lunch ends in ten minutes.",
+    choices: [
+      { t: "Put it back", d: "Exactly as it was.", e: {}, fx: S => { tw(S).v5 = "back"; }, r: "The binder goes back on its shelf, spine out, the way Frau Liebig likes it. At two she comes in and straightens it anyway." },
+      { t: "Take the order sheet", d: "Proof, on Fuchs's own paper.", e: { c: 2, d: 8 }, fx: S => { tw(S).v5 = "page"; }, r: "The order sheet goes into your inside pocket. At two Frau Liebig counts the binder. She is a good counter. Today she says nothing." },
+      { t: "Add a transcript", d: "Something Fuchs won't want read.", e: { g: 2, c: -4, d: 4, fu: -10 }, fx: S => { tw(S).v5 = "plant"; }, r: "On her machine you type a call that never happened: Fuchs, an Interhotel, an envelope of West marks. Her ribbon is fresher than yours." },
+    ] },
+  hv2: { id: "hv2", via: "gezin", title: "The rule", who: "Nguyen Thi Hoa, room 412",
+    dyn: S => ({ text: "Hoa, at the window of room 412, her coat buttoned over the baby. ‘The director says: the plane home, or the clinic. That is the agreement, between your country and mine.’ " + ({ taken: "Her sewing machine is still in your evidence room.", customer: "You are wearing her trousers.", closed: "She remembers that you wrote ‘no findings’." }[(S.tunnel || {}).hoa] || "") + " ‘You sign things here. Sign something.’" }),
+    text: "",
+    choices: [
+      { t: "Confirm the departure", d: "The agreement is the agreement.", e: { g: 3, c: -8 }, fx: S => { tw(S).hoa2 = "home"; }, r: "Schönefeld, a Tuesday. The crate goes into the hold, the sewing machine inside it. She doesn't look back, because there is nobody there to look at." },
+      { t: "Lose the paperwork", d: "Until spring. Then longer.", e: { c: 6, d: 6 }, fx: S => { tw(S).hoa2 = "delay"; }, r: "Your memo needs three countersignatures. One signatory is on holiday until March. By March nobody at the works wants to be the one who signs." },
+      { t: "Send her to the church", d: "The Zion parish takes people in.", e: { c: 4, d: 4, g: -2 }, fx: S => { tw(S).hoa2 = "church"; }, r: "Pastor Kühn finds her a room above the parish hall. The works stops asking in January. Her daughter is born in April." },
+    ] },
+  v6: { id: "v6", via: "dossier", title: "The tally", who: "Oberleutnant Fuchs, polling station 112",
+    text: "In the gym, people from the Zion parish watched the count with the commission: 412 no-votes in this room alone. At the door, Fuchs holds out the district form. Someone has already typed the figures. ‘Sign,’ he says, ‘and the box goes back to the archive. For good.’",
+    choices: [
+      { t: "Sign the form", d: "The box goes back. So do you.", e: { g: 6, c: -10, fu: -20 }, fx: S => { tw(S).v6 = "signed"; }, r: "You sign under a figure you know is false. On the radio that night: 98.85 per cent yes. Fuchs shakes your hand. The box goes back to Abteilung XII." },
+      { t: "Write in 412", d: "And watch Fuchs file the box.", e: { g: -6, c: 8, d: 12, fu: 25 }, fx: S => { tw(S).v6 = "true"; }, r: "You cross out the figure and write 412 in capitals. Fuchs folds the form without a word. In June the box is sent to Hauptabteilung IX." },
+      { t: "Show him what you have", d: "Your file on him. Quietly.", cond: S => { const t = S.tunnel || {}; return t.v5 === "page" || t.v5 === "plant" || !!S.flags.fuchsDirt; }, e: { d: 4, fu: -30 }, fx: S => { tw(S).v6 = "dirt"; }, r: "Fuchs reads it twice, the way Kessler reads things. Then he signs the form himself. Neither of you mentions the box again." },
+    ] },
+  vol6: { id: "vol6", via: "gezin", title: "The other side", who: "Frau Grabowski, 91, and Herr Mundt, 93",
+    text: "‘We've been allowed over since 1964,’ says Frau Grabowski. ‘Pensioners. We never went. Somebody had to watch the square.’ Mundt has packed a thermos and a stopwatch. ‘One day. To see what we've been missing. For the report.’",
+    choices: [
+      { t: "Wish them luck", d: "And follow. Discreetly.", e: { fam: 1 }, r: "‘Discreetly,’ says Frau Grabowski, and puts on the veil from 1962. It still works, in the sense that everybody looks at it." },
+      { t: "‘Who'll watch the square?’", d: "Ask them to stay.", e: { c: 1 }, r: "‘Lotte III,’ says Mundt, and hands you the lead. They go anyway. You follow, with a dachshund." },
+    ] },
+  vol6b: { id: "vol6b", via: "dossier", title: "Report from abroad", who: "Frau Grabowski and Herr Mundt",
+    text: "Their last report, on lined paper, in two hands. ‘West Berlin. Many bananas. Nobody queues, therefore nobody talks. Too loud, too bright. A man asked us for money for the U-Bahn. We gave him Ostmark. Recommendation: not yet.’",
+    choices: [
+      { t: "File it", d: "Their last report. Every word.", e: { g: 1 }, fx: S => { tw(S).volLast = "filed"; }, r: "It goes after the postman, the bananas and the coffee: twenty-seven years, four hundred pages, no arrests. The best file in the building." },
+      { t: "Keep it", d: "Not for the Ministry.", e: { fam: 2 }, fx: S => { tw(S).volLast = "kept"; }, r: "You fold it into your wallet. In 1992 you show it to an archivist, who laughs, then stops laughing, then asks if she may copy it." },
+    ] },
+  v7: { id: "v7", via: "dossier", title: "Box 1977/0412", who: "Kessler's office, Saturday",
+    dyn: S => ({ N: kidN(S) }),
+    text: "The grey folder, under Kessler's desk: your report, the post-mortem, the photographs from flat 3. Downstairs, the shredders. In the street, people walking to the Alex with placards. Nobody is stopping you from doing anything at all.",
+    choices: [
+      { t: "Shred it", d: "Downstairs. Ten minutes' work.", e: { c: -4, d: -10 }, fx: S => { tw(S).folder89 = "shred"; }, r: "The machine takes your report in strips. The photographs jam it. You tear them by hand. Your own face goes into the sack in four pieces." },
+      { t: "Take it home", d: "Behind the boiler.", e: { c: 2, d: 6 }, fx: S => { tw(S).folder89 = "home"; }, r: "It fits in your briefcase if you leave out your sandwiches. On the tram a woman asks you to hold her placard while she finds her ticket. You hold both." },
+      { t: "Post it, unsigned", d: "To {N}. No letter.", e: { c: 8, d: 10 }, fx: S => { tw(S).folder89 = "kid"; }, r: "At the post office on Prenzlauer Allee you write {N}'s name on brown paper. The clerk weighs it. ‘Printed matter?’ ‘Yes,’ you say." },
+      { t: "Leave it for the archive", d: "Somebody careful should read it.", e: { c: 4 }, fx: S => { tw(S).folder89 = "archive"; }, r: "You put it back under the desk, square to the wall. One day people will come up these stairs to read. You hope it's someone careful." },
+    ] },
+  v7home: { id: "v7home", via: "gezin", title: "The door", who: "Kollwitzstraße 12, Saturday night",
+    dyn: S => {
+      const k = (S.own || {}).keeper || "pohl";
+      const V = {
+        pohl: { text: "Herr Pohl on the landing with a shoebox tied with string. ‘Somebody should have them who isn't them.’ Carbons, twenty-eight years, in a neat hand: your shifts, your trams, the night you came home from number 9 smelling of cellar.", X: "You take the box. He goes back to his door, whistling, and stops halfway through the tune.", Y: "‘Why?’ ‘You were the only one who ever said goodnight,’ says Pohl. ‘I wrote that down too.’" },
+        gerd: { text: "Gerd Mahlow at your door, a cigarette down to his fingers, no toolbag. ‘I had a mark on you,’ he says. ‘I never found out which way.’ He won't come in. On the mat where he stood, a coil of fine grey wire.", X: "He goes down the stairs at an ordinary pace. At the door he turns, as if to say something, and doesn't. It's the second time.", Y: "‘How long?’ ‘Since 1962,’ says Gerd. ‘They gave me a choice. I took the one with daylight in it.’" },
+        kessler: { text: "Under your door, a note in green ink, unsigned: ‘The key is yours. So is what it opens. I kept it for you, not on you. Burn it or read it. The Nordhäuser is in the cupboard.’", X: "You fold the note into your wallet, behind the photograph of Jens. It is still there in 1992.", Y: "You ring his flat. His wife says he has gone to the dacha. ‘He took the Nordhäuser,’ she says, as if that explained it." },
+        katrin: { text: "Katrin at the kitchen table, typing. When you come in she puts the cover on the machine. ‘Tea?’ On the wardrobe, where her typewriter case has stood since 1961, there is a pale square in the dust.", X: "You drink the tea. It's very good tea. She has always made very good tea.", Y: "‘Where's your case?’ ‘I gave it back,’ she says. She doesn't say to whom, and you find you don't want to know tonight." },
+      };
+      return V[k];
+    },
+    text: "",
+    choices: [
+      { t: "Say nothing", d: "Not tonight.", e: { fam: 1 }, fx: S => { tw(S).reveal89 = "quiet"; }, r: "{X}" },
+      { t: "Ask one question", d: "The only one.", e: { d: 2 }, fx: S => { tw(S).reveal89 = "asked"; }, r: "{Y}" },
+    ] },
 };
 
 // ---------- doorzoeken (T5): wat er in de kelder van nr. 9 ligt ----------
@@ -550,6 +796,44 @@ export const SEARCH = {
       { k: "post", t: "The letters on the mat", find: "Postal receipts, one a month since 1975: rent for flat 4, paid to the KWV in the name of D. Brandt. The KWV has cashed every one." },
       { k: "bath", t: "The bathtub", nil: "A bathtub, plumbed in, with a rubber duck on the edge. The duck is from the Intershop." },
     ] },
+  // ---------- Q3 ----------
+  archive: { title: "Archive box 1977/0412", kicker: "Abteilung XII · the reading room", need: 3, where: "your memory", intro: "A table, a lamp, and an archivist who counts the pages out and will count them back in. The box smells of 1962. Tap what you want to look at.",
+    spots: [
+      { k: "report", t: "Your report", find: S => { const t = S.tunnel || {}; if (t.keptPage) return "Your report: pages one, two and four. Page three is at home, behind the boiler. Somebody has pencilled ‘3?’ on the cover. Not you."; return ({ true: "‘The undersigned was present from 22.40…’ Four pages. Kessler's green ink has faded to the colour of weak tea.", edited: "‘Acting on information received…’ In the margin: ‘Received from whom?’ In twenty-two years nobody has answered.", false: "‘Agents of the West attempted a provocation…’ It reads better than you remember. That is the problem." })[t.report62] || "Your report isn't in the box. In its place, a carbon of one you never wrote, with your signature."; } },
+      { k: "photos", t: "The photographs", find: "Six prints taken from flat 3 at dawn: the courtyard, the cellar door, the coal chute. In one, reflected in the window glass, a man holding a cup. You." },
+      { k: "list", t: "The list of officers", find: S => ({ A: "Officers present, September 1962. Your name is first, with the time you telephoned, to the minute.", B: "Officers present, September 1962. Your name: ‘observation, nothing to report’. Two ticks beside it, in two different inks.", C: "Officers present, September 1962. Your name, with a question mark in green ink, and a second, smaller one added later." })[(S.tunnel || {}).path] || "A list of names. Yours is on it." },
+      { k: "card", t: "The borrowing card", find: S => S.own && S.own.keeper === "kessler" ? "Borrowed: Major Kessler, 1977, 1979, 1981, 1983. Every two years, for one day, like a man visiting a grave." : "Borrowed: Major Kessler, 1977, ‘to check the numbering’. Then nobody, until this week.", clue: ["kessler3", "kessler"] },
+      { k: "string", t: "The string", nil: "Grey cardboard, a cotton tie, a seal from 1977. The archivist writes down that you untied it." },
+    ] },
+  flat: { title: "Your own flat", kicker: "Kollwitzstraße 12 · a Tuesday morning", need: 3, where: "nowhere. You write none of it down", intro: "You know how this is done. You have ordered it often enough. Now you look at your own walls the way the technicians do. Tap what you want to look at.",
+    spots: [
+      { k: "socket", t: "The socket by the sofa", find: "Two new screws in a socket from 1928. Behind the cover, a capsule the size of a thumbnail and a wire that goes where no wire should." },
+      { k: "phone", t: "The telephone", find: "Inside the W63, a second capacitor the factory never fitted. Neat work, numbered, sealed with a dab of red lacquer." },
+      { k: "box", t: "The junction box on the landing", find: S => S.own && S.own.keeper === "gerd" ? "Two labels inside. One from March 1988: ‘Post, fault repair’. One older, faded: ‘12.76, wiring check’, and a pencilled fuse symbol." : "One label inside, from March 1988: ‘Post, fault repair’. Nothing older. The rest of the box hasn't been touched since the war.", clue: ["gerd3", "gerd"] },
+      { k: "wardrobe", t: "Katrin's wardrobe", nil: "Her coats, her good shoes, the typewriter case. You don't open the case. Not this time." },
+      { k: "books", t: "The bookshelf", nil: "Lenin, Fallada, a Reclam Goethe. Nobody has bugged Goethe. Nobody has needed to." },
+    ] },
+  kdesk: { title: "Major Kessler's desk", kicker: "Kreisdienststelle · Kessler's office", need: 2, where: "your memory", intro: "The drawers are open and mostly empty. The Nordhäuser is gone, and the photograph of the two children on the beach. Tap what you want to look at.",
+    spots: [
+      { k: "drawer", t: "The bottom drawer", find: S => S.own && S.own.keeper === "kessler" ? "Empty, except for a small key with a Dymo strip: your name. It fits the cupboard behind the door. Inside, one folder, thick as a hymn book: ‘Sohn’." : "Empty, except for the Skat scores, 1969 to 1989. He won. He wanted somebody to know he won." },
+      { k: "box", t: "The grey box", find: S => ({ signed: "Box 1977/0412, under the desk. An archive slip: returned to Abteilung XII in May, collected again by Major Kessler in October.", dirt: "Box 1977/0412, under the desk. An archive slip: collected by Major Kessler in October. ‘Reason: personal.’", true: "Box 1977/0412, under the desk, with a transfer note to HA IX dated June. Never sent. Across it, in green ink: ‘Not yet. K.’" })[(S.tunnel || {}).v6] || "Box 1977/0412, under the desk. Kessler fetched it from the archive in October, and wrote down no reason." },
+      { k: "calendar", t: "The desk calendar", nil: "Stopped at 18 October, the day Honecker went. Kessler has crossed the date out twice." },
+      { k: "phone", t: "The telephone", nil: "The W63, unplugged. A number pencilled on the wall beside it, then rubbed out." },
+    ] },
+  paint: { title: "The cellars of Kollwitzstraße 12", kicker: "Kollwitzstraße 12 · cellar", need: 2, where: "Frau Krautz's list", intro: "Every family's cellar is a museum of things that might be needed again. Tap what you want to look at.",
+    spots: [
+      { k: "pohl", t: "Herr Pohl's cellar", find: "Six tins of paint, Reichsbahn green, 1958, labelled in Pohl's hand: ‘For emergencies.’ This is, apparently, an emergency." },
+      { k: "flat4", t: "The cellar of flat 4", find: "A tin of Western emulsion, white, still sealed. Somebody's Westpaket. Somebody who didn't want to explain it." },
+      { k: "coal", t: "The coal", nil: "Briquettes from the Lausitz, stacked like a wall. Nobody has ever won a medal for coal." },
+      { k: "own", t: "Your own cellar", nil: "Jens's old pram, Katrin's mother's sewing machine, and a box you don't remember packing. You leave it shut." },
+    ] },
+  hoa: { title: "Room 412", kicker: "Wohnheim Dimitroffstraße · fourth floor", need: 2, where: "your notebook", intro: "Four women, one room, four beds, a hotplate, and a smell of fish sauce and machine oil. Nobody looks at you. Tap what you want to look at.",
+    spots: [
+      { k: "machine", t: "The sewing machine", find: "A Veritas, bought second-hand. Beside it, twenty pairs of trousers, washed pale by hand in the bathtub, the way people want them now." },
+      { k: "crates", t: "The crates", find: "Wooden crates addressed to Hanoi and Haiphong, half packed: a bicycle in pieces, a sewing machine, sacks of sugar. Everything a family can't buy at home." },
+      { k: "calendar", t: "The calendar", nil: "A Vietnamese calendar beside a GDR one. Both say September. Only one of them counts the days to the end of a contract." },
+      { k: "letters", t: "The letters", nil: "Letters from home, in a script full of accents. You can't read them. That is the point of letters." },
+    ] },
 };
 
 // ---------- afluisteren: generiek (T3: Hufeisen, Q2: de rij voor de Kaufhalle) ----------
@@ -560,6 +844,12 @@ export const LISTEN = {
   banana: { kicker: "The Kaufhalle · Tuesday", title: "In the queue", intro: "Forty people, one door. Tap what matters.",
     lines: [{ t: "‘Tuesday, six o'clock, the back door. Every week.’", hit: true }, { t: "‘A Wartburg with a tarpaulin. Not a delivery van.’", hit: true }, { t: "‘Belongs to someone high up, my sister says.’", hit: true }, { t: "‘They chalk letters on the boxes.’", hit: true },
       { t: "‘Is this the queue for bananas or for tights?’" }, { t: "‘Both, if we're lucky.’" }, { t: "‘My grandson is in the Pioneers now.’" }, { t: "‘Dynamo again, of course.’" }] },
+  jury: { kicker: "Kollwitzstraße 12 · the stairwell", title: "The jury", intro: "Three judges with clipboards, and Frau Krautz in her best blouse. Tap what matters.",
+    lines: [{ t: "‘The wall newspaper still says 1984.’", hit: true }, { t: "‘Is that the man from the Ministry? Third floor?’", hit: true }, { t: "‘A house with one of those never loses points.’", hit: true }, { t: "‘The top half of the stairwell is… Western?’", hit: true },
+      { t: "‘Mind the step.’" }, { t: "‘Who planted the marigolds?’" }, { t: "‘My cousin lives at number 14.’" }, { t: "‘Is there any tea?’" }] },
+  count: { kicker: "EOS Carl von Ossietzky · the gym, 18.00", title: "The count", intro: "The commission at a long table. Along the wall bars, a row of people from the Zion parish, writing down every figure. Tap what matters.",
+    lines: [{ t: "‘Every ballot not crossed out counts as yes.’", hit: true }, { t: "‘Four hundred and twelve no-votes. In this room alone.’", hit: true }, { t: "A woman by the wall bars writes the figure down twice.", hit: true }, { t: "‘The district wants the result by eight. Typed.’", hit: true },
+      { t: "‘Who has the key to the ballot box?’" }, { t: "‘My feet are killing me.’" }, { t: "‘The caretaker wants the gym back by nine.’" }, { t: "‘Is that a pencil or a biro?’" }] },
 };
 
 // ---------- volgen (schaduwen): wie volgt, wordt soms zelf gezien ----------
@@ -578,6 +868,18 @@ export const SHADOW = {
     win: "{N} rings at Lychener Straße 40, second floor. You know the name by the bell. It is your brother's.",
     seen: "Under the elevated railway {N} turns and looks straight at you. Then walks on, faster, to Lychener Straße 40, and rings your brother's bell.",
     lost: "You lose {N} under the elevated railway. An hour later Herta tells you: she gave out an address. Lychener Straße 40. Your brother's." },
+  fuchs: { kicker: "Greifswalder Straße · after six", title: "Following Fuchs",
+    intro: "Fuchs leaves at twenty past six, in a coat too good for the Kreisdienststelle. He walks like a man who has never once been followed.",
+    legs: ["Along Dimitroffstraße. He buys a Wochenpost at the kiosk and doesn't read it.", "Under the elevated railway he stops and lights a cigarette. He doesn't smoke.", "Lychener Straße. He counts the house numbers under his breath.", "Number 40. He looks up at the second floor and straightens his tie."],
+    win: "Fuchs rings at Lychener Straße 40, second floor. Thomas opens in his slippers and lets him in. The kitchen light stays on until ten.",
+    seen: "Under the railway Fuchs turns, sees you, and raises his hat. Then he walks on to Lychener Straße 40 anyway, and rings your brother's bell.",
+    lost: "You lose him under the railway. At ten Thomas rings: ‘A colleague of yours was here. Very polite. He asked about 1962.’" },
+  vols: { kicker: "Friedrichstraße · Saturday", title: "Following the followers, again",
+    intro: "Frau Grabowski in the veil. Mundt with the thermos and the stopwatch. Twenty-seven years ago you followed them following the postman. Now there's only the queue.",
+    legs: ["The S-Bahn to Friedrichstraße. Mundt times the journey and is disappointed.", "The Tränenpalast, the hall where people say goodbye. Frau Grabowski says goodbye to nobody, loudly, for practice.", "Passport control. Mundt hands over his papers and his stopwatch. The officer gives back the papers.", "Through the glass: the two of them on the Western platform, in front of a kiosk, looking at bananas for a long time."],
+    win: "They come back on the last train before midnight, as promised, with one banana between them, uneaten.",
+    seen: "At the barrier Frau Grabowski turns and waves. ‘Discreetly!’ she calls. The whole hall looks at you.",
+    lost: "You lose them in the Tränenpalast. Nobody has ever been lost there on purpose before." },
 };
 
 // ---------- de nacht (T6): klok in minuten vanaf middernacht van zaterdag ----------
@@ -611,5 +913,47 @@ export function tunnelLines(S) {
   const gk = S.own && S.own.keeper === "gerd";
   L.push(["Gerd Mahlow", (t.gerd === "held" ? (gk ? "Released after two days." : "Released after six weeks.") : gk ? "Picked up a week after the night. Released after two days." : "Never picked up.") + " Married, fixed lifts for the Wohnungsbaukombinat, and never once mentioned the night."]);
   L.push(["Thomas", t.path === "A" ? "Three years. Bonn offered to buy him free in 1964; he refused to go. He finished his degree in 1968 and was not allowed to work on anything with a border in it." : "Finished his degree. He was not allowed to work on anything with a border in it."]);
+  return L;
+}
+
+// ---------- Q3: bandopnames doorzoeken (Abteilung 26, transcripties op trefwoord) ----------
+// items: kw = trefwoorden, txt = transcriptie (mag functie van S zijn), shows = nieuwe trefwoorden, key = telt mee, clue = [id, keeper]
+export const TAPES = {
+  own: { kicker: "Abteilung 26 · transcripts", title: "Your own line", need: 4,
+    dyn: S => ({ N: kidN(S) }),
+    intro: "A binder, a ring of keys, and an index of words in the transcriber's hand. Type a word, or tap one you've found. Frau Liebig is back at two.",
+    start: ["Kessler", "Katrin", "1962"],
+    items: [
+      { id: "katrin", d: "12.3.88 · 19.40 · outgoing", kw: ["Katrin", "wife"], key: true, clue: ["katrin4", "katrin"], shows: ["weather", "Jens"],
+        txt: S => S.own && S.own.keeper === "katrin" ? "Wife of the person concerned dials a number in Lichtenberg. ‘Heide here. Thursday, as usual. He's sleeping badly again.’ Line closed. Note: ‘Copy to the IMB file.’" : "Wife of the person concerned rings her sister in Leipzig. Twenty-two minutes on a pullover pattern. Transcriber's note: ‘Pattern enclosed.’ It is." },
+      { id: "kessler", d: "2.4.88 · 22.10 · incoming", kw: ["Kessler", "Major", "Skat"], key: true, clue: ["kessler4", "kessler"], shows: ["Fuchs"],
+        txt: S => S.own && S.own.keeper === "kessler" ? "Major K. for the person concerned. Transcriber's note: ‘On the instruction of Major K., the following four minutes are not transcribed.’ Under it, in green ink: ‘Correct.’" : "Major K. for the person concerned: Skat on Friday, his flat, bring back the Nordhäuser. Transcriber's note: ‘No operational content.’" },
+      { id: "pohl", d: "19.4.88 · 07.15 · incoming", kw: ["wrong number", "Pohl", "neighbour", "Reichsbahn"], key: true, clue: ["pohl4", "pohl"],
+        txt: S => S.own && S.own.keeper === "pohl" ? "A man asks for ‘Lerche’. Wife: wrong number. The caller apologises: ‘One digit out. The flat next door.’ Transcriber's note: ‘Inform the handler.’" : "A man asks for the Reichsbahn lost-property office. Wife: wrong number, the third this month. Transcriber's note: ‘Neighbour P. has the number one digit higher.’" },
+      { id: "tech", d: "Technical sheet", kw: ["installation", "wiring", "Post", "microphone", "technical"], key: true, clue: ["gerd4", "gerd"], shows: ["Assel"],
+        txt: S => S.own && S.own.keeper === "gerd" ? "Room microphone and line. Installed 12.1976 by IM „Sicherung“, access via a wiring check. Extended 3.1988 at the request of Oltn. Fuchs." : "Room microphone and line. Installed 3.1988 at the request of Oltn. Fuchs, by two technicians as the Post. No earlier measures on record." },
+      { id: "order", d: "Order sheet, 2.1988", kw: ["Fuchs", "Assel", "order", "OPK"], key: true, shows: ["installation", "wrong number"],
+        txt: "OPK „Assel“. Person concerned: you. Opened by Oltn. Fuchs. Reason: ‘Inconsistencies in archive box 1977/0412.’ Approved: Major Kessler, with a question mark." },
+      { id: "kid", d: "6.6.88 · 21.30 · incoming", kw: S => [kidN(S), "1962", "number 9", "Bernauer"], key: true, shows: ["Thomas"],
+        txt: "{N} for the person concerned. ‘He came to see me again. Fuchs.’ A pause. ‘I told him nothing. I think I told him nothing.’ Line closed by the caller." },
+      { id: "thomas", d: "9.6.88 · 23.05 · outgoing", kw: ["Thomas", "brother", "Lychener"],
+        txt: "The person concerned rings his brother. Fourteen seconds. Neither speaks. Transcriber's note: ‘Breathing only.’" },
+      { id: "jens", d: "14.7.88 · 16.20 · outgoing", kw: ["Jens", "son", "Springsteen", "concert"],
+        txt: "The son, twelve, rings a classmate about the concert in Weißensee. Transcriber's note: ‘Not our department.’" },
+      { id: "weather", d: "Daily, from 3.1988 · room", kw: ["weather", "kitchen", "room"],
+        txt: "The person concerned and his wife discuss the weather, eleven minutes. Transcriber's note: ‘Suspiciously long.’" },
+    ] },
+};
+
+// ---------- Q3: epiloog ‘what became of them’, Akte III-lijnen ----------
+export function akte3Lines(S) {
+  const t = S.tunnel || {}, L = [];
+  if (t.kid && t.folder89) {
+    const n = KID[t.kid].who.split(",")[0];
+    L.push(["Box 1977/0412", { shred: "Forty sacks of strips from your office were found in January 1990. The puzzlers have not reached yours. They may not.", home: "Behind your boiler until 1992. Then you carried it to the archive yourself and asked for a receipt.", kid: `${n} opened the parcel in November 1989 and read it at the kitchen table. In 1992 ${n} wrote to you, once.`, archive: "Found by citizens on 15 January 1990, under a desk. Read in 1993 by a researcher, and then by the family." }[t.folder89]]);
+  }
+  if (t.hoa2) L.push(["Nguyen Thi Hoa", { home: "Sewed for a co-operative in Haiphong. Sent a photograph to the Wohnheim in 1990, addressed to nobody in particular.", delay: "Stayed until her contract ran out with the state that signed it. Sold trousers at a market in Lichtenberg after that.", church: "Lived above the parish hall until 1990. Her daughter went to school in Prenzlauer Berg." }[t.hoa2]]);
+  if (t.volLast) L.push(["Frau Grabowski and Herr Mundt", "Applied to read their own files in 1992. There were none. They were very disappointed, and filed a complaint."]);
+  if (t.house === "gold") L.push(["Kollwitzstraße 12", "The Golden House Number hung by the door until the house was renovated in 1997. Frau Krautz kept it."]);
   return L;
 }
