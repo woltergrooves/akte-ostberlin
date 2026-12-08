@@ -1,5 +1,5 @@
 // Testbot, stap 2: speelt N beurten vanaf Akte CH door de strook (coach) te volgen.
-// node tools/bot/run.mjs <beurten> [akte]   env: KEEP=1 (gunst/verdenking bijhouden), TEAM=1 (Abteilung VIII inzetten), SKIPSIDE=1 (zijmissies laten liggen)
+// node tools/bot/run.mjs <beurten> [akte]   env: KEEP=1 (gunst/verdenking bijhouden), TEAM=1 (Abteilung VIII inzetten), SKIPSIDE=1 (zijmissies laten liggen), TRACK=<id> (die Vorgang volgen zodra hij open is)
 // Vereist: sync.sh gedraaid en http-server op poort 8765. Playwright uit /opt/npm-tools, Chrome in /usr/bin/google-chrome.
 import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
 const N = +process.argv[2] || 5, CH = +process.argv[3] || 1, KEEP = process.env.KEEP === "1", TEAM = process.env.TEAM === "1";
@@ -15,6 +15,7 @@ const log = []; let last = "", same = 0, t0 = await pg.evaluate(() => __akg.S.t)
 while (steps++ < 2500) {
   const st = await pg.evaluate(() => { const A = __akg, S = A.S; return { t: S.t, over: S.over, modal: document.querySelector("#modal").classList.contains("open"), sheet: document.querySelector("#sheet").classList.contains("open"), h1: (document.querySelector("#modalCard h1") || {}).textContent || "", top: A.guideTop() }; });
   if (st.over || st.t - t0 >= N) break;
+  if (process.env.TRACK) await pg.evaluate(id => { const q = __akg.S.quests[id]; if (q && !q.done) __akg.S.track = id; }, process.env.TRACK);
   if (KEEP) await pg.evaluate(() => { const S = __akg.S; S.gunst = Math.max(S.gunst, 50); S.dossier = Math.min(S.dossier, 60); });
   if (st.modal) {
     const mk = st.h1 + "|" + st.t; if (mk === globalThis._mk) globalThis._mc = (globalThis._mc || 0) + 1; else { globalThis._mk = mk; globalThis._mc = 0; }

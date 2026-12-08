@@ -87,6 +87,12 @@ De twee open vragen kwamen zonder antwoord terug; gebouwd met deze aannames (mak
 - *Give up* bij afgeven = gewoon het kaartje (geen „lost“: afgeven had nooit een faalstand).
 - Test: `node tools/bot/ops.mjs spandau|vol3b|lead` (env `SHOTS=n` = elke n s een schermafdruk).
 
+## Stand F5.6 (formulier, branch `fase-F56`, 8 dec)
+- `js/opsform.js`: `form(def, done)` als modal; klok (`start`, `mins`, `sec` echte seconden per minuut) plakt bovenaan; velden als chips (`data-f`/`data-v`); bij tijd op = *Late*. `done({ right, n, late, wrong })`.
+- `quest.js`: `FORMS` (nu `cocci`); stap `{ k: "form", find, office, hk: "form" }`. `qengine.questForm`: Gunst +3 en XP bij alles goed, +1 bij hoogstens 2 fout, −2 bij meer fout of te laat; `S.tunnel.forms[find]`; regel in het maandrapport via `qNote`.
+- *A dog named Cocci* (III · 1985-mrt, `once`): kopie van het PKE-protocol op je bureau → Reinschrift op tijd → Kessler en de foto-opmerking (3 keuzes). **Geen `lead`/`photo`**: de speler was er historisch niet bij en Bornholmer Straße ligt buiten de wijk; `lead` blijft vrij voor een andere hondenmissie (bv. The Volunteers).
+- Test: `node tools/bot/form.mjs cocci` met `MODE=right|wrong|late`; `run.mjs` kreeg `TRACK=<id>` (Akte III, 9 beurten: cocci klaar, geen fouten).
+
 ## Stand F5.3–F5.5 (`fase-F5`, 7 dec)
 - **Wereld**: `world.opsCtx()` kreeg `M`, `room()`, `roomLive()`, `enterRoom(kind, data)` (bewaart de vorige ruimte), `leaveRoom()` (geeft de vorige modus terug), `roomStart(x, z, yaw)`, `roomCols()`, `fp()`, `ground(cx, cy)`. In de binnen-tak van de render-lus draaien nu ook de ops-ticks.
 - **`interiors.js`**: `figure` geëxporteerd; nieuw kind `op` = generieke kamer (`OPROOM`: cellar, office, store, flat, archive, dorm, gym) met verplaatsbare voorwerpen (`PROP`: elk `{ g, part, move, top }`). `IN.props` geeft ze aan ops.

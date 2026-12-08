@@ -2,7 +2,7 @@
 import { turnIndex, TURNS } from "./data.js";
 import { sfx, stopRing } from "./audio.js";
 import { eavesdrop } from "./leisure.js";
-import { LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
+import { FORMS, LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
 import { helpKey } from "./dienstbuch.js";
 import { closePlan, setWayP, walkThere, wayP } from "./map.js";
 import { applyE, chips, ev, openEvent, spend, sub } from "./rules.js";
@@ -10,6 +10,7 @@ import { $, A, R, S, deed, esc, gainXP, inbox, save, setEvCtx, svc, turn, world 
 import { closeModal, closeSheet, flash, modal, refresh, setMode, toast } from "./ui.js";
 import { createOps, hasOp, ops3D } from "./ops.js";
 import { monthsToReview } from "./turn.js";
+import { form as formOp } from "./opsform.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -89,6 +90,7 @@ function questDo(id) {
   if (st.k === "search") return questSearch(id, st);
   if (st.k === "night") return questNight(id);
   if (st.k === "tapes") return questTapes(id, st);
+  if (st.k === "form") return questForm(id, st);
 }
 function questCard(id, key) {
   let q = S.queue.find(q => q.src === "quest" && q.key === key);
@@ -263,6 +265,18 @@ function questShadow(id, st) {
     </div>`, m => m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => step(b.dataset.k)), { lock: true });
   msg = T(D.intro) + "\n\n" + T(D.legs[0]); draw();
 }
+// --- F5.6: formulier op tijd (opsform.js). Uitkomst in S.tunnel.forms[find]; telt in Gunst en in het maandrapport ---
+function questForm(id, st) {
+  const F = FORMS[st.find]; if (!F) return qAdvance(id);
+  const go = () => formOp(F, r => {
+    (S.tunnel.forms = S.tunnel.forms || {})[st.find] = { right: r.right, n: r.n, late: r.late };
+    applyE(r.late ? { g: -2 } : r.right === r.n ? { g: 3, xp: 6 } : r.right >= r.n - 2 ? { g: 1 } : { g: -2 });
+    qNote(id, `${F.what || "Form"}: ${r.right} of ${r.n} correct${r.late ? ", late" : ""}.`);
+    qAdvance(id); qRunAuto();
+  });
+  if (st.office && world.getMode() === "office") return world.act("type", go);
+  go();
+}
 // --- de nacht (T6): de klok loopt, je kiest met daden ---
 let nightTimer = null;
 const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}.${String(m % 60).padStart(2, "0")}`;
@@ -399,4 +413,4 @@ function monthReport(done) {
 }
 
 
-export { SIDE_MONTHS, SIDE_NEW, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };
+export { SIDE_MONTHS, SIDE_NEW, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questForm, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };

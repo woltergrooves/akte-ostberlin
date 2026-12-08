@@ -865,3 +865,13 @@ body.ops #hud,body.ops #nav,body.ops #coach,body.ops #act,body.ops #viewBtn,body
 .reprow .choices.row .ch.on span{color:#cfc7b0}
 .reprow .choices.row .ch.on b::before{content:"\25A0  "}
 .reprow .choices.row .ch:not(.on) b::before{content:"\25A1  "}
+/* F5.6: formulier op tijd */
+.fclock{font:400 15px var(--mono);margin:-4px -4px 8px;padding:4px;color:var(--ink2);position:sticky;top:-2px;z-index:3;background:var(--paper);box-shadow:0 3px 4px -3px rgba(0,0,0,.25)} .fclock b{font-size:22px;color:var(--ink)} .fclock.late b{color:var(--red)}
+.fnotes{font:400 14px/1.45 var(--mono);background:#ece4c8;border:1px dashed var(--paper3);padding:8px 10px;margin:0 0 12px;transform:rotate(-.4deg)}
+.fnotes div{margin:1px 0} .fform{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.flab{font:600 13px var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin-bottom:4px}
+.fopts{display:flex;flex-wrap:wrap;gap:6px}
+button.fchip{all:unset;cursor:pointer;font:400 14.5px var(--mono);padding:7px 10px;min-height:20px;background:#f3eedd;border:1px solid var(--paper3);box-shadow:1px 1px 0 rgba(0,0,0,.15)}
+button.fchip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fform.res{gap:6px;font:400 14.5px var(--mono)} .fform.res small{display:block;font:italic 400 13.5px var(--body);color:var(--red-d);margin:1px 0 0 16px}
+.fok{color:#2f5a22}

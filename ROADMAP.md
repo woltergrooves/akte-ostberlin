@@ -40,7 +40,8 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
   - **F5.4 zoeken — gebouwd (7 dec, `fase-F5`).** Alle negen SEARCH-plekken als 3D-kamers met verplaatsbare voorwerpen (`interiors.js` kind `op`). Geheime huiszoeking: eerst een foto, alles terugleggen; sporen → `S.tunnel.traces[find]` Hint na 20 s. **Gevolg geschreven (7 dec, `fase-traces`)**: het vervolgkaartje van elke geheime huiszoeking (t5, u2, vol2c, brandt, v2, v4) krijgt een regel (iemand merkt het) en een extra prijs op elke keuze; historicus-pass gedaan.
   - **F5.5 opmeten + foto — gebouwd (7 dec, `fase-F5`).** `measure` (lint vasthouden, lopen, aflezen op de cm) en `photo` (zoeker, stilstaan = scherp, *Lichtbild*-onderschrift) in `js/opsmeasure.js`; nog geen missie.
   - **Maandrapport** (wens Sam 7 dec): keuze per Vorgang duidelijk zichtbaar (■/□, in-place, scrollstand blijft) + samenvatting (opdracht + wat je deed, `S.quests[id].log`).
-  - F5.6 formulier · tunnelnacht · vaste cast · zijmissies op echte gevallen.
+  - **F5.6 formulier op tijd (branch `fase-F56`, 8 dec)**: `js/opsform.js` (protocol als DOM-laag, klok loopt, velden kiezen uit notities, droge terechtwijzing per fout veld, beoordeling *In order / Corrections required / Returned / Late*). Eerste missie: *A dog named Cocci* (III · 1985-mrt, `once`), historicus-pass gedaan.
+  - tunnelnacht · vaste cast · zijmissies op echte gevallen.
 
 
 ## Fase G: graphics (wens Sam, 7 dec), na F5, vóór Q3

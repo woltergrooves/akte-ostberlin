@@ -245,6 +245,13 @@ export const QUESTS = [
       { k: "search", find: "archive", go: "Drive to the Bezirksverwaltung", txt: "Read the box first. Abteilung XII at the Bezirksverwaltung, one hour." },
       { k: "card", ev: "v2", auto: true, txt: "Sign the request, or don't." },
     ] },
+  { id: "cocci", kind: "side", once: true, line: "State border", from: "1985-mrt", title: "A dog named Cocci",
+    dienst: "Copy for information from the Passkontrolleinheit Bornholmer Straße (HA VI): a violation of the state border on the night of 21 to 22 February. The violator has four legs. Kessler wants a fair copy for the Kreisdienststelle file.",
+    steps: [
+      { k: "card", office: true, ev: "cocci1", txt: "Read the copy from Bornholmer Straße (typewriter, office)." },
+      { k: "form", office: true, hk: "form", find: "cocci", txt: "Type the fair copy of the hand-over protocol before Kessler's meeting (typewriter, office)." },
+      { k: "card", ev: "cocci2", auto: true, txt: "Kessler reads the fair copy." },
+    ] },
   { id: "vol4", kind: "side", line: "The Volunteers", from: "1985-sep", title: "Preserved",
     dienst: "Citizens Grabowski and Mundt deliver ‘evidence’ to the front desk in a jam jar. The desk officer won't touch it.",
     steps: [
@@ -639,6 +646,19 @@ export const QEV = {
       { t: "Ask what they told him", d: "Every word.", e: { g: 2, d: 2 }, fx: S => { tw(S).kid3 = "asked"; }, r: "{N} tells you. It isn't much. It is enough for a thesis, and for a footnote with your name in it.{X}" },
       { t: "Report the contact", d: "To Kessler, before Fuchs does.", e: { g: 4, c: -4 }, fx: S => { tw(S).kid3 = "reported"; }, r: "Kessler laughs. ‘A student with initiative. Let him write.’ {N} saw you go in. The bench stays empty after that." },
     ] },
+  cocci1: { id: "cocci1", via: "dossier", title: "Grenzverletzung", who: "PKE Bornholmer Straße, copy for information",
+    text: "On the night of 21 to 22 February a Cocker Spaniel fell from a viewing platform in Reinickendorf, on the Western side, into the border installations. The Grenztruppen took it into custody. The Bezirkstierarzt of the Magistrat examined it. On 22 February, at the Bornholmer Straße crossing, it was handed back to the West Berlin police. The head of the Passkontrolleinheit recorded the hand-over minute by minute. The PKE photographed it.\n\nClipped to the copy: the photographs, and his pencil notes. Kessler wants a fair copy for the Kreisdienststelle file, typed, today. ‘The crossing is in our Kreis. So is the paperwork.’",
+    choices: [
+      { t: "Feed in the paper", d: "Two sheets, one carbon. Kessler's meeting is at three.", r: "The notes are in the order the pencil remembered them, not the order things happened. The clock on the wall does not care." },
+      { t: "Ask why a dog needs a file", d: "Out loud.", e: { c: 2, g: -1 }, r: "Kessler does not look up. ‘It crossed the state border without papers. What would you call it?’" },
+    ] },
+  cocci2: { id: "cocci2", via: "dossier", title: "Einfacher Polizeibeamter", who: "Kessler, after his meeting",
+    text: "One line in the notes has Kessler's pencil next to it. At the hand-over a West Berlin officer asked that, next time, nobody take photographs. He was, he said, only an ‘einfacher Polizeibeamter’, not an official representative of the West Berlin Senat.\n\n‘Next time,’ says Kessler. ‘He expects more dogs.’ He wants to know what goes in the covering note.",
+    choices: [
+      { t: "Note it, and nothing else", d: "He asked. It is written down.", e: { g: 1 }, r: "One line in the covering note, no adjectives. The photographs go into an envelope with the date on it. What became of the dog is not in the file." },
+      { t: "Call it obstruction", d: "‘An attempt to hinder the documentation.’ It reads well upstairs.", e: { g: 3, c: -2 }, r: "Kessler likes the phrase and initials it. The photographs had been taken anyway. What became of the dog is not in the file." },
+      { t: "Leave it out", d: "A policeman with an opinion is not an incident.", e: { g: -1, c: 2 }, r: "Kessler reads the covering note, finds nothing about photographs, and says nothing either. The file on the dog is closed. What became of the dog is not in it." },
+    ] },
   hn1: { id: "hn1", via: "gezin", title: "Mach mit!", who: "Frau Krautz, house community, Kollwitzstraße 12",
     text: "Frau Krautz, chair of the house community, has a clipboard and a dream: the Golden House Number. ‘Stairwell painted, courtyard planted, wall newspaper current. Number 14 got it last year. Number 14!’ Your name is already on her list, under ‘Paint (green)’.",
     choices: [
@@ -774,6 +794,36 @@ export const QEV = {
 };
 
 // ---------- doorzoeken (T5): wat er in de kelder van nr. 9 ligt ----------
+// F5.6: formulieren op tijd (opsform.js). Velden met de juiste waarde (`ok` = index) en een droge terechtwijzing (`no`).
+export const FORMS = {
+  // Bron: Bundesarchiv/Stasi-Unterlagen-Archiv, „Ein Hund namens Cocci“ (BArch, MfS, HA VI, Nr. 1594). Alle tijden uit het PKE-protocol.
+  cocci: { kicker: "Übergabeprotokoll · fair copy", title: "Hand-over of a dog", what: "Fair copy, hand-over protocol",
+    intro: "The pencil notes of the PKE Bornholmer Straße, 22 February 1985. Kessler's meeting is at three. The fair copy goes with him.",
+    start: 14 * 60 + 30, mins: 30, sec: 4,
+    notes: [
+      "13.29 WB confirms receipt in writing. Dog handed over by Bezirkstierarzt. WB police off in VW bus, with dog.",
+      "approx. 12.35 Kdt. GÜSt + Stv. Operativ PKE to border marking. No WB officer. Departing citizen asked to fetch one.",
+      "13.22 VW bus, WB side. 3 officers to border marking. Prepared protocols put before them (Übergabe + vet.).",
+      "12.30 VP patrol car: Bezirkstierarzt + ‘the dog designated for hand-over’.",
+      "13.08 Hauptwachtmeister, WB Schutzpolizei, at border marking: an officer will come ‘in a few minutes’.",
+      "Breed (vet.): Cocker Spaniel. Name: ‘Cocci’.",
+      "WB officer: please no photographs next time, he is only an ‘einfacher Polizeibeamter’.",
+      "Besonderheiten bzw. weitere handelnde Personen: keine.",
+    ],
+    fields: [
+      { id: "vp", label: "Arrival, VP patrol car with vet and dog", opts: ["12.30", "12.35", "13.08", "13.22"], ok: 0, no: "12.35 is when the commander walked to the border marking and found nobody. The dog had been there since 12.30." },
+      { id: "first", label: "First West Berlin officer at the marking", opts: ["12.35", "13.08", "13.22", "13.29"], ok: 1, no: "13.08. One officer, one time. The rest came later, by bus." },
+      { id: "rank", label: "His rank", opts: ["Wachtmeister", "Hauptwachtmeister", "Kommissar", "Offizier"], ok: 1, no: "Hauptwachtmeister. The officer was the one still on his way." },
+      { id: "veh", label: "Vehicle, Western side", opts: ["Patrol car", "VW bus", "Mercedes", "On foot"], ok: 1, no: "A VW bus. It is in the notes twice." },
+      { id: "men", label: "West Berlin officers at the hand-over", opts: ["1", "2", "3", "4"], ok: 2, no: "Three. The notes count them for you, comrade." },
+      { id: "hand", label: "Dog handed over", opts: ["13.22", "13.29", "13.30", "13.40"], ok: 1, no: "13.29. Rounding up is for the Plan, not for the protocol." },
+      { id: "breed", label: "Breed", opts: ["Dachshund", "Cocker Spaniel", "Poodle", "Schäferhund"], ok: 1, no: "Cocker Spaniel, according to the Bezirkstierarzt, who is the competent authority." },
+      { id: "bes", label: "Besonderheiten bzw. weitere handelnde Personen", opts: ["keine", "photograph remark", "departing citizen"], ok: 0, no: "The PKE wrote ‘keine’. The remark and the citizen are in the notes, not under Besonderheiten. The form knows the difference." },
+    ],
+    good: "Every minute where it belongs. Kessler initials it without reading, which is the whole point of a good form.",
+    bad: "Kessler reads it twice, which is never good, and circles the wrong minutes. ‘The dog was punctual, comrade. Be like the dog.’",
+    late: "At three Kessler pulls the sheet out of the machine himself, half typed. ‘Finish it after the meeting. The dog has been in the West for weeks. It can wait.’" },
+};
 export const SEARCH = {
   cellar: { title: "The coal cellar of number 9", intro: "A new padlock, a bent nail. Inside: coal dust, a bicycle with no tyres, and a smell of wet sand that doesn't belong in a coal cellar. Tap what you want to look at.",
     spots: [

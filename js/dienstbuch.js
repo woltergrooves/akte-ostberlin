@@ -136,6 +136,7 @@ const HELP = {
   night: "A night at the window. The clock runs; what you do, and when, decides how it ends.",
   shadow: "Stay close and you may be seen. Hang back and you may lose them.",
   drop: "Leave it at the agreed place and walk on.",
+  form: "The clock runs. Fill in every field from the notes, then sign. Wrong minutes are worse than late ones, almost.",
   tapes: "Type a word, or tap one you have already found. The index shows what was recorded under it.",
 };
 function helpKey(st) { return st.hk || (st.office ? "office" : st.phone ? "phone" : st.tap ? "tap" : st.k); }
