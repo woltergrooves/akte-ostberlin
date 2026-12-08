@@ -11,7 +11,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Doelapparaat: iPhone/iPad Safari.
 - **Taal: de game is volledig Engels** (Britse spelling). Alleen Duitse periodetermen en echte citaten blijven Duits. **Geen Duits dat als Nederlands leest.** Code-commentaar mag Nederlands. Met Sam communiceren in het Nederlands.
 - Repo moet als bron aan de sessie gekoppeld zijn om te kunnen pushen (`add_repo` met push; clone met `--depth 50 --no-single-branch` om de branches te zien). Geen force-push (wordt geweigerd); alleen fast-forward. Branches (niet `main`) mogen zonder akkoord gepusht worden om werk te bewaren.
-- Sam let op zijn gebruikslimiet: kort antwoorden, aan het eind een korte prompt voor de volgende chat.
+- Sam let op zijn gebruikslimiet: kort antwoorden, aan het eind een korte prompt voor de volgende chat. **Noem altijd expliciet wat de volgende fase is** (wens Sam 8 dec).
 - **Wens Sam (7 dec)**: zijmissies = echte missies met vaste cast en spel in 3D. **Alles moet historisch kloppen.** Eerst het fundament (fase F, `claude/akte-fundament.md`), daarna Q3 afmaken.
 
 ## Branches (7 dec)
@@ -19,7 +19,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-F5` = `main` (alles live).
 - `fase-side` = `main` (live).
 - `fase-traces` en `fase-F56` = in `main` (8 dec, live).
-- `fase-25m` = `main` + *25 metres* gebouwd en getest + `HOOFDLIJN-2.md` (wacht op akkoord Sam voor `main`).
+- `fase-25m` = in `main` (8 dec, live, `main` 7105fa8, Vercel READY).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -116,8 +116,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Besluiten Sam (8 dec)**: volgorde zoals hieronder; gesprekskeuzes moeten echte invloed hebben (zie *Keuzes met invloed*); portretten PS2-low-poly 3D. Kern uitgelegd. **Bevestigd**: Thomas' uitreis 1984, Gethsemanekirche 1989, speelbare epiloog 1992, tab „Nr. 9“.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
-1. ***25 metres* is af** (branch `fase-25m`, zie `25M-OPZET.md` → *Stand*). Getest: `tools/bot/m25.mjs` + bot I/II/III 40 beurten (KEEP+TEAM) en `TRACK=m25` zonder fouten; m25 klaar in t11. **Wacht op akkoord Sam** → `--ff-only` naar `main` → Vercel READY.
-2. **D1 · gespreksmotor** (`js/talk.js`), proefscène *Your brother at midnight*.
+0. ***25 metres* LIVE** (8 dec, `main` 7105fa8, akkoord Sam). Zie `25M-OPZET.md` → *Stand*.
+1. **VOLGENDE FASE: D1 · gespreksmotor** (`js/talk.js`), proefscène *Your brother at midnight*.
 3. **Hoofdlijn 2.0 in de writers' room**: per Akte opzet → gesprekken in scriptformaat → redactie → historicus-pass.
 4. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.
 5. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
