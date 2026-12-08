@@ -141,6 +141,16 @@ Nu is een missie vaak: ergens heen lopen, op één knop tikken, klaar. Dat stopt
 - **Lengte**: een gesprek duurt 1 tot 3 minuten, met korte regels (hoogstens ±90 tekens per regel), zodat het niet als een tekstmuur voelt.
 - **Mobiel eerst**: tikken = volgende regel of sneller tonen, opties als grote knoppen in de duimzone.
 
+### Keuzes met invloed (besluit Sam, 8 dec)
+Gesprekskeuzes zijn nooit versiering. Elke keuze verandert minstens één van deze dingen, en de speler merkt het later:
+- **Wat iemand weet of denkt**: de pagina van die persoon in „Nr. 9“ verandert.
+- **De band met iemand**: Thomas, Katrin, Kessler, het kind. Dat bepaalt welke gesprekken later open zijn, wie je helpt en wie over je schrijft.
+- **Wat er in je dossier komt**: elke *Notieren*, *Drohen* of *Lügen* kan in 1992 in de leeszaal terugkomen.
+- **Welke scène volgt**: wie er in 1962 sterft, of Thomas in 1984 vertrekt, wie er in 1989 aan je deur staat.
+- Regel voor de writers' room: geen keuze zonder gevolg op langere termijn. Elke grote keuze krijgt minstens één terugkeer in een latere Akte.
+
+**Portretten (besluit Sam)**: PS2-low-poly 3D, gemaakt uit de bestaande modellen.
+
 ### Schrijfformaat (zodat de writers' room direct speelbaar schrijft)
 Elk gesprek als script: spreker, regel, toon (`calm`/`shake`/`whisper`/`cut`), opties met gevolgen en sprongen, `note:` voor wat je kunt noteren, en `if:` voor wat eerdere keuzes veranderen.
 
@@ -154,7 +164,7 @@ Nu zijn er 19 hoofd-Vorgänge met 48 stappen. Straks ongeveer 36 hoofdmomenten m
 - Abteilung 26 (telefoontap) en Abteilung XII (archief): wie mocht wat inzien.
 - Geurmonsters, Fuchs' carrière na 1990 (plausibel, niet sensationeel).
 
-## Volgorde (voorstel)
+## Volgorde (besluit Sam, 8 dec)
 1. *25 metres* afmaken (klein, staat al klaar), al met een kort gesprek als eerste proef.
 2. **D1 · gespreksmotor**: `js/talk.js` (portretten, bewegende tekst, kleuren per figuur, keuzes, klok, *Notieren*). Proefscène: *Your brother at midnight* (Thomas en Gerd), zodat Sam het op de iPhone kan voelen.
 3. **Hoofdlijn 2.0 in de writers' room**: per Akte opzet → gesprekken in scriptformaat → redactie → historicus-pass.

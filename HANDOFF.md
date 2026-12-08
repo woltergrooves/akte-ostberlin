@@ -113,9 +113,9 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 ## Hoofdlijn 2.0 (8 dec, wens Sam)
 - Sam: de hoofdmissie heeft te weinig diepgang; er moet een echte rode draad en een doel komen, op het niveau van een DDR-meesterwerk. Missies moeten **echte gesprekken** hebben, visueel zoals *Hotline Miami* maar in DDR-stijl, in plaats van lopen en op één knop tikken.
 - Voorstel in `HOOFDLIJN-2.md` (projectkopie `claude/akte-hoofdlijn-2.md`): één nacht, één doos (1977/0412), één vraag (wie keek er naar jou?). Doel van de speler: houd het verhaal van nr. 9 in je eigen handen. Dienstbuch-tab „Nr. 9“ met vijf versies. Bogen voor Thomas, Katrin, Kessler, Fuchs, Gerd, het kind en Pohl. Elke Akte heeft één vraag, een midden en een climax; epiloog 1992 in de leeszaal. Elk hoofdmoment: aankomen → gesprek → handeling → gevolg. Gespreksmotor met portretten, bewegende tekst in kleuren per figuur, keuzes, een klok en *Notieren*.
-- **Wacht op reactie van Sam** op het voorstel (vooral: Thomas' uitreis 1984, Gethsemanekirche 1989, epiloog speelbaar, de volgorde).
+- **Besluiten Sam (8 dec)**: volgorde zoals hieronder; gesprekskeuzes moeten echte invloed hebben (zie *Keuzes met invloed*); portretten PS2-low-poly 3D. **Nog open**: Sam vroeg uitleg over de kern („één nacht, één doos, één vraag“); nieuwe momenten (Thomas' uitreis 1984, Gethsemanekirche 1989, speelbare epiloog 1992, tab „Nr. 9“) nog niet bevestigd.
 
-## Volgende fase (volgorde, voorstel 8 dec)
+## Volgende fase (volgorde, besluit Sam 8 dec)
 1. **F5 afmaken: *25 metres*** (branch `fase-25m`). Opzet + besluiten in `25M-OPZET.md` (Akte II · 1977-aug; speler kijkt en fotografeert de teruggave). Tekst → redactie → **historicus-pass als aparte agent** → bouwen met `measure` + `photo` in de grensstrook (`border.js`) → bot I/II/III + `TRACK=` test → akkoord Sam → `main`.
 2. **D1 · gespreksmotor** (`js/talk.js`), proefscène *Your brother at midnight*.
 3. **Hoofdlijn 2.0 in de writers' room**: per Akte opzet → gesprekken in scriptformaat → redactie → historicus-pass.
