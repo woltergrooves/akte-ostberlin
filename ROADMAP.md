@@ -44,6 +44,40 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
   - tunnelnacht · vaste cast · zijmissies op echte gevallen.
 
 
+## Volgorde (besluit 8 dec, de logische route)
+Regels: (1) eerst afmaken wat half af is, (2) eerst structuur, dan de inhoud die erop rust, (3) uiterlijk en balans pas als er niets meer verschuift. `main` blijft altijd speelbaar.
+1. **F5 afmaken**: F5.6 (*Cocci*) naar `main`, *25 metres*, *The cast*.
+2. **X1 · Dagen in de maand**: het tijdmodel. Alles wat daarna komt (missies, IM's, thuis) hangt eraan; later omgooien kost dubbel werk.
+3. **X2 · Het IM-netwerk als kern-lus**: het systeem waar hoofd- en zijmissies op leunen.
+4. **Q3 + Q4 · Akte III, finale en epiloog** op het nieuwe tijdmodel: het spel is dan van begin tot eind af (±6–8 uur).
+5. **X4 + W1 · Meer stad en een levende wijk**: wijken, tram/S-Bahn, bewoners met dagritmes.
+6. **W2 + X3 · Eigen leven en vakmanschap**: thuis, Kneipe, tekorten; post, microfoons, fotolab.
+7. **X5 + W3 · Inhoud**: langere hoofdlijn per Akte, twintig echte gevallen.
+8. **W6 · Media**: tv, radio, krant, Kino.
+9. **G · Graphics** over de hele (dan grotere) stad. G1/G2 zijn klein en globaal en mogen eerder als er tussendoor ruimte is.
+10. **W4 + W5 · Rollen, eindes, het Westen**, daarna **L · lange adem**.
+11. **Q5–Q9**, balans als allerlaatste.
+
+## Fase X: grote game, 20–30 uur (8 dec)
+Doel: 20–30 uur door systemen die zelf uren opleveren, niet door opvulling. Regel: elk uur iets nieuws om mee te spelen, niets verplicht om te grinden. Historicus-pass per onderdeel.
+Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vrije tijd, media 5.
+
+### X1 · Dagen in de maand
+- [ ] Een beurt = een maand met werkdagen, avonden en een weekend; dag en nacht. Tijd is schaars: dienst, gezin of jezelf.
+- [ ] Missies en afspraken op een dag en een dagdeel; briefing en maandrapport blijven.
+
+### X2 · Het IM-netwerk
+- [ ] Werven, Treffs (plek, tijd, konspirative Wohnung), betrouwbaarheid, opbranden, ontmaskering. Het netwerk loopt door over de drie Aktes.
+
+### X3 · Vakmanschap als 3D-minigames
+- [ ] Post openstomen (Abt. M), microfoons plaatsen (Abt. 26), foto's ontwikkelen, vermommingscursus.
+
+### X4 · Meer stad
+- [ ] Mitte/Alex, Friedrichshain, Pankow tot Bornholmer Straße; tram en S-Bahn, later je eigen Trabant. De stad verandert per Akte. Eerst één wijk (Mitte), dan de rest.
+
+### X5 · Langere hoofdlijn
+- [ ] Meer hoofdstukken per Akte, gevolgen die doorlopen tussen de Aktes, vaste personages met eigen bogen.
+
 ## Fase G: graphics (wens Sam, 7 dec), na F5, vóór Q3
 Besluit: **three.js blijft** (Unity/Unreal/Godot draaien slecht of niet in Safari op iPhone; Babylon/PlayCanvas = alles herbouwen voor weinig winst). Winst halen uit licht, nabewerking en betere `.glb`-modellen. Per stap: screenshots vóór/na op vaste plekken (kantoor, Kollwitzplatz, Bernauer Straße, nacht/regen), bot I/II/III, en meten op 390×844.
 

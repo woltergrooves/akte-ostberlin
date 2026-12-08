@@ -109,10 +109,10 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - *A dog named Cocci* (III · 1985-mrt, `once`, lijn *State border*): kopie PKE Bornholmer Straße → Reinschrift (8 velden, 14.30–15.00) → Kessler en de foto-opmerking (3 keuzes). Bron: BArch, MfS, HA VI, Nr. 1594; historicus-pass gedaan en verwerkt (Stv. Operativ PKE, protocollen bij 13.29, geen claims over wat op de foto's staat). Geen `lead`/`photo`: speler was er niet bij, Bornholmer ligt buiten de wijk.
 - Getest: `tools/bot/form.mjs` (right/wrong/late, 390×844, geen fouten); bot I/II/III 40 beurten zonder fouten; `TRACK=cocci` Akte III: cocci klaar.
 
-## Volgende fase
+## Volgende fase (volgorde: ROADMAP → *Volgorde*, besluit 8 dec)
 1. Sam speelt op de iPhone (3D-acties, kantoor, minikaart, *Cocci* in maart 1985) en geeft feedback.
-2. `fase-F56` naar `main` (na akkoord Sam).
-3. *25 metres* (bal over de Muur, `measure` + `photo`, II/III) en *The cast* schrijven + historicus-pass. `lead` voor een hondenmissie van The Volunteers.
-4. Na F5: **fase G (graphics)**, plan in ROADMAP (G1 licht + G2 nabewerking eerst; three.js blijft).
-5. Routes voor `kid`/`fuchs` (Hochbahn ligt buiten de loopgrens x ±37: grens verruimen of route aanpassen).
-6. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+2. `fase-F56` naar `main` (na akkoord Sam; bevat ook de nieuwe roadmap).
+3. F5 afmaken: *25 metres* (bal over de Muur, `measure` + `photo`) en *The cast* schrijven + historicus-pass. `lead` voor een hondenmissie van The Volunteers.
+4. Dan **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`, met besluiten voor Sam.
+5. Daarna X2 (IM-netwerk), Q3/Q4 (Akte III af), enz. volgens de roadmap.
+6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
