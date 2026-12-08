@@ -122,3 +122,5 @@ export function rainSound(level) {
   }
   if (Math.abs(rainNode.lv - level) > 0.01) { rainNode.lv = level; rainNode.g.gain.setTargetAtTime(level * 0.16, ctx.currentTime, 0.4); }
 }
+// D1: tik per letter in een gesprek (eigen toon per figuur); stil als het geluid uit staat
+export function tick(hz, v = 1) { if (!on || !ctx || ctx.state !== "running") return; noise(0.018, { f: hz * 4, q: 3, g: 0.06 * v }); tone(hz, 0.03, { type: "square", g: 0.018 * v }); }

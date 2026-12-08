@@ -32,13 +32,13 @@ export const STORY = {
     ]
   }],
   "1961-sepb": [{
-    id: "thomas61", via: "gezin", person: "thomas", title: "Your brother at midnight", who: "Thomas, your brother, 24",
+    id: "thomas61", via: "gezin", person: "thomas", talk: "midnight61", title: "Your brother at midnight", who: "Thomas, your brother, 24",
     short: "Thomas is at your door with a rucksack. ‘There are still gaps at the canal. Come with me, or at least don't stop me.’",
     text: "Thomas is at your door at midnight, a rucksack on his back and his engineering books inside it. ‘There are still gaps along the canal by the Humboldthafen. Tonight, maybe tomorrow, then never.\n\nCome with me. Or at least don't stop me.’",
     choices: [
-      { t: "Talk him out of it", d: "‘Mother can't lose us both.’", e: { fam: 4 }, flag: "thomasStay61", rs: "He stays. He puts the rucksack back on the wardrobe and leaves it there for years.", fate: ["thomas", "Stayed in 1961 because his brother asked him to."] },
-      { t: "Make a phone call", d: "Quietly. He'll never know it was you.", e: { g: 8, c: -16, fam: -6 }, flag: "thomasRep61", fx: (S, A) => { A.pages("thomas", 20); A.log("thomas", "Arrested near the Humboldthafen, eight months (1961)"); }, rs: "A patrol picks him up near the Humboldthafen. Eight months. He never finds out who rang." },
-      { t: "Look away", d: "You were asleep.", e: { c: 6, d: 6 }, flag: "thomasTried61", rs: "At four he is back, soaked to the waist: the canal was lit up like a stage. He never tries again. Not for a long time." },
+      { key: "stay", t: "Talk him out of it", d: "‘Mother can't lose us both.’", e: { fam: 4 }, flag: "thomasStay61", rs: "He stays. He puts the rucksack back on the wardrobe and leaves it there for years.", fate: ["thomas", "Stayed in 1961 because his brother asked him to."] },
+      { key: "rep", t: "Make a phone call", d: "Quietly. He'll never know it was you.", e: { g: 8, c: -16, fam: -6 }, flag: "thomasRep61", fx: (S, A) => { A.pages("thomas", 20); A.log("thomas", "Arrested near the Humboldthafen, eight months (1961)"); }, rs: "A patrol picks him up near the Humboldthafen. Eight months. He never finds out who rang." },
+      { key: "tried", t: "Look away", d: "You were asleep.", e: { c: 6, d: 6 }, flag: "thomasTried61", rs: "At four he is back, soaked to the waist: the canal was lit up like a stage. He never tries again. Not for a long time." },
     ]
   }],
   "1961-okt": [{
@@ -450,7 +450,7 @@ export const STORY = {
     ]
   }],
   "1989-aug": [{
-    id: "hongarije", more: S => S.flags.thomasStay61 ? "‘In sixty-one I stayed for you. Not this time.’" : S.flags.thomasTried61 ? "‘The canal, in sixty-one. You let me go then too. Remember?’" : S.flags.thomasRep61 ? "‘Eighteen months in Rummelsburg, in sixty-two. I always wondered who rang.’" : "", tease: "At ten at night the doorbell rings. Three short rings: the way your brother always rang.", via: "gezin", person: "thomas", title: "Across the lake", who: "Thomas, your brother",
+    id: "hongarije", more: S => S.flags.thomasStay61 ? "‘In sixty-one I stayed for you. Not this time.’" : S.flags.thomasTried61 ? "‘The canal, in sixty-one. You let me go then too. Remember?’" : S.flags.thomasRep61 ? "‘Eight months in Rummelsburg, in sixty-two. I always wondered who rang.’" : "", tease: "At ten at night the doorbell rings. Three short rings: the way your brother always rang.", via: "gezin", person: "thomas", title: "Across the lake", who: "Thomas, your brother",
     cond: S => !S.flags.betray,
     text: "Thomas is at your door, unannounced. ‘Hungary is tearing down its fence. At a picnic near Sopron hundreds of ours just walked across. We go next week, in the Trabi.\n\nCome with us. Katrin and Jens too.’",
     choices: [

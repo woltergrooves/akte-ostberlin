@@ -43,6 +43,10 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
   - **F5.6 formulier op tijd (branch `fase-F56`, 8 dec)**: `js/opsform.js` (protocol als DOM-laag, klok loopt, velden kiezen uit notities, droge terechtwijzing per fout veld, beoordeling *In order / Corrections required / Returned / Late*). Eerste missie: *A dog named Cocci* (III · 1985-mrt, `once`), historicus-pass gedaan.
   - Nog: *25 metres*, *The cast*. Tunnelnacht en vaste cast later (W1), overige echte gevallen in W3.
 
+## Hoofdlijn 2.0 (8 dec, zie `HOOFDLIJN-2.md`)
+- **D1 · gespreksmotor — gebouwd (8 dec, `fase-D1`).** `js/talk.js` (portretten PS2-low-poly uit de figuren, letter-voor-letter tekst met kleur/beweging/tik per figuur, tonen calm/shake/whisper/cut, keuzes met werkwoorden, klok = zwijgen, *Notieren* → `S.notes` + Dienstbuch *Your file › Notebook*, band `S.bond`). Scripts in `js/talks.js`. Proefscènes: *Your brother at midnight* (`thomas61`) en *Under the lamp* (`t2gerd`). Historicus-pass gedaan.
+- [ ] Writers' room: hoofdlijn 2.0 per Akte als gesprekken in scriptformaat. Tabblad „Nr. 9“.
+
 ## Volgorde (besluit 8 dec, de logische route)
 Regels: (1) eerst afmaken wat half af is, (2) eerst structuur, dan de inhoud die erop rust, (3) uiterlijk en balans pas als er niets meer verschuift. `main` blijft altijd speelbaar.
 1. **F5 afmaken**: F5.6 (*Cocci*) naar `main`, *25 metres*, *The cast*.

@@ -57,7 +57,7 @@ function dienstbuch(el) {
   if (dbTab === "akten" && akSub === "mol" && !(S.mol && S.mol.notes.length)) akSub = "people";
   let sub = "";
   if (dbTab === "akten") sub = subChips([["people", "Card index"], ...(S.case ? [["case", "Case", 1]] : []), ...(S.mol && S.mol.notes.length ? [["mol", `IM „${MOL_CODE}“`]] : [])], akSub, "ak");
-  if (dbTab === "akte") sub = subChips([["own", "Who writes"], ["targets", "Targets"], ["family", "Family"], ["kader", "Kaderakte", points()]], fileSub, "fs");
+  if (dbTab === "akte") sub = subChips([["own", "Who writes"], ...((S.notes || []).length ? [["notes", "Notebook"]] : []), ["targets", "Targets"], ["family", "Family"], ["kader", "Kaderakte", points()]], fileSub, "fs");
   el.innerHTML = `<div class="dbhead"><div class="kicker">${esc(turn().label)} · Dienstbuch</div><div class="dbtabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === dbTab ? "on" : ""}">${l}${bd[k] ? ` <b>${bd[k]}</b>` : ""}</button>`).join("")}</div>${sub}</div><div class="dbbody"></div>`;
   const hd = el.querySelector(".dbhead"), body = el.querySelector(".dbbody");
   hd.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.click(); rerender(); });
@@ -85,10 +85,18 @@ function dienstbuch(el) {
   } else if (dbTab === "post") {
     inboxView(body);
   } else {
-    if (fileSub === "targets") calendarView(body);
+    if (fileSub === "notes") body.innerHTML = notebookHTML();
+    else if (fileSub === "targets") calendarView(body);
     else if (fileSub === "family") familyView(body);
     else { body.innerHTML = ownFileHTML(); body.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); }); }
   }
+}
+
+// D1: het notitieboek. Wat je in een gesprek noteert (Notieren), kan later bewijs of een spoor worden.
+function notebookHTML() {
+  const n = (S.notes || []).slice().reverse();
+  return `<p class="who">Your own notebook, not the Ministry's. What you write down here, you can use later. So can anyone who reads it.</p>`
+    + n.map(x => `<div class="ownpin"><p>${esc(x.txt)}<small> · ${esc(TURNS[x.t] ? TURNS[x.t].label : "")}</small></p></div>`).join("");
 }
 
 // ===================== F1: ÉÉN GIDS =====================

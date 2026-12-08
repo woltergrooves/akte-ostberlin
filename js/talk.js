@@ -1,0 +1,169 @@
+// ===================== D1 · GESPREKSMOTOR =====================
+// Gesprekken in plaats van kaartjes (Hoofdlijn 2.0). Visueel naar Hotline Miami, maar DDR: de 3D-scène blijft donker en
+// getint zichtbaar, een groot PS2-portret schuift in beeld, tekst letter voor letter in grote vette letters met een eigen
+// kleur, beweging en tikgeluid per figuur. Keuzes onderaan in de duimzone, soms met een klok (tijd om = zwijgen, en dat telt).
+// Stasi-werkwoorden: Notieren (regel met `note` → notitieboek S.notes), Nachfragen, Schweigen, Drohen, Lügen, Melden.
+//
+// Script (TALKS in talks.js): { cast: { id: { n, fig, col } }, start, nodes: { id: { lines, opts, clock, silent, go, end } } }
+//   regel:  { who, t, tone: calm|shake|whisper|cut, note: { k, txt }, if: S => bool }
+//   optie:  { t, v (werkwoord), say, go | end, e (zoals kaartjes, telt op bij de eindkeuze), flag, bond: { thomas: 1 }, note, fx, if }
+//   end:    sleutel van de keuze in het kaartje (choice.key); die keuze geeft de gevolgen (flag, fx, fate, resultaat).
+// Het gesprek wordt in #modal getoond (kind "talk"), zodat alles wat op een open modal wacht ook op een gesprek wacht.
+import * as THREE from "three";
+import { modal } from "./ui.js";
+import { S, esc, save, world } from "./state.js";
+import { sfx, tick } from "./audio.js";
+import { figure } from "./interiors.js";
+
+// stijl per figuur: kleur, beweging, tikgeluid (Hz), tempo (ms per letter)
+const STYLE = {
+  nar: { col: "#b9b29a", mo: "none", hz: 0, ms: 14, font: "mono" },
+  you: { col: "#e6dec6", mo: "none", hz: 300, ms: 22 },
+  thomas: { col: "#ec8a32", mo: "restless", hz: 660, ms: 30 },      // Plaste-oranje, onrustig
+  gerd: { col: "#a8ba86", mo: "sway", hz: 220, ms: 34 },             // legergroen, traag
+  kessler: { col: "#e8dcb0", mo: "wave", hz: 180, ms: 36 },          // vergeeld ivoor, rustig
+  fuchs: { col: "#f4f4f0", mo: "none", hz: 880, ms: 18 },            // wit, strak, geen trilling
+  katrin: { col: "#7fa3c8", mo: "none", hz: 520, ms: 24, small: 1 }, // Trabant-blauw, klein en hard
+  pohl: { col: "#d9cfa8", mo: "none", hz: 1200, ms: 26, font: "type" },
+};
+const VERB = { notieren: "Notieren", nachfragen: "Nachfragen", schweigen: "Schweigen", drohen: "Drohen", luegen: "Lügen", melden: "Melden" };
+
+// ---------- portretten: PS2-low-poly uit de bestaande figuren, één keer gerenderd en bewaard ----------
+const PORT = {};
+function portraits(cast) {
+  const need = Object.entries(cast).filter(([, c]) => c.fig && !PORT[c.fig + (c.tint || "")]);
+  if (!need.length) return;
+  const M = world && world.opsCtx && world.opsCtx().M;
+  let r = null;
+  try {
+    r = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true });
+    r.setPixelRatio(1); r.setSize(120, 150); r.outputColorSpace = THREE.SRGBColorSpace;
+    for (const [, c] of need) {
+      const sc = new THREE.Scene();
+      const f = figure(M, c.fig, 0, 0, c.ry == null ? 0.35 : c.ry); sc.add(f); f.updateMatrixWorld(true);
+      const hd = f.getObjectByName("Head"); const hp = new THREE.Vector3(0, 1.5, 0); if (hd) hd.getWorldPosition(hp);
+      // kop en schouders: het Head-bot zit bij de nek, het midden van het hoofd ±10 cm hoger; hoofd in het bovenste derde
+      const cam = new THREE.PerspectiveCamera(30, 120 / 150, 0.05, 20);
+      cam.position.set(hp.x + 0.1, hp.y + 0.08, hp.z + 0.95); cam.lookAt(hp.x, hp.y + 0.0, hp.z);
+      // schuin licht: warme lamp van boven opzij, koude rand van achteren (trappenhuis, straatlantaarn)
+      sc.add(new THREE.AmbientLight(0x6a6658, 0.55));
+      const k = new THREE.DirectionalLight(c.key || 0xffd59a, 2.2); k.position.set(-1.6, 2.6, 1.4); sc.add(k);
+      const rim = new THREE.DirectionalLight(0x8aa6c8, 1.6); rim.position.set(1.8, 1.2, -1.5); sc.add(rim);
+      r.render(sc, cam);
+      PORT[c.fig + (c.tint || "")] = r.domElement.toDataURL("image/png");
+    }
+  } catch (e) { console.warn("portret", e && e.message); }
+  if (r) { r.dispose(); try { r.forceContextLoss(); } catch (e) { } }
+}
+const portOf = c => c && c.fig ? PORT[c.fig + (c.tint || "")] || "" : "";
+
+// ---------- tekst: letters als spans, met beweging per figuur en toon ----------
+function letters(txt, mo) {
+  let i = 0;
+  // woorden blijven heel (nowrap), zodat de regel alleen bij spaties breekt
+  return txt.split(" ").map(w => `<span class="wd">${[...w].map(ch => {
+    const d = mo === "restless" ? (Math.random() * 0.9).toFixed(2) : (i * 0.06).toFixed(2);
+    return `<i style="--d:${d}s;--j:${(Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.6)}" data-n="${i++}">${esc(ch)}</i>`;
+  }).join("")}</span>`).join(" ");
+}
+const sub = (t, ctx) => String(t).replace(/\{(\w+)\}/g, (m, k) => ctx && ctx[k] != null ? ctx[k] : m);
+
+// notitieboek: wat je noteert, kan later bewijs of een spoor worden (Hoofdlijn 2.0, tabblad „Nr. 9“)
+export function noteDown(n, who) {
+  S.notes = S.notes || [];
+  if (S.notes.some(x => x.k === n.k)) return false;
+  S.notes.push({ k: n.k, who: who || "", txt: n.txt, t: S.t }); save(); return true;
+}
+function bond(b) { if (!b) return; S.bond = S.bond || {}; for (const k in b) S.bond[k] = Math.max(-10, Math.min(10, (S.bond[k] || 0) + b[k])); }
+
+// ---------- het gesprek ----------
+// talk(script, { ctx, title, done(endKey, eSum, said) })
+export function talk(T, o = {}) {
+  portraits(T.cast);
+  const st = { node: null, lines: [], li: 0, typing: null, e: {}, said: [], timer: null, side: "" };
+  const cast = id => id === "nar" ? { n: "" } : id === "you" ? { n: "You", fig: "fig_stasi", ry: -0.35 } : T.cast[id] || { n: id };
+  modal(`<div class="tk">
+      <div class="tkp L"><img alt=""></div><div class="tkp R"><img alt=""></div>
+      <div class="tkbox"><div class="tkwho"></div><h1 class="tkline"></h1>
+        <button class="tknote" hidden>✎ Notieren</button>
+        <div class="tkclock" hidden><i></i></div><div class="tkopts"></div>
+        <button id="nx" class="tknext">▸</button></div></div>`,
+  m => {
+    const $ = s => m.querySelector(s);
+    const L = $(".tkp.L"), Rr = $(".tkp.R"), who = $(".tkwho"), line = $(".tkline"), nb = $(".tknote"), opts = $(".tkopts"), nx = $("#nx"), clk = $(".tkclock");
+    const ok = x => !x.if || x.if(S);
+    function face(id) {
+      const c = cast(id), right = id === "you";
+      const P = right ? Rr : L, Q = right ? L : Rr;
+      if (id !== "nar") {
+        const src = portOf(c);
+        if (src && P.querySelector("img").getAttribute("src") !== src) P.querySelector("img").src = src;
+        P.classList.toggle("noimg", !src); P.classList.add("in", "on"); Q.classList.remove("on");
+      } else { L.classList.remove("on"); Rr.classList.remove("on"); }
+    }
+    function show(ln) {
+      const sty = STYLE[ln.who] || STYLE.you, c = cast(ln.who);
+      face(ln.who);
+      who.textContent = c.n || ""; who.style.background = ln.who === "nar" ? "transparent" : sty.col;
+      const txt = sub(ln.t, o.ctx);
+      line.className = `tkline mo-${sty.mo} t-${ln.tone || "calm"} w-${ln.who}${sty.small ? " small" : ""}${sty.font ? " f-" + sty.font : ""}`;
+      line.style.color = sty.col; line.innerHTML = letters(txt, sty.mo);
+      if (ln.tone === "cut") { m.classList.remove("jolt"); void m.offsetWidth; m.classList.add("jolt"); sfx.stamp(); }
+      nb.hidden = true; opts.innerHTML = ""; clk.hidden = true; nx.hidden = false;
+      const ch = [...line.querySelectorAll("i")]; let k = 0;
+      const ms = (ln.tone === "whisper" ? 1.4 : ln.tone === "cut" ? 0.4 : 1) * sty.ms * (o.fast ? 0.2 : 1);
+      clearTimeout(st.typing);
+      const done = () => { clearTimeout(st.typing); st.typing = null; ch.forEach(x => x.classList.add("v")); if (ln.note && !(S.notes || []).some(x => x.k === ln.note.k)) { nb.hidden = false; nb.onclick = () => { if (noteDown(ln.note, c.n)) { sfx.type(4); nb.textContent = "✎ Noted"; nb.disabled = true; } }; nb.textContent = "✎ Notieren"; nb.disabled = false; } };
+      // letter voor letter; na leestekens een pauze (Thomas laat stiltes vallen, een beletselteken duurt lang)
+      const next = () => {
+        if (k >= ch.length) return done();
+        const x = ch[k++]; x.classList.add("v");
+        if (sty.hz && k % 2) tick(sty.hz * (0.92 + Math.random() * 0.16), ln.tone === "whisper" ? 0.3 : 1);
+        const p = x.textContent === "…" ? 9 : /[.?!—]/.test(x.textContent) ? 5 : x.textContent === "," ? 3 : 1;
+        st.typing = setTimeout(next, ms * (o.fast ? 1 : p));
+      };
+      st.typing = setTimeout(next, ms);
+      st.finish = done;
+    }
+    function goto(id) {
+      const n = T.nodes[id]; if (!n) return end(null);
+      st.node = n; st.lines = (n.lines || []).filter(ok); st.li = 0; step();
+    }
+    function step() {
+      if (st.li < st.lines.length) return show(st.lines[st.li++]);
+      const n = st.node;
+      if (n.end) return end(n.end);
+      if (n.opts) return choose(n);
+      if (n.go) return goto(n.go);
+      end(null);
+    }
+    function choose(n) {
+      nx.hidden = true; nb.hidden = true;
+      const list = n.opts.filter(ok);
+      opts.innerHTML = list.map((x, i) => `<button class="ch tko" data-i="${i}">${x.v ? `<span class="vb vb-${x.v}">${VERB[x.v]}</span>` : ""}<b>${esc(sub(x.t, o.ctx))}</b></button>`).join("");
+      opts.querySelectorAll("button").forEach(b => b.onclick = () => pick(list[+b.dataset.i]));
+      if (n.clock && !o.fast) {
+        clk.hidden = false; const bar = clk.querySelector("i"); bar.style.transition = "none"; bar.style.width = "100%"; void bar.offsetWidth;
+        bar.style.transition = `width ${n.clock}s linear`; bar.style.width = "0%";
+        st.timer = setTimeout(() => { opts.innerHTML = ""; clk.hidden = true; st.said.push("(silence)"); goto(n.silent); }, n.clock * 1000);
+      }
+    }
+    function pick(x) {
+      clearTimeout(st.timer); clk.hidden = true; opts.innerHTML = ""; sfx.click();
+      if (x.e) for (const k in x.e) st.e[k] = (st.e[k] || 0) + x.e[k];
+      if (x.flag) S.flags[x.flag] = true;
+      bond(x.bond); if (x.note) noteDown(x.note, ""); if (x.fx) x.fx(S);
+      st.said.push(x.t.replace(/[‘’]/g, ""));
+      const then = () => x.end ? end(x.end) : goto(x.go);
+      if (x.say) { st.lines = [{ who: "you", t: x.say, tone: x.tone }]; st.li = 0; st.node = { go: x.go, end: x.end }; return step(); }
+      then();
+    }
+    function end(key) {
+      clearTimeout(st.typing); clearTimeout(st.timer); save();
+      if (o.done) o.done(key, st.e, st.said);
+    }
+    nx.onclick = e => { e.stopPropagation(); if (st.typing) return st.finish(); step(); };
+    m.querySelector(".tk").onclick = e => { if (e.target.closest("button")) return; if (!nx.hidden) nx.onclick(e); };
+    goto(T.start || Object.keys(T.nodes)[0]);
+  }, { lock: true, kind: "talk" });
+}

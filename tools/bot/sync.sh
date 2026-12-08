@@ -14,6 +14,6 @@ import * as __st from "./state.js"; import * as __tu from "./turn.js"; import * 
 import * as __ui from "./ui.js"; import * as __db from "./dienstbuch.js"; import * as __qe from "./qengine.js";
 window.__akg = { get S() { return __st.S; }, newGame: __tu.newGame, save: __st.save, setMode: __ui.setMode, endTurn: __ru.endTurn,
   closeModal: __ui.closeModal, closeSheet: __ui.closeSheet, get coach() { return __db.coachStep; }, guideTop: __db.guideTop,
-  updateCoach: __db.updateCoach, questDo: __qe.questDo, qStepOf: __qe.qStepOf, questTeam: __qe.questTeam || null, get ops() { return __qe.opsNow && __qe.opsNow(); } };
+  updateCoach: __db.updateCoach, openEvent: __ru.openEvent, questDo: __qe.questDo, qStepOf: __qe.qStepOf, questTeam: __qe.questTeam || null, get ops() { return __qe.opsNow && __qe.opsNow(); } };
 X
 echo "site klaar in $AKT/site"

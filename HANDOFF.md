@@ -20,6 +20,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-side` = `main` (live).
 - `fase-traces` en `fase-F56` = in `main` (8 dec, live).
 - `fase-25m` = in `main` (8 dec, live, `main` 7105fa8, Vercel READY).
+- `fase-D1` = `main` + gespreksmotor (8 dec, nog niet live).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -115,10 +116,17 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Voorstel in `HOOFDLIJN-2.md` (projectkopie `claude/akte-hoofdlijn-2.md`): één nacht, één doos (1977/0412), één vraag (wie keek er naar jou?). Doel van de speler: houd het verhaal van nr. 9 in je eigen handen. Dienstbuch-tab „Nr. 9“ met vijf versies. Bogen voor Thomas, Katrin, Kessler, Fuchs, Gerd, het kind en Pohl. Elke Akte heeft één vraag, een midden en een climax; epiloog 1992 in de leeszaal. Elk hoofdmoment: aankomen → gesprek → handeling → gevolg. Gespreksmotor met portretten, bewegende tekst in kleuren per figuur, keuzes, een klok en *Notieren*.
 - **Besluiten Sam (8 dec)**: volgorde zoals hieronder; gesprekskeuzes moeten echte invloed hebben (zie *Keuzes met invloed*); portretten PS2-low-poly 3D. Kern uitgelegd. **Bevestigd**: Thomas' uitreis 1984, Gethsemanekirche 1989, speelbare epiloog 1992, tab „Nr. 9“.
 
+## D1 · gespreksmotor (8 dec, branch `fase-D1`, wacht op akkoord Sam voor `main`)
+- `js/talk.js`: `talk(script, { ctx, done(key, eSum, said) })`, getoond in `#modal` met kind `talk` (alles wat op een open modal wacht, wacht ook hierop; de bot klikt `#nx` en `.ch`). Portretten: eigen kleine WebGLRenderer (120×150, pixelated), figuur uit `interiors.figure`, gecachet als dataURL, daarna weggegooid. Stijl per figuur in `STYLE` (kleur, beweging restless/sway/wave, tik-Hz, tempo; Pohl typemachineletter, Katrin klein). Tonen `calm/shake/whisper/cut` (cut = schok + stempel). Pauzes na leestekens. Klok → `silent`-knoop (zwijgen telt). Werkwoorden `VERB` (Notieren, Nachfragen, Schweigen, Drohen, Lügen, Melden). Regel met `note` → knop *Notieren* → `S.notes`; optie `bond` → `S.bond`; optie `e` telt op bij de eindkeuze.
+- Scripts in `js/talks.js` (`TALKS`): knopen met `lines`, `opts`, `clock`, `silent`, `go`, `end`; `if: S => …` op regels en opties. `end` = `key` van een keuze in het kaartje; het kaartje (`talk: "<id>"` in events.js/quest.js) draagt de gevolgen en het resultaatkaartje. Hook in `rules.js` `openEvent`.
+- Proefscènes: `midnight61` (thomas61: stay/rep/tried) en `lamp61` (t2gerd: take/no). Notebook in Dienstbuch *Your file › Notebook* (verschijnt zodra er iets genoteerd is). `tick()` in `audio.js`.
+- Historicus-pass: verwerkt (diploma-regel, leugen „Christmas passes, both ways“). „Eight months“ bleef (mild maar mogelijk; Thomas moet vóór de tunnel vrij zijn); `hongarije` zei „eighteen“ en is gelijkgetrokken. Bron in `BRONNEN.md`.
+- Test: `tools/bot/talk.mjs [pad]` (390×844, schermafdrukken in /tmp/d1, alle drie paden, geen fouten); `sync.sh` exporteert nu ook `openEvent`. Bot I/II/III 30/40 beurten.
+- Nog niet: rolwendingen (`ROLE_TWIST`) voegen bij een gesprek geen keuzes toe; geen eigen 3D-achtergrond per scène (het gesprek ligt over wat er net te zien is).
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
-0. ***25 metres* LIVE** (8 dec, `main` 7105fa8, akkoord Sam). Zie `25M-OPZET.md` → *Stand*.
-1. **VOLGENDE FASE: D1 · gespreksmotor** (`js/talk.js`), proefscène *Your brother at midnight*.
-3. **Hoofdlijn 2.0 in de writers' room**: per Akte opzet → gesprekken in scriptformaat → redactie → historicus-pass.
-4. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.
-5. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
-6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+0. ***25 metres* LIVE** (8 dec, `main` 7105fa8). **D1 gebouwd** (`fase-D1`).
+1. **VOLGENDE FASE: Hoofdlijn 2.0 in de writers' room**, te beginnen met Akte I: opzet → gesprekken in scriptformaat (`talks.js`) → redactie → historicus-pass. Tabblad „Nr. 9“ mee ontwerpen.
+2. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.
+3. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
+4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

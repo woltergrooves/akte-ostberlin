@@ -13,6 +13,8 @@ import { finish } from "./ending.js";
 import { auftragOpen, mainPending, monthReport, qRunAuto, questOnChoice } from "./qengine.js";
 import { $, A, Bd, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
 import { interlude, mgUI, startTurn } from "./turn.js";
+import { talk } from "./talk.js";
+import { TALKS } from "./talks.js";
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------
@@ -136,6 +138,12 @@ function openEvent(q) {
   if (!q || !S.queue.includes(q)) { rerender(); return; }   // al afgehandeld
   const e = ev(q);
   const { text, short, choices } = evView(e, q);
+  // D1: een gesprek in plaats van het kaartje; het eind kiest de keuze (key), de opties onderweg tellen bij de gevolgen op
+  if (e.talk && TALKS[e.talk]) return talk(TALKS[e.talk], { ctx: q.ctx, done: (key, sum) => {
+    const c = choices.find(x => x.key === key) || choices[0]; const m = { ...(c.e || {}) };
+    for (const k in sum) m[k] = (m[k] || 0) + sum[k];
+    chooseEvent(q, { ...c, e: m });
+  } });
   const h = cardHead(e, q);
   modal(`${h.html}<h1>${esc(e.title)}</h1>
     <div class="report">${esc(short)}</div>${short.length < text.trim().length - 2 ? `<button class="more">Full text</button>` : ""}
