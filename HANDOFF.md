@@ -18,7 +18,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `main` = F0 + F3 + F4 + F5.1–F5.5 + maandrapport + minikaart + kantoor + zijmissies stapelen, alles live. Vercel READY.
 - `fase-F5` = `main` (alles live).
 - `fase-side` = `main` (live).
-- `fase-traces` = in `main` (8 dec). `fase-F56` = `main` + F5.6/*Cocci* (wacht op akkoord).
+- `fase-traces` en `fase-F56` = in `main` (8 dec, live).
+- `fase-25m` = `main` + `25M-OPZET.md` (opzet *25 metres*, besluiten Sam erin).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -104,15 +105,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Zes kaartjes: t5 (Thomas, fam −3), u2 (Kessler, g −2 d +2), vol2c (Kaufhalle, bu −2), brandt (d +2), v2 (archivaris, fu +5 d +2), v4 (Katrin, fam −3). Historicus-pass: alles ok.
 - Getest: evView met/zonder sporen, geen fouten; bot I/II/III 40 beurten.
 
-## F5.6 formulier + *Cocci* (8 dec, branch `fase-F56`, nog niet in `main`)
+## F5.6 formulier + *Cocci* (LIVE 8 dec, `main` ae88352, akkoord Sam)
 - `js/opsform.js` (`form(def, done)`): protocol als modal, klok plakt bovenaan, velden als chips, droge terechtwijzing per fout veld; *In order / Corrections required / Returned / Late*. `FORMS` in `quest.js`, stap `k: "form"` → `qengine.questForm` (Gunst/XP, `S.tunnel.forms`, regel in het maandrapport). Hulpregel `form` in `dienstbuch.js`.
 - *A dog named Cocci* (III · 1985-mrt, `once`, lijn *State border*): kopie PKE Bornholmer Straße → Reinschrift (8 velden, 14.30–15.00) → Kessler en de foto-opmerking (3 keuzes). Bron: BArch, MfS, HA VI, Nr. 1594; historicus-pass gedaan en verwerkt (Stv. Operativ PKE, protocollen bij 13.29, geen claims over wat op de foto's staat). Geen `lead`/`photo`: speler was er niet bij, Bornholmer ligt buiten de wijk.
 - Getest: `tools/bot/form.mjs` (right/wrong/late, 390×844, geen fouten); bot I/II/III 40 beurten zonder fouten; `TRACK=cocci` Akte III: cocci klaar.
 
 ## Volgende fase (volgorde: ROADMAP → *Volgorde*, besluit 8 dec)
-1. Sam speelt op de iPhone (3D-acties, kantoor, minikaart, *Cocci* in maart 1985) en geeft feedback.
-2. `fase-F56` naar `main` (na akkoord Sam; bevat ook de nieuwe roadmap).
-3. F5 afmaken: *25 metres* (bal over de Muur, `measure` + `photo`) en *The cast* schrijven + historicus-pass. `lead` voor een hondenmissie van The Volunteers.
-4. Dan **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`, met besluiten voor Sam.
-5. Daarna X2 (IM-netwerk), Q3/Q4 (Akte III af), enz. volgens de roadmap.
-6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+1. **F5 afmaken: *25 metres*** (branch `fase-25m`). Opzet + besluiten staan in `25M-OPZET.md` (Akte II · 1977-aug; speler kijkt en fotografeert de teruggave). Nu: tekst (Engels, Brits) → redactie → **historicus-pass als aparte agent** (vragen staan onderaan de opzet) → bouwen met `measure` + `photo` in de grensstrook (`border.js`) → bot I/II/III + `TRACK=` test → akkoord Sam → `main`.
+2. Daarna *The cast* (camera in gipsarm, 1982; ideeënbus) op dezelfde manier. `lead` voor een hondenmissie van The Volunteers.
+3. Dan **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`, met besluiten voor Sam.
+4. Daarna X2 (IM-netwerk), Q3/Q4 (Akte III af), enz. volgens de roadmap.
+5. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
