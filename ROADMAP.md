@@ -4,7 +4,7 @@ Opgeschoond op 6 dec 2026, aangevuld 7 dec (fase F, W, L). Richting: `claude/akt
 
 Werkwijze: elke fase een eigen branch, daarna `--ff-only` in `main`. `main` is altijd speelbaar. Elke push naar `main` gaat live op Vercel (alleen de hoofdlink).
 
-Volgorde (Sam, 7 dec): **F0 naar main → F3 → F4 → F5 → G (graphics) → Q3 afmaken → W1–W6 → L1–L6**, daarna Q4–Q9.
+Volgorde: zie **Volgorde (besluit 8 dec)** hieronder. (Oud, 7 dec: F0 → F3 → F4 → F5 → G → Q3 → W → L → Q4–Q9.)
 
 ---
 
@@ -41,8 +41,7 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
   - **F5.5 opmeten + foto — gebouwd (7 dec, `fase-F5`).** `measure` (lint vasthouden, lopen, aflezen op de cm) en `photo` (zoeker, stilstaan = scherp, *Lichtbild*-onderschrift) in `js/opsmeasure.js`; nog geen missie.
   - **Maandrapport** (wens Sam 7 dec): keuze per Vorgang duidelijk zichtbaar (■/□, in-place, scrollstand blijft) + samenvatting (opdracht + wat je deed, `S.quests[id].log`).
   - **F5.6 formulier op tijd (branch `fase-F56`, 8 dec)**: `js/opsform.js` (protocol als DOM-laag, klok loopt, velden kiezen uit notities, droge terechtwijzing per fout veld, beoordeling *In order / Corrections required / Returned / Late*). Eerste missie: *A dog named Cocci* (III · 1985-mrt, `once`), historicus-pass gedaan.
-  - tunnelnacht · vaste cast · zijmissies op echte gevallen.
-
+  - Nog: *25 metres*, *The cast*. Tunnelnacht en vaste cast later (W1), overige echte gevallen in W3.
 
 ## Volgorde (besluit 8 dec, de logische route)
 Regels: (1) eerst afmaken wat half af is, (2) eerst structuur, dan de inhoud die erop rust, (3) uiterlijk en balans pas als er niets meer verschuift. `main` blijft altijd speelbaar.
@@ -70,7 +69,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 - [ ] Werven, Treffs (plek, tijd, konspirative Wohnung), betrouwbaarheid, opbranden, ontmaskering. Het netwerk loopt door over de drie Aktes.
 
 ### X3 · Vakmanschap als 3D-minigames
-- [ ] Post openstomen (Abt. M), microfoons plaatsen (Abt. 26), foto's ontwikkelen, vermommingscursus.
+- [ ] Post openstomen (Abt. M), banden uitwerken en Abteilung 26 aansturen (zelf plaatsen blijft geparkeerd), foto's ontwikkelen, vermommingscursus.
 
 ### X4 · Meer stad
 - [ ] Mitte/Alex, Friedrichshain, Pankow tot Bornholmer Straße; tram en S-Bahn, later je eigen Trabant. De stad verandert per Akte. Eerst één wijk (Mitte), dan de rest.
@@ -78,7 +77,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 ### X5 · Langere hoofdlijn
 - [ ] Meer hoofdstukken per Akte, gevolgen die doorlopen tussen de Aktes, vaste personages met eigen bogen.
 
-## Fase G: graphics (wens Sam, 7 dec), na F5, vóór Q3
+## Fase G: graphics (wens Sam, 7 dec), plek: stap 9 van de volgorde
 Besluit: **three.js blijft** (Unity/Unreal/Godot draaien slecht of niet in Safari op iPhone; Babylon/PlayCanvas = alles herbouwen voor weinig winst). Winst halen uit licht, nabewerking en betere `.glb`-modellen. Per stap: screenshots vóór/na op vaste plekken (kantoor, Kollwitzplatz, Bernauer Straße, nacht/regen), bot I/II/III, en meten op 390×844.
 
 - **G1 · Licht** (grootste winst, klein werk): HDRI-omgeving (Poly Haven, CC0) per dagdeel, ACES-tonemapping, nette sRGB-kleuren, zachtere schaduwen die de speler volgen. Binnenruimtes eigen lichtsetting (TL in het kantoor, gloeilamp thuis).
