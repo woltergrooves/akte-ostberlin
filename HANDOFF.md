@@ -110,9 +110,15 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - *A dog named Cocci* (III · 1985-mrt, `once`, lijn *State border*): kopie PKE Bornholmer Straße → Reinschrift (8 velden, 14.30–15.00) → Kessler en de foto-opmerking (3 keuzes). Bron: BArch, MfS, HA VI, Nr. 1594; historicus-pass gedaan en verwerkt (Stv. Operativ PKE, protocollen bij 13.29, geen claims over wat op de foto's staat). Geen `lead`/`photo`: speler was er niet bij, Bornholmer ligt buiten de wijk.
 - Getest: `tools/bot/form.mjs` (right/wrong/late, 390×844, geen fouten); bot I/II/III 40 beurten zonder fouten; `TRACK=cocci` Akte III: cocci klaar.
 
-## Volgende fase (volgorde: ROADMAP → *Volgorde*, besluit 8 dec)
-1. **F5 afmaken: *25 metres*** (branch `fase-25m`). Opzet + besluiten staan in `25M-OPZET.md` (Akte II · 1977-aug; speler kijkt en fotografeert de teruggave). Nu: tekst (Engels, Brits) → redactie → **historicus-pass als aparte agent** (vragen staan onderaan de opzet) → bouwen met `measure` + `photo` in de grensstrook (`border.js`) → bot I/II/III + `TRACK=` test → akkoord Sam → `main`.
-2. Daarna *The cast* (camera in gipsarm, 1982; ideeënbus) op dezelfde manier. `lead` voor een hondenmissie van The Volunteers.
-3. Dan **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`, met besluiten voor Sam.
-4. Daarna X2 (IM-netwerk), Q3/Q4 (Akte III af), enz. volgens de roadmap.
-5. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+## Hoofdlijn 2.0 (8 dec, wens Sam)
+- Sam: de hoofdmissie heeft te weinig diepgang; er moet een echte rode draad en een doel komen, op het niveau van een DDR-meesterwerk. Missies moeten **echte gesprekken** hebben, visueel zoals *Hotline Miami* maar in DDR-stijl, in plaats van lopen en op één knop tikken.
+- Voorstel in `HOOFDLIJN-2.md` (projectkopie `claude/akte-hoofdlijn-2.md`): één nacht, één doos (1977/0412), één vraag (wie keek er naar jou?). Doel van de speler: houd het verhaal van nr. 9 in je eigen handen. Dienstbuch-tab „Nr. 9“ met vijf versies. Bogen voor Thomas, Katrin, Kessler, Fuchs, Gerd, het kind en Pohl. Elke Akte heeft één vraag, een midden en een climax; epiloog 1992 in de leeszaal. Elk hoofdmoment: aankomen → gesprek → handeling → gevolg. Gespreksmotor met portretten, bewegende tekst in kleuren per figuur, keuzes, een klok en *Notieren*.
+- **Wacht op reactie van Sam** op het voorstel (vooral: Thomas' uitreis 1984, Gethsemanekirche 1989, epiloog speelbaar, de volgorde).
+
+## Volgende fase (volgorde, voorstel 8 dec)
+1. **F5 afmaken: *25 metres*** (branch `fase-25m`). Opzet + besluiten in `25M-OPZET.md` (Akte II · 1977-aug; speler kijkt en fotografeert de teruggave). Tekst → redactie → **historicus-pass als aparte agent** → bouwen met `measure` + `photo` in de grensstrook (`border.js`) → bot I/II/III + `TRACK=` test → akkoord Sam → `main`.
+2. **D1 · gespreksmotor** (`js/talk.js`), proefscène *Your brother at midnight*.
+3. **Hoofdlijn 2.0 in de writers' room**: per Akte opzet → gesprekken in scriptformaat → redactie → historicus-pass.
+4. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.
+5. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
+6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
