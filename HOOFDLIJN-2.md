@@ -97,26 +97,6 @@ De Stasi-dossiers gaan open voor wie erin staat (januari 1992). Speelbaar in 3D:
 - **Hoa** (1987–88): jouw keuze voor haar komt terug in de leeszaal van 1992.
 - **Golden house number**: de „voorbeeldige waakzaamheid“ in de notulen van 1986 staat in 1992 in jouw dossier.
 
-## Missies worden echte scènes met dialoog (wens Sam, 8 dec)
-Nu is een missie: ergens heen lopen, op één knop tikken, klaar. Dat verdwijnt.
-
-**Dialoog in de stijl van *Hotline Miami*, vertaald naar de DDR**
-- **Vorm**: onderin een balk over het 3D-beeld. Links een portret als pasfoto (*Lichtbild*, korrelig, ORWO-kleuren). De naam staat in steenrood, de tekst komt letter voor letter op met het geratel van een schrijfmachine. Tik = volgende regel. De camera blijft op de scène, het spel stopt niet.
-- **Toon**: korte, harde regels. Veel wit tussen de zinnen. Mensen zeggen minder dan ze bedoelen. Dreiging zit in beleefdheid („Sit down, Genosse. You look tired.“). Geen uitleg, geen lappen tekst: hoogstens 90 tekens per regel en hoogstens 8 regels per beurt.
-- **DDR-kleur**: elke stem een eigen ritme. Kessler praat in formulieren, Fuchs in vragen, Thomas spot, Pohl begint over de tram, de Volunteers maken elkaars zinnen af.
-- **Keuzes in de dialoog**: 2 tot 4 antwoorden, kort en zonder uitleg vooraf. Soms is zwijgen ook een keuze (een timer van een paar seconden, zoals in een verhoor).
-- **Wie het zegt, telt**: elke regel is gekoppeld aan een figuur in 3D. Die draait zich naar je toe, gebaart en loopt weg als het gesprek voorbij is.
-
-**Elke hoofdmissie heeft minstens drie fasen**
-1. **Binnenkomst**: briefing als gesprek, op het bureau of thuis, niet als kaartje.
-2. **Het werk** (3D): schaduwen, afluisteren, zoeken, meten, afgeven of verhoren, en vaak twee van die dingen na elkaar.
-3. **Het gevolg**: een gesprek met degene die het raakt, en daarna het rapport, waarin jij kiest wat je opschrijft.
-
-**Nieuw spel nodig (fase D, vóór de hoofdlijn bouwen)**
-- `talk`-motor: dialoogbalk, portretten, keuzes, zwijg-timer, figuren die reageren.
-- **Verhoor** als eigen spel: vragen kiezen, tegenspraak vinden in eerdere antwoorden, aandringen of laten gaan.
-- Portretten per figuur en per Akte (ze worden ouder).
-
 ## Motieven (steeds terug, nooit uitgelegd)
 - **De doorslag**: elk rapport heeft kopieën. De derde doorslag belandt altijd ergens anders.
 - **Het raam van flat 3**: 1962 kijk jij erdoor, 1989 kijkt iemand naar binnen.
@@ -149,7 +129,9 @@ Gesprekskeuzes zijn nooit versiering. Elke keuze verandert minstens één van de
 - **Welke scène volgt**: wie er in 1962 sterft, of Thomas in 1984 vertrekt, wie er in 1989 aan je deur staat.
 - Regel voor de writers' room: geen keuze zonder gevolg op langere termijn. Elke grote keuze krijgt minstens één terugkeer in een latere Akte.
 
-**Portretten (besluit Sam)**: PS2-low-poly 3D, gemaakt uit de bestaande modellen.
+**Portretten (besluit Sam)**: PS2-low-poly 3D, gemaakt uit de bestaande modellen, per Akte ouder.
+
+**Verhoor als eigen spel**: vragen kiezen, tegenspraak vinden in eerdere antwoorden (en in je notities), aandringen of laten gaan.
 
 ### Schrijfformaat (zodat de writers' room direct speelbaar schrijft)
 Elk gesprek als script: spreker, regel, toon (`calm`/`shake`/`whisper`/`cut`), opties met gevolgen en sprongen, `note:` voor wat je kunt noteren, en `if:` voor wat eerdere keuzes veranderen.
