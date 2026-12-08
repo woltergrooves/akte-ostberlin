@@ -146,6 +146,9 @@ Nu zijn er 19 hoofd-Vorgänge met 48 stappen. Straks ongeveer 36 hoofdmomenten m
 - Abteilung 26 (telefoontap) en Abteilung XII (archief): wie mocht wat inzien.
 - Geurmonsters, Fuchs' carrière na 1990 (plausibel, niet sensationeel).
 
+## Bevestigd door Sam (8 dec)
+Thomas' uitreis (1984), Gethsemanekirche (7 oktober 1989), de speelbare epiloog in de leeszaal (1992) en het Dienstbuch-tabblad „Nr. 9“ gaan erin.
+
 ## Volgorde (besluit Sam, 8 dec)
 1. *25 metres* afmaken (klein, staat al klaar), al met een kort gesprek als eerste proef.
 2. **D1 · gespreksmotor**: `js/talk.js` (portretten, bewegende tekst, kleuren per figuur, keuzes, klok, *Notieren*). Proefscène: *Your brother at midnight* (Thomas en Gerd), zodat Sam het op de iPhone kan voelen.
