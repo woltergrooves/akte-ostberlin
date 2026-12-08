@@ -1287,7 +1287,8 @@ export function createWorld(container, H, M = {}) {
     });
     return [x, z];
   }
-  function zMax() { return finale ? SUR.Z.wall + 9 : SUR.Z.hint - 0.4; }
+  // stripOpen: alleen tijdens een missie-actie in de grensstrook (25 metres), met begeleiding
+  function zMax() { return finale ? SUR.Z.wall + 9 : stripOpen ? SUR.Z.wall - 0.45 : SUR.Z.hint - 0.4; }
   // straal van het hoofd naar de camera: korter als er een muur tussen zit
   function rayClip(o, d, maxT) {
     let best = maxT; const mx = o.x + d.x * maxT, mz = o.z + d.z * maxT;
@@ -1571,7 +1572,7 @@ export function createWorld(container, H, M = {}) {
 
   // ======================= LOOP =======================
   let beaconM = null, ptrM = null, ptrEl = null, wayT = null;
-  let ringing = false, selected = null, finale = false, winter = false, film = null, camTw = null, fly = null, lastWalkView = null, tramX = -40;
+  let stripOpen = false, ringing = false, selected = null, finale = false, winter = false, film = null, camTw = null, fly = null, lastWalkView = null, tramX = -40;
   function carBlocked(c, u) { const fx = u.horiz ? u.dir : 0, fz = u.horiz ? 0 : u.dir; const dx = PL.x - c.position.x, dz = PL.z - c.position.z; const al = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); return al > 0 && al < 2.4 && lat < 0.7; }
   function camTo(x, z, zoom, dur = 0.8, done) { camTw = { a: controls.target.clone(), b: new THREE.Vector3(x, 0, z), za: dCam.zoom, zb: zoom == null ? dCam.zoom : zoom, t: 0, dur, done }; }
   const basePhone = phone.position.clone();
@@ -1808,6 +1809,7 @@ export function createWorld(container, H, M = {}) {
     // F5: klein haakje voor ops.js (geen splitsing van world.js)
     opsCtx: () => ({ THREE, D, cam: wCam, M, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
       onTick: f => opsTicks.add(f), offTick: f => opsTicks.delete(f),
+      strip: on => { stripOpen = !!on; }, borderZ: () => SUR.Z,
       live: () => walking && mode === "district" && !film && !fly && !uiBlocked(),
       // zichtlijn op ooghoogte (boven auto's uit): true als niets ertussen staat
       sight(ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.5) return true; const o = new THREE.Vector3(ax, 1.6, az), d = new THREE.Vector3(dx / L, 0, dz / L); return rayClip(o, d, L) >= L - 0.35; },

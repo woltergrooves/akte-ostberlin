@@ -19,7 +19,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-F5` = `main` (alles live).
 - `fase-side` = `main` (live).
 - `fase-traces` en `fase-F56` = in `main` (8 dec, live).
-- `fase-25m` = `main` + `25M-OPZET.md` (opzet *25 metres*, besluiten Sam erin).
+- `fase-25m` = `main` + *25 metres* gebouwd en getest + `HOOFDLIJN-2.md` (wacht op akkoord Sam voor `main`).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -116,7 +116,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Besluiten Sam (8 dec)**: volgorde zoals hieronder; gesprekskeuzes moeten echte invloed hebben (zie *Keuzes met invloed*); portretten PS2-low-poly 3D. **Nog open**: Sam vroeg uitleg over de kern („één nacht, één doos, één vraag“); nieuwe momenten (Thomas' uitreis 1984, Gethsemanekirche 1989, speelbare epiloog 1992, tab „Nr. 9“) nog niet bevestigd.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
-1. **F5 afmaken: *25 metres*** (branch `fase-25m`). Opzet + besluiten in `25M-OPZET.md` (Akte II · 1977-aug; speler kijkt en fotografeert de teruggave). Tekst → redactie → **historicus-pass als aparte agent** → bouwen met `measure` + `photo` in de grensstrook (`border.js`) → bot I/II/III + `TRACK=` test → akkoord Sam → `main`.
+1. ***25 metres* is af** (branch `fase-25m`, zie `25M-OPZET.md` → *Stand*). Getest: `tools/bot/m25.mjs` + bot I/II/III 40 beurten (KEEP+TEAM) en `TRACK=m25` zonder fouten; m25 klaar in t11. **Wacht op akkoord Sam** → `--ff-only` naar `main` → Vercel READY.
 2. **D1 · gespreksmotor** (`js/talk.js`), proefscène *Your brother at midnight*.
 3. **Hoofdlijn 2.0 in de writers' room**: per Akte opzet → gesprekken in scriptformaat → redactie → historicus-pass.
 4. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.

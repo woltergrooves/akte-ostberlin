@@ -22,6 +22,7 @@ export const PLACES = {
   mfs: { x: 38, z: 3.4, label: "The office" },
   school: { x: 9.5, z: 12.9, label: "The school" },
   kplatz: { x: -19, z: 2.6, label: "Kollwitzplatz, the bench" },
+  strip: { x: 12.5, z: 27.6, label: "The Hinterlandmauer, by the ball" },
   lychener: { x: -28.5, z: -15.6, label: "Lychener Straße 40" },
   konsum: { x: 9.5, z: -6.1, label: "The shop" },
   // Q3
@@ -215,6 +216,17 @@ export const QUESTS = [
     steps: [
       { k: "card", at: "kplatz", ev: "vol3", opt: true, txt: "Go to the bench. They have written to you on the back of a Kaffee-Mix label." },
       { k: "drop", at: "kplatz", ev: "vol3b", item: "a packet of coffee", auto: true, txt: "Leave the payment where they said." },
+    ] },
+  // *25 metres* (F5, 8 dec): echt geval mei 1978 (Springer, Der Blick der Staatssicherheit), verplaatst naar 1977 en naar de eigen strook;
+  // eenheid en plek veranderd. Historicus-pass 8 dec: melding en pas via HA I, de teruggave staat wél op foto. Bron: BRONNEN.md
+  { id: "m25", kind: "side", line: "State border", from: "1977-aug", title: "25 metres",
+    dienst: "Telex via HA I: a foreign object in the border strip, from West Berlin. Kessler wants it measured. Exactly.",
+    steps: [
+      { k: "card", office: true, ev: "m25a", txt: "Read the telex from HA I (typewriter, office)." },
+      { k: "measure", at: "strip", find: "m25", txt: "Measure from the wall to the ball. To the centimetre." },
+      { k: "photo", at: "strip", find: "m25ball", auto: true, txt: "Lichtbild 1: the ball, where it lies." },
+      { k: "photo", at: "strip", find: "m25back", auto: true, txt: "Lichtbild 2: the ball, before it goes back." },
+      { k: "card", office: true, ev: "m25b", txt: "One line is left on the form: distance (typewriter, office)." },
     ] },
   { id: "u6", kind: "main", line: "Akte Tunnel", from: "1977-okt", title: "Republic Day",
     dienst: "7.10.77. Lists of persons detained after Alexanderplatz. Check for residents of your district.",
@@ -659,6 +671,20 @@ export const QEV = {
       { t: "Call it obstruction", d: "‘An attempt to hinder the documentation.’ It reads well upstairs.", e: { g: 3, c: -2 }, r: "Kessler likes the phrase and initials it. The photographs had been taken anyway. What became of the dog is not in the file." },
       { t: "Leave it out", d: "A policeman with an opinion is not an incident.", e: { g: -1, c: 2 }, r: "Kessler reads the covering note, finds nothing about photographs, and says nothing either. The file on the dog is closed. What became of the dog is not in it." },
     ] },
+  m25a: { id: "m25a", via: "dossier", title: "A foreign object", who: "Telex via the HA I liaison, Grenzregiment, 10.52",
+    text: "Relayed by the HA I liaison at the Grenzregiment: ‘10.31. Ball, leather, brown, crossed the border installations from West Berlin. Now in the strip, approx. 25 m from the border marking. Three children, Western, two female, one male, waiting.’ Pinned underneath, on lined paper: ‘10.29. Ball. G. & M.’",
+    choices: [
+      { t: "Go and measure it", d: "Kessler wants a figure, not an estimate.", e: {}, r: "‘Approximately,’ says Kessler, ‘is what the Grenztruppen write. We write numbers.’ He takes a tape measure from his drawer. HA I has signed you a pass." },
+    ] },
+  m25b: { id: "m25b", via: "dossier", title: "Report: one ball", who: "To Major Kessler",
+    dyn: S => { const m = (S.tunnel || {}).m25 || {}, D = m.d ? m.d : "nothing", n = (m.pics || 0);
+      return { Y: D, text: `The tape said ${D}. The telex says ‘approx. 25 m’. The Volunteers say 10.29, two minutes before the Grenztruppen. ${n === 2 ? "Two Lichtbilder, sharp." : n === 1 ? "One Lichtbild, sharp. One grey shape." : "Two grey shapes."} One line is left on the form: distance.` }; },
+    text: "",
+    choices: [
+      { t: "Write what the tape said", d: "To the centimetre.", e: { g: 1 }, fx: S => { (S.tunnel.m25 = S.tunnel.m25 || {}).wrote = "tape"; }, r: "‘{Y},’ Kessler reads. ‘From the wall, not the marking.’ He corrects nothing. ‘Precise and wrong. The Grenztruppen can worry about the difference.’" },
+      { t: "Write ‘25,00 m’", d: "The number everyone expects.", e: { g: 2, c: -1 }, fx: S => { (S.tunnel.m25 = S.tunnel.m25 || {}).wrote = "25"; }, r: "Nobody will measure it again. In fifteen years somebody will read this file, and the ball will still be 25,00 m from the West." },
+      { t: "Write ‘approx. 25 m’", d: "Like the Grenztruppen.", e: { c: 1 }, fx: S => { (S.tunnel.m25 = S.tunnel.m25 || {}).wrote = "approx"; }, r: "Kessler sighs. ‘Then why did I lend you my tape?’ He initials it anyway. The Volunteers' note goes in the file too, two minutes ahead of everyone." },
+    ] },
   hn1: { id: "hn1", via: "gezin", title: "Mach mit!", who: "Frau Krautz, house community, Kollwitzstraße 12",
     text: "Frau Krautz, chair of the house community, has a clipboard and a dream: the Golden House Number. ‘Stairwell painted, courtyard planted, wall newspaper current. Number 14 got it last year. Number 14!’ Your name is already on her list, under ‘Paint (green)’.",
     choices: [
@@ -795,6 +821,19 @@ export const QEV = {
 
 // ---------- doorzoeken (T5): wat er in de kelder van nr. 9 ligt ----------
 // F5.6: formulieren op tijd (opsform.js). Velden met de juiste waarde (`ok` = index) en een droge terechtwijzing (`no`).
+// F5.5-acties per Vorgang (25 metres). Coördinaten in de grensstrook (Akte II): Hinterlandmauer z 29, Kolonnenweg 33,6, Grenzmauer 38,3.
+// scale: de wijk is ingedikt; 4,9 m in de wereld = ±25 m op het lint.
+export const OPSDEF = {
+  m25: { kind: "measure", kicker: "Border strip · the tape", a: [12.8, 37.75], b: [12, 32.9], start: [15.2, 35.4], scale: 5.1, free: true, strip: true, ball: true,
+    aLabel: "the foot of the wall", bLabel: "the ball",
+    intro: "An Unteroffizier of the Grenztruppen walks you in, on a pass from the HA I liaison, and stays two paces behind. The marking is on the Western side. The tape starts at the wall.",
+    read: d => `${d}. You write it down. The Unteroffizier writes nothing down, which is also a decision.` },
+  m25ball: { kind: "photo", kicker: "Lichtbild 1", at: [12, 32.9], h: 0.11, min: 1.2, max: 7, start: [14.2, 35.2], strip: true, ball: true, label: "the ball, in situ",
+    intro: "Lichtbild 1: the object where it lies. You cannot see the children. You can hear them." },
+  m25back: { kind: "photo", kicker: "Lichtbild 2", at: [12.5, 35.6], ry: -2.68, h: 1.1, min: 2, max: 9, start: [10.5, 31.6], strip: true, guard: true, label: "the object, for return",
+    intro: "The Unteroffizier holds the ball out at arm's length, as instructed, for Lichtbild 2. How it goes back is a matter for the Grenztruppen.",
+    after: "The ball goes back. The file has a photograph of that, and nothing else." },
+};
 export const FORMS = {
   // Bron: Bundesarchiv/Stasi-Unterlagen-Archiv, „Ein Hund namens Cocci“ (BArch, MfS, HA VI, Nr. 1594). Alle tijden uit het PKE-protocol.
   cocci: { kicker: "Übergabeprotokoll · fair copy", title: "Hand-over of a dog", what: "Fair copy, hand-over protocol",

@@ -37,3 +37,9 @@ Zijmissie op een echt geval, F5 afmaken. Werkwijze schrijfbijbel: opzet → teks
 - Mocht een MfS-officier de strook in, met begeleiding?
 - Hoe werden voorwerpen teruggegeven aan West-Berlijn (via de West-Berlijnse politie, over de Muur, aan een GÜSt)?
 - Is „negative enemy forces“ in de bron aan de bal gekoppeld of aan de gloeilamp (1987)?
+
+## Stand (8 dec, branch `fase-25m`)
+- Gebouwd: Vorgang `m25` (Akte II · 1977-aug, lijn *State border*, geen `once`): telex via HA I → `measure` in de strook (wereld ×5,1 = meters op het lint, `free`: elke aflezing telt) → Lichtbild 1 (bal) → Lichtbild 2 (Unteroffizier met de bal) → rapport met 3 keuzes (wat het lint zei / „25,00 m“ / „approx. 25 m“). Uitkomst in `S.tunnel.m25` (`d`, `pics`, `wrote`).
+- Code: `OPSDEF` in `quest.js`; `questMeasure` in `qengine.js` (stapsoorten `measure`/`photo`, terugval-kaartje zonder 3D, dubbele start geblokkeerd); `opsmeasure.js`: `start`, `scale`, `free`, `read`, `ball`, `guard` (laag-poly Unteroffizier), `strip`; `world.js`: `opsCtx().strip(on)` laat je tijdens de actie de strook in.
+- Historicus-pass (aparte agent): kern klopt; gewijzigd: melding „relayed by the HA I liaison at the Grenzregiment“, pas van HA I, „The file has a photograph of that, and nothing else.“ Bron in `BRONNEN.md`.
+- Getest: `tools/bot/m25.mjs` (390×844, piloot): hele Vorgang, 25,07 m, twee scherpe foto's, geen fouten.

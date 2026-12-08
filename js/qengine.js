@@ -2,7 +2,7 @@
 import { turnIndex, TURNS } from "./data.js";
 import { sfx, stopRing } from "./audio.js";
 import { eavesdrop } from "./leisure.js";
-import { FORMS, LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
+import { FORMS, OPSDEF, LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
 import { helpKey } from "./dienstbuch.js";
 import { closePlan, setWayP, walkThere, wayP } from "./map.js";
 import { applyE, chips, ev, openEvent, spend, sub } from "./rules.js";
@@ -11,6 +11,7 @@ import { closeModal, closeSheet, flash, modal, refresh, setMode, toast } from ".
 import { createOps, hasOp, ops3D } from "./ops.js";
 import { monthsToReview } from "./turn.js";
 import { form as formOp } from "./opsform.js";
+import { cm } from "./opsmeasure.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -91,6 +92,7 @@ function questDo(id) {
   if (st.k === "night") return questNight(id);
   if (st.k === "tapes") return questTapes(id, st);
   if (st.k === "form") return questForm(id, st);
+  if (st.k === "measure" || st.k === "photo") return questMeasure(id, st);
 }
 function questCard(id, key) {
   let q = S.queue.find(q => q.src === "quest" && q.key === key);
@@ -276,6 +278,22 @@ function questForm(id, st) {
   });
   if (st.office && world.getMode() === "office") return world.act("type", go);
   go();
+}
+// --- F5.5 in een missie: opmeten en fotograferen (OPSDEF in quest.js). Uitkomst in S.tunnel[Vorgang] ---
+function questMeasure(id, st) {
+  const def = OPSDEF[st.find]; if (!def) return qAdvance(id);
+  if (OPS && OPS.active()) return;   // er loopt al een actie (bv. de automatische vervolgstap)
+  const rec = (S.tunnel[id] = S.tunnel[id] || {});
+  const fin = res => {
+    if (def.kind === "measure") { rec.d = res && res.d ? cm(res.d) : null; qNote(id, rec.d ? `Measured from the wall: ${rec.d}.` : "Gave up on the tape."); if (rec.d) gainXP(4); }
+    else { const ok = !!(res && res.framed && res.sharp); rec.pics = (rec.pics || 0) + (ok ? 1 : 0); qNote(id, `${def.kicker}: ${ok ? "sharp" : "a grey shape"}.`); if (ok) gainXP(3); if (def.after) toast(esc(def.after)); }
+    save(); qAdvance(id); qRunAuto();
+  };
+  const op = opsFor(def.kind, st.find);
+  if (op) return op.run(def.kind, def, fin);
+  // zonder 3D (Simple missions): het kaartje
+  modal(`<div class="kicker">${esc(def.kicker)}</div><h1>${def.kind === "measure" ? "The tape" : "The camera"}</h1><div class="report">${esc(def.intro)}</div><button class="next" id="nx">${def.kind === "measure" ? "Measure it" : "Take the photograph"}</button>`,
+    m => m.querySelector("#nx").onclick = () => { closeModal(); fin(def.kind === "measure" ? { d: 23 + Math.round(R() * 400) / 100 } : { framed: true, sharp: true }); }, { lock: true });
 }
 // --- de nacht (T6): de klok loopt, je kiest met daden ---
 let nightTimer = null;
