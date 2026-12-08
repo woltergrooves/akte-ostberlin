@@ -18,6 +18,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `main` = F0 + F3 + F4 + F5.1–F5.5 + maandrapport + minikaart + kantoor + zijmissies stapelen, alles live. Vercel READY.
 - `fase-F5` = `main` (alles live).
 - `fase-side` = `main` (live).
+- `fase-traces` = in `main` (8 dec). `fase-F56` = `main` + F5.6/*Cocci* (wacht op akkoord).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -98,15 +99,20 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `carry` bewust nergens aan (besluit 7 dec): alle bestaande zijmissies hangen aan hun jaar (brief van 1962, bananen 1976, flat leeg sinds 1975, verhaalscènes van HA XX). Tussen de Aktes zitten 14 en 6 jaar; doorlopen breekt de geschiedenis. Alternatief: bij de Akte-overgang per onafgemaakte zijmissie één regel „what became of it“ in het tussenstuk (schrijven + historicus-pass).
 - Briefing: open zijmissies als „Waiting“ (max. 3, daarna „…and n more, none of them has a deadline“). Maandrapport: fate-tekst „No deadline“ / „Last month of this Akte“.
 
-## Sporen bij huiszoeking (7 dec, branch `fase-traces`, nog niet in `main`)
+## Sporen bij huiszoeking (LIVE 8 dec, `main` ab7d7e8, akkoord Sam)
 - Kaartveld `trace: { find, e, more }` in `QEV` (quest.js); `evView` (rules.js) voegt bij `S.tunnel.traces[find]` de regel toe en telt `e` op bij elke keuze (chips tonen het).
 - Zes kaartjes: t5 (Thomas, fam −3), u2 (Kessler, g −2 d +2), vol2c (Kaufhalle, bu −2), brandt (d +2), v2 (archivaris, fu +5 d +2), v4 (Katrin, fam −3). Historicus-pass: alles ok.
 - Getest: evView met/zonder sporen, geen fouten; bot I/II/III 40 beurten.
 
+## F5.6 formulier + *Cocci* (8 dec, branch `fase-F56`, nog niet in `main`)
+- `js/opsform.js` (`form(def, done)`): protocol als modal, klok plakt bovenaan, velden als chips, droge terechtwijzing per fout veld; *In order / Corrections required / Returned / Late*. `FORMS` in `quest.js`, stap `k: "form"` → `qengine.questForm` (Gunst/XP, `S.tunnel.forms`, regel in het maandrapport). Hulpregel `form` in `dienstbuch.js`.
+- *A dog named Cocci* (III · 1985-mrt, `once`, lijn *State border*): kopie PKE Bornholmer Straße → Reinschrift (8 velden, 14.30–15.00) → Kessler en de foto-opmerking (3 keuzes). Bron: BArch, MfS, HA VI, Nr. 1594; historicus-pass gedaan en verwerkt (Stv. Operativ PKE, protocollen bij 13.29, geen claims over wat op de foto's staat). Geen `lead`/`photo`: speler was er niet bij, Bornholmer ligt buiten de wijk.
+- Getest: `tools/bot/form.mjs` (right/wrong/late, 390×844, geen fouten); bot I/II/III 40 beurten zonder fouten; `TRACK=cocci` Akte III: cocci klaar.
+
 ## Volgende fase
-1. Sam speelt de 3D-acties, het kantoor en de minikaart op de iPhone en geeft feedback.
-2. `fase-traces` naar `main` (na akkoord Sam).
-3. F5.6 formulier op tijd; *25 metres*, *Cocci* (gebruikt `lead`, `measure`, `photo`, `form`) en *The cast* schrijven + historicus-pass.
+1. Sam speelt op de iPhone (3D-acties, kantoor, minikaart, *Cocci* in maart 1985) en geeft feedback.
+2. `fase-F56` naar `main` (na akkoord Sam).
+3. *25 metres* (bal over de Muur, `measure` + `photo`, II/III) en *The cast* schrijven + historicus-pass. `lead` voor een hondenmissie van The Volunteers.
 4. Na F5: **fase G (graphics)**, plan in ROADMAP (G1 licht + G2 nabewerking eerst; three.js blijft).
 5. Routes voor `kid`/`fuchs` (Hochbahn ligt buiten de loopgrens x ±37: grens verruimen of route aanpassen).
 6. Nazorg (Q8): Brandt is vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
