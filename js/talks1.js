@@ -405,7 +405,7 @@ export const TALKS1 = {
     ends: {
       sign: { e: { fam: 3, d: 5 }, flag: "gerdOwes", r: "Gerd sends nothing, says nothing. In March a sack of briquettes appears outside your door." },
       law:  { e: { g: 3, fam: -4 }, flag: "gerdServed", r: "Gerd is called up in spring and sent home in summer: back, heart, nobody says. He doesn't knock." },
-      gi:   { e: { g: 6, c: -10 }, flag: "gerdGI", r: "He signs at your kitchen table, in pencil. ‘Sicherung,’ he says. ‘Like a fuse. That's funny.’" },
+      gi:   { e: { g: 6, c: -10 }, flag: "gerdGI", r: "He signs at your kitchen table, in pencil: ‘Sicherung’. ‘Like a fuse,’ he says, and doesn't laugh." },
     },
     start: "table",
     nodes: {
@@ -414,8 +414,8 @@ export const TALKS1 = {
           { who: "nar", t: "Your kitchen, late January. The law is four days old. The stove is out." },
           // Thomas vrij
           { who: "nar", t: "Thomas sits at your table in his coat. He has drawn the stove on the oilcloth.", if: S => !S.flags?.thomasRep61 },
-          { who: "thomas", t: "Eighteen months, for every man born after nineteen thirty-nine.", if: S => !S.flags?.thomasRep61 },
-          { who: "thomas", t: "Gerd's thirty-eight. The law has a sense of humour.", if: S => !S.flags?.thomasRep61 },
+          { who: "thomas", t: "Eighteen months, for every man from eighteen to twenty-six.", if: S => !S.flags?.thomasRep61 },
+          { who: "thomas", t: "Gerd's twenty-three. Right in the middle. He always was.", if: S => !S.flags?.thomasRep61 },
           { who: "thomas", t: "His mother can't get out of bed. Gerd is the only one who can lift her.", if: S => !S.flags?.thomasRep61 },
           { who: "thomas", t: "One word from you at the Wehrkreiskommando. That's all.", tone: "calm", if: S => !S.flags?.thomasRep61 },
           // Thomas in Rummelsburg: Gerd komt zelf
@@ -456,7 +456,8 @@ export const TALKS1 = {
       ask: {
         lines: [
           { who: "nar", t: "On the table, the form. ‘Request for deferment.’ A box for the referee." },
-          { who: "nar", t: "Your box, if you want it. Your name, on his form, for good." },
+          { who: "nar", t: "Box seven: ‘Grounds for deferment.’ Box eight: ‘Grounds for the grounds.’" },
+          { who: "nar", t: "Box nine is yours, if you want it. Your name, on his form, for good." },
           { who: "gerd", t: "If they want something back, I've got two hands. Ask.", if: S => S.flags?.thomasRep61 },
           { who: "thomas", t: "If they want something back from him, they'll ask. They always ask.", if: S => !S.flags?.thomasRep61 },
         ],
@@ -476,7 +477,7 @@ export const TALKS1 = {
     },
   },
 
-  // ── 8 · zaterdag, januari 1962 · Standesamt Prenzlauer Berg · ensemble ─────────────────
+  // ── 8 · zaterdag 3 februari 1962 · Standesamt Prenzlauer Berg · ensemble ─────────────────
   // Na de ceremonie (3D: cadeaus openen). Alle vier de kandidaten in één kamer, elk een zaadje.
   // Thomas is getuige, of (thomasRep61) een lege stoel en een brief via de censor.
   wedding62: {
@@ -496,15 +497,16 @@ export const TALKS1 = {
     nodes: {
       after: {
         lines: [
-          { who: "nar", t: "Standesamt Prenzlauer Berg. Saturday. A rubber plant, a bust, eleven chairs." },
+          { who: "nar", t: "Standesamt Prenzlauer Berg, early February. A rubber plant, a bust, eleven chairs." },
           { who: "nar", t: "The registrar has read the paragraph on the socialist family. Twice. He lost his place." },
           { who: "katrin", t: "He misspelled my mother's maiden name. I've corrected it. In ink, this time." },
           { who: "katrin", t: "I typed the guest list myself. Three carbons. One for us, one for the hall…",
-            note: { k: "n62carbon", txt: "Wedding, Jan 1962: Katrin typed the guest list herself, with three carbons." } },
-          { who: "katrin", t: "…and one I can't find. Someone's very keen on our guests." },
-          { who: "thomas", t: "Witness, present. I counted the chairs. Eleven. We are fourteen.", if: S => !S.flags?.thomasRep61 },
-          { who: "thomas", t: "Three people standing for socialism. As usual.", if: S => !S.flags?.thomasRep61 },
+            note: { k: "n62carbon", txt: "Wedding, Feb 1962: Katrin typed the guest list herself, with three carbons." } },
+          { who: "katrin", t: "…and one that isn't where I left it. I counted twice." },
+          { who: "thomas", t: "Witness, present. Eleven chairs, fourteen guests.", if: S => !S.flags?.thomasRep61 },
+          { who: "thomas", t: "Somebody planned this centrally.", if: S => !S.flags?.thomasRep61 },
           { who: "nar", t: "The chair for the witness is empty. Your mother has put her handbag on it.", if: S => S.flags?.thomasRep61 },
+          { who: "nar", t: "The registrar apologises: the form has no line for a witness who isn't there.", if: S => S.flags?.thomasRep61 },
         ], go: "pohl",
       },
       pohl: {
@@ -512,7 +514,7 @@ export const TALKS1 = {
           { who: "pohl", t: "Pohl. Next door. Twelve, ground floor left. The bride knows me." },
           { who: "pohl", t: "An alarm clock. Ruhla. You were late on the eleventh, the sixteenth, and today." },
           { who: "nar", t: "It's wrapped in last summer's Reichsbahn timetable. Pages folded at the S-Bahn.",
-            note: { k: "n62clock", txt: "Wedding, Jan 1962: Pohl's present, an alarm clock, wrapped in a Reichsbahn timetable. He knew when you'd been late." } },
+            note: { k: "n62clock", txt: "Wedding, Feb 1962: Pohl's present, an alarm clock, wrapped in a Reichsbahn timetable. He knew when you'd been late." } },
           { who: "pohl", t: "Keep the paper. A timetable is never out of date. Only the trains are." },
         ], go: "gerd",
       },
@@ -521,7 +523,7 @@ export const TALKS1 = {
           { who: "nar", t: "The ceiling light flickers. Gerd stands on a chair, a hairpin in his teeth." },
           { who: "gerd", t: "Loose contact. Same in every Standesamt. Nobody gets married in the dark." },
           { who: "gerd", t: "Eleven seconds, it was out. Long enough to change your mind.",
-            note: { k: "n62light", txt: "Wedding, Jan 1962: Gerd fixed the light with a hairpin. ‘Eleven seconds, it was out.’" } },
+            note: { k: "n62light", txt: "Wedding, Feb 1962: Gerd fixed the light with a hairpin. ‘Eleven seconds, it was out.’" } },
           { who: "gerd", t: "Thank you. For the box.", if: S => S.flags?.gerdOwes },
           { who: "nar", t: "He gets down from the chair and doesn't look at you once.", if: S => S.flags?.gerdGI },
         ], go: "kessler",
@@ -530,11 +532,11 @@ export const TALKS1 = {
         lines: [
           { who: "nar", t: "Kessler arrives late, in a civilian suit that knows it's a uniform." },
           { who: "kessler", t: "My compliments, Frau… I'll learn the name. I've read it often enough." },
-          { who: "kessler", t: "A cutlery set. Rostfrei. One knife is missing. They'll send it." },
+          { who: "kessler", t: "A cutlery set. Rostfrei. One knife is missing. The form for it is in progress." },
           { who: "kessler", t: "Your regards to your aunt in Hanover, gnädige Frau. Lovely street, Podbielskistraße.",
-            note: { k: "n62aunt", txt: "Wedding, Jan 1962: Kessler named the street of Katrin's aunt in Hanover. Katrin never told him." } },
+            note: { k: "n62aunt", txt: "Wedding, Feb 1962: Kessler named the street of Katrin's aunt in Hanover. Katrin never told him." } },
           { who: "katrin", t: "I never told you her street.", tone: "cut" },
-          { who: "kessler", t: "Nobody tells me anything. I read." },
+          { who: "kessler", t: "Nobody tells me anything. I read.", tone: "calm" },
         ], go: "telegram",
       },
       telegram: {
@@ -567,9 +569,9 @@ export const TALKS1 = {
     ends: {
       gi:     { e: { g: 8, c: -10 }, flag: "hertaIM61", r: "She signs on the lid of a coal bin, ‘Schlüssel’, and asks if she can keep the pencil." },
       key:    { e: { g: 2, c: -1 }, flag: "hertaKey62", r: "She takes the bolt-cutters from behind the boiler. ‘Bring them back. They're the building's.’" },
-      out:    { e: { c: 2, d: 2 }, flag: "hertaOut62", r: "‘Then I saw nothing,’ she says. ‘I'm good at that. I've had practice.’" },
+      out:    { e: { c: 2, d: 2, g: -2 }, flag: "hertaOut62", r: "‘Then I saw nothing,’ she says. ‘I'm good at that. I've had practice.’" },
       praise: { e: { g: 4, c: -3 }, flag: "hertaPraised62", r: "She goes pink. You write ‘reliable’ in her file. She'll find out you did, somehow." },
-      forget: { e: { c: 3, d: 4 }, flag: "hertaForget62", r: "‘Forget what?’ She is already sweeping. The broom goes round the cellar door twice." },
+      forget: { e: { c: 3, d: 4, g: -3 }, flag: "hertaForget62", r: "‘Forget what?’ She is already sweeping. The broom goes round the cellar door twice." },
     },
     start: "lock",
     nodes: {
@@ -580,7 +582,7 @@ export const TALKS1 = {
           { who: "herta", t: "Every door in this building has my key on it. Except that one." },
           { who: "herta", t: "I wrote to you. You came. That's how it's meant to work.", if: S => S.flags?.hertaIM61 },
           { who: "herta", t: "Somebody wrote to you, then. Not me. I don't write letters.", if: S => !S.flags?.hertaIM61 },
-          { who: "herta", t: "Twelve families, twelve cellars. Number 9 is the empty flat. Nobody's coal." },
+          { who: "herta", t: "Twelve cellars, one form each. Cellar 9 has a form and no family." },
           { who: "herta", t: "And at night, under my bed, something like a mole with a shovel.", tone: "whisper",
             note: { k: "n62mole", txt: "Aug 1962, nr. 9: new Western padlock on coal cellar 9 (empty flat). Herta hears digging at night." } },
         ],
@@ -588,6 +590,7 @@ export const TALKS1 = {
         opts: [
           { v: "nachfragen", t: "Ask who has keys.", say: "Who else has keys to this passage?", go: "keys" },
           { v: "nachfragen", t: "Ask about the letter.", say: "What did the letter say?", if: S => !S.flags?.hertaIM61, go: "letter" },
+          { v: "nachfragen", t: "Ask what she heard.", say: "Which nights? What exactly did you hear?", if: S => S.flags?.hertaIM61, go: "heard" },
         ],
       },
       sweep: {
@@ -602,6 +605,13 @@ export const TALKS1 = {
             note: { k: "n62anon", txt: "Aug 1962: anonymous letter about cellar 9. Pencil, block capitals." } },
         ], go: "keys",
       },
+      heard: {
+        lines: [
+          { who: "herta", t: "Tuesdays and Thursdays. After the last tram. Scraping, then a bucket." },
+          { who: "herta", t: "I wrote it all down. Twice. Once for you, once for me.",
+            note: { k: "n62heard", txt: "Aug 1962: GI „Schlüssel“ hears digging under nr. 9 on Tuesdays and Thursdays, after the last tram." } },
+        ], go: "keys",
+      },
       keys: {
         lines: [
           { who: "herta", t: "Me. The Wohnungsverwaltung. And whoever's got the electricity." },
@@ -610,7 +620,7 @@ export const TALKS1 = {
       },
       ask: {
         lines: [
-          { who: "nar", t: "She holds out her ring of keys like a rosary. Forty keys. None of them fits." },
+          { who: "nar", t: "Forty keys on a ring. She holds them like a rosary she no longer trusts." },
           { who: "herta", t: "I'll need to know what to do. If it's moles again. At night.", if: S => !S.flags?.hertaIM61 },
           { who: "herta", t: "Do I write it down again? Or was once enough?", if: S => S.flags?.hertaIM61 },
         ],
@@ -625,7 +635,7 @@ export const TALKS1 = {
       },
       keySilent: {
         lines: [
-          { who: "nar", t: "You take the bolt-cutters from behind the boiler yourself. She watches you know where they are." },
+          { who: "nar", t: "You fetch the bolt-cutters from behind the boiler. She watches you know where they are." },
         ], end: "key",
       },
     },
@@ -638,15 +648,15 @@ export const TALKS1 = {
     ends: {
       true:  { e: { c: 6, d: 10 }, flag: "timesTrue", r: "He copies them onto a cigarette paper and eats the paper. ‘Old habit,’ he says. He has no old habits." },
       none:  { e: { fam: -5, g: 2 }, flag: "timesNone", r: "‘Then you were never here,’ he says, though it is your flat. He leaves the door open." },
-      false: { e: { g: 8, c: -12, fam: -6 }, flag: "timesFalse", r: "He thanks you. That is the part you will remember. Kessler books the night." },
+      false: { e: { g: 8, c: -12, fam: -6 }, flag: "timesFalse", r: "He thanks you, warmly. Kessler books the night." },
     },
     start: "calm",
     nodes: {
       calm: {
         lines: [
           { who: "nar", t: "Thomas, at your window. Very calm, which is worse." },
-          { who: "nar", t: "He's thinner than in the spring. His jacket hangs like it's borrowed.", if: S => S.flags?.thomasRep61 },
-          { who: "thomas", t: "Eight months, and they still haven't taught me to sit down.", if: S => S.flags?.thomasRep61 },
+          { who: "nar", t: "He's thinner than before Rummelsburg. His jacket hangs like it's borrowed.", if: S => S.flags?.thomasRep61 },
+          { who: "thomas", t: "Eight months inside. I still can't sit with my back to a door.", if: S => S.flags?.thomasRep61 },
           { who: "thomas", t: "That boy on Zimmerstraße. Fifty minutes. I timed it, from the radio." },
           { who: "thomas", t: "Nobody moved. Both sides, nobody. Everyone waiting for an order." },
           { who: "thomas", t: "Somebody's been in the cellar at number nine. Nothing taken.", if: S => S.tunnel?.traces?.cellar },
@@ -683,7 +693,7 @@ export const TALKS1 = {
       },
       noSilent: {
         lines: [
-          { who: "thomas", t: "Silence is a no with better manners. Fine." },
+          { who: "thomas", t: "Silence. Forty-one seconds. I count that as a no." },
         ], end: "none",
       },
     },
@@ -691,15 +701,19 @@ export const TALKS1 = {
 
   // ── 11 · zaterdag 15 september 1962 · flat 3 · de nacht (3D) ─────────────────────────
   // Vier korte scènes binnen de nacht-stap, op vaste tijden, in elke save. Elk zet een getuige
-  // op de lijst van „Nr. 9“ (`wit`). Geen van deze gesprekken kiest het pad: dat doet de nacht zelf.
-  // 23.10 Katrin · 23.50 Pohl (straat, vanaf het raam) · 00.20 licht nr. 9 (Gerd, geen gesprek) · 00.40 Kessler.
+  // op de lijst van „Nr. 9“ (`wit`, nieuw veld → S.nr9.wit). Geen gesprek kiest het pad of de uitkomst:
+  // dat doet de nacht zelf. 23.10 Katrin · 23.50 Pohl (straat) · 00.20 licht nr. 9 (Gerd, geen gesprek,
+  // wel `wit: "gerd"`) · 00.40 Kessler.
   night62k: {
     cast: {
       katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
       riedel: { n: "Frau Riedel", fig: "fig_oma", key: 0xe8d8f0 },
     },
-    // `wit`: nieuw veld (bouw) → S.nr9.wit[naam]. Gerd komt op de lijst via het licht om 00.20 (geen gesprek).
-    ends: { stay: { e: {}, wit: "katrin" }, go: { e: { fam: 1 }, wit: "katrin" } },
+    ends: {
+      true:   { e: { fam: 1 }, wit: "katrin" },
+      lie:    { e: {}, bond: { katrin: -1 }, flag: "katrinLied62", wit: "katrin" },
+      silent: { e: {}, wit: "katrin" },
+    },
     start: "door",
     nodes: {
       door: {
@@ -707,48 +721,59 @@ export const TALKS1 = {
           { who: "nar", t: "23.10. A knock, the way only one person knocks. Two short, then she gives up." },
           { who: "katrin", t: "Muckefuck. Hot. I asked downstairs which window was yours.",
             note: { k: "n62thermos", txt: "15.9.62, 23.10: Katrin brought a thermos to flat 3. She asked ‘downstairs’ which window." } },
-          { who: "katrin", t: "Your mother rang. Twice. I said you were at a meeting. All night, apparently." },
+          { who: "katrin", t: "Your mother sent the boy from downstairs. Twice. I said you were at a meeting." },
           { who: "riedel", t: "There's a cup in the kitchen. My husband's. He won't mind.", if: S => S.flags?.riedelFlat3 },
+          { who: "katrin", t: "You can see the front door of nine from here. I looked. Don't ask why.", if: S => S.own?.keeper === "katrin",
+            note: { k: "n62door", txt: "15.9.62: Katrin, at the window of flat 3, said she could see the door of nr. 9. She had looked." } },
           { who: "katrin", t: "How long are you staying? Not where. I didn't ask where." },
         ],
         clock: 10, silent: "kSilent",
         opts: [
-          { t: "Say: till morning.", say: "Till morning. Go home and sleep.", end: "go" },
-          { v: "luegen", t: "Say: an hour.", say: "An hour. Then I'll come home.", end: "stay" },
+          { t: "Say: till morning.", say: "Till morning. Go home and sleep.", end: "true" },
+          { v: "luegen", t: "Say: an hour.", say: "An hour. Then I'll come home.", end: "lie" },
         ],
       },
       kSilent: {
         lines: [
           { who: "katrin", t: "All right. I'll take the long answer.", tone: "calm" },
           { who: "nar", t: "She leaves the thermos on the windowsill. It's still there at six." },
-        ], end: "stay",
+        ], end: "silent",
       },
     },
   },
 
   night62p: {
     cast: { pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 } },
-    ends: { wave: { e: {}, wit: "pohl" }, hide: { e: {}, wit: "pohl" } },
+    ends: {
+      wave: { e: { g: -1 }, flag: "pohlWaved62", wit: "pohl" },
+      hide: { e: {}, wit: "pohl" },
+    },
     start: "street",
     nodes: {
       street: {
         lines: [
-          { who: "nar", t: "23.50. Below, a man in a hat walks very straight along the strip." },
+          { who: "nar", t: "23.50. Below, a man in a hat walks very straight along the pavement." },
           { who: "nar", t: "Herr Pohl. A stopwatch on a chain, held up to the streetlight." },
-          { who: "pohl", t: "The patrol, Herr Nachbar. Twenty-two minutes. Out of interest." },
+          { who: "pohl", t: "The patrol. Twenty-two minutes. Out of interest." },
+          { who: "nar", t: "He says it to nobody, loudly, in the direction of your window." },
           { who: "pohl", t: "The Reichsbahn would have sacked them. Two minutes either way.",
-            note: { k: "n62watch", txt: "15.9.62, 23.50: Pohl in the street below flat 3 with a stopwatch, timing the patrol." } },
-          { who: "nar", t: "He looks up. Straight at your window. He can't see you in the dark. Can he?", tone: "whisper" },
+            note: { k: "n62watch", txt: "15.9.62, 23.50: Pohl in the street below flat 3 with a stopwatch. ‘The patrol. Twenty-two minutes.’" } },
+          { who: "pohl", t: "Twenty-two, not twenty-five. Somebody's sums are out.", if: S => S.flags?.timesFalse },
+          { who: "nar", t: "He looks up at your window. The room is dark." },
         ],
         clock: 8, silent: "hide",
         opts: [
           { t: "Step back from the glass.", end: "hide" },
-          { t: "Wave him home.", end: "wave" },
+          { t: "Wave him home.", go: "wave" },
         ],
       },
       hide: {
         lines: [ { who: "nar", t: "You step back. He clicks the stopwatch and walks on. Twelve paces, then gone." } ],
         end: "hide",
+      },
+      wave: {
+        lines: [ { who: "nar", t: "He raises his hat to the dark glass. Somebody has finally seen him." } ],
+        end: "wave",
       },
     },
   },
@@ -757,7 +782,7 @@ export const TALKS1 = {
     cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
     ends: {
       quiet: { e: {}, wit: "kessler" },
-      tell:  { e: { g: 2 }, bond: { kessler: 1 }, wit: "kessler" },
+      tell:  { e: { g: 2 }, bond: { kessler: 1 }, flag: "kesslerTold62", wit: "kessler" },
       ask:   { e: { d: 2 }, wit: "kessler" },
     },
     start: "key",
@@ -769,24 +794,25 @@ export const TALKS1 = {
             note: { k: "n62key", txt: "15.9.62, 00.40: Kessler let himself into flat 3 with his own key." } },
           { who: "kessler", t: "Don't get up. I was passing. Nobody passes here, I know." },
           { who: "nar", t: "He stands behind your chair and looks where you look. He doesn't ask a thing." },
-          { who: "kessler", t: "Your wife makes good coffee. For coffee that isn't.", if: S => S.flags?.riedelFlat3 !== true },
+          { who: "kessler", t: "Your wife makes good coffee. For coffee that isn't.", if: S => !S.flags?.riedelFlat3 },
           { who: "kessler", t: "Good evening, Frau Riedel. Don't get up either.", if: S => S.flags?.riedelFlat3 },
         ],
         clock: 12, silent: "quiet",
         opts: [
-          { v: "melden", t: "Tell him what you've seen.", say: "Six went in. Nobody came out.", go: "tell" },
+          { v: "melden", t: "Tell him what you've seen.", say: "Lights in nine till midnight. I'll write what I saw.", go: "tell" },
           { v: "nachfragen", t: "Ask why he came.", say: "Why are you here, Genosse Hauptmann?", go: "ask" },
         ],
       },
       quiet: {
         lines: [
           { who: "nar", t: "You say nothing. He says nothing back. At ten to one he goes, quietly." },
-          { who: "nar", t: "On the stairs he coughs, once, as if to say he was never here." },
+          { who: "nar", t: "On the stairs he coughs once, for the benefit of the stairs." },
         ], end: "quiet",
       },
       tell: {
         lines: [
-          { who: "kessler", t: "Six. Good. Write six. Don't write that I asked." },
+          { who: "kessler", t: "Write what you saw. Don't write that I asked.",
+            note: { k: "n62told", txt: "15.9.62, 00.40: you told Kessler what you saw. He said not to write that he asked." } },
           { who: "nar", t: "At ten to one he goes. He leaves the door on the latch." },
         ], end: "tell",
       },
@@ -813,30 +839,32 @@ export const TALKS1 = {
         lines: [
           { who: "nar", t: "Stairwell of number 9. The light is off. Somebody's breathing on the landing." },
           { who: "nar", t: "Gerd. A screwdriver in his top pocket and nowhere to go but past you." },
-          { who: "gerd", t: "Well. Now we'll see which mark I win." },
+          { who: "gerd", t: "Well. Now we find out which of us loses five marks." },
+          { who: "gerd", t: "You signed my box. Now I'm on your stairs. Are we square?", if: S => S.flags?.gerdOwes },
+          { who: "gerd", t: "Sicherung. Is that how I'm filed? Like a fuse.", if: S => S.flags?.gerdGI },
           { who: "gerd", t: "Eleven seconds, at twenty past twelve. You counted. I saw your window.",
             note: { k: "n62eleven", txt: "15.9.62: the stair light of nr. 9 burned eleven seconds at 00.20. Gerd's signal. He saw your window." } },
           { who: "gerd", t: "Nobody ever checks a separate fuse. Except you, tonight." },
         ],
         clock: 10, silent: "pass",
         opts: [
-          { v: "nachfragen", t: "Ask about the bet.", say: "Which mark? What bet?", go: "bet" },
+          { v: "nachfragen", t: "Ask about the bet.", say: "Five marks? What bet?", go: "bet" },
           { v: "drohen", t: "Hands on the wall.", say: "Hands on the wall, Gerd.", end: "held" },
         ],
       },
       bet: {
         lines: [
-          { who: "gerd", t: "Thomas and me. Five marks. If you'd let me pass, he wins West." },
-          { who: "gerd", t: "If not, I win East. Either way somebody's paying in the wrong currency." },
+          { who: "gerd", t: "A friend and I. You let me pass, he pays in Westmark." },
+          { who: "gerd", t: "You don't, I pay in Ostmark. Somebody's paying in the wrong currency." },
         ],
         clock: 10, silent: "pass",
         opts: [
-          { t: "Look at the fuse box.", say: "This fuse box needs a new cover.", end: "passed" },
+          { t: "Study the fuse box.", go: "pass" },
           { v: "drohen", t: "Hands on the wall.", say: "Hands on the wall.", end: "held" },
         ],
       },
       pass: {
-        lines: [ { who: "nar", t: "You look at the fuse box. It's very interesting. It has a new cover." } ],
+        lines: [ { who: "nar", t: "You study the fuse box. It's very interesting. It has a new cover." } ],
         end: "passed",
       },
     },
@@ -849,9 +877,9 @@ export const TALKS1 = {
   report62: {
     cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
     ends: {
-      true:   { e: { c: 4, d: 8 }, r: "‘Good,’ he says. ‘Now forget it. I won't.’ The grey folder has no name on it." },
-      edited: { e: { g: 5, c: -4 }, r: "‘Good,’ he says. ‘Now forget it. I won't.’ The grey folder has no name on it." },
-      false:  { e: { g: 8, c: -8 }, r: "‘Good,’ he says. ‘Now forget it. I won't.’ The grey folder has no name on it." },
+      true:   { e: { c: 4, d: 8 }, r: "‘Present.’ He underlines it, lightly. ‘Now forget it. I won't.’ The grey folder has no name on it." },
+      edited: { e: { g: 5, c: -4 }, r: "He initials it, then initials his initials. ‘Now forget it. I won't.’ The grey folder has no name on it." },
+      false:  { e: { g: 8, c: -8 }, r: "‘Very good.’ He doesn't look up. ‘Now forget it. I won't.’ The grey folder has no name on it." },
     },
     start: "ribbon",
     nodes: {
@@ -859,8 +887,9 @@ export const TALKS1 = {
         lines: [
           { who: "nar", t: "Sunday. A fresh ribbon, three carbons. Kessler is eating a Bockwurst at the window." },
           { who: "kessler", t: "Two pages. Berlin is having its Sunday lunch at the office. Out of solidarity." },
-          { who: "kessler", t: "Who, what, when. Leave ‘why’ to the historians. They have time." },
-          { who: "nar", t: "Report, OV „Kellerassel“ / incident number 9. How does it begin?" },
+          { who: "kessler", t: "Who, what, when. Leave ‘why’ to the Party. The Party has time." },
+          { who: "nar", t: "Report, OV „Kellerassel“ / incident number 9. Field seven, ‘Casualties’: one (1)." },
+          { who: "nar", t: "Field eight, ‘Name’: left for later. How does it begin?" },
         ],
         clock: 16, silent: "useful",
         opts: [
@@ -873,7 +902,8 @@ export const TALKS1 = {
         ],
       },
       useful: {
-        lines: [ { who: "kessler", t: "If you can't start, I'll start you. ‘Acting on information received.’" } ],
+        lines: [ { who: "kessler", t: "If you can't start, I'll start you. ‘Acting on information received.’",
+          nr9: { p: "you", k: "report", t: "1962. Your report: ‘acting on information received’. Kessler's first line." } } ],
         go: "edited",
       },
       true: {
@@ -891,29 +921,31 @@ export const TALKS1 = {
       false: {
         lines: [
           { who: "kessler", t: "‘Agents of the West.’ Neues Deutschland will copy this out by Monday." },
-          { who: "kessler", t: "Very good. Nobody in Berlin will believe a word, and everybody will sign it." },
+          { who: "kessler", t: "Very good. Berlin will sign it before lunch." },
         ], go: "pencil",
       },
       pencil: {
         lines: [
           { who: "nar", t: "He reads it twice, which he never does. Then he takes out his pencil." },
+          { who: "nar", t: "There is no Kessler anywhere in your report. You did as he asked.", if: S => S.flags?.kesslerTold62 },
           { who: "nar", t: "Beside ‘The Dienststelle was informed’ he writes a time. 00.40.",
-            nr9: { p: "kessler", k: "0040", t: "00.40. He was there. He has not mentioned it." },
-            note: { k: "n62time", txt: "16.9.62: Kessler pencilled ‘00.40’ into your report. The time he walked into flat 3." } },
-          { who: "nar", t: "You never wrote a time there. At 00.40 he was standing behind your chair.", tone: "cut" },
+            nr9: { p: "kessler", k: "0040", t: "1962. 00.40: his time, in your report. He has not said why." },
+            note: { k: "n62time", txt: "16.9.62: Kessler pencilled ‘00.40’ into your report. The minute he let himself into flat 3." } },
+          { who: "nar", t: "You never wrote a time there.", tone: "cut" },
           { who: "kessler", t: "Berlin likes a time. That one's as good as any. Better, even." },
           { who: "nar", t: "In the margin, small: ‘Window 23.15 to 23.40?’ You didn't write that either.", if: S => S.own?.keeper === "kessler",
             note: { k: "n62margin", txt: "16.9.62: Kessler's margin note on your report: ‘Window 23.15 to 23.40?’ You never wrote it. He arrived at 00.40." } },
         ],
         clock: 12, silent: "sign",
         opts: [
-          { v: "nachfragen", t: "Ask about 00.40.", say: "Nobody informed anyone at 00.40.", bond: { kessler: -1 }, go: "ask" },
+          { v: "nachfragen", t: "Ask about 00.40.", say: "I wrote no time there. Why 00.40?", bond: { kessler: -1 }, go: "ask" },
           { t: "Sign it.", say: "Where do I sign?", bond: { kessler: 1 }, go: "sign" },
         ],
       },
       ask: {
         lines: [
-          { who: "kessler", t: "Then someone did now. In pencil. Pencil rubs out, if Berlin wants." },
+          { who: "kessler", t: "Because somebody must have been told. In pencil." },
+          { who: "kessler", t: "Pencil rubs out, if Berlin wants." },
           { who: "kessler", t: "Berlin won't want. Berlin wants it finished. Sign." },
         ], go: "sign",
       },
