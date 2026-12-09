@@ -67,6 +67,7 @@ Doel: 20–30 uur door systemen die zelf uren opleveren, niet door opvulling. Re
 Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vrije tijd, media 5.
 
 ### X1 · Dagen in de maand
+- [x] **Opzet + besluiten Sam (9 dec)**: `X1-OPZET.md`. Bouw in X1a/X1b/X1c.
 - [ ] Een beurt = een maand met werkdagen, avonden en een weekend; dag en nacht. Tijd is schaars: dienst, gezin of jezelf.
 - [ ] Missies en afspraken op een dag en een dagdeel; briefing en maandrapport blijven.
 

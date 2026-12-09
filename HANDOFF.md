@@ -22,7 +22,9 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-traces` en `fase-F56` = in `main` (8 dec, live).
 - `fase-25m` = in `main` (8 dec, live, `main` 7105fa8, Vercel READY).
 - `fase-D1` = in `main` (9 dec, live, `main` 6b5b319, Vercel READY).
-- `fase-WR1` = in `main` (9 dec, live, `main` 9ef14bc, Vercel READY): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
+- `fase-WR1` = helemaal in `main` (9 dec avond, `main` 8ed3765, Vercel READY; Akte II, III, epiloog erbij, nog niet geïmporteerd).
+- `fase-X1` = `main` + `X1-OPZET.md` (opzet + besluiten Sam). Verder bouwen op `fase-X1`.
+- (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -158,9 +160,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Open voor de bouw: eindscherm uit `e92`/`told92` (vervangt `fam`/`own` in `ending.js`), geen „Normannenstraße“ en geen „puzzlers“ in 1992, decknaam overal „Fenster“, `FORMS.antrag92`, figuur Jens.
 - Agent-types `ak-*` stonden deze keer niet in de lijst (ook niet na `register_repo_root`); `general-purpose` + sonnet + „lees `.claude/agents/ak-*.md`“ werkt. Kosten: ronde 1 ±80k per agent, redacteur ±90k, historicus ±120k.
 
+## X1 · opzet (9 dec, branch `fase-X1`)
+- `X1-OPZET.md` (projectkopie `claude/akte-x1-opzet.md`): maand = briefing → 6–8 dagen die ertoe doen → maandrapport. Kalender met echte datum + dagdeel (`morning/day/evening/night`), springen van dag naar dag. **MP blijft** (anderen), **tijd** is nieuw (jijzelf). Nacht kost de volgende ochtend. Weekend per tijdvak (1961–62 zaterdag werkdag; vijfdaagse week vanaf 1967; historicus controleert). `envFor()` volgt de klok. Vrije avond thuis = keuze (3D thuis bij W).
+- Code-plan: nieuwe module `js/clock.js` (`monthDays`, `spendTime`, `nextPart`, `nextDay`), `S.day`/`S.days`, quest-velden `on`/`part`, stap-veld `time`, knop *End the day*, `SAVE_V` 3 + `MIGRATE[2]`, bot `TIME=0`.
+- Bouwvolgorde: **X1a** klok + kalender (HUD, agenda-strook in de briefing, *End the day*, migratie) → **X1b** wereld volgt de klok (weer per dag, nacht, weekend, historicus) → **X1c** afspraken op data (`on`/`part`, stappen kosten tijd, „Days left unused“).
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
-0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I compleet (in `main`). **Writers' room Akte II, III en epiloog compleet** op `fase-WR1` (nog niet in `main`; alleen tekstbestanden, niets zichtbaar).
-1. **VOLGENDE FASE: `fase-WR1` in `main` zetten** (eerst akkoord Sam; alleen tekst, niets zichtbaar; daarna Vercel READY controleren), en dan meteen door met punt 2.
-2. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`. Daarna het tabblad „Nr. 9“ en de scriptvelden (`ends`, `nr9`, `wit`) in `talk.js`.
+0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
+1. **VOLGENDE FASE: X1a bouwen** op `fase-X1` (klok + kalender, zie `X1-OPZET.md`), bot I/II/III, dan Sam om akkoord voor `main`. Daarna X1b, X1c.
+2. Daarna het tabblad „Nr. 9“ en de scriptvelden (`ends`, `nr9`, `wit`) in `talk.js`.
 3. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
