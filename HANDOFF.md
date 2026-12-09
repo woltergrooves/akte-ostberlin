@@ -61,6 +61,12 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 4. Vercel `READY` controleren, alleen de hoofdlink.
 5. Schrijven volgens de schrijfbijbel: opzet → tekst → redactie → historicus-pass (aparte agent) → bouwen.
 
+## Writers' room-team (wens Sam 9 dec)
+- Zeven agents in `.claude/agents/` (model sonnet, alleen Read; historicus ook WebSearch/WebFetch): `ak-dramaturg` (structuur, spanning, sporen, bogen), `ak-dialoog` (subtekst, stemmen), `ak-satire` (systeem-absurdisme), `ak-humor` (karakterhumor, timing), `ak-historicus` (feiten, bronnen), `ak-gamewriter` (keuzes met invloed, mobiel, scriptformaat), `ak-redacteur` (cold read, Brits Engels, lengte, schrappen).
+- **Voorkennis**: elke agent leest alleen `WRITERS-ROOM.md` (canon, cast, stemmen, regels, scriptformaat) en de scène die hij krijgt; geen eigen zoektocht door de repo. Noten ≤ ±250 woorden met concrete vervangregels. Zo blijft het goedkoop. Canon gewijzigd → `WRITERS-ROOM.md` bijwerken.
+- Rondes: showrunner (hoofd-Claude) schrijft opzet + script → ronde 1 parallel: dramaturg, dialoog, satire, humor, gamewriter → showrunner verwerkt → ronde 2: redacteur, dan historicus → bouwen. Voor een kleine scène alleen dialoog + redacteur + historicus.
+- Staan de agent-types niet in de lijst van de sessie (repo niet geladen): `general-purpose` starten met de tekst van het agent-bestand als opdracht.
+
 ## Status (klaar)
 - Fase 1 t/m 5g-2, R1–R5, visie-fase. Q0–Q2. F1. Q3-WIP (live). F2 + F2b (live).
 - **F0 live** (7 dec, `main` 8001ded, Vercel READY).
