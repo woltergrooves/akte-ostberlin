@@ -43,7 +43,7 @@ Regel: elk **zaadje** komt in elke save voor; de **bevestiging** alleen bij de e
 |---|---|---|---|
 | Katrin | potlood op het menu (6), vraagt je diensten van volgende week (6), thermos om 23.10 (11) | doorslagvel in de koffer, in spiegelschrift (12) | haar Erika (12): scheve „e“ alleen als zij het is |
 | Kessler | Nordhäuser, de sleutel van zijn la (2), eigen sleutel van flat 3 (11), 00.40 (12) | kantlijnregel over iets wat je nooit meldde (2/12) | zijn Optima (2): scheve „e“ alleen als hij het is |
-| Pohl | weet hoe laat je thuiskomt (1–2), stopwatch om 23.50 (11), cadeau in dienstregeling (8) | spoorboekje met jouw diensttijden in zijn keuken (8/9) | zijn Olympia, brief aan de Reichsbahn (2): scheve „e“ alleen als hij het is |
+| Pohl | weet hoe laat je thuiskomt (1–2), stopwatch om 23.50 (11), cadeau in dienstregeling (8) | spoorboekje met jouw diensttijden in zijn keuken (8/9) | zijn vooroorlogse Olympia, brief aan de Kreisdienststelle (2): scheve „e“ alleen als hij het is |
 | Gerd | soldeertin, het weddenschapje (3), knipt het licht bij de ontruiming (4) | „released after two days“ (tussenstuk) | Gerd typt niet. Is hij het, dan is geen van de drie proeven scheef: zijn rapporten typte een ander |
 
 De speler weet in Akte I nog niet dat de „e“ ertoe doet; hij kan wel *Notieren*. Pas in Akte III (Abteilung 26) legt hij proeven naast elkaar.
