@@ -475,7 +475,7 @@ export const TALKS92 = {
   // ── 7 · november 1992 · Spandau · Kessler (en Gisela, tenzij kesslerBetrayed88) ──
   // Keeper Kessler: hij stelt het uit tot december (writer92).
   kessler92: {
-    cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
+    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
     ends: {
       forgave: { e: { c: 2, fam: -1 }, fx: E("kessler", "forgave"), bond: { kessler: 1 }, r: "He sees you to the gate and cuts the rose for you, which you didn't want. You carry it home on the S-Bahn." },
       not:     { e: { c: -1 }, fx: E("kessler", "not"), bond: { kessler: -1 }, r: "‘For you, not on you,’ he says, and shuts the door. Not hard. Very precisely." },
@@ -546,7 +546,7 @@ export const TALKS92 = {
   writer92: {
     cast: {
       katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
-      kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 },
+      kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 },
       pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 },
       gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 },
       jens: { n: "Jens", fig: "fig_burger", key: 0xc8e6c9 },

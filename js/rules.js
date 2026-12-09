@@ -14,7 +14,9 @@ import { auftragOpen, mainPending, monthReport, qRunAuto, questOnChoice } from "
 import { $, A, Bd, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
 import { interlude, mgUI, startTurn } from "./turn.js";
 import { talk } from "./talk.js";
-import { TALKS } from "./talks.js";
+import { TALKS as T0 } from "./talks.js";
+import { TALKS1 } from "./talks1.js";
+const TALKS = { ...T0, ...TALKS1 };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------
@@ -141,7 +143,9 @@ function openEvent(q) {
   // D1: een gesprek in plaats van het kaartje; het eind kiest de keuze (key), de opties onderweg tellen bij de gevolgen op
   if (e.talk && TALKS[e.talk]) return talk(TALKS[e.talk], { ctx: q.ctx, done: (key, sum, said, en) => {
     // N9: geen keuze met deze key in het kaartje → de keuze komt uit `ends` van het script (gevolgen zitten al in sum)
-    const c = choices.find(x => x.key === key) || (en ? { key, t: en.t || e.title, r: en.r || "", e: {} } : choices[0]); const m = { ...(c.e || {}) };
+    // B1: kaartkeuze én `ends` → `ends` geeft de gevolgen (zitten al in sum) en de tekst; het kaartje alleen nog `fx` en de kop
+    const cc = choices.find(x => x.key === key);
+    const c = cc ? (en ? { ...cc, e: {}, flag: null, r: en.r || cc.r } : cc) : en ? { key, t: en.t || e.title, r: en.r || "", e: {} } : choices[0]; const m = { ...(c.e || {}) };
     for (const k in sum) m[k] = (m[k] || 0) + sum[k];
     chooseEvent(q, { ...c, e: m });
   } });

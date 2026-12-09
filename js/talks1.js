@@ -72,7 +72,7 @@ export const TALKS1 = {
   // ── 2 · augustus 1961 · Kreisdienststelle · Kessler ─────────────────────────────
   // Na line61. Twee keuzes: wat je over de naam zegt (als Thomas erin staat), en wat je schrapt.
   lunch61: {
-    cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
+    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
     ends: {
       names: { e: { c: 3, g: -1 }, flag: "cutNames61", r: "Two pages, no names. Kessler signs it. ‘Berlin will think the whole street is one man.’" },
       adj:   { e: { g: 2 }, flag: "cutAdj61", r: "Two pages, forty names, no adjectives. Kessler signs it without reading the names. Somebody will." },
@@ -157,7 +157,7 @@ export const TALKS1 = {
   // 3D: vrachtwagens, meubels. Jij hebt het formulier. De keuze bepaalt wie er in flat 3 komt te wonen.
   moving61: {
     cast: {
-      riedel: { n: "Frau Riedel", fig: "fig_oma", key: 0xe8d8f0 },
+      riedel: { n: "Frau Riedel", fig: "fig_vrouw", key: 0xe8d8f0 },
       vp: { n: "Wachtmeister", fig: "fig_vopo", key: 0xc8d8b0 },
       gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 },
     },
@@ -483,7 +483,7 @@ export const TALKS1 = {
   wedding62: {
     cast: {
       katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
-      kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 },
+      kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 },
       pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 },
       gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 },
       thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a },
@@ -706,7 +706,7 @@ export const TALKS1 = {
   night62k: {
     cast: {
       katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
-      riedel: { n: "Frau Riedel", fig: "fig_oma", key: 0xe8d8f0 },
+      riedel: { n: "Frau Riedel", fig: "fig_vrouw", key: 0xe8d8f0 },
     },
     ends: {
       true:   { e: { fam: 1 }, wit: "katrin" },
@@ -778,7 +778,7 @@ export const TALKS1 = {
   },
 
   night62x: {
-    cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
+    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
     ends: {
       quiet: { e: {}, wit: "kessler" },
       tell:  { e: { g: 2 }, bond: { kessler: 1 }, flag: "kesslerTold62", wit: "kessler" },
@@ -873,7 +873,7 @@ export const TALKS1 = {
   // Haak: Kessler potlood „00.40“ in jouw rapport, in elke save. Bevestiging alleen als Kessler de schrijver is.
   // Daarna thuis: t6case (Katrins koffer) blijft een kaart.
   report62: {
-    cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
+    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
     ends: {
       true:   { e: { c: 4, d: 8 }, r: "‘Present.’ He underlines it, lightly. ‘Now forget it. I won't.’ The grey folder has no name on it." },
       edited: { e: { g: 5, c: -4 }, r: "He initials it, then initials his initials. ‘Now forget it. I won't.’ The grey folder has no name on it." },

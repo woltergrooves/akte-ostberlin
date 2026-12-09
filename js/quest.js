@@ -79,11 +79,21 @@ export const QUESTS = [
       { k: "card", at: "home", ev: "t1pohl", txt: "Go home to Kollwitzstraße 12.", help: "Your stairwell. Neighbours talk on the landing, and some of them listen." },
       { k: "card", office: true, ev: "t1rep", txt: "Back at the office: type your report on the mood.", help: "Tap the typewriter. Reports are how Berlin sees you. What you write counts." },
     ] },
+  { id: "t1b", kind: "main", line: "Akte Tunnel", from: "1961-aug", on: "1961-08-16", part: "morning", title: "Before lunch",
+    dienst: "Kessler wants to see you about your report of 13 August. Before lunch.",
+    steps: [
+      { k: "card", office: true, ev: "t1b", txt: "Kessler has your report on his desk. Go to the office.", help: "Conversations: tap to finish a line, tap again for the next. Some answers only appear if you wait." },
+    ] },
   { id: "t2", kind: "main", line: "Akte Tunnel", from: "1961-sep", on: "1961-09-15", part: "night", title: "Your brother at midnight",
     dienst: "Private. Thomas is at the door with a rucksack.",
     steps: [
       { k: "story", ev: "thomas61", txt: "Thomas is at your door (At home)." },
       { k: "talk", at: "lamp", fig: "fig_arbeider", who: "A man under the lamp", ev: "t2gerd", opt: true, txt: "A man is smoking under the street lamp outside. Go down." },
+    ] },
+  { id: "t2b", kind: "main", line: "Akte Tunnel", from: "1961-sep", on: "1961-09-24", part: "day", title: "Moving day",
+    dienst: "24.9.61. Clearance of the houses on Bernauer Straße. One form per household: ‘political attitude’.",
+    steps: [
+      { k: "talk", at: "bernauer", fig: "fig_vrouw", who: "Frau Riedel", ev: "t2b", txt: "Go to Bernauer Straße. Frau Riedel is next on your list." },
     ] },
   { id: "t3", kind: "main", line: "Akte Tunnel", from: "1961-okt", on: "1961-10-12", part: "evening", title: "The back room",
     dienst: "GI report: students meet Thursdays in the back room of the Hufeisen. Subject: soil. Establish who and why.",
@@ -100,6 +110,11 @@ export const QUESTS = [
     },
     steps: [
       { k: "listen", at: "hufeisen", ev: "t3", txt: "Go to the Kneipe Zum Hufeisen and listen behind the partition." },
+    ] },
+  { id: "t3b", kind: "main", line: "Akte Tunnel", from: "1961-okt", on: "1961-10-27", part: "evening", title: "The typing pool",
+    dienst: "Private. Katrin, after work. A café on Schönhauser Allee.",
+    steps: [
+      { k: "talk", at: "konsum", fig: "fig_vrouw", who: "Katrin", ev: "t3b", txt: "Katrin is waiting at the café by the shop. Go and meet her." },
     ] },
   { id: "t4", kind: "main", line: "Akte Tunnel", from: "1962-jan", on: "1962-01-29", part: "day", title: "Eighteen months for Gerd",
     dienst: "Conscription law, 24.1.62. Check the young men of your district for reliability before the first call-ups.",
@@ -359,12 +374,12 @@ const THOMAS_PATH = {
 };
 
 export const QEV = {
-  t1: { id: "t1", via: "dossier", person: "thomas", title: "The mood of the population", who: "Thomas, your brother, 24",
+  t1: { id: "t1", via: "dossier", person: "thomas", talk: "line61", title: "The mood of the population", who: "Thomas, your brother, 24",
     text: "Thomas stands among the crowd on Bernauer Straße, watching a woman lower a suitcase from a third-floor window on a washing line. ‘Engineering problem,’ he says. ‘Mass, rope, nerve. She has two of the three.’",
     choices: [
-      { t: "Put him in the report", d: "Name, faculty, mood.", e: { g: 3, c: -4 }, flag: "thomasNamed61", fx: (S, A) => { A.pages("thomas", 4); A.log("thomas", "Named in a report on the mood of the population (1961)"); }, r: "‘One student, sympathetic to provocateurs.’ You leave out that he is your brother. The form has no box for it." },
-      { t: "Send him home", d: "‘Mother has made soup.’", e: { fam: 2 }, r: "He goes, slowly, and looks back twice. The suitcase reaches the pavement. Someone in Wedding applauds." },
-      { t: "Stand next to him", d: "Say nothing. Watch the rope.", e: { c: 3, d: 3 }, flag: "thomasCrowd61", r: "You watch together until the line holds. Neither of you says a word on the tram home." },
+      { key: "rep", t: "Put him in the report", d: "Name, faculty, mood.", e: { g: 3, c: -4 }, flag: "thomasNamed61", fx: (S, A) => { A.pages("thomas", 4); A.log("thomas", "Named in a report on the mood of the population (1961)"); }, r: "‘One student, sympathetic to provocateurs.’ You leave out that he is your brother. The form has no box for it." },
+      { key: "home", t: "Send him home", d: "‘Mother has made soup.’", e: { fam: 2 }, r: "He goes, slowly, and looks back twice. The suitcase reaches the pavement. Someone in Wedding applauds." },
+      { key: "stand", t: "Stand next to him", d: "Say nothing. Watch the rope.", e: { c: 3, d: 3 }, flag: "thomasCrowd61", r: "You watch together until the line holds. Neither of you says a word on the tram home." },
     ] },
   t1pohl: { id: "t1pohl", via: "gezin", title: "On the stairs", who: "Erich Pohl, your neighbour",
     text: "Herr Pohl is on the landing with two coal buckets, whistling ‘Brüder, zur Sonne, zur Freiheit’. He stops when he sees you.\n\n‘Late again, Genosse? The 46 was eleven minutes behind.’",
@@ -378,6 +393,10 @@ export const QEV = {
       { t: "Report what you saw", d: "Fear, queues, suitcases.", e: { c: 3, d: 3, g: -2 }, r: "Your report says people are afraid. The next telex asks again. Daily means daily." },
       { t: "Write what Berlin wants to read", d: "‘Mood: disciplined.’", e: { g: 4, c: -3 }, flag: "moodLie61", r: "‘Mood: disciplined. Isolated provocations.’ You will write that sentence for twenty-eight years." },
     ] },
+  // B1: nieuwe momenten Akte I (writers' room); gevolgen en tekst in `ends` van talks1.js
+  t1b: { id: "t1b", via: "dossier", person: "kessler", talk: "lunch61", title: "Before lunch", who: "Hauptmann Kessler", text: "", choices: [] },
+  t2b: { id: "t2b", via: "dossier", talk: "moving61", title: "Moving day", who: "Frau Riedel, Bernauer Straße", text: "", choices: [] },
+  t3b: { id: "t3b", via: "gezin", person: "katrin", talk: "pool61", title: "The typing pool", who: "Katrin", text: "", choices: [] },
   t2gerd: { id: "t2gerd", via: "gezin", talk: "lamp61", title: "Under the lamp", who: "Gerd Mahlow, 23, electrician",
     dyn: S => ({ X: gerdLine(S) }),
     text: "A man in a work jacket under the street lamp, smoking a cigarette down to his fingers. ‘Gerd. Thomas said you'd either come with us or call someone.’ He offers you the packet. ‘I had a mark on “come”.’",
@@ -385,12 +404,12 @@ export const QEV = {
       { key: "take", t: "Take one", d: "He smells of solder.", e: { c: 1 }, fx: S => { tw(S).gerdMet = true; if (S.flags.thomasRep61) tw(S).gerdSaw = true; gerdSeed(S); }, r: "{X}" },
       { key: "no", t: "‘I don't smoke.’", d: "Keep your hands in your pockets.", e: {}, fx: S => { tw(S).gerdMet = true; if (S.flags.thomasRep61) tw(S).gerdSaw = true; gerdSeed(S); }, r: "{X}" },
     ] },
-  t3: { id: "t3", via: "dossier", person: "thomas", title: "The back room", who: "Kneipe Zum Hufeisen",
+  t3: { id: "t3", via: "dossier", person: "thomas", talk: "hufeisen61", title: "The back room", who: "Kneipe Zum Hufeisen",
     text: "Through the partition: sewer plans from 1910, groundwater, how much sand a man can carry in a coal sack. Three voices. One of them laughs at his own sums, the way he did when you were eight.",
     choices: [
-      { t: "Open OV „Kellerassel“", d: "Three names. One is yours.", e: { g: 6, c: -8 }, flag: "kellerFile", fx: (S, A) => { tw(S).keller = "file"; A.pages("thomas", 10); tw(S).gerdPages = (tw(S).gerdPages || 0) + 10; A.log("thomas", "Named in OV „Kellerassel“ (1961)"); }, r: "The file gets a number and a woodlouse for a name. Kessler likes it. ‘They live under stones.’" },
-      { t: "‘A drinking club’", d: "Engineers. Beer. Nothing.", e: { g: -2, d: 4 }, flag: "kellerHid", fx: S => { tw(S).keller = "hid"; }, r: "You write: ‘Social gathering, technical students, no hostile content.’ It is the first lie you file." },
-      { t: "Tell Thomas you heard", d: "Wait for him outside.", e: { fam: 3, c: 2, d: 6 }, flag: "kellerWarned", fx: S => { tw(S).keller = "warned"; }, r: "‘Thursdays are off, then,’ Thomas says. ‘Fridays it is.’ He thinks it's funny. You don't." },
+      { key: "file", t: "Open OV „Kellerassel“", d: "Three names. One is yours.", e: { g: 6, c: -8 }, flag: "kellerFile", fx: (S, A) => { tw(S).keller = "file"; A.pages("thomas", 10); tw(S).gerdPages = (tw(S).gerdPages || 0) + 10; A.log("thomas", "Named in OV „Kellerassel“ (1961)"); }, r: "The file gets a number and a woodlouse for a name. Kessler likes it. ‘They live under stones.’" },
+      { key: "club", t: "‘A drinking club’", d: "Engineers. Beer. Nothing.", e: { g: -2, d: 4 }, flag: "kellerHid", fx: S => { tw(S).keller = "hid"; }, r: "You write: ‘Social gathering, technical students, no hostile content.’ It is the first lie you file." },
+      { key: "warn", t: "Tell Thomas you heard", d: "Wait for him outside.", e: { fam: 3, c: 2, d: 6 }, flag: "kellerWarned", fx: S => { tw(S).keller = "warned"; }, r: "‘Thursdays are off, then,’ Thomas says. ‘Fridays it is.’ He thinks it's funny. You don't." },
     ] },
   t4: { id: "t4", via: "gezin", person: "thomas", title: "Eighteen months for Gerd", who: "Thomas, your brother",
     text: "Thomas at your kitchen table, not taking off his coat. ‘Gerd's mother can't get out of bed, and Gerd is the only one who can lift her. One signature from you at the Wehrkreiskommando. That's all.’ It is never all.",

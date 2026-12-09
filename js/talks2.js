@@ -155,7 +155,7 @@ export const TALKS2 = {
   // ── 3 · juli 1976 · Kessler's la, tien voor vier ───────────────────────────────
   // Na de 3D-zoektocht (`search folder`, bestaat). De foto's. Kessler komt om vier.
   drawer76: {
-    cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
+    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
     ends: {
       copy:   { e: { c: 3, d: 8 }, flag: "folderCopy", r: "Nine minutes, two typing errors you leave in. The copy goes behind the boiler. On your desk at five, in green: ‘Friday, lunch. A small favour. K.’" },
       photo:  { e: { c: 2, d: 10 }, flag: "photoKept", r: "One print, 9 × 13, behind the Party card in your wallet. Three left. On your desk at five, in green: ‘Friday, lunch. A small favour. K.’" },
@@ -319,7 +319,7 @@ export const TALKS2 = {
 
   // ── 5 · november 1976 · Kreisdienststelle · Biermann, de lijst ─────────────────
   list76: {
-    cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
+    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
     ends: {
       full:  { e: { g: 5, c: -6, fam: -3 }, flag: "thomasListed", r: "Twenty-six names go up. Kessler counts them twice and stops at the fourth from the bottom. He says nothing." },
       gap:   { e: { c: 4, d: 10 }, flag: "thomasCovered", r: "‘Twenty-five. The turbine shop is shrinking.’ Kessler files it. Your ribbon is fresher than the IM's. Anyone with both would see." },
@@ -461,7 +461,7 @@ export const TALKS2 = {
   // ── 7 · december 1976 · Kreisdienststelle · Turbine (midden) ───────────────────
   // Handeling: typemachine, drie doorslagen. Eindes = keuzes van `u4` (bestaat).
   turbine76: {
-    cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
+    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
     ends: {
       plan:   { e: { g: 8, c: -10, fam: -8 }, flag: "thomasPlan", r: "In January Thomas moves from the drawing office to the test bay. He is better at it than anyone. Nobody may say so." },
       soft:   { e: { c: 4, d: 12 }, flag: "thomasSoft", r: "Your plan needs three IMs who don't exist. On paper they are excellent. Kessler reads it slowly. ‘Christmas,’ he says. ‘I'll give you that.’" },
@@ -811,7 +811,7 @@ export const TALKS2 = {
   // ── 12 · oktober 1977 · Kessler pakt de doos; Fuchs houdt de deur open (haak) ───
   box77: {
     cast: {
-      kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 },
+      kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 },
       fuchs: { n: "Fuchs", fig: "fig_burger", key: 0xf4f4f0 },
     },
     ends: {

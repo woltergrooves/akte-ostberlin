@@ -395,7 +395,7 @@ export const TALKS3 = {
   // Handeling: de map over zijn zus (HA VI, Grenzübergang) uit de registratuur halen. Optima = proef 2.
   // Bevestiging (keeper kessler): hij weet dat je om 23.20 het gordijn dichttrok.
   debt87: {
-    cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
+    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
     ends: {
       paid:    { e: { c: -2, d: 8 }, flag: "debtPaid87", bond: { kessler: 2 }, r: "The folder goes into your briefcase, then into Kessler's stove. ‘Thank you,’ he says, and never again mentions his sister in your hearing." },
       copy:    { e: { c: -4, d: 10 }, flag: "debtCopy87", bond: { kessler: 1 }, r: "Four pages into the stove. Four pages copied out by hand, into your briefcase lining. Kessler doesn't ask." },
@@ -991,7 +991,7 @@ export const TALKS3 = {
   door89: {
     cast: {
       katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
-      kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 },
+      kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 },
       pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 },
       gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 },
     },

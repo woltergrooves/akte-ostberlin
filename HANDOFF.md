@@ -23,6 +23,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-25m` = in `main` (8 dec, live, `main` 7105fa8, Vercel READY).
 - `fase-D1` = in `main` (9 dec, live, `main` 6b5b319, Vercel READY).
 - `fase-WR1` = helemaal in `main` (9 dec avond, `main` 8ed3765, Vercel READY; Akte II, III, epiloog erbij, nog niet geïmporteerd).
+- `fase-N9` = in `main` (10 dec, LIVE, `main` a4cd4e9).
+- `fase-B1` = B1a (Akte I 1961), nog niet in `main`.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -180,9 +182,17 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Nog niet: Gerd (00.20) heeft geen gesprek → `witness("gerd")` moet uit de nacht-stap komen (fase 3). Nachtscènes zonder `r` tonen via `openEvent` een leeg resultaatkaartje; in de bouw draaien ze in de nacht-stap, niet als kaartje.
 - Test: `node tools/bot/nr9.mjs [pad]` (line61, night62k/p/x, report62 via `openEvent` met `ends`; schermafdrukken in /tmp/n9; `NR9 OK`, geen fouten, pad 0 en 1). Bot I/II/III 30 beurten.
 
+## B1a · Akte I 1961 gebouwd (10 dec, branch `fase-B1`, NIET in `main`)
+- `rules.js`: `TALKS` = `talks.js` + `talks1.js`. `openEvent`: kaartkeuze met dezelfde `key` én `ends` → gevolgen/tekst uit `ends`, van het kaartje alleen `fx` en kop (oude kaart-fx zoals `A.pages`, `tw(S).keller` blijven zo werken).
+- Momenten 1–6 op de kalender: `t1` (kaartje krijgt `talk: "line61"`, keys rep/home/stand), **nieuw `t1b`** *Before lunch* (16-8 ochtend, kantoor, `lunch61`), `t2` (bestond), **nieuw `t2b`** *Moving day* (24-9, Bernauer Straße, Frau Riedel, `moving61`), `t3` (`talk: "hufeisen61"`, keys file/club/warn), **nieuw `t3b`** *The typing pool* (27-10 avond, `at: "konsum"`, `pool61`). Kaartjes `t1b/t2b/t3b` hebben alleen `talk` + kop.
+- `fig_officier`/`fig_oma` bestonden niet (grijze blokken): overal → `fig_stasi`/`fig_vrouw` (alle talks-bestanden).
+- `canary` (24-9, zijmissie) staat nog naast *Moving day*; later samenvoegen of schrappen.
+- Test: `node tools/bot/b1.mjs [pad]` (IDS=t1,t1b,… ; alle drie paden, geen fouten); bot Akte I 9 beurten `DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1`: alle hoofdmissies klaar, geen fouten.
+- **Volgende: B1b** = 1962: `gerd62` in `t4` (keys sign/law/gi), `wedding62` (nieuw, 3-2-62), `padlock62` in `t5` (kelder), `times62` in `t5` (vervangt kaart `t5`, keys), nacht `night62k/p/x` in de nacht-stap van `t6` + `witness("gerd")` om 00.20, `stairs62` (vervangt `t6stairs`), `report62` (vervangt `t6b`, vlaggen `rep62t/f`), `bond` riedel/katrin/kessler/gerd. Daarna B1 testen en Sam om akkoord vragen voor `main`.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
-2. Tabblad „Nr. 9“ en de scriptvelden: **N9 klaar** (branch `fase-N9`; zie hierboven).
-3. **VOLGENDE FASE: Akte I opnieuw bouwen als proefstuk (fase B1)**: `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
+2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
+3. **VOLGENDE FASE: B1b** (B1a = 1961 klaar op `fase-B1`). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
