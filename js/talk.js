@@ -8,6 +8,13 @@
 //   regel:  { who, t, tone: calm|shake|whisper|cut, note: { k, txt }, if: S => bool }
 //   optie:  { t, v (werkwoord), say, go | end, e (zoals kaartjes, telt op bij de eindkeuze), flag, bond: { thomas: 1 }, note, fx, if }
 //   end:    sleutel van de keuze in het kaartje (choice.key); die keuze geeft de gevolgen (flag, fx, fate, resultaat).
+// N9 (writers' room-velden, zie AKTE1-WR.md):
+//   nr9:    { p, k, t } op een regel (bij tonen) of optie (bij kiezen): regel op pagina p van tab „Nr. 9“
+//           (p = you|thomas|child|kessler|fuchs|fifth). Zelfde k + zelfde jaartal = vervangen (één versie per moment).
+//   ask:    "katrin" op een regel of optie: getuige van de nacht staat als „asked“ op de lijst.
+//   ends:   { key: { e, flag, bond, wit, nr9, ask, fx, r, t } } bovenaan het script: de motor past dit zelf toe bij `end: key`;
+//           `e` telt op bij de som, `wit` zet een getuige op de lijst. Heeft het kaartje geen keuze met die key, dan maakt
+//           openEvent er een uit `ends` (resultaattekst `r`, kop `t`). Gevolgen staan óf in `ends`, óf in het kaartje, niet in allebei.
 // Het gesprek wordt in #modal getoond (kind "talk"), zodat alles wat op een open modal wacht ook op een gesprek wacht.
 import * as THREE from "three";
 import { modal } from "./ui.js";
@@ -74,6 +81,23 @@ export function noteDown(n, who) {
   if (S.notes.some(x => x.k === n.k)) return false;
   S.notes.push({ k: n.k, who: who || "", txt: n.txt, t: S.t }); save(); return true;
 }
+// ---------- N9: tabblad „Nr. 9“ (één pagina per persoon) en de getuigenlijst van de nacht ----------
+export const NR9_P = ["you", "thomas", "child", "kessler", "fuchs", "fifth"];
+export function nr9() {
+  S.nr9 = S.nr9 || {}; for (const p of NR9_P) S.nr9[p] = S.nr9[p] || []; S.nr9.wit = S.nr9.wit || {}; return S.nr9;
+}
+export function nr9Add(x, ctx) {
+  if (!x || !NR9_P.includes(x.p) || !x.t) return false;
+  const N = nr9(), t = sub(x.t, ctx), y = (t.match(/\b(19\d\d)\b/) || [])[1] || "";
+  const pg = N[x.p], i = pg.findIndex(r => r.k === x.k && r.y === y), row = { y, k: x.k, t, at: S.t };
+  if (i >= 0) { if (pg[i].t === t) return false; pg[i] = row; } else pg.push(row);
+  return true;
+}
+export function witness(w, asked) {
+  if (!w) return; const W = nr9().wit;
+  if (!W[w]) { if (asked) return; W[w] = { at: S.t, asked: null }; }   // vragen naar iemand die niet op de lijst staat: niets
+  if (asked && W[w].asked == null) W[w].asked = S.t;
+}
 function bond(b) { if (!b) return; S.bond = S.bond || {}; for (const k in b) S.bond[k] = Math.max(-10, Math.min(10, (S.bond[k] || 0) + b[k])); }
 
 // ---------- het gesprek ----------
@@ -104,6 +128,7 @@ export function talk(T, o = {}) {
     function show(ln) {
       const sty = STYLE[ln.who] || STYLE.you, c = cast(ln.who);
       face(ln.who);
+      if (ln.nr9) nr9Add(ln.nr9, o.ctx); if (ln.ask) witness(ln.ask, true);
       who.textContent = c.n || ""; who.style.background = ln.who === "nar" ? "transparent" : sty.col;
       const txt = sub(ln.t, o.ctx);
       line.className = `tkline mo-${sty.mo} t-${ln.tone || "calm"} w-${ln.who}${sty.small ? " small" : ""}${sty.font ? " f-" + sty.font : ""}`;
@@ -153,14 +178,22 @@ export function talk(T, o = {}) {
       if (x.e) for (const k in x.e) st.e[k] = (st.e[k] || 0) + x.e[k];
       if (x.flag) S.flags[x.flag] = true;
       bond(x.bond); if (x.note) noteDown(x.note, ""); if (x.fx) x.fx(S);
+      if (x.nr9) nr9Add(x.nr9, o.ctx); if (x.ask) witness(x.ask, true);
       st.said.push(x.t.replace(/[‘’]/g, ""));
       const then = () => x.end ? end(x.end) : goto(x.go);
       if (x.say) { st.lines = [{ who: "you", t: x.say, tone: x.tone }]; st.li = 0; st.node = { go: x.go, end: x.end }; return step(); }
       then();
     }
     function end(key) {
-      clearTimeout(st.typing); clearTimeout(st.timer); save();
-      if (o.done) o.done(key, st.e, st.said);
+      clearTimeout(st.typing); clearTimeout(st.timer);
+      const en = key && T.ends && T.ends[key];
+      if (en) {
+        if (en.e) for (const k in en.e) st.e[k] = (st.e[k] || 0) + en.e[k];
+        if (en.flag) S.flags[en.flag] = true; bond(en.bond); if (en.fx) en.fx(S);
+        if (en.wit) witness(en.wit); if (en.ask) witness(en.ask, true); if (en.nr9) nr9Add(en.nr9, o.ctx);
+      }
+      save();
+      if (o.done) o.done(key, st.e, st.said, en);
     }
     nx.onclick = e => { e.stopPropagation(); if (st.typing) return st.finish(); step(); };
     m.querySelector(".tk").onclick = e => { if (e.target.closest("button")) return; if (!nx.hidden) nx.onclick(e); };

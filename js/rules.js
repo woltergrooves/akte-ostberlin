@@ -139,8 +139,9 @@ function openEvent(q) {
   const e = ev(q);
   const { text, short, choices } = evView(e, q);
   // D1: een gesprek in plaats van het kaartje; het eind kiest de keuze (key), de opties onderweg tellen bij de gevolgen op
-  if (e.talk && TALKS[e.talk]) return talk(TALKS[e.talk], { ctx: q.ctx, done: (key, sum) => {
-    const c = choices.find(x => x.key === key) || choices[0]; const m = { ...(c.e || {}) };
+  if (e.talk && TALKS[e.talk]) return talk(TALKS[e.talk], { ctx: q.ctx, done: (key, sum, said, en) => {
+    // N9: geen keuze met deze key in het kaartje → de keuze komt uit `ends` van het script (gevolgen zitten al in sum)
+    const c = choices.find(x => x.key === key) || (en ? { key, t: en.t || e.title, r: en.r || "", e: {} } : choices[0]); const m = { ...(c.e || {}) };
     for (const k in sum) m[k] = (m[k] || 0) + sum[k];
     chooseEvent(q, { ...c, e: m });
   } });

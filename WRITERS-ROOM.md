@@ -47,8 +47,11 @@ Stasi-simulator in de browser (iPhone eerst). Jij bent MfS-officier in de Kreisd
 ## Scriptformaat (zo wordt het gebouwd, `js/talks.js`)
 ```
 node: lines [{ who, t, tone: calm|shake|whisper|cut, note:{k,txt}, if }], opts [{ v: verb, t, say, go|end, e:{g,c,d,fam}, bond:{thomas:±1}, flag, if }], clock: s, silent: node
-ends: { key: { e, flag, bond, fx: S => …, r } }   (`fx` alleen op ends, niet op knopen of opties; keuzes onderweg = `flag` op de optie)
+ends: { key: { e, flag, bond, fx: S => …, r, wit, nr9, ask } }   (`fx` alleen op ends, niet op knopen of opties; keuzes onderweg = `flag` op de optie)
+nr9: { p: you|thomas|child|kessler|fuchs|fifth, k, t }   op een regel, optie of end: regel op die pagina van tab „Nr. 9“ (zelfde k + jaartal = vervangen)
+wit: "katrin"   (alleen op ends) getuige van de nacht van 15-9-62 · ask: "katrin"   (regel, optie of end) je vroeg die getuige later naar de nacht
 ```
+De motor (`talk.js`) past `ends` zelf toe; het kaartje heeft dan alleen `talk` + titel. Gevolgen óf in `ends`, óf in het kaartje.
 Elk hoofdmoment heeft vier delen: aankomen (3D), gesprek, handeling (3D: volgen, zoeken, afluisteren, meten, afgeven), gevolg.
 
 ## Het team

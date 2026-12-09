@@ -173,9 +173,16 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - t6 (Kellerassel) is nu vrijdagnacht (14-9-62, Tunnel 29); tekst aangepast.
 - Test: `/tmp/x1t.mjs`-achtig (spendTime, nacht, sprong, End the day, migratie v2→v3, geen fouten); bot I/II/III 40 beurten met `DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1`; `TIME=0` Akte I.
 
+## N9 · tabblad „Nr. 9“ + scriptvelden (9 dec, branch `fase-N9`)
+- `talk.js`: `NR9_P`, `nr9()` (lui: `S.nr9 = { you, thomas, child, kessler, fuchs, fifth, wit }`, geen saveversie nodig), `nr9Add({p,k,t}, ctx)` (jaartal uit de tekst; zelfde `k` + jaartal = vervangen; `{N}` via ctx), `witness(w, asked)`. Velden: `nr9` op regel (bij tonen), optie (bij kiezen) of end; `ask` idem; `ends[key]` past de motor zelf toe bij `end` (`e` in de som, `flag`, `bond`, `fx`, `wit`, `nr9`, `ask`) en geeft `en` als 4e argument aan `done`.
+- `rules.js` `openEvent`: geen kaartkeuze met die key → keuze uit `ends` (`t` of de kaarttitel, `r`). Kaartjes voor nieuwe scènes hebben dus alleen `talk` + titel. Gevolgen óf in `ends`, óf in het kaartje.
+- `dienstbuch.js`: tab **„Nr. 9“** (verschijnt zodra er een getuige is, of vanaf Akte II zodra er een regel is); subtabs You · Thomas · The child · Kessler · Fuchs · —, regels met jaartal, lege pagina's met een droge regel („Name: ____“), onderaan *Witnesses · night of 15 September 1962* met ☐/☒ *asked*. CSS `.nr9*`.
+- Nog niet: Gerd (00.20) heeft geen gesprek → `witness("gerd")` moet uit de nacht-stap komen (fase 3). Nachtscènes zonder `r` tonen via `openEvent` een leeg resultaatkaartje; in de bouw draaien ze in de nacht-stap, niet als kaartje.
+- Test: `node tools/bot/nr9.mjs [pad]` (line61, night62k/p/x, report62 via `openEvent` met `ends`; schermafdrukken in /tmp/n9; `NR9 OK`, geen fouten, pad 0 en 1). Bot I/II/III 30 beurten.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
-2. **VOLGENDE FASE: het tabblad „Nr. 9“ en de scriptvelden (`ends`, `nr9`, `wit`) in `talk.js`** (ontwerp in `AKTE1-WR.md`). Branch `fase-N9` vanaf `main`.
-3. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
+2. Tabblad „Nr. 9“ en de scriptvelden: **N9 klaar** (branch `fase-N9`; zie hierboven).
+3. **VOLGENDE FASE: Akte I opnieuw bouwen als proefstuk (fase B1)**: `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

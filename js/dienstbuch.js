@@ -8,17 +8,18 @@ import { calendarView, cartotheek, caseView, familyView, inboxView, molView, ope
 import { wayP } from "./map.js";
 import { follow, mainPending, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
+import { NR9_P, nr9 } from "./talk.js";
 import { $, S, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
 import { closeModal, closeSheet, confirmEnd, modal, personView, rerender, setMode, sheet, sheetTop } from "./ui.js";
 
 // --- het Dienstbuch (F4: de hub) ---
 // Tabs: Auftrag · Neben · Akten (kartotheek, zaak, mol) · Post (inbox) · Your file (eigen dossier, doelen, gezin, Kaderakte).
-let dbTab = "auftrag", akSub = "people", fileSub = "own";
+let dbTab = "auftrag", akSub = "people", fileSub = "own", nrSub = "you";
 const DB_OLD = { erledigt: "neben" };
 function openDienstbuch(tab, sub) {
   if (!S) return;
   if (tab) dbTab = DB_OLD[tab] || tab;
-  if (sub) { if (dbTab === "akten") akSub = sub; else if (dbTab === "akte") fileSub = sub; }
+  if (sub) { if (dbTab === "akten") akSub = sub; else if (dbTab === "akte") fileSub = sub; else if (dbTab === "nr9") nrSub = sub; }
   sfx.paper();
   if (sheetTop() === dienstbuch) rerender(); else sheet(dienstbuch);
 }
@@ -52,16 +53,19 @@ function ownFileHTML() {
 function subChips(list, cur, key) { return `<div class="dbsub">${list.map(([k, l, n]) => `<button data-${key}="${k}" class="${k === cur ? "on" : ""}">${l}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div>`; }
 function dienstbuch(el) {
   const act = qActive(), bd = dbBadges();
-  const tabs = [["auftrag", "Auftrag"], ["neben", "Neben"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"]];
+  const tabs = [["auftrag", "Auftrag"], ["neben", "Neben"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"], ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])];
+  if (dbTab === "nr9" && !nr9Open()) dbTab = "auftrag";
   if (dbTab === "akten" && akSub === "case" && !S.case) akSub = "people";
   if (dbTab === "akten" && akSub === "mol" && !(S.mol && S.mol.notes.length)) akSub = "people";
   let sub = "";
   if (dbTab === "akten") sub = subChips([["people", "Card index"], ...(S.case ? [["case", "Case", 1]] : []), ...(S.mol && S.mol.notes.length ? [["mol", `IM „${MOL_CODE}“`]] : [])], akSub, "ak");
+  if (dbTab === "nr9") sub = subChips(NR9_P.map(p => [p, NR9_L[p], (S.nr9[p] || []).length]), nrSub, "nr");
   if (dbTab === "akte") sub = subChips([["own", "Who writes"], ...((S.notes || []).length ? [["notes", "Notebook"]] : []), ["targets", "Targets"], ["family", "Family"], ["kader", "Kaderakte", points()]], fileSub, "fs");
   el.innerHTML = `<div class="dbhead"><div class="kicker">${esc(turn().label)} · Dienstbuch</div><div class="dbtabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === dbTab ? "on" : ""}">${l}${bd[k] ? ` <b>${bd[k]}</b>` : ""}</button>`).join("")}</div>${sub}</div><div class="dbbody"></div>`;
   const hd = el.querySelector(".dbhead"), body = el.querySelector(".dbbody");
   hd.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.click(); rerender(); });
   hd.querySelectorAll("[data-ak]").forEach(b => b.onclick = () => { akSub = b.dataset.ak; sfx.click(); rerender(); });
+  hd.querySelectorAll("[data-nr]").forEach(b => b.onclick = () => { nrSub = b.dataset.nr; sfx.paper(); rerender(); });
   hd.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => { if (b.dataset.fs === "kader") return openKader(); fileSub = b.dataset.fs; sfx.click(); rerender(); });
   const bindQ = () => {
     body.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => follow(b.dataset.fw));
@@ -84,6 +88,8 @@ function dienstbuch(el) {
     if (akSub === "case") caseView(body); else if (akSub === "mol") molView(body); else cartotheek(body);
   } else if (dbTab === "post") {
     inboxView(body);
+  } else if (dbTab === "nr9") {
+    body.innerHTML = nr9HTML(nrSub);
   } else {
     if (fileSub === "notes") body.innerHTML = notebookHTML();
     else if (fileSub === "targets") calendarView(body);
@@ -97,6 +103,34 @@ function notebookHTML() {
   const n = (S.notes || []).slice().reverse();
   return `<p class="who">Your own notebook, not the Ministry's. What you write down here, you can use later. So can anyone who reads it.</p>`
     + n.map(x => `<div class="ownpin"><p>${esc(x.txt)}<small> · ${esc(TURNS[x.t] ? TURNS[x.t].label : "")}</small></p></div>`).join("");
+}
+
+// N9: tabblad „Nr. 9“ (Hoofdlijn 2.0, ontwerp in AKTE1-WR.md). Eén pagina per persoon, regels met jaartal uit gesprekken
+// (veld `nr9` in de scripts), onderaan de getuigen van de nacht van 15 september 1962 (`wit`, `ask`).
+// Verschijnt na de nacht; wie later in een Akte begint (bot, oude save) ziet het zodra er een regel staat.
+const NR9_L = { you: "You", thomas: "Thomas", child: "The child", kessler: "Kessler", fuchs: "Fuchs", fifth: "—" };
+const NR9_HEAD = {
+  you: "Your version. What you put on paper, and what you left off it.",
+  thomas: "What your brother thinks you did. He has never asked to see this page.",
+  child: "Nr. 9 had a family. One of them was small enough to forget. Nobody did.",
+  kessler: "What he knows. What he has not mentioned. The second list is longer.",
+  fuchs: "Potsdam keeps its own count.",
+  fifth: "Someone typed a heading on this page. There is no name under it.",
+};
+const NR9_EMPTY = { you: "Nothing yet. You are still writing it.", thomas: "Nothing yet. He is still talking to you.", child: "Nothing yet.", kessler: "Nothing he would admit to.", fuchs: "Empty. Nobody by that name. Yet.", fifth: "Name: ____________" };
+const WIT_L = { katrin: "Katrin · 23.10 · at the door of flat 3", riedel: "Frau Riedel · flat 3 · her husband's cup", pohl: "Herr Pohl · 23.50 · in the street, with a stopwatch", gerd: "The light at nr. 9 · 00.20 · Gerd", kessler: "Kessler · 00.40 · his own key" };
+const WIT_O = ["katrin", "riedel", "pohl", "gerd", "kessler"];
+function nr9Open() {
+  const N = S.nr9; if (!N) return false;
+  return Object.keys(N.wit || {}).length > 0 || (chapterOf(S.t) || {}).n > 1 && NR9_P.some(p => (N[p] || []).length);
+}
+function nr9HTML(p) {
+  const N = nr9(), rows = N[p].slice().sort((a, b) => (a.y || "9999").localeCompare(b.y || "9999"));
+  const w = WIT_O.filter(k => N.wit[k]).concat(Object.keys(N.wit).filter(k => !WIT_O.includes(k)));
+  return `<div class="nr9"><div class="kicker">Nr. 9 · ${esc(NR9_L[p] === "—" ? "———" : NR9_L[p])}</div><p class="who">${esc(NR9_HEAD[p])}</p>`
+    + (rows.length ? rows.map(r => `<div class="nr9row"><span>${esc(r.y || "—")}</span><p>${esc(r.t.replace(/^19\d\d\.\s*/, ""))}</p></div>`).join("") : `<p class="muted mono">${esc(NR9_EMPTY[p])}</p>`)
+    + (w.length ? `<div class="kicker" style="margin-top:12px">Witnesses · night of 15 September 1962</div><ul class="nr9wit">${w.map(k => `<li class="${N.wit[k].asked != null ? "ok" : ""}"><i>${N.wit[k].asked != null ? "☒" : "☐"}</i>${esc(WIT_L[k] || k)}${N.wit[k].asked != null ? ` <small>asked · ${esc(TURNS[N.wit[k].asked] ? TURNS[N.wit[k].asked].label : "")}</small>` : ""}</li>`).join("")}</ul><p class="muted small">Ticked once you have asked them about that night.</p>` : "")
+    + `</div>`;
 }
 
 // ===================== F1: ÉÉN GIDS =====================

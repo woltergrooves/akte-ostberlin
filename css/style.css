@@ -935,3 +935,11 @@ body:has(.modal.k-talk.open) #labels,body:has(.modal.k-talk.open) #coach{visibil
 .agenda .ag.free{background:#cfd3bd}
 .agenda .ag.fix{border-color:var(--red-d);box-shadow:inset 3px 0 0 var(--red-d)}
 .agenda .ag.now{outline:2px solid var(--ink)}
+/* N9: tabblad „Nr. 9“ */
+.nr9 .who{font-style:italic}
+.nr9row{display:flex;gap:10px;align-items:baseline;background:#fffbe8;border-left:4px solid #2a2620;padding:6px 8px;margin:0 0 6px}
+.nr9row span{font:700 12px var(--mono);color:#b8231a;min-width:34px}
+.nr9row p{margin:0;font-size:14px;line-height:1.35}
+.nr9wit{list-style:none;padding:0;margin:4px 0}
+.nr9wit li{font:13px var(--mono);padding:5px 0;border-bottom:1px dashed #bbb}
+.nr9wit li i{font-style:normal;margin-right:6px}.nr9wit li.ok{color:#555}.nr9wit small{color:#888}
