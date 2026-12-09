@@ -457,7 +457,7 @@ export const TALKS1 = {
         lines: [
           { who: "nar", t: "On the table, the form. ‘Request for deferment.’ A box for the referee." },
           { who: "nar", t: "Box seven: ‘Grounds for deferment.’ Box eight: ‘Grounds for the grounds.’" },
-          { who: "nar", t: "Box nine is yours, if you want it. Your name, on his form, for good." },
+          { who: "nar", t: "Box nine is yours, if you want it." },
           { who: "gerd", t: "If they want something back, I've got two hands. Ask.", if: S => S.flags?.thomasRep61 },
           { who: "thomas", t: "If they want something back from him, they'll ask. They always ask.", if: S => !S.flags?.thomasRep61 },
         ],
@@ -465,7 +465,7 @@ export const TALKS1 = {
         opts: [
           { t: "Sign the box.", say: "Give me the pen.", bond: { thomas: 1, gerd: 1 },
             nr9: { p: "you", k: "gerd62", t: "1962. Signed for Gerd's deferment. Your name on his form." }, end: "sign" },
-          { v: "melden", t: "Say the law's the law.", say: "Eighteen months. Same as everyone.", bond: { thomas: -1 }, end: "law" },
+          { v: "melden", t: "Cite the law.", say: "Eighteen months. Same as everyone.", bond: { thomas: -1 }, end: "law" },
           { v: "drohen", t: "Offer a trade.", say: "He gets the deferment. We get a little help.", e: { c: -2 }, bond: { thomas: -2 }, end: "gi" },
         ],
       },
@@ -503,8 +503,7 @@ export const TALKS1 = {
           { who: "katrin", t: "I typed the guest list myself. Three carbons. One for us, one for the hall…",
             note: { k: "n62carbon", txt: "Wedding, Feb 1962: Katrin typed the guest list herself, with three carbons." } },
           { who: "katrin", t: "…and one that isn't where I left it. I counted twice." },
-          { who: "thomas", t: "Witness, present. Eleven chairs, fourteen guests.", if: S => !S.flags?.thomasRep61 },
-          { who: "thomas", t: "Somebody planned this centrally.", if: S => !S.flags?.thomasRep61 },
+          { who: "thomas", t: "Witness, present. Fourteen guests, eleven chairs. Planned centrally.", if: S => !S.flags?.thomasRep61 },
           { who: "nar", t: "The chair for the witness is empty. Your mother has put her handbag on it.", if: S => S.flags?.thomasRep61 },
           { who: "nar", t: "The registrar apologises: the form has no line for a witness who isn't there.", if: S => S.flags?.thomasRep61 },
         ], go: "pohl",
@@ -583,7 +582,7 @@ export const TALKS1 = {
           { who: "herta", t: "I wrote to you. You came. That's how it's meant to work.", if: S => S.flags?.hertaIM61 },
           { who: "herta", t: "Somebody wrote to you, then. Not me. I don't write letters.", if: S => !S.flags?.hertaIM61 },
           { who: "herta", t: "Twelve cellars, one form each. Cellar 9 has a form and no family." },
-          { who: "herta", t: "And at night, under my bed, something like a mole with a shovel.", tone: "whisper",
+          { who: "herta", t: "And at night, under my bed. Scraping.", tone: "whisper",
             note: { k: "n62mole", txt: "Aug 1962, nr. 9: new Western padlock on coal cellar 9 (empty flat). Herta hears digging at night." } },
         ],
         clock: 12, silent: "sweep",
@@ -620,13 +619,13 @@ export const TALKS1 = {
       },
       ask: {
         lines: [
-          { who: "nar", t: "Forty keys on a ring. She holds them like a rosary she no longer trusts." },
+          { who: "nar", t: "Forty keys on a ring. She counts them with her thumb." },
           { who: "herta", t: "I'll need to know what to do. If it's moles again. At night.", if: S => !S.flags?.hertaIM61 },
           { who: "herta", t: "Do I write it down again? Or was once enough?", if: S => S.flags?.hertaIM61 },
         ],
         clock: 14, silent: "keySilent",
         opts: [
-          { v: "melden", t: "Recruit her: „Schlüssel“.", say: "Write it down. Every night. For us.", if: S => !S.flags?.hertaIM61, end: "gi" },
+          { v: "melden", t: "Recruit her.", say: "Write it down. Every night. For us.", if: S => !S.flags?.hertaIM61, end: "gi" },
           { t: "Ask for bolt-cutters.", say: "Just the bolt-cutters, Frau Schulz.", if: S => !S.flags?.hertaIM61, end: "key" },
           { t: "Tell her to forget it.", say: "It's a padlock. Go to bed.", if: S => !S.flags?.hertaIM61, end: "out" },
           { t: "Praise her report.", say: "Exactly right. Keep writing.", if: S => S.flags?.hertaIM61, end: "praise" },
@@ -659,8 +658,8 @@ export const TALKS1 = {
           { who: "thomas", t: "Eight months inside. I still can't sit with my back to a door.", if: S => S.flags?.thomasRep61 },
           { who: "thomas", t: "That boy on Zimmerstraße. Fifty minutes. I timed it, from the radio." },
           { who: "thomas", t: "Nobody moved. Both sides, nobody. Everyone waiting for an order." },
-          { who: "thomas", t: "Somebody's been in the cellar at number nine. Nothing taken.", if: S => S.tunnel?.traces?.cellar },
-          { who: "thomas", t: "Everything an inch to the left. Your shoes are very clean.", tone: "cut", if: S => S.tunnel?.traces?.cellar },
+          { who: "thomas", t: "Someone was in the cellar at nine. Everything's an inch to the left.", if: S => S.tunnel?.traces?.cellar },
+          { who: "thomas", t: "Your shoes are very clean.", tone: "cut", if: S => S.tunnel?.traces?.cellar },
         ],
         clock: 10, silent: "need",
         opts: [
@@ -758,7 +757,7 @@ export const TALKS1 = {
           { who: "nar", t: "He says it to nobody, loudly, in the direction of your window." },
           { who: "pohl", t: "The Reichsbahn would have sacked them. Two minutes either way.",
             note: { k: "n62watch", txt: "15.9.62, 23.50: Pohl in the street below flat 3 with a stopwatch. ‘The patrol. Twenty-two minutes.’" } },
-          { who: "pohl", t: "Twenty-two, not twenty-five. Somebody's sums are out.", if: S => S.flags?.timesFalse },
+          { who: "pohl", t: "Twenty-two, not twenty-five. Somebody wrote to the wrong timetable.", if: S => S.flags?.timesFalse },
           { who: "nar", t: "He looks up at your window. The room is dark." },
         ],
         clock: 8, silent: "hide",
@@ -772,7 +771,7 @@ export const TALKS1 = {
         end: "hide",
       },
       wave: {
-        lines: [ { who: "nar", t: "He raises his hat to the dark glass. Somebody has finally seen him." } ],
+        lines: [ { who: "nar", t: "He raises his hat to the dark glass." } ],
         end: "wave",
       },
     },
@@ -793,13 +792,13 @@ export const TALKS1 = {
           { who: "nar", t: "Kessler, in his coat. His own key to flat 3, on a loop of string.",
             note: { k: "n62key", txt: "15.9.62, 00.40: Kessler let himself into flat 3 with his own key." } },
           { who: "kessler", t: "Don't get up. I was passing. Nobody passes here, I know." },
-          { who: "nar", t: "He stands behind your chair and looks where you look. He doesn't ask a thing." },
+          { who: "nar", t: "He stands behind your chair and looks where you look." },
           { who: "kessler", t: "Your wife makes good coffee. For coffee that isn't.", if: S => !S.flags?.riedelFlat3 },
           { who: "kessler", t: "Good evening, Frau Riedel. Don't get up either.", if: S => S.flags?.riedelFlat3 },
         ],
         clock: 12, silent: "quiet",
         opts: [
-          { v: "melden", t: "Tell him what you've seen.", say: "Lights in nine till midnight. I'll write what I saw.", go: "tell" },
+          { v: "melden", t: "Tell him.", say: "Lights in nine till midnight. I'll write what I saw.", go: "tell" },
           { v: "nachfragen", t: "Ask why he came.", say: "Why are you here, Genosse Hauptmann?", go: "ask" },
         ],
       },
@@ -854,8 +853,7 @@ export const TALKS1 = {
       },
       bet: {
         lines: [
-          { who: "gerd", t: "A friend and I. You let me pass, he pays in Westmark." },
-          { who: "gerd", t: "You don't, I pay in Ostmark. Somebody's paying in the wrong currency." },
+          { who: "gerd", t: "A friend and I. If you let me pass, he pays. In Westmark." },
         ],
         clock: 10, silent: "pass",
         opts: [
@@ -893,11 +891,11 @@ export const TALKS1 = {
         ],
         clock: 16, silent: "useful",
         opts: [
-          { t: "Type: ‘The undersigned was present…’", say: "The undersigned was present from 22.40 and observed…", flag: "rep62t",
+          { t: "Type ‘present’.", say: "The undersigned was present from 22.40 and observed…", flag: "rep62t",
             nr9: { p: "you", k: "report", t: "1962. Your report: ‘present from 22.40’. The truth, as far as it goes." }, go: "true" },
-          { t: "Type: ‘Acting on information…’", say: "Acting on information received, the undersigned…",
+          { t: "Type ‘information received’.", say: "Acting on information received, the undersigned…",
             nr9: { p: "you", k: "report", t: "1962. Your report: ‘acting on information received’. Nobody asked from whom." }, go: "edited" },
-          { v: "luegen", t: "Type: ‘Agents of the West…’", say: "Agents of the West attempted a provocation…", flag: "rep62f",
+          { v: "luegen", t: "Type ‘agents of the West’.", say: "Agents of the West attempted a provocation…", flag: "rep62f",
             nr9: { p: "you", k: "report", t: "1962. Your report: ‘agents of the West’. What Berlin wanted." }, go: "false" },
         ],
       },
@@ -944,7 +942,6 @@ export const TALKS1 = {
       },
       ask: {
         lines: [
-          { who: "kessler", t: "Because somebody must have been told. In pencil." },
           { who: "kessler", t: "Pencil rubs out, if Berlin wants." },
           { who: "kessler", t: "Berlin won't want. Berlin wants it finished. Sign." },
         ], go: "sign",
