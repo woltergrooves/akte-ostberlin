@@ -27,7 +27,7 @@ Akte III beslaat zeven jaar en heeft twee climaxen: acht maanden, veertien momen
 | 9 | 1988-jul | **Transcripts** (midden) · Abteilung 26, Frau Liebig, OPK „Assel“ | `liebig88` (Frau Liebig) | bladeren in de map (bestaat, `tapes`) | `v5` (bestaat); **IM „Fenster“**, de derde doorslag van 16.9.62; de jacht begint |
 | 10 | 1988-jul | **Gisela** · Fuchs gebruikt Kessler's zus | `sister88` (Fuchs) | — | `kesslerBetrayed88`/`kesslerShielded88`/`fuchsDirt`; Kessler's pagina |
 | 11 | 1989-mei | **The tally** · de telling; Pohl is lid van het stembureau | `tally89` (Fuchs, Pohl) | de stapels tellen (bestaat, `listen`) | `v6` (bestaat) |
-| 12 | 1989-okt | **Candles** · Gethsemanekirche (3D climax 1); Jens is niet thuis | `candles89` (Katrin, Jens, evt. Thomas/het kind) | zoeken in de menigte | `jens89` = `found`/`taken`/`lost`; wie je zag en wie jou zag |
+| 12 | 1989-okt | **Candles** · Gethsemanekirche (3D climax 1); Jens is niet thuis | `candles89` (Katrin, Jens, evt. Thomas/het kind) | zoeken in de menigte | `jens89` = `found`/`stood`/`taken`; wie je zag en wie jou zag |
 | 13 | 1989-nov | **Box 1977/0412** · Kessler is weg; Fuchs aan de shredder | `shred89` (Fuchs) | de doos dragen / scheuren | `folder89` (bestaat) |
 | 14 | 1989-nov | **The door** · de schrijver | `door89` (vier varianten) | — | `reveal89` (bestaat); de vijfde versie van nr. 9 |
 
@@ -37,7 +37,8 @@ Bestaande kaartjes gaan op in de momenten: `v1`→1, `v2`→4, `v3`→5, `v4`→
 - Op het opdrachtblad van OPK „Assel“ (geopend door Fuchs, dec. 1987) staat als motivering: „cf. IM „Fenster“, Bericht v. 16.9.62 (Durchschlag)“. Erachter geniet: die doorslag. Eén alinea over jou aan het raam van flat 3, tijden tot op de minuut. **In elke save dezelfde tekst**; alleen de „e“ verschilt: scheef bij Katrin, Kessler of Pohl als schrijver, schoon bij Gerd (iemand typte voor hem).
 - Proeven in Akte III (elk in elke save): **Erika** (Katrin, moment 2), **Optima** (Kessler, moment 6), **Olympia** (Pohl, moment 7). De „e“ is alleen scheef op de machine van de echte schrijver. De proeven uit Akte I tellen ook.
 - Tab „Nr. 9“ krijgt na moment 9 onder de vijfde pagina een strook **Side by side**: de doorslag en de proeven die je hebt (via `note` of handeling). De speler vergelijkt zelf; het spel zegt nooit wie het is.
-- Bij moment 14 telt of je het wist: `S.nr9.guess` (de kandidaat die je in de strook aantikte) tegen `S.own.keeper`.
+- Bij moment 14 telt of je het wist: `S.own.guess` (de tegel die je in de strook aantikte; vier tegels, de vierde „None of these machines“ = Gerd) tegen `S.own.keeper`. Optie *Say the name.*: goed = `namedWriter89` + band; fout = `wrongWriter89`, de beschuldigde hoort het (band −2).
+- Gerd krijgt ook een positief spoor: onder zijn doorslag staat ‘Reported orally.’
 
 ## Sporen van de schrijver in Akte III
 Regel zoals in Akte I en II: elk **zaadje** in elke save, de **bevestiging** alleen bij de echte schrijver. Geen spoor liegt.
@@ -72,4 +73,9 @@ Moment 2: Jens zegt in elke save „Somebody said you sat at a window all night.
   - Nieuwe vlaggen: `essayCover`/`essayTruth`/`essayKatrin` (terug in `candles89`), `thomasGone84`/`thomasKept84`/`thomasWait84`, `tradedSeidel87` (Seidel, conciërge Wörther Straße; terug in 9 of 11), `debtPaid87`/`debtCopy87`/`debtRefused87`, `saidTheirs88`/`saidRoutine88` (Frau Liebig citeert het in `liebig88`, „page forty-one“).
   - Zaadjes voor deel 2: Gerd = het trappenlicht ging om tien uit (socket88); Thomas zag die nacht iemand met een camera tegenover jouw raam (exit84; bij `thomasKept84` niet).
   - Historicus: Fuchs is Fernstudent (rang blijft); Peter W wordt bij Friedrichstraße door „a man“ ondervraagd, niet door Fuchs; uitreis = oproep van de Rat des Stadtbezirks, vertrek binnen 24–48 uur, familie tot de Abfertigungshalle; tekeningen mogen niet mee; tram 46/BVB niet bevestigd.
-- Scripts deel 2 (momenten 8–14): `fuse88`, `liebig88`, `sister88`, `tally89`, `candles89`, `shred89`, `door89`. Nog te schrijven.
+- Scripts deel 2 (momenten 8–14) in `js/talks3.js`: `fuse88`, `liebig88`, `sister88`, `tally89`, `candles89`, `shred89`, `door89`. Ronde 1 (5 agents), redacteur en historicus verwerkt. **Akte III compleet.**
+  - Doorslag (liebig88): alle vier de getuigen met tijd, ‘23.20 the subject draws the curtain by hand. Photographs: to follow.’; Kessler's bevestiging (debt87) is nu een detail dat níet op de doorslag staat („a hand's width open“).
+  - Payoffs: `saidRoutine88`/`saidTheirs88` en `tradedSeidel87` bij Liebig; `debt*`/`kesslerParcel` bij Fuchs (sister88); `essay*` bij Katrin en `kid3`, `thomasKept84`/`thomasWait84` in candles89; `stood89` bij de shredder; `thomasGone84` (ansichtkaart), `kesslerBetrayed88`, `gerdTold88`, `folder89` in door89.
+  - Passieve eindes (zwijgen = niets kiezen): `liebig88.late`, `sister88.lapse`, `tally89.present` (Fuchs tekent voor je), `candles89.taken_s`, `shred89.fuchs` (Fuchs neemt de doos).
+  - Kessler in sister88 `sign`: ‘special duties’, geen pensioen (hij heeft in nov. 1989 nog een kantoor).
+  - Nieuwe vlaggen: `gerdPhone88`, `gerdTold88`, `kesslerBetrayed88`/`kesslerShielded88`/`kesslerWarned88`, `fuchsDirt`, `stood89`, `heardAll89`, `namedWriter89`/`wrongWriter89`; tunnel `jens89`, `reveal89` (+ `all`/`named`/`wrong`).
