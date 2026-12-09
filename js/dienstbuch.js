@@ -165,7 +165,7 @@ function guideTop() {
   if (q) { const e = ev(q); return { kind: "desk", q, text: `<span class="step">On your desk</span> <b>${esc(DESK_L[e.via] || "Report")}:</b> ${esc(e.title)}`, go: () => openEvent(q), target: e.via === "telefoon" && world.getMode() === "office" ? '#labels [data-id="o:telefoon"]' : null }; }
   const f = freeItems();
   if (f.length) return { kind: "free", text: `<span class="step">Free time</span> Orders done. <b>${esc(f[0].t)}</b>${f.length > 1 ? ` and ${f.length - 1} more` : ""}. Tap to choose.`, go: () => openDienstbuch("auftrag") };
-  return { kind: "end", text: "<span class=\"step\">Month done</span> Tap here to end the turn.", go: () => confirmEnd(), target: "#navEnd" };
+  return { kind: "end", text: "<span class=\"step\">Orders done</span> Use the days that are left, or end the month here.", go: () => confirmEnd(), target: "#navEnd" };
 }
 // Dienstbuch, tab Auftrag: onder de hoofdmissies de zaken op je bureau en de vrije tijd
 function guideSections() {

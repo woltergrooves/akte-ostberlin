@@ -1,0 +1,168 @@
+// ===================== X1: klok en kalender (dagen in de maand) =====================
+// Een beurt blijft een maand: briefing → de dagen die ertoe doen → maandrapport. Binnen de maand loopt een kalender
+// (echte datum + dagdeel). MP = wat anderen voor je doen; tijd = wat je zelf doet (missiestappen, avonden).
+// S.days = [{ d: "1961-08-13", free, why: [..], q: [ids] }], S.day = { i, part, act, duty, tired, over }.
+import { TURNS, monthOf, makeRng } from "./data.js";
+import { QUESTS } from "./quest.js";
+import { S, esc, save, turn } from "./state.js";
+import { applyE, openEvent } from "./rules.js";
+import { closeModal, closeSheet, confirmEnd, flash, modal, refresh, toast } from "./ui.js";
+import { sfx } from "./audio.js";
+
+const PARTS = ["morning", "day", "evening", "night"];
+const PART_L = { morning: "Morning", day: "Day", evening: "Evening", night: "Night" };
+const PART_TOD = { morning: "morning", day: "day", evening: "dusk", night: "night" };
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// late beurten zijn één dag; ze beginnen op het dagdeel van hun scène
+const LATE_PART = { "1989-okt": "evening", "1989-nov4": "day", "1989-nov": "night" };
+// maanden die pas later beginnen: augustus 1961 begint op de dertiende (de grens gaat dicht)
+const START_D = { "1961-aug": 13 };
+const iso = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+const dateOf = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d, 12); };
+
+// --- X1b: feestdagen en weekend in de DDR (historicus: zie BRONNEN.md, X1) ---
+// Paaszondag (Gregoriaans, anoniem algoritme)
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da, 12);
+}
+// Wettelijke feestdagen: Ostermontag, Christi Himmelfahrt en Buß- und Bettag vervielen in 1967 met de vijfdaagse week;
+// 8 mei (Tag der Befreiung) gold 1950–1966 en opnieuw in 1985.
+function holiday(dt) {
+  const y = dt.getFullYear(), k = `${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  const fix = { "01-01": "New Year's Day", "05-01": "1 May, the workers' holiday", "10-07": "Republic Day", "12-25": "Christmas Day", "12-26": "Second day of Christmas" };
+  if (fix[k]) return fix[k];
+  if (k === "05-08" && (y <= 1966 || y === 1985)) return "Day of Liberation";
+  const E = easter(y), off = Math.round((dt - E) / 864e5);
+  if (off === -2) return "Good Friday";
+  if (off === 1 && y <= 1966) return "Easter Monday";
+  if (off === 39 && y <= 1966) return "Ascension Day";
+  if (off === 50) return "Whit Monday";
+  return null;
+}
+// Vrije dag: zondag, feestdag, en zaterdag vanaf de doorgaande vijfdaagse week (28 aug. 1967). 1961–62 werkte je zaterdag.
+function freeDay(dt) {
+  if (holiday(dt)) return true;
+  const w = dt.getDay(); if (w === 0) return true;
+  return w === 6 && dt >= new Date(1967, 7, 28);
+}
+
+// --- de dagen die ertoe doen ---
+// pure functie op een spelstand (ook voor de save-migratie): vaste momenten (Vorgänge met `on`), feestdagen, de datum uit
+// HOL_T, aangevuld met vrije en gewone dagen tot 6–8.
+function monthDays(s, holT) {
+  const T = TURNS[s.t]; if (!T) return [];
+  const y = T.y, m = T.late ? MONL.findIndex(x => T.label.includes(x)) + 1 : monthOf(T);
+  if (T.late) { const d = parseInt(T.label, 10); return [mkDay(y, m, d, ["The day itself"], [])]; }
+  const n = new Date(y, m, 0).getDate(), r = makeRng((s.seed || 1) + s.t * 131 + 7), ym = iso(y, m, 1).slice(0, 8);
+  const fixed = new Map(), add = (d, why, q) => { const f = fixed.get(d) || { why: [], q: [] }; if (why && !f.why.includes(why)) f.why.push(why); if (q) f.q.push(q); fixed.set(d, f); };
+  QUESTS.filter(q => q.on && q.on.startsWith(ym) && s.quests && s.quests[q.id] && !s.quests[q.id].done).forEach(q => add(+q.on.slice(8), q.title, q.id));
+  for (let d = 1; d <= n; d++) { const h = holiday(new Date(y, m - 1, d, 12)); if (h) add(d, h); }
+  const ht = holT && holT[T.key]; if (ht && /^\d+ /.test(ht)) add(parseInt(ht, 10), ht.replace(/^[^:]*:\s*/, "").replace(/^./, c => c.toUpperCase()));
+  const d0 = START_D[T.key] || 1, span = n - d0 + 1;
+  const target = 6 + Math.floor(r() * 3), pick = new Set(fixed.keys());
+  const free = d => freeDay(new Date(y, m - 1, d, 12));
+  [...pick].forEach(d => { if (d < d0) pick.delete(d); });
+  if (![...pick].some(free)) { const fr = []; for (let d = d0; d <= n; d++) if (free(d)) fr.push(d); if (fr.length) pick.add(fr[Math.floor(r() * fr.length)]); }
+  if (d0 > 1) pick.add(d0);
+  let guard = 0; while (pick.size < Math.min(target, span) && guard++ < 200) pick.add(d0 + Math.floor(r() * span));
+  return [...pick].sort((a, b) => a - b).map(d => { const f = fixed.get(d) || { why: [], q: [] }; return mkDay(y, m, d, f.why, f.q); });
+}
+function mkDay(y, m, d, why, q) { const dt = new Date(y, m - 1, d, 12); return { d: iso(y, m, d), free: freeDay(dt), why: why || [], q: q || [] }; }
+function startDay(s) { const T = TURNS[s.t]; return { i: 0, part: (T && LATE_PART[T.key]) || "morning", act: false, duty: false, tired: false, over: false }; }
+// nieuwe maand: in startTurn() na questsStart()
+function clockStart(holT) { S.days = monthDays(S, holT); S.day = startDay(S); }
+
+// --- lezen ---
+const clockOn = () => !!(S && !S.noClock && S.days && S.days.length && S.day);
+const today = () => clockOn() ? S.days[S.day.i] : null;
+function dayLabel(dy, long) { const dt = dateOf(dy.d); return `${WD[dt.getDay()]} ${dt.getDate()} ${long ? MONL[dt.getMonth()] : MON[dt.getMonth()]}`; }
+const clockLabel = () => { const dy = today(); return dy ? `${dayLabel(dy)} ${dy.d.slice(0, 4)} · ${PART_L[S.day.part]}` : turn().label; };
+const daysLeft = () => clockOn() ? S.days.length - 1 - S.day.i : 0;
+const lastDay = () => clockOn() && (S.day.i >= S.days.length - 1 || S.day.over);
+// dagdeel als tod voor envFor()/whereNow()
+const clockTod = () => clockOn() ? PART_TOD[S.day.part] : null;
+// weer per dag: zelfde zaad de hele dag
+const clockSeed = () => { const dy = today(); return dy ? +dy.d.replace(/-/g, "") : 0; };
+
+// --- tijd besteden ---
+// n dagdelen; na de avond is de dag om (de nacht alleen met een reden: spendNight)
+function spendTime(n = 1) {
+  if (!clockOn() || S.day.over) return;
+  for (let k = 0; k < n; k++) {
+    if (S.day.part === "night") { nextDay(true); continue; }
+    if (S.day.part === "evening") { nextDay(false); continue; }
+    S.day.part = PARTS[PARTS.indexOf(S.day.part) + 1];
+  }
+  save();
+}
+// een nachtstap: de nacht gaat op, de ochtend erna ook (moe), behalve op een vrije dag
+function spendNight() { if (!clockOn() || S.day.over) return; S.day.part = "night"; nextDay(true); save(); }
+// dienst op een vrije dag (Bereitschaft): Gunst +, Gezin −, één keer per dag
+function dutyCheck() {
+  const dy = today(); if (!dy || !dy.free || S.day.duty || !["morning", "day"].includes(S.day.part)) return;
+  S.day.duty = true; applyE({ g: 1, fam: -2 });
+  toast(`<b>${esc(dayLabel(dy))}</b> is a free day. You spend it on duty. Kessler notices. So does home.`);
+}
+// stap van een Vorgang: kost tijd (story/go niets, nacht de nacht, team niets)
+function stepTime(st, team) {
+  if (!clockOn() || !st || team) return;
+  if (st.k === "story" || st.k === "go") return;
+  if (st.k === "night") return spendNight();
+  dutyCheck(); spendTime(st.time ?? 1);
+}
+function nextDay(tired) {
+  if (S.day.i >= S.days.length - 1) { S.day.over = true; S.day.part = "night"; return; }
+  S.day.i++; S.day.act = false; S.day.duty = false;
+  const dy = today();
+  S.day.tired = !!tired && !dy.free;
+  S.day.part = S.day.tired ? "day" : "morning";
+  toast(`<b>${esc(dayLabel(dy))}</b>${dy.why.length ? ` · ${esc(dy.why[0])}` : dy.free ? " · a free day" : ""}${S.day.tired ? "<br>You slept through the morning." : ""}`);
+}
+// X1c: een Vorgang met een vaste datum: de dag springt erheen (wat ertussen ligt, gaat voorbij)
+function jumpTo(on, part) {
+  if (!clockOn() || !on) return 0;
+  const j = S.days.findIndex(d => d.d === on); if (j < 0) return 0;
+  const p = part || "morning";
+  if (j > S.day.i) { const n = j - S.day.i; S.day.i = j; S.day.part = p; S.day.act = false; S.day.duty = false; S.day.tired = false; save(); return n; }
+  if (j === S.day.i && PARTS.indexOf(p) > PARTS.indexOf(S.day.part)) { S.day.part = p; save(); }
+  return 0;
+}
+function questJump(d) {
+  if (!d || !d.on || !clockOn()) return;
+  const n = jumpTo(d.on, d.part);
+  if (n) toast(`<b>${esc(clockLabel())}</b><br>${esc(d.title)}. ${n > 1 ? `${n - 1} day${n > 2 ? "s" : ""} pass${n > 2 ? "" : "es"} without you.` : ""}`);
+}
+// datum voor in de Dienstbuch-regel van een Vorgang
+function onLabel(d) { if (!d || !d.on) return ""; return `${dayLabel({ d: d.on })} · ${PART_L[d.part || "morning"]}`; }
+
+// --- knoppen ---
+// „End the day“: eerst wat wacht; een avond die nog vrij is, is een keuze (thuis of op kantoor)
+function endDay() {
+  if (!S || S.over) return;
+  if (!clockOn() || lastDay()) return confirmEnd();
+  if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
+  const fam = S.ch === 1 ? "your mother" : "Katrin and Jens";
+  const go = e => { closeModal(); closeSheet(); if (e) applyE(e); nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); };
+  if (S.day.part === "night") return go(null);
+  const ev = S.day.part === "evening";
+  modal(`<div class="kicker">${esc(clockLabel())}</div><h1>End the day</h1><div class="result">${ev ? "The evening is still yours." : "The rest of the day is still yours. Kessler leaves at six; nobody counts after that."}\n\nNext: <b>${esc(dayLabel(S.days[S.day.i + 1]))}</b>${S.days[S.day.i + 1].why.length ? ` · ${esc(S.days[S.day.i + 1].why[0])}` : ""}.</div>
+   <div class="choices"><button class="ch" id="home"><b>An evening at home</b><span>Supper with ${esc(fam)}. Family +2.</span></button><button class="ch" id="late"><b>Stay late at the office</b><span>The light in your window is noticed. Favour +1, family −1.</span></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
+    m => { m.querySelector("#home").onclick = () => go({ fam: 2 }); m.querySelector("#late").onclick = () => go({ g: 1, fam: -1 }); m.querySelector("#n").onclick = closeModal; });
+}
+function navEndHTML() {
+  if (!clockOn() || lastDay()) { const T = turn(); return `End the month<small>to ${esc((TURNS[S.t + 1] || T).label)}</small>`; }
+  return `End the day<small>next: ${esc(dayLabel(S.days[S.day.i + 1]))}</small>`;
+}
+// briefing: de maand als agenda-strook
+function agendaHTML() {
+  if (!clockOn()) return "";
+  return `<div class="kicker dbsec">The days that matter</div><div class="agenda">${S.days.map((dy, k) => `<div class="ag${k === S.day.i ? " now" : ""}${dy.free ? " free" : ""}${dy.q.length ? " fix" : ""}"><b>${esc(dayLabel(dy))}</b><span>${esc(dy.why[0] || (dy.free ? "Free day" : "Working day"))}</span></div>`).join("")}</div>`;
+}
+// maandrapport: dagen die je niet gebruikte
+function unusedDays() { if (!clockOn()) return 0; return S.day.over ? 0 : S.days.length - 1 - S.day.i; }
+
+export { PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, onLabel, endDay, navEndHTML, agendaHTML, unusedDays };

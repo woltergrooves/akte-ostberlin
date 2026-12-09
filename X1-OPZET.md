@@ -43,6 +43,13 @@ Doel (ROADMAP X1): een beurt = een maand met werkdagen, avonden en een weekend; 
 - **X1c · afspraken op data**: `on`/`part` voor bestaande hoofdmissies en `once`-zijmissies; stappen kosten tijd; maandrapport „Days left unused“.
 - Daarna (handoff punt 2): tabblad **„Nr. 9“** en de scriptvelden `ends`, `nr9`, `wit` in `talk.js`; dan Akte I opnieuw bouwen met de twaalf momenten op hun data.
 
+## Stand X1a–c (9 dec, branch `fase-X1`)
+- `js/clock.js`: `monthDays(s, HOL_T)` (pure functie, ook voor de migratie), `clockStart`, `spendTime`, `spendNight`, `stepTime`, `nextDay`, `jumpTo`/`questJump`, `endDay`, `navEndHTML`, `agendaHTML`, `unusedDays`, feestdagen (`holiday`, `easter`) en `freeDay`. Late beurten = één dag (`LATE_PART`: 7 okt avond, 4 nov dag, 9 nov nacht); augustus 1961 begint op de 13e (`START_D`).
+- Nav-knop: *End the day* (volgende dag), op de laatste dag *End the month*. Dienstbuch houdt *End the month* (vroeg stoppen).
+- Data: t1 13-8-61 ochtend · t2 15-9-61 nacht · canary 24-9-61 · t3 do 12-10-61 avond · t4 29-1-62 · t5 21-8-62 · t5a zo 26-8-62 · **t6 vr 14-9-62 nacht** (tekst „Saturday“ → „Friday“, Tunnel 29) · u1 27-4-76 · u2 13-7-76 · u3 23-11-76 · u4 20-12-76 · u5 za 13-8-77 · u6 za 8-10-77 ochtend · v1 15-3-83 · v2 11-9-84 · cocci 5-3-85 · v3 17-3-87 avond · vol5 za 6-6-87 nacht (Bowie) · v4 21-1-88 avond · v5 12-7-88 · v6 zo 7-5-89 avond · vol6 19-9-89 · v7 4-11-89.
+- Nog niet: andere handelingen (wijk, verhoor, Treff) kosten nog geen tijd; *Bereitschaft*-kaartje; 3D-avond thuis (fase W).
+- Bot: `DAYS=1` speelt eerst de dagen uit met *End the day*; `TIME=0` zet de kalender uit.
+
 ## Besluiten Sam (9 dec)
 1. **6–8 dagen die ertoe doen** per maand; je springt van dag naar dag.
 2. **MP blijft naast tijd**: MP = wat anderen voor je doen, tijd = wat je zelf doet.

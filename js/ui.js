@@ -14,6 +14,7 @@ import { mainPending, questMarks } from "./qengine.js";
 import { ACT, EV_NEED, SEV_TAG, accuse, bestLever, chips, clueText, endTurn, ev, evScore, evidence, openEvent, recruitChance } from "./rules.js";
 import { $, Bd, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
 import { TOD_L, envFor, newGame } from "./turn.js";
+import { clockLabel, clockOn, daysLeft, lastDay, navEndHTML } from "./clock.js";
 import { doErrand, interrogate } from "./wijk.js";
 
 // ===================== UI =====================
@@ -23,7 +24,7 @@ function refresh() {
   if (S && turn()) applyEra(turn().ch);   // R4: namen van gebouwen per hoofdstuk (ook na laden)
   if (!S) return;
   const T = turn();
-  $("#hud").innerHTML = `<div class="hrow"><span class="date">${esc(T.label)}</span><button class="rk" id="rkBtn">${esc(rank().id)}${points() > 0 ? `<b>+${points()}</b>` : ""}</button><button class="help" id="helpBtn" aria-label="Help">?</button></div>
+  $("#hud").innerHTML = `<div class="hrow"><span class="date">${esc(clockOn() ? clockLabel() : T.label)}</span><button class="rk" id="rkBtn">${esc(rank().id)}${points() > 0 ? `<b>+${points()}</b>` : ""}</button><button class="help" id="helpBtn" aria-label="Help">?</button></div>
    <div class="stats">${bar("Favour", S.gunst, "sg")}${bar("Conscience", S.geweten, "sc")}${bar("Suspicion", S.dossier, "sd")}</div>
    <div class="mk"><span class="mkl">MP</span>${"<i class=on></i>".repeat(S.mk)}${"<i></i>".repeat(Math.max(0, rank().mk - S.mk))}<span class="goal">Plan ${T.y}: <b>${S.res}/${S.quota.res}</b> res. · <b>${imCount()}/${S.quota.ims}</b> IM</span></div>`;
   $("#helpBtn").onclick = showHelp; $("#rkBtn").onclick = () => openKader();
@@ -49,19 +50,21 @@ function refresh() {
   world.setClip(S.clips && S.clips[T.key] || null);
   world.setNews((T.news.find(n => n[0] === "ND" || n[0] === "AK") || ["", "Plan fulfilled: our factories report record figures."])[1]);
   world.setPinboard({ cards: S.people.filter(p => !p.secretIM && Object.keys(p.known).length).length, threads: S.links.filter(l => l.found).length });
-  if (walkTurn !== S.t) assignWalkers();
+  if (walkTurn !== wKey()) assignWalkers();
   else walkMap.forEach(w => { const p = w && w.pid && P(w.pid); if (p) { w.name = p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null; w.hot = p.status !== "im" && evidence(p); } });
-  $("#navEnd").innerHTML = `End turn<small>to ${esc((TURNS[S.t + 1] || T).label)}</small>`;
+  $("#navEnd").innerHTML = navEndHTML();
   if (world.setMarks) world.setMarks(questMarks());
   const nb = $("#navDb"); if (nb) { const n = deskItems().length + S.inbox.filter(i => !i.read).length; nb.innerHTML = `Dienstbuch${mainPending() || n ? `<b>${n || "!"}</b>` : ""}`; }
   updateCoach();
 }
 
 let lastV = {}, walkTurn = -1, walkMap = []; function setWalkTurn(v) { walkTurn = v; }
+// X1: voorbijgangers wisselen per dag en dagdeel
+const wKey = () => S.day ? `${S.t}.${S.day.i}.${S.day.part}` : S.t;
 // voorbijgangers koppelen aan bewoners: zelfde soort figuur, alleen wie vrij rondloopt
 const FIGSEX = { fig_burger: "m", fig_arbeider: "m", fig_dominee: "m", fig_punk: "m", fig_burgeres: "f", fig_vrouw: "f" };
 function assignWalkers() {
-  walkTurn = S.t; walkMap = [];
+  walkTurn = wKey(); walkMap = [];
   const tod = envFor().tod;
   const pool = S.people.filter(p => (free(p) || p.status === "im") && !p.family && outNow(p, tod)).sort(() => R() - 0.5);
   const used = new Set();
@@ -274,7 +277,7 @@ function viewChooser() {
 function confirmEnd() {
   if (!S || S.over) return;
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
-  modal(`<h1>End the turn?</h1><div class="result">${S.mk ? `You still have <b>${S.mk} manpower</b> left. It will be lost.\n\nThe next turn is <b>${esc((TURNS[S.t + 1] || turn()).label)}</b>.` : "All manpower has been used."}${S.case ? `\n\nThe case runs for ${S.case.turns} more turn(s).${S.case.turns === 1 ? " After that it is too late." : ""}` : ""}${turn().review ? "\n\nThe annual assessment follows." : ""}</div>
+  modal(`<h1>End the month?</h1><div class="result">${clockOn() && !lastDay() ? `${daysLeft()} more day${daysLeft() > 1 ? "s" : ""} that matter${daysLeft() > 1 ? "" : "s"} this month. ${daysLeft() > 1 ? "They pass" : "It passes"} without you.\n\n` : ""}${S.mk ? `You still have <b>${S.mk} manpower</b> left. It will be lost.\n\nThe next turn is <b>${esc((TURNS[S.t + 1] || turn()).label)}</b>.` : "All manpower has been used."}${S.case ? `\n\nThe case runs for ${S.case.turns} more turn(s).${S.case.turns === 1 ? " After that it is too late." : ""}` : ""}${turn().review ? "\n\nThe annual assessment follows." : ""}</div>
    <div class="choices"><button class="ch" id="y"><b>Type the monthly report</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
     m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); if (S.queue.length) return endTurn(); world.act("type", endTurn); }; m.querySelector("#n").onclick = closeModal; });
 }

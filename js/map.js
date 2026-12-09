@@ -11,6 +11,7 @@ import { updateCoach } from "./dienstbuch.js";
 import { applyE, chips, evidence } from "./rules.js";
 import { $, P, R, S, addLog, conf, discoverLinks, esc, free, invAdd, rand, save, sk, trLabel, turn, world } from "./state.js";
 import { TOD_L, envFor } from "./turn.js";
+import { clockOn, spendTime, today } from "./clock.js";
 import { VIEW_KEY, closeModal, closeSheet, modal, openBuilding, personView, refresh, setMode, sheet, toast } from "./ui.js";
 import { GOSSIP } from "./wijk.js";
 
@@ -67,19 +68,20 @@ const SH = {
 function spotView(id) {
   const sp = spotById(id); if (!sp || !S || S.over) return; sfx.paper();
   if (!spotOpen(sp, S, turn())) return modal(`<div class="kicker">Feierabend</div><h1>${esc(sp.name)}</h1><div class="result">${esc(spotClosedLine(sp, turn()))}</div><button class="next" id="nx">Walk on</button>${world.walking() ? "" : wayBtn(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name)}`, m => { m.querySelector("#nx").onclick = closeModal; bindWay(m); });
-  const C = spotChoices(sp, SH), used = S.used.act;
+  // X1b: met de klok één avond (of vrije-dagdeel) per dag; op een werkdag pas na het werk
+  const ck = clockOn(), C = spotChoices(sp, SH), used = ck ? S.day.act : S.used.act;
   // R4: in 1961 heb je nog geen gezin; Katrin en Jens worden je moeder en je broer
   if (turn().ch === 1) { const fx = t => typeof t === "string" ? t.replace(/Katrin and Jens/g, "your mother and Thomas").replace(/Jens/g, "Thomas").replace(/Katrin/g, "your mother") : t; C.intro = fx(C.intro); C.ch.forEach(c => { c.t = fx(c.t); c.r = fx(c.r); c.d = fx(c.d); }); }
-  const tod = envFor().tod, late = tod === "morning";
+  const tod = envFor().tod, late = ck ? (!today().free && ["morning", "day"].includes(S.day.part)) || S.day.over : tod === "morning";
   modal(`<div class="kicker">Feierabend · ${esc(TOD_L[tod].toLowerCase())}</div><h1>${esc(sp.name)}</h1><div class="result">${esc(sp.desc)}\n\n${esc(C.intro)}</div>
-    ${used ? `<p class="note">You have already had your evening off this turn. Kessler expects you at your desk.</p>` : late ? `<p class="note">It is morning. Come back after work.</p>` : ""}
+    ${used ? `<p class="note">You have already had your evening off ${ck ? "today" : "this turn"}. Kessler expects you at your desk.</p>` : late ? `<p class="note">${ck ? (S.day.over ? "The month is over. Type your report." : "It is a working day. Come back after work.") : "It is morning. Come back after work."}</p>` : ""}
     <div class="choices">${C.ch.map((c, k) => `<button class="ch" data-k="${k}" ${used || late || (c.need && !S.inv[c.need]) ? "disabled" : ""}><b>${esc(c.t)} <em class="pct">free</em></b><span>${esc(c.d)}</span></button>`).join("")}</div><button class="next ghost" id="bk">Walk on</button>${world.walking() ? "" : wayBtn(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name)}`, m => {
     m.querySelector("#bk").onclick = closeModal; bindWay(m);
     m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
-      const c = C.ch[+b.dataset.k]; S.used.act = true; if (c.need) invAdd(c.need, -1);
+      const c = C.ch[+b.dataset.k]; S.used.act = true; if (ck) S.day.act = true; if (c.need) invAdd(c.need, -1);
       if (c.mini && !c._played) { c._played = true; save(); return runMini(sp, c, m, here => { c._m = here; b.onclick(); }); }
       const res = c.go ? c.go(c._m) : { r: c.r, e: c.e }; S.stats.leisure = (S.stats.leisure || 0) + 1;
-      applyE(res.e); save(); refresh(); sfx.paper();
+      applyE(res.e); spendTime(1); save(); refresh(); sfx.paper();
       modal(`<div class="kicker">${esc(sp.short)}${res.note ? " · " + esc(res.note) : ""}</div><h1>${esc(c.t)}</h1><div class="report">${esc(res.r)}</div>${chips(res.e)}<button class="next" id="nx">Home</button>${res.pid ? `<button class="next ghost" id="op">Open file ${esc(P(res.pid).name)}</button>` : ""}`, m2 => { m2.querySelector("#nx").onclick = closeModal; const o = m2.querySelector("#op"); if (o) o.onclick = () => { closeModal(); sheet(e => personView(e, P(res.pid))); }; });
     });
   });

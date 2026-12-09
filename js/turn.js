@@ -13,6 +13,7 @@ import { applyE, maybeCase, queueEvents } from "./rules.js";
 import { Bd, LH, P, Pron, QUOTA, R, S, addLog, clamp, discoverLinks, esc, free, gainXP, imCount, inbox, invAdd, lifePending, points, pron, rand, rank, rep, save, setS, showPromo, sk, svc, trLabel, turn, whereLabel } from "./state.js";
 import { back, closeModal, modal, refresh, setMode, setWalkTurn } from "./ui.js";
 import { openDienstbuch } from "./dienstbuch.js";
+import { PART_L, agendaHTML, clockOn, clockSeed, clockStart, clockTod, dayLabel, today } from "./clock.js";
 
 // ===================== SPELVERLOOP =====================
 // R4: vaste data die in een bepaalde maand anders zijn dan het feestdagenlijstje
@@ -125,7 +126,7 @@ function startTurn() {
   const before = { onrust: S.onrust };
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
-  lifePending(); queueEvents(); questsStart(); satTick();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); satTick();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }
@@ -155,14 +156,16 @@ const WX_L = { clear: "clear", cloudy: "overcast", rain: "rain", fog: "fog", sno
 function envFor() {
   const T = turn(), r = makeRng((S.seed || 1) + S.t * 977);
   const spec = { "1989-okt": ["dusk", "cloudy"], "1989-nov4": ["day", "cloudy"], "1989-nov": ["night", "clear"] }[T.key];
-  if (spec) return { tod: spec[0], weather: spec[1] };
-  const tod = ["morning", "day", "day", "dusk", "night"][Math.floor(r() * 5)];
+  if (spec) return { tod: clockTod() || spec[0], weather: spec[1] };
+  // X1b: met de klok volgt het dagdeel de kalender en is het weer vast per dag
+  const ck = clockOn(), r2 = ck ? makeRng((S.seed || 1) + clockSeed()) : r;
+  const tod = ck ? clockTod() : ["morning", "day", "day", "dusk", "night"][Math.floor(r() * 5)];
   const mo = monthOf(T);
   const tbl = T.winter ? [["snow", 0.4], ["cloudy", 0.3], ["fog", 0.2], ["clear", 0.1]] : mo >= 6 && mo <= 8 ? [["clear", 0.55], ["cloudy", 0.2], ["rain", 0.25]] : [["clear", 0.3], ["cloudy", 0.3], ["rain", 0.25], ["fog", 0.15]];
-  let x = r(), weather = tbl[tbl.length - 1][0]; for (const [w, p] of tbl) { if (x < p) { weather = w; break; } x -= p; }
+  let x = r2(), weather = tbl[tbl.length - 1][0]; for (const [w, p] of tbl) { if (x < p) { weather = w; break; } x -= p; }
   return { tod, weather };
 }
-const envLabel = () => { const e = envFor(); return `${TOD_L[e.tod]} · ${WX_L[e.weather]}`; };
+const envLabel = () => { const e = envFor(), dy = today(); return dy ? `${dayLabel(dy)} · ${PART_L[S.day.part]} · ${WX_L[e.weather]}` : `${TOD_L[e.tod]} · ${WX_L[e.weather]}`; };
 
 // ---------- maandoverzicht ----------
 function monthsToReview() { let n = 0; for (let i = S.t; i < TURNS.length; i++) { if (TURNS[i].y !== turn().y) break; n++; if (TURNS[i].review) return n; } return null; }
@@ -185,7 +188,7 @@ function briefing(before) {
   const hol = HOL_T[T.key] || HOLIDAYS[monthOf(T)], ov = overtimeKind();
   const auf = briefOrders();
   sfx.telex(12);
-  modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>${auf.h}
+  modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>${auf.h}${agendaHTML()}
    ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}<div class="holi"><b>Outside</b> ${esc(envLabel())}${hol ? ` · ${esc(hol)}` : ""}</div>
    <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} turn${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> this turn</li></ul>
    ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional. Success: +1 manpower.</span></button>` : ""}

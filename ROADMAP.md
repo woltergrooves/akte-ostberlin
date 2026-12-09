@@ -68,8 +68,9 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 
 ### X1 · Dagen in de maand
 - [x] **Opzet + besluiten Sam (9 dec)**: `X1-OPZET.md`. Bouw in X1a/X1b/X1c.
-- [ ] Een beurt = een maand met werkdagen, avonden en een weekend; dag en nacht. Tijd is schaars: dienst, gezin of jezelf.
-- [ ] Missies en afspraken op een dag en een dagdeel; briefing en maandrapport blijven.
+- [x] **X1a · klok en kalender (9 dec, branch `fase-X1`)**: `js/clock.js`; 6–8 dagen die ertoe doen per maand, HUD „Sun 13 Aug 1961 · Morning“, agenda-strook in de briefing, *End the day* (avond thuis of op kantoor), `SAVE_V` 3 + `MIGRATE[2]`.
+- [x] **X1b · wereld volgt de klok**: `envFor()` uit het dagdeel, weer per dag, nacht kost de ochtend, weekend en feestdagen per tijdvak (zaterdag vrij vanaf 28-8-1967), Feierabend-plekken pas na het werk of op een vrije dag, één per dag.
+- [x] **X1c · afspraken op data**: `on`/`part` op alle hoofdmissies en `once`-zijmissies; de dag springt erheen; elke stap kost een dagdeel (team = 0); dienst op een vrije dag = Gunst +1, Gezin −2; maandrapport „Days left unused“.
 
 ### X2 · Het IM-netwerk
 - [ ] Werven, Treffs (plek, tijd, konspirative Wohnung), betrouwbaarheid, opbranden, ontmaskering. Het netwerk loopt door over de drie Aktes.

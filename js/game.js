@@ -17,6 +17,7 @@ import { $, FRESH, S, clearSave, save, setWorld, world } from "./state.js";
 import { clipTap, newGame } from "./turn.js";
 import { back, bar, closeModal, closeSheet, confirmEnd, openBuilding, setMode, sheet, showTitle, viewPref } from "./ui.js";
 import { walkerCard } from "./wijk.js";
+import { endDay } from "./clock.js";
 
 // R5: de scènes van het mol-mysterie bij de verhaalscènes voegen
 Object.entries(MOLE_STORY).forEach(([k, a]) => (STORY[k] = STORY[k] || []).push(...a));
@@ -56,7 +57,7 @@ async function boot() {
   $("#navOffice").onclick = () => { closeSheet(); setMode("office"); };
   $("#navWijk").onclick = () => { closeSheet(); goAerial(); };
   $("#navDb").onclick = () => openDienstbuch();
-  $("#navEnd").onclick = confirmEnd;
+  $("#navEnd").onclick = endDay;
   $("#coach").onclick = () => { if (coachStep && coachStep.go) coachStep.go(); };
   $("#leave").onclick = leaveInterior;
   document.addEventListener("pointerdown", unlockAudio, { once: true });

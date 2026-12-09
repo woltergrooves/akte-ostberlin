@@ -12,6 +12,7 @@ import { createOps, hasOp, ops3D } from "./ops.js";
 import { monthsToReview } from "./turn.js";
 import { form as formOp } from "./opsform.js";
 import { cm } from "./opsmeasure.js";
+import { clockOn, onLabel, questJump, stepTime, unusedDays } from "./clock.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -51,9 +52,10 @@ function questsStart() {
   qActive().forEach(d => { const st = qStepOf(d.id); if (st && st.k === "story" && !storyQueued(st.ev)) qAdvance(d.id, true); });
   if (!S.track || !qStepOf(S.track)) S.track = (qActive().find(d => d.kind === "main") || {}).id || null;
 }
-function qAdvance(id, quiet) {
+function qAdvance(id, quiet, opt) {
   const d = qDef(id), s = qState(id); if (!s || s.done) return;
   const was = d.steps[s.s]; if (was) (S.helpSeen = S.helpSeen || {})[helpKey(was)] = 1;
+  if (!quiet) stepTime(was, opt && opt.team);   // X1c: wat je zelf doet, kost een dagdeel
   s.s++;
   if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) (S.mlog = S.mlog || []).push(id); if (!quiet) toast(`<b>Vorgang closed:</b> ${esc(d.title)}`); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
   else if (d.steps[s.s].auto) S.qAuto = id;
@@ -82,6 +84,7 @@ function questMarks() {
 function questDo(id) {
   const st = qStepOf(id); if (!st) return;
   closeSheet(); closePlan();
+  if (st.k !== "story") questJump(qDef(id));   // X1c: vaste datum → de dag springt erheen
   if (st.k === "story") { const q = S.queue.find(q => q.src === "story" && ev(q).id === st.ev); if (q && st.phone && world.getMode() === "office") { stopRing(); return world.act("phoneUp", () => openEvent(q)); } if (q) return openEvent(q); return qAdvance(id); }
   if (st.k === "go") return qAdvance(id);
   if (st.k === "talk" || st.k === "card") return questCard(id, stEv(st));
@@ -363,7 +366,7 @@ function mainsInPlan() {
 function briefOrders() {
   const act = qActive(), nw = act.filter(d => qState(d.id).t === S.t), cont = act.filter(d => qState(d.id).t < S.t), gone = (S.lapsedNow || []).map(qDef).filter(Boolean);
   if (!nw.length && !cont.length && !gone.length) return { h: "", n: 0 };
-  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}</span></li>`;
+  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}${clockOn() && d.on ? ` · ${esc(onLabel(d))}` : ""}</span></li>`;
   const contM = cont.filter(d => d.kind === "main"), contS = cont.filter(d => d.kind !== "main"), more = contS.length > 3 ? contS.length - 3 : 0;
   const wait = (S.sideWait || []).filter(id => { const d = qDef(id); return d && (!d.cond || d.cond(S)); }).length;
   return { n: nw.length, h: `<div class="kicker dbsec">This month</div><ul class="aufb">${nw.map(d => row(["New", "new"], d)).join("")}${contM.map(d => row(["Still open", "open"], d)).join("")}${contS.slice(0, 3).map(d => row(["Waiting", "open"], d)).join("")}${more ? `<li class="muted">…and ${more} more side Vorgänge in the Dienstbuch. None of them has a deadline.</li>` : ""}${gone.map(d => row(["Closed, no result", "gone"], d)).join("")}</ul>${wait ? `<p class="note">${wait} more side ${wait > 1 ? "matters are" : "matter is"} on Kessler's desk. ${wait > 1 ? "They come" : "It comes"} to you next month.</p>` : ""}` };
@@ -386,7 +389,7 @@ function questTeam(id) {
   svc("team", `Manpower to Abteilung VIII: ${qDef(id).title}.`);
   save(); refresh();
   modal(`<div class="kicker">Abteilung VIII · Beobachtung</div><h1>${how === "lost" ? "Lost" : "Report received"}</h1><div class="report">${esc(txt)}</div><button class="next" id="nx">Continue →</button>`,
-    m => m.querySelector("#nx").onclick = () => { closeModal(); if (st.k === "listen" && st.ev) return questCard(id, stEv(st)); qAdvance(id); qRunAuto(); }, { lock: true, kind: "note" });
+    m => m.querySelector("#nx").onclick = () => { closeModal(); if (st.k === "listen" && st.ev) return questCard(id, stEv(st)); qAdvance(id, false, { team: true }); qRunAuto(); }, { lock: true, kind: "note" });
 }
 // het maandrapport: wat je meldt en wat je weglaat
 // samenvatting voor het maandrapport: de opdracht (Dienstbuch) en wat je deed
@@ -400,7 +403,7 @@ function monthReport(done) {
   const rec = (S.service || []).filter(x => x.t === S.t && ["arrest", "im", "case"].includes(x.k)).slice(-3);
   const mr = monthsToReview(), q = S.quota;
   const short = () => S.res + closed.filter(d => d.kind === "main" && pick[d.id]).length < q.res;
-  const canPad = mr && mr <= 2 && S.res < q.res;
+  const canPad = mr && mr <= 2 && S.res < q.res, unused = unusedDays();
   if (!closed.length && !open.length && !rec.length && !canPad) return done();
   const pick = {}; closed.forEach(d => pick[d.id] = true); let pad = false;
   const fate = d => d.once ? "Tied to this month. After this it is closed without result." : d.carry ? "Stays open. It can wait, even into the next Akte." : (TURNS[S.t + 1] ? TURNS[S.t + 1].ch !== turn().ch : true) ? "Last month of this Akte. After this it goes to the archive unfinished." : "Stays open. No deadline: it waits until you have time.";
@@ -409,6 +412,7 @@ function monthReport(done) {
     ${closed.length ? `<div class="kicker dbsec">Closed this month · <span id="repn"></span></div><p class="note">Choose for each Vorgang separately.</p>${closed.map(d => `<div class="reprow"><b>${esc(d.title)}</b>${repSum(d)}<div class="choices row"><button class="ch${pick[d.id] ? " on" : ""}" data-r="${d.id}" data-v="1"><b>Report it</b><span>${d.kind === "main" ? "Counts for the Plan: +1 result" : "Kessler likes paperwork"}</span></button><button class="ch${pick[d.id] ? "" : " on"}" data-r="${d.id}" data-v="0"><b>Leave it out</b><span>${d.kind === "main" ? "Gaps get noticed" : "Nobody will miss it"}</span></button></div></div>`).join("")}` : ""}
     ${rec.length ? `<div class="kicker dbsec">Already on record</div><ul class="aufb">${rec.map(x => `<li class="muted">${esc(x.txt)}</li>`).join("")}</ul>` : ""}
     ${open.length ? `<div class="kicker dbsec">Still open</div><ul class="aufb">${open.map(d => `<li><b>${esc(d.title)}</b> <span class="muted">${esc(fate(d))}</span></li>`).join("")}</ul>` : ""}
+    ${unused ? `<p class="note">Days left unused: <b>${unused}</b>. Nobody asks what you did with them.</p>` : ""}
     <p class="note">Plan ${turn().y}: <b>${S.res}/${q.res}</b> results so far${mr ? ` · assessment in ${mr} turn${mr > 1 ? "s" : ""}` : ""}.</p>
     ${canPad && short() ? `<button class="ch${pad ? " on" : ""}" id="pad"><b>Round up the figures</b><span>Write one evening in the Kneipe up as an operational result. +1 result. Figures that do not add up get noticed.</span></button>` : ""}
     <button class="next" id="nx">Sign and send</button>`, m => {

@@ -926,3 +926,12 @@ body:has(.modal.k-talk.open) #labels,body:has(.modal.k-talk.open) #coach{visibil
 @keyframes tkpulse{50%{opacity:.35}}
 .tknote[hidden]{display:none}
 .tknext[hidden]{display:none}
+
+/* ---------- X1: de dagen die ertoe doen (agenda-strook in de briefing) ---------- */
+.agenda{display:flex;gap:4px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.agenda .ag{flex:0 0 auto;min-width:74px;max-width:110px;padding:4px 6px;border:1px solid var(--paper3);background:var(--paper2);color:var(--ink);font-size:.78em;line-height:1.25}
+.agenda .ag b{display:block;font:400 1.15em/1 var(--mono)}
+.agenda .ag span{display:block;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.agenda .ag.free{background:#cfd3bd}
+.agenda .ag.fix{border-color:var(--red-d);box-shadow:inset 3px 0 0 var(--red-d)}
+.agenda .ag.now{outline:2px solid var(--ink)}

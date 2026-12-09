@@ -23,7 +23,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-25m` = in `main` (8 dec, live, `main` 7105fa8, Vercel READY).
 - `fase-D1` = in `main` (9 dec, live, `main` 6b5b319, Vercel READY).
 - `fase-WR1` = helemaal in `main` (9 dec avond, `main` 8ed3765, Vercel READY; Akte II, III, epiloog erbij, nog niet geïmporteerd).
-- `fase-X1` = `main` + `X1-OPZET.md` (opzet + besluiten Sam). Verder bouwen op `fase-X1`.
+- `fase-X1` = `main` + X1-opzet + **X1a/b/c gebouwd** (klok, kalender, tijd). Wacht op akkoord Sam voor `main`.
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
 ## Bestanden (na de split)
@@ -165,9 +165,17 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Code-plan: nieuwe module `js/clock.js` (`monthDays`, `spendTime`, `nextPart`, `nextDay`), `S.day`/`S.days`, quest-velden `on`/`part`, stap-veld `time`, knop *End the day*, `SAVE_V` 3 + `MIGRATE[2]`, bot `TIME=0`.
 - Bouwvolgorde: **X1a** klok + kalender (HUD, agenda-strook in de briefing, *End the day*, migratie) → **X1b** wereld volgt de klok (weer per dag, nacht, weekend, historicus) → **X1c** afspraken op data (`on`/`part`, stappen kosten tijd, „Days left unused“).
 
+## X1a–c · dagen in de maand (9 dec, branch `fase-X1`)
+- `js/clock.js` (zie `X1-OPZET.md` → *Stand X1a–c*): `S.days` (6–8 dagen die ertoe doen: vaste momenten, feestdagen, `HOL_T`, aangevuld), `S.day = { i, part, act, duty, tired, over }`. Gebouwd in `startTurn()` na `questsStart()`. `SAVE_V` 3, `MIGRATE[2]`.
+- HUD-datum = `clockLabel()`; nav-knop `#navEnd` = `endDay` (*End the day*, keuze avond thuis Gezin +2 / laat op kantoor Gunst +1 Gezin −1; laatste dag = *End the month* via `confirmEnd`). Briefing: `agendaHTML()`. `envFor()`: dagdeel uit de klok, weer per dag. Voorbijgangers per dag/dagdeel (`wKey` in `ui.js`).
+- Tijd: `qAdvance(id, quiet, opt)` → `stepTime` (story/go 0, nacht = `spendNight`, team 0, anders `st.time ?? 1`); `questDo` → `questJump` (Vorgang met `on`/`part`: de dag springt erheen). Vrije dag + dienst = `dutyCheck` (Gunst +1, Gezin −2). Feierabend-plek: één per dag, op werkdagen pas 's avonds, kost een dagdeel.
+- Na het laatste dagdeel van de laatste dag: `S.day.over`; niets blokkeert (hoofdmissies kun je nog afmaken).
+- t6 (Kellerassel) is nu vrijdagnacht (14-9-62, Tunnel 29); tekst aangepast.
+- Test: `/tmp/x1t.mjs`-achtig (spendTime, nacht, sprong, End the day, migratie v2→v3, geen fouten); bot I/II/III 40 beurten met `DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1`; `TIME=0` Akte I.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
-1. **VOLGENDE FASE: X1a bouwen** op `fase-X1` (klok + kalender, zie `X1-OPZET.md`), bot I/II/III, dan Sam om akkoord voor `main`. Daarna X1b, X1c.
-2. Daarna het tabblad „Nr. 9“ en de scriptvelden (`ends`, `nr9`, `wit`) in `talk.js`.
+1. X1a–c gebouwd op `fase-X1` (9 dec). Na akkoord Sam: `--ff-only` naar `main`, Vercel READY.
+2. **VOLGENDE FASE: het tabblad „Nr. 9“ en de scriptvelden (`ends`, `nr9`, `wit`) in `talk.js`** (ontwerp in `AKTE1-WR.md`). Branch `fase-N9` vanaf `main`.
 3. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

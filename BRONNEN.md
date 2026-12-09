@@ -97,3 +97,8 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Leeszaal in 1992: plek niet bevestigd (Behörde in Berlin-Mitte). Daarom geen straatnaam in het script; `ending.js` („reading room on Normannenstraße“) bij de bouw aanpassen.
 - MfS-pensioenen 1992 begrensd (AAÜG, 70 % van het DDR-gemiddelde; BVerfG vernietigde dit in 1999): https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/DE/1999/bvg99-051.html
 - Niet geverifieerd: ex-MfS in de verzekeringsbranche (plausibel), kleur van de omslagen, velden van het aanvraagformulier, metro Kreuzberg–Mitte 1992.
+
+## X1 · kalender (9 dec 2026)
+- Doorgaande vijfdaagse werkweek vanaf 28-8-1967; sinds april 1966 om de week vijf dagen. 1961–62 dus zaterdag werkdag. — bpb, Deutschland-Chronik 28-8-1967, https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/131655/28-august-1967/ ; GBl. II 1967 Nr. 38 (VO van 3-5-1967).
+- Feestdagen: met de VO van 1967 vervielen Ostermontag, Himmelfahrt, Reformationstag en Buß- und Bettag; 8 mei alleen 1950–66 en 1985. Karfreitag, 1 mei, Pfingstmontag, 7 okt., Kerstmis bleven. (Uit algemene kennis; bij twijfel historicus-pass.)
+- Tunnel 29: ontsnapping vrijdag 14 sept. 1962 → nacht van Kellerassel (t6) op vrijdag.
