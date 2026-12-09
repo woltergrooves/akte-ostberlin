@@ -14,7 +14,7 @@ Hoofdlijn 2.0 (`HOOFDLIJN-2.md`), uitgewerkt voor de epiloog. Bouwt voort op `AK
 - Stasi-Unterlagen-Gesetz in werking 29-12-1991; inzage vanaf 2-1-1992 bij de Bundesbeauftragte („the Gauck authority“). Wachttijden van maanden tot jaren; de eerste maanden vooral wie het eerst aanvroeg.
 - Inzage = kopieën; namen van derden zwart; namen van hauptamtliche medewerkers en IM's niet. Decknamen ontcijferen op verzoek.
 - Voormalige officieren: als *Betroffener* (OPK „Assel“, 1987–89) recht op inzage in wat over hen verzameld is.
-- Leeszaal in Berlijn: plek nog bevestigen (`ending.js` zegt Normannenstraße).
+- Leeszaal in Berlijn: plek niet bevestigd; geen straatnaam gebruiken (`ending.js` zegt Normannenstraße, aanpassen).
 - Geen „puzzelaars“ in 1992 (handmatige reconstructie pas vanaf 1995): `akte3Lines` bij de bouw aanpassen.
 
 ## De acht momenten
@@ -74,9 +74,14 @@ Elke pagina krijgt één slotregel uit 1992:
 
 ## Taal en tijd (1992)
 - D-Mark sinds 1-7-1990; BVG weer voor heel Berlijn; telefoon nog vaak geen eigen lijn in Prenzlauer Berg; Trabant naast Golf; westerse supermarkten; „Wessi“/„Ossi“. Geen mobiele telefoons in het spel.
-- Speler: ontslagen sinds 1990, ‘ehemaliger Hauptmann’. Kessler: ±70, Spandau. Fuchs: ±33, pak, visitekaartje. Thomas: 55. Katrin: 51. Jens: 16 (geb. nov. 1975). Pohl: 76. Gerd: 54. Het kind: Monika 38, Peter 31, Sabine 29.
+- Speler: ontslagen sinds 1990, ‘ehemaliger Hauptmann’. Kessler: ±70, Spandau. Fuchs: ±33, pak, visitekaartje. Thomas: 55. Katrin: 51. Jens: 16, in december 17 (geb. nov. 1975). Pohl: 76. Gerd: 54. Het kind: Monika 38, Peter 31, Sabine 29.
 - Echte personen alleen als achtergrond (de wet, de Bundesbeauftragte als instelling), zonder grap en zonder uitspraken.
 
 ## Status (9 dec)
 - Opzet: klaar.
-- Scripts (momenten 1–8) in `js/talks92.js`: concept voor ronde 1.
+- Scripts (momenten 1–8) in `js/talks92.js`: `form92`, `thomas92`, `kid92`, `katrin92`, `fuchs92`, `own92`, `kessler92`, `writer92`. Ronde 1 (5 agents), redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. **Epiloog compleet; writers' room compleet.**
+  - Formaat: `fx` alleen op `ends`; keuzes onderweg als `flag` op de optie (vastgelegd in `WRITERS-ROOM.md`). Keuze bij de schrijver via `writerKind92`/`writerAsk92` (anders quiet), `e92.writer` gezet in de ends van `writer92`.
+  - Vergeving kost iets: Gerds naam aan Thomas (`gerdGI`, band Gerd −1), Jens vraagt het ook aan Katrin (keeper Katrin, band −1), het kind wil „agents of the West“ ook horen (`rep62f`). `thomas92` heeft nu `orders` (eigen einde, `orders92`) en in `read` nog een laatste kans (*Stop him. Tell it.*). Fuchs' doos kost een handtekening.
+  - Terugkeer: `liedJens92` en de schrijverskeuze bij Jens; `promisedKatrin92` in `own92`; setup Pohl (radio door de muur) en Gerd (busje ‘Mahlow, Elektro’); derde doorslag gaat naar Jens (`writer92.all`).
+  - Historicus: geen Normannenstraße (leeszaal-plek onbevestigd); wachttijden met voorrang („Persecuted“, vijf maanden; Katrin acht, jij elf); Pohl krijgt zijn eigen IM-dossier (§16): ‘Eight hundred pages by me. Nine about me.’; pensioen begrensd (70 %); kind betaalt en geeft een reden (§15); echte namen één per keer.
+  - Open voor de bouw: `e92`/`told92` op het eindscherm (vervangt `fam`/`own` in `ending.js`); `ending.js` byK-decknamen → „Fenster“; `akte3Lines` zonder „puzzlers“ (pas 1995); formulier `FORMS.antrag92`; Jens' figuur.

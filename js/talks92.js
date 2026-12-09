@@ -94,7 +94,7 @@ export const TALKS92 = {
     nodes: {
       queue: {
         lines: [
-          { who: "nar", t: "May. The Records Authority: a queue down the Ministry's old steps, in good coats." },
+          { who: "nar", t: "May. A queue on the pavement outside the Records Authority, in good coats." },
           { who: "nar", t: "Third in line: Frau Grabowski and Herr Mundt, a flask and a folding stool.", if: S => !!S.tunnel?.volLast },
           { who: "grabowski", t: "Twenty-seven years we watched this street. They've nothing on us. Not one page.", if: S => !!S.tunnel?.volLast },
           { who: "grabowski", t: "We're filing a complaint. In triplicate. We know how.", if: S => !!S.tunnel?.volLast },
@@ -109,6 +109,7 @@ export const TALKS92 = {
           { who: "thomas", t: "Five years for one form, then two hours for this one. Progress has a slope.", if: F("thomasWait84") },
           { who: "thomas", t: "Three hundred and twelve pages. I'm told that's average for an engineer.",
             if: S => !(S.flags?.thomasGone84 || S.flags?.thomasKept84 || S.flags?.thomasWait84) },
+          { who: "thomas", t: "Priority, they said. ‘Persecuted.’ Five months, not five years." },
           { who: "thomas", t: "Every name is blacked out. Neighbours, colleagues, Gerd. Black, black, black." },
           { who: "thomas", t: "Not the officers, though. Officers they leave as found.", tone: "cut", if: hasPage },
           // de bladzijde
@@ -205,7 +206,7 @@ export const TALKS92 = {
           { who: "nar", t: "The bench by the sandpit. Monika Wendt, thirty-eight, a folder held shut on her knee.", if: K("monika") },
           { who: "nar", t: "The bench by the sandpit. Peter Brenner, thirty-one, a folder under his arm.", if: K("peterE", "peterW") },
           { who: "nar", t: "The bench by the sandpit. Sabine Lenz, twenty-nine, a folder and a flask.", if: K("sabine") },
-          { who: "kid", t: "I applied as next of kin. You can, for the dead. It took four months." },
+          { who: "kid", t: "I applied as next of kin, for the dead. I had to give a reason, and pay." },
           // de doos
           { who: "kid", t: "Box 1977/0412 was in it. Your report. The post-mortem. Photographs of a window.", if: T("folder89", "archive") },
           { who: "kid", t: "They found it under a desk in 1990. Somebody had squared it to the wall.", if: T("folder89", "archive") },
@@ -285,6 +286,7 @@ export const TALKS92 = {
         lines: [
           // niet-keeper
           { who: "nar", t: "August. Katrin at the kitchen table, copies tied with one of Jens's shoelaces.", if: nkeep("katrin") },
+          { who: "katrin", t: "Eight months in the queue. They said I was lucky.", if: nkeep("katrin") },
           { who: "katrin", t: "Two hundred and eleven pages. Our kitchen. I read it in four afternoons.", if: nkeep("katrin") },
           { who: "katrin", t: "January eighty-eight to October eighty-nine. Every Sunday. The weather too.", if: nkeep("katrin") },
           { who: "katrin", t: "Page forty-one. You found the bug in the socket.", if: nkeep("katrin") },
@@ -408,7 +410,8 @@ export const TALKS92 = {
       open: {
         lines: [
           // aangevraagd
-          { who: "nar", t: "November. The reading room. Long tables, green lamps, a clock three minutes slow.", if: S => S.tunnel?.own92 !== "not" },
+          { who: "nar", t: "November. Eleven months in the queue; the letter calls that quick. The reading room.", if: S => S.tunnel?.own92 !== "not" },
+          { who: "nar", t: "Long tables, green lamps, a clock three minutes slow.", if: S => S.tunnel?.own92 !== "not" },
           { who: "nar", t: "Your file: four folders, buff covers. One says „Assel“. One says nothing at all.", if: S => S.tunnel?.own92 !== "not" },
           { who: "arch", t: "Your own name we leave in. You were staff. Everyone else I've done with a pen.", if: S => S.tunnel?.own92 !== "not" },
           { who: "arch", t: "There's a lot of black in yours. You knew a lot of people.", if: S => S.tunnel?.own92 !== "not" },
@@ -485,7 +488,7 @@ export const TALKS92 = {
           { who: "nar", t: "Spandau. A terraced street two streets from his sister. One rose, cut back hard." },
           { who: "nar", t: "Gisela opens the door. Jacobs, in proper cups. She leaves you two alone, audibly.", if: nF("kesslerBetrayed88") },
           { who: "nar", t: "He opens the door himself. The table is laid for one, then for two.", if: F("kesslerBetrayed88") },
-          { who: "kessler", t: "They've reduced my pension. ‘Proximity to the system.’ I was the system, locally." },
+          { who: "kessler", t: "They've capped my pension. Seventy per cent of an average. I was the system, locally." },
           { who: "kessler", t: "You've been to the reading room. Was it well lit? I always said we needed lamps." },
           { who: "kessler", t: "You signed, in eighty-eight. Two sentences. I've read them now. Good sentences.", if: F("kesslerBetrayed88"), tone: "cut" },
           { who: "kessler", t: "Fuchs wanted two sentences about Gisela. You didn't give them. She knows.", if: F("kesslerShielded88") },
@@ -560,10 +563,10 @@ export const TALKS92 = {
         lines: [
           // Pohl: de trap, de brief van de dienst
           { who: "nar", t: "The landing. Pohl with a letter from the authority, opened many times.", if: keep("pohl") },
-          { who: "pohl", t: "I applied as a person concerned. Not one page about me. Eight hundred by me.", if: keep("pohl") },
-          { who: "pohl", t: "Seventy-six years. Even the Reichsbahn kept a card on me.", if: keep("pohl"), tone: "cut" },
+          { who: "pohl", t: "I applied as a person concerned. They sent my own file. Eight hundred pages by me.", if: keep("pohl") },
+          { who: "pohl", t: "Nine about me. Seventy-six years. Even the Reichsbahn kept more.", if: keep("pohl"), tone: "cut" },
           { who: "pohl", t: "The tram was late that night. I typed: ‘draws the curtain by hand.’ You did.", if: keep("pohl"),
-            nr9: { p: "fifth", k: "v92", t: "Pohl, 1992: ‘Not one page about me. Eight hundred by me.’" } },
+            nr9: { p: "fifth", k: "v92", t: "Pohl, 1992: ‘Eight hundred pages by me. Nine about me.’" } },
           // Gerd: een ladder, Schönhauser Allee
           { who: "nar", t: "Schönhauser Allee, a new supermarket. Gerd up a ladder in a West firm's overalls.", if: keep("gerd") },
           { who: "gerd", t: "Same cable. New owners. Nobody ever checks the fuse.", if: keep("gerd") },

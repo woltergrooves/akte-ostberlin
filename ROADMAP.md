@@ -45,7 +45,8 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 
 ## Hoofdlijn 2.0 (8 dec, zie `HOOFDLIJN-2.md`)
 - **D1 · gespreksmotor — gebouwd (8 dec, `fase-D1`).** `js/talk.js` (portretten PS2-low-poly uit de figuren, letter-voor-letter tekst met kleur/beweging/tik per figuur, tonen calm/shake/whisper/cut, keuzes met werkwoorden, klok = zwijgen, *Notieren* → `S.notes` + Dienstbuch *Your file › Notebook*, band `S.bond`). Scripts in `js/talks.js`. Proefscènes: *Your brother at midnight* (`thomas61`) en *Under the lamp* (`t2gerd`). Historicus-pass gedaan.
-- [ ] Writers' room: hoofdlijn 2.0 per Akte als gesprekken in scriptformaat. Tabblad „Nr. 9“.
+- [x] **Writers' room — compleet (9 dec, branch `fase-WR1`)**: hoofdlijn 2.0 als gesprekken in scriptformaat, met agent-team (`.claude/agents/ak-*`, briefing `WRITERS-ROOM.md`). Akte I (`AKTE1-WR.md`, `js/talks1.js`, 12 momenten), Akte II (`AKTE2-WR.md`, `js/talks2.js`, 12), Akte III (`AKTE3-WR.md`, `js/talks3.js`, 14), epiloog 1992 *The Reading Room* (`EPILOOG-WR.md`, `js/talks92.js`, 8 momenten: formulier, Thomas, het kind, Katrin, Fuchs, je eigen dossier, Spandau, de vijfde versie + Jens). Alleen tekst, nog niet geïmporteerd; bouwen na X1.
+- [ ] Tabblad „Nr. 9“ en de nieuwe scriptvelden (`ends`, `nr9`, `wit`) in `talk.js`; eindscherm uit `S.tunnel.e92` + `told92` (vervangt de vaste regels in `ending.js`).
 
 ## Volgorde (besluit 8 dec, de logische route)
 Regels: (1) eerst afmaken wat half af is, (2) eerst structuur, dan de inhoud die erop rust, (3) uiterlijk en balans pas als er niets meer verschuift. `main` blijft altijd speelbaar.
@@ -105,7 +106,7 @@ Volgorde: G1 + G2 samen (één stap), dan G3, G4, G5; G6 loopt mee bij elke stap
 
 ### Q4 Finale en epiloog
 - [ ] November 1989: welke dossiers vernietig je (bestaat, koppelen aan de hoofdlijn).
-- [ ] **Epiloog in 3D**: leeszaal van het archief, 1992. Onthullingsscène per dossierkandidaat.
+- [ ] **Epiloog in 3D**: leeszaal van het archief, 1992. Script klaar (`EPILOOG-WR.md`, `js/talks92.js`, writers' room 9 dec); 3D-leeszaal, rij op de trappen en het eindscherm per figuur nog bouwen.
 - [ ] Galerij van eindes en gevonden waarheden.
 
 ---

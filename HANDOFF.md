@@ -5,7 +5,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 ## Project
 - Stasi-simulator in de browser: three.js r160 via importmap, ES-modules, geen build-stap.
 - Repo: `woltergrooves/akte-ostberlin`. `main` is altijd speelbaar. Roadmap: `ROADMAP.md` en `BRONNEN.md` in de repo (projectkopieën `claude/akte-roadmap.md`, `claude/akte-bronnen.md`).
-- Writers' room: `WRITERS-ROOM.md`, Akte I `AKTE1-WR.md`, Akte II `AKTE2-WR.md`, **Akte III `AKTE3-WR.md`** (projectkopieën `claude/akte-wr-akte1.md`, `-akte2.md`, `-akte3.md`).
+- Writers' room: `WRITERS-ROOM.md`, Akte I `AKTE1-WR.md`, Akte II `AKTE2-WR.md`, Akte III `AKTE3-WR.md`, **epiloog `EPILOOG-WR.md`** (projectkopieën `claude/akte-wr-akte1.md`, `-akte2.md`, `-akte3.md`, `-epiloog.md`).
 - Richting en regels: `claude/akte-visie.md`, `claude/akte-schrijfbijbel.md`, hoofdlijn Akte I `claude/akte-tunnel-akte1.md`, bronnen `claude/akte-bronnen.md`. Wensen Sam: `claude/akte-hoofdlijn.md`. **Fundament-plan met besluiten Sam: `claude/akte-fundament.md`.** Oud verhaaloverzicht: `claude/akte-verhaal.md`.
 - Speelbare versie: **Vercel, alleen de hoofdlink (productie)** https://akte-ostberlin.vercel.app. Project `akte-ostberlin` (id `prj_0t8lqbjU0Qoo5AbMBypBQmhW0OS1`, team `team_9sTfW7elg4plHXQQzq2Vij2Q`), gekoppeld aan de repo. Elke push naar `main` deployt naar productie; geen previews, geen artifacts. `.vercelignore` sluit `tools/` en `.md` uit.
 - Na de push met de Vercel-tools (list_deployments) controleren dat productie `READY` is; alleen de hoofdlink geven.
@@ -151,9 +151,16 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `AKTE3-WR.md` (projectkopie `claude/akte-wr-akte3.md`): vraag „Who is watching you?“, doel (Fuchs overleven, de schrijver vinden), **veertien momenten** in acht maanden (twee climaxen), **IM „Fenster“**: de derde doorslag van 16.9.62 op het opdrachtblad van OPK „Assel“ (moment 9); proeven naast elkaar: Erika (2), Optima (6), Olympia (7), alle drie schoon = Gerd. Jens' detail in moment 2 hoort bij de getuige-schrijver.
 - `js/talks3.js` (`TALKS3`), deel 1: `return83`, `drawing83`, `exit84`, `thesis84`, `chair87`, `debt87`, `socket88` (momenten 1–7). **Deel 2 (9 dec)**: `fuse88`, `liebig88` (midden, de doorslag), `sister88`, `tally89`, `candles89` (climax 1), `shred89`, `door89` (climax 2, vier varianten, optie *Say the name.* met `S.own.guess`). **Akte III compleet.** Ronde 1, redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. Details: `AKTE3-WR.md` → *Status*.
 
+## Writers' room epiloog 1992 (9 dec, branch `fase-WR1`)
+- `EPILOOG-WR.md` (projectkopie `claude/akte-wr-epiloog.md`): vraag „What do you tell them?“, **acht momenten** in vijf maanden van 1992; eindes per figuur in `S.tunnel.e92` = `{thomas, kid, katrin, kessler}` → `forgave`/`not`/`never`, plus `writer` (`kind`/`ask`/`quiet`) en `told92` (`all`/`yours`/`read`/`later`, Jens).
+- `js/talks92.js` (`TALKS92`): `form92` (aanvraag, `own92`), `thomas92` (midden), `kid92`, `katrin92`, `fuchs92`, `own92` (de leeszaal, het briefje „Fenster“), `kessler92`, `writer92` (climax + Jens). Ronde 1, redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. **Writers' room compleet (I, II, III, epiloog).**
+- Formaatregel (nu in `WRITERS-ROOM.md`): `fx` alleen op `ends`; keuzes onderweg = `flag` op de optie.
+- Open voor de bouw: eindscherm uit `e92`/`told92` (vervangt `fam`/`own` in `ending.js`), geen „Normannenstraße“ en geen „puzzlers“ in 1992, decknaam overal „Fenster“, `FORMS.antrag92`, figuur Jens.
+- Agent-types `ak-*` stonden deze keer niet in de lijst (ook niet na `register_repo_root`); `general-purpose` + sonnet + „lees `.claude/agents/ak-*.md`“ werkt. Kosten: ronde 1 ±80k per agent, redacteur ±90k, historicus ±120k.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
-0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I compleet (in `main`). **Writers' room Akte II en III compleet** op `fase-WR1` (nog niet in `main`; alleen tekstbestanden, niets zichtbaar).
-1. **VOLGENDE FASE: writers' room epiloog 1992 (*The Reading Room*)** op `fase-WR1`: eerst `EPILOOG-WR.md` (vraag „What do you tell them?“; de leeszaal in januari 1992, gele mappen, zwartgemaakte namen; Thomas, het kind en Katrin lezen hun dossier; jij vraagt het jouwe aan of niet; de vijfde versie van nr. 9 is te lezen, zonder wat jij in 1989 verbrandde (`folder89`); eindes uit de vier versies samen; terugkeer van o.a. `cutNames61`, Hoa, Golden house number, `volLast`, `reveal89`, `jens89`, `thomasGone84`), dan `js/talks92.js` → ronde 1 → redacteur → historicus. Daarna voorstel aan Sam om `fase-WR1` in `main` te zetten (alleen tekst, niets zichtbaar).
-2. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.
+0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I compleet (in `main`). **Writers' room Akte II, III en epiloog compleet** op `fase-WR1` (nog niet in `main`; alleen tekstbestanden, niets zichtbaar).
+1. **VOLGENDE FASE: `fase-WR1` in `main` zetten** (eerst akkoord Sam; alleen tekst, niets zichtbaar; daarna Vercel READY controleren), en dan meteen door met punt 2.
+2. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`. Daarna het tabblad „Nr. 9“ en de scriptvelden (`ends`, `nr9`, `wit`) in `talk.js`.
 3. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
