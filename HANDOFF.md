@@ -21,7 +21,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-traces` en `fase-F56` = in `main` (8 dec, live).
 - `fase-25m` = in `main` (8 dec, live, `main` 7105fa8, Vercel READY).
 - `fase-D1` = in `main` (9 dec, live, `main` 6b5b319, Vercel READY).
-- `fase-WR1` = `main` + writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd; 9 dec).
+- `fase-WR1` = in `main` (9 dec, live, `main` 9ef14bc, Vercel READY): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
