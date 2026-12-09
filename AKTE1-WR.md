@@ -60,6 +60,8 @@ De speler weet in Akte I nog niet dat de „e“ ertoe doet; hij kan wel *Notier
 - `if` mag `S.own.keeper` lezen (typemachineproeven).
 - `ends: { key: { e, flag, r } }` bovenaan elk nieuw script: concept voor het kaartje; bij de bouw naar `quest.js`.
 
-## Status
-- Opzet: klaar (dit bestand). Scripts 1961 (momenten 1, 2, 4, 5, 6): `js/talks1.js`, writers' room ronde 1 + 2 + historicus.
-- Scripts 1962 (momenten 7–12): volgende chat.
+## Status (9 dec)
+- Opzet: klaar. Scripts 1961 (momenten 1, 2, 4, 5, 6) in `js/talks1.js`: ronde 1 (dramaturg, dialoog, satire, humor, gamewriter), redacteur en historicus verwerkt.
+- Verwerkt o.a.: rapport noemt Thomas als „Student T.“; Kessler potlood „16.20“ (zaadje voor 00.40); Pohl gezaaid via zijn brief (BVG); typemachineproeven Optima/Olympia; prijs op „positive“ (Riedel ziet jouw raam); Katrin `told`/`wait`/`lied`/`still`; moment 5 heeft Thomas' som (40 zakken); Russen-grap 1945 geschrapt; koffer-scène een week na 13-8.
+- Open voor de bouw: `bond` voor riedel/katrin/kessler; `nr9`-veld in `talk.js`; node-namen ≠ end-sleutels.
+- Scripts 1962 (momenten 7–12): **volgende chat**, zelfde rondes.

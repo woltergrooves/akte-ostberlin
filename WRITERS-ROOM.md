@@ -28,7 +28,7 @@ Stasi-simulator in de browser (iPhone eerst). Jij bent MfS-officier in de Kreisd
 - **Kessler**: vaderlijk en ambtelijk; spreekt in procedures, deadlines en eten. Drinkt Nordhäuser. *‘Write it so Berlin can read it before lunch. After lunch they read nothing.’* Brengt nooit ideologie uit overtuiging.
 - **Thomas**: spottend en idealistisch; rekent alles uit, lacht eerst. Als hij boos is: ‘Herr Leutnant’. *‘Sand weighs one point six tonnes a cubic metre.’* Nooit zelfmedelijden.
 - **Katrin**: scherp en moe; stelt vragen als mededelingen. *‘You came home at four. I just wanted you to know I can count.’* Smeekt nooit, onderhandelt.
-- **Pohl**: bemoeizuchtig en eenzaam; treinen, weer, vroeger. *‘The 46 was eleven minutes behind. I wrote to the Reichsbahn.’* Stelt nooit een directe vraag over jouw werk.
+- **Pohl**: bemoeizuchtig en eenzaam; treinen, weer, vroeger. *‘The 46 was eleven minutes behind. I wrote to the BVG.’* (tram = BVG; Reichsbahn alleen S-Bahn en spoor) Stelt nooit een directe vraag over jouw werk.
 - **Gerd**: weinig woorden, droge vakhumor. *‘Nobody ever checks a separate fuse.’*
 - **Fuchs**: glad; complimenten die dreigementen zijn. *‘Fascinating file, yours. So much of it from 1962.’*
 - **Verteller**: droog, tweede persoon, tegenwoordige tijd, concreet, zonder oordeel. **Documenten**: Stasi-ambtelijk Engels, lijdende vorm, getallen voluit: *‘one (1) rucksack of unknown content, presumed books.’*
