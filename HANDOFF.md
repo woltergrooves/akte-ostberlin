@@ -21,7 +21,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-traces` en `fase-F56` = in `main` (8 dec, live).
 - `fase-25m` = in `main` (8 dec, live, `main` 7105fa8, Vercel READY).
 - `fase-D1` = in `main` (9 dec, live, `main` 6b5b319, Vercel READY).
-- `fase-WR1` = `main` + writers' room Akte I (opzet `AKTE1-WR.md`, scripts `js/talks1.js`, nog niet geïmporteerd).
+- `fase-WR1` = `main` + writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd; 9 dec).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -136,9 +136,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `js/talks1.js` (`TALKS1`): `line61`, `lunch61`, `moving61`, `hufeisen61`, `pool61` (momenten 1, 2, 4, 5, 6). Ronde 1 (5 agents), redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. Moment 3 = bestaande `midnight61`/`lamp61`.
 - Agents draaien als `general-purpose` (sonnet) met „lees `.claude/agents/ak-*.md` en volg dat“; kost ±80k tokens per agent.
 
+## Writers' room Akte I, deel 2 (9 dec, branch `fase-WR1`)
+- `js/talks1.js` 1962: `gerd62`, `wedding62` (za 3 feb), `padlock62`, `times62`, `night62k`/`night62p`/`night62x`, `stairs62`, `report62`. Ronde 1 (5 agents), redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. Samenvatting en open bouwpunten: `AKTE1-WR.md` → *Status*.
+- Nieuw veld `wit` (getuige van de nacht) in `ends`; Gerd komt via het licht om 00.20 op de lijst. Rapportversie via vlaggen `rep62t`/`rep62f`.
+- Agent-types `ak-*` staan in de sessielijst zodra de repo met `register_repo_root` is geregistreerd; anders `general-purpose` met het agent-bestand. Kosten: ±70–85k tokens per agent in ronde 1, redacteur ±30k, historicus ±50k.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
-0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I deel 1 (opzet + 1961) klaar op `fase-WR1`.
-1. **VOLGENDE FASE: writers' room Akte I, deel 2 (1962, momenten 7–12)** op `fase-WR1`: `gerd62`, `wedding62`, `padlock62`, `times62`, `night62` + `stairs62`, `report62` → ronde 1 → redacteur → historicus. Daarna Akte II en III (opzet + scripts), dan de epiloog.
+0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I **compleet** (deel 1 + 2) op `fase-WR1`.
+1. **VOLGENDE FASE: writers' room Akte II (1976–77), opzet + scripts** op `fase-WR1`: eerst `AKTE2-WR.md` (vraag/doel/climax, momenten, sporen van de schrijver in Akte II, archiefdoos 1977/0412, Fuchs houdt de deur open, het kind vraagt 1976), dan `js/talks2.js` → ronde 1 → redacteur → historicus. Daarna Akte III en de epiloog.
 2. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.
 3. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

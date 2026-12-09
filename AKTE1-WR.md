@@ -20,7 +20,7 @@ Elk moment: aankomen (3D) → gesprek → handeling (3D) → gevolg. X1 (dagen i
 | 5 | 1961-okt | **The back room** · Hufeisen, afluisteren | `hufeisen61` (Thomas buiten, sluitingstijd) | afluisteren (3D, bestaat) | `kellerFile`/`kellerHid`/`kellerWarned` (bestaat) |
 | 6 | 1961-okt | **The typing pool** · Katrin, de dag van de tanks | `pool61` (Katrin) | — | huwelijksaanvraag: je vroeg het de Kaderabteilung eerder dan haar. Katrins band en pagina; bij Katrin-als-schrijver: hier werd ze benaderd |
 | 7 | 1962-jan | **Eighteen months for Gerd** (midden) | `gerd62` (Thomas aan de keukentafel) | handtekening bij het Wehrkreiskommando | `gerdOwes`/`gerdGI` (bestaat) |
-| 8 | 1962-jan | **The witness** · bruiloft op het Standesamt; alle vier de kandidaten in één kamer | `wedding62` (ensemble) | cadeaus openen (3D) | elk van de vier een zaadje; Pohls cadeau in een dienstregeling gewikkeld |
+| 8 | 1962-feb | **The witness** · bruiloft op het Standesamt; alle vier de kandidaten in één kamer | `wedding62` (ensemble) | cadeaus openen (3D) | elk van de vier een zaadje; Pohls cadeau in een dienstregeling gewikkeld |
 | 9 | 1962-aug | **The padlock** · na Fechter: kelder nr. 9 | `padlock62` (Herta Schulz) | kelder doorzoeken (3D, bestaat) | Herta GI „Schlüssel“ of niet; wat je vindt → notebook |
 | 10 | 1962-aug | **The patrol times** | `times62` (Thomas) | — | `timesTrue`/`timesFalse` (bestaat) → pad |
 | 11 | 1962-sep | **Kellerassel** · de nacht vanuit flat 3 (3D climax) | `night62` (bezoekers), `stairs62` (Gerd) | bellen / kloppen / blijven | pad A/B/C, de dode, het kind; **getuigenlijst** in „Nr. 9“ |
@@ -61,7 +61,14 @@ De speler weet in Akte I nog niet dat de „e“ ertoe doet; hij kan wel *Notier
 - `ends: { key: { e, flag, r } }` bovenaan elk nieuw script: concept voor het kaartje; bij de bouw naar `quest.js`.
 
 ## Status (9 dec)
-- Opzet: klaar. Scripts 1961 (momenten 1, 2, 4, 5, 6) in `js/talks1.js`: ronde 1 (dramaturg, dialoog, satire, humor, gamewriter), redacteur en historicus verwerkt.
-- Verwerkt o.a.: rapport noemt Thomas als „Student T.“; Kessler potlood „16.20“ (zaadje voor 00.40); Pohl gezaaid via zijn brief (BVG); typemachineproeven Optima/Olympia; prijs op „positive“ (Riedel ziet jouw raam); Katrin `told`/`wait`/`lied`/`still`; moment 5 heeft Thomas' som (40 zakken); Russen-grap 1945 geschrapt; koffer-scène een week na 13-8.
-- Open voor de bouw: `bond` voor riedel/katrin/kessler; `nr9`-veld in `talk.js`; node-namen ≠ end-sleutels.
-- Scripts 1962 (momenten 7–12): **volgende chat**, zelfde rondes.
+- Opzet: klaar. **Alle twaalf momenten geschreven** in `js/talks1.js` (1961 + 1962), elk door ronde 1 (dramaturg, dialoog, satire, humor, gamewriter), redacteur en historicus. Bronnen in `BRONNEN.md`.
+- 1961 verwerkt o.a.: rapport noemt Thomas als „Student T.“; Kessler potlood „16.20“ (zaadje voor 00.40); Pohl gezaaid via zijn brief (BVG); typemachineproeven Optima/Olympia; prijs op „positive“ (Riedel ziet jouw raam); Katrin `told`/`wait`/`lied`/`still`; moment 5 heeft Thomas' som (40 zakken); koffer-scène een week na 13-8.
+- 1962 (`gerd62`, `wedding62`, `padlock62`, `times62`, `night62k`/`night62p`/`night62x`, `stairs62`, `report62`):
+  - Gerd is 23 (geb. 1938); wet: „called up between eighteen and twenty-six“, uitstel via de Rat des Kreises; `law` = gekeurd in het voorjaar, opgeroepen in het najaar. Zit Thomas in Rummelsburg (`thomasRep61`), dan komt Gerd zelf, en bij de bruiloft staat er een lege getuigenstoel.
+  - Bruiloft **zaterdag 3 februari 1962** (na de wet). Zaadjes: Katrin typte de gastenlijst met drie doorslagen, één „isn't where I left it“; Pohl een Ruhla-wekker in een Reichsbahn-dienstregeling („late on the eleventh, the sixteenth, and today“); Gerd repareert het licht („eleven seconds“); Kessler noemt de straat van Katrins tante. Keuze: het telegram uit Hanover (`read`/`katrin`/`pocket`).
+  - Herta: niet-GI → werven / betonschaar / vergeten; GI → prijzen / „a mistake“ (+ wat ze hoorde: di en do na de laatste tram). Anonieme brief: potlood, blokletters.
+  - Thomas (tijden): Fechter via RIAS; het spoor uit de kelder („your shoes are very clean“); `kellerWarned` → „Thursdays still“.
+  - Nacht: vier korte scènes, elk met `wit` (nieuw veld). Katrin 23.10 (bevestiging alleen bij keeper katrin: „You can see the front door of nine from here. I looked.“); Pohl 23.50 met stopwatch („twenty-two minutes“; bij `timesFalse` „not twenty-five“), zwaaien kost Gunst; 00.20 licht = Gerd (`wit` zonder gesprek); Kessler 00.40 met eigen sleutel, `tell` → `kesslerTold62` („don't write that I asked“). Geen gesprek legt de uitkomst van de nacht vast.
+  - Trap: Gerd, weddenschap van vijf mark; `gerdOwes`/`gerdGI` komen terug.
+  - Rapport: veld 7 „Casualties: one (1)“, veld 8 „Name: left for later“; drie versies met eigen resultaat; Kessler potlood **00.40** naast „The Dienststelle was informed“ (in elke save); kantlijn „Window 23.15 to 23.40?“ alleen bij keeper kessler; hij steekt de **derde doorslag** in zijn binnenzak (payoff 1977 bewaken, net als de grijze map zonder naam).
+- Open voor de bouw: `bond` voor riedel/katrin/kessler/gerd; `nr9`- en `wit`-veld in `talk.js`; versie van het rapport via vlaggen `rep62t`/`rep62f`; bestaande kaartjes `t4`, `t5`, `t6stairs`, `t6b` gaan op in de gesprekken (resultaatteksten gelijkgetrokken, o.a. `gerdServed` en `timesFalse`); `t6case` blijft een kaart.

@@ -404,7 +404,7 @@ export const TALKS1 = {
     },
     ends: {
       sign: { e: { fam: 3, d: 5 }, flag: "gerdOwes", r: "Gerd sends nothing, says nothing. In March a sack of briquettes appears outside your door." },
-      law:  { e: { g: 3, fam: -4 }, flag: "gerdServed", r: "Gerd is called up in spring and sent home in summer: back, heart, nobody says. He doesn't knock." },
+      law:  { e: { g: 3, fam: -4 }, flag: "gerdServed", r: "Gerd is mustered in spring and called up in autumn. Sent home by Christmas: back, heart, nobody says." },
       gi:   { e: { g: 6, c: -10 }, flag: "gerdGI", r: "He signs at your kitchen table, in pencil: ‘Sicherung’. ‘Like a fuse,’ he says, and doesn't laugh." },
     },
     start: "table",
@@ -414,15 +414,15 @@ export const TALKS1 = {
           { who: "nar", t: "Your kitchen, late January. The law is four days old. The stove is out." },
           // Thomas vrij
           { who: "nar", t: "Thomas sits at your table in his coat. He has drawn the stove on the oilcloth.", if: S => !S.flags?.thomasRep61 },
-          { who: "thomas", t: "Eighteen months, for every man from eighteen to twenty-six.", if: S => !S.flags?.thomasRep61 },
+          { who: "thomas", t: "Eighteen months, for every man called up between eighteen and twenty-six.", if: S => !S.flags?.thomasRep61 },
           { who: "thomas", t: "Gerd's twenty-three. Right in the middle. He always was.", if: S => !S.flags?.thomasRep61 },
           { who: "thomas", t: "His mother can't get out of bed. Gerd is the only one who can lift her.", if: S => !S.flags?.thomasRep61 },
-          { who: "thomas", t: "One word from you at the Wehrkreiskommando. That's all.", tone: "calm", if: S => !S.flags?.thomasRep61 },
+          { who: "thomas", t: "One word from you to the Rat des Kreises. That's all.", tone: "calm", if: S => !S.flags?.thomasRep61 },
           // Thomas in Rummelsburg: Gerd komt zelf
           { who: "nar", t: "Gerd Mahlow stands in your doorway with his cap in both hands.", if: S => S.flags?.thomasRep61 },
           { who: "gerd", t: "Thomas would've come. He's otherwise engaged. Four more months.", if: S => S.flags?.thomasRep61 },
           { who: "gerd", t: "My mother can't get up. I lift her. Morning and night.", if: S => S.flags?.thomasRep61 },
-          { who: "gerd", t: "One word at the Wehrkreiskommando. From you. That's all.", if: S => S.flags?.thomasRep61 },
+          { who: "gerd", t: "One word to the Rat des Kreises. From you. That's all.", if: S => S.flags?.thomasRep61 },
         ],
         clock: 12, silent: "quiet",
         opts: [
@@ -532,7 +532,7 @@ export const TALKS1 = {
           { who: "nar", t: "Kessler arrives late, in a civilian suit that knows it's a uniform." },
           { who: "kessler", t: "My compliments, Frau… I'll learn the name. I've read it often enough." },
           { who: "kessler", t: "A cutlery set. Rostfrei. One knife is missing. The form for it is in progress." },
-          { who: "kessler", t: "Your regards to your aunt in Hanover, gnädige Frau. Lovely street, Podbielskistraße.",
+          { who: "kessler", t: "My regards to your aunt in Hanover. Lovely street, Podbielskistraße.",
             note: { k: "n62aunt", txt: "Wedding, Feb 1962: Kessler named the street of Katrin's aunt in Hanover. Katrin never told him." } },
           { who: "katrin", t: "I never told you her street.", tone: "cut" },
           { who: "kessler", t: "Nobody tells me anything. I read.", tone: "calm" },
@@ -656,7 +656,7 @@ export const TALKS1 = {
           { who: "nar", t: "Thomas, at your window. Very calm, which is worse." },
           { who: "nar", t: "He's thinner than before Rummelsburg. His jacket hangs like it's borrowed.", if: S => S.flags?.thomasRep61 },
           { who: "thomas", t: "Eight months inside. I still can't sit with my back to a door.", if: S => S.flags?.thomasRep61 },
-          { who: "thomas", t: "That boy on Zimmerstraße. Fifty minutes. I timed it, from the radio." },
+          { who: "thomas", t: "That boy on Zimmerstraße. Fifty minutes, RIAS says. Our radio says he broke the law." },
           { who: "thomas", t: "Nobody moved. Both sides, nobody. Everyone waiting for an order." },
           { who: "thomas", t: "Someone was in the cellar at nine. Everything's an inch to the left.", if: S => S.tunnel?.traces?.cellar },
           { who: "thomas", t: "Your shoes are very clean.", tone: "cut", if: S => S.tunnel?.traces?.cellar },
@@ -751,7 +751,7 @@ export const TALKS1 = {
     nodes: {
       street: {
         lines: [
-          { who: "nar", t: "23.50. Below, a man in a hat walks very straight along the pavement." },
+          { who: "nar", t: "23.50. Below, a man in a hat walks very straight along the street, well back from the wire." },
           { who: "nar", t: "Herr Pohl. A stopwatch on a chain, held up to the streetlight." },
           { who: "pohl", t: "The patrol. Twenty-two minutes. Out of interest." },
           { who: "nar", t: "He says it to nobody, loudly, in the direction of your window." },
