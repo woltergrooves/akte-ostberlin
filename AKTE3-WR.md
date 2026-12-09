@@ -62,9 +62,14 @@ Moment 2: Jens zegt in elke save „Somebody said you sat at a window all night.
 
 ## Taal en tijd (Akte III)
 - IM/IMB, OPK, OV. Forumcheques, Exquisit, Delikat. *Sputnik* tot nov. 1988. SM-70 weg eind 1984. Grijze W63 nog op het bureau. Deutsche Post (dekmantel voor Abteilung 26).
-- Rang speler: Hauptmann ({R}). Kessler: Major (al sinds de jaren zeventig). Fuchs: Leutnant (JHS Potsdam, 1984), Oberleutnant (1987).
+- Rang speler: Hauptmann ({R}). Kessler: Major (al sinds de jaren zeventig). Fuchs: Leutnant in dienst en Fernstudent aan de JHS Potsdam (Diplomarbeit 1984; geen JHS-student die verhoort), Oberleutnant (1987).
 - Jens: geb. nov. 1975, 1983 eerste klas POS, 1989 dertien. Thomas: geb. 1937, 46 in 1984. Pohl: geb. 1916, gepensioneerd. Gerd: geb. 1938.
 
 ## Status (9 dec)
 - Opzet: klaar.
-- Scripts deel 1 (momenten 1–7) in `js/talks3.js`: in bewerking.
+- Scripts deel 1 (momenten 1–7) in `js/talks3.js`: `return83`, `drawing83`, `exit84`, `thesis84`, `chair87`, `debt87`, `socket88`. Ronde 1 (5 agents), redacteur en historicus verwerkt; bronnen in `BRONNEN.md`.
+  - Proeven overal gelijk geformuleerd: „Every ‘e’ in ‘{woord}’ sits a hair above the line“ (keeper) / „sits on the line“ (anderen); woorden: ‘Ziesche’ (Erika), ‘Review’ (Optima), ‘Deutsche’ (Olympia). De doorslag in moment 9 moet exact dezelfde zin gebruiken.
+  - Nieuwe vlaggen: `essayCover`/`essayTruth`/`essayKatrin` (terug in `candles89`), `thomasGone84`/`thomasKept84`/`thomasWait84`, `tradedSeidel87` (Seidel, conciërge Wörther Straße; terug in 9 of 11), `debtPaid87`/`debtCopy87`/`debtRefused87`, `saidTheirs88`/`saidRoutine88` (Frau Liebig citeert het in `liebig88`, „page forty-one“).
+  - Zaadjes voor deel 2: Gerd = het trappenlicht ging om tien uit (socket88); Thomas zag die nacht iemand met een camera tegenover jouw raam (exit84; bij `thomasKept84` niet).
+  - Historicus: Fuchs is Fernstudent (rang blijft); Peter W wordt bij Friedrichstraße door „a man“ ondervraagd, niet door Fuchs; uitreis = oproep van de Rat des Stadtbezirks, vertrek binnen 24–48 uur, familie tot de Abfertigungshalle; tekeningen mogen niet mee; tram 46/BVB niet bevestigd.
+- Scripts deel 2 (momenten 8–14): `fuse88`, `liebig88`, `sister88`, `tally89`, `candles89`, `shred89`, `door89`. Nog te schrijven.
