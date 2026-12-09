@@ -94,7 +94,7 @@ export const TALKS2 = {
     nodes: {
       iron: {
         lines: [
-          { who: "nar", t: "Kitchen, nine o'clock. Jens asleep. Berliner Rundfunk low on the radio, steam off the board." },
+          { who: "nar", t: "Nine o'clock. Jens asleep. Berliner Rundfunk low on the radio, steam off the board." },
           { who: "nar", t: "On the table, her Erika, cover off. A half-typed sheet. Lists for the Volkssolidarität." },
           { who: "katrin", t: "You've buttered the same slice twice. Something happened at work." },
         ],
@@ -454,6 +454,421 @@ export const TALKS2 = {
         lines: [
           { who: "thomas", t: "No? Then mind the third step. It's been loose since Ulbricht." },
         ], end: "none",
+      },
+    },
+  },
+
+  // ── 7 · december 1976 · Kreisdienststelle · Turbine (midden) ───────────────────
+  // Handeling: typemachine, drie doorslagen. Eindes = keuzes van `u4` (bestaat).
+  turbine76: {
+    cast: { kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 } },
+    ends: {
+      plan:   { e: { g: 8, c: -10, fam: -8 }, flag: "thomasPlan", r: "In January Thomas moves from the drawing office to the test bay. He is better at it than anyone. Nobody may say so." },
+      soft:   { e: { c: 4, d: 12 }, flag: "thomasSoft", r: "Your plan needs three IMs who don't exist. On paper they are excellent. Kessler reads it slowly. ‘Christmas,’ he says. ‘I'll give you that.’" },
+      recuse: { e: { g: -4, c: 2, d: 4 }, flag: "thomasRecuse", r: "Kessler gives the folder to a younger man. His plan is twice as long as yours would have been, and half as clever." },
+      leave:  { e: { fam: 3, d: 16 }, flag: "thomasLeave", r: "‘You leave,’ says Thomas. ‘I live here.’ He tears the letter in half and gives you one half, as a receipt." },
+    },
+    start: "folder",
+    nodes: {
+      folder: {
+        lines: [
+          { who: "nar", t: "14 December. A Stollen on Kessler's desk, cut, the slices numbered on a list." },
+          { who: "kessler", t: "Your list had a gap. The IM's copy didn't. I'm not asking. I'm telling you.", if: S => S.flags?.thomasCovered },
+          { who: "nar", t: "A new folder. On the cover, in green: OPK „Turbine“. Under it, your surname." },
+          { who: "kessler", t: "Your brother signed for a man who sings in Cologne. Berlin wants a plan." },
+          { who: "kessler", t: "The rules say never the brother. Berlin says: this one." },
+          { who: "kessler", t: "Maßnahmeplan by the twenty-third. Before the Stollen runs out. Slice six is yours." },
+        ],
+        clock: 14, silent: "slice",
+        opts: [
+          { v: "nachfragen", t: "Ask why you.", say: "Why give it to me? You know who he is.", go: "why" },
+          { t: "Take the folder.", say: "By the twenty-third.", go: "machine" },
+          { t: "Refuse it.", say: "He's my brother. Give it to someone else.", bond: { kessler: -2 }, end: "recuse",
+            nr9: { p: "thomas", k: "turbine", t: "1976. OPK „Turbine“: you gave it away. Thomas never knew who had it." } },
+        ],
+      },
+      slice: {
+        lines: [
+          { who: "kessler", t: "Have a slice. Number five is mine. I've marked it." },
+        ], go: "why",
+      },
+      why: {
+        lines: [
+          { who: "kessler", t: "Because a stranger would write ‘hostile’. You'll write ‘misguided’." },
+          { who: "kessler", t: "Misguided gets a transfer. Hostile gets a trial. Choose your adjective." },
+        ], go: "machine",
+      },
+      machine: {
+        lines: [
+          { who: "nar", t: "Your desk. A fresh ribbon, three carbons. Heading: ‘Measures, OPK „Turbine“’." },
+          { who: "nar", t: "Point one is always the same: ‘Who is who?’ You know who." },
+          { who: "nar", t: "One carbon for Berlin, one for Kessler. The third is yours to lose." },
+          { who: "nar", t: "Point two is where it begins.", tone: "cut" },
+        ],
+        clock: 18, silent: "kessler",
+        opts: [
+          { v: "melden", t: "Write a real plan.", end: "plan",
+            nr9: { p: "thomas", k: "turbine", t: "1976. OPK „Turbine“: your plan. Test bay, no travel. He will guess the author." } },
+          { v: "luegen", t: "Write one that fails.", end: "soft",
+            nr9: { p: "thomas", k: "turbine", t: "1976. OPK „Turbine“: your plan, built to fail. Kessler read it twice." } },
+          { t: "Get him out instead.", go: "out" },
+        ],
+      },
+      kessler: {
+        lines: [
+          { who: "nar", t: "You type nothing for a long time. Kessler, in the doorway, with his slice." },
+          { who: "kessler", t: "Point two: ‘Transfer within the enterprise.’ Point three: ‘No travel cadre.’" },
+          { who: "kessler", t: "Point four is the signature. Yours." },
+        ], end: "plan",
+      },
+      out: {
+        lines: [
+          { who: "nar", t: "An exit application. Filed before the plan, it makes the plan about something else." },
+          { who: "kessler", t: "An application to leave? From your brother? Then he's an applicant. Not my folder.", if: S => S.bond?.kessler > 0 },
+          { who: "kessler", t: "I didn't hear that. I'm eating. Next time I'll have heard.", if: S => S.bond?.kessler > 0 },
+          { who: "kessler", t: "An application from the brother of an officer. I'd have to write that up.", if: S => !(S.bond?.kessler > 0) },
+        ],
+        opts: [
+          { t: "Go to Thomas tonight.", end: "leave",
+            nr9: { p: "thomas", k: "turbine", t: "1976. You told Thomas to leave. He tore the form in half and gave you one half." } },
+          { t: "Write the plan.", end: "plan" },
+        ],
+      },
+    },
+  },
+
+  // ── 8 · december 1976 · Kollwitzstraße 12 · Gerd met gereedschapstas ───────────
+  // Handeling: meekijken in de meterkast (3D). Bevestiging (keeper gerd): de Wohnungsverwaltung stuurde hem.
+  wiring76: {
+    cast: { gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 } },
+    ends: {
+      in:    { e: { fam: 1 }, flag: "gerdWired76", r: "He works an hour in the hall cupboard, mends the lamp Katrin has complained about for a year, and leaves without a bill." },
+      watch: { e: { d: 2 }, flag: "gerdWired76", r: "You stand by the cupboard the whole hour. He doesn't mind. ‘Hold this,’ he says, and you do." },
+      out:   { e: {}, r: "‘Another time,’ he agrees. ‘I had a mark on that.’" },
+    },
+    start: "door",
+    nodes: {
+      door: {
+        lines: [
+          { who: "nar", t: "Saturday. Gerd Mahlow on your landing with a toolbag, smelling of solder." },
+          { who: "gerd", t: "The Wohnungsverwaltung sent me. Your wiring.", if: keep("gerd"),
+            note: { k: "n76gerd", txt: "December 1976: Gerd came to check your wiring. ‘The Wohnungsverwaltung sent me.’" } },
+          { who: "gerd", t: "The stair light next door again. Thought I'd say hello.", if: S => !keep("gerd")(S),
+            note: { k: "n76gerd", txt: "December 1976: Gerd dropped by. Fixing the stair light next door." } },
+          { who: "gerd", t: "Same fuse as ever." },
+          { who: "gerd", t: "Five marks, from '62. I haven't forgotten. Neither have you.", if: S => S.flags?.gerdOwes },
+        ],
+        clock: 10, silent: "in",
+        opts: [
+          { t: "Let him in.", go: "in" },
+          { v: "nachfragen", t: "Ask who sent him.", say: "Who sent you, Gerd? Really.", if: keep("gerd"), go: "who" },
+          { t: "Send him off.", say: "Another time, Gerd.", bond: { gerd: -1 }, end: "out" },
+        ],
+      },
+      who: {
+        lines: [
+          { who: "gerd", t: "Wohnungsverwaltung. Form and everything." },
+          { who: "nar", t: "A form. Stamped. ‘Occupant need not be present.’ Your name, spelt right." },
+          { who: "nar", t: "The caretaker says nobody in the house asked for an electrician." },
+        ], go: "in",
+      },
+      in: {
+        lines: [
+          { who: "nar", t: "The hall cupboard. The meter, the fuses, a tangle from 1928 and from 1961." },
+          { who: "gerd", t: "Who wired this? … Ah. Me." },
+          { who: "nar", t: "A new junction box behind the meter. The lamp needs none.", if: keep("gerd"),
+            note: { k: "n76box", txt: "December 1976: Gerd fitted a new junction box behind your meter. For a lamp." } },
+          { who: "nar", t: "He mends the lamp in five minutes and spends twenty admiring his old work.", if: S => !keep("gerd")(S) },
+          { who: "gerd", t: "I fit what I'm asked to fit. I never ask what for." },
+          { who: "gerd", t: "Thomas showed me half a letter. Says his brother has the other half.", if: S => S.flags?.thomasLeave },
+          { who: "gerd", t: "Thomas says there's a folder. I said I don't read.", if: S => S.flags?.thomasTruth && !S.flags?.thomasLeave },
+        ],
+        clock: 12, silent: "quiet",
+        opts: [
+          { v: "luegen", t: "Deny it.", say: "Nothing to tell, Gerd. Thomas talks.", if: S => S.flags?.thomasTruth || S.flags?.thomasLeave, bond: { gerd: -1 }, go: "quiet" },
+          { v: "schweigen", t: "Hold the torch.", go: "watchEnd" },
+          { t: "Offer him a beer.", say: "Beer? It's Saturday.", bond: { gerd: 1 }, go: "beer" },
+        ],
+      },
+      quiet: {
+        lines: [ { who: "gerd", t: "Good. I'll tell him that. He'll believe me. Once." } ],
+        end: "in",
+      },
+      watchEnd: {
+        lines: [ { who: "gerd", t: "Hold it steady. Lower. There. Nobody ever checks a separate fuse." } ],
+        end: "watch",
+      },
+      beer: {
+        lines: [
+          { who: "gerd", t: "Saturday. Good." },
+          { who: "nar", t: "He drinks half, puts the bottle on the meter, and finishes the job one-handed." },
+        ], end: "in",
+      },
+    },
+  },
+
+  // ── 9 · augustus 1977 · Kollwitzplatz · het bankje ─────────────────────────────
+  // Eindes = `u5` (bestaat). Kaffee-Mix sinds juli 1977.
+  bench77: {
+    cast: { kid: { n: "{N}", fig: S => kidOf(S).endsWith("a") ? "fig_burgeres" : "fig_burger", key: 0xe8e0d0 } },
+    ends: {
+      truth:  { e: { c: 8, d: 12, g: -3 }, flag: "childTruth", r: "You tell it in the order it happened. {N} doesn't cry, or write anything down. At the end: ‘Thank you.’ Then {N} screws the cap back on the flask." },
+      blame:  { e: { c: -6, g: 2 }, flag: "childBlame", r: "{N} nods, quickly, like someone told the time. On Monday {N} waits outside Kessler's door." },
+      silent: { e: { d: 2 }, flag: "childSilent", r: "‘Then I'll keep asking,’ {N} says, and leaves the cup on the bench, full." },
+    },
+    start: "bench",
+    nodes: {
+      bench: {
+        lines: [
+          { who: "nar", t: "Saturday. {N} on the bench by the sandpit, with a flask and two cups." },
+          { who: "kid", t: "Kaffee-Mix. It tastes like a warning." },
+          { who: "kid", t: "Same bench as last year. You didn't come the second Thursday.", if: S => S.flags?.kidMeet76 },
+          { who: "kid", t: "Monika, from the Registry. Eighteen months at the counter now.", if: K("monika") },
+          { who: "kid", t: "I can read a filing number. Whose name is on the roster?", if: K("monika"), tone: "cut" },
+          { who: "kid", t: "Your brother says there was a man at the window opposite.", if: K("peterE", "peterW") },
+          { who: "kid", t: "Were you the man?", if: K("peterE", "peterW"), tone: "cut" },
+          { who: "kid", t: "The others got their detail from the newspaper. Mine has to be true.", if: K("sabine") },
+          { who: "kid", t: "Were you there?", if: K("sabine"), tone: "cut" },
+        ],
+        clock: 14, silent: "wait",
+        opts: [
+          { v: "nachfragen", t: "Ask what's at stake.", say: "And when you know? What then?", go: "then" },
+          { t: "Drink the Kaffee-Mix.", go: "wait" },
+        ],
+      },
+      wait: {
+        lines: [
+          { who: "nar", t: "It tastes of something roasted. A pram goes past. {N} doesn't move." },
+          { who: "kid", t: "I'll wait. I'm good at waiting. They trained us." },
+        ], go: "then",
+      },
+      then: {
+        lines: [
+          { who: "kid", t: "Then I'll know. That's all it is." },
+          { who: "kid", t: "You were there. Your report says ‘present from 22.40’. I can read.", if: S => S.flags?.rep62t && kidOf(S) === "monika" },
+          { who: "kid", t: "One true thing, and I'll stop coming to this bench." },
+        ],
+        clock: 18, silent: "silentEnd",
+        opts: [
+          { t: "Tell the truth.", say: "I was at the window. I'll tell you in order.", end: "truth",
+            nr9: { p: "child", k: "bench", t: "1977. On the bench, you told {N} the truth, in order. {N} said thank you." } },
+          { v: "luegen", t: "Give another name.", say: "It wasn't me at the window. It was Kessler.", end: "blame",
+            nr9: { p: "child", k: "bench", t: "1977. On the bench, you gave {N} another name. {N} believed it." } },
+          { v: "schweigen", t: "Say nothing.", end: "silent",
+            nr9: { p: "child", k: "bench", t: "1977. On the bench, you said nothing. {N} will keep asking." } },
+        ],
+      },
+      silentEnd: {
+        lines: [ { who: "nar", t: "You drink the rest. {N} watches you do it, all of it." } ],
+        end: "silent",
+      },
+    },
+  },
+
+  // ── 10 · augustus 1977 · Pohl's keuken · Eingaben ──────────────────────────────
+  // `tel` (telefoon) gaat hierin op. Zaadje: ordner per jaar, 1962 de dikste. Bevestiging (keeper pohl): nrs. 41–43 ontbreken.
+  pohl77: {
+    cast: { pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 } },
+    ends: {
+      type:    { e: { fam: 1, d: 2 }, flag: "pohlTyped77", r: "You type it on his Olympia. He reads it aloud, signs it, and files the carbon under ‘K’ for Kaffee." },
+      read:    { e: { d: 3 }, r: "He lets you look as long as you like. He doesn't ask what you're looking for. He never does." },
+      decline: { e: { fam: -1 }, r: "‘Of course. You're busy. I'll write to them myself. I always have.’" },
+    },
+    start: "kitchen",
+    nodes: {
+      kitchen: {
+        lines: [
+          { who: "nar", t: "Herr Pohl's kitchen. A shelf of grey box files, one per year, 1949 to 1977." },
+          { who: "pohl", t: "An Eingabe. To the Council of Ministers. Regarding the coffee." },
+          { who: "pohl", t: "Half coffee and half peas. A man is entitled to know which half he's drinking." },
+          { who: "pohl", t: "And the 46 was eight minutes behind on Tuesday. BVG in '62, BVB now. Same trams." },
+          { who: "nar", t: "On the wall, a grey W63. He dusts it with his sleeve as he passes.", if: keep("pohl"),
+            note: { k: "n77phone", txt: "1977: Pohl has had a telephone since 1976. Eight years of Eingaben, then one inside a week." } },
+          { who: "pohl", t: "Still no telephone. Nine years. I've written about that too, in triplicate.", if: S => !keep("pohl")(S) },
+          { who: "pohl", t: "Your hand is steadier than mine. On my Olympia. Would you?" },
+        ],
+        clock: 12, silent: "type",
+        opts: [
+          { t: "Type it for him.", flag: "pohlTyped77", go: "type" },
+          { v: "nachfragen", t: "Ask about the folders.", say: "You keep a carbon of every one?", go: "folders" },
+          { t: "Excuse yourself.", say: "Not tonight, Herr Pohl.", end: "decline" },
+        ],
+      },
+      type: {
+        lines: [
+          { who: "nar", t: "You type. He dictates, then corrects his own dictation, then the correction." },
+          { who: "pohl", t: "‘With socialist greetings.’ Not ‘kind regards’. Last time they replied. In one word." },
+        ], go: "folders",
+      },
+      folders: {
+        lines: [
+          { who: "pohl", t: "Every one. Numbered. The 46 alone has eleven." },
+          { who: "nar", t: "1962 is the thickest folder on the shelf. By a hand's width.",
+            note: { k: "n77pohl62", txt: "1977: Pohl's folder of Eingaben for 1962 is the thickest on the shelf." } },
+          { who: "pohl", t: "A busy year. The cellars, the trams. The wire." },
+        ],
+        clock: 12, silent: "close",
+        opts: [
+          { v: "notieren", t: "Leaf through 1962.", go: "leaf" },
+          { t: "Leave it shut.", go: "close" },
+        ],
+      },
+      leaf: {
+        lines: [
+          { who: "nar", t: "Trams. Coal. A barking dog. Numbered in red pencil, one to sixty-seven." },
+          { who: "nar", t: "September: thirty-nine, forty, then forty-four. Three are missing.", if: keep("pohl"),
+            note: { k: "n77gap", txt: "1977: in Pohl's 1962 folder, carbons 41 to 43 are missing. September." } },
+          { who: "nar", t: "September: noise on the stairs at number nine, ‘after the last tram’. Nothing else.", if: S => !keep("pohl")(S),
+            note: { k: "n77noise", txt: "1977: Pohl, Eingabe no. 41, Sept. 1962: noise on the stairs at number nine, ‘after the last tram’." } },
+          { who: "pohl", t: "Carbons wander. I've written to the Post about it.", if: keep("pohl") },
+          { who: "pohl", t: "Nobody answered that one. I wrote to the BVG as well.", if: S => !keep("pohl")(S) },
+        ], end: "read",
+      },
+      close: {
+        lines: [ { who: "pohl", t: "Quite right. A man's Eingaben are his own. Until they're answered." } ],
+        opts: [
+          { t: "Say goodnight.", if: S => S.flags?.pohlTyped77, end: "type" },
+          { t: "Say goodnight.", if: S => !S.flags?.pohlTyped77, end: "decline" },
+        ],
+      },
+    },
+  },
+
+  // ── 11 · 7 oktober 1977 · Alexanderplatz → de lijsten (climax) ─────────────────
+  // Handeling (3D): het kind zoeken in de menigte (alleen Peter). Daarna het gesprek op de plek per variant. Eindes = `u6*` (bestaat);
+  // bij de bouw: elke eind-key → `tunnel.kidEnd` (zoals u6*), zodat 1983 hem leest.
+  alex77: {
+    cast: { kid: { n: "{N}", fig: S => kidOf(S).endsWith("a") ? "fig_burgeres" : "fig_burger", key: 0xe8e0d0 } },
+    ends: {
+      freed: { e: { c: 4, d: 8, g: -2 }, r: "He is out by morning. He asks the duty officer who rang. The duty officer has a son, and tells him. Your name is on the release slip. Slips get copied." },
+      court: { e: { g: 4, c: -6 }, r: "Eight months, suspended. It follows him to the apprenticeship office, and stays as long as there is a Republic." },
+      ban:   { e: { g: 3, c: -4 }, r: "He tries twice more and is turned back. Then the tulips come by post, to number 9, which has no letterbox." },
+      free:  { e: { c: 4, d: 6 }, r: "He keeps coming. On the sixth visit a Grenzer picks up the flowers, looks round, and puts them in a bucket." },
+      moved: { e: { g: 4, c: -6 }, r: "She is moved to Konsum headquarters in Lichtenberg, typing invoices. Her New Year card does not arrive." },
+      read:  { e: { c: 6, d: 14 }, r: "She reads it at your desk while you smoke at the window. Her finger stops at the pencilled 00.40. Then she squares the edges. ‘Thank you, Genosse.’" },
+      line:  { e: { c: 6, d: 10 }, r: "She writes it down. It is the only true sentence in the whole competition." },
+      pin:   { e: { g: 4, c: -4 }, r: "A pin, and a photograph of you both in the district supplement. She keeps the cutting for thirteen years." },
+      none:  { e: { g: -1 }, r: "She waits in the corridor forty minutes in her blue shirt, then goes home with the certificate rolled very tight." },
+      signed: { e: { g: 4, c: -8 }, r: "A Schweigeverpflichtung, in her neat hand. Her typing stays flawless. She types nothing about you. Yet." },
+      im:    { e: { g: 6, c: -12 }, flag: "kidIM77", r: "{N} signs. The handwriting is steadier than yours was, the first time." },
+    },
+    start: "crowd",
+    nodes: {
+      crowd: {
+        lines: [
+          { who: "nar", t: "Seven October, half past ten. The concert by the World Clock is over. The crowd isn't.", if: K("peterE", "peterW") },
+          { who: "nar", t: "‘Die Mauer muss weg!’ Then the Volkspolizei, in a line, then the line breaks.", if: K("peterE", "peterW") },
+          { who: "nar", t: "You look for one face. At dawn, the lists.", if: K("peterE", "peterW") },
+        ],
+        go: "lists",
+      },
+      lists: {
+        lines: [
+          { who: "nar", t: "Keibelstraße. Between two apprentices: Peter Brenner, sixteen. ‘Hostile slogans.’", if: K("peterE") },
+          { who: "nar", t: "A split lip. He sees you through the hatch and doesn't look away.", if: K("peterE") },
+          { who: "kid", t: "I only shouted what everybody shouted. Louder.", if: K("peterE") },
+          { who: "nar", t: "Friedrichstraße, the Passkontrolle. Peter Brenner, sixteen, West Berlin. Fifth visit.", if: K("peterW") },
+          { who: "nar", t: "He wasn't at Alexanderplatz. He was at the Grenzgebiet sign. Again.", if: K("peterW") },
+          { who: "kid", t: "I stand there five minutes. That's all. Is that on a list too?", if: K("peterW") },
+          { who: "nar", t: "Seven a.m. Monika has typed the lists all night. She brings you a copy.", if: K("monika") },
+          { who: "nar", t: "Clipped behind it, by mistake that isn't: the duty roster, September 1962.", if: K("monika") },
+          { who: "kid", t: "I'm a good typist, Genosse. I read what I type.", if: K("monika"), tone: "cut" },
+          { who: "nar", t: "The FDJ marched through the district today. Sabine, fourteen, in a blue shirt now.", if: K("sabine") },
+          { who: "nar", t: "Her essay won in May. The prize, in October: a visit to you.", if: K("sabine") },
+          { who: "kid", t: "They said you'd give me a pin. I'd rather have the sentence.", if: K("sabine") },
+          { who: "kid", t: "You told me the truth once. I'm using it.", if: S => S.flags?.childTruth },
+          { who: "kid", t: "I asked Kessler about the window. He asked if I'd had lunch.", if: S => S.flags?.childBlame },
+          { who: "kid", t: "You said nothing. So I looked.", if: S => S.flags?.childSilent },
+        ],
+        clock: 16, silent: "silentEnd",
+        opts: [
+          { t: "Get him released.", if: K("peterE"), say: "One phone call. My name on it.", end: "freed" },
+          { v: "melden", t: "Let the court decide.", if: K("peterE"), end: "court" },
+          { v: "drohen", t: "Recruit him.", if: K("peterE"), say: "Sign, or the cell.", end: "im" },
+          { v: "melden", t: "Refuse him entry.", if: K("peterW"), end: "ban" },
+          { t: "Let him come.", if: K("peterW"), say: "He only looks. Let him look.", end: "free" },
+          { v: "drohen", t: "Have him approached.", if: K("peterW"), end: "im" },
+          { v: "melden", t: "Have her transferred.", if: K("monika"), end: "moved" },
+          { t: "Let her read the file.", if: K("monika"), say: "One hour. My desk.", end: "read" },
+          { v: "drohen", t: "Make her sign.", if: K("monika"), say: "Sign here. What you read, you never read.", end: "signed" },
+          { t: "Give her one line.", if: K("sabine"), say: "He had asked for leave that weekend.", end: "line" },
+          { v: "luegen", t: "Give her the pin.", if: K("sabine"), end: "pin" },
+          { v: "schweigen", t: "Be unavailable.", if: K("sabine"), end: "none" },
+        ],
+      },
+      silentEnd: {
+        lines: [ { who: "nar", t: "By noon the paper is on your desk. Someone has already signed it." } ],
+        opts: [
+          { t: "Sign what they bring.", if: K("peterE"), end: "court" },
+          { t: "Sign what they bring.", if: K("peterW"), end: "ban" },
+          { t: "Sign what they bring.", if: K("monika"), end: "moved" },
+          { t: "Sign what they bring.", if: K("sabine"), end: "none" },
+        ],
+      },
+    },
+  },
+
+  // ── 12 · oktober 1977 · Kessler pakt de doos; Fuchs houdt de deur open (haak) ───
+  box77: {
+    cast: {
+      kessler: { n: "Kessler", fig: "fig_officier", key: 0xf3e6c4 },
+      fuchs: { n: "Fuchs", fig: "fig_burger", key: 0xf4f4f0 },
+    },
+    ends: {
+      carry: { e: { g: 1 }, flag: "fuchsSaw77", r: "The box goes to the archive with a number and no name. The young man's name, you learn an hour later, is Rüdiger Fuchs." },
+      keep:  { e: { c: 2, d: 8, g: -2 }, flag: "report62Kept", fx: S => { S.flags.fuchsSaw77 = true; }, r: "One page less. You feel it in your coat like a second wallet. The young man by the door, you learn later, is called Fuchs." },
+    },
+    start: "box",
+    nodes: {
+      box: {
+        lines: [
+          { who: "nar", t: "Kessler packs the grey folder into an archive box. Green ink on the label: 1977/0412." },
+          { who: "kessler", t: "Fifteen years is long enough for a drawer. Abteilung XII can have it." },
+          { who: "nar", t: "The prints go in. He counts them twice." },
+          { who: "nar", t: "Then a carbon from his inside pocket. He doesn't say of what." },
+          { who: "kessler", t: "Three prints. There were four. Never mind.", if: S => S.flags?.photoKept },
+          { who: "kessler", t: "Somewhere there's a typed copy too. I'd rather not know where.", if: S => S.flags?.folderCopy },
+          { who: "kessler", t: "Someone's been saying my name on benches. Young someone.", if: S => S.flags?.childBlame },
+          { who: "kessler", t: "Friedrichstraße, last year. A woman turned back. I don't ask. I count.", if: S => S.flags?.kesslerReported76 },
+          { who: "kessler", t: "I kept it for you. Not on you.", tone: "calm",
+            nr9: { p: "kessler", k: "box", t: "1977. Box 1977/0412. ‘I kept it for you, not on you.’ He will ask." } },
+        ],
+        clock: 14, silent: "door",
+        opts: [
+          { v: "nachfragen", t: "Ask what you owe.", say: "And what do I owe?", if: S => !S.flags?.kesslerReported76, go: "ask" },
+          { t: "Pick up the box.", go: "door" },
+        ],
+      },
+      ask: {
+        lines: [
+          { who: "kessler", t: "Something small. Late. Usually over lunch." },
+        ], go: "door",
+      },
+      door: {
+        lines: [
+          { who: "nar", t: "The corridor. A young man waiting for an interview stands and holds the door." },
+          { who: "fuchs", t: "Allow me. Heavy, archives." },
+          { who: "nar", t: "He reads the label upside down, without seeming to." },
+          { who: "fuchs", t: "1977/0412. A good number. Easy to remember.", tone: "cut",
+            nr9: { p: "fuchs", k: "door", t: "1977. A young man held the door and read the label. Fuchs." },
+            note: { k: "n77fuchs", txt: "Oct. 1977: a young man waiting for an interview read box 1977/0412 upside down. ‘Easy to remember.’" } },
+        ],
+        clock: 10, silent: "carry",
+        opts: [
+          { t: "Carry it out.", go: "carry" },
+          { v: "luegen", t: "Keep one page back.", go: "keep" },
+        ],
+      },
+      carry: {
+        lines: [ { who: "fuchs", t: "Good luck with it. I'm early, by the way. I'm always early." } ],
+        end: "carry",
+      },
+      keep: {
+        lines: [
+          { who: "nar", t: "On the stairs you take out your report. One page. Nobody counts pages." },
+          { who: "nar", t: "Two steps behind you, Fuchs takes the same stairs." },
+          { who: "fuchs", t: "You dropped nothing, Genosse. How reassuring that is, in this building.", tone: "whisper" },
+        ], end: "keep",
       },
     },
   },

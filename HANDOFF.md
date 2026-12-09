@@ -142,14 +142,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Nieuw veld `wit` (getuige van de nacht) in `ends`; Gerd komt via het licht om 00.20 op de lijst. Rapportversie via vlaggen `rep62t`/`rep62f`.
 - Agent-types `ak-*` staan in de sessielijst zodra de repo met `register_repo_root` is geregistreerd; anders `general-purpose` met het agent-bestand. Kosten: ±70–85k tokens per agent in ronde 1, redacteur ±30k, historicus ±50k.
 
-## Writers' room Akte II, deel 1 (9 dec, branch `fase-WR1`)
+## Writers' room Akte II (9 dec, branch `fase-WR1`)
 - `AKTE2-WR.md` (projectkopie `claude/akte-wr-akte2.md`): vraag „What have you done?“, doel, midden *Turbine*, climax Alexanderplatz 7-10-1977, haak doos 1977/0412 + Fuchs; **twaalf momenten** (2 per maand, X1); **de foto's** (envelop 17.9.62 in Kessler's la: jij aan het raam van flat 3, van de straat genomen; scheve „e“ op de envelop tenzij Gerd); sporen per kandidaat in Akte II; Nr. 9 in Akte II.
-- `js/talks2.js` (`TALKS2`), 1976: `counter76`, `iron76`, `drawer76`, `spandau76`, `list76`, `tenth76` (momenten 1–6). Ronde 1 (5 agents), redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. Details: `AKTE2-WR.md` → *Status*.
+- `js/talks2.js` (`TALKS2`), 1976: `counter76`, `iron76`, `drawer76`, `spandau76`, `list76`, `tenth76` (momenten 1–6). **Deel 2 (9 dec)**: `turbine76`, `wiring76`, `bench77`, `pohl77`, `alex77`, `box77` (7–12). **Akte II compleet.** Ronde 1 (5 agents), redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. Details: `AKTE2-WR.md` → *Status*.
 - Agent-types `ak-*` werken na `register_repo_root` direct (redacteur ±40k, historicus ±50k, ronde 1 ±70–80k per agent).
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
-0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I **compleet** op `fase-WR1` (in `main`). Akte II deel 1 (1976, momenten 1–6) op `fase-WR1`.
-1. **VOLGENDE FASE: writers' room Akte II deel 2 (momenten 7–12)** op `fase-WR1`: `turbine76` (midden), `wiring76` (Gerd), `bench77` (het kind), `pohl77` (Eingaben, ordner 1962), `alex77` (climax, per kind-variant), `box77` (Kessler + Fuchs, haak). Opzet staat in `AKTE2-WR.md`. Dan ronde 1 → redacteur → historicus. Daarna Akte III en de epiloog.
+0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I compleet (in `main`). **Writers' room Akte II compleet** op `fase-WR1` (nog niet in `main`; alleen tekstbestanden, niets zichtbaar).
+1. **VOLGENDE FASE: writers' room Akte III (1983–89), opzet + scripts** op `fase-WR1`: eerst `AKTE3-WR.md` (vraag „Who is watching you?“, doel: Fuchs overleven en de schrijver vinden; momenten zoals Potsdam 1983, Fuchs' scriptie 1984 (`fuchsSaw77`, `report62Kept`), Thomas' uitreis 1984 (`thomasPlan`/`thomasLeave`…), Kessler roept zijn schuld in, Abteilung 26 (1988, `gerdWired76`), Fuchs gebruikt Kessler's zus, mei 1989, Gethsemanekirche 7-10-1989, shredders nov. 1989 + de schrijver aan je deur; de jacht op de schrijver: notities naast elkaar, de scheve „e“), dan `js/talks3.js` in twee delen → ronde 1 → redacteur → historicus. Daarna de epiloog 1992.
 2. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.
 3. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

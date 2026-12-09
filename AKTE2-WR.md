@@ -67,4 +67,11 @@ Regel zoals in Akte I: elk **zaadje** in elke save, de **bevestiging** alleen bi
   - Nieuwe eindes/vlaggen: `iron76.lied`, `drawer76.caught` (`folderSeen`), `spandau76.checked`; `kidFiled76`, `kidMeet76`, `photoKept`.
   - Historicus: Biermann op ARD vr 19-11-1976 22.05 (concert 13-11); geen exacte dag voor de schrijversbrief; ORWO pas 1964 → Wolfen; tulpen i.p.v. chrysanten in april (ook `u1`/`u6peterW` in quest.js bij de bouw); DT64 → Berliner Rundfunk.
   - Voor de bouw: cast `n`/`fig` als "{N}"/functie (kind), ctx {N}; `ends` → kaartjes in quest.js.
-- Nog te schrijven: momenten 7–12 (`turbine76`, `wiring76`, `bench77`, `pohl77`, `alex77`, `box77`).
+- Scripts deel 2 (momenten 7–12) in `js/talks2.js`: `turbine76`, `wiring76`, `bench77`, `pohl77`, `alex77`, `box77`. Ronde 1 (5 agents), redacteur en historicus verwerkt. **Akte II compleet.**
+  - *Turbine*: Kessler „The rules say never the brother. Berlin says: this one.“; plan-punt 1 „Who is who?“; drie doorslagen („The third is yours to lose“); weigeren kost band met Kessler; „Get him out“ → Thomas scheurt de **brief** (geen formulier voor Ausreise).
+  - Gerd: geen lift in de Altbau (trappenlicht); „I fit what I'm asked to fit. I never ask what for.“ (alle saves); junction box alleen bij keeper Gerd; vlag `gerdWired76`.
+  - Bankje: thermosfles i.p.v. kiosk-koffie; `blame` → het kind wacht bij Kessler's deur, Kessler zegt het in `box77`.
+  - Pohl: grijze ordners (geen Leitz); BVG '62 / BVB '77; nrs. 41–43 ontbreken alleen bij keeper Pohl, anders staat Eingabe 41 („noise on the stairs at number nine, after the last tram“) er wel; `pohlTyped77`.
+  - Alexanderplatz: menigte alleen voor Peter; regels per bankjes-keuze (`childTruth`/`childBlame`/`childSilent`); Monika wordt geen IM maar tekent een Schweigeverpflichtung (`signed`); Sabine won in mei, prijs in oktober. Bij de bouw: elke eind-key → `tunnel.kidEnd`.
+  - Doos: Kessler telt de foto's (bij `photoKept` drie), weet van de getypte kopie (`folderCopy`), bij `kesslerReported76` geen schuld maar „I don't ask. I count.“; Fuchs leest het etiket, vlag `fuchsSaw77` (voor 1984).
+  - Archiefnummer blijft canon „1977/0412“ (echte notatie zou „412/77“ zijn; bewust afwijkend).
