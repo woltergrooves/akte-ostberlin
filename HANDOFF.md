@@ -20,7 +20,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-side` = `main` (live).
 - `fase-traces` en `fase-F56` = in `main` (8 dec, live).
 - `fase-25m` = in `main` (8 dec, live, `main` 7105fa8, Vercel READY).
-- `fase-D1` = `main` + gespreksmotor (8 dec, nog niet live).
+- `fase-D1` = in `main` (9 dec, live, `main` 6b5b319, Vercel READY).
+- `fase-WR1` = `main` + writers' room Akte I (opzet `AKTE1-WR.md`, scripts `js/talks1.js`, nog niet geïmporteerd).
 
 ## Bestanden (na de split)
 - `index.html` laadt `js/game.js`. `css/style.css` (huisstijl DDR × PS2). Geen emoji's.
@@ -122,7 +123,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Voorstel in `HOOFDLIJN-2.md` (projectkopie `claude/akte-hoofdlijn-2.md`): één nacht, één doos (1977/0412), één vraag (wie keek er naar jou?). Doel van de speler: houd het verhaal van nr. 9 in je eigen handen. Dienstbuch-tab „Nr. 9“ met vijf versies. Bogen voor Thomas, Katrin, Kessler, Fuchs, Gerd, het kind en Pohl. Elke Akte heeft één vraag, een midden en een climax; epiloog 1992 in de leeszaal. Elk hoofdmoment: aankomen → gesprek → handeling → gevolg. Gespreksmotor met portretten, bewegende tekst in kleuren per figuur, keuzes, een klok en *Notieren*.
 - **Besluiten Sam (8 dec)**: volgorde zoals hieronder; gesprekskeuzes moeten echte invloed hebben (zie *Keuzes met invloed*); portretten PS2-low-poly 3D. Kern uitgelegd. **Bevestigd**: Thomas' uitreis 1984, Gethsemanekirche 1989, speelbare epiloog 1992, tab „Nr. 9“.
 
-## D1 · gespreksmotor (8 dec, branch `fase-D1`, wacht op akkoord Sam voor `main`)
+## D1 · gespreksmotor (LIVE 9 dec, `main` 6b5b319, akkoord Sam)
 - `js/talk.js`: `talk(script, { ctx, done(key, eSum, said) })`, getoond in `#modal` met kind `talk` (alles wat op een open modal wacht, wacht ook hierop; de bot klikt `#nx` en `.ch`). Portretten: eigen kleine WebGLRenderer (120×150, pixelated), figuur uit `interiors.figure`, gecachet als dataURL, daarna weggegooid. Stijl per figuur in `STYLE` (kleur, beweging restless/sway/wave, tik-Hz, tempo; Pohl typemachineletter, Katrin klein). Tonen `calm/shake/whisper/cut` (cut = schok + stempel). Pauzes na leestekens. Klok → `silent`-knoop (zwijgen telt). Werkwoorden `VERB` (Notieren, Nachfragen, Schweigen, Drohen, Lügen, Melden). Regel met `note` → knop *Notieren* → `S.notes`; optie `bond` → `S.bond`; optie `e` telt op bij de eindkeuze.
 - Scripts in `js/talks.js` (`TALKS`): knopen met `lines`, `opts`, `clock`, `silent`, `go`, `end`; `if: S => …` op regels en opties. `end` = `key` van een keuze in het kaartje; het kaartje (`talk: "<id>"` in events.js/quest.js) draagt de gevolgen en het resultaatkaartje. Hook in `rules.js` `openEvent`.
 - Proefscènes: `midnight61` (thomas61: stay/rep/tried) en `lamp61` (t2gerd: take/no). Notebook in Dienstbuch *Your file › Notebook* (verschijnt zodra er iets genoteerd is). `tick()` in `audio.js`.
@@ -130,9 +131,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Test: `tools/bot/talk.mjs [pad]` (390×844, schermafdrukken in /tmp/d1, alle drie paden, geen fouten); `sync.sh` exporteert nu ook `openEvent`. Bot I/II/III 30/40 beurten.
 - Nog niet: rolwendingen (`ROLE_TWIST`) voegen bij een gesprek geen keuzes toe; geen eigen 3D-achtergrond per scène (het gesprek ligt over wat er net te zien is).
 
+## Writers' room Akte I, deel 1 (9 dec, branch `fase-WR1`)
+- `AKTE1-WR.md` (projectkopie `claude/akte-wr-akte1.md`): vraag/doel/climax, **twaalf momenten** (2 per maand, vraagt X1), de nacht met alle vier de kandidaten als getuigen (Katrin 23.10, Pohl 23.50, Gerd 00.20, Kessler 00.40, evt. Frau Riedel), sporen per kandidaat incl. typemachineproeven (scheve „e“ alleen bij de echte schrijver; Gerd typt niet), ontwerp tab **„Nr. 9“** (`S.nr9`, veld `nr9:{p,k,t}`), nieuwe scriptvelden (`ends`, `nr9`).
+- `js/talks1.js` (`TALKS1`): `line61`, `lunch61`, `moving61`, `hufeisen61`, `pool61` (momenten 1, 2, 4, 5, 6). Ronde 1 (5 agents), redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. Moment 3 = bestaande `midnight61`/`lamp61`.
+- Agents draaien als `general-purpose` (sonnet) met „lees `.claude/agents/ak-*.md` en volg dat“; kost ±80k tokens per agent.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
-0. ***25 metres* LIVE** (8 dec, `main` 7105fa8). **D1 gebouwd** (`fase-D1`).
-1. **VOLGENDE FASE: Hoofdlijn 2.0 in de writers' room**, te beginnen met Akte I: opzet → gesprekken in scriptformaat (`talks.js`) → redactie → historicus-pass. Tabblad „Nr. 9“ mee ontwerpen.
+0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I deel 1 (opzet + 1961) klaar op `fase-WR1`.
+1. **VOLGENDE FASE: writers' room Akte I, deel 2 (1962, momenten 7–12)** op `fase-WR1`: `gerd62`, `wedding62`, `padlock62`, `times62`, `night62` + `stairs62`, `report62` → ronde 1 → redacteur → historicus. Daarna Akte II en III (opzet + scripts), dan de epiloog.
 2. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.
 3. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
