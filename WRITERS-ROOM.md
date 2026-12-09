@@ -47,6 +47,7 @@ Stasi-simulator in de browser (iPhone eerst). Jij bent MfS-officier in de Kreisd
 ## Scriptformaat (zo wordt het gebouwd, `js/talks.js`)
 ```
 node: lines [{ who, t, tone: calm|shake|whisper|cut, note:{k,txt}, if }], opts [{ v: verb, t, say, go|end, e:{g,c,d,fam}, bond:{thomas:±1}, flag, if }], clock: s, silent: node
+ends: { key: { e, flag, bond, fx: S => …, r } }   (`fx` alleen op ends, niet op knopen of opties; keuzes onderweg = `flag` op de optie)
 ```
 Elk hoofdmoment heeft vier delen: aankomen (3D), gesprek, handeling (3D: volgen, zoeken, afluisteren, meten, afgeven), gevolg.
 
