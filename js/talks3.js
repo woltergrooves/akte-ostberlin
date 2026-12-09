@@ -565,7 +565,7 @@ export const TALKS3 = {
     nodes: {
       open: {
         lines: [
-          { who: "nar", t: "The landing, dark since Tuesday. Gerd on the stepladder, a torch in his teeth." },
+          { who: "nar", t: "The landing, dark since Tuesday. Gerd on the stepladder, a torch under his arm." },
           { who: "gerd", t: "Herr Pohl wrote to the KWV. Three pages, with carbons. I got the third." },
           { who: "nar", t: "He climbs down and opens the meter cupboard. Seven fuses, one of them new." },
           { who: "gerd", t: "Somebody's been in here. The Post never uses a separate fuse. I always do." },
@@ -582,7 +582,7 @@ export const TALKS3 = {
       torch: {
         lines: [
           { who: "nar", t: "You hold the torch. He works. Neither of you says anything for a long minute." },
-          { who: "gerd", t: "You're shaking the light. Hold it like you mean it." },
+          { who: "gerd", t: "You're shaking the light. Hold it where I'm working." },
         ], go: "fix",
       },
       socket: {
@@ -665,8 +665,8 @@ export const TALKS3 = {
           { who: "nar", t: "OPK „Assel“. Person concerned: you. Opened December 1987, Oberleutnant Fuchs." },
           { who: "nar", t: "Approved by Major Kessler. After his initials, in green, a question mark.",
             nr9: { p: "fuchs", k: "assel", t: "1987. OPK „Assel“, opened by Fuchs. Kessler approved it, with a question mark." } },
-          { who: "nar", t: "Grounds: ‘cf. IM „Fenster“, report of 16.9.62 (carbon)’. Stapled behind it: the carbon." },
-          { who: "nar", t: "Thin paper, gone brown at the edges. The third carbon. It ended up here.", tone: "cut" },
+          { who: "nar", t: "Grounds: ‘cf. IM „Fenster“ (then GI), report of 16.9.62’. Stapled behind: the carbon." },
+          { who: "nar", t: "Thin paper, gone brown at the edges. The third carbon.", tone: "cut" },
         ], go: "carbon",
       },
       carbon: {
@@ -674,12 +674,12 @@ export const TALKS3 = {
           { who: "nar", t: "‘23.10, a woman with a flask. 23.50, in the street, a man with a stopwatch.’" },
           { who: "nar", t: "‘00.20, stair light at number nine, eleven (11) seconds. 00.40, a man with a key.’" },
           { who: "nar", t: "‘23.20 the subject draws the curtain by hand. Photographs: to follow.’",
-            nr9: { p: "fifth", k: "fenster", t: "1962. IM „Fenster“: four visitors, one window, the curtain at 23.20. Pictures to follow." } },
+            nr9: { p: "fifth", k: "fenster", t: "1962. GI „Fenster“: four visitors, one window, the curtain at 23.20. Pictures to follow." } },
           { who: "nar", t: "Every ‘e’ in ‘Fenster’ sits a hair above the line.", if: nkeep("gerd"),
-            note: { k: "s62fenster", txt: "The carbon · IM „Fenster“, 16.9.62: every ‘e’ in ‘Fenster’ sits a hair above the line." } },
-          { who: "nar", t: "Every ‘e’ in ‘Fenster’ sits on the line. At the foot: ‘Reported orally.’", if: keep("gerd"),
-            note: { k: "s62fenster", txt: "The carbon · IM „Fenster“, 16.9.62: every ‘e’ in ‘Fenster’ sits on the line. ‘Reported orally.’" } },
-          { who: "nar", t: "Ten to two. Down the corridor, Frau Liebig's heels." },
+            note: { k: "s62fenster", txt: "The carbon · GI „Fenster“, 16.9.62: every ‘e’ in ‘Fenster’ sits a hair above the line." } },
+          { who: "nar", t: "Every ‘e’ in ‘Fenster’ sits on the line. Foot: ‘Source reported orally.’", if: keep("gerd"),
+            note: { k: "s62fenster", txt: "The carbon · GI „Fenster“, 16.9.62: every ‘e’ in ‘Fenster’ sits on the line. At the foot: ‘Source reported orally. Recorded: Ltn. [illegible].’" } },
+          { who: "nar", t: "Twenty to two. Down the corridor, Frau Liebig's heels." },
         ],
         clock: 14, silent: "late",
         opts: [
@@ -706,7 +706,7 @@ export const TALKS3 = {
   sister88: {
     cast: { fuchs: { n: "Fuchs", fig: "fig_burger", key: 0xf4f4f0 } },
     ends: {
-      sign:   { e: { g: 6, c: -10, fu: -20 }, flag: "kesslerBetrayed88", bond: { kessler: -3 }, r: "Two sentences, your signature. In September Kessler is moved to ‘special duties’. He keeps his office. He doesn't look at you in the corridor." },
+      sign:   { e: { g: 6, c: -10, fu: -20 }, flag: "kesslerBetrayed88", bond: { kessler: -3 }, r: "Two sentences, your signature. In September Kessler is placed ‘at disposal’. He keeps his office. His door stays shut." },
       refuse: { e: { c: 6, fu: 20 }, flag: "kesslerShielded88", r: "Fuchs folds the blank sheet in four and puts it in his breast pocket. ‘Chapter five, then,’ he says. ‘I did so want to stop at four.’" },
       lapse:  { e: { c: 2, fu: 15 }, flag: "kesslerShielded88", r: "You don't sign. You don't ring. On Monday there is a sheet in Fuchs's machine headed ‘Chapter five’." },
       warn:   { e: { d: 8, fu: 10 }, flag: "kesslerWarned88", bond: { kessler: 2 }, r: "That night you ring Kessler from a phone box. He listens, then says: ‘The Nordhäuser is low.’ In August Gisela stops coming over." },
@@ -723,8 +723,8 @@ export const TALKS3 = {
           { who: "fuchs", t: "Her folder turned up in my review. And a slip with your name. Declined.", if: F("debtRefused87") },
           { who: "fuchs", t: "Four pages vanished. Crossings keep copies. So, I suspect, do you.", if: F("debtCopy87") },
           { who: "fuchs", t: "And a parcel for Spandau, 1976. Somebody carried it. I wonder who.", if: F("kesslerParcel") },
-          { who: "fuchs", t: "Form fourteen. Two (2) sentences. ‘Contact not reported. I was aware.’" },
-          { who: "fuchs", t: "He goes quietly. You keep your district. Everyone keeps something." },
+          { who: "fuchs", t: "Form fourteen. Two sentences. ‘Contact not reported. I was aware.’" },
+          { who: "fuchs", t: "He goes quietly. You keep your district." },
         ],
         clock: 16, silent: "duck",
         opts: [
@@ -775,8 +775,8 @@ export const TALKS3 = {
       pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 },
     },
     ends: {
-      signed:  { e: { g: 6, c: -10, fu: -20 }, fx: S => { (S.tunnel ||= {}).v6 = "signed"; }, r: "You sign under a figure you know is false. On the radio that night: 98.85 per cent yes. Fuchs shakes your hand. The box goes back to Abteilung XII." },
-      present: { e: { g: 3, c: -6, fu: -10 }, fx: S => { (S.tunnel ||= {}).v6 = "signed"; }, r: "Fuchs signs for you, with your own pen, and writes ‘present’ after your name. On the radio that night: 98.85 per cent yes." },
+      signed:  { e: { g: 6, c: -10, fu: -20 }, fx: S => { (S.tunnel ||= {}).v6 = "signed"; }, r: "You sign under a figure you know is false. On the radio next morning: 98.85 per cent yes. Fuchs shakes your hand. The box goes back to Abteilung XII." },
+      present: { e: { g: 3, c: -6, fu: -10 }, fx: S => { (S.tunnel ||= {}).v6 = "signed"; }, r: "Fuchs signs for you, with your own pen, and writes ‘present’ after your name. On the radio next morning: 98.85 per cent yes." },
       true:    { e: { g: -6, c: 8, d: 12, fu: 25 }, fx: S => { (S.tunnel ||= {}).v6 = "true"; }, r: "You cross out his figure and write the real one, in capitals. Fuchs folds the form without a word. In June the box is sent to Hauptabteilung IX." },
       dirt:    { e: { c: -2, d: 4, fu: -30 }, fx: S => { (S.tunnel ||= {}).v6 = "dirt"; }, r: "Fuchs reads it twice. Then he signs the form himself. Neither of you mentions the box again." },
     },
@@ -785,10 +785,10 @@ export const TALKS3 = {
       open: {
         lines: [
           { who: "nar", t: "7 May. The gym of the EOS, after six. Ballot slips in piles on the vaulting box." },
-          { who: "nar", t: "Along the wall bars, people from the Zion parish, watching. Some with notebooks." },
+          { who: "nar", t: "Along the wall bars, people from the parish, watching. Some with notebooks." },
           { who: "pohl", t: "Ninety-seven against. The 46 was late, so I counted twice. I had the time." },
           { who: "pohl", t: "The church people counted too. Our figures agree. That's never happened before." },
-          { who: "nar", t: "At the door, Fuchs, with the district form. It is dated 8 May. The figures are typed." },
+          { who: "nar", t: "At the door, Fuchs, with a situation report dated 8 May. The figures are typed in." },
           { who: "fuchs", t: "Sign, and box 1977/0412 goes back to the archive. For good. My word." },
         ],
         clock: 16, silent: "present",
@@ -820,7 +820,7 @@ export const TALKS3 = {
       },
       true: {
         lines: [
-          { who: "nar", t: "You cross out the typed figure. ‘97’, in capitals, which numbers don't have." },
+          { who: "nar", t: "You cross out the typed figure. ‘97’, in capitals." },
           { who: "pohl", t: "I shall make a carbon of that.", tone: "calm" },
         ], end: "true",
       },
@@ -839,13 +839,13 @@ export const TALKS3 = {
     ends: {
       found: { e: { fam: 4, c: -2 }, fx: S => { (S.tunnel ||= {}).jens89 = "found"; }, r: "You show your card to a Vopo you don't know. He lets you through without a word. Half the street sees the card. Jens sees it too." },
       stood: { e: { c: 8, d: 12, fu: 15 }, flag: "stood89", fx: S => { (S.tunnel ||= {}).jens89 = "stood"; }, r: "You stand next to your son with a candle you didn't buy, until the lorries come. Across the street, under a lamp, someone in a good coat writes something down." },
-      taken: { e: { g: 2, fam: -6 }, fx: S => { (S.tunnel ||= {}).jens89 = "taken"; }, r: "They take him with the others. At seven in the morning one telephone call, your name on it, and he is home. He doesn't ask who rang. He knows." },
+      taken: { e: { g: 2, fam: -6 }, fx: S => { (S.tunnel ||= {}).jens89 = "taken"; }, r: "They take him with the others. At seven one call, your name on it, and Jens is out ahead of the rest. He doesn't ask who rang. He knows." },
     },
     start: "home",
     nodes: {
       home: {
         lines: [
-          { who: "nar", t: "7 October. Republic Day. Fireworks over the Palast. Jens's bed is made." },
+          { who: "nar", t: "7 October. Republic Day. Flags on every balcony. Jens's bed is made." },
           { who: "katrin", t: "He went out at six. He said, to see. He took the bicycle lamp." },
           { who: "katrin", t: "His class knows what you do. Since the drawing.", if: F("essayTruth") },
           { who: "katrin", t: "He still thinks you study traffic. There's a lot of traffic tonight.", if: F("essayCover") },
@@ -860,7 +860,7 @@ export const TALKS3 = {
           { who: "nar", t: "{N} is on the church steps, a candle in a jam jar. {N} sees you, and says nothing.",
             if: S => kidOf(S) !== "peterW",
             nr9: { p: "child", k: "candles", t: "1989. {N} on the steps of the Gethsemanekirche, with a candle. Saw you." } },
-          { who: "nar", t: "{N} lifts the jar an inch. A greeting, or a warning.", if: S => kidOf(S) !== "peterW" && S.tunnel?.kid3 === "told" },
+          { who: "nar", t: "{N} lifts the jar an inch.", if: S => kidOf(S) !== "peterW" && S.tunnel?.kid3 === "told" },
           { who: "nar", t: "Thomas, by the railings, has Jens by the collar and a candle in his other hand.",
             if: S => S.flags?.thomasKept84 || S.flags?.thomasWait84 },
           { who: "thomas", t: "He's yours, I think. He has your way of standing where he can see.",
@@ -936,7 +936,7 @@ export const TALKS3 = {
           { who: "fuchs", t: "I've reached K. Kessler would appreciate that. He liked order." },
           { who: "fuchs", t: "Candles suit you. I wrote it down on the seventh. Then I fed it in.", if: F("stood89") },
           { who: "fuchs", t: "Destruction is minuted, in triplicate. The minutes are not for destroying." },
-          { who: "fuchs", t: "My thesis went through at nine. Chapter four took eleven minutes. It jammed twice.",
+          { who: "fuchs", t: "My thesis went through at nine. Chapter four took eleven minutes. It jammed once.",
             nr9: { p: "fuchs", k: "shred", t: "1989. Fuchs at the shredder, alphabetical. Chapter four took eleven minutes." } },
           { who: "fuchs", t: "It isn't over, Genosse. It's being filed. Somebody will need careful people." },
           { who: "fuchs", t: "Is that your box? Give it here. It's quicker with two." },
@@ -987,7 +987,7 @@ export const TALKS3 = {
   // ── 14 · zaterdagavond 4 november 1989 · jouw deur · de schrijver (bestaand `v7home`) ──
   // Vier varianten (S.own.keeper). Kessler belt vanaf de datsja.
   // S.own.guess (de tegel die de speler in Side by side aantikte): optie *Say the name.* Goed = bond +1 met de schrijver;
-  // fout = de beschuldigde hoort het (bond −2 met die persoon). Elke tak vult de vijfde pagina van nr. 9.
+  // fout = de beschuldigde hoort het (bond −2 met die persoon). Elke tak zet iets op de vijfde pagina van nr. 9 (named/wrong: via de regel van de schrijver in `name`/`wrong`).
   door89: {
     cast: {
       katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
@@ -997,16 +997,16 @@ export const TALKS3 = {
     },
     ends: {
       quiet: { e: { fam: 1 }, fx: S => { (S.tunnel ||= {}).reveal89 = "quiet"; }, r: "You say nothing. The landing light clicks off. You count to eleven before you move." },
-      asked: { e: { d: 2 }, fx: S => { (S.tunnel ||= {}).reveal89 = "asked"; }, r: "One question, one answer. The rest stays where it is. Some of it will be in a reading room in three years. Some of it won't." },
+      asked: { e: { d: 2 }, fx: S => { (S.tunnel ||= {}).reveal89 = "asked"; }, r: "One question, one answer. The rest stays where it is." },
       all:   { e: { c: 4, d: 4 }, flag: "heardAll89", fx: S => { (S.tunnel ||= {}).reveal89 = "all"; }, r: "It takes until two. The kettle is filled twice. Nobody writes anything down." },
-      named: { e: { c: 2, d: 6 }, flag: "namedWriter89", fx: S => { const k = S.own?.keeper; (S.tunnel ||= {}).reveal89 = "named"; (S.bond ||= {})[k] = (S.bond[k] || 0) + 1; }, r: "You said it first. Somehow that makes it easier for both of you, and worse." },
-      wrong: { e: { fam: -2, d: 2 }, flag: "wrongWriter89", fx: S => { const g = S.own?.guess; (S.tunnel ||= {}).reveal89 = "wrong"; if (g) (S.bond ||= {})[g] = (S.bond[g] || 0) - 2; }, r: "The name you had laid beside the carbon was the wrong one. You had told no one. Somehow, by Monday, they know." },
+      named: { e: { c: 2, d: 6 }, flag: "namedWriter89", fx: S => { const k = S.own?.keeper; (S.tunnel ||= {}).reveal89 = "named"; (S.bond ||= {})[k] = (S.bond[k] || 0) + 1; }, r: "You said it first. Nobody has to say it twice." },
+      wrong: { e: { fam: -2, d: 2 }, flag: "wrongWriter89", fx: S => { const g = S.own?.guess; (S.tunnel ||= {}).reveal89 = "wrong"; if (g) (S.bond ||= {})[g] = (S.bond[g] || 0) - 2; }, r: "You said it aloud on a landing. By Monday the wrong person has heard." },
     },
     start: "door",
     nodes: {
       door: {
         lines: [
-          { who: "nar", t: "On the mat, a postcard with a West German stamp: ‘Sand still weighs 1.6 tonnes. — T.’", if: F("thomasGone84") },
+          { who: "nar", t: "A postcard on the mat, West German stamp: ‘Sand still weighs one point six tonnes. — T.’", if: F("thomasGone84") },
           // Pohl
           { who: "nar", t: "Herr Pohl on the landing, with a shoebox tied with string.", if: keep("pohl") },
           { who: "pohl", t: "Somebody should have these who isn't them. Twenty-seven years. All carbons.", if: keep("pohl") },
@@ -1060,6 +1060,8 @@ export const TALKS3 = {
           { who: "nar", t: "Gerd waits, then goes down at an ordinary pace. At the door he turns, and doesn't.", if: keep("gerd") },
           { who: "kessler", t: "Quite right. Not on the telephone. Good night.", if: keep("kessler") },
           { who: "nar", t: "You drink the tea. It's very good tea. She has always made very good tea.", if: keep("katrin") },
+          { who: "nar", t: "You asked nothing. The fifth page stays as it was.",
+            nr9: { p: "fifth", k: "silent", t: "1989. You asked nothing." } },
         ], end: "quiet",
       },
       why: {

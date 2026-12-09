@@ -86,3 +86,8 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Universität Potsdam, „MfS-Juristische Hochschule: Studiengänge“ (Direkt-/Fernstudium, Diplomarbeit, rang bij diploma): https://www.uni-potsdam.de/de/standortgeschichte-golm/mfs-juristische-hochschule/studiengaenge
 - GHDI, „Ausreisen sorgen für Unruhen in der Partei, 14. März 1984“ (uitreisgolf voorjaar 1984): https://germanhistorydocs.org/de/zwei-deutsche-staaten-1961-1989/ausreisen-sorgen-fuer-unruhen-in-der-partei-14-maerz-1984
 - Wikipedia, „Cabinet (cigarette)“ (merk sinds 1972): https://en.wikipedia.org/wiki/Cabinet_(cigarette)
+
+## Writers' room Akte III, deel 2 (talks3.js, 1988–89)
+- bpb, Deutschland-Chronik „7. Mai 1989“ (Kommunalwahl, 98,85 %, kerkelijke waarnemers): https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132204/7-mai-1989/
+- Berliner Zeitung, „7. und 8. Oktober 1989 in Ost-Berlin: ein letztes Mal wird Protest gewaltsam beendet“ (Gethsemanekirche, Zuführungen, vrijlating 9 okt.): https://www.berliner-zeitung.de/article/7-und-8-oktober-1989-in-ost-berlin-ein-letztes-mal-wird-protest-gewaltsam-beendet-1362459
+- bpb, „Der 15. Januar 1990 – ein Stasi-Erfolg“ (aktenvernietiging vanaf eind oktober 1989): https://www.bpb.de/themen/deutsche-teilung/stasi/219937/der-15-januar-1990-ein-stasi-erfolg/
