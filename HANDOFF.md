@@ -5,6 +5,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 ## Project
 - Stasi-simulator in de browser: three.js r160 via importmap, ES-modules, geen build-stap.
 - Repo: `woltergrooves/akte-ostberlin`. `main` is altijd speelbaar. Roadmap: `ROADMAP.md` en `BRONNEN.md` in de repo (projectkopieën `claude/akte-roadmap.md`, `claude/akte-bronnen.md`).
+- Writers' room: `WRITERS-ROOM.md`, Akte I `AKTE1-WR.md`, **Akte II `AKTE2-WR.md`** (projectkopieën `claude/akte-wr-akte1.md`, `claude/akte-wr-akte2.md`).
 - Richting en regels: `claude/akte-visie.md`, `claude/akte-schrijfbijbel.md`, hoofdlijn Akte I `claude/akte-tunnel-akte1.md`, bronnen `claude/akte-bronnen.md`. Wensen Sam: `claude/akte-hoofdlijn.md`. **Fundament-plan met besluiten Sam: `claude/akte-fundament.md`.** Oud verhaaloverzicht: `claude/akte-verhaal.md`.
 - Speelbare versie: **Vercel, alleen de hoofdlink (productie)** https://akte-ostberlin.vercel.app. Project `akte-ostberlin` (id `prj_0t8lqbjU0Qoo5AbMBypBQmhW0OS1`, team `team_9sTfW7elg4plHXQQzq2Vij2Q`), gekoppeld aan de repo. Elke push naar `main` deployt naar productie; geen previews, geen artifacts. `.vercelignore` sluit `tools/` en `.md` uit.
 - Na de push met de Vercel-tools (list_deployments) controleren dat productie `READY` is; alleen de hoofdlink geven.
@@ -141,9 +142,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Nieuw veld `wit` (getuige van de nacht) in `ends`; Gerd komt via het licht om 00.20 op de lijst. Rapportversie via vlaggen `rep62t`/`rep62f`.
 - Agent-types `ak-*` staan in de sessielijst zodra de repo met `register_repo_root` is geregistreerd; anders `general-purpose` met het agent-bestand. Kosten: ±70–85k tokens per agent in ronde 1, redacteur ±30k, historicus ±50k.
 
+## Writers' room Akte II, deel 1 (9 dec, branch `fase-WR1`)
+- `AKTE2-WR.md` (projectkopie `claude/akte-wr-akte2.md`): vraag „What have you done?“, doel, midden *Turbine*, climax Alexanderplatz 7-10-1977, haak doos 1977/0412 + Fuchs; **twaalf momenten** (2 per maand, X1); **de foto's** (envelop 17.9.62 in Kessler's la: jij aan het raam van flat 3, van de straat genomen; scheve „e“ op de envelop tenzij Gerd); sporen per kandidaat in Akte II; Nr. 9 in Akte II.
+- `js/talks2.js` (`TALKS2`), 1976: `counter76`, `iron76`, `drawer76`, `spandau76`, `list76`, `tenth76` (momenten 1–6). Ronde 1 (5 agents), redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. Details: `AKTE2-WR.md` → *Status*.
+- Agent-types `ak-*` werken na `register_repo_root` direct (redacteur ±40k, historicus ±50k, ronde 1 ±70–80k per agent).
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
-0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I **compleet** (deel 1 + 2) op `fase-WR1`.
-1. **VOLGENDE FASE: writers' room Akte II (1976–77), opzet + scripts** op `fase-WR1`: eerst `AKTE2-WR.md` (vraag/doel/climax, momenten, sporen van de schrijver in Akte II, archiefdoos 1977/0412, Fuchs houdt de deur open, het kind vraagt 1976), dan `js/talks2.js` → ronde 1 → redacteur → historicus. Daarna Akte III en de epiloog.
+0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I **compleet** op `fase-WR1` (in `main`). Akte II deel 1 (1976, momenten 1–6) op `fase-WR1`.
+1. **VOLGENDE FASE: writers' room Akte II deel 2 (momenten 7–12)** op `fase-WR1`: `turbine76` (midden), `wiring76` (Gerd), `bench77` (het kind), `pohl77` (Eingaben, ordner 1962), `alex77` (climax, per kind-variant), `box77` (Kessler + Fuchs, haak). Opzet staat in `AKTE2-WR.md`. Dan ronde 1 → redacteur → historicus. Daarna Akte III en de epiloog.
 2. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.
 3. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

@@ -36,7 +36,7 @@ Stasi-simulator in de browser (iPhone eerst). Jij bent MfS-officier in de Kreisd
 ## Taal en tijd
 - Engels met Britse spelling. Dialoog tussen ‘enkele krullen’, decknamen tussen „Duitse“ aanhalingstekens. Duits alleen voor periodetermen en echte citaten. Geen Duits dat als Nederlands leest. Geen modern Engels (okay, reach out, trauma, process).
 - Akte I: **GI**, nooit IM; NVA-grens vanaf 15-9-1961, in Oost-Berlijn tot aug. 1962 de Bereitschaftspolizei; Westmark/Ostmark (geen MDN); HO, Konsum; geen Intershop vóór dec. 1962; geen Kaufhalle; RIAS, SFB, ND; zwarte W48-telefoon.
-- Akte II: IM/IMS/GMS; Intershop; nog geen Forumcheques (pas 1979); DT64; W63. Akte III: IM/IMB; Forumcheques, Exquisit; *Sputnik* tot nov. 1988; SM-70 weg eind 1984.
+- Akte II: IM/IMS/GMS; Intershop; nog geen Forumcheques (pas 1979); Berliner Rundfunk (DT64 pas 1986 een eigen zender); W63; ORWO (foto's uit 1962: Wolfen). Akte III: IM/IMB; Forumcheques, Exquisit; *Sputnik* tot nov. 1988; SM-70 weg eind 1984.
 
 ## Regels voor tekst
 - Toon, vertel niet. Eén concreet ding per scène. **Humor komt uit het systeem, nooit uit de slachtoffers.** Ernst zonder melodrama. Wat níet gezegd wordt, telt. Echte slachtoffers alleen als nieuws of herinnering, zonder grap en zonder keuze over hun lot.
