@@ -5,7 +5,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 ## Project
 - Stasi-simulator in de browser: three.js r160 via importmap, ES-modules, geen build-stap.
 - Repo: `woltergrooves/akte-ostberlin`. `main` is altijd speelbaar. Roadmap: `ROADMAP.md` en `BRONNEN.md` in de repo (projectkopieën `claude/akte-roadmap.md`, `claude/akte-bronnen.md`).
-- Writers' room: `WRITERS-ROOM.md`, Akte I `AKTE1-WR.md`, **Akte II `AKTE2-WR.md`** (projectkopieën `claude/akte-wr-akte1.md`, `claude/akte-wr-akte2.md`).
+- Writers' room: `WRITERS-ROOM.md`, Akte I `AKTE1-WR.md`, Akte II `AKTE2-WR.md`, **Akte III `AKTE3-WR.md`** (projectkopieën `claude/akte-wr-akte1.md`, `-akte2.md`, `-akte3.md`).
 - Richting en regels: `claude/akte-visie.md`, `claude/akte-schrijfbijbel.md`, hoofdlijn Akte I `claude/akte-tunnel-akte1.md`, bronnen `claude/akte-bronnen.md`. Wensen Sam: `claude/akte-hoofdlijn.md`. **Fundament-plan met besluiten Sam: `claude/akte-fundament.md`.** Oud verhaaloverzicht: `claude/akte-verhaal.md`.
 - Speelbare versie: **Vercel, alleen de hoofdlink (productie)** https://akte-ostberlin.vercel.app. Project `akte-ostberlin` (id `prj_0t8lqbjU0Qoo5AbMBypBQmhW0OS1`, team `team_9sTfW7elg4plHXQQzq2Vij2Q`), gekoppeld aan de repo. Elke push naar `main` deployt naar productie; geen previews, geen artifacts. `.vercelignore` sluit `tools/` en `.md` uit.
 - Na de push met de Vercel-tools (list_deployments) controleren dat productie `READY` is; alleen de hoofdlink geven.
@@ -147,9 +147,13 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `js/talks2.js` (`TALKS2`), 1976: `counter76`, `iron76`, `drawer76`, `spandau76`, `list76`, `tenth76` (momenten 1–6). **Deel 2 (9 dec)**: `turbine76`, `wiring76`, `bench77`, `pohl77`, `alex77`, `box77` (7–12). **Akte II compleet.** Ronde 1 (5 agents), redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. Details: `AKTE2-WR.md` → *Status*.
 - Agent-types `ak-*` werken na `register_repo_root` direct (redacteur ±40k, historicus ±50k, ronde 1 ±70–80k per agent).
 
+## Writers' room Akte III, deel 1 (9 dec, branch `fase-WR1`)
+- `AKTE3-WR.md` (projectkopie `claude/akte-wr-akte3.md`): vraag „Who is watching you?“, doel (Fuchs overleven, de schrijver vinden), **veertien momenten** in acht maanden (twee climaxen), **IM „Fenster“**: de derde doorslag van 16.9.62 op het opdrachtblad van OPK „Assel“ (moment 9); proeven naast elkaar: Erika (2), Optima (6), Olympia (7), alle drie schoon = Gerd. Jens' detail in moment 2 hoort bij de getuige-schrijver.
+- `js/talks3.js` (`TALKS3`), deel 1: `return83`, `drawing83`, `exit84`, `thesis84`, `chair87`, `debt87`, `socket88` (momenten 1–7). Ronde 1 (5 agents), redacteur en historicus verwerkt; bronnen in `BRONNEN.md`. Details: `AKTE3-WR.md` → *Status*.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
-0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I compleet (in `main`). **Writers' room Akte II compleet** op `fase-WR1` (nog niet in `main`; alleen tekstbestanden, niets zichtbaar).
-1. **VOLGENDE FASE: writers' room Akte III (1983–89), opzet + scripts** op `fase-WR1`: eerst `AKTE3-WR.md` (vraag „Who is watching you?“, doel: Fuchs overleven en de schrijver vinden; momenten zoals Potsdam 1983, Fuchs' scriptie 1984 (`fuchsSaw77`, `report62Kept`), Thomas' uitreis 1984 (`thomasPlan`/`thomasLeave`…), Kessler roept zijn schuld in, Abteilung 26 (1988, `gerdWired76`), Fuchs gebruikt Kessler's zus, mei 1989, Gethsemanekirche 7-10-1989, shredders nov. 1989 + de schrijver aan je deur; de jacht op de schrijver: notities naast elkaar, de scheve „e“), dan `js/talks3.js` in twee delen → ronde 1 → redacteur → historicus. Daarna de epiloog 1992.
+0. ***25 metres* LIVE**. **D1 LIVE** (9 dec). Writers' room Akte I compleet (in `main`). **Writers' room Akte II compleet** en **Akte III deel 1** op `fase-WR1` (nog niet in `main`; alleen tekstbestanden, niets zichtbaar).
+1. **VOLGENDE FASE: writers' room Akte III, deel 2** op `fase-WR1`: `js/talks3.js` momenten 8–14 (`fuse88` Gerd, `liebig88` Abt. 26 + de doorslag van IM „Fenster“ (midden), `sister88` Fuchs en Kessler's zus, `tally89` met Pohl in het stembureau, `candles89` Gethsemanekirche 7-10-1989 (Jens weg; `essay*` terug), `shred89` Kessler weg + Fuchs aan de shredder, `door89` de schrijver in vier varianten met de vijfde versie van nr. 9) → ronde 1 → redacteur → historicus. Opzet en open draden in `AKTE3-WR.md`. Daarna de epiloog 1992.
 2. **X1 · dagen in de maand** (tijdmodel), opzet eerst als `X1-OPZET.md`.
 3. Akte I opnieuw bouwen als proefstuk, dan II, III en de epiloog. *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
