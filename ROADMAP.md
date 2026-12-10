@@ -48,7 +48,8 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 - [x] **Writers' room — compleet (9 dec, branch `fase-WR1`)**: hoofdlijn 2.0 als gesprekken in scriptformaat, met agent-team (`.claude/agents/ak-*`, briefing `WRITERS-ROOM.md`). Akte I (`AKTE1-WR.md`, `js/talks1.js`, 12 momenten), Akte II (`AKTE2-WR.md`, `js/talks2.js`, 12), Akte III (`AKTE3-WR.md`, `js/talks3.js`, 14), epiloog 1992 *The Reading Room* (`EPILOOG-WR.md`, `js/talks92.js`, 8 momenten: formulier, Thomas, het kind, Katrin, Fuchs, je eigen dossier, Spandau, de vijfde versie + Jens). Alleen tekst, nog niet geïmporteerd; bouwen na X1.
 - [x] **N9 (9 dec, `fase-N9`)**: tabblad „Nr. 9“ in het Dienstbuch (zes pagina's + getuigenlijst) en de scriptvelden `ends`, `nr9`, `wit`, `ask` in `talk.js`. Test `tools/bot/nr9.mjs`.
 - [x] **B1 · Akte I gebouwd (10 dec, branch `fase-B1`, nog niet in `main`)**: B1a 1961, B1b 1962 (bruiloft, hangslot, tijden, de nacht met vier bezoekers + getuigen, trap, rapport), **B1c** gesprekken op hun plek (`js/scene.js`: thuis = flat, kantoor, plek = straat, eigen kamers via `op`-interieur), **dagplan** (wens Sam 10 dec: geen lege dagen, niet alles in de ochtend; `dienstbuch.js` `dayPlan`/`nextPlan`).
-- [ ] **B1d**: Akte I helemaal testen (bot met `PLAN=1`), akkoord Sam → `main`. Daarna **B2** Akte II (`talks2.js`), **B3** Akte III (`talks3.js`), **B4** epiloog (`talks92.js` + eindscherm).
+- [x] **B2 · Akte II als gesprekken (10 dec, `fase-B1`)**: `talks2.js` in de kaartjes, nieuw *Eingaben* (`u5b`).
+- [ ] **B1d**: Akte I + II helemaal testen (bot met `PLAN=1`), akkoord Sam → `main`. Daarna **B3** Akte III (`talks3.js`), **B4** epiloog (`talks92.js` + eindscherm).
 - [ ] Eindscherm uit `S.tunnel.e92` + `told92` (vervangt de vaste regels in `ending.js`): bij de bouw van de epiloog.
 
 ## Volgorde (besluit 8 dec, de logische route)

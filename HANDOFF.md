@@ -24,7 +24,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-D1` = in `main` (9 dec, live, `main` 6b5b319, Vercel READY).
 - `fase-WR1` = helemaal in `main` (9 dec avond, `main` 8ed3765, Vercel READY; Akte II, III, epiloog erbij, nog niet geïmporteerd).
 - `fase-N9` = in `main` (10 dec, LIVE, `main` a4cd4e9).
-- `fase-B1` = B1a + B1b + B1c + dagplan, nog niet in `main`.
+- `fase-B1` = B1a + B1b + B1c + dagplan + B2 (Akte II), nog niet in `main`.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -210,11 +210,18 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Eigen kamers via het `op`-interieur met figuren: `t4b` Standesamt (`office` + Katrin/Pohl/Kessler), `t5pad` kelder (`cellar` + Herta), `t6stairs` trappenhuis (`stairs`). `enterInterior(kind, bid, extra)`.
 - Test: `IDS=… QID=kaart:vorgang:stap,… node tools/bot/b1.mjs` maakt `<id>-talk.png` (achtergrond) en logt de modus.
 
-- **Volgende: B1d** = Akte I helemaal testen met `PLAN=1`, dan Sam om akkoord vragen voor `main`. Daarna **B2** (Akte II: `talks2.js` importeren, twaalf momenten op de kalender, zelfde patroon als B1).
+
+## B2 · Akte II als gesprekken (10 dec, branch `fase-B1`)
+- `rules.js`: `TALKS` + `talks2.js`; vanaf Akte II krijgt elk gesprek standaard-ctx `{N}` (kind), `{D}` (de dode), `{R}` (rang). `talk.js`: cast-`fig` mag een functie van S zijn, cast-`n` krijgt ctx (`{N}`).
+- Kaartjes met `talk` + keys: `u1` counter76 (lie/file/meet), `u1home` iron76 (told/work; lied/asked uit `ends`), `u2` drawer76 (copy/back/ask; photo/caught uit `ends`), `spandau` spandau76 (leave/look/report), `u3list` list76, `u3thomas` tenth76 (off/deal/truth), `u4` turbine76 (plan/soft/recuse/leave), `u4gerd` wiring76 (in/out), `u5` bench77, `u6monika/sabine/peterE/peterW` alex77 (elk eind zet `tunnel.kidEnd`; nieuw eind `signed` met regel in `turn.js`), `u6box` box77. **Nieuw `u5b`** *Eingaben* (za 20-8-77 avond, Pohls flat, pohl77). `tel` (1976) bleef als zijmissie staan.
+- Test: `CH=2 IDS=… QID=… PRE='js' node tools/bot/b1.mjs [pad]` (alle drie paden + alle vier kinderen, geen fouten). Let op: QID zet per kaart de Vorgang-stap; één Vorgang niet twee keer noemen.
+- Bot: draai er één tegelijk (twee parallel = te traag, timeout). Akte I ±25 min met `PLAN=1`.
+- **B1d getest (10 dec)**: bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1` Akte I (6 beurten, ±25 min) en Akte II (6 beurten, ±17 min) helemaal door: alle hoofdmissies klaar, geen fouten. Bot-fix: de PLAN-tak roept `guideTop().go()` aan (niet de oude `coachStep`).
+- **Volgende: akkoord Sam** om `fase-B1` naar `main` te zetten (ff-only, push, Vercel READY). Daarna Daarna **B3** (Akte III: `talks3.js`, veertien momenten) en **B4** (epiloog + eindscherm).
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
-3. **VOLGENDE FASE: B1d → B2** (B1a/b/c + dagplan klaar op `fase-B1`; B1d = testen + akkoord Sam voor `main`; B2 = Akte II). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
+3. **VOLGENDE FASE: akkoord Sam voor `main`, dan B3** (B1a/b/c + dagplan + B2 klaar op `fase-B1`; B1d = testen + akkoord Sam voor `main`; B3 = Akte III). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

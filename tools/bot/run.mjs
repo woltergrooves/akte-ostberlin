@@ -38,8 +38,8 @@ while (steps++ < 2500) {
   const top = st.top; const key = top ? top.kind + "|" + top.text + "|" + st.t : "none";
   if (key === last) same++; else { same = 0; last = key; }
   // X2a: PLAN=1 speelt de routine van het dagplan (strook „free“) in plaats van de dag te beëindigen
-  if (process.env.PLAN === "1" && top && top.kind === "free" && await pg.evaluate(() => __akg.clock.clockOn())) { plans++; await pg.evaluate(() => { __akg.coach.go(); __akg.closeSheet(); }); await pg.waitForTimeout(120); continue; }
-  if (top && top.kind === "quest" && process.env.SKIPSIDE === "1" && top.text.includes("Nebenvorgang") && await pg.evaluate(() => __akg.clock.clockOn())) { log.push(`t${st.t} skipside`); await pg.evaluate(id => { const P = __akg.S.day.plan; if (P) P.items.forEach(i => { if (i.id === id) i.done = true; }); __akg.S.track = null; }, top.id); continue; }
+  if (process.env.PLAN === "1" && top && top.kind === "free" && await pg.evaluate(() => __akg.clock.clockOn())) { plans++; await pg.evaluate(() => { const g = __akg.guideTop(); if (g && g.go) g.go(); __akg.closeSheet(); }); await pg.waitForTimeout(120); continue; }
+  if (top && top.kind === "quest" && process.env.SKIPSIDE === "1" && top.text.includes("Nebenvorgang") && await pg.evaluate(() => __akg.clock.clockOn())) { log.push(`t${st.t} skipside`); await pg.evaluate(id => { const P = __akg.S.day.plan; if (P) P.items.forEach(i => { if (i.id === id) i.done = true; }); __akg.S.track = null; __akg.updateCoach(); }, top.id); continue; }
   if (process.env.DAYS === "1" && (!top || top.kind === "end" || top.kind === "free") && await pg.evaluate(() => __akg.clock.clockOn() && !__akg.clock.lastDay())) { days++; await pg.evaluate(() => __akg.endDay()); await pg.waitForTimeout(80); continue; }
   if (!top || top.kind === "end" || (top.kind === "free" && !KEEP)) { log.push(`t${st.t} end`); await pg.evaluate(() => __akg.endTurn()); await pg.waitForTimeout(80); continue; }
   if (top.kind === "free") { await pg.evaluate(() => __akg.endTurn()); continue; }
