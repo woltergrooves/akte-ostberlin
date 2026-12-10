@@ -32,7 +32,7 @@ export const TALKS92 = {
       jens: { n: "Jens", fig: "fig_burger", teen: true, key: 0xc8e6c9 },
     },
     ends: {
-      applied: { e: { c: 2 }, fx: S => { (S.tunnel ||= {}).own92 = "applied"; }, r: "Field nine, ‘Former employer’. You write it out in full. It doesn't fit. You use the margin." },
+      applied: { e: { c: 2 }, fx: S => { (S.tunnel ||= {}).own92 = "applied"; }, r: "Under ‘Remarks’ you write out the Ministry's name in full. It doesn't fit. You use the margin." },
       not:     { e: { c: -1 }, fx: S => { (S.tunnel ||= {}).own92 = "not"; }, r: "The form goes in the drawer with the warranty for the fridge. Katrin posts hers on the way to work." },
       katrin:  { e: { fam: 1 }, fx: S => { (S.tunnel ||= {}).own92 = "katrin"; }, r: "You sign where her pencil cross is. She posts it on her way to work. You never see what she wrote under ‘Reason’." },
     },

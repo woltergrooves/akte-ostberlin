@@ -8,13 +8,13 @@ import { ENDINGS, P, S, addEnding, clearSave, endings, esc, medal, obj, rank, sk
 import { KID, kidOf } from "./quest.js";
 
 // B4: wat er tussen november 1989 en januari 1992 gebeurde (tussenstuk naar de epiloog). Eerder stond dit op het eindscherm.
-const filesTxt = F => F.shred ? "On 15 January 1990 citizens storm the headquarters on Normannenstraße. They find thousands of sacks of shredded paper. Your sacks are among them."
+const filesTxt = F => F.shred ? "On 15 January 1990 citizens storm the headquarters on Normannenstraße. Behind the doors: shredders, still warm, and sacks of torn paper. Yours among them."
   : F.keep ? "On 15 January 1990 citizens storm the headquarters. Your cupboard is intact. Everything in it is about to become readable."
     : F.walk ? "While you stood at Bornholmer Straße, your colleagues shredded half the night. Your files were still there when the citizens came in, in January 1990."
       : "";
 export function fallLines(S) {
   const F = S.flags || {}, L = [];
-  L.push(["You", `Dismissed in 1990 with everyone else in the building: ‘ehemaliger ${rank().id}’, fifty, a pension capped by law. Jens is sixteen now.`]);
+  L.push(["You", `Dismissed in 1990 with everyone else in the building: ‘ehemaliger ${rank().id}’, fifty. Since 1991 your pension is capped by law. Jens is sixteen now.`]);
   L.push(["13 November 1989", "Minister Mielke has to answer to the Volkskammer. ‘Ich liebe doch alle, alle Menschen,’ he says. The chamber laughs out loud. You hear it on the radio, and don't laugh."]);
   const f = filesTxt(F); if (f) L.push(["The files", f]);
   if (F.kesslerLetter) L.push(["Kessler", "Moves to Spandau in 1991, two streets from his sister."]);

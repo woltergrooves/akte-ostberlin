@@ -126,7 +126,7 @@ export const NEWS = {
   "1992-mei": [["TV", "Public-sector workers in the West are on strike, the first big strike of its kind since 1974 (from 27 April). The bins stay full."]],
   "1992-aug": [["TV", "In Rostock-Lichtenhagen a crowd attacks a hostel for asylum seekers and former Vietnamese contract workers, night after night, while onlookers applaud (from 22 August)."]],
   "1992-nov": [["TV", "Bill Clinton wins the American presidential election (3 November)."]],
-  "1992-dec": [["TV", "In Munich some four hundred thousand people stand in a chain of candles against attacks on foreigners (6 December)."]],
+  "1992-dec": [["TV", "In Munich some four hundred thousand people, by the organisers' count, stand in a chain of candles against attacks on foreigners (6 December)."]],
   "1989-nov": [["AK", "Live, just before 19:00: Günter Schabowski reads out new travel rules. ‘Immediately, without delay.’"]],
 };
 export const NEWS_SRC = { TV: "ARD", ND: "Neues Deutschland", AK: "Aktuelle Kamera", RIAS: "RIAS (West Berlin radio)", ARD: "ARD (West German TV)", DT64: "DT64" };

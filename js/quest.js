@@ -879,14 +879,12 @@ export const FORMS = {
     notes: [
       "Leaflet: applicants who want to see their own file need give no reason.",
       "Address, as on your identity card: Kollwitzstraße 12.",
-      "Leaflet: former employer, in full. Period of employment.",
-      "1961 to 1990. Dismissed with the rest of them.",
+      "Remarks: optional. Katrin's pencil cross is next to it anyway.",
       "Enclose a copy of your identity card. Unsigned applications are returned.",
     ],
     fields: [
       { id: "addr", label: "Address", opts: ["Kollwitzstraße 12", "Kollwitzstraße 21", "Lychener Straße 40", "Normannenstraße 22"], ok: 0, no: "Twelve. You have lived there long enough to know." },
-      { id: "emp", label: "Field nine · former employer", opts: ["Ministerium für Staatssicherheit", "Ministry of the Interior", "VEB Bergmann-Borsig", "—"], ok: 0, no: "In full, says the leaflet. It doesn't fit. Use the margin." },
-      { id: "per", label: "Period of employment", opts: ["1961–1989", "1961–1990", "1966–1990"], ok: 1, no: "The Ministry did not stop on the ninth of November. Neither did you." },
+      { id: "rem", label: "Remarks", opts: ["Ministerium für Staatssicherheit, 1961–1990", "(none)", "Former civil servant"], ok: 0, no: "You leave it vague. They will find it anyway; it is easier to have written it yourself." },
       { id: "why", label: "Reason (if applicable)", opts: ["(none)", "Rehabilitation", "Research", "To know"], ok: 0, no: "For your own file you need no reason. It is the first form in your life that says so." },
       { id: "id", label: "Copy of identity card enclosed", opts: ["Yes", "No"], ok: 0, no: "Without it they write back in March to ask for it. You know how long March takes." },
       { id: "sig", label: "Signature", opts: ["In full", "Initials", "Rubber stamp"], ok: 0, no: "Initials were for the Ministry. Here they want your whole name." },
@@ -934,13 +932,13 @@ export const SEARCH = {
     ] },
   // B4: de leeszaal, november 1992 (bladeren). Namen van derden zwart, die van medewerkers niet.
   reading: { title: "Your file", kicker: "The reading room · November 1992", need: 2, noNote: true, done: "Close the folders",
-    intro: "Four folders, buff covers, copies with black bars. You may read, and take notes. Tap what you want to open.",
+    intro: "Four folders, buff covers, copies with black bars. You may read. Tap what you want to open.",
     spots: [
       { k: "kader", t: "The first folder", nil: "Kaderakte. Assessments, promotions, a photograph from 1961 in which you look like somebody's son. ‘Reliable.’ Eleven times." },
       { k: "assel", t: "The folder marked „Assel“", find: "OPK „Assel“, 1987 to 1989. Your walks, your coffee, your brother's letters. A colleague counted your cigarettes, and got it right." },
       { k: "blank", t: "The folder with no title", find: "No title on the cover. Inside: carbons on onionskin, a registration number from 1962, a cover name in pencil. ‘Photographs: to follow.’" },
       { k: "bars", t: "The black bars", nil: "Felt pen, done by hand, the same width every time. You recognise the care. You used to have it." },
-      { k: "clock", t: "The notice on the wall", nil: "Reading-room rules, typed. Bags at the door. Pencils only. The clock above it is three minutes slow. Nobody here minds; everyone in this room has waited longer than that." },
+      { k: "clock", t: "The notice on the wall", nil: "Reading-room rules, typed. Bags at the door. The clock above it is three minutes slow. Nobody here minds; everyone in this room has waited longer than that." },
     ] },
   // B3b: 7 oktober 1989, Gethsemanekirche (Mahnwache sinds 2 okt.). Eén vondst: Jens.
   crowd: { title: "The crowd outside the Gethsemanekirche", kicker: "Stargarder Straße · 7 October, evening", need: 1, noNote: true, done: "Go to him",
