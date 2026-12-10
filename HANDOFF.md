@@ -253,6 +253,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `openEvent`: kaartje met `dyn` en zonder `q.ctx` rekent `dyn` zelf uit. `tools/bot/b1.mjs` geeft in Akte I geen ctx meer mee (anders sloeg `dyn` over).
 - Writers' room: dialoog + redacteur + historicus (parallel, `general-purpose` sonnet), verwerkt. Historicus: Hausbuch „more than three days“, Ziegler → Treptow (Riedel houdt Weißensee, canon B1), Perlon-kousen, HO-café; bronnen in `BRONNEN.md`.
 - Test: `CH=1 IDS=pohlKitchen,t5a,adenauer,vol1,t2b QID=pohlKitchen:pohl:0,t5a:t5a:0,adenauer:adenauer:0,vol1:vol1:0,t2b:t2b:0 node tools/bot/b1.mjs [0|1|2]` (alle paden, geen fouten).
+- Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs 9 1` (zonder SKIPSIDE, ±25 min): Akte I helemaal door, alle hoofdmomenten én de zijmissies `adenauer`, `pohl`, `vol1`, `t5a` klaar, geen fouten.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
