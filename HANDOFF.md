@@ -30,7 +30,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-B4` = in `main` (10 dec, LIVE, `main` 0875876, Vercel READY): epiloog 1992.
 - `fase-B5` = in `main` (10 dec, LIVE, `main` 3ac666e, Vercel READY): B5a.
 - `fase-B5b` = in `main` (10 dec, LIVE, `main` 07306f3, Vercel READY).
-- `fase-B5c` = B5c + B5d (zijmissies Akte III + *The cast*), gebouwd 10 dec, **nog niet in `main`** (wacht op akkoord Sam).
+- `fase-B5c` = in `main` (10 dec, LIVE, `main` fd9c498, Vercel READY): B5c + B5d.
+- `fase-X2` = X2-opzet + besluiten (10 dec), nog geen code.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -265,7 +266,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Test: `CH=2 IDS=tel,vol2,brandt,vol3,m25a QID=tel:tel:0,vol2:vol2:0,brandt:brandt:1,vol3:vol3:0,m25a:m25:0 node tools/bot/b1.mjs [0|1|2]` en apart `IDS=vol2c,m25b QID=vol2c:vol2:3,m25b:m25:4` (één Vorgang per run!), `PRE` zet `tunnel.m25`. Alle paden, geen fouten. `b1.mjs` geeft geen ctx meer mee: ctx komt uit `dyn` zoals in het spel.
 - Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs 6 2` (zonder SKIPSIDE, ±17 min): Akte II helemaal door, alle hoofdmomenten én de zijmissies `tel`, `spandau`, `vol2`, `brandt`, `vol3`, `m25` klaar, geen fouten.
 
-## B5c + B5d · zijmissies Akte III + *The cast* (10 dec, branch `fase-B5c`, NIET in `main`)
+## B5c + B5d · zijmissies Akte III + *The cast* (LIVE 10 dec, `main` fd9c498, akkoord Sam)
 - `js/talksS3.js` (`TALKSS3`, in `rules.js` bij `TALKS`): `krautz84` (hn1, trappenhuis), `twotone84` (hn1b), `jury86` (hn2, Rat des Stadtbezirks + Nationale Front), `copy85`/`dog85` (cocci1/cocci2, kantoor; Cocci gaat **dezelfde dag** om 13.29 terug), `jar85` (vol4, bank), `linden87` (vol5, Volkspolizei-Revier via `op` office met Vopo + punks + Volunteers; **verschoven naar 7-6-87**, Pinksteren, notitie `n87heroes`), `hoa87`/`hoa88` (hv1/hv2, kamer 412 via `op` dorm; `if` op `tunnel.hoa` uit het kaartje), `west89` (vol6, bank; uitnodiging van Mundts neef in Spandau).
 - `vol4b` (de potten) en `vol6b` (hun laatste rapport) blijven kaartjes. Kaart-`fx` (`tw().house/hoa/hoa2`, `A.qEnd`) blijft; e/r uit `ends`.
 - **B5d *The cast*** (nieuwe zijmissie `cast`, III · 1983-sep, lijn *Neuererwesen*): `cast1` → `ideas83` (Kessler, Neuerervorschlag; kies gipsarm / boodschappennet / gieter → `tunnel.cast.hide`) → stap `photo` `castpic` (Kollwitzplatz, oost-bank, Frau Grabowski als onderwerp; intro per verstopplek) → `cast2` → `review83` (Hauptmann Wenzel, OTS, + het rapport van „two pensioners“; notitie `n83cast`; prijs 300 Mark, vlag `castPrize`).
@@ -274,9 +275,15 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Test: `CH=3 OUT=/tmp/b5c IDS=hn1,cocci1,vol4,vol5,hv1,hv2,vol6,cast1 QID=hn1:hn1:0,cocci1:cocci:0,vol4:vol4:0,vol5:vol5:0,hv1:hv1:1,hv2:hv2:0,vol6:vol6:0,cast1:cast:0 node tools/bot/b1.mjs [0|1|2]` en `IDS=hn1b,cocci2,hn2,cast2 QID=hn1b:hn1:2,cocci2:cocci:2,hn2:hn2:0,cast2:cast:2 PRE='__akg.S.tunnel.cast={hide:"bag",pics:1}'`: alle paden, geen fouten. `node tools/bot/ops.mjs photo:castpic`: scherp, *Give up* netjes, geen fouten.
 - Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs 30 3` (zonder SKIPSIDE, ±55 min): Akte III helemaal door tot in 1992, alle hoofdmomenten én de zijmissies `cast`, `hn1`, `cocci`, `vol4`, `hn2`, `vol5`, `hv1`, `hv2`, `vol6` klaar, geen fouten.
 
+## X2 · opzet (10 dec, branch `fase-X2`)
+- `X2-OPZET.md`: netwerk = eigen cast; lus = briefing → Treff op de kalender (dag, dagdeel, plek; ritme 2–4 weken) → gesprek (`talk.js`, oude Treff-acties als keuzes) → Treffbericht (`opsform.js`) → maandrapport. Werven als Vorgang (Vorlauf: kandidaat → Aufklärung → Kontaktgespräch → Werbung). Verborgen betrouwbaarheid + Dekonspiration-risico. Categorie per tijdvak (GI → IM 1/68 → IMS/IMB 1/79; historicus).
+- **Besluiten Sam**: max 5 IM's · Treff = gesprek + kort verslag · één vast IM met boog per Akte · opbranden = echt verlies.
+- Bestaande basis: `makeIM`/`imReports` (`state.js`/`turn.js`), `treffView` (`interior.js`, vervalt), `ACT.recruit` + `recruitChance` (`rules.js`), `NEEDS` (`data.js`).
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
-3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a + B5b LIVE**, **B5c + B5d gebouwd** (`fase-B5c`, wacht op akkoord). **VOLGENDE FASE: X2** (IM-netwerk als kern-lus; zie ROADMAP).
-4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a + B5b LIVE**, **B5c + B5d LIVE**. B5 klaar.
+4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **VOLGENDE FASE: X2a** (Treffs op de kalender als gesprek op hun plek + kort Treffbericht, Dienstbuch-tab Network, `js/net.js`, `SAVE_V` 4; oude `treffView` vervalt).
+5. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

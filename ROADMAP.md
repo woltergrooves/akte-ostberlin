@@ -84,6 +84,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 - [x] **X1c · afspraken op data**: `on`/`part` op alle hoofdmissies en `once`-zijmissies; de dag springt erheen; elke stap kost een dagdeel (team = 0); dienst op een vrije dag = Gunst +1, Gezin −2; maandrapport „Days left unused“.
 
 ### X2 · Het IM-netwerk
+- [x] **Opzet + besluiten Sam (10 dec)**: `X2-OPZET.md`. Bouw in X2a (Treffs op de kalender als gesprek + Treffbericht, tab Network) · X2b (werven als Vorgang) · X2c (risico, controle, ontmaskering) · X2d (over de Aktes, categorieën GI/IM/IMS, drie vaste IM's, dossiers 1992).
 - [ ] Werven, Treffs (plek, tijd, konspirative Wohnung), betrouwbaarheid, opbranden, ontmaskering. Het netwerk loopt door over de drie Aktes.
 
 ### X3 · Vakmanschap als 3D-minigames
