@@ -21,7 +21,8 @@ import { TALKS2 } from "./talks2.js";
 import { TALKS3 } from "./talks3.js";
 import { TALKS92 } from "./talks92.js";
 import { TALKSS1 } from "./talksS1.js";
-const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1 };
+import { TALKSS2 } from "./talksS2.js";
+const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2 };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------

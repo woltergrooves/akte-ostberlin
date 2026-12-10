@@ -108,3 +108,11 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Ontruiming Bernauer Straße 24-9-1961 (±2.000 mensen; bestemmingen o.a. Mitte, Treptow, Pankow): bpb Deutschlandarchiv, „Zu den Zwangsräumungen in Berlin nach dem Mauerbau 1961“: https://www.bpb.de/themen/deutschlandarchiv/53114/zu-den-zwangsraeumungen-in-berlin-nach-dem-mauerbau-1961/ — Frau Ziegler nu naar Treptow.
 - GI (1950–1968): Bundesarchiv, MfS-Lexikon „Geheimer Informator (GI)“: https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/detail/geheimer-informator-gi/
 - Tram 46 en BVG (Ost, BVB pas 1969): ok. Westpaket 1962: Jacobs, ananasblik, Perlon-kousen. HO-café.
+
+## B5b · zijmissies Akte II als gesprekken (talksS2.js; historicus-pass 10 dec 2026)
+- Tischfernsprecher W63 (Fernmeldewerk Nord); wachttijden van jaren voor een aansluiting: radiomuseum.org/r/fernm_nord_tischfernsprecher_w63a.html ; senak.inf.tu-dresden.de/wordpress/projekte/vecu/eng_telefonanschluss.html
+- Kaffee-Mix: in de winkel vanaf 1-8-1977 (Politburo 26-7-1977), 51% koffie, rest o.a. erwten, rogge, gerst, cichorei, bietensnippers: https://en.wikipedia.org/wiki/East_German_coffee_crisis — de staking van de Volunteers in aug. 77 is vroeg maar mogelijk. Jacobs in Westpakete ok.
+- Abteilung M (postcontrole) zat bij de Bezirksverwaltung, niet in de Kreisdienststelle; tekst aangepast.
+- Grenslijn ligt ten westen van de (voorste) Grenzmauer, op Oost-Berlijns grondgebied; geen afstand genoemd. berlin.de/landesdenkmalamt/denkmale/highlight-berliner-mauer/aufbau-und-entwicklung/
+- KWV ok; woonruimteverdeling bij de Rat des Stadtbezirks, niet het MfS (Brandt: „Housing office, or the other lot?“).
+- Niet geverifieerd: tram 46 in 1976 (canon, laten staan), bananen als Bückware met verdelingslijst (plausibel; MfS op de lijst = fictie).

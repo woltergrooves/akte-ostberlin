@@ -15,7 +15,7 @@ await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() =
 await pg.waitForTimeout(1500);
 await pg.evaluate(() => __akg.closeModal());
 async function play(id) {
-  await pg.evaluate(id => { const qid = (window.__qid || {})[id] || "none"; const q = { src: "quest", key: id, qid, ctx: __akg.S.ch > 1 ? { N: "Jens" } : undefined }; __akg.S.queue.push(q); __akg.openEvent(q); }, id);
+  await pg.evaluate(id => { const qid = (window.__qid || {})[id] || "none"; const q = { src: "quest", key: id, qid, ctx: undefined }; __akg.S.queue.push(q); __akg.openEvent(q); }, id);
   await pg.waitForFunction(() => document.querySelector("#modal").classList.contains("k-talk"), null, { timeout: 5000 });
   await pg.waitForTimeout(900); await pg.screenshot({ path: `${OUT}/${id}-talk.png` });
   console.log(id, "scene", await pg.evaluate(() => document.body.dataset.mode));

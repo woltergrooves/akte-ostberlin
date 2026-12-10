@@ -28,7 +28,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-B3` = in `main` (10 dec, LIVE, `main` 6372056): B3 (Akte III als gesprekken).
 - `fase-B3b` = in `main` (10 dec, LIVE): B3b (open punten Akte III).
 - `fase-B4` = in `main` (10 dec, LIVE, `main` 0875876, Vercel READY): epiloog 1992.
-- `fase-B5` = B5a (zijmissies Akte I als gesprekken), gebouwd 10 dec, **nog niet in `main`** (wacht op akkoord Sam).
+- `fase-B5` = in `main` (10 dec, LIVE, `main` 3ac666e, Vercel READY): B5a.
+- `fase-B5b` = B5b (zijmissies Akte II als gesprekken), gebouwd 10 dec, **nog niet in `main`** (wacht op akkoord Sam).
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -245,7 +246,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Eindscherm (`ending.js`, `S.ch === 4`): `epiLines` uit `e92`/`told92`/`own92r`; decknaam overal „Fenster“; geen „puzzlers“.
 - Test: `CH=4 OUT=/tmp/b4 IDS=ep1,…,ep8 QID=ep1:ep1:0,ep2:ep2:0,ep3:ep3:1,ep4:ep4:0,ep5:ep5:0,ep6:ep6:1,ep7:ep7:0,ep8:ep8:0 PRE='…tunnel/keeper…' node tools/bot/b1.mjs [0|1|2]` (alle paden, geen fouten); `ops.mjs search:box92|search:reading`; `MODE=right|wrong form.mjs antrag92`; overgang Akte III → 1992 (alle kaarten tot de briefing, geen fouten); bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1 node bot/run.mjs 8 4` (±10 min): alle acht momenten klaar, eindscherm, geen fouten. Historicus-pass gedaan en verwerkt (Lichterkette „by the organisers’ count“, 15-1-90 zonder zakken-claim, geen werkgeversveld op het formulier: nu „Remarks“, geen potlood-regel).
 
-## B5a · zijmissies Akte I als gesprekken (10 dec, branch `fase-B5`, NIET in `main`)
+## B5a · zijmissies Akte I als gesprekken (LIVE 10 dec, `main` 3ac666e, akkoord Sam)
 - B5 is opgesplitst: **B5a** Akte I · **B5b** Akte II (`tel`, `spandau`, `vol2`, `brandt`, `vol3`, `m25`) · **B5c** Akte III (`hn1`, `cocci`, `vol4`, `hn2`, `vol5`, `hv1`, `hv2`, `vol6`) · **B5d** *The cast* (nieuw, camera in gipsarm 1982, ideeënbus).
 - `js/talksS1.js` (`TALKSS1`, in `rules.js` bij `TALKS`): `pohl62` (Muckefuck, Pohls flat via `op`, notitie `n62pohlcarbon`: Pohl bewaart doorslagen), `sunday62` (Müggelsee, buitenplek `lake` met Katrin + moeder; vlag `sundayLie`), `hausbuch61` (Adenauer, trappenhuis), `bench62` (Volunteers op Kollwitzplatz; `vol1b` blijft een kaartje: het is hun rapport).
 - Kaartjes `pohlKitchen`, `t5a`, `adenauer`, `vol1` houden hun `fx` (clue, `tw().vol`, `A.qEnd`) en kregen `key` + `talk` + `scene`; `e`/`r` uit `ends` (zonder `r` geldt die van het kaartje, met `dyn`).
@@ -255,9 +256,17 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Test: `CH=1 IDS=pohlKitchen,t5a,adenauer,vol1,t2b QID=pohlKitchen:pohl:0,t5a:t5a:0,adenauer:adenauer:0,vol1:vol1:0,t2b:t2b:0 node tools/bot/b1.mjs [0|1|2]` (alle paden, geen fouten).
 - Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs 9 1` (zonder SKIPSIDE, ±25 min): Akte I helemaal door, alle hoofdmomenten én de zijmissies `adenauer`, `pohl`, `vol1`, `t5a` klaar, geen fouten.
 
+## B5b · zijmissies Akte II als gesprekken (10 dec, branch `fase-B5b`, NIET in `main`)
+- `js/talksS2.js` (`TALKSS2`, in `rules.js` bij `TALKS`): `phone76` (tel, Pohls flat via `op`; als Pohl de schrijver is: telefoon binnen een week, nummer niet in het boek), `banana76` (vol2, bank Kollwitzplatz), `store76` (vol2c, magazijn Kaufhalle via `op` `store` met kratten + bedrijfsleider; vlaggen `bananaClosed`/`bananaWeather` in `ends`), `brandt77` (brandt, flat 4 via `op` `flat` met Brandt + emmer; vlag `brandtFlat`), `coffee77` (vol3, bank), `telex77` (m25a, kantoor; notitie `n77ball`), `ball77` (m25b, kantoor; ctx `{Y}` afstand, `{P}` foto's uit `m25b.dyn`).
+- `spandau` was al een gesprek (spandau76, B2). `vol2b` (de rij) en `vol3b` (onder de bank) blijven kaartjes: uitkomst van luisteren/afgeven.
+- Let op: bij `ends` vallen kaart-`flag`s weg (`openEvent`), dus vlaggen staan in `ends`. Kaart-`fx` (clue, `tw().volPaid`, `A.qEnd`, `m25.wrote`) blijft.
+- Writers' room: dialoog + redacteur + historicus (parallel, `general-purpose` sonnet), verwerkt. Historicus: Kaffee-Mix vanaf 1-8-77 (51% koffie), Abteilung M bij de Bezirksverwaltung, grenslijn ten westen van de muur (geen afstand), KWV/Rat des Stadtbezirks; bronnen in `BRONNEN.md`.
+- Test: `CH=2 IDS=tel,vol2,brandt,vol3,m25a QID=tel:tel:0,vol2:vol2:0,brandt:brandt:1,vol3:vol3:0,m25a:m25:0 node tools/bot/b1.mjs [0|1|2]` en apart `IDS=vol2c,m25b QID=vol2c:vol2:3,m25b:m25:4` (één Vorgang per run!), `PRE` zet `tunnel.m25`. Alle paden, geen fouten. `b1.mjs` geeft geen ctx meer mee: ctx komt uit `dyn` zoals in het spel.
+- Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs 6 2` (zonder SKIPSIDE, ±17 min): Akte II helemaal door, alle hoofdmomenten én de zijmissies `tel`, `spandau`, `vol2`, `brandt`, `vol3`, `m25` klaar, geen fouten.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
-3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a gebouwd** (`fase-B5`, wacht op akkoord). **VOLGENDE FASE: B5b** (zijmissies Akte II), dan B5c (Akte III), B5d (*The cast*). Daarna **X2** (IM-netwerk).
+3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a LIVE**, **B5b gebouwd** (`fase-B5b`, wacht op akkoord). **VOLGENDE FASE: B5c** (zijmissies Akte III: `hn1`, `cocci`, `vol4`, `hn2`, `vol5`, `hv1`, `hv2`, `vol6`), dan B5d (*The cast*). Daarna **X2** (IM-netwerk).
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

@@ -55,7 +55,8 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 - [x] **B4 · epiloog 1992 (10 dec, `fase-B4`)**: hoofdstuk 4 (*The Reading Room*, vijf maanden, civ-modus zonder dienst), acht momenten `ep1`–`ep8` op hun plek (rij voor de Behörde, leeszaal, café, Spandau), formulier `antrag92`, zoeken `box92`/`reading`, Jens als tiener, tussenstuk 1989–91 en eindscherm uit `e92`/`told92`. Details: `EPILOOG-WR.md` → *Stand B4*. **De hoofdlijn is van begin tot eind speelbaar.**
 - [ ] **B5 · zijmissies als gesprekken**: *The cast* en de andere zijmissies (Volunteers, Gouden Huisnummer, Hoa, …) van kaartjes naar gesprekken op hun plek; `canary` en *Moving day* samenvoegen.
   - [x] B5a · Akte I (Muckefuck, Sunday, Adenauer, Volunteers 1; canary in *Moving day*), 10 dec
-  - [ ] B5b · Akte II · [ ] B5c · Akte III · [ ] B5d · *The cast*
+  - [x] B5b · Akte II (telefoon, bananen ×2, Brandt, koffie, *25 metres* ×2; spandau was al een gesprek), 10 dec
+  - [ ] B5c · Akte III · [ ] B5d · *The cast*
 
 ## Volgorde (besluit 8 dec, de logische route)
 Regels: (1) eerst afmaken wat half af is, (2) eerst structuur, dan de inhoud die erop rust, (3) uiterlijk en balans pas als er niets meer verschuift. `main` blijft altijd speelbaar.
