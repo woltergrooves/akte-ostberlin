@@ -14,6 +14,7 @@ import { $, Bd, INV, P, R, S, STATUS_L, addLog, bugCap, churchy, clamp, completi
 import { HOL_T, clip, mgUI, newsHTML, overheardLine } from "./turn.js";
 import { back, bar10, bindRows, buildingView, closeModal, closeSheet, flash, modal, refresh, setMode, sheet, toast } from "./ui.js";
 import { gossip } from "./wijk.js";
+import { netBadge, netView } from "./net.js";
 
 // ---------- binnenruimtes ----------
 let IX = null; function setIX(v) { IX = v; }   // { kind, bid }
@@ -34,7 +35,7 @@ function enterInterior(kind, bid, extra) {
 function interiorBadges() {
   if (!IX) return; const b = {};
   if (IX.kind === "flat" && S.homeBugs) { S.homeBugs.found.forEach(k => b[k] = "found"); }
-  if (IX.kind === "kw") { const low = S.people.filter(p => p.status === "im" && S.t - (p.lastTreff ?? S.t) > 2).length; if (low) b.treff = low; }
+  if (IX.kind === "kw") { const n = netBadge(); if (n) b.treff = n; }
   if (IX.kind === "kaufhalle" && S.buck && !S.used.buck) b.counter = "!";
   world.setInteriorBadges(b);
 }
@@ -158,48 +159,10 @@ function boothCall() {
   });
 }
 
-// ---------- informanten: Treff in de Konspirative Wohnung ----------
-function kwList(el) {
-  const ims = S.people.filter(p => p.status === "im");
-  el.innerHTML = `<div class="kicker">Konspirative Wohnung „Linde“ · Lychener Straße 40</div><h2>Treffs</h2><p class="who">Meet your informers here. An IM you never meet loses loyalty, and starts to lie or to talk to the other side.</p>
-   ${ims.map(p => `<button class="row" data-im="${p.id}"><span class="rn"><b>IM „${esc(p.code)}“</b> <small>${esc(p.name)} · wants ${esc((NEEDS[p.need] || "?").split(",")[0])}</small></span><span class="rp">${bar10(p.loyal || 0)}<small>${S.t - (p.lastTreff ?? S.t)} t. ago</small></span></button>`).join("") || "<p class='muted'>You have no informers yet.</p>"}`;
-  el.querySelectorAll("[data-im]").forEach(b => b.onclick = () => treffView(P(b.dataset.im)));
-}
-function treffView(im) {
-  if (!IX || IX.kind !== "kw") { enterInterior("kw", "lychener"); }
-  sheet(el => {
-    const done = S.used["t" + im.id], item = { dm: "dm", kaffee: "kaffee" }[im.need], have = item ? S.inv[item] : 0;
-    const cProbe = pc(35 + sk("verh") * 10 + (im.fear || 0) / 4), cWin = pc(40 + sk("ueb") * 10 - (im.lies || 0) * 5);
-    const claims = Object.entries(S.people.reduce((a, q) => { Object.entries(q.known).forEach(([t, k]) => { if (k.s === "IM" && k.im === im.id) a[q.id + ":" + t] = 1; }); return a; }, {})).length;
-    el.innerHTML = `<div class="kicker">Treff · „Linde“</div><h2>IM „${esc(im.code)}“</h2><div class="who">${esc(im.name)}, ${esc(im.job)}</div>
-      <div class="grid2"><div><small>Loyalty</small>${bar10(im.loyal || 0)}</div><div><small>Fear</small>${bar10(Math.min(100, im.fear || 0))}</div><div><small>Wants</small>${esc(NEEDS[im.need] || "?")}</div><div><small>Unchecked claims</small>${claims}</div></div>
-      ${done ? `<p class="muted">You have already met this turn.</p>` : ""}
-      <div class="acts one">
-        <button class="act" data-t="pay" ${done || (item && !have) ? "disabled" : ""}><b>${item ? `Give ${esc(INV[item][0])}` : "Promise it"} <em>${item ? `${have} left` : "Favour −3"}</em></b><span>${item ? "Exactly what they want. Loyalty and honesty go up." : "You pull strings for them. Loyalty goes up a lot."}</span></button>
-        <button class="act" data-t="buck" ${done || !S.inv.buck ? "disabled" : ""}><b>Give Bückware <em>${S.inv.buck || 0} left</em></b><span>A small present. Loyalty +10.</span></button>
-        <button class="act" data-t="press" ${done ? "disabled" : ""}><b>Press <em>free</em></b><span>Threaten. One extra report next turn, but they will lie more and like you less.</span></button>
-        <button class="act" data-t="check" ${done || S.mk < 1 || !claims ? "disabled" : ""}><b>Cross-check <em>1 MP</em></b><span>Lay their reports next to what bugs and other IMs say. Catches lies.</span></button>
-        <button class="act" data-t="probe" ${done ? "disabled" : ""}><b>Probe their story <em>${cProbe}%</em></b><span>Interrogation ${sk("verh")}. Free. Success: one claim checked, or a double game exposed. Failure: loyalty −5.</span></button>
-        <button class="act" data-t="win" ${done ? "disabled" : ""}><b>Win them over <em>${cWin}%</em></b><span>Persuasion ${sk("ueb")}. Free. Success: loyalty +18. Failure: they see through you.</span></button>
-        <button class="act" data-t="rec" ${done || im.held || !S.inv.kas ? "disabled" : ""}><b>Record the meeting <em>${S.inv.kas || 0} cassette${S.inv.kas === 1 ? "" : "s"}</em></b><span>${im.held ? "You already have them on tape." : "Kompromat. Loyalty falls half as fast and they will never turn double."}</span></button>
-      </div>`;
-    el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
-      const t = b.dataset.t; S.used["t" + im.id] = 1; im.lastTreff = S.t; let msg = "", e = {};
-      if (t === "pay") { if (item) { invAdd(item, -1); im.loyal = clamp((im.loyal || 0) + 25); im.honesty = Math.min(100, im.honesty + 10); msg = `${im.fn} takes it without looking at you. ‘Thank you.’ It sounds sincere.`; } else { im.loyal = clamp((im.loyal || 0) + 30); e = { g: -3 }; msg = `‘I'll see what I can do.’ You will have to. ${im.fn} believes you.`; } }
-      if (t === "buck") { invAdd("buck", -1); im.loyal = clamp((im.loyal || 0) + 10); msg = `${im.fn} puts it in a string bag. ‘My children have never seen one of these.’`; }
-      if (t === "press") { im.fear = (im.fear || 0) + 20; im.loyal = clamp((im.loyal || 0) - 10); im.honesty = Math.max(10, im.honesty - 8); im.extra = 1; e = { c: -3 }; msg = `You mention the Kaderakte. ${im.fn}'s hands start to shake. ‘I'll bring more. I promise.’`; }
-      if (t === "check") { if (!spend(1)) return; const out = []; S.people.forEach(q => Object.entries(q.known).forEach(([tr, k]) => { if (k.s === "IM" && k.im === im.id) { if (q.traits.includes(tr)) { q.known[tr] = { s: "zeker" }; out.push(`✓ ${q.name}: ${trLabel(tr)}`); } else { delete q.known[tr]; im.lies = (im.lies || 0) + 1; out.push(`✗ ${q.name}: ‘${trLabel(tr)}’ was a lie`); } } })); if (im.doubleAgent && R() < 0.6) { im.known.dubbel = { s: "zeker" }; out.push("! The way they answer: this informer is working for both sides."); } discoverLinks(); msg = out.join("\n") || "Everything checks out."; }
-      if (t === "probe") { if (R() * 100 < cProbe) { const cl = []; S.people.forEach(q => Object.entries(q.known).forEach(([tr, k]) => { if (k.s === "IM" && k.im === im.id) cl.push([q, tr]); })); im.honesty = Math.min(100, im.honesty + 5);
-          if (im.doubleAgent && !im.known.dubbel && R() < 0.5) { im.known.dubbel = { s: "zeker" }; msg = "✓ The dates don't fit. You push, and it all comes out: they have been talking to the other side."; }
-          else if (cl.length) { const [q, tr] = rand(cl); if (q.traits.includes(tr)) { q.known[tr] = { s: "zeker" }; msg = `✓ The details hold. ${q.name}: ${trLabel(tr)}. Confirmed.`; } else { delete q.known[tr]; im.lies = (im.lies || 0) + 1; msg = `✓ The details don't hold. ${q.name}: ‘${trLabel(tr)}’ was made up.`; } discoverLinks(); }
-          else msg = "✓ Their story is consistent. For now there is nothing to check.";
-          e = { xp: XP.talk }; } else { im.loyal = clamp((im.loyal || 0) - 5); msg = `✗ ${im.fn} goes quiet and looks at the clock. ‘Do you not trust me?’`; } }
-      if (t === "win") { if (R() * 100 < cWin) { im.loyal = clamp((im.loyal || 0) + 18); im.honesty = Math.min(100, im.honesty + 5); msg = `✓ You talk about their children, the Black Sea, the future. ${im.fn} leaves smiling.`; e = { xp: XP.talk }; } else { msg = `✗ ${im.fn} nods politely. It is obvious ${pron(im)} doesn't believe a word.`; } }
-      if (t === "rec") { invAdd("kas", -1); im.held = true; addLog(im, "Treff recorded on cassette"); msg = `The Smaragd recorder in the cupboard hums. ${im.fn} talks about the neighbours, about money, about a cousin in the Party. All on tape now.`; e = { c: -2 }; }
-      sfx.paper(); after(`<h1>Treff: „${esc(im.code)}“</h1><div class="result">${esc(msg)}</div>`, e); interiorBadges();
-    });
-  });
-}
+// ---------- informanten: Konspirative Wohnung „Linde“ ----------
+// X2a: het oude Treff-menu (treffView) is weg. Treffs staan op de kalender en zijn gesprekken (net.js); de tafel hier
+// toont het netwerk, met „Go to the Treff“ als er vandaag een is.
+function kwList(el) { netView(el); }
 
 // ---------- kantoor: prikbord, geldkistje, radio, krant ----------
 function pinboardView(el) {
@@ -270,4 +233,4 @@ function handbook(tab = "regels", back = null) {
 }
 
 
-export { IX, setIX, INSIDE, enterInterior, interiorBadges, leaveInterior, postersFor, onInterior, flatSearch, boothCall, kwList, treffView, pinboardView, strongboxView, REQ, radioTap, newspaperTap, handbook };
+export { IX, setIX, INSIDE, enterInterior, interiorBadges, leaveInterior, postersFor, onInterior, flatSearch, boothCall, kwList, pinboardView, strongboxView, REQ, radioTap, newspaperTap, handbook };

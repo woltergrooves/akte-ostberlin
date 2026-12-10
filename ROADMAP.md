@@ -85,6 +85,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 
 ### X2 · Het IM-netwerk
 - [x] **Opzet + besluiten Sam (10 dec)**: `X2-OPZET.md`. Bouw in X2a (Treffs op de kalender als gesprek + Treffbericht, tab Network) · X2b (werven als Vorgang) · X2c (risico, controle, ontmaskering) · X2d (over de Aktes, categorieën GI/IM/IMS, drie vaste IM's, dossiers 1992).
+- [x] **X2a (10 dec, branch `fase-X2`)**: `js/net.js`; Treffs op de kalender (ritme 2–4 weken, dag + dagdeel + plek: KW „Linde“, bank Kollwitzplatz, café), gesprek op de plek met de oude Treff-acties als keuzes, kort Treffbericht (bericht zoals gezegd / mooier / weglaten; oordeel over de bron), tab Network, hoogstens 5 IM's, `SAVE_V` 4. Oude `treffView` weg.
 - [ ] Werven, Treffs (plek, tijd, konspirative Wohnung), betrouwbaarheid, opbranden, ontmaskering. Het netwerk loopt door over de drie Aktes.
 
 ### X3 · Vakmanschap als 3D-minigames

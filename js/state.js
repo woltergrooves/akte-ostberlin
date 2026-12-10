@@ -11,6 +11,7 @@ import { QUESTS } from "./quest.js";
 import { applyE, spend } from "./rules.js";
 import { HOL_T, envFor } from "./turn.js";
 import { monthDays, startDay } from "./clock.js";
+import { netEnsure, netJoin, planTreffs } from "./net.js";
 import { closeModal, modal, refresh, rerender, toast } from "./ui.js";
 
 
@@ -32,6 +33,9 @@ const rank = () => RANKS[S.rank];
 const turn = () => TURNS[S.t];
 const free = q => q.status === "vrij" || q.status === "zersetzt";
 const imCount = () => S.people.filter(p => p.status === "im").length;
+// X2 (besluit Sam 10 dec): hoogstens 5 IM's tegelijk, ook als de rang meer toestaat
+const IM_MAX = 5;
+const imCap = () => Math.min(rank().ims, IM_MAX);
 const pool = () => Object.keys(S.bugs).length + Object.keys(S.taps).length;
 const pron = p => p.sex === "f" ? "she" : "he";
 const Pron = p => p.sex === "f" ? "She" : "He";
@@ -127,7 +131,7 @@ function deed(k, x) { if (!S) return; S.wk = S.wk || {}; if (x === undefined) S.
 function inbox(k, title, text, pid) { S.inbox.unshift({ id: uid(), k, title, text, pid, t: S.t, read: false }); if (S.inbox.length > 60) S.inbox.length = 60; }
 function nextCode() { const c = CODES.find(c => !S.codes.includes(c)) || "X-" + S.codes.length; S.codes.push(c); return c; }
 function makeIM(p, code) { if (!p) return; p.status = "im"; p.code = code || nextCode(); if (code) S.codes.push(code); p.lies = 0; S.stats.recruits++; deed("recruit"); const gi = turn() && turn().ch === 1 ? "GI" : "IM"; addLog(p, `Recruited as ${gi} „${p.code}“`); svc("im", `${p.name} signs as ${gi} „${p.code}“.`);
-  p.need = p.need || rand(Object.keys(NEEDS)); p.loyal = Math.max(20, p.loyal || 30); p.lastTreff = S.t; if (imCount() >= 6) medal("netz"); }
+  p.need = p.need || rand(Object.keys(NEEDS)); p.loyal = Math.max(20, p.loyal || 30); p.lastTreff = S.t; netJoin(p); if (imCount() >= 6) medal("netz"); }
 
 const A = {
   p: P, people: () => S.people, rand,
@@ -139,7 +143,7 @@ const A = {
   makeIM: (id, code) => makeIM(P(id), code),
   spawnIM: (code, work) => { const c = S.people.filter(p => p.work === work && p.status === "vrij" && !p.family && !p.secretIM && p.id.startsWith("p")); const p = rand(c); if (p) makeIM(p, code.replace("-2", "")); },
   workers: w => S.people.filter(p => p.work === w),
-  bd: Bd, recruitRoom: () => imCount() < rank().ims, year: () => turn().y,
+  bd: Bd, recruitRoom: () => imCount() < imCap(), year: () => turn().y,
   later: (n, id) => S.later.push({ t: S.t + n, id }),
   molNote: t => molNote(S, turn().y, t),
   qEnd: id => { const s = S.quests && S.quests[id]; if (s && !s.done) { s.done = true; s.at = S.t; s.short = true; if (S.track === id) S.track = null; } },
@@ -175,7 +179,7 @@ function lifePending() { if (!S.life || !S.life.pend.length || S.queue.some(q =>
 
 // ---------- opslaan ----------
 // F0: saves krijgen een versienummer; oude saves worden stap voor stap omgezet (MIGRATE[n] zet n → n+1)
-const SAVE_V = 3;
+const SAVE_V = 4;
 const MIGRATE = {
   // 0 → 1: T1 werd in F2 de tutorial (5 nieuwe stappen). Een lopende T1 van vóór F2 begint opnieuw bij stap 1.
   0: s => { const q = s.quests && s.quests.t1; if (q && !q.done) { q.s = 0; if (s.queue) s.queue = s.queue.filter(x => !(x.src === "quest" && x.qid === "t1")); } },
@@ -185,6 +189,8 @@ const MIGRATE = {
     s.quota.res += QUESTS.filter(d => { const i = turnIndex(d.from); return d.kind === "main" && i >= s.t && i <= rv && TURNS[i] && TURNS[i].y === T.y; }).length; },
   // 2 → 3 (X1): kalender; een lopende maand begint op de eerste dag die ertoe doet
   2: s => { if (!TURNS[s.t]) return; s.days = monthDays(s, HOL_T); s.day = startDay(s); },
+  // 3 → 4 (X2a): IM-netwerk; bestaande IM's krijgen categorie, plek, ritme, risico; de rest van de maand krijgt Treffs
+  3: s => { netEnsure(s); if (TURNS[s.t] && s.days) planTreffs(s); },
 };
 function migrate(s) {
   if (!s || typeof s !== "object") return null;
@@ -203,4 +209,4 @@ function endings() { try { return JSON.parse(localStorage.getItem(ENDS) || "[]")
 function addEnding(id) { try { const e = endings(); if (!e.includes(id)) e.push(id); localStorage.setItem(ENDS, JSON.stringify(e)); } catch (e) { } }
 
 
-export { SAVE, ENDS, QUOTA, CODES, ENDINGS, ZERS, S, world, setS, setWorld, $, esc, R, rand, clamp, P, Bd, rank, turn, free, imCount, pool, pron, Pron, obj, STATUS_L, trLabel, twOf, uid, INV, sk, points, bugCap, pc, rep, repV, churchy, gainXP, talkChance, showPromo, invAdd, medal, conf, linksOf, discoverLinks, secrets, THREAD_T, THREAD_N, threadTraits, other, proveThread, pullThread, rollUp, kompromat, completion, evCtx, setEvCtx, svc, ownNote, addLog, deed, inbox, nextCode, makeIM, A, placeName, TOD_IN, whereLabel, routineText, lifeRows, LH, lifePending, SAVE_V, MIGRATE, migrate, save, load, FRESH, clearSave, endings, addEnding };
+export { IM_MAX, imCap, SAVE, ENDS, QUOTA, CODES, ENDINGS, ZERS, S, world, setS, setWorld, $, esc, R, rand, clamp, P, Bd, rank, turn, free, imCount, pool, pron, Pron, obj, STATUS_L, trLabel, twOf, uid, INV, sk, points, bugCap, pc, rep, repV, churchy, gainXP, talkChance, showPromo, invAdd, medal, conf, linksOf, discoverLinks, secrets, THREAD_T, THREAD_N, threadTraits, other, proveThread, pullThread, rollUp, kompromat, completion, evCtx, setEvCtx, svc, ownNote, addLog, deed, inbox, nextCode, makeIM, A, placeName, TOD_IN, whereLabel, routineText, lifeRows, LH, lifePending, SAVE_V, MIGRATE, migrate, save, load, FRESH, clearSave, endings, addEnding };

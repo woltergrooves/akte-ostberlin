@@ -48,3 +48,14 @@ Kandidaat (uit de kartotheek, met een hefboom: overtuiging, Westgeld/goederen, d
 - **Treff = gesprek op de plek + kort Treffbericht** dat telt.
 - **Eén vast IM met eigen boog per Akte** (drie in totaal), writers' room + historicus; daarnaast gegenereerde IM's met sjabloon-scènes per motief.
 - **Opbranden = echt verlies**: een ontmaskerd IM ben je kwijt, met gevolgen in de wijk.
+
+## Stand X2a (10 dec, branch `fase-X2`)
+- `js/net.js`: `S.net = { treffs: [{ im, d, part, place, st }], m }` (st 0 open · 1 gehouden · −1 gemist · −2 vervallen). Per IM `cat` (GI in Akte I, IMS daarna; IMB volgt in X2c, historicus in X2d), `place` (`linde`/`bench`/`cafe`), `every` (14/21/28 dagen), `risk` (+1/+3/+4 per Treff, +1 bij steeds dezelfde plek; nog zonder gevolg), `rel` (jouw oordeel), `hist`, `since`, `inflated`.
+- Planning: `netMonth()` in `startTurn` na `clockStart`: wat openstond is gemist, dan `planTreffs(S)` (één Treff per IM, twee bij ritme 14; werkdag avond, vrije dag overdag; nooit op het dagdeel van een vast moment). Nieuw IM halverwege: `netJoin` (in `makeIM`). Gemist = loyaliteit −8 + Post-bericht.
+- Dagplan: `planItems(dy)` zet de Treffs van vandaag erin (hun dagdeel is bezet); op zijn dagdeel gaat een Treff voor (`nextPlan`).
+- Treff: `treffGo` → scène (Linde = `op` flat met het IM, café = `op` cafe, bank = Kollwitzplatz) → gesprek (`talk.js`, cast `im`, stijl `im`): opening per motief (2 varianten), het bericht (`imReportOne` uit `turn.js`, met de klok komen berichten alleen nog op de Treff), keuze uit de oude acties (geven/beloven, Bückware, Drohen, Nachfragen, toekomst, cross-check 1 MP, opnemen), opdracht (op wie), afscheid → Treffbericht (as reported / make more of it: Gunst +2, `inflated` / leave it out: Geweten +2, Gunst −1; bron reliable: Gunst +1). Kost een dagdeel.
+- Dienstbuch-tab **Network** (portret, decknaam, motief, loyaliteit, risico, bron, laatste/volgende Treff, *Go to the Treff*), regel in de briefing en het maandrapport. KW „Linde“ (tafel) toont het netwerk. Persoonskaart: volgende Treff + knop *Network*.
+- **Hoogstens 5 IM's**: `imCap()` = min(rang, 5) in alle wervingspaden.
+- `SAVE_V` 4, `MIGRATE[3]`: IM-velden + Treffs voor de rest van de maand.
+- Test: `CH=2 node tools/bot/net.mjs [pad] [as|more|out]` (390×844, schermafdrukken /tmp/x2a): planning, tab, strook, Treff gespeeld, gemist, migratie 3→4, maandrapport. `sync.sh` exporteert nu `net`, `makeIM`, `migrate`, `P`, `openDienstbuch`.
+- Nog niet (X2b–d): werven als Vorgang, gevolgen van risico/`inflated`/`rel`, ontmaskering, vaste IM's met boog, writers' room voor de Treff-teksten (nu een eerste set, geen ronde gedraaid), historicus voor GI/IMS.

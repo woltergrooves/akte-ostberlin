@@ -11,7 +11,7 @@ import { KID, QEV, QUESTS, kidOf } from "./quest.js";
 import { personAdvice } from "./dienstbuch.js";
 import { finish } from "./ending.js";
 import { auftragOpen, mainPending, monthReport, qRunAuto, questOnChoice } from "./qengine.js";
-import { $, A, Bd, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
+import { $, A, Bd, imCap, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
 import { interlude, mgUI, startTurn } from "./turn.js";
 import { talk } from "./talk.js";
 import { sceneFor, stage } from "./scene.js";
@@ -263,7 +263,7 @@ const ACT = {
     after(`<h1>Warning interview</h1><div class="result">${esc(p.name)} is picked up for ‘the clarification of a few matters’. Two hours later ${pron(p)} is back outside. Pale.</div>`, { c: -3, g: 1, o: -1, d: p.family ? 3 : 0, bu: -2, ki: churchy(p) ? -2 : 0 });
   },
   recruit(p, how) {
-    if (imCount() >= rank().ims) return toast(`As ${rank().id} you can run at most ${rank().ims} IMs.`);
+    if (imCount() >= imCap()) return toast(imCap() < rank().ims ? `Five informers is as many as one officer can meet properly. Let one go first.` : `As ${rank().id} you can run at most ${rank().ims} IMs.`);
     if (!spend(1)) return;
     const chance = recruitChance(p, how), cost = how === "gunst" ? 2 : 5 + (TRAITS[how].lev || 1) * 2;
     if (R() < chance) {
@@ -319,7 +319,7 @@ function accuse(p) {
   save(); refresh();
   const opts = [
     { t: "Arrest", d: "Hohenschönhausen. An example.", f: () => { p.status = "gevangen"; S.stats.arrests++; deed("arrest", p.id); addLog(p, "Arrested"); rollUp(p); return { c: -8, o: turn().y >= 1988 ? 2 : -4, g: 3, bu: -4, ki: churchy(p) ? -6 : 0 }; } },
-    { t: "Recruit as IM", d: imCount() >= rank().ims ? "No room in your network." : "Those who are caught sign quickly.", dis: imCount() >= rank().ims, f: () => { makeIM(p); return { c: -6 }; } },
+    { t: "Recruit as IM", d: imCount() >= imCap() ? "No room in your network." : "Those who are caught sign quickly.", dis: imCount() >= imCap(), f: () => { makeIM(p); return { c: -6 }; } },
     { t: "Let them go", d: "Frighten and release.", f: () => { p.dis = Math.max(0, p.dis - 25); p.fear += 30; return { c: -2, g: -2 }; } },
   ];
   modal(`<div class="stamp">ERMITTELT</div><div class="kicker">Case closed</div><h1>${esc(p.name)}</h1>

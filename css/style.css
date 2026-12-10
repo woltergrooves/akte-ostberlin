@@ -955,3 +955,10 @@ body:has(.modal.k-talk.open) #labels,body:has(.modal.k-talk.open) #coach{visibil
 
 /* B4: 1992, geen dienst meer: geen kantoor, geen MP, geen operatieve knoppen */
 body.civ #navOffice,body.civ #bugBtn,body.civ #hud .mk{display:none!important}
+/* X2a: Dienstbuch-tab Network */
+.imcard{display:flex;gap:10px;background:#fffbe8;border-left:4px solid #2d4a7a;padding:8px;margin:0 0 10px}
+.imcard img{width:72px;height:90px;image-rendering:pixelated;background:#2a2620;flex:none;border:1px solid #444}
+.imcard .imc{flex:1;min-width:0}.imcard .imc>b{font-size:16px}
+.imrow{font-size:13px;margin:3px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.imrow>small:first-child{width:72px;color:#777;flex:none}
+.imrisk{font-weight:bold;text-transform:uppercase;font-size:11px;padding:1px 5px}.imrisk.r-low{background:#d8e4c8}.imrisk.r-raised{background:#f0d890}.imrisk.r-high{background:#e8a090;color:#5a1008}
+.imcard .dbrow{margin-top:6px}

@@ -330,7 +330,7 @@ export function buildInterior(kind, data = {}, M = {}) {
     const cupM = instance(M, "koffiekop"), ashM = instance(M, "asbak");
     if (cupM) { const c1 = cupM.clone(); c1.position.set(-0.2, 0.52, 0.08); tbl.add(c1); const c2 = cupM.clone(); c2.position.set(0.22, 0.52, -0.1); tbl.add(c2); }
     if (ashM) { ashM.position.set(0.05, 0.52, 0.12); tbl.add(ashM); }
-    tbl.position.set(0, 0, -0.2); S.add(tbl); spot(tbl, "treff", "Treff: meet an IM", new THREE.Vector3(0, 1.1, -0.2));
+    tbl.position.set(0, 0, -0.2); S.add(tbl); spot(tbl, "treff", "Your network", new THREE.Vector3(0, 1.1, -0.2));
     const armM = mat(0x6a7a4a); [[-0.85, 0.5], [0.85, -0.5]].forEach(([x, ry]) => { const a = new THREE.Group(); a.add(box(0.7, 0.4, 0.7, armM, 0, 0.2, 0)); a.add(box(0.7, 0.5, 0.15, armM, 0, 0.6, -0.28)); a.add(box(0.12, 0.25, 0.7, armM, -0.3, 0.5, 0)); a.add(box(0.12, 0.25, 0.7, armM, 0.3, 0.5, 0)); a.position.set(x, 0, -0.2); a.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; S.add(a); });
     const cab = new THREE.Group(); cab.add(box(1.3, 1.6, 0.42, mat(0x5a3a22), 0, 0.8, 0)); cab.add(box(1.1, 0.6, 0.02, lam({ color: 0x9ab0b8, transparent: true, opacity: 0.5 }), 0, 1.25, 0.22)); for (let i = 0; i < 5; i++) cab.add(cyl(0.03, 0.025, 0.05, mat(0xe6dcc0), -0.4 + i * 0.2, 1.05, 0.05));
     cab.position.set(1.2, 0, -1.65); S.add(cab); spot(cab, "ledger", "Cupboard: funds & ledger", new THREE.Vector3(1.2, 1.85, -1.6));

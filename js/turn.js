@@ -14,6 +14,7 @@ import { applyE, maybeCase, queueEvents } from "./rules.js";
 import { Bd, LH, P, Pron, QUOTA, R, S, addLog, clamp, discoverLinks, esc, free, gainXP, imCount, inbox, invAdd, lifePending, points, pron, rand, rank, rep, save, setS, showPromo, sk, svc, trLabel, turn, whereLabel } from "./state.js";
 import { back, closeModal, modal, refresh, setMode, setWalkTurn } from "./ui.js";
 import { openDienstbuch } from "./dienstbuch.js";
+import { netBriefHTML, netMonth } from "./net.js";
 import { PART_L, agendaHTML, clockOn, clockSeed, clockStart, clockTod, dayLabel, today } from "./clock.js";
 
 // ===================== SPELVERLOOP =====================
@@ -133,7 +134,7 @@ function startTurn() {
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); satTick();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); satTick();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }
@@ -196,7 +197,7 @@ function briefing(before) {
   const hol = HOL_T[T.key] || HOLIDAYS[monthOf(T)], ov = overtimeKind();
   const auf = briefOrders();
   sfx.telex(12);
-  modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>${auf.h}${agendaHTML()}
+  modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>${auf.h}${agendaHTML()}${netBriefHTML()}
    ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}<div class="holi"><b>Outside</b> ${esc(envLabel())}${hol ? ` · ${esc(hol)}` : ""}</div>
    <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} turn${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> this turn</li></ul>
    ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional. Success: +1 manpower.</span></button>` : ""}
@@ -259,31 +260,35 @@ function homeBugTick() {
   const hb = S.homeBugs; if (!hb) return; const left = hb.spots.filter(s => !hb.found.includes(s)).length;
   if (left) { S.dossier = clamp(S.dossier + left); S.fuchs = clamp(S.fuchs + 1); }
 }
+// X2a: één bericht van één IM. Met de klok aan vertelt het IM dit op de Treff (net.js); zonder klok komt het per maand.
+// Geeft { head, txt, tid, line } terug (line = wat het IM zegt), of null.
+function imReportOne(im) {
+  let target = im.assign ? P(im.assign) : null; im.assign = null;
+  if (!target || !free(target)) {
+    const c = S.people.filter(q => q !== im && free(q) && (q.home === im.home || (q.work && q.work === im.work)));
+    target = rand(c); if (!target) return null;
+  }
+  target.pages += 2;
+  const head = `IM „${im.code}“ on ${target.name}`, out = (txt, line) => { inbox("im", head, txt, target.id); return { head, txt, tid: target.id, line: line || txt }; };
+  if (im.doubleAgent) return out(`‘Nothing unusual. ${target.fn} is a quiet citizen, goes to bed early.’`);
+  if (target.hide > S.t) return out(`‘${target.fn} has gone careful. Somebody must have said something.’`);
+  if (R() * 100 < im.honesty * (0.7 + (im.loyal || 30) / 300)) {
+    if (target.goal && !target.goal.seen && target.goal.k !== "quiet" && R() < 0.3) { target.goal.seen = true; return out(`‘What ${target.fn} really wants: ${goalText(target, P).replace(/^./, c => c.toLowerCase()).replace(/\.$/, "")}.’`); }
+    const unk = target.traits.filter(t => !target.known[t]);
+    if (!unk.length) return out("‘No new details.’", `‘${target.fn}? Nothing new. Same as last time.’`);
+    const t = rand(unk); target.known[t] = { s: "IM", im: im.id }; gainXP(XP.report);
+    const r = out(`Reports: ${trLabel(t)}.`, `‘${target.fn}. ${trLabel(t)}. I'm sure of it.’`);
+    if (im.extra) { im.extra = 0; const t2 = rand(target.traits.filter(x => !target.known[x])); if (t2) { target.known[t2] = { s: "IM", im: im.id }; inbox("im", head + " (under pressure)", `Also reports: ${trLabel(t2)}.`, target.id); r.line += ` ‘And: ${trLabel(t2).toLowerCase()}.’`; } }
+    return r;
+  }
+  const opts = FAKEABLE.filter(t => !target.traits.includes(t) && !target.known[t]);
+  const t = rand(opts); if (!t) return null;
+  target.known[t] = { s: "IM", im: im.id };
+  return out(`Reports: ${trLabel(t)}.`, `‘${target.fn}. ${trLabel(t)}. I'm sure of it.’`);
+}
 function imReports() {
-  S.people.filter(p => p.status === "im").forEach(im => {
-    let target = im.assign ? P(im.assign) : null; im.assign = null;
-    if (!target || !free(target)) {
-      const c = S.people.filter(q => q !== im && free(q) && (q.home === im.home || (q.work && q.work === im.work)));
-      target = rand(c); if (!target) return;
-    }
-    target.pages += 2;
-    const head = `IM „${im.code}“ on ${target.name}`;
-    if (im.doubleAgent) { inbox("im", head, `‘Nothing unusual. ${target.fn} is a quiet citizen, goes to bed early.’`, target.id); return; }
-    if (target.hide > S.t) { inbox("im", head, `‘${target.fn} has gone careful. Somebody must have said something.’`, target.id); return; }
-    if (R() * 100 < im.honesty * (0.7 + (im.loyal || 30) / 300)) {
-      if (target.goal && !target.goal.seen && target.goal.k !== "quiet" && R() < 0.3) { target.goal.seen = true; inbox("im", head, `‘What ${target.fn} really wants: ${goalText(target, P).replace(/^./, c => c.toLowerCase()).replace(/\.$/, "")}.’`, target.id); return; }
-      const unk = target.traits.filter(t => !target.known[t]);
-      if (!unk.length) { inbox("im", head, "‘No new details.’", target.id); return; }
-      const t = rand(unk); target.known[t] = { s: "IM", im: im.id }; gainXP(XP.report);
-      inbox("im", head, `Reports: ${trLabel(t)}.`, target.id);
-      if (im.extra) { im.extra = 0; const t2 = rand(target.traits.filter(x => !target.known[x])); if (t2) { target.known[t2] = { s: "IM", im: im.id }; inbox("im", head + " (under pressure)", `Also reports: ${trLabel(t2)}.`, target.id); } }
-    } else {
-      const opts = FAKEABLE.filter(t => !target.traits.includes(t) && !target.known[t]);
-      const t = rand(opts); if (!t) return;
-      target.known[t] = { s: "IM", im: im.id };
-      inbox("im", head, `Reports: ${trLabel(t)}.`, target.id);
-    }
-  });
+  if (clockOn()) return;   // X2a: met de kalender komen berichten op de Treff
+  S.people.filter(p => p.status === "im").forEach(im => imReportOne(im));
 }
 
 function overheardLine(t, p) {
@@ -356,4 +361,4 @@ function flights() {
 }
 
 
-export { HOL_T, NUMW, enterChapter, YEARS_BETWEEN, interlude, newGame, startTurn, satTick, clip, clipHTML, clipTap, TOD_L, WX_L, envFor, envLabel, monthsToReview, briefing, newsHTML, overtimeKind, overtime, mgUI, runLater, drift, imTick, homeBugTick, imReports, overheardLine, reveal, bugReports, tapReports, fuchsTick, ESCAPES, roleFlight, flights };
+export { HOL_T, NUMW, enterChapter, YEARS_BETWEEN, interlude, newGame, startTurn, satTick, clip, clipHTML, clipTap, TOD_L, WX_L, envFor, envLabel, monthsToReview, briefing, newsHTML, overtimeKind, overtime, mgUI, runLater, drift, imTick, homeBugTick, imReports, imReportOne, overheardLine, reveal, bugReports, tapReports, fuchsTick, ESCAPES, roleFlight, flights };

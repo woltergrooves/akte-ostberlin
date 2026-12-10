@@ -6,13 +6,14 @@ import { ARCHIVE, MEDALS, MODS, medals, unlockedMods } from "./meta.js";
 import { outNow, whereNow } from "./life.js";
 import { SPOTS, spotOpen } from "./spots.js";
 import { ERRANDS } from "./rpg.js";
-import { deskItems, explainMeters, fitSheet, moleBlock, personAdvice, showIntro, updateCoach } from "./dienstbuch.js";
-import { INSIDE, IX, enterInterior, handbook, setIX, treffView } from "./interior.js";
+import { openDienstbuch, deskItems, explainMeters, fitSheet, moleBlock, personAdvice, showIntro, updateCoach } from "./dienstbuch.js";
+import { INSIDE, IX, enterInterior, handbook, setIX } from "./interior.js";
+import { imLabel, nextTreff, treffWhen } from "./net.js";
 import { GONE, openKader, showHelp } from "./kartei.js";
 import { landmarkView, mapBar, openPlan, planFilter, spotView, walkThere } from "./map.js";
 import { mainPending, questMarks } from "./qengine.js";
 import { ACT, EV_NEED, SEV_TAG, accuse, bestLever, chips, clueText, endTurn, ev, evScore, evidence, openEvent, recruitChance } from "./rules.js";
-import { $, Bd, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
+import { $, Bd, imCap, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
 import { TOD_L, envFor, newGame } from "./turn.js";
 import { clockLabel, clockOn, daysLeft, lastDay, navEndHTML } from "./clock.js";
 import { doErrand, interrogate } from "./wijk.js";
@@ -152,7 +153,7 @@ function personView(el, p) {
     const targets = S.people.filter(q => q !== p && free(q) && (q.home === p.home || (q.work && q.work === p.work)));
     imBox = `<div class="box blue"><div class="kicker">Informer „${esc(p.code)}“</div><div class="clue">Reliability: ${esc(rel)}</div><div class="clue">Loyalty: ${bar10(p.loyal || 0)} · Wants: ${esc(NEEDS[p.need] || "nothing you know of")}</div>${S.t - (p.lastTreff ?? S.t) > 2 ? `<div class="clue red">No Treff for ${S.t - p.lastTreff} turns. Loyalty is dropping.</div>` : ""}${p.assign ? `<div class="clue">Assignment: ${esc(P(p.assign).name)}</div>` : ""}
       <label class="sel">Give an assignment (1 MP): <select id="assignSel"><option value="">— choose a neighbour or colleague —</option>${targets.map(q => `<option value="${q.id}">${esc(q.name)}</option>`).join("")}</select></label>
-      <div class="acts"><button class="act" data-a="treff"><b>Treff in „Linde“</b><span>meet, pay, press or cross-check</span></button><button class="act" data-a="drop"><b>Drop</b><span>0 MP</span></button></div></div>`;
+      <div class="clue">Next Treff: ${nextTreff(p) ? esc(treffWhen(nextTreff(p))) : "none planned this month"}</div><div class="acts"><button class="act" data-a="treff"><b>Network</b><span>${esc(imLabel(p))} in your Dienstbuch</span></button><button class="act" data-a="drop"><b>Drop</b><span>0 MP</span></button></div></div>`;
   }
   const er = S.errands.find(x => x.pid === p.id);
   const erBox = er ? (() => { const E = ERRANDS[er.k], ok = E.need ? (S.inv[E.need] || 0) > 0 : S.mk >= (E.mp || 0); return `<div class="box"><div class="kicker">Favour asked · ${er.due - S.t + 1} turn${er.due - S.t ? "s" : ""} left</div><div class="clue">${esc(E.ask)}</div><div class="acts one"><button class="act" data-a="errand" ${ok ? "" : "disabled"}><b>${esc(E.t)} <em>${E.need ? `1×` : `${E.mp} MP`}</em></b><span>${E.need ? `Costs 1 ${esc(INV[E.need][0])} (you have ${S.inv[E.need] || 0}). ` : ""}${ok ? "Do it. They will owe you: easier to recruit, and the district hears about it." : E.need ? `You have no ${esc(INV[E.need][0])}.` : "Not enough manpower."}</span></button></div></div>`; })() : "";
@@ -169,7 +170,7 @@ function personView(el, p) {
    ${erBox}${caseBox}${imBox}
    <div class="kicker">Findings</div><ul class="traits">${known}</ul>
    ${S.civ || p.secretIM || !(info.length + hard.length) ? "" : `<div class="kicker">Actions</div><div class="acts">${[...info, ...hard].join("")}</div>`}
-   ${recruitable && !S.civ ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${r.ims}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= r.ims ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
+   ${recruitable && !S.civ ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${imCap()}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= imCap() ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
    ${p.secretIM ? "" : `<details class="ibt fold"><summary><span>Connections</span><small>${lkF.length}/${lk.length}</small></summary>${linkHTML.replace(/^<div class="kicker">.*?<\/div>/, "")}</details>`}
    ${p.log.length ? `<details class="ibt fold"><summary><span>Notes</span><small>${p.log.length}</small></summary><ul class="log">${p.log.slice(-6).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}`;
   el.querySelectorAll("[data-b]").forEach(a => a.onclick = () => openBuilding(a.dataset.b));
@@ -180,7 +181,7 @@ function personView(el, p) {
     if ((p.role === "mole" || p.haxx) && ["warn", "verhoor", "arrest", "zersetzung", "recruit", "accuse"].includes(a)) return moleBlock(p);
     if (a === "recruit") return ACT.recruit(p, bt.dataset.h);
     if (a === "drop") return ACT.drop(p);
-    if (a === "treff") return treffView(p);
+    if (a === "treff") return openDienstbuch("net");
     if (a === "errand") return doErrand(p);
     if (a === "verhoor") return interrogate(p);
     ACT[a](p);

@@ -32,6 +32,7 @@ const STYLE = {
   fuchs: { col: "#f4f4f0", mo: "none", hz: 880, ms: 18 },            // wit, strak, geen trilling
   katrin: { col: "#7fa3c8", mo: "none", hz: 520, ms: 24, small: 1 }, // Trabant-blauw, klein en hard
   pohl: { col: "#d9cfa8", mo: "none", hz: 1200, ms: 26, font: "type" },
+  im: { col: "#c8b890", mo: "sway", hz: 420, ms: 26 },                // X2a: informanten op de Treff, gedempt okergeel
 };
 const VERB = { notieren: "Notieren", nachfragen: "Nachfragen", schweigen: "Schweigen", drohen: "Drohen", luegen: "Lügen", melden: "Melden" };
 
@@ -64,6 +65,8 @@ function portraits(cast) {
   if (r) { r.dispose(); try { r.forceContextLoss(); } catch (e) { } }
 }
 const portOf = c => c && c.fig ? PORT[pk(c)] || "" : "";
+// X2a: portret los (Dienstbuch-tab Network): { fig, ry, kid } → dataURL
+export function portrait(c) { if (!c || !c.fig) return ""; portraits({ x: c }); return portOf(c); }
 
 // ---------- tekst: letters als spans, met beweging per figuur en toon ----------
 function letters(txt, mo) {

@@ -3,7 +3,8 @@ import { TRAITS, TURNS, YOU_BORN, chapterOf } from "./data.js";
 import { CODE as MOL_CODE, blockNote } from "./mole.js";
 import { sfx } from "./audio.js";
 import { KEEPERS, QUESTS, qDef } from "./quest.js";
-import { IX, enterInterior, treffView } from "./interior.js";
+import { IX, enterInterior } from "./interior.js";
+import { netBadge, netView, planItems, planRowTreff } from "./net.js";
 import { calendarView, cartotheek, caseView, familyView, inboxView, molView, openKader } from "./kartei.js";
 import { walkThere, wayP } from "./map.js";
 import { PARTS, PART_L, clockOn, dayLabel, endDay, spendTime, today } from "./clock.js";
@@ -11,9 +12,11 @@ import { SPOTS, spotOpen } from "./spots.js";
 import { follow, mainPending, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
 import { NR9_P, nr9 } from "./talk.js";
-import { $, S, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
+import { $, S, imCap, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
 import { closeModal, closeSheet, confirmEnd, modal, personView, rerender, setMode, sheet, sheetTop } from "./ui.js";
 
+// X2a: tab Network zodra er een IM is (niet in 1992)
+const netOpen = () => !S.civ && (S.people.some(p => p.status === "im") || (S.net && S.net.treffs.length));
 // --- het Dienstbuch (F4: de hub) ---
 // Tabs: Auftrag · Neben · Akten (kartotheek, zaak, mol) · Post (inbox) · Your file (eigen dossier, doelen, gezin, Kaderakte).
 let dbTab = "auftrag", akSub = "people", fileSub = "own", nrSub = "you";
@@ -41,6 +44,7 @@ const dbBadges = () => {
     akten: S.case ? 1 : 0,
     post: S.inbox.filter(i => !i.read).length + S.queue.filter(q => ev(q).via === "dossier" && !questScene(q)).length,
     akte: points(),
+    net: netBadge(),
   };
 };
 function ownFileHTML() {
@@ -55,8 +59,9 @@ function ownFileHTML() {
 function subChips(list, cur, key) { return `<div class="dbsub">${list.map(([k, l, n]) => `<button data-${key}="${k}" class="${k === cur ? "on" : ""}">${l}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div>`; }
 function dienstbuch(el) {
   const act = qActive(), bd = dbBadges();
-  const tabs = [["auftrag", "Auftrag"], ["neben", "Neben"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"], ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])];
+  const tabs = [["auftrag", "Auftrag"], ["neben", "Neben"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"], ...(netOpen() ? [["net", "Network"]] : []), ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])];
   if (dbTab === "nr9" && !nr9Open()) dbTab = "auftrag";
+  if (dbTab === "net" && !netOpen()) dbTab = "auftrag";
   if (dbTab === "akten" && akSub === "case" && !S.case) akSub = "people";
   if (dbTab === "akten" && akSub === "mol" && !(S.mol && S.mol.notes.length)) akSub = "people";
   let sub = "";
@@ -91,6 +96,8 @@ function dienstbuch(el) {
     if (akSub === "case") caseView(body); else if (akSub === "mol") molView(body); else cartotheek(body);
   } else if (dbTab === "post") {
     inboxView(body);
+  } else if (dbTab === "net") {
+    netView(body);
   } else if (dbTab === "nr9") {
     body.innerHTML = nr9HTML(nrSub);
     body.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own = S.own || {}; S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); });
@@ -171,13 +178,11 @@ function freeItems() {
   const unread = S.inbox.filter(i => !i.read).length;
   if (unread) o.push({ t: `${unread} new report${unread > 1 ? "s" : ""}`, s: "Read what you found out.", go: () => openDienstbuch("post") });
   if (S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length) o.push(IX && IX.kind === "flat" ? { t: "Search your flat", s: "Tap the objects in your flat to look for bugs." } : { t: "Something is wrong at home", s: "Search your flat: Kollwitzstraße 12, stairwell, your flat.", go: () => enterInterior("flat", "kollwitz") });
-  const lowIM = S.people.find(p => p.status === "im" && S.t - (p.lastTreff ?? S.t) > 2 && !S.used["t" + p.id]);
-  if (lowIM) o.push({ t: `Treff with IM „${lowIM.code}“`, s: "Has not seen you for a while. Loyalty is dropping.", go: () => treffView(lowIM) });
   if (points() > 0) o.push({ t: `${points()} skill point${points() > 1 ? "s" : ""}`, s: "Spend them in your Kaderakte.", go: () => openKader() });
   if (S.case && S.mk > 0) o.push({ t: "Case: find the culprit", s: `${S.case.turns} turn${S.case.turns > 1 ? "s" : ""} left.`, go: () => openDienstbuch("akten", "case") });
   if (S.mk > 0) {
     const lev = S.people.find(p => p.status === "vrij" && !p.family && !p.secretIM && Object.keys(p.known).some(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker"));
-    if (lev && imCount() < Math.min(rank().ims, S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
+    if (lev && imCount() < Math.min(imCap(), S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
     const arr = S.people.find(p => p.status === "vrij" && !p.family && evidence(p) && p.dis >= 30);
     if (arr && S.mk >= 2 && S.res < S.quota.res) o.push({ t: `Evidence against ${arr.name}`, s: "An arrest counts as a result. Or let it go.", go: () => sheet(e => personView(e, arr)) });
     o.push({ t: `${S.mk} manpower left`, s: "Observe someone in the district you don't know yet.", go: () => { closeSheet(); setMode("district"); } });
@@ -215,10 +220,12 @@ function dayPlan() {
   if (!clockOn()) return null;
   const dy = today(); if (!dy) return null;
   if (!S.day.plan || S.day.plan.d !== dy.d) { S.day.plan = buildPlan(dy); save(); }
+  // X2a: een Treff die er later vandaag bij kwam (nieuw IM) en gemiste Treffs
+  planItems(dy).forEach(x => { if (!S.day.plan.items.some(it => it.k === "treff" && it.im === x.im && it.part === x.part)) { S.day.plan.items.push(x); S.day.plan.items.sort((a, b) => PI(a.part) - PI(b.part)); } });
   return S.day.plan;
 }
 function buildPlan(dy) {
-  const items = [], act = qActive();
+  const items = planItems(dy), act = qActive();   // X2a: Treffs van vandaag eerst (hun dagdeel is bezet)
   // vaste momenten van vandaag; hoofdmissies die al liepen (datum voorbij of geen datum) in de ochtend
   act.forEach(d => { const st = qStepOf(d.id); if (!st) return;
     if (d.on === dy.d) items.push({ part: d.part || "morning", k: "q", id: d.id });
@@ -238,6 +245,7 @@ function buildPlan(dy) {
 // een plan-item als regel voor de strook / het Dienstbuch (null = klaar of niet meer mogelijk)
 function planRow(it) {
   if (it.done) return null;
+  if (it.k === "treff") return planRowTreff(it);
   if (it.k === "q") {
     const d = qDef(it.id), s = qState(it.id), st = qStepOf(it.id); if (!d || !s || s.done || !st) return null;
     return { t: d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
@@ -268,6 +276,8 @@ function spotFor() {
 // het volgende wat vandaag te doen is: eerst het huidige dagdeel, gemiste dagdelen vallen weg
 function nextPlan() {
   const P = dayPlan(); if (!P) return null;
+  // X2a: een Treff is een afspraak; op zijn dagdeel gaat hij voor
+  for (const it of P.items) { if (it.k === "treff" && it.part === S.day.part) { const r = planRow(it); if (r) return { ...r, part: it.part, it }; } }
   for (const it of P.items) { if (PI(it.part) < PI(S.day.part) && it.k !== "q") continue; const r = planRow(it); if (r) return { ...r, part: it.part, it }; }
   return null;
 }

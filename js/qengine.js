@@ -14,6 +14,7 @@ import { form as formOp } from "./opsform.js";
 import { cm } from "./opsmeasure.js";
 import { clockOn, onLabel, questJump, stepTime, today, unusedDays } from "./clock.js";
 import { talk, witness } from "./talk.js";
+import { netRepHTML } from "./net.js";
 import { TALKS1 } from "./talks1.js";
 import { stage, staging } from "./scene.js";
 
@@ -453,7 +454,7 @@ function monthReport(done) {
     ${closed.length ? `<div class="kicker dbsec">Closed this month · <span id="repn"></span></div><p class="note">Choose for each Vorgang separately.</p>${closed.map(d => `<div class="reprow"><b>${esc(d.title)}</b>${repSum(d)}<div class="choices row"><button class="ch${pick[d.id] ? " on" : ""}" data-r="${d.id}" data-v="1"><b>Report it</b><span>${d.kind === "main" ? "Counts for the Plan: +1 result" : "Kessler likes paperwork"}</span></button><button class="ch${pick[d.id] ? "" : " on"}" data-r="${d.id}" data-v="0"><b>Leave it out</b><span>${d.kind === "main" ? "Gaps get noticed" : "Nobody will miss it"}</span></button></div></div>`).join("")}` : ""}
     ${rec.length ? `<div class="kicker dbsec">Already on record</div><ul class="aufb">${rec.map(x => `<li class="muted">${esc(x.txt)}</li>`).join("")}</ul>` : ""}
     ${open.length ? `<div class="kicker dbsec">Still open</div><ul class="aufb">${open.map(d => `<li><b>${esc(d.title)}</b> <span class="muted">${esc(fate(d))}</span></li>`).join("")}</ul>` : ""}
-    ${unused ? `<p class="note">Days left unused: <b>${unused}</b>. Nobody asks what you did with them.</p>` : ""}
+    ${netRepHTML()}${unused ? `<p class="note">Days left unused: <b>${unused}</b>. Nobody asks what you did with them.</p>` : ""}
     <p class="note">Plan ${turn().y}: <b>${S.res}/${q.res}</b> results so far${mr ? ` · assessment in ${mr} turn${mr > 1 ? "s" : ""}` : ""}.</p>
     ${canPad && short() ? `<button class="ch${pad ? " on" : ""}" id="pad"><b>Round up the figures</b><span>Write one evening in the Kneipe up as an operational result. +1 result. Figures that do not add up get noticed.</span></button>` : ""}
     <button class="next" id="nx">Sign and send</button>`, m => {
