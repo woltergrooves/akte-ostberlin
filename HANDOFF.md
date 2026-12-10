@@ -272,6 +272,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `qengine.questMeasure`: `OPSDEF.intro` mag een functie van S zijn. `tools/bot/ops.mjs photo:<def>` speelt een OPSDEF-foto.
 - Writers' room: dialoog + redacteur + historicus (parallel, `general-purpose` sonnet), verwerkt; bronnen in `BRONNEN.md`.
 - Test: `CH=3 OUT=/tmp/b5c IDS=hn1,cocci1,vol4,vol5,hv1,hv2,vol6,cast1 QID=hn1:hn1:0,cocci1:cocci:0,vol4:vol4:0,vol5:vol5:0,hv1:hv1:1,hv2:hv2:0,vol6:vol6:0,cast1:cast:0 node tools/bot/b1.mjs [0|1|2]` en `IDS=hn1b,cocci2,hn2,cast2 QID=hn1b:hn1:2,cocci2:cocci:2,hn2:hn2:0,cast2:cast:2 PRE='__akg.S.tunnel.cast={hide:"bag",pics:1}'`: alle paden, geen fouten. `node tools/bot/ops.mjs photo:castpic`: scherp, *Give up* netjes, geen fouten.
+- Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs 30 3` (zonder SKIPSIDE, ±55 min): Akte III helemaal door tot in 1992, alle hoofdmomenten én de zijmissies `cast`, `hn1`, `cocci`, `vol4`, `hn2`, `vol5`, `hv1`, `hv2`, `vol6` klaar, geen fouten.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
