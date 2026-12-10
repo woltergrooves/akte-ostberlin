@@ -18,7 +18,8 @@ import { sceneFor, stage } from "./scene.js";
 import { TALKS as T0 } from "./talks.js";
 import { TALKS1 } from "./talks1.js";
 import { TALKS2 } from "./talks2.js";
-const TALKS = { ...T0, ...TALKS1, ...TALKS2 };
+import { TALKS3 } from "./talks3.js";
+const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3 };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------

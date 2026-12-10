@@ -24,7 +24,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-D1` = in `main` (9 dec, live, `main` 6b5b319, Vercel READY).
 - `fase-WR1` = helemaal in `main` (9 dec avond, `main` 8ed3765, Vercel READY; Akte II, III, epiloog erbij, nog niet geïmporteerd).
 - `fase-N9` = in `main` (10 dec, LIVE, `main` a4cd4e9).
-- `fase-B1` = B1a + B1b + B1c + dagplan + B2 (Akte II), nog niet in `main`.
+- `fase-B1` = in `main` (10 dec, LIVE, `main` 64956ee, Vercel READY): B1a/b/c + dagplan + B2 (Akte II).
+- `fase-B3` = B3 (Akte III als gesprekken), nog niet in `main`.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -217,11 +218,18 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Test: `CH=2 IDS=… QID=… PRE='js' node tools/bot/b1.mjs [pad]` (alle drie paden + alle vier kinderen, geen fouten). Let op: QID zet per kaart de Vorgang-stap; één Vorgang niet twee keer noemen.
 - Bot: draai er één tegelijk (twee parallel = te traag, timeout). Akte I ±25 min met `PLAN=1`.
 - **B1d getest (10 dec)**: bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1` Akte I (6 beurten, ±25 min) en Akte II (6 beurten, ±17 min) helemaal door: alle hoofdmissies klaar, geen fouten. Bot-fix: de PLAN-tak roept `guideTop().go()` aan (niet de oude `coachStep`).
-- **Volgende: akkoord Sam** om `fase-B1` naar `main` te zetten (ff-only, push, Vercel READY). Daarna Daarna **B3** (Akte III: `talks3.js`, veertien momenten) en **B4** (epiloog + eindscherm).
+- **LIVE** (10 dec, akkoord Sam, `main` 64956ee, Vercel READY).
+
+## B3 · Akte III als gesprekken (10 dec, branch `fase-B3`, NIET in `main`)
+- `rules.js`: `TALKS` + `talks3.js`. De oude Akte III-kaartjes (`v1`–`v7`, `v7home`) zijn nu alleen `talk` + kop (+ `trace` waar die er was); alle gevolgen staan in de `ends` van `talks3.js` (zelfde `tunnel`-velden: `kid3`, `v2`…`v6`, `jens89`, `folder89`, `reveal89`).
+- Veertien momenten op de kalender: `v1` return83 (15-3-83) · **nieuw `v1b`** *Mein Vati* (22-3-83 avond, thuis, drawing83) · **nieuw `v2a`** *The application* (za 10-3-84, Lychener 40, exit84) · `v2` thesis84 (**verschoven naar 20-3-84**, zoals AKTE3-WR) · `v3` chair87 (17-3-87, kantoor) · **nieuw `v3b`** *One for me* (24-3-87, Kessler, debt87) · `v4` socket88 · **nieuw `v4b`** *Same fuse as ever* (26-1-88 avond, trappenhuis, fuse88) · `v5` liebig88 · **nieuw `v5b`** *Gisela* (zo 17-7-88, Weißer See, sister88) · `v6` tally89 · **nieuw `v8`** *Candles* (za 7-10-89 avond, thuis, candles89) · `v7` shred89 · `v7home` door89.
+- Scènes (`scene` op het kaartje): archief (v2: Fuchs + Frau Mehnert), kantoor (v3, v7), `op`-kantoor (v3b Kessler, v5 Frau Liebig), flat (v2a Thomas), gymzaal (v6), trappenhuis (v4b, v7home), thuis (v1b, v4, v8). v5b (Weißer See) heeft geen eigen plek: gesprek ligt over wat er te zien is.
+- Test: `CH=3 OUT=/tmp/b3 IDS=v1,…,v7home QID=… node tools/bot/b1.mjs [0|1|2]`: alle drie paden, geen fouten.
+- Open: gymzaal (v6) is te donker, figuren niet in beeld; candles89 heeft nog geen 3D-zoektocht in de menigte (Gethsemanekirche bestaat niet in de wijk; plek toevoegen bij Schönhauser Allee, buiten loopgrens x ±37); strook **Side by side** (doorslag naast de proeven) in tab „Nr. 9“ nog niet gebouwd (de gok-tegels in *Your own file* bestaan al); `fig_burger` voor Jens nog op volle grootte.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
-3. **VOLGENDE FASE: akkoord Sam voor `main`, dan B3** (B1a/b/c + dagplan + B2 klaar op `fase-B1`; B1d = testen + akkoord Sam voor `main`; B3 = Akte III). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
+3. B1 + B2 **LIVE** (10 dec). B3 (Akte III) gebouwd op `fase-B3`. **VOLGENDE FASE: akkoord Sam voor `fase-B3` → `main`, dan B4** (epiloog 1992: `talks92.js`, acht momenten, eindscherm uit `e92`/`told92`, `FORMS.antrag92`, figuur Jens). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
