@@ -24,10 +24,11 @@ function plane(w, h, m, x, y, z, ry = 0) { const p = new THREE.Mesh(new THREE.Pl
 // figuur in een binnenruimte, rechtop met armen omlaag
 const AX = new THREE.Vector3(1, 0, 0);
 export function figure(M, name, x, z, ry = 0, h = 1.68, o = {}) {
-  if (o.kid && h === 1.68) h = 1.42;   // B3b: Jens (13 in 1989) is een kind: kleiner, en een relatief groter hoofd
+  if (o.kid && h === 1.68) h = 1.42;
+  if (o.teen && h === 1.68) h = 1.64;   // B4: Jens in 1992 (16/17): bijna volwassen, hoofd nog iets groter   // B3b: Jens (13 in 1989) is een kind: kleiner, en een relatief groter hoofd
   const f = instance(M, name); if (!f) return fallbackFig(x, z, ry, h);
   f.scale.setScalar(h / 1.75);   // Quaternius-figuren zijn ±1,75 m (in de wijk ×0,78)
-  if (o.kid) { const hd = f.getObjectByName("Head"); if (hd) hd.scale.multiplyScalar(1.22); }
+  if (o.kid || o.teen) { const hd = f.getObjectByName("Head"); if (hd) hd.scale.multiplyScalar(o.kid ? 1.22 : 1.08); }
   ["UpperArmL", "UpperArmR"].forEach(n => { const b = f.getObjectByName(n); if (b) b.rotateOnAxis(AX, -1.3); });
   const g = new THREE.Group(); g.add(f); g.position.set(x, 0, z); g.rotation.y = ry; return g;
 }
@@ -63,6 +64,22 @@ const brick = () => tex(64, 64, (g, w, h) => { g.fillStyle = "#5a554c"; g.fillRe
 const OPROOM = {
   church: { out: "church", r: () => ({ w: 4.6, d: 4.4 }) },
   lake: { out: "lake", r: () => ({ w: 4.6, d: 4.2 }) },
+  // B4 (1992): de rij voor de Behörde, de leeszaal, een café in Schöneberg
+  authority: { out: "authority", r: () => ({ w: 4.8, d: 4.4 }) },
+  reading: { r: () => ({ w: 5.6, d: 5.0, h: 3.4, wallTex: plaster("#d2ccb6"), floorTex: tiles("#8a8070", "#7e7464", 8), bulb: 0xf4efe0, bulbI: 3.2, amb: 0xb4ae9c, ambI: 0.75 }),
+    dress: S => { const wood = mat(0x6a5236), leg = mat(0x3a2a1a), green = lam({ color: 0x2e6a3e, emissive: 0x0e2a14 });
+      [-1.1, 0.9].forEach(z => { const t = new THREE.Group(); t.add(box(4.4, 0.05, 0.9, wood, 0, 0.76, 0)); [[-2.1, -0.38], [2.1, -0.38], [-2.1, 0.38], [2.1, 0.38]].forEach(([x, zz]) => t.add(box(0.06, 0.76, 0.06, leg, x, 0.38, zz)));
+        [-1.4, 0, 1.4].forEach(x => { if (z < 0) return; t.add(cyl(0.07, 0.09, 0.03, mat(0x2a2a26), x, 0.8, -0.3, 8)); t.add(cyl(0.012, 0.012, 0.32, mat(0x8a8a80), x, 0.96, -0.3, 4)); t.add(cyl(0.05, 0.13, 0.12, green, x, 1.14, -0.24, 10));
+          const L = new THREE.PointLight(0xffe6a8, 0.5, 2.2, 1.6); L.position.set(x, 1.0, -0.2); t.add(L);
+          for (let k = 0; k < 3; k++) t.add(box(0.3, 0.025, 0.22, mat(k === 1 ? 0xc8a868 : 0xd8c088), x + 0.35 + k * 0.03, 0.8 + k * 0.026, 0.05)); });
+        t.position.set(0, 0, z); S.add(t); });
+      const clk = cyl(0.22, 0.22, 0.04, mat(0xf0ece0), 0, 2.6, -2.47, 16); clk.rotation.x = Math.PI / 2; S.add(clk);
+      S.add(box(0.012, 0.14, 0.01, mat(0x111111), 0, 2.64, -2.44)); S.add(box(0.1, 0.012, 0.01, mat(0x111111), 0.04, 2.6, -2.44));
+      for (let i = 0; i < 3; i++) S.add(box(0.5, 2.6, 0.4, mat(0x7a7a70), -2.5, 1.3, -1.6 + i * 1.3)); } },
+  cafe: { r: () => ({ w: 4.4, d: 4.0, h: 2.9, wall: 0xd8cfb8, floorTex: tiles("#5a5a5a", "#4e4e4e", 8), bulb: 0xfff2d8, bulbI: 3.4, amb: 0xc4bca8, ambI: 0.8 }),
+    dress: S => { S.add(plane(2.6, 1.5, lam({ color: 0xa8b4bc, emissive: 0x3a4248 }), 0.2, 1.5, -1.96));   // raam op een parkeerplaats
+      [[-0.2, -0.8], [1.5, 0.6]].forEach(([x, z]) => { S.add(cyl(0.38, 0.38, 0.04, mat(0xe8e4d8), x, 0.74, z, 14)); S.add(cyl(0.04, 0.04, 0.72, mat(0x6a6a66), x, 0.36, z, 6)); S.add(cyl(0.05, 0.04, 0.07, mat(0xf4f0e8), x + 0.12, 0.79, z + 0.05, 8)); });
+      S.add(box(1.4, 1.0, 0.5, mat(0x7a5a3a), -1.6, 0.5, 1.4)); } },
   cellar: { r: () => ({ w: 4.2, d: 4.0, h: 2.3, wallTex: brick(), floorTex: tiles("#3a3630", "#34302a", 4), bulb: 0xffcf88, bulbI: 2.6, amb: 0x5a5548, ambI: 0.5 }) },
   office: { r: () => ({ w: 4.4, d: 4.0, h: 2.9, wallTex: plaster("#b9b48e"), floorTex: boards("#5a4630"), bulbI: 4, ambI: 0.6 }),
     dress: S => { S.add(plane(1.1, 1.3, mat(0x9fb0b8), -1.0, 1.6, -1.96)); S.add(box(0.6, 0.8, 0.02, mat(0x8a2a22), 1.4, 1.8, -1.96)); } },
@@ -113,6 +130,20 @@ const OUT = {
     S.add(new THREE.AmbientLight(0x4a5070, 0.55));
     const lamp = new THREE.PointLight(0xd8c08a, 2.2, 10, 1.4); lamp.position.set(1.6, 4.2, 1.6); S.add(lamp);
     S.add(cyl(0.05, 0.06, 4.2, mat(0x3a3e3a), 1.9, 2.1, 1.9, 6));
+  },
+  // B4: de rij voor de Behörde, mei 1992: gevel, treden, een deur met een bordje, mensen in de rij
+  authority: (S, R) => {
+    outdoor(S, { w: R.w, d: R.d, sky: 0xb4bcc4 });
+    const wall = tm(plaster("#b8b0a0"));
+    S.add(box(R.w + 6, 7, 0.4, wall, 0, 3.5, -R.d / 2 - 0.2));
+    for (let i = -2; i <= 2; i++) if (i) S.add(box(0.9, 1.3, 0.06, lam({ color: 0x8a9aa4, emissive: 0x1a2228 }), i * 1.6, 3.4, -R.d / 2 + 0.01));
+    S.add(box(1.4, 2.4, 0.08, mat(0x4a3a2a), 0, 1.5, -R.d / 2 + 0.02));
+    S.add(box(0.5, 0.32, 0.02, mat(0xd8d4c8), 0.95, 1.6, -R.d / 2 + 0.03));   // bordje naast de deur
+    for (let i = 0; i < 3; i++) S.add(box(2.4 - i * 0.2, 0.14, 0.4, mat(0x7a766c), 0, 0.07 + i * 0.14, -R.d / 2 + 0.7 - i * 0.3));
+    S.add(new THREE.AmbientLight(0xd0d4d8, 1.5));
+    const sun = new THREE.DirectionalLight(0xfff4e0, 1.3); sun.position.set(3, 7, 5); S.add(sun);
+    const flask = new THREE.Group(); flask.add(cyl(0.05, 0.05, 0.3, mat(0x8a2a22), 0, 0.15, 0, 8)); flask.position.set(-1.25, 0, -0.55); S.add(flask);
+    const stool = new THREE.Group(); stool.add(box(0.32, 0.03, 0.32, mat(0x3a5a3a), 0, 0.45, 0)); stool.add(box(0.03, 0.45, 0.3, mat(0x8a8a80), 0, 0.22, 0)); stool.position.set(-1.6, 0, -0.3); S.add(stool);
   },
   // Weißer See, een zondag in juli: grind, een bank, water, bomen
   lake: (S, R) => {
@@ -358,7 +389,7 @@ export function buildInterior(kind, data = {}, M = {}) {
     R.dress && R.dress(S, r);
     (O.props || []).forEach(pr => { const b = (PROP[pr.type] || PROP.thing)(pr, M); b.g.position.set(pr.at[0], pr.y || 0, pr.at[1]); b.g.rotation.y = pr.ry || 0; S.add(b.g);
       const part = b.part || b.g; props[pr.k] = { g: b.g, part, move: b.move || { p: [0.18, 0, 0.12], r: [0, 0.4, 0] }, home: { p: part.position.clone(), r: part.rotation.clone() }, top: b.top || 1.0 }; });
-    (O.figs || []).forEach(f => S.add(figure(M, f.fig, f.at[0], f.at[1], f.ry || 0, f.h || 1.68, { kid: f.kid })));
+    (O.figs || []).forEach(f => S.add(figure(M, f.fig, f.at[0], f.at[1], f.ry || 0, f.h || 1.68, { kid: f.kid, teen: f.teen })));
     camPos.set(0, 1.6, RR.d / 2 + 0.4); look.set(0, 1.1, -1); fitW = RR.w * 0.9;
     if (O.cam) { camPos.set(...O.cam.pos); look.set(...O.cam.look); fitW = O.cam.fitW || fitW; }   // B3b: eigen camera (bijv. de gymzaal)
   }

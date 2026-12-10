@@ -25,13 +25,14 @@ function refresh() {
   if (!S) return;
   const T = turn();
   $("#hud").innerHTML = `<div class="hrow"><span class="date">${esc(clockOn() ? clockLabel() : T.label)}</span><button class="rk" id="rkBtn">${esc(rank().id)}${points() > 0 ? `<b>+${points()}</b>` : ""}</button><button class="help" id="helpBtn" aria-label="Help">?</button></div>
-   <div class="stats">${bar("Favour", S.gunst, "sg")}${bar("Conscience", S.geweten, "sc")}${bar("Suspicion", S.dossier, "sd")}</div>
-   <div class="mk"><span class="mkl">MP</span>${"<i class=on></i>".repeat(S.mk)}${"<i></i>".repeat(Math.max(0, rank().mk - S.mk))}<span class="goal">Plan ${T.y}: <b>${S.res}/${S.quota.res}</b> res. · <b>${imCount()}/${S.quota.ims}</b> IM</span></div>`;
+   ${S.civ ? `<div class="stats">${bar("Conscience", S.geweten, "sc")}${bar("Family", S.gezin, "sg")}</div>` : `<div class="stats">${bar("Favour", S.gunst, "sg")}${bar("Conscience", S.geweten, "sc")}${bar("Suspicion", S.dossier, "sd")}</div>
+   <div class="mk"><span class="mkl">MP</span>${"<i class=on></i>".repeat(S.mk)}${"<i></i>".repeat(Math.max(0, rank().mk - S.mk))}<span class="goal">Plan ${T.y}: <b>${S.res}/${S.quota.res}</b> res. · <b>${imCount()}/${S.quota.ims}</b> IM</span></div>`}`;
   $("#helpBtn").onclick = showHelp; $("#rkBtn").onclick = () => openKader();
   // LED's knipperen bij een verandering
-  const nowV = { sg: S.gunst, sc: S.geweten, sd: S.dossier };
+  const nowV = S.civ ? { sg: S.gezin, sc: S.geweten } : { sg: S.gunst, sc: S.geweten, sd: S.dossier };
+  document.body.classList.toggle("civ", !!S.civ);   // B4: 1992, geen dienst meer
   Object.entries(nowV).forEach(([k, v]) => { if (lastV[k] !== undefined && lastV[k] !== v) { const e = $(`#hud .stat.${k}`); if (e) { e.classList.add(v > lastV[k] ? "pulseUp" : "pulseDown"); } } lastV[k] = v; });
-  $("#hud .stats").onclick = explainMeters; $("#hud .mk").onclick = explainMeters;
+  $("#hud .stats").onclick = explainMeters; if ($("#hud .mk")) $("#hud .mk").onclick = explainMeters;
   const unread = S.inbox.filter(i => !i.read).length;
   const pend = via => S.queue.filter(q => ev(q).via === via).length;
   const phone = pend("telefoon");
@@ -167,8 +168,8 @@ function personView(el, p) {
    <div class="advice">${personAdvice(p)}</div>
    ${erBox}${caseBox}${imBox}
    <div class="kicker">Findings</div><ul class="traits">${known}</ul>
-   ${p.secretIM || !(info.length + hard.length) ? "" : `<div class="kicker">Actions</div><div class="acts">${[...info, ...hard].join("")}</div>`}
-   ${recruitable ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${r.ims}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= r.ims ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
+   ${S.civ || p.secretIM || !(info.length + hard.length) ? "" : `<div class="kicker">Actions</div><div class="acts">${[...info, ...hard].join("")}</div>`}
+   ${recruitable && !S.civ ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${r.ims}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= r.ims ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
    ${p.secretIM ? "" : `<details class="ibt fold"><summary><span>Connections</span><small>${lkF.length}/${lk.length}</small></summary>${linkHTML.replace(/^<div class="kicker">.*?<\/div>/, "")}</details>`}
    ${p.log.length ? `<details class="ibt fold"><summary><span>Notes</span><small>${p.log.length}</small></summary><ul class="log">${p.log.slice(-6).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}`;
   el.querySelectorAll("[data-b]").forEach(a => a.onclick = () => openBuilding(a.dataset.b));
@@ -195,7 +196,7 @@ function openBuilding(id) {
 }
 function buildingView(el, id) {
   const b = Bd(id);
-  if (id === "mfs") { el.innerHTML = `<h2>${esc(b.name)}</h2><p class="who">${esc(b.desc)}</p><button class="next" id="go">To your office</button>`; el.querySelector("#go").onclick = () => { closeSheet(); setMode("office"); }; return; }
+  if (id === "mfs" && !S.civ) { el.innerHTML = `<h2>${esc(b.name)}</h2><p class="who">${esc(b.desc)}</p><button class="next" id="go">To your office</button>`; el.querySelector("#go").onclick = () => { closeSheet(); setMode("office"); }; return; }
   const res = S.people.filter(p => p.home === id), wrk = S.people.filter(p => p.work === id);
   const r = rank();
   const inside = INSIDE[id] && !(IX && IX.bid === id);
@@ -242,7 +243,7 @@ function showTitle() {
   const start = mods => {
     clearSave();
     if (S) { try { sessionStorage.setItem(FRESH, JSON.stringify({ mods, ch: startCh })); } catch (e) { } location.reload(); return; }
-    $("#title").classList.remove("open"); newGame(mods, startCh); save(); setMode("office"); showIntro();
+    $("#title").classList.remove("open"); newGame(mods, startCh); save(); setMode(S.civ ? "district" : "office"); showIntro();
   };
   let startCh = 1;
   const pickCh = () => { unlockAudio(); modal(`<div class="kicker">New game</div><h1>Where do you start?</h1><div class="choices">${CHAPTERS.map(c => `<button class="ch" data-c="${c.n}"><b>Akte ${c.roman} · ${c.years}</b><span>${esc(c.title)}${c.n === 1 ? " · the whole story" : ""}</span></button>`).join("")}</div>`, m => m.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { startCh = +b.dataset.c; closeModal(); pickNew(); })); };
@@ -256,7 +257,7 @@ function showTitle() {
   $("#dly").onclick = () => { unlockAudio(); openDaily({ modal, closeModal, toast, sfx, esc, twLabel: t => TRAITS[t].l }, () => { if (dailyResult(todayKey()) && dailyResult(todayKey()).ok) medal("daily"); showTitle(); }); };
   $("#arc").onclick = archiveView;
   $("#hbk").onclick = () => handbook("regels");
-  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); setS(sv); $("#title").classList.remove("open"); if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode("office"); refresh(); toast(`<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
+  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); setS(sv); $("#title").classList.remove("open"); if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode(S.civ ? "district" : "office"); refresh(); toast(`<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
 }
 
 

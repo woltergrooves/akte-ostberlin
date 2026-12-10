@@ -19,6 +19,9 @@ export const CHAPTERS = [
     line: "Fourteen years on. A new palace on the Spree, a new song nobody is allowed to sing." },
   { n: 3, roman: "III", title: "The Fall", years: "1983–1989", y0: 1983, start: "1983-mrt", age: 43, rank: 2, chief: "Major Horst Kessler",
     line: "The last years. You don't know yet that they are the last." },
+  // B4: de epiloog (1992). civ = geen dienst meer: geen Plan, geen MP, geen kantoor.
+  { n: 4, roman: "IV", label: "Epilogue", title: "The Reading Room", years: "1992", y0: 1992, start: "1992-jan", age: 52, rank: 2, chief: "—", civ: true,
+    line: "The files are open. Everyone can read now. So can you." },
 ];
 export const YOU_BORN = 1940;
 export const TURNS = [
@@ -62,7 +65,13 @@ export const TURNS = [
   tu(1989, "September", "1989-sep", { flight: true }), // 9/10 sept.: Neues Forum, 11 sept.: Hongarije open
   { y: 1989, label: "7 October 1989", key: "1989-okt", late: true },
   { y: 1989, label: "4 November 1989", key: "1989-nov4", late: true, winter: true },
-  { y: 1989, label: "9 November 1989", key: "1989-nov", late: true, winter: true },
+  { y: 1989, label: "9 November 1989", key: "1989-nov", late: true, winter: true, end: true },
+  // B4: epiloog 1992, vijf maanden (EPILOOG-WR.md). Wet in werking 29-12-1991, inzage vanaf 2-1-1992.
+  tu(1992, "January", "1992-jan", { ch: 4, first: true, winter: true }),
+  tu(1992, "May", "1992-mei", { ch: 4 }),
+  tu(1992, "August", "1992-aug", { ch: 4 }),
+  tu(1992, "November", "1992-nov", { ch: 4, winter: true }),
+  tu(1992, "December", "1992-dec", { ch: 4, winter: true }),
 ];
 TURNS.forEach(t => { if (!t.ch) t.ch = 3; });
 export const chapterOf = t => CHAPTERS[((TURNS[t] || TURNS[TURNS.length - 1]).ch || 3) - 1];
@@ -113,9 +122,14 @@ export const NEWS = {
   "1989-sep": [["RIAS", "Hungary opens its border to GDR citizens (11 September). Thousands are driving west."]],
   "1989-okt": [["ND", "Forty years of the GDR: FDJ torchlight parade on Unter den Linden (6 October)."], ["ARD", "Special trains take the refugees from the Prague embassy across the GDR to the West (1 and 4 October)."]],
   "1989-nov4": [["AK", "Honecker has resigned (18 October). Egon Krenz is the new General Secretary."]],
+  "1992-jan": [["TV", "Since 2 January anyone may apply to read the file the Stasi kept on them. The applications arrive by the sackful."]],
+  "1992-mei": [["TV", "Public-sector workers in the West are on strike, the first big strike of its kind since 1974 (from 27 April). The bins stay full."]],
+  "1992-aug": [["TV", "In Rostock-Lichtenhagen a crowd attacks a hostel for asylum seekers and former Vietnamese contract workers, night after night, while onlookers applaud (from 22 August)."]],
+  "1992-nov": [["TV", "Bill Clinton wins the American presidential election (3 November)."]],
+  "1992-dec": [["TV", "In Munich some four hundred thousand people stand in a chain of candles against attacks on foreigners (6 December)."]],
   "1989-nov": [["AK", "Live, just before 19:00: Günter Schabowski reads out new travel rules. ‘Immediately, without delay.’"]],
 };
-export const NEWS_SRC = { ND: "Neues Deutschland", AK: "Aktuelle Kamera", RIAS: "RIAS (West Berlin radio)", ARD: "ARD (West German TV)", DT64: "DT64" };
+export const NEWS_SRC = { TV: "ARD", ND: "Neues Deutschland", AK: "Aktuelle Kamera", RIAS: "RIAS (West Berlin radio)", ARD: "ARD (West German TV)", DT64: "DT64" };
 TURNS.forEach(t => { t.news = NEWS[t.key] || []; });
 
 // Feestdagen en vaste data per maand (DDR). Op de kalender en in de briefing.
@@ -510,7 +524,7 @@ export function eraPerson(p, n, r) {
   const base = p.tr83 || (p.tr83 = [...p.traits]);
   if (!p.job83) p.job83 = p.job;
   p.job = (ERA_JOBS[p.id] || {})[n] || p.job83;
-  if (n === 3) { p.traits = [...base]; return p; }
+  if (n >= 3) { p.traits = [...base]; return p; }
   const t = base.filter(x => !ERA_DROP[n].includes(x));
   const loyal = t.includes("loyaal");
   if (n === 1 && base.includes("ausreise") && !t.includes("vlucht")) t.push("vlucht");

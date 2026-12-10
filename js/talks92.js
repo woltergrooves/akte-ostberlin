@@ -1,5 +1,5 @@
 // ===================== Hoofdlijn 2.0 · Epiloog 1992 · scripts writers' room (zie EPILOOG-WR.md) =====================
-// Concept: nog niet geïmporteerd. Formaat als talks1/2/3.js (`ends`, `nr9`).
+// B4: geïmporteerd in rules.js. Formaat als talks1/2/3.js (`ends`, `nr9`).
 // ctx levert {N} (voornaam kind), {D} (de dode), {R} (rang speler).
 // Eindes per figuur in S.tunnel.e92 = { thomas, kid, katrin, kessler, writer }: forgave / not / never (writer: kind / ask / quiet).
 import { kidOf } from "./quest.js";
@@ -29,7 +29,7 @@ export const TALKS92 = {
   form92: {
     cast: {
       katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
-      jens: { n: "Jens", fig: "fig_burger", key: 0xc8e6c9 },
+      jens: { n: "Jens", fig: "fig_burger", teen: true, key: 0xc8e6c9 },
     },
     ends: {
       applied: { e: { c: 2 }, fx: S => { (S.tunnel ||= {}).own92 = "applied"; }, r: "Field nine, ‘Former employer’. You write it out in full. It doesn't fit. You use the margin." },
@@ -549,7 +549,7 @@ export const TALKS92 = {
       kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 },
       pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 },
       gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 },
-      jens: { n: "Jens", fig: "fig_burger", key: 0xc8e6c9 },
+      jens: { n: "Jens", fig: "fig_burger", teen: true, key: 0xc8e6c9 },
     },
     ends: {
       all:   { e: { c: 6, fam: 3 }, fx: S => { E("writer", W(S))(S); (S.tunnel ||= {}).told92 = "all"; if (S.own?.keeper === "katrin") (S.bond ||= {}).katrin = (S.bond.katrin || 0) - 1; }, r: "You tell him from the window to the box. It takes until the last tram. He doesn't write anything down." },

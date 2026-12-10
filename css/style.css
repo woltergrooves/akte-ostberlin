@@ -952,3 +952,6 @@ body:has(.modal.k-talk.open) #labels,body:has(.modal.k-talk.open) #coach{visibil
 .sbs.none{opacity:.55}
 .sbw{display:block;font:700 22px "Courier New",monospace;letter-spacing:1px;border-bottom:1px solid #b8231a;line-height:1.3}
 .sbw i{font-style:normal;display:inline-block}.sbw i.up{transform:translateY(-3px)}
+
+/* B4: 1992, geen dienst meer: geen kantoor, geen MP, geen operatieve knoppen */
+body.civ #navOffice,body.civ #bugBtn,body.civ #hud .mk{display:none!important}

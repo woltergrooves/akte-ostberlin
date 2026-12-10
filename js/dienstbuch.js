@@ -243,6 +243,7 @@ function planRow(it) {
     return { t: d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
   }
   const mark = n => { it.done = true; if (n && PI(S.day.part) < PI(it.part)) S.day.part = it.part; if (n) spendTime(n); save(); };
+  if (it.k === "desk" && S.civ) return { t: "A morning at home", s: "Coffee, the paper, the job adverts. You read all of them. None of them reads you back.", go: () => { mark(1); closeSheet(); } };
   if (it.k === "desk") {
     const f = freeItems().find(x => x.go && !/manpower left/.test(x.t));
     if (f) return { t: f.t, s: f.s, go: () => { mark(1); f.go(); } };
@@ -348,8 +349,9 @@ setInterval(() => {
 
 function showIntro() {
   const C = chapterOf(S.t), T = turn();
-  const fam = C.n === 1 ? "You are single and live in your parents' old flat at <b>Kollwitzstraße 12</b>. Your brother <b>Thomas</b> studies engineering." : C.n === 2 ? "You live with <b>Katrin</b> and your baby son <b>Jens</b>. Your brother <b>Thomas</b> is an engineer." : "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is seven.";
+  const fam = C.n === 4 ? "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is sixteen. Your brother <b>Thomas</b> lives in the West, which is now also here." : C.n === 1 ? "You are single and live in your parents' old flat at <b>Kollwitzstraße 12</b>. Your brother <b>Thomas</b> studies engineering." : C.n === 2 ? "You live with <b>Katrin</b> and your baby son <b>Jens</b>. Your brother <b>Thomas</b> is an engineer." : "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is seven.";
   const pages = [
+    C.civ ? [`${C.label} · ${C.title}`, "", `Berlin, ${T.label}. You are ${T.y - YOU_BORN}, a former ${rank().id} of a ministry that no longer exists. Dismissed in 1990, like everyone else in the building.\n\n${fam}`] :
     [`Akte ${C.roman} · ${C.title}`, "", `East Berlin, ${T.label}. You are a <b>${rank().id}</b> of the Stasi, ${T.y - YOU_BORN}, at the <b>${S.ch === 1 ? "MfS district office, Prenzlauer Berg" : "Kreisdienststelle Prenzlauer Berg"}</b>. Your chief: <b>${C.chief}</b>.\n\n${fam}`],
     ["How to play", "", "Follow the <b>strip at the bottom</b>. Tap it to go to your next step; the first time something new comes up, it explains it.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested."],
   ];

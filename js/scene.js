@@ -6,12 +6,13 @@ import { PLACES } from "./quest.js";
 import { qStepOf, stAt } from "./qengine.js";
 import { IX, enterInterior } from "./interior.js";
 import { setMode } from "./ui.js";
-import { world } from "./state.js";
+import { S, world } from "./state.js";
 
 const HOME = { ix: "flat", bid: "kollwitz" };
 
 export function sceneFor(e, q) {
-  if (e && e.scene) return e.scene === "home" ? HOME : e.scene;
+  const es = e && (typeof e.scene === "function" ? e.scene(S) : e.scene);   // B4: plek kan van de save afhangen
+  if (es) return es === "home" ? HOME : es;
   const st = q && q.src === "quest" && q.qid && qStepOf(q.qid);
   if (st) {
     if (st.office) return "office";

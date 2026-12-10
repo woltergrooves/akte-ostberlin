@@ -7,6 +7,7 @@ import { CHRONICLE } from "./lexicon.js";
 import { assignLife, goalText, lifeTick, regular } from "./life.js";
 import { ERRANDS, XP, XP_PER_POINT } from "./rpg.js";
 import { KID, chooseKeeper, tunnelLines } from "./quest.js";
+import { fallLines } from "./ending.js";
 import { handbook } from "./interior.js";
 import { briefOrders, mainsInPlan, questsStart } from "./qengine.js";
 import { applyE, maybeCase, queueEvents } from "./rules.js";
@@ -54,15 +55,18 @@ function enterChapter(n, quiet) {
   S.ch = n;
   // jij: rang, gezin
   if (S.rank < C.rank) { S.rank = C.rank; S.xp = Math.max(S.xp, RANKS[C.rank].xp); }
-  if (!quiet) lines.unshift(["You", n === 2 ? `${RANKS[S.rank].id}, ${y - YOU_BORN}. Married Katrin in 1966. Jens was born in November 1975.` : `${RANKS[S.rank].id}, ${y - YOU_BORN}. Jens is seven. ${S.flags.thomasPlan ? "Thomas tests turbines in the test bay at Bergmann-Borsig, since 1977." : S.flags.thomasRecuse ? "Thomas lost his drawing board in 1977. Someone else wrote the plan." : "Thomas still draws turbines at Bergmann-Borsig."}${S.flags.thomasRep61 ? " He never asks about 1961." : ""}`]);
+  if (!quiet && n === 4) lines.splice(0, lines.length, ...fallLines(S));   // B4: 1990–91 in plaats van „wat werd er van ze“
+  if (!quiet && n !== 4) lines.unshift(["You", n === 2 ? `${RANKS[S.rank].id}, ${y - YOU_BORN}. Married Katrin in 1966. Jens was born in November 1975.` : `${RANKS[S.rank].id}, ${y - YOU_BORN}. Jens is seven. ${S.flags.thomasPlan ? "Thomas tests turbines in the test bay at Bergmann-Borsig, since 1977." : S.flags.thomasRecuse ? "Thomas lost his drawing board in 1977. Someone else wrote the plan." : "Thomas still draws turbines at Bergmann-Borsig."}${S.flags.thomasRep61 ? " He never asks about 1961." : ""}`]);
   if (!quiet && n === 2) lines.splice(1, 0, ...tunnelLines(S));   // Q1: wat er van de tunnelnacht werd
   if (!quiet && n === 2 && S.tunnel && S.tunnel.report62) lines.push(["Kessler", "Major now. The grey folder from September 1962 is still in his bottom drawer. The lock hasn't worked since 1971."]);
   else if (!quiet && n === 2 && S.flags.tunnelTip) lines.push(["Kessler", "Major now. He still keeps a report from September 1962 in his bottom drawer."]);
   // Q2: wat er van het kind en van Thomas werd, voor Akte III
   if (!quiet && n === 3 && S.tunnel && S.tunnel.kid) { const k = KID[S.tunnel.kid], e = S.tunnel.kidEnd; lines.push([k.who.split(",")[0], { freed: "Finished his apprenticeship. Asked once more, in 1980, who rang Keibelstraße that night.", court: "Lost his place at the EOS. Works nights at the gasworks.", im: "Still reporting. Never about you, as far as you know.", ban: "Has not been back since 1977. The flowers still come by post.", free: "Still comes over twice a year, as far as the sign.", moved: "Types invoices in Lichtenberg. Married, two children, no card.", read: "Left the Ministry in 1979, quietly, for a job in a library.", line: "Studies history in Leipzig. Her essay is still pinned up at the school.", pin: "A Pioneer leader now. Keeps the photograph of you on her wall.", none: "Stopped asking. Or stopped asking you.", signed: "Still typing at the Ministry. Types nothing about you, as far as you know." }[e] || "You lost track. Or chose to."]); }
   // nieuwe start van het bureau
-  Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: QUOTA[y].res + mainsInPlan(), ims: QUOTA[y].ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
+  Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: (QUOTA[y] || { res: 0 }).res + mainsInPlan(), ims: (QUOTA[y] || { ims: 0 }).ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
   if (!quiet) { S.gunst = clamp(55 + (S.gunst - 50) / 3); S.dossier = clamp(S.dossier * 0.5); S.onrust = 18; S.gezin = Math.max(S.gezin, n === 2 ? 65 : 55); }
+  if (C.civ) { S.civ = true; S.mk = 0; S.gunst = 50; S.onrust = 0; S.shredded = S.shredded || []; }   // B4: geen dienst meer
+  else S.civ = false;
   Object.keys(S.flags).filter(k => k.startsWith("_")).forEach(k => delete S.flags[k]);
   assignLife(S.people, S.links, S.seed, n);
   S.life = { st: Object.fromEntries(S.people.map(p => [p.id, p.status])), pg: {}, plea: {}, fired: {}, taken: (S.life && S.life.taken) || {}, pend: [], buzz: [] };
@@ -85,7 +89,7 @@ const YEARS_BETWEEN = {
 // R4: tussenstuk tussen twee hoofdstukken: einde, wat werd er van ze, titelkaart. Kort.
 function interlude(n, done) {
   const P0 = CHAPTERS[n - 2], C = CHAPTERS[n - 1], last = TURNS[S.t - 1], gap = C.y0 - last.y;
-  const close = { 1: "The wire becomes concrete, and the concrete becomes normal.", 2: "Biermann sings in the West now. In the East, people learn to whisper better." }[P0.n] || "";
+  const close = { 1: "The wire becomes concrete, and the concrete becomes normal.", 2: "Biermann sings in the West now. In the East, people learn to whisper better.", 3: "The Wall is open. The Ministry is not, for much longer. Nor is the country." }[P0.n] || "";
   const lines = enterChapter(n); save();
   sfx.type && sfx.type(6);
   const card = (html, btn, next) => modal(`<div class="chap">${html}</div><button class="next" id="nx">${btn}</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); next(); }, { lock: true });
@@ -93,9 +97,10 @@ function interlude(n, done) {
   const YRS = YEARS_BETWEEN[n] || [];
   const pickYears = next => modal(`<div class="chap"><div class="kicker">${last.y + 1}–${C.y0 - 1}</div><h1>The years between</h1><p>What did you do with them?</p></div><div class="choices">${YRS.map((y, k) => `<button class="ch" data-y="${k}"><b>${esc(y.t)}</b><span>${esc(y.d)}</span></button>`).join("")}</div>`,
     m => m.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { const y = YRS[+b.dataset.y]; S.flags[y.flag] = true; applyE(y.e); if (y.svc !== "—") svc("start", y.svc); lines.splice(1, 0, ["Those years", y.r]); save(); closeModal(); next(); }), { lock: true });
-  card(`<div class="kicker">End of Akte ${P0.roman} · ${esc(last.label)}</div><h1>${esc(P0.title)}</h1><p>${esc(close)}</p>`, `${NUMW[gap] || gap} years later →`, () => pickYears(() =>
-    card(`<div class="kicker">${C.y0} · what became of them</div>${lines.map(([a, b]) => `<div class="ep-item"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join("")}`, "Continue →", () =>
-      card(`<div class="kicker">Akte ${C.roman} · ${C.years}</div><h1>${esc(C.title)}</h1><p>${esc(C.line)}</p>`, "Begin", done))));
+  const pick = YRS.length ? pickYears : next => next();
+  card(`<div class="kicker">End of Akte ${P0.roman} · ${esc(last.label)}</div><h1>${esc(P0.title)}</h1><p>${esc(close)}</p>`, `${NUMW[gap] || gap} years later →`, () => pick(() =>
+    card(`<div class="kicker">${C.y0} · ${C.civ ? "the years between" : "what became of them"}</div>${lines.map(([a, b]) => `<div class="ep-item"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join("")}`, "Continue →", () =>
+      card(`<div class="kicker">${C.label || `Akte ${C.roman}`} · ${C.years}</div><h1>${esc(C.title)}</h1><p>${esc(C.line)}</p>`, "Begin", done))));
 }
 
 function newGame(mods = [], ch = 1) {
@@ -117,15 +122,17 @@ function newGame(mods = [], ch = 1) {
 
 function startTurn() {
   const T = turn();
-  if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: q.res + mainsInPlan() + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
+  if (S.civ) S.quota = S.quota || { res: 0, ims: 0 };
+  else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: q.res + mainsInPlan() + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
   S.mlog = [];
-  S.mk = Math.max(1, rank().mk + S.mkNext - (S.mods.includes("leine") ? 1 : 0)); S.mkNext = 0; S.home = false; S.used = {}; S.talked = {}; S.flags._arrested = null;
+  S.mk = S.civ ? 0 : Math.max(1, rank().mk + S.mkNext - (S.mods.includes("leine") ? 1 : 0)); S.mkNext = 0; S.home = false; S.used = {}; S.talked = {}; S.flags._arrested = null;
   S.buck = R() < 0.4 ? rand(["bananas", "tinned pineapple", "Spreewald gherkins in a jar", "Nordhäuser tights", "a Westpaket-size bag of coffee"]) : null;
   S.later = S.later.filter(l => { if (l.t <= S.t) { runLater(l.id); return false; } return true; });
   S.errands = S.errands.filter(x => { if (x.due >= S.t) return true; const p = P(x.pid); if (p) { p.dis = Math.min(95, p.dis + 5); addLog(p, "Asked you a favour. You never came back to it."); inbox("info", "A favour forgotten", `${p.name} asked you for ${ERRANDS[x.k].t.toLowerCase()}. You never got round to it. The building knows. (District −4)`, p.id); } rep("buurt", -4); return false; });
   const before = { onrust: S.onrust };
   const chFirst = S.t === chapterStart(T.ch);
-  if (S.t > 0 && !chFirst) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
+  if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
+  if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
   lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); satTick();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
@@ -170,6 +177,7 @@ const envLabel = () => { const e = envFor(), dy = today(); return dy ? `${dayLab
 // ---------- maandoverzicht ----------
 function monthsToReview() { let n = 0; for (let i = S.t; i < TURNS.length; i++) { if (TURNS[i].y !== turn().y) break; n++; if (TURNS[i].review) return n; } return null; }
 function briefing(before) {
+  if (S.civ) return civBriefing();
   if (S.promo) return showPromo(() => briefing(before));
   const T = turn(); const items = S.inbox.filter(i => i.t === S.t);
   const cnt = k => items.filter(i => i.k === k).length;
@@ -199,6 +207,15 @@ function briefing(before) {
   }, { lock: true });
 }
 
+// B4: de maand in 1992. Geen Plan, geen MP, geen Kessler: alleen de krant, de kalender en wat er deze maand speelt.
+function civBriefing() {
+  const T = turn(), auf = briefOrders();
+  sfx.paper && sfx.paper();
+  modal(`<div class="kicker">1992 · Kollwitzstraße 12</div><h1>${esc(T.label)}</h1>${auf.h}${agendaHTML()}${newsHTML(T)}<div class="holi"><b>Outside</b> ${esc(envLabel())}</div>
+   <button class="next" id="nx">${auf.n ? "Open the notebook" : "Begin"}</button>`, m => {
+    m.querySelector("#nx").onclick = () => { closeModal(); S.lapsedNow = null; save(); setMode("district"); if (auf.n) openDienstbuch("auftrag"); };
+  }, { lock: true });
+}
 function newsHTML(T) {
   if (!T.news || !T.news.length) return "";
   return `<div class="news">${T.news.slice(0, 2).map(([src, t]) => `<div class="nw"><span class="nsrc ${src === "RIAS" || src === "ARD" ? "west" : ""}">${esc(NEWS_SRC[src] || src)}</span>${esc(t)}</div>`).join("")}</div>`;

@@ -36,12 +36,15 @@ function easter(y) {
 function holiday(dt) {
   const y = dt.getFullYear(), k = `${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
   const fix = { "01-01": "New Year's Day", "05-01": "1 May, the workers' holiday", "10-07": "Republic Day", "12-25": "Christmas Day", "12-26": "Second day of Christmas" };
+  // B4: na 1990 de feestdagen van de Bondsrepubliek (Berlijn): 3 oktober, Paasmaandag, Hemelvaart, Buß- und Bettag
+  if (y >= 1990) { fix["05-01"] = "1 May, Labour Day"; delete fix["10-07"]; fix["10-03"] = "Day of German Unity"; }
   if (fix[k]) return fix[k];
+  if (y >= 1990 && dt.getMonth() === 10 && dt.getDay() === 3 && dt.getDate() >= 16 && dt.getDate() <= 22) return "Day of Repentance and Prayer";
   if (k === "05-08" && (y <= 1966 || y === 1985)) return "Day of Liberation";
   const E = easter(y), off = Math.round((dt - E) / 864e5);
   if (off === -2) return "Good Friday";
-  if (off === 1 && y <= 1966) return "Easter Monday";
-  if (off === 39 && y <= 1966) return "Ascension Day";
+  if (off === 1 && (y <= 1966 || y >= 1990)) return "Easter Monday";
+  if (off === 39 && (y <= 1966 || y >= 1990)) return "Ascension Day";
   if (off === 50) return "Whit Monday";
   return null;
 }
@@ -113,7 +116,7 @@ function spendTime(n = 1) {
 function spendNight() { if (!clockOn() || S.day.over) return; S.day.part = "night"; nextDay(true); save(); }
 // dienst op een vrije dag (Bereitschaft): Gunst +, Gezin −, één keer per dag
 function dutyCheck() {
-  const dy = today(); if (!dy || !dy.free || S.day.duty || !["morning", "day"].includes(S.day.part)) return;
+  const dy = today(); if (S.civ || !dy || !dy.free || S.day.duty || !["morning", "day"].includes(S.day.part)) return;
   S.day.duty = true; applyE({ g: 1, fam: -2 });
   toast(`<b>${esc(dayLabel(dy))}</b> is a free day. You spend it on duty. Kessler notices. So does home.`);
 }
@@ -155,13 +158,13 @@ function endDay() {
   if (!S || S.over) return;
   if (!clockOn() || lastDay()) return confirmEnd();
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
-  const fam = S.ch === 1 ? "your mother" : "Katrin and Jens";
+  const fam = S.ch === 1 ? "your mother" : "Katrin and Jens", civ = !!S.civ;
   const go = e => { closeModal(); closeSheet(); if (e) applyE(e); nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); };
   if (S.day.part === "night") return go(null);
   const ev = S.day.part === "evening";
-  modal(`<div class="kicker">${esc(clockLabel())}</div><h1>End the day</h1><div class="result">${ev ? "The evening is still yours." : "The rest of the day is still yours. Kessler leaves at six; nobody counts after that."}\n\nNext: <b>${esc(dayLabel(S.days[S.day.i + 1]))}</b>${S.days[S.day.i + 1].why.length ? ` · ${esc(S.days[S.day.i + 1].why[0])}` : ""}.</div>
-   <div class="choices"><button class="ch" id="home"><b>An evening at home</b><span>Supper with ${esc(fam)}. Family +2.</span></button><button class="ch" id="late"><b>Stay late at the office</b><span>The light in your window is noticed. Favour +1, family −1.</span></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
-    m => { m.querySelector("#home").onclick = () => go({ fam: 2 }); m.querySelector("#late").onclick = () => go({ g: 1, fam: -1 }); m.querySelector("#n").onclick = closeModal; });
+  modal(`<div class="kicker">${esc(clockLabel())}</div><h1>End the day</h1><div class="result">${ev ? "The evening is still yours." : civ ? "The rest of the day is yours. They all are, now." : "The rest of the day is still yours. Kessler leaves at six; nobody counts after that."}\n\nNext: <b>${esc(dayLabel(S.days[S.day.i + 1]))}</b>${S.days[S.day.i + 1].why.length ? ` · ${esc(S.days[S.day.i + 1].why[0])}` : ""}.</div>
+   <div class="choices"><button class="ch" id="home"><b>An evening at home</b><span>Supper with ${esc(fam)}. Family +2.</span></button>${civ ? `<button class="ch" id="late"><b>A beer at the corner</b><span>Nobody there asks what you used to do. Family −1.</span></button>` : `<button class="ch" id="late"><b>Stay late at the office</b><span>The light in your window is noticed. Favour +1, family −1.</span></button>`}<button class="ch" id="n"><b>Not yet</b></button></div>`,
+    m => { m.querySelector("#home").onclick = () => go({ fam: 2 }); m.querySelector("#late").onclick = () => go(civ ? { fam: -1 } : { g: 1, fam: -1 }); m.querySelector("#n").onclick = closeModal; });
 }
 function navEndHTML() {
   if (!clockOn() || lastDay()) { const T = turn(); return `End the month<small>to ${esc((TURNS[S.t + 1] || T).label)}</small>`; }
@@ -170,7 +173,7 @@ function navEndHTML() {
 // briefing: de maand als agenda-strook
 function agendaHTML() {
   if (!clockOn()) return "";
-  return `<div class="kicker dbsec">The days that matter</div><div class="agenda">${S.days.map((dy, k) => `<div class="ag${k === S.day.i ? " now" : ""}${dy.free ? " free" : ""}${dy.q.length ? " fix" : ""}"><b>${esc(dayLabel(dy))}</b><span>${esc(dy.why[0] || (dy.free ? "Free day" : "Working day"))}</span></div>`).join("")}</div>`;
+  return `<div class="kicker dbsec">The days that matter</div><div class="agenda">${S.days.map((dy, k) => `<div class="ag${k === S.day.i ? " now" : ""}${dy.free ? " free" : ""}${dy.q.length ? " fix" : ""}"><b>${esc(dayLabel(dy))}</b><span>${esc(dy.why[0] || (dy.free ? "Free day" : S.civ ? "Weekday" : "Working day"))}</span></div>`).join("")}</div>`;
 }
 // maandrapport: dagen die je niet gebruikte
 function unusedDays() { if (!clockOn()) return 0; return S.day.over ? 0 : S.days.length - 1 - S.day.i; }

@@ -19,7 +19,8 @@ import { TALKS as T0 } from "./talks.js";
 import { TALKS1 } from "./talks1.js";
 import { TALKS2 } from "./talks2.js";
 import { TALKS3 } from "./talks3.js";
-const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3 };
+import { TALKS92 } from "./talks92.js";
+const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92 };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------
@@ -186,7 +187,9 @@ function showChoice(q, c, e) {
   modal(`${h.html}<h1>${esc(c.t)}</h1>
     <div class="result">${esc(sub(molSub(S, c.r || c.rs), q.ctx))}</div>${chips(c.e)}<button class="next" id="nx">${c.end ? "Continue →" : e.via === "telefoon" ? "Hang up" : "Back to work"}</button>`,
     m => m.querySelector("#nx").onclick = () => { closeModal();
-      const go = () => { if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => finish()); if (c.end) return finish(c.flag === "fled" ? "overgelopen" : null); if (qRunAuto()) return; if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
+      const go = () => { if (c.end && c.flag === "fled") return finish("overgelopen");
+        // B4: 9 november is niet meer het einde: daarna de rest van de maand, dan het tussenstuk naar de epiloog (1992)
+        if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => endTurn()); if (c.end) return endTurn(); if (qRunAuto()) return; if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
       // fase 4: 9 november, de Muur gaat open
       if (e.id === "muur" && !S.flags._mauerFilm) { S.flags._mauerFilm = true; save(); return world.cinematic("mauer", { caption: "<b>9 November 1989 · 23:30</b>Bornholmer Straße. The barrier goes up." }, go); }
       go(); }, { lock: true, kind: h.k });
@@ -326,7 +329,7 @@ let repDone = -1; // F3: maandrapport al getypt in deze beurt
 function endTurn() {
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
   const mq = mainPending(); if (mq) return auftragOpen(mq);
-  if (repDone !== S.t) return monthReport(() => { repDone = S.t; endTurn(); });
+  if (repDone !== S.t && !S.civ) return monthReport(() => { repDone = S.t; endTurn(); });
   const c = S.case;
   if (c) { c.turns--; if (c.turns <= 0) { S.case = null; applyE({ g: -6, o: 4 }); inbox("warn", "Case unsolved", `${INCIDENTS[c.tmpl].t}: the culprit was never found. Kessler makes a note of it. (Favour −6)`); } }
   if (checkOver()) return;
@@ -356,7 +359,7 @@ function advance() {
   S.t++;
   if (S.t >= TURNS.length) return finish();
   // R4: na de laatste beurt van een hoofdstuk eerst het tussenstuk (tijdsprong)
-  const go = () => TURNS[S.t - 1].end ? interlude(TURNS[S.t].ch, () => { startTurn(); setMode("office"); }) : startTurn();
+  const go = () => TURNS[S.t - 1].end ? interlude(TURNS[S.t].ch, () => { startTurn(); if (!S.civ) setMode("office"); }) : startTurn();
   // fase 4: na een arrestatie eerst het filmpje van vijf uur 's ochtends
   const zb = S.flags._arrestBld;
   if (zb) { const nm = S.flags._arrested; S.flags._arrestBld = null; save(); return world.cinematic("zugriff", { bid: zb, caption: `<b>Zugriff · 05:00</b>${esc(nm || "")}` }, () => { setMode("office"); go(); }); }
@@ -378,6 +381,7 @@ function review(next) {
 }
 function checkOver() {
   if (S.over) return true;
+  if (S.civ) return false;   // B4: in 1992 ontslaat of arresteert niemand je nog
   if (S.dossier >= 100) { finish("gearresteerd"); return true; }
   if (S.gunst <= 0) { finish("overgeplaatst"); return true; }
   return false;

@@ -5,6 +5,54 @@ import { SKILLS } from "./rpg.js";
 import { KEEPERS, akte3Lines } from "./quest.js";
 import { fillW } from "./rules.js";
 import { ENDINGS, P, S, addEnding, clearSave, endings, esc, medal, obj, rank, sk, turn } from "./state.js";
+import { KID, kidOf } from "./quest.js";
+
+// B4: wat er tussen november 1989 en januari 1992 gebeurde (tussenstuk naar de epiloog). Eerder stond dit op het eindscherm.
+const filesTxt = F => F.shred ? "On 15 January 1990 citizens storm the headquarters on Normannenstraße. They find thousands of sacks of shredded paper. Your sacks are among them."
+  : F.keep ? "On 15 January 1990 citizens storm the headquarters. Your cupboard is intact. Everything in it is about to become readable."
+    : F.walk ? "While you stood at Bornholmer Straße, your colleagues shredded half the night. Your files were still there when the citizens came in, in January 1990."
+      : "";
+export function fallLines(S) {
+  const F = S.flags || {}, L = [];
+  L.push(["You", `Dismissed in 1990 with everyone else in the building: ‘ehemaliger ${rank().id}’, fifty, a pension capped by law. Jens is sixteen now.`]);
+  L.push(["13 November 1989", "Minister Mielke has to answer to the Volkskammer. ‘Ich liebe doch alle, alle Menschen,’ he says. The chamber laughs out loud. You hear it on the radio, and don't laugh."]);
+  const f = filesTxt(F); if (f) L.push(["The files", f]);
+  if (F.kesslerLetter) L.push(["Kessler", "Moves to Spandau in 1991, two streets from his sister."]);
+  L.push(["29 December 1991", "The Stasi Records Act comes into force. From 2 January anyone may ask to read what was written about them. Anyone includes you."]);
+  return L;
+}
+// B4: het einde van de epiloog: één regel per figuur (S.tunnel.e92), de schrijver en Jens (EPILOOG-WR.md)
+function epiLines(S) {
+  const t = S.tunnel || {}, e = t.e92 || {}, F = S.flags || {}, L = [], k = KID[kidOf(S)], kn = k.N, kp = (S.own || {}).keeper;
+  const kidName = k.who.split(",")[0];
+  const TH = { forgave: "Rings on your birthday. Neither of you mentions May. That is how you know it is mended.",
+    not: "Sends Jens a card every Christmas, addressed to Jens alone. He is careful about that.",
+    never: "Never found your name in his file. Thinks you were lucky, or very good at your job. You let him think it." };
+  const KD = { forgave: `${kn} sends the copy, as promised: one page of ${kn}'s own, filed after your report. You don't move it.`,
+    not: `${kn} applies for the post-mortem again, in ${kn}'s own name. Your report stays behind it.`,
+    never: `${kn} read what there was, and stopped asking. There was not much, and most of it was yours.` };
+  const KA = { forgave: "Stays. On Sundays she writes down the weather, for nobody. It has become a joke between you. Almost.",
+    not: "Comes back from Leipzig at Christmas, for Jens. The copies stay at her sister's.",
+    never: "The copies stay on top of the wardrobe. You both know exactly where." };
+  const KE = { forgave: "Grows roses in Spandau until his knees stop him. Every June a postcard of the citadel, no text. He never wasted a sentence.",
+    not: "You don't see him again. When the authority writes to ask about him, you find you have nothing to add.",
+    never: "You see him twice more and talk about pensions and roses. Sixty-two never comes up. You are both good at it." };
+  if (e.thomas) L.push(["Thomas", TH[e.thomas]]);
+  if (e.kid) L.push([kidName, KD[e.kid]]);
+  if (e.katrin) L.push(["Katrin", KA[e.katrin]]);
+  L.push(["Kessler", KE[e.kessler || "never"]]);
+  const who = { pohl: "Herr Pohl, from the flat below", gerd: "Gerd Mahlow, who held the light", kessler: "Kessler himself: a number, no person", katrin: "Katrin, at the typing pool" }[kp];
+  const W = { kind: `IM „Fenster“ was ${who}. You said what there was to say, and it was enough, more or less.`,
+    ask: `IM „Fenster“ was ${who}. You asked about the photographs. You got an answer. It was not the one you wanted.`,
+    quiet: `IM „Fenster“ was ${who}. You never asked. The file says it anyway, to anyone who requests it.` };
+  if (who) L.push(["IM „Fenster“", W[e.writer || "quiet"] + (S.own && S.own.guess && S.own.guess !== kp ? ` In 1989 you had been sure it was ${KEEPERS[S.own.guess]}.` : "")]);
+  const J = { all: "Hands in the worksheet on Friday, two pages over the limit. He gets a three. ‘Too much detail,’ says Herr Brandes.",
+    yours: "Hands in your version and gets a two. In 1996 he requests your file himself, and doesn't tell you.",
+    read: "Reads until two in the morning. At breakfast he asks one question. You answer it.",
+    later: "‘In four years,’ you said. In 1996 Jens is twenty, and comes to collect." };
+  if (t.told92) L.push(["Jens", J[t.told92]]);
+  return L;
+}
 import { closeModal, modal, showTitle } from "./ui.js";
 
 // ===================== EINDE =====================
@@ -23,7 +71,8 @@ function finish(cause) {
     werk: ["‘I was doing my job’", "You say it often, after 1990. At birthday parties, to your children, to yourself. The more often you say it, the less it sounds like an answer."],
     naam: ["A name in everyone's file", "When the files were opened, your name was in hundreds of folders. People you had never met knew exactly who you were. You move to a city where nobody knows you."],
   }[id];
-  const files = F.shred ? "On 15 January 1990 citizens storm the headquarters on Normannenstraße. They find thousands of sacks of shredded paper. Some of it is still being pieced back together today, your sacks included."
+  const epi = S.ch === 4;   // B4: einde na de epiloog 1992
+  const files = epi ? "" : F.shred ? "On 15 January 1990 citizens storm the headquarters on Normannenstraße. They find thousands of sacks of shredded paper. Some of it is still being pieced back together today, your sacks included."
     : F.keep ? "On 15 January 1990 citizens storm the headquarters. Your cupboard is intact. Thanks to files like yours, from 1992 people can read what happened to their lives."
       : F.walk ? "While you stood at Bornholmer Straße, your colleagues shredded half the night. Your files were still there when the citizens came in, in January 1990."
         : "";
@@ -32,17 +81,17 @@ function finish(cause) {
   // Q2: het eigen dossier volgt de keeper (Q1), niet langer altijd IM „Lerche“
   const kp = S.own && S.own.keeper, pages = 60 + S.dossier * 3, wn = fillW("{Wn}");
   const byK = {
-    pohl: `Informer: IM „Lerche“: ${wn}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it. That doesn't make it any less cold." : ""}`,
-    katrin: `Informer: IM „Heide“. Every week since 1961: when you came home, what you said in your sleep, how your clothes smelled. The spelling in the margins has been corrected in pencil.`,
+    pohl: `Informer: IM „Fenster“: ${wn}, your neighbour. Every week: when you came home, who visited, whether you drank.${F.pohl ? " You had suspected it. That doesn't make it any less cold." : ""}`,
+    katrin: `Informer: IM „Fenster“. Every week since 1961: when you came home, what you said in your sleep, how your clothes smelled. The spelling in the margins has been corrected in pencil.`,
     kessler: `The official file is thin: assessments, promotions, ‘reliable’. The other one was never registered. It lay in Kessler's desk for twenty-eight years, under a Dymo strip with your name.`,
-    gerd: `Informer: IM „Sicherung“. Reports from 1962 to 1989, in pencil, neat as wiring diagrams. On the first page, in the margin: ‘Bet: which mark.’`,
+    gerd: `Informer: IM „Fenster“. Reports from 1962 to 1989, in pencil, neat as wiring diagrams. On the first page, in the margin: ‘Bet: which mark.’`,
   };
   const minor = kp && kp !== "pohl" && wn ? ` And a neighbour, ${wn}, who wrote down when you came home. Small things.` : "";
-  const own = (ownShred ? `In 1992 you request your own file. A few pages are left: you shredded the rest yourself, that night in November. But not everything about you was filed in your own office. ` : `In 1992 you request your own file. ${pages} pages. `) + (byK[kp] || byK.pohl) + (kp === "pohl" || !kp ? "" : minor) + " Even the Stasi did not trust the Stasi.";
+  const own = epi ? ({ read: "In November 1992 you read your own file in the reading room and handed it back in the right order.", folded: "In November 1992 you read your own file. The archivist's slip is still in your inside pocket, folded once.", posted: "In November 1992 an envelope with a slip in it. You read it at the kitchen table and put it back, as if somebody might check.", burned: "In November 1992 a slip with a real name on it. The stove took it in one breath." }[(S.tunnel || {}).own92r] || "In 1992 you could have read your own file.") : (ownShred ? `In 1992 you request your own file. A few pages are left: you shredded the rest yourself, that night in November. But not everything about you was filed in your own office. ` : `In 1992 you request your own file. ${pages} pages. `) + (byK[kp] || byK.pohl) + (kp === "pohl" || !kp ? "" : minor) + " Even the Stasi did not trust the Stasi.";
   const yrs = [F.yrsNotebook ? "The three exercise books from behind the boiler are in the archive now, donated by you in 1991." : "", F.yrsThomas ? "Thomas found out in 1992 why his name never got further than your desk." : "", F.yrsKessler ? "Kessler's files mention you on almost every page, as ‘reliable’." : ""].filter(Boolean).join(" ");
-  const fam = S.ch === 1 ? (S.flags.katrinHow ? "Katrin waited a year, then married a teacher from Pankow. In 1992 she sends you a card. It says nothing at all." : "You never married. Your mother kept a photo of you in uniform on the dresser until she died.") : F.alone ? "Katrin never came back from Rostock. Jens phones at Christmas." : S.gezin >= 60 ? "Katrin and Jens are still there. In 1996, when he is twenty, Jens asks what you actually did. This time you tell him." : S.gezin >= 30 ? "Katrin stays. At home, nobody talks about the eighties." : "Katrin files for divorce in 1991. ‘I read my own file,’ she says. ‘You weren't in it. But you could have stopped it.’";
+  const fam = epi ? "" : S.ch === 1 ? (S.flags.katrinHow ? "Katrin waited a year, then married a teacher from Pankow. In 1992 she sends you a card. It says nothing at all." : "You never married. Your mother kept a photo of you in uniform on the dresser until she died.") : F.alone ? "Katrin never came back from Rostock. Jens phones at Christmas." : S.gezin >= 60 ? "Katrin and Jens are still there. In 1996, when he is twenty, Jens asks what you actually did. This time you tell him." : S.gezin >= 30 ? "Katrin stays. At home, nobody talks about the eighties." : "Katrin files for divorce in 1991. ‘I read my own file,’ she says. ‘You weren't in it. But you could have stopped it.’";
   // R5: echte uitspraak (13-11-1989), alleen als je het einde van Akte III haalt
-  const real = S.ch === 3 && cause !== "gearresteerd" && cause !== "overgeplaatst" ? "On 13 November Minister Mielke has to answer to the Volkskammer. ‘Ich liebe doch alle, alle Menschen,’ he says. The chamber laughs out loud. You hear it on the radio, and don't laugh." + (S.flags.kesslerLetter ? " Kessler moves to Spandau in 1991, two streets from his sister." : "") : "";
+  const real = !epi && S.ch === 3 && cause !== "gearresteerd" && cause !== "overgeplaatst" ? "On 13 November Minister Mielke has to answer to the Volkskammer. ‘Ich liebe doch alle, alle Menschen,’ he says. The chamber laughs out loud. You hear it on the radio, and don't laugh." + (S.flags.kesslerLetter ? " Kessler moves to Spandau in 1991, two streets from his sister." : "") : "";
   const repTxt = [S.rep.kerk >= 60 ? "In 1991 Pastor Kühn writes to the commission. ‘He warned us more than once,’ the letter says. It is not the whole truth. It is part of it." : S.rep.kerk < 20 ? "In 1990 the congregation pins a list to the church door. Your name is on it." : "",
     S.rep.buurt >= 65 ? "In Kollwitzstraße people still greet you. Some of them have read their files." : S.rep.buurt < 20 ? "Someone sprays one word on your front door in Kollwitzstraße. You paint over it. It comes back." : ""].filter(Boolean).join("\n\n");
   // lotgevallen
@@ -51,9 +100,10 @@ function finish(cause) {
   S.shredded.filter(id => id !== "own").forEach(id => { const p = P(id); if (p) { lines.push([p.name, `Requested their file in 1992. It had gone through a shredder in November 1989. Archivists are still piecing the scraps together. ${p.name.split(" ")[0]} never found out who did what.`]); seen.add(id); } });
   // R1: wat de geheime rollen achteraf bleken
   // R5: de onthulling van IM „Rimbaud“ staat bovenaan
-  if (S.own && S.own.keeper) lines.unshift(["Your own file", `In 1992 you read it in the reading room on Normannenstraße. The hand behind it was ${KEEPERS[S.own.keeper]}’s.${S.own.guess ? (S.own.guess === S.own.keeper ? " You had known for years." : ` You had been sure it was ${KEEPERS[S.own.guess]}.`) : ""}`]);
+  if (S.own && S.own.keeper && !epi) lines.unshift(["Your own file", `In 1992 you read it in the reading room. The hand behind it was ${KEEPERS[S.own.keeper]}’s.${S.own.guess ? (S.own.guess === S.own.keeper ? " You had known for years." : ` You had been sure it was ${KEEPERS[S.own.guess]}.`) : ""}`]);
   if (S.tunnel && S.tunnel.dead) lines.unshift([S.tunnel.dead, `Died at number 9, September 1962. Your report of that night is in a grey folder: ${{ true: "the truth", edited: "the useful version", false: "what Berlin wanted" }[S.tunnel.report62] || "never written"}.`]);
-  if (S.ch === 3) lines.splice(Math.min(lines.length, 2), 0, ...akte3Lines(S));   // Q3: de grijze map, Hoa, de vrijwilligers
+  if (S.ch >= 3) lines.splice(Math.min(lines.length, 2), 0, ...akte3Lines(S));
+  if (epi) lines.unshift(...epiLines(S));   // Q3: de grijze map, Hoa, de vrijwilligers
   const mr = S.ch >= 2 ? revealLine(S, P) : null; if (mr) { lines.unshift(mr); const m = mole(S); if (m) seen.add(m.id); }
   Object.entries(S.fates).forEach(([pid, txt]) => { const p = P(pid); if (p && !seen.has(pid)) { lines.push([p.name, txt]); seen.add(pid); } });
   S.wrongs.forEach(w => { const p = P(w.innocent); if (p && !seen.has(p.id)) { lines.push([p.name, `Was named in ${w.month} for something ${P(w.culprit).name} had done. ${p.status === "gevangen" ? "Spent months in prison for nothing." : "For years did not understand why everything went wrong."}`]); seen.add(p.id); } });
@@ -67,7 +117,7 @@ function finish(cause) {
   modal(`<div class="stamp">${id === "gearresteerd" ? "VERHAFTET" : "AKTE GEÖFFNET"}</div>
     <div class="kicker">${cause === "gearresteerd" || cause === "overgeplaatst" ? esc(turn().label) : "Epilogue · Stasi Records Act, 1992"}</div>
     <h1>${esc(T[0])}</h1>
-    <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}\n\n${esc(fam)}${repTxt ? "\n\n" + esc(repTxt) : ""}${real ? "\n\n" + esc(real) : ""}${real && mole(S) ? "\n\n" + esc(REAL_MOLE) : ""}</div>
+    <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}${fam ? "\n\n" + esc(fam) : ""}${repTxt ? "\n\n" + esc(repTxt) : ""}${real ? "\n\n" + esc(real) : ""}${real && mole(S) ? "\n\n" + esc(REAL_MOLE) : ""}</div>
     <div class="kicker" style="margin-top:8px">What became of them</div>
     ${lines.map(([n, t]) => `<div class="ep-item"><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join("")}
     <div class="ep-item"><b>Your service record</b><p>Rank ${esc(rank().id)} · ${S.xp} XP · ${Object.keys(SKILLS).map(k => `${SKILLS[k].short} ${sk(k)}`).join(" ")} · conscience ${S.geweten} · ${S.stats.errands || 0} favours done · ${st.recruits} IMs recruited · ${st.arrests} arrests · ${st.zersetzung}× Zersetzung · ${st.solved + st.wrong} cases ‘solved’, ${st.wrong} of them with the wrong culprit</p></div>

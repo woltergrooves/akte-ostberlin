@@ -37,6 +37,15 @@ export const ROOMS = {
     { k: "y", type: "person", fig: "fig_punk", candle: true, at: [-0.6, -0.2], ry: 0.4 }, { k: "g", type: "person", fig: "fig_burgeres", candle: true, at: [0.3, -1.55], ry: 0.1 },
     { k: "j", type: "person", fig: "fig_burger", kid: true, candle: true, at: [1.75, -1.2], ry: -1.2 },
     { k: "_1", type: "person", fig: "fig_burger", at: [-1.2, 0.9], ry: 2.6 }, { k: "_2", type: "person", fig: "fig_arbeider", candle: true, at: [0.9, 0.1], ry: -0.8 }, { k: "_3", type: "person", fig: "fig_dominee", at: [-0.2, -1.9], ry: 0 }] },
+  // B4 (1992): de doos thuis, de leeszaal
+  box92: { room: "flat", restore: 0, props: [
+    { k: "wardrobe", type: "wardrobe", at: [1.95, 1.0], ry: -W }, { k: "books", type: "books", at: [-2.1, -0.2], ry: W },
+    { k: "socket", type: "socket", at: [-1.5, -2.05] }, { k: "phone", type: "phone", at: [1.7, -0.9] }] },
+  reading: { room: "reading", restore: 0, props: [
+    { k: "kader", type: "small", at: [-1.2, -0.85], y: 0.79, s: [0.32, 0.04, 0.24], col: 0xd8c088 }, { k: "assel", type: "small", at: [-0.4, -0.85], y: 0.79, s: [0.32, 0.05, 0.24], col: 0xc8a868 },
+    { k: "blank", type: "small", at: [0.4, -0.85], y: 0.79, s: [0.32, 0.03, 0.24], col: 0xe0d0a0 }, { k: "bars", type: "small", at: [1.2, -0.85], y: 0.79, s: [0.3, 0.01, 0.22], col: 0xf0ece0 },
+    { k: "clock", type: "calendar", at: [0, -2.45] }],
+    figs: [{ fig: "fig_burgeres", at: [1.9, -1.9], ry: -0.6 }, { fig: "fig_burger", at: [-1.9, 1.2], ry: 2.8 }] },
   hoa: { room: "dorm", restore: 0, props: [
     { k: "machine", type: "machine", at: [1.3, -1.6] }, { k: "crates", type: "crates", at: [1.6, 0.6], ry: -W }, { k: "calendar", type: "calendar", at: [0.1, -2.05] }, { k: "letters", type: "letters", at: [-0.6, -1.7] }],
     figs: [{ fig: "fig_vrouw", at: [-0.9, 1.2], ry: 2.6 }, { fig: "fig_burgeres", at: [0.6, -0.4], ry: -2.2 }] },

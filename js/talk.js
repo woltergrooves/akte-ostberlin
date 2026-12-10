@@ -37,7 +37,7 @@ const VERB = { notieren: "Notieren", nachfragen: "Nachfragen", schweigen: "Schwe
 
 // ---------- portretten: PS2-low-poly uit de bestaande figuren, één keer gerenderd en bewaard ----------
 const PORT = {};
-const pk = c => c.fig + (c.tint || "") + (c.kid ? ":kid" : "");   // B3b: Jens als kind heeft een eigen portret
+const pk = c => c.fig + (c.tint || "") + (c.kid ? ":kid" : "") + (c.teen ? ":teen" : "");   // B3b: Jens als kind heeft een eigen portret
 function portraits(cast) {
   const need = Object.entries(cast).filter(([, c]) => c.fig && !PORT[pk(c)]);
   if (!need.length) return;
@@ -48,7 +48,7 @@ function portraits(cast) {
     r.setPixelRatio(1); r.setSize(120, 150); r.outputColorSpace = THREE.SRGBColorSpace;
     for (const [, c] of need) {
       const sc = new THREE.Scene();
-      const f = figure(M, c.fig, 0, 0, c.ry == null ? 0.35 : c.ry, 1.68, { kid: c.kid }); sc.add(f); f.updateMatrixWorld(true);
+      const f = figure(M, c.fig, 0, 0, c.ry == null ? 0.35 : c.ry, 1.68, { kid: c.kid, teen: c.teen }); sc.add(f); f.updateMatrixWorld(true);
       const hd = f.getObjectByName("Head"); const hp = new THREE.Vector3(0, 1.5, 0); if (hd) hd.getWorldPosition(hp);
       // kop en schouders: het Head-bot zit bij de nek, het midden van het hoofd ±10 cm hoger; hoofd in het bovenste derde
       const cam = new THREE.PerspectiveCamera(30, 120 / 150, 0.05, 20);

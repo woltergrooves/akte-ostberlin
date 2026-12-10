@@ -382,6 +382,46 @@ export const QUESTS = [
   // de mol „Rimbaud“: zijlijn, verpakt rond de bestaande scènes (mole.js)
   ...[["molStairs", "1962-sep", "Notes from the stairs"], ["molFile", "1977-aug", "A file for HA XX"], ["molReading", "1984-sep", "A reading in a back courtyard"], ["molWest", "1986-sep", "Postmarked Kreuzberg"], ["molShred", "1989-nov4", "Rimbaud's file"]].map(([ev, from, title]) => (
     { id: "m_" + ev, kind: "side", line: "IM „Rimbaud“", from, title, story: ev, dienst: "HA XX keeps asking about one of your residents. Read what they send.", steps: [{ k: "story", ev, txt: "Read the copy from HA XX." }] })),
+  // ---------- B4 · epiloog 1992 (EPILOOG-WR.md, talks92.js). Geen dienst meer: alles is „Private“. ----------
+  { id: "ep1", kind: "main", line: "The Reading Room", from: "1992-jan", on: "1992-01-02", part: "morning", title: "The form",
+    dienst: "Private. The radio says anyone may apply from today. Katrin has brought two forms home.",
+    tease: "From 2 January the files are open. Anybody may ask. Katrin already has.",
+    steps: [
+      { k: "card", at: "home", ev: "ep1", txt: "Go home. The forms are on the kitchen table." },
+      { k: "form", find: "antrag92", auto: true, if: S => (S.tunnel || {}).own92 === "applied", txt: "Fill in the application before Katrin leaves for work." },
+    ] },
+  { id: "ep2", kind: "main", line: "The Reading Room", from: "1992-mei", on: "1992-05-12", part: "day", title: "Thomas reads",
+    dienst: "Private. A postcard from Thomas: ‘Tuesday, ten o'clock. The queue. Come or don't.’",
+    tease: "Thomas has a date at the reading room. He has asked you to stand in the queue with him.",
+    steps: [{ k: "card", ev: "ep2", go: "Take the S-Bahn to the Records Authority", txt: "The queue outside the Records Authority. Thomas is in it." }] },
+  { id: "ep3", kind: "main", line: "The Reading Room", from: "1992-mei", on: "1992-05-23", part: "day", title: "One page",
+    dienst: S => `Private. A letter from ${kid3(S).who.split(",")[0]}: ‘I have read it. Saturday, the bench by the sandpit.’`,
+    steps: [
+      { k: "search", find: "box92", if: S => (S.tunnel || {}).folder89 === "home", go: "Up to the flat", txt: "Get the box down from where you put it in November 1989." },
+      { k: "talk", at: "kplatz", fig: S => kid3(S).fig, who: S => kid3(S).who.split(",")[0], ev: "ep3", txt: "Go to the bench by the sandpit, Kollwitzplatz." },
+    ] },
+  { id: "ep4", kind: "main", line: "The Reading Room", from: "1992-aug", on: "1992-08-11", part: "evening", title: "The kitchen",
+    dienst: "Private. Katrin's letter from the authority came in June. Tonight she has finished reading.",
+    tease: "Katrin's file has come. Two hundred pages, and she is reading them at the kitchen table.",
+    steps: [{ k: "card", at: "home", ev: "ep4", txt: "Go home. Katrin has the copies on the kitchen table." }] },
+  { id: "ep5", kind: "main", line: "The Reading Room", from: "1992-aug", on: "1992-08-20", part: "day", title: "Risk assessment",
+    dienst: "Private. A business card in the letterbox: ‘R. Fuchs. Risk assessment.’ On the back: a café in Schöneberg, Thursday.",
+    steps: [{ k: "card", ev: "ep5", go: "Take the S-Bahn to Schöneberg", txt: "A café in Schöneberg. Fuchs is paying." }] },
+  { id: "ep6", kind: "main", line: "The Reading Room", from: "1992-nov", on: "1992-11-11", part: "day", title: "Your file",
+    dienst: S => (S.tunnel || {}).own92 === "not" ? "Private. A brown envelope on the mat. No sender." : "Private. The authority writes: your file may be inspected. Wednesday, the reading room.",
+    tease: "Somewhere, a file with your name on the cover is being made ready to read.",
+    steps: [
+      { k: "search", find: "reading", if: S => (S.tunnel || {}).own92 !== "not", go: "Take the S-Bahn to the reading room", txt: "The reading room. Four folders with your name on them." },
+      { k: "card", ev: "ep6", auto: true, txt: S => (S.tunnel || {}).own92 === "not" ? "Go home. Open the envelope." : "The archivist has a slip of paper for you." },
+    ] },
+  { id: "ep7", kind: "main", line: "The Reading Room", from: "1992-nov", on: "1992-11-22", part: "day", title: "Spandau",
+    dienst: "Private. Kessler lives in Spandau now, two streets from his sister. Sunday. He has sent the address on a postcard of the citadel.",
+    steps: [{ k: "card", ev: "ep7", go: "Take the S-Bahn to Spandau", txt: "Spandau. A terraced house with one rose in front of it." }] },
+  { id: "ep8", kind: "main", line: "The Reading Room", from: "1992-dec", on: "1992-12-16", part: "evening", title: "The fifth version",
+    dienst: "Private. Jens has homework for Friday: ‘The GDR: a dictatorship? Ask at home.’",
+    tease: "Jens has a worksheet. Somebody else has a version of 1962 you have not heard yet.",
+    steps: [{ k: "card", ev: "ep8", txt: S => ({ pohl: "Go home. Herr Pohl is on the landing with a letter.", gerd: "Schönhauser Allee. Gerd is up a ladder in the new supermarket.", kessler: "Go home. Somebody is waiting on your landing.", katrin: "Go home. Katrin has taken the cover off the typewriter." })[(S.own || {}).keeper] || "Go home." }] },
+
 ];
 export const qDef = id => QUESTS.find(q => q.id === id);
 
@@ -804,6 +844,15 @@ export const QEV = {
   v4b: { id: "v4b", via: "gezin", talk: "fuse88", title: "Same fuse as ever", who: "Gerd Mahlow, the landing", scene: { ix: "stairs" }, text: "", choices: [] },
   v5b: { id: "v5b", via: "dossier", talk: "sister88", title: "Gisela", who: "Oberleutnant Fuchs, Weißer See", scene: { ix: "op", op: { room: "lake", figs: [{ fig: "fig_burger", at: [0.35, -0.85], ry: 0.25 }] } }, text: "", choices: [] },
   v8: { id: "v8", via: "gezin", talk: "candles89home", title: "Candles", who: "7 October 1989", text: "", choices: [] },
+  // B4 · epiloog 1992
+  ep1: { id: "ep1", via: "gezin", talk: "form92", title: "The form", who: "Katrin and Jens, the kitchen", text: "", choices: [] },
+  ep2: { id: "ep2", via: "gezin", talk: "thomas92", title: "Thomas reads", who: "The queue outside the Records Authority", scene: { ix: "op", op: { room: "authority", figs: [{ fig: "fig_burger", at: [0.55, -0.9], ry: -0.3 }, { fig: "fig_vrouw", at: [-1.2, -0.9], ry: 0.4 }, { fig: "fig_arbeider", at: [-1.7, -0.35], ry: 0.8 }, { fig: "fig_burgeres", at: [-0.35, -1.45], ry: 0.1 }, { fig: "fig_burger", at: [1.5, -1.5], ry: -0.2 }] } }, text: "", choices: [] },
+  ep3: { id: "ep3", via: "gezin", talk: "kid92", title: "One page", who: "The bench by the sandpit, Kollwitzplatz", text: "", choices: [] },
+  ep4: { id: "ep4", via: "gezin", talk: "katrin92", title: "The kitchen", who: "Katrin, the kitchen", text: "", choices: [] },
+  ep5: { id: "ep5", via: "gezin", talk: "fuchs92", title: "Risk assessment", who: "Fuchs, a café in Schöneberg", scene: { ix: "op", op: { room: "cafe", figs: [{ fig: "fig_burger", at: [0.2, -1.1], ry: -0.2 }] } }, text: "", choices: [] },
+  ep6: { id: "ep6", via: "gezin", talk: "own92", title: "Your file", who: "The reading room", scene: S => (S.tunnel || {}).own92 === "not" ? "home" : { ix: "op", op: { room: "reading", figs: [{ fig: "fig_burgeres", at: [1.3, -1.6], ry: -0.5 }, { fig: "fig_burger", at: [-1.6, 0.4], ry: 2.8 }] } }, text: "", choices: [] },
+  ep7: { id: "ep7", via: "gezin", talk: "kessler92", title: "Spandau", who: "Kessler, Spandau", scene: S => ({ ix: "op", op: { room: "flat", figs: [{ fig: "fig_stasi", at: [0.5, -1.0], ry: -0.3 }, ...(S.flags && S.flags.kesslerBetrayed88 ? [] : [{ fig: "fig_vrouw", at: [-1.5, -0.6], ry: 0.6 }])] } }), text: "", choices: [] },
+  ep8: { id: "ep8", via: "gezin", talk: "writer92", title: "The fifth version", who: "December 1992", scene: S => ({ pohl: { ix: "stairs" }, kessler: { ix: "stairs" }, gerd: { ix: "op", op: { room: "store", figs: [{ fig: "fig_arbeider", at: [0.6, -1.2], ry: -0.4 }] } } })[(S.own || {}).keeper] || "home", text: "", choices: [] },
   v8b: { id: "v8b", via: "gezin", talk: "candles89", title: "Candles", who: "Gethsemanekirche, Stargarder Straße", scene: { ix: "op", op: { room: "church", figs: [{ fig: "fig_burger", kid: true, at: [0.7, -0.9], ry: -0.4 }, { fig: "fig_burgeres", at: [-1.4, -1.2], ry: 0.5 }, { fig: "fig_punk", at: [-0.6, -1.6], ry: 0.2 }, { fig: "fig_vrouw", at: [-1.8, 0.2], ry: 1.2 }, { fig: "fig_dominee", at: [0.2, -1.9], ry: 0 }, { fig: "fig_arbeider", at: [1.7, 0.6], ry: -1.4 }] } }, text: "", choices: [] },
 };
 
@@ -823,6 +872,28 @@ export const OPSDEF = {
     after: "The ball goes back. The file has a photograph of that, and nothing else." },
 };
 export const FORMS = {
+  // B4: aanvraag op inzage, 2 januari 1992 (StUG in werking 29-12-1991). Geen Gunst meer: civ = alleen het geweten telt.
+  antrag92: { kicker: "Antrag · Akteneinsicht", title: "Application to see your file", what: "Application form", civ: true,
+    intro: "Two pages, grey recycled paper, a leaflet folded inside. Katrin leaves for work at half past seven and will post it.",
+    start: 7 * 60, mins: 30, sec: 4,
+    notes: [
+      "Leaflet: applicants who want to see their own file need give no reason.",
+      "Address, as on your identity card: Kollwitzstraße 12.",
+      "Leaflet: former employer, in full. Period of employment.",
+      "1961 to 1990. Dismissed with the rest of them.",
+      "Enclose a copy of your identity card. Unsigned applications are returned.",
+    ],
+    fields: [
+      { id: "addr", label: "Address", opts: ["Kollwitzstraße 12", "Kollwitzstraße 21", "Lychener Straße 40", "Normannenstraße 22"], ok: 0, no: "Twelve. You have lived there long enough to know." },
+      { id: "emp", label: "Field nine · former employer", opts: ["Ministerium für Staatssicherheit", "Ministry of the Interior", "VEB Bergmann-Borsig", "—"], ok: 0, no: "In full, says the leaflet. It doesn't fit. Use the margin." },
+      { id: "per", label: "Period of employment", opts: ["1961–1989", "1961–1990", "1966–1990"], ok: 1, no: "The Ministry did not stop on the ninth of November. Neither did you." },
+      { id: "why", label: "Reason (if applicable)", opts: ["(none)", "Rehabilitation", "Research", "To know"], ok: 0, no: "For your own file you need no reason. It is the first form in your life that says so." },
+      { id: "id", label: "Copy of identity card enclosed", opts: ["Yes", "No"], ok: 0, no: "Without it they write back in March to ask for it. You know how long March takes." },
+      { id: "sig", label: "Signature", opts: ["In full", "Initials", "Rubber stamp"], ok: 0, no: "Initials were for the Ministry. Here they want your whole name." },
+    ],
+    good: "Every field in order. You check it twice, from habit. Katrin takes it without reading it, which is a kindness.",
+    bad: "Katrin reads it on the stairs, crosses out two things in pencil and corrects them in her own hand. She doesn't say anything. She never has.",
+    late: "Katrin is at the door in her coat. ‘Finish it tonight. They've waited forty years. They can wait a day.’" },
   // Bron: Bundesarchiv/Stasi-Unterlagen-Archiv, „Ein Hund namens Cocci“ (BArch, MfS, HA VI, Nr. 1594). Alle tijden uit het PKE-protocol.
   cocci: { kicker: "Übergabeprotokoll · fair copy", title: "Hand-over of a dog", what: "Fair copy, hand-over protocol",
     intro: "The pencil notes of the PKE Bornholmer Straße, 22 February 1985. Kessler's meeting is at three. The fair copy goes with him.",
@@ -852,6 +923,25 @@ export const FORMS = {
     late: "At three Kessler pulls the sheet out of the machine himself, half typed. ‘Finish it after the meeting. The dog has been in the West for weeks. It can wait.’" },
 };
 export const SEARCH = {
+  // B4: de doos 1977/0412, thuis (alleen bij folder89 = home)
+  box92: { title: "The box from 1989", kicker: "Kollwitzstraße 12 · the flat", need: 1, noNote: true, done: "Take it with you",
+    intro: "Box 1977/0412 has been in the flat since November 1989. You put it somewhere you would never look. Tap what you want to look at.",
+    spots: [
+      { k: "wardrobe", t: "The top of the wardrobe", find: "Behind the suitcase nobody uses: the box, grey, the string still in Kessler's knot. Dust on the lid, except where your hand has been." },
+      { k: "books", t: "The bookshelf", nil: "Marx, Brecht, a Duden from 1961, and Jens's football annuals. Nothing behind them. You checked in 1989, and again in 1990." },
+      { k: "socket", t: "The socket", nil: "A socket. Since 1988 you don't look at it. You look at it." },
+      { k: "phone", t: "The telephone", nil: "It hardly rings now. Nobody from work has your number any more, because there is no work." },
+    ] },
+  // B4: de leeszaal, november 1992 (bladeren). Namen van derden zwart, die van medewerkers niet.
+  reading: { title: "Your file", kicker: "The reading room · November 1992", need: 2, noNote: true, done: "Close the folders",
+    intro: "Four folders, buff covers, copies with black bars. You may read, and take notes. Tap what you want to open.",
+    spots: [
+      { k: "kader", t: "The first folder", nil: "Kaderakte. Assessments, promotions, a photograph from 1961 in which you look like somebody's son. ‘Reliable.’ Eleven times." },
+      { k: "assel", t: "The folder marked „Assel“", find: "OPK „Assel“, 1987 to 1989. Your walks, your coffee, your brother's letters. A colleague counted your cigarettes, and got it right." },
+      { k: "blank", t: "The folder with no title", find: "No title on the cover. Inside: carbons on onionskin, a registration number from 1962, a cover name in pencil. ‘Photographs: to follow.’" },
+      { k: "bars", t: "The black bars", nil: "Felt pen, done by hand, the same width every time. You recognise the care. You used to have it." },
+      { k: "clock", t: "The notice on the wall", nil: "Reading-room rules, typed. Bags at the door. Pencils only. The clock above it is three minutes slow. Nobody here minds; everyone in this room has waited longer than that." },
+    ] },
   // B3b: 7 oktober 1989, Gethsemanekirche (Mahnwache sinds 2 okt.). Eén vondst: Jens.
   crowd: { title: "The crowd outside the Gethsemanekirche", kicker: "Stargarder Straße · 7 October, evening", need: 1, noNote: true, done: "Go to him",
     intro: "Candles along the railings, a hundred faces lit from below, and helmets at the corner. Jens is somewhere in this. Tap what you want to look at.",
@@ -1051,7 +1141,7 @@ export function akte3Lines(S) {
   const t = S.tunnel || {}, L = [];
   if (t.kid && t.folder89) {
     const n = KID[t.kid].who.split(",")[0];
-    L.push(["Box 1977/0412", { shred: "Forty sacks of strips from your office were found in January 1990. The puzzlers have not reached yours. They may not.", home: "Behind your boiler until 1992. Then you carried it to the archive yourself and asked for a receipt.", kid: `${n} opened the parcel in November 1989 and read it at the kitchen table. In 1992 ${n} wrote to you, once.`, archive: "Found by the citizens' committee in early 1990, under a desk. Read in 1993 by a researcher, and then by the family." }[t.folder89]]);
+    L.push(["Box 1977/0412", { shred: "Forty sacks of strips from your office were found in January 1990. Yours were among them. Nobody has read them since.", home: t.box92 === "kid" ? `Behind your boiler until May 1992. Since then ${n} has it.` : "Behind your boiler until 1992. Then you carried it to the archive yourself and asked for a receipt.", fuchs: t.box92 === "you" ? "In an insurer's safe in Schöneberg until August 1992. It cost you a signature to get it back." : "In an insurer's safe in Schöneberg. Fuchs is keeping it for a rainy day.", kid: `${n} opened the parcel in November 1989 and read it at the kitchen table. In 1992 ${n} wrote to you, once.`, archive: "Found by the citizens' committee in early 1990, under a desk. Read in 1993 by a researcher, and then by the family." }[t.folder89]]);
   }
   if (t.hoa2) L.push(["Nguyen Thi Hoa", { home: "Sewed for a co-operative in Haiphong. Sent a photograph to the Wohnheim in 1990, addressed to nobody in particular.", delay: "Stayed until her contract ran out with the state that signed it. Opened a tailor's shop in Lichtenberg in 1993.", church: "From February 1989 the rule let her stay. Lived above the parish hall until 1990. Her daughter went to school in Prenzlauer Berg." }[t.hoa2]]);
   if (t.volLast) L.push(["Frau Grabowski and Herr Mundt", "Applied to read their own files in 1992. There were none. They were very disappointed, and filed a complaint."]);

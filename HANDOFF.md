@@ -27,6 +27,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-B1` = in `main` (10 dec, LIVE, `main` 64956ee, Vercel READY): B1a/b/c + dagplan + B2 (Akte II).
 - `fase-B3` = in `main` (10 dec, LIVE, `main` 6372056): B3 (Akte III als gesprekken).
 - `fase-B3b` = in `main` (10 dec, LIVE): B3b (open punten Akte III).
+- `fase-B4` = epiloog 1992 gebouwd (10 dec), **nog niet in `main`** (wacht op akkoord Sam).
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -236,9 +237,16 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Side by side** (tab „Nr. 9“, pagina —): verschijnt na Liebig (`tunnel.v5`) of de notitie `s62fenster`. De doorslag („Fenster“) naast de proeven uit het notitieboek (`s83erika`, `s87optima`, `s88olympia`); de „e“ staat zichtbaar hoger bij „a hair above“. Tegels zetten `S.own.guess` (vierde tegel *None of these machines* = Gerd), telt in door89. CSS `.sbs`/`.sbw`.
 - Test: `ops.mjs search:crowd` (K=1: Jens gevonden, *Give up* netjes, geen fouten); `b1.mjs` v5b/v6/v8/v8b/v1b (schermafdrukken /tmp/b3b, geen fouten); `tools/bot/sbs.mjs` (tab Nr. 9, tegel tikken → guess, geen fouten). Bot Akte III `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1` (±45 min): alle hoofdmomenten klaar, geen fouten.
 
+## B4 · epiloog 1992 (10 dec, branch `fase-B4`)
+- Volledig in `EPILOOG-WR.md` → *Stand B4*. Kort: hoofdstuk 4 (`CHAPTERS[3]`, `civ: true`, beurten `1992-jan/mei/aug/nov/dec`); `1989-nov` is nu `end`; de Muur-kaart → `endTurn()` (alleen „fled“ eindigt meteen) → tussenstuk 1989–91 (`fallLines`) → 1992.
+- **Civ-modus** `S.civ`: geen Plan/MP/maandrapport/kantoor/operatieve knoppen, HUD Conscience + Family, `civBriefing`, start in de wijk, feestdagen Bondsrepubliek vanaf 1990.
+- Vorgänge `ep1`–`ep8` + kaartjes (alleen `talk` + kop + `scene`, `scene` mag een functie zijn), stapveld `if` (wordt overgeslagen in `qStepOf`), `FORMS.antrag92` (`civ`), `SEARCH`/`ROOMS` `box92` en `reading`, kamers `reading`/`cafe` en buitenplek `authority` (`interiors.js`), Jens `teen: true`.
+- Eindscherm (`ending.js`, `S.ch === 4`): `epiLines` uit `e92`/`told92`/`own92r`; decknaam overal „Fenster“; geen „puzzlers“.
+- Test: `CH=4 OUT=/tmp/b4 IDS=ep1,…,ep8 QID=ep1:ep1:0,ep2:ep2:0,ep3:ep3:1,ep4:ep4:0,ep5:ep5:0,ep6:ep6:1,ep7:ep7:0,ep8:ep8:0 PRE='…tunnel/keeper…' node tools/bot/b1.mjs [0|1|2]` (alle paden, geen fouten); `ops.mjs search:box92|search:reading`; `MODE=right|wrong form.mjs antrag92`; overgang Akte III → 1992 (alle kaarten tot de briefing, geen fouten); bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1 node bot/run.mjs 8 4`.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
-3. B1 + B2 + B3 + B3b **LIVE** (10 dec). **VOLGENDE FASE: B4** (epiloog 1992: `talks92.js`, acht momenten, eindscherm uit `e92`/`told92`, `FORMS.antrag92`, figuur Jens). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
+3. B1 + B2 + B3 + B3b **LIVE** (10 dec). **B4 gebouwd** (10 dec, `fase-B4`, wacht op akkoord voor `main`): de hoofdlijn is van 1961 tot 1992 speelbaar. **VOLGENDE FASE: B5** · zijmissies als gesprekken: *The cast* en de andere zijmissies (Volunteers, Gouden Huisnummer, Hoa, `tel`, `canary` samenvoegen met *Moving day*) van kaartjes naar gesprekken op hun plek. Daarna **X2** (IM-netwerk).
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

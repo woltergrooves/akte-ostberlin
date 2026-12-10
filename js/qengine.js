@@ -20,7 +20,13 @@ import { stage, staging } from "./scene.js";
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
 const qState = id => QST()[id];
-function qStepOf(id) { const d = qDef(id), s = qState(id); return d && s && !s.done ? d.steps[s.s] : null; }
+// B4: een stap met `if` die niet (meer) klopt, wordt stil overgeslagen
+function qStepOf(id) {
+  const d = qDef(id), s = qState(id); if (!d || !s || s.done) return null;
+  while (d.steps[s.s] && d.steps[s.s].if && !d.steps[s.s].if(S)) s.s++;
+  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; return null; }
+  return d.steps[s.s];
+}
 const qActive = () => QUESTS.filter(d => { const s = qState(d.id); return s && !s.done; });
 const qVal = (v) => typeof v === "function" ? v(S) : v;
 // Q2: stapvelden mogen functies van S zijn (per save een ander kind, een andere plek)
@@ -279,7 +285,7 @@ function questForm(id, st) {
   const F = FORMS[st.find]; if (!F) return qAdvance(id);
   const go = () => formOp(F, r => {
     (S.tunnel.forms = S.tunnel.forms || {})[st.find] = { right: r.right, n: r.n, late: r.late };
-    applyE(r.late ? { g: -2 } : r.right === r.n ? { g: 3, xp: 6 } : r.right >= r.n - 2 ? { g: 1 } : { g: -2 });
+    applyE(F.civ ? (r.right === r.n && !r.late ? { c: 1 } : {}) : r.late ? { g: -2 } : r.right === r.n ? { g: 3, xp: 6 } : r.right >= r.n - 2 ? { g: 1 } : { g: -2 });
     qNote(id, `${F.what || "Form"}: ${r.right} of ${r.n} correct${r.late ? ", late" : ""}.`);
     qAdvance(id); qRunAuto();
   });
