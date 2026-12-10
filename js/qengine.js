@@ -294,7 +294,8 @@ function questForm(id, st) {
 }
 // --- F5.5 in een missie: opmeten en fotograferen (OPSDEF in quest.js). Uitkomst in S.tunnel[Vorgang] ---
 function questMeasure(id, st) {
-  const def = OPSDEF[st.find]; if (!def) return qAdvance(id);
+  let def = OPSDEF[st.find]; if (!def) return qAdvance(id);
+  if (typeof def.intro === "function") def = { ...def, intro: def.intro(S) };   // B5d: tekst hangt af van een eerdere keuze
   if (OPS && OPS.active()) return;   // er loopt al een actie (bv. de automatische vervolgstap)
   const rec = (S.tunnel[id] = S.tunnel[id] || {});
   const fin = res => {

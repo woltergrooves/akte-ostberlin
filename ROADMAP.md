@@ -53,10 +53,11 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 - [x] **B3 · Akte III als gesprekken (10 dec, `fase-B3`)**: `talks3.js` in de kaartjes, veertien momenten; nieuw `v1b`, `v2a`, `v3b`, `v4b`, `v5b`, `v8`. Akkoord Sam → `main`.
 - [x] **B3b (10 dec)**: gymzaal-camera, Jens als kind, Gethsemanekirche + Weißer See als buitenplek, zoeken in de menigte (*Candles*), strook *Side by side* in Nr. 9.
 - [x] **B4 · epiloog 1992 (10 dec, `fase-B4`)**: hoofdstuk 4 (*The Reading Room*, vijf maanden, civ-modus zonder dienst), acht momenten `ep1`–`ep8` op hun plek (rij voor de Behörde, leeszaal, café, Spandau), formulier `antrag92`, zoeken `box92`/`reading`, Jens als tiener, tussenstuk 1989–91 en eindscherm uit `e92`/`told92`. Details: `EPILOOG-WR.md` → *Stand B4*. **De hoofdlijn is van begin tot eind speelbaar.**
-- [ ] **B5 · zijmissies als gesprekken**: *The cast* en de andere zijmissies (Volunteers, Gouden Huisnummer, Hoa, …) van kaartjes naar gesprekken op hun plek; `canary` en *Moving day* samenvoegen.
+- [x] **B5 · zijmissies als gesprekken**: *The cast* en de andere zijmissies (Volunteers, Gouden Huisnummer, Hoa, …) van kaartjes naar gesprekken op hun plek; `canary` en *Moving day* samenvoegen.
   - [x] B5a · Akte I (Muckefuck, Sunday, Adenauer, Volunteers 1; canary in *Moving day*), 10 dec
   - [x] B5b · Akte II (telefoon, bananen ×2, Brandt, koffie, *25 metres* ×2; spandau was al een gesprek), 10 dec
-  - [ ] B5c · Akte III · [ ] B5d · *The cast*
+  - [x] B5c · Akte III (Gouden Huisnummer ×3, *Cocci* ×2, potje, Unter den Linden, Hoa ×2, Westen; vol4b/vol6b blijven kaartjes), 10 dec
+  - [x] B5d · *The cast* (Neuererwesen 1983: gipsarm / boodschappennet / gieter, veldtest met de camera op Kollwitzplatz, de commissie + het rapport van de Volunteers), 10 dec
 
 ## Volgorde (besluit 8 dec, de logische route)
 Regels: (1) eerst afmaken wat half af is, (2) eerst structuur, dan de inhoud die erop rust, (3) uiterlijk en balans pas als er niets meer verschuift. `main` blijft altijd speelbaar.
