@@ -24,7 +24,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-D1` = in `main` (9 dec, live, `main` 6b5b319, Vercel READY).
 - `fase-WR1` = helemaal in `main` (9 dec avond, `main` 8ed3765, Vercel READY; Akte II, III, epiloog erbij, nog niet geïmporteerd).
 - `fase-N9` = in `main` (10 dec, LIVE, `main` a4cd4e9).
-- `fase-B1` = B1a + B1b (Akte I 1961 + 1962), nog niet in `main`.
+- `fase-B1` = B1a + B1b + B1c + dagplan, nog niet in `main`.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -197,11 +197,24 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `t6stairs` → `stairs62` (passed/held, `bond.gerd` ±1), `t6b` → `report62` (true/edited/false). `t6morning`, `t6case` blijven kaartjes.
 - Test: `node tools/bot/b1.mjs [0|1|2]` met `IDS=t4,t4b,t5pad,t5,t6stairs,t6b` (geen fouten); `node tools/bot/night.mjs wait|phone|fixed` (alle vijf getuigen, geen fouten).
 - **Wens Sam (10 dec)**: gesprekken/missies moeten óp hun plek spelen (niet thuis-gesprek met het kantoor erachter). → fase **B1c**.
-- **Volgende: B1c** = scène-plek: elk gesprek krijgt een plek (`scene`: home/office/place/interieur) en de wereld gaat daarheen vóór het gesprek (thuis = flat-interieur, kantoor = office, plek = district op die plek, nacht = flat 3). Daarna B1 testen en Sam om akkoord vragen voor `main`.
+- B1c gedaan, zie hieronder.
+
+## Dagplan (10 dec, wens Sam, branch `fase-B1`)
+- Sam: op dagen zonder iets tikte je alleen *End the day*; en als er wel iets was, gebeurde alles in de ochtend.
+- `dienstbuch.js`: `dayPlan()` bouwt per dag (`S.day.plan`, opnieuw zodra de datum wisselt) een plan per dagdeel: vaste momenten van vandaag op hun dagdeel, hoofdmissies die al liepen in de ochtend, **één zijmissie zonder datum** (om de beurt; thuis → avond), en routine voor de lege dagdelen: ochtend `desk` (bureau: eerste `freeItems` of *Post and telex*), dag `beat` (de wijk in, MP) of `free` (vrije dag), avond `eve` (Feierabend-plek van die dag, anders *An evening at home* = `endDay`). Routine kost een dagdeel bij het tikken (`mark`).
+- `guideTop` met klok: wachtende kaartjes → zelf gevolgde Vorgang die nu kan → volgende plan-item (`nextPlan`, gemiste dagdelen vallen weg) → *Today is done · Next: …* (tik = `endDay`). Vorgänge van een latere dag tonen niet en starten niet bij aankomst (`qengine` aankomst-interval). Een moment later vandaag toont „Evening · Auftrag …“. Dienstbuch *Auftrag*: blok **Today**.
+- Bot: `PLAN=1` speelt de routine; `SKIPSIDE=1` slaat met klok alleen het plan-item over (geen `endTurn` meer). `DEBUG=1` logt de strook. Test `node tools/bot/plan.mjs [beurten]` (plan per dag).
+
+## B1c · gesprekken op hun plek (10 dec, branch `fase-B1`)
+- `js/scene.js`: `sceneFor(e, q)` (kaartveld `scene`, anders uit de Vorgang-stap: `office` → kantoor, `at: home` → flat Kollwitzstraße, andere `at` → die plek in de wijk op straatniveau, kaart `via: gezin` → thuis) en `stage(sc, fn)` (wereld klaarzetten, 450 ms, `staging()` blokkeert dubbele aanroep). Hook in `openEvent` (talk) en in `questNight` (flat 3 = vreemde flat, interieur `flat` zonder bid; verlaten → straat).
+- Eigen kamers via het `op`-interieur met figuren: `t4b` Standesamt (`office` + Katrin/Pohl/Kessler), `t5pad` kelder (`cellar` + Herta), `t6stairs` trappenhuis (`stairs`). `enterInterior(kind, bid, extra)`.
+- Test: `IDS=… QID=kaart:vorgang:stap,… node tools/bot/b1.mjs` maakt `<id>-talk.png` (achtergrond) en logt de modus.
+
+- **Volgende: B1d** = Akte I helemaal testen met `PLAN=1`, dan Sam om akkoord vragen voor `main`. Daarna **B2** (Akte II: `talks2.js` importeren, twaalf momenten op de kalender, zelfde patroon als B1).
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
-3. **VOLGENDE FASE: B1c** (B1a + B1b klaar op `fase-B1`; B1c = gesprekken op hun plek, wens Sam 10 dec). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
+3. **VOLGENDE FASE: B1d → B2** (B1a/b/c + dagplan klaar op `fase-B1`; B1d = testen + akkoord Sam voor `main`; B2 = Akte II). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

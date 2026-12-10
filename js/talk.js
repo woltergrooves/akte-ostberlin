@@ -102,7 +102,9 @@ function bond(b) { if (!b) return; S.bond = S.bond || {}; for (const k in b) S.b
 
 // ---------- het gesprek ----------
 // talk(script, { ctx, title, done(endKey, eSum, said) })
-export function talk(T, o = {}) {
+export function talk(T0, o = {}) {
+  // B2: cast `fig` mag een functie van S zijn, `n` mag {N} enz. bevatten
+  const T = { ...T0, cast: Object.fromEntries(Object.entries(T0.cast || {}).map(([k, c]) => [k, { ...c, fig: typeof c.fig === "function" ? c.fig(S) : c.fig, n: sub(c.n || "", o.ctx) }])) };
   portraits(T.cast);
   const st = { node: null, lines: [], li: 0, typing: null, e: {}, said: [], timer: null, side: "" };
   const cast = id => id === "nar" ? { n: "" } : id === "you" ? { n: "You", fig: "fig_stasi", ry: -0.35 } : T.cast[id] || { n: id };

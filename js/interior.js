@@ -18,17 +18,17 @@ import { gossip } from "./wijk.js";
 // ---------- binnenruimtes ----------
 let IX = null; function setIX(v) { IX = v; }   // { kind, bid }
 const INSIDE = { kollwitz: "stairs", lychener: "stairs", greif: "stairs", dimi: "stairs", cafe: "kneipe", konsum: "kaufhalle" };
-function enterInterior(kind, bid) {
+function enterInterior(kind, bid, extra) {
   closeSheet(); closeModal(); stopRing();
   IX = { kind, bid };
   const T = turn(), res = bid ? S.people.filter(p => p.home === bid) : [];
   const posters = postersFor(T);
   const data = { seed: S.seed % 1000 + S.t, winter: !!T.winter, people: res, platte: bid === "greif" || bid === "dimi", home: bid === "kollwitz", kw: bid === "lychener", bugged: !!(bid && S.bugs[bid]),
     search: kind === "flat" && !!S.homeBugs, alone: !!S.flags.alone, queue: S.buck ? 7 : 3, sign: S.buck ? `HEUTE: ${S.buck.toUpperCase()}` : rand(["HEUTE: RONDO-KAFFEE", "OBST: LEIDER NICHT", "HEUTE: KETWURST"]),
-    candle: T.key === "1989-feb", posters, note: !!S.case, rec: Object.keys(S.bugs).length > 0 };
+    candle: T.key === "1989-feb", posters, note: !!S.case, rec: Object.keys(S.bugs).length > 0, ...(extra || {}) };
   world.enterInterior(kind, data); document.body.dataset.mode = "interior";
   $("#navOffice").classList.remove("on"); $("#navWijk").classList.remove("on");
-  $("#leave").innerHTML = `← ${esc({ stairs: bid ? Bd(bid).name : "Stairwell", flat: "Back to the stairwell", kneipe: "Café Mosaik", kaufhalle: "Kaufhalle", kw: "Back to the stairwell", booth: "Phone box", litfass: "Litfaßsäule" }[kind])}<small>${kind === "flat" || kind === "kw" ? "leave" : "to the street"}</small>`;
+  $("#leave").innerHTML = `← ${esc({ stairs: bid ? Bd(bid).name : "Stairwell", flat: "Back to the stairwell", kneipe: "Café Mosaik", kaufhalle: "Kaufhalle", kw: "Back to the stairwell", booth: "Phone box", litfass: "Litfaßsäule" }[kind] || "Back to the street")}<small>${kind === "flat" || kind === "kw" ? "leave" : "to the street"}</small>`;
   interiorBadges(); sfx.drawer(); updateCoach();
 }
 function interiorBadges() {
@@ -38,7 +38,7 @@ function interiorBadges() {
   if (IX.kind === "kaufhalle" && S.buck && !S.used.buck) b.counter = "!";
   world.setInteriorBadges(b);
 }
-function leaveInterior() { if (!IX) return; const k = IX; IX = null; if (k.kind === "flat" || k.kind === "kw") return enterInterior("stairs", k.kind === "flat" ? "kollwitz" : "lychener"); setMode("district"); if (k.bid) world.focus(k.bid); }
+function leaveInterior() { if (!IX) return; const k = IX; IX = null; if ((k.kind === "flat" && k.bid) || k.kind === "kw") return enterInterior("stairs", k.kind === "flat" ? "kollwitz" : "lychener"); setMode("district"); if (k.bid) world.focus(k.bid); }
 function postersFor(T) {
   const y = T.y, P2 = [];
   const yearP = { 1961: ["FÜR FRIEDEN\nUND SOZIALISMUS", "In the weeks after 13 August every wall carried the same message: the border protects the peace. Posters went up faster than the Wall itself."], 1962: ["DIENT DER\nREPUBLIK", "From January 1962 every young man served eighteen months in the Nationale Volksarmee. Posters made it look like an adventure."], 1976: ["IX. PARTEITAG\nDER SED", "The Party congress of May 1976 was the first in the new Palast der Republik. Honecker promised more flats and more consumer goods."], 1977: ["60 JAHRE\nROTER OKTOBER", "1977 was the 60th anniversary of the October Revolution. Every factory had a banner, every school a project."], 1983: ["KARL-MARX-\nJAHR 1983", "The state's big anniversary of the year: 100 years since Marx's death. Every school did a project on it."], 1984: ["35 JAHRE\nDDR", "The GDR was founded on 7 October 1949. Round anniversaries came with parades and new buildings."], 1985: ["40. JAHRESTAG\nDER BEFREIUNG", "8 May 1945, the end of the war in Europe, was celebrated in the GDR as the Day of Liberation by the Soviet Army."], 1986: ["XI. PARTEITAG\nDER SED", "Party congresses set the line for the next five years. Factories made pledges to ‘honour’ them with extra output."], 1987: ["750 JAHRE\nBERLIN", "In 1987 East and West Berlin both celebrated the city's 750th anniversary, each with their own programme. East Berlin restored the Nikolaiviertel for it."], 1988: ["SPRINGSTEEN\nWEISSENSEE\n19. JULI", "The FDJ brought Bruce Springsteen to East Berlin in July 1988. Officially a concert ‘for Nicaragua’."], 1989: T.key === "1989-mei" ? ["7. MAI\nKOMMUNAL-\nWAHLEN", "Elections in the GDR were a vote for one joint list. ‘Folding’ the ballot and dropping it in the box counted as a yes. Using the booth was suspicious."] : ["40 JAHRE\nDDR", "The 40th anniversary on 7 October 1989 was the last big state celebration. Gorbachev was the guest of honour."] };

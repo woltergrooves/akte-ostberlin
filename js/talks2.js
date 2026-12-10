@@ -2,7 +2,7 @@
 // Concept: nog niet geïmporteerd. Formaat als talks1.js (`ends`, `nr9`, `wit`).
 // Nieuw voor de bouw: cast `n` en `fig` mogen "{N}" / een functie van S zijn (het kind heeft vier varianten);
 // ctx levert {N} (voornaam kind), {D} (de dode), {R} (rang speler).
-import { kidOf } from "./quest.js";
+import { KID, kidOf } from "./quest.js";
 const K = (...ks) => S => ks.includes(kidOf(S));
 const keep = k => S => S.own?.keeper === k;
 
@@ -10,7 +10,7 @@ export const TALKS2 = {
   // ── 1 · april 1976 · het kind (vier varianten) ─────────────────────────────────
   // monika: registratuur · peterE: balie · peterW: patrouillewagen bij de Bernauer Straße · sabine: Pionierskamer
   counter76: {
-    cast: { kid: { n: "{N}", fig: S => kidOf(S).endsWith("a") ? "fig_burgeres" : "fig_burger", key: 0xe8e0d0 } },
+    cast: { kid: { n: "{N}", fig: S => KID[kidOf(S)].fig, key: 0xe8e0d0 } },
     ends: {
       lie:  { e: { g: 2, c: -4 }, r: "{N} writes it down, word for word, and says thank you. Nobody has thanked you for that version before." },
       file: { e: { g: 4, c: -6 }, flag: "kidFiled76", r: "A card goes in your cupboard, under „Frage“. {N} doesn't know it exists. That is what cards are for." },
@@ -610,7 +610,7 @@ export const TALKS2 = {
   // ── 9 · augustus 1977 · Kollwitzplatz · het bankje ─────────────────────────────
   // Eindes = `u5` (bestaat). Kaffee-Mix sinds juli 1977.
   bench77: {
-    cast: { kid: { n: "{N}", fig: S => kidOf(S).endsWith("a") ? "fig_burgeres" : "fig_burger", key: 0xe8e0d0 } },
+    cast: { kid: { n: "{N}", fig: S => KID[kidOf(S)].fig, key: 0xe8e0d0 } },
     ends: {
       truth:  { e: { c: 8, d: 12, g: -3 }, flag: "childTruth", r: "You tell it in the order it happened. {N} doesn't cry, or write anything down. At the end: ‘Thank you.’ Then {N} screws the cap back on the flask." },
       blame:  { e: { c: -6, g: 2 }, flag: "childBlame", r: "{N} nods, quickly, like someone told the time. On Monday {N} waits outside Kessler's door." },
@@ -738,19 +738,19 @@ export const TALKS2 = {
   // Handeling (3D): het kind zoeken in de menigte (alleen Peter). Daarna het gesprek op de plek per variant. Eindes = `u6*` (bestaat);
   // bij de bouw: elke eind-key → `tunnel.kidEnd` (zoals u6*), zodat 1983 hem leest.
   alex77: {
-    cast: { kid: { n: "{N}", fig: S => kidOf(S).endsWith("a") ? "fig_burgeres" : "fig_burger", key: 0xe8e0d0 } },
+    cast: { kid: { n: "{N}", fig: S => KID[kidOf(S)].fig, key: 0xe8e0d0 } },
     ends: {
-      freed: { e: { c: 4, d: 8, g: -2 }, r: "He is out by morning. He asks the duty officer who rang. The duty officer has a son, and tells him. Your name is on the release slip. Slips get copied." },
-      court: { e: { g: 4, c: -6 }, r: "Eight months, suspended. It follows him to the apprenticeship office, and stays as long as there is a Republic." },
-      ban:   { e: { g: 3, c: -4 }, r: "He tries twice more and is turned back. Then the tulips come by post, to number 9, which has no letterbox." },
-      free:  { e: { c: 4, d: 6 }, r: "He keeps coming. On the sixth visit a Grenzer picks up the flowers, looks round, and puts them in a bucket." },
-      moved: { e: { g: 4, c: -6 }, r: "She is moved to Konsum headquarters in Lichtenberg, typing invoices. Her New Year card does not arrive." },
-      read:  { e: { c: 6, d: 14 }, r: "She reads it at your desk while you smoke at the window. Her finger stops at the pencilled 00.40. Then she squares the edges. ‘Thank you, Genosse.’" },
-      line:  { e: { c: 6, d: 10 }, r: "She writes it down. It is the only true sentence in the whole competition." },
-      pin:   { e: { g: 4, c: -4 }, r: "A pin, and a photograph of you both in the district supplement. She keeps the cutting for thirteen years." },
-      none:  { e: { g: -1 }, r: "She waits in the corridor forty minutes in her blue shirt, then goes home with the certificate rolled very tight." },
-      signed: { e: { g: 4, c: -8 }, r: "A Schweigeverpflichtung, in her neat hand. Her typing stays flawless. She types nothing about you. Yet." },
-      im:    { e: { g: 6, c: -12 }, flag: "kidIM77", r: "{N} signs. The handwriting is steadier than yours was, the first time." },
+      freed: { e: { c: 4, d: 8, g: -2 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "freed"; }, r: "He is out by morning. He asks the duty officer who rang. The duty officer has a son, and tells him. Your name is on the release slip. Slips get copied." },
+      court: { e: { g: 4, c: -6 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "court"; }, r: "Eight months, suspended. It follows him to the apprenticeship office, and stays as long as there is a Republic." },
+      ban:   { e: { g: 3, c: -4 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "ban"; }, r: "He tries twice more and is turned back. Then the tulips come by post, to number 9, which has no letterbox." },
+      free:  { e: { c: 4, d: 6 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "free"; }, r: "He keeps coming. On the sixth visit a Grenzer picks up the flowers, looks round, and puts them in a bucket." },
+      moved: { e: { g: 4, c: -6 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "moved"; }, r: "She is moved to Konsum headquarters in Lichtenberg, typing invoices. Her New Year card does not arrive." },
+      read:  { e: { c: 6, d: 14 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "read"; }, r: "She reads it at your desk while you smoke at the window. Her finger stops at the pencilled 00.40. Then she squares the edges. ‘Thank you, Genosse.’" },
+      line:  { e: { c: 6, d: 10 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "line"; }, r: "She writes it down. It is the only true sentence in the whole competition." },
+      pin:   { e: { g: 4, c: -4 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "pin"; }, r: "A pin, and a photograph of you both in the district supplement. She keeps the cutting for thirteen years." },
+      none:  { e: { g: -1 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "none"; }, r: "She waits in the corridor forty minutes in her blue shirt, then goes home with the certificate rolled very tight." },
+      signed: { e: { g: 4, c: -8 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "signed"; }, r: "A Schweigeverpflichtung, in her neat hand. Her typing stays flawless. She types nothing about you. Yet." },
+      im:    { e: { g: 6, c: -12 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "im"; }, flag: "kidIM77", r: "{N} signs. The handwriting is steadier than yours was, the first time." },
     },
     start: "crowd",
     nodes: {

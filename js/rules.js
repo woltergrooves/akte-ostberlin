@@ -7,16 +7,18 @@ import { sfx } from "./audio.js";
 import { playMinigame } from "./minigames.js";
 import { LIFE_EVENTS, SECRET_LINE, goalText } from "./life.js";
 import { XP } from "./rpg.js";
-import { QEV, QUESTS } from "./quest.js";
+import { KID, QEV, QUESTS, kidOf } from "./quest.js";
 import { personAdvice } from "./dienstbuch.js";
 import { finish } from "./ending.js";
 import { auftragOpen, mainPending, monthReport, qRunAuto, questOnChoice } from "./qengine.js";
 import { $, A, Bd, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
 import { interlude, mgUI, startTurn } from "./turn.js";
 import { talk } from "./talk.js";
+import { sceneFor, stage } from "./scene.js";
 import { TALKS as T0 } from "./talks.js";
 import { TALKS1 } from "./talks1.js";
-const TALKS = { ...T0, ...TALKS1 };
+import { TALKS2 } from "./talks2.js";
+const TALKS = { ...T0, ...TALKS1, ...TALKS2 };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------
@@ -141,7 +143,10 @@ function openEvent(q) {
   const e = ev(q);
   const { text, short, choices } = evView(e, q);
   // D1: een gesprek in plaats van het kaartje; het eind kiest de keuze (key), de opties onderweg tellen bij de gevolgen op
-  if (e.talk && TALKS[e.talk]) return talk(TALKS[e.talk], { ctx: q.ctx, done: (key, sum, said, en) => {
+  // B2: {N} (het kind), {D} (de dode), {R} (rang) voor gesprekken vanaf Akte II
+  if (e.talk && TALKS[e.talk] && S.ch > 1) { const k = KID[kidOf(S)]; q.ctx = { N: k && k.N, D: (S.tunnel || {}).dead, R: rank().id, ...(q.ctx || {}) }; }
+  // B1c: eerst naar de plek van het gesprek
+  if (e.talk && TALKS[e.talk]) return stage(sceneFor(e, q), () => S.queue.includes(q) && talk(TALKS[e.talk], { ctx: q.ctx, done: (key, sum, said, en) => {
     // N9: geen keuze met deze key in het kaartje → de keuze komt uit `ends` van het script (gevolgen zitten al in sum)
     // B1: kaartkeuze én `ends` → `ends` geeft de gevolgen (zitten al in sum) en de tekst; het kaartje alleen nog `fx` en de kop
     const cc = choices.find(x => x.key === key);
@@ -150,7 +155,7 @@ function openEvent(q) {
     const c = cc ? (en ? { ...cc, e: tre, flag: null, r: en.r || cc.r } : cc) : en ? { key, t: en.t || e.title, r: en.r || "", e: {} } : choices[0]; const m = { ...(c.e || {}) };
     for (const k in sum) m[k] = (m[k] || 0) + sum[k];
     chooseEvent(q, { ...c, e: m });
-  } });
+  } }));
   const h = cardHead(e, q);
   modal(`${h.html}<h1>${esc(e.title)}</h1>
     <div class="report">${esc(short)}</div>${short.length < text.trim().length - 2 ? `<button class="more">Full text</button>` : ""}

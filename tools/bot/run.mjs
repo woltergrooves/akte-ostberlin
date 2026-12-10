@@ -11,7 +11,7 @@ const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
 await pg.addInitScript(ch => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); } catch (e) {} }, CH);
 await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
-const log = []; let last = "", same = 0, t0 = await pg.evaluate(() => __akg.S.t), steps = 0, reports = 0, teams = 0, days = 0;
+const log = []; let last = "", same = 0, t0 = await pg.evaluate(() => __akg.S.t), steps = 0, reports = 0, teams = 0, days = 0, plans = 0;
 while (steps++ < 2500) {
   const st = await pg.evaluate(() => { const A = __akg, S = A.S; return { t: S.t, over: S.over, modal: document.querySelector("#modal").classList.contains("open"), sheet: document.querySelector("#sheet").classList.contains("open"), h1: (document.querySelector("#modalCard h1") || {}).textContent || "", top: A.guideTop() }; });
   if (st.over || st.t - t0 >= N) break;
@@ -20,6 +20,7 @@ while (steps++ < 2500) {
   if (KEEP) await pg.evaluate(() => { const S = __akg.S; S.gunst = Math.max(S.gunst, 50); S.dossier = Math.min(S.dossier, 60); });
   if (st.modal) {
     const mk = st.h1 + "|" + st.t; if (mk === globalThis._mk) globalThis._mc = (globalThis._mc || 0) + 1; else { globalThis._mk = mk; globalThis._mc = 0; }
+    if (process.env.DEBUG && steps % 10 === 0) console.log("dbgM", steps, st.h1.slice(0, 60), globalThis._mc);
     if (globalThis._mc > 40) { console.log("MODAL STUCK", st.h1, await pg.evaluate(() => document.querySelector("#modalCard").innerText.slice(0, 900))); break; }
     if (/monthly report/i.test(st.h1)) reports++;
     const did = await pg.evaluate(() => { const m = document.querySelector("#modalCard");
@@ -33,8 +34,12 @@ while (steps++ < 2500) {
   if (st.sheet) await pg.evaluate(() => __akg.closeSheet());
   if (st.t !== globalThis._lt) { globalThis._lt = st.t; console.log("turn", st.t, "step", steps); }
   if (same > 25) { console.log("STUCK", JSON.stringify(st.top && st.top.text).slice(0, 200)); break; }
+  if (process.env.DEBUG && steps % 5 === 0) console.log("dbg", steps, st.t, JSON.stringify(await pg.evaluate(() => __akg.S.day && [__akg.S.day.i, __akg.S.day.part])), st.top && st.top.kind, st.top && st.top.text.replace(/<[^>]+>/g, "").slice(0, 80));
   const top = st.top; const key = top ? top.kind + "|" + top.text + "|" + st.t : "none";
   if (key === last) same++; else { same = 0; last = key; }
+  // X2a: PLAN=1 speelt de routine van het dagplan (strook „free“) in plaats van de dag te beëindigen
+  if (process.env.PLAN === "1" && top && top.kind === "free" && await pg.evaluate(() => __akg.clock.clockOn())) { plans++; await pg.evaluate(() => { __akg.coach.go(); __akg.closeSheet(); }); await pg.waitForTimeout(120); continue; }
+  if (top && top.kind === "quest" && process.env.SKIPSIDE === "1" && top.text.includes("Nebenvorgang") && await pg.evaluate(() => __akg.clock.clockOn())) { log.push(`t${st.t} skipside`); await pg.evaluate(id => { const P = __akg.S.day.plan; if (P) P.items.forEach(i => { if (i.id === id) i.done = true; }); __akg.S.track = null; }, top.id); continue; }
   if (process.env.DAYS === "1" && (!top || top.kind === "end" || top.kind === "free") && await pg.evaluate(() => __akg.clock.clockOn() && !__akg.clock.lastDay())) { days++; await pg.evaluate(() => __akg.endDay()); await pg.waitForTimeout(80); continue; }
   if (!top || top.kind === "end" || (top.kind === "free" && !KEEP)) { log.push(`t${st.t} end`); await pg.evaluate(() => __akg.endTurn()); await pg.waitForTimeout(80); continue; }
   if (top.kind === "free") { await pg.evaluate(() => __akg.endTurn()); continue; }
@@ -44,5 +49,5 @@ while (steps++ < 2500) {
   await pg.evaluate(() => __akg.coach && __akg.coach.go && __akg.coach.go()); await pg.waitForTimeout(250);
 }
 const S = await pg.evaluate(() => { const S = __akg.S; return { t: S.t, label: S.over || "", day: S.day, res: S.res, quota: S.quota, quests: Object.fromEntries(Object.entries(S.quests).map(([k, v]) => [k, (v.done ? (v.lapsed ? "lapsed" : "done") : "open@" + v.s) + " t" + v.t])) }; });
-console.log(JSON.stringify(S)); console.log("reports", reports, "teams", teams, "days", days, "steps", steps); console.log(log.join(" ")); console.log(errs.slice(0, 15).join("\n") || "no errors");
+console.log(JSON.stringify(S)); console.log("plans", typeof plans === "number" ? plans : 0, "reports", reports, "teams", teams, "days", days, "steps", steps); console.log(log.join(" ")); console.log(errs.slice(0, 15).join("\n") || "no errors");
 await b.close();

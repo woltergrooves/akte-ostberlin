@@ -5,7 +5,9 @@ import { sfx } from "./audio.js";
 import { KEEPERS, QUESTS, qDef } from "./quest.js";
 import { IX, enterInterior, treffView } from "./interior.js";
 import { calendarView, cartotheek, caseView, familyView, inboxView, molView, openKader } from "./kartei.js";
-import { wayP } from "./map.js";
+import { walkThere, wayP } from "./map.js";
+import { PARTS, PART_L, clockOn, dayLabel, endDay, spendTime, today } from "./clock.js";
+import { SPOTS, spotOpen } from "./spots.js";
 import { follow, mainPending, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
 import { NR9_P, nr9 } from "./talk.js";
@@ -78,6 +80,7 @@ function dienstbuch(el) {
     bindQ();
     body.querySelectorAll("[data-desk]").forEach(b => b.onclick = () => { closeSheet(); openEvent(gs.desk[+b.dataset.desk]); });
     body.querySelectorAll("[data-free]").forEach(b => b.onclick = () => { const f = gs.free[+b.dataset.free]; if (f && f.go) f.go(); });
+    body.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => { const x = (guideSections.plan || [])[+b.dataset.plan]; if (x && x.r.go) { closeSheet(); x.r.go(); } });
     body.querySelectorAll("[data-end]").forEach(b => b.onclick = () => confirmEnd());
   } else if (dbTab === "neben") {
     const done = QUESTS.filter(d => { const s = qState(d.id); return s && s.done; }).reverse();
@@ -186,8 +189,90 @@ const HELP = {
 function helpKey(st) { return st.hk || (st.office ? "office" : st.phone ? "phone" : st.tap ? "tap" : st.k); }
 function helpFor(st) { const k = helpKey(st); return S.helpSeen && S.helpSeen[k] ? null : (st.help || HELP[k] || null); }
 // het bovenste punt van de gids
+// ---------- X2a: het dagplan (wens Sam 10 dec) ----------
+// Elke dag heeft een plan per dagdeel: vaste momenten van vandaag op hun dagdeel, één zijmissie zonder datum,
+// en voor de lege dagdelen routine (ochtend: bureau, dag: de wijk, avond: Feierabend of thuis). De strook volgt het plan.
+const PI = p => PARTS.indexOf(p);
+const dated = d => d && d.on && clockOn() && today() && d.on > today().d;   // hoort bij een latere dag
+function dayPlan() {
+  if (!clockOn()) return null;
+  const dy = today(); if (!dy) return null;
+  if (!S.day.plan || S.day.plan.d !== dy.d) { S.day.plan = buildPlan(dy); save(); }
+  return S.day.plan;
+}
+function buildPlan(dy) {
+  const items = [], act = qActive();
+  // vaste momenten van vandaag; hoofdmissies die al liepen (datum voorbij of geen datum) in de ochtend
+  act.forEach(d => { const st = qStepOf(d.id); if (!st) return;
+    if (d.on === dy.d) items.push({ part: d.part || "morning", k: "q", id: d.id });
+    else if (d.kind === "main" && (!d.on || d.on < dy.d) && st.k !== "story") items.push({ part: "morning", k: "q", id: d.id }); });
+  const busy = new Set(items.map(i => i.part));
+  const open = ["morning", "day", "evening"].filter(p => !busy.has(p));
+  // één zijmissie zonder datum, om de beurt (thuis → avond, anders overdag)
+  const sides = act.filter(d => d.kind === "side" && !d.on && qStepOf(d.id) && qStepOf(d.id).k !== "story");
+  if (sides.length && open.length) {
+    const d = sides[S.day.i % sides.length], st = qStepOf(d.id), pref = stAt(st) === "home" ? "evening" : st.office ? "morning" : "day";
+    const p = open.includes(pref) ? pref : open[open.length - 1];
+    items.push({ part: p, k: "q", id: d.id }); open.splice(open.indexOf(p), 1);
+  }
+  open.forEach(p => items.push({ part: p, k: p === "evening" ? "eve" : dy.free ? "free" : p === "morning" ? "desk" : "beat" }));
+  return { d: dy.d, items: items.sort((a, b) => PI(a.part) - PI(b.part)) };
+}
+// een plan-item als regel voor de strook / het Dienstbuch (null = klaar of niet meer mogelijk)
+function planRow(it) {
+  if (it.done) return null;
+  if (it.k === "q") {
+    const d = qDef(it.id), s = qState(it.id), st = qStepOf(it.id); if (!d || !s || s.done || !st) return null;
+    return { t: d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
+  }
+  const mark = n => { it.done = true; if (n && PI(S.day.part) < PI(it.part)) S.day.part = it.part; if (n) spendTime(n); save(); };
+  if (it.k === "desk") {
+    const f = freeItems().find(x => x.go && !/manpower left/.test(x.t));
+    if (f) return { t: f.t, s: f.s, go: () => { mark(1); f.go(); } };
+    const un = S.inbox.filter(i => !i.read).length;
+    return { t: "Post and telex", s: un ? `${un} new report${un > 1 ? "s" : ""}. Read what came in.` : "The morning post, the telex from Berlin, the Hausbuch extracts. Read them.", go: () => { mark(1); openDienstbuch("post"); } };
+  }
+  if (it.k === "beat") return S.mk > 0
+    ? { t: "Out in the district", s: `${S.mk} manpower. Observe someone you don't know yet, or listen to the street.`, go: () => { mark(1); closeSheet(); setMode("district"); } }
+    : { t: "Walk the district", s: "Talk to people in the street. Gossip is free.", go: () => { mark(1); closeSheet(); setMode("district"); } };
+  if (it.k === "free") return { t: "A free day", s: "Nobody counts your hours today. Walk, look around, or go home.", go: () => { mark(1); closeSheet(); setMode("district"); } };
+  if (it.k === "eve") {
+    const sp = !S.day.act && spotFor();
+    if (sp) return { t: `Feierabend: ${sp.short || sp.name}`, s: sp.desc, go: () => { it.done = true; save(); closeSheet(); setMode("district"); walkThere(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name); } };
+    return { t: "An evening at home", s: S.ch === 1 ? "Supper with your mother." : "Supper with Katrin and Jens.", go: () => { it.done = true; save(); endDay(); } };
+  }
+  return null;
+}
+function spotFor() {
+  const ok = SPOTS.filter(sp => spotOpen(sp, S, turn())); if (!ok.length) return null;
+  return ok[(S.day.i + S.t) % ok.length];
+}
+// het volgende wat vandaag te doen is: eerst het huidige dagdeel, gemiste dagdelen vallen weg
+function nextPlan() {
+  const P = dayPlan(); if (!P) return null;
+  for (const it of P.items) { if (PI(it.part) < PI(S.day.part) && it.k !== "q") continue; const r = planRow(it); if (r) return { ...r, part: it.part, it }; }
+  return null;
+}
 function guideTop() {
   if (!S || S.over) return null;
+  if (clockOn()) {
+    const q = deskItems()[0];
+    if (q) { const e = ev(q); return { kind: "desk", q, text: `<span class="step">On your desk</span> <b>${esc(DESK_L[e.via] || "Report")}:</b> ${esc(e.title)}`, go: () => openEvent(q), target: e.via === "telefoon" && world.getMode() === "office" ? '#labels [data-id="o:telefoon"]' : null }; }
+    // een zelf gevolgde Vorgang die vandaag kan, gaat voor
+    const later = d => d.on === today().d && d.part && PI(d.part) > PI(S.day.part);
+    const tr = S.track && qStepOf(S.track) && !dated(qDef(S.track)) && !later(qDef(S.track)) ? S.track : null;
+    const n = nextPlan();
+    const tid = tr && !(n && n.it.k === "q" && n.it.id !== tr && qDef(n.it.id).kind === "main" && qDef(tr).kind !== "main") ? tr : n && n.it.k === "q" ? n.it.id : null;
+    if (tid) {
+      const d = qDef(tid), s = qState(tid), st = qStepOf(tid), h = helpFor(st);
+      const when = d.on === today().d && d.part && PI(d.part) > PI(S.day.part) ? `${PART_L[d.part]} · ` : "";
+      return { kind: "quest", id: tid, text: `<span class="step">${when}${d.kind === "main" ? "Auftrag" : "Nebenvorgang"} ${s.s + 1}/${d.steps.length}</span> ${esc(qVal(st.txt))}${h ? `<span class="chelp">${esc(h)}</span>` : ""}`, go: () => follow(tid),
+        target: world.getMode() !== "office" ? null : st.office ? '#labels [data-id="o:typemachine"]' : st.phone ? '#labels [data-id="o:telefoon"]' : null };
+    }
+    if (n) return { kind: "free", text: `<span class="step">${PART_L[n.part]}</span> <b>${esc(n.t)}</b> ${esc(n.s)}`, go: n.go };
+    const nx = S.days[S.day.i + 1];
+    return { kind: "end", text: nx ? `<span class="step">Today is done</span> Next: <b>${esc(dayLabel(nx))}</b>${nx.why.length ? ` · ${esc(nx.why[0])}` : ""}. Tap to end the day.` : "<span class=\"step\">Last day</span> End the month here.", go: () => endDay(), target: "#navEnd" };
+  }
   const tid = S.track && qStepOf(S.track) ? S.track : (mainPending() || {}).id;
   if (tid) {
     const d = qDef(tid), s = qState(tid), st = qStepOf(tid);
@@ -205,6 +290,12 @@ function guideTop() {
 function guideSections() {
   const desk = deskItems(), free = freeItems();
   let h = "";
+  const P = dayPlan();
+  if (P) {
+    const rows = P.items.map(it => ({ it, r: planRow(it) })).filter(x => x.r);
+    h += `<div class="kicker dbsec">Today · ${esc(dayLabel(today()))}</div>` + (rows.length ? rows.map((x, i) => `<button class="act dbrow" data-plan="${i}"><b>${esc(PART_L[x.it.part])} · ${esc(x.r.t)}</b><span>${esc(x.r.s)}</span></button>`).join("") : `<p class="muted small">Nothing more today.</p>`);
+    guideSections.plan = rows;
+  }
   if (desk.length) h += `<div class="kicker dbsec">On your desk</div>` + desk.map((q, i) => { const e = ev(q); return `<button class="act dbrow" data-desk="${i}"><b>${esc(e.title)}</b><span>${esc(DESK_L[e.via] || "Report")}</span></button>`; }).join("");
   if (free.length) h += `<div class="kicker dbsec">Free time</div>` + free.map((f, i) => `<button class="act dbrow" data-free="${i}"${f.go ? "" : " disabled"}><b>${esc(f.t)}</b><span>${esc(f.s)}</span></button>`).join("");
   h += `<button class="next ghost" data-end="1">End the month</button>`;
@@ -290,4 +381,4 @@ function personAdvice(p) {
 }
 
 
-export { dbTab, akSub, fileSub, dbBadges, ownFileHTML, openDienstbuch, qCard, CAND, dienstbuch, DESK_L, questScene, deskItems, freeItems, HELP, helpKey, helpFor, guideTop, guideSections, fitSheet, coachStep, updateCoach, showIntro, explainMeters, moleBlock, susCount, personAdvice };
+export { dbTab, akSub, fileSub, dbBadges, ownFileHTML, openDienstbuch, qCard, CAND, dienstbuch, DESK_L, questScene, deskItems, freeItems, HELP, helpKey, helpFor, guideTop, guideSections, dayPlan, nextPlan, fitSheet, coachStep, updateCoach, showIntro, explainMeters, moleBlock, susCount, personAdvice };

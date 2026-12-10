@@ -10,13 +10,15 @@ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceSc
 await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, (r) => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync("/tmp/akt/package/" + m[1]) }); });
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
-await pg.addInitScript(() => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1 })); } catch (e) {} });
+await pg.addInitScript(CH => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: CH })); } catch (e) {} }, +(process.env.CH || 1));
 await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
 await pg.waitForTimeout(1500);
 await pg.evaluate(() => __akg.closeModal());
 async function play(id) {
-  await pg.evaluate(id => { const q = { src: "quest", key: id, qid: "none", ctx: { N: "Jens" } }; __akg.S.queue.push(q); __akg.openEvent(q); }, id);
+  await pg.evaluate(id => { const qid = (window.__qid || {})[id] || "none"; const q = { src: "quest", key: id, qid, ctx: { N: "Jens" } }; __akg.S.queue.push(q); __akg.openEvent(q); }, id);
   await pg.waitForFunction(() => document.querySelector("#modal").classList.contains("k-talk"), null, { timeout: 5000 });
+  await pg.waitForTimeout(900); await pg.screenshot({ path: `${OUT}/${id}-talk.png` });
+  console.log(id, "scene", await pg.evaluate(() => document.body.dataset.mode));
   for (let i = 0; i < 160; i++) {
     await pg.waitForTimeout(100);
     const s = await pg.evaluate(() => { const m = document.querySelector("#modal"); return { talk: m.classList.contains("k-talk"), opts: [...document.querySelectorAll(".tko")].map(b => b.textContent), h1: (document.querySelector("#modalCard h1") || {}).textContent, res: (document.querySelector(".result") || {}).textContent }; });
@@ -26,6 +28,9 @@ async function play(id) {
     await pg.evaluate(() => { const b = document.querySelector("#nx"); if (b && !b.hidden) { b.click(); b.click(); } });
   }
 }
+// B1c: kaartjes met hun Vorgang-stap (voor de scène): QID=kaart:vorgang:stap,…
+await pg.evaluate(m => { window.__qid = {}; for (const x of m.split(",").filter(Boolean)) { const [k, id, st] = x.split(":"); window.__qid[k] = id; __akg.S.quests[id] = { s: +st, t: __akg.S.t }; } }, process.env.QID || "");
+if (process.env.PRE) await pg.evaluate(new Function(process.env.PRE));
 const IDS = (process.env.IDS || "t1,t1b,t2b,t3,t3b").split(",");
 const st0 = await pg.evaluate(() => JSON.stringify(__akg.S.stats || {}));
 for (const id of IDS) await play(id);

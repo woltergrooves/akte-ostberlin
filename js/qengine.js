@@ -12,9 +12,10 @@ import { createOps, hasOp, ops3D } from "./ops.js";
 import { monthsToReview } from "./turn.js";
 import { form as formOp } from "./opsform.js";
 import { cm } from "./opsmeasure.js";
-import { clockOn, onLabel, questJump, stepTime, unusedDays } from "./clock.js";
+import { clockOn, onLabel, questJump, stepTime, today, unusedDays } from "./clock.js";
 import { talk, witness } from "./talk.js";
 import { TALKS1 } from "./talks1.js";
+import { stage, staging } from "./scene.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -118,11 +119,12 @@ function follow(id) {
 // aankomst in de loopmodus
 setInterval(() => {
   if (!S || S.over || !S.quests || !world || !world.walking() || world.getMode() !== "district" || world.inFilm()) return;
-  if ($("#modal").classList.contains("open") || $("#sheet").classList.contains("open")) return;
+  if ($("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || staging()) return;
   const pl = world._pl();
   for (const d of qActive()) {
     const st = qStepOf(d.id); if (!st || !stAt(st) || st.k === "story" || st.tap) continue;
     if (d.kind !== "main" && S.track !== d.id) continue;
+    if (d.on && clockOn() && today() && d.on > today().d && S.track !== d.id) continue;   // X2a: hoort bij een latere dag
     const g = PLACES[stAt(st)]; if (Math.hypot(g.x - pl.x, g.z - pl.z) < (st.r || 3.2)) { if (wayP) { setWayP(null); world.beacon(null); world.pointer(null); } questDo(d.id); break; }
   }
 }, 400);
@@ -379,8 +381,9 @@ function questNight(id) {
     }, { lock: true, kind: "slip" });
   };
   clearInterval(nightTimer);
-  nightTimer = setInterval(() => { if (over || !$("#modal").classList.contains("open")) return clearInterval(nightTimer); if (!paused) tick(10); }, 7000);
-  draw();
+  // B1c: de nacht speelt in flat 3 zelf (een vreemde flat), niet op straat
+  return stage({ ix: "flat" }, () => { startNight(); draw(); });
+  function startNight() { nightTimer = setInterval(() => { if (over || !$("#modal").classList.contains("open")) return clearInterval(nightTimer); if (!paused) tick(10); }, 7000); }
 }
 
 // ===================== F3: BEURTMODEL (maand = briefing → vrij spelen → rapport) =====================
