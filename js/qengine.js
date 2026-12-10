@@ -13,6 +13,8 @@ import { monthsToReview } from "./turn.js";
 import { form as formOp } from "./opsform.js";
 import { cm } from "./opsmeasure.js";
 import { clockOn, onLabel, questJump, stepTime, unusedDays } from "./clock.js";
+import { talk, witness } from "./talk.js";
+import { TALKS1 } from "./talks1.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -308,11 +310,36 @@ const NIGHT_END = {
   C: "You go down and knock on the cellar door: three short, one long. Then you walk to the phone box and report it. Slowly.",
 };
 const NIGHT_E = { A: { g: 10, c: -12, res: 1 }, B: { g: -8, c: 10, d: 10 }, C: { g: 2, c: 4, d: 14 } };
+// B1: de bezoekers van de nacht (writers' room, moment 11): elk een kort gesprek op een vaste tijd, elk een getuige voor „Nr. 9“.
+// 00.20 is geen gesprek: het licht in het trappenhuis van nr. 9 (Gerd). Eindigt de nacht eerder, dan staan ze toch op de lijst.
+const NIGHT_VIS = [[23 * 60 + 10, "night62k"], [23 * 60 + 50, "night62p"], [24 * 60 + 20, "gerd"], [24 * 60 + 40, "night62x"]];
+const NIGHT_MISSED = {
+  night62k: "23.10  Katrin came to flat 3 with a thermos and found it empty. She tells you over breakfast.",
+  night62p: "23.50  Herr Pohl was in the street with a stopwatch. He mentions it on the stairs, unasked.",
+  night62x: "00.40  Kessler let himself into flat 3 with his own key. His cup is on the sill when you get back.",
+};
+const NIGHT_WIT = { night62k: "katrin", night62p: "pohl", night62x: "kessler", gerd: "gerd" };
 function questNight(id) {
-  const N = NIGHT, t = S.tunnel, fixed = !!S.flags.timesFalse; let now = N.start, over = false;
+  const N = NIGHT, t = S.tunnel, fixed = !!S.flags.timesFalse; let now = N.start, over = false, paused = false;
+  const seen = {};
   const log = [`${hhmm(now)}  The flat smells of someone else's stove. Number 9 is dark. ${N.patrol}`];
+  if (S.flags.riedelFlat3) witness("riedel");   // Frau Riedel slaapt niet; ze zit in de keuken
+  const visit = sc => {
+    seen[sc] = true;
+    if (sc === "gerd") { witness("gerd"); return false; }
+    const T = TALKS1[sc]; if (!T) { witness(NIGHT_WIT[sc]); return false; }
+    paused = true;
+    talk(T, { ctx: {}, done: (key, sum) => {
+      if (S.tunnel && !S.tunnel.nightTalk) S.tunnel.nightTalk = {};
+      if (S.tunnel) S.tunnel.nightTalk[sc] = key;
+      setEvCtx("The night of number 9"); applyE(sum); setEvCtx(""); save();
+      paused = false; draw();
+    } });
+    return true;
+  };
   const end = (path, fix) => {
     if (over) return; over = true; clearInterval(nightTimer);
+    const missed = NIGHT_VIS.filter(([, sc]) => !seen[sc]).map(([, sc]) => { witness(NIGHT_WIT[sc]); return NIGHT_MISSED[sc]; }).filter(Boolean);
     const d = TUNNEL_DEAD[path][(S.seed || 0) % 2];
     Object.assign(t, { path, dead: d.dead, child: d.child, at: hhmm(now) });
     S.flags[{ A: "tunnelSealed", B: "tunnelLet", C: "tunnelTip" }[path]] = true;
@@ -320,19 +347,23 @@ function questNight(id) {
     svc(path === "A" ? "arrest" : "case", { A: "Zugriff at number 9, Bernauer Straße (1962).", B: "Observation of number 9: ‘nothing to report’ (1962).", C: "Report on number 9, filed after the event (1962)." }[path]);
     if (path === "A") { S.stats.arrests++; deed("arrest"); }
     save(); refresh(); sfx.stamp();
-    modal(`<div class="kicker">${hhmm(now)} · Number 9</div><h1>${{ A: "The telephone", B: "Until morning", C: "Three short, one long" }[path]}</h1><div class="result">${esc(NIGHT_END[fix ? "Afix" : path])}</div>${chips(NIGHT_E[path])}<button class="next" id="nx">Continue →</button>`,
+    modal(`<div class="kicker">${hhmm(now)} · Number 9</div><h1>${{ A: "The telephone", B: "Until morning", C: "Three short, one long" }[path]}</h1><div class="result">${esc(NIGHT_END[fix ? "Afix" : path])}</div>${missed.length ? `<div class="report nightlog">${esc(missed.join("\n"))}</div>` : ""}${chips(NIGHT_E[path])}<button class="next" id="nx">Continue →</button>`,
       m => m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); }, { lock: true });
   };
   const tick = n => {
-    if (over) return; const prev = now; now = Math.min(N.end, now + n);
+    if (over || paused) return; const prev = now; now = Math.min(N.end, now + n);
+    // een bezoeker onderweg: de klok stopt op zijn tijd
+    const vis = NIGHT_VIS.find(([at, sc]) => !seen[sc] && at > prev && at <= now);
+    if (vis) now = vis[0];
     N.arrivals.forEach(([at, txt]) => { if (at > prev && at <= now) log.unshift(`${hhmm(at)}  ${txt}`); });
+    if (vis && visit(vis[1])) return;
     if (fixed && now >= N.zugriff) return end("A", true);
     if (now >= N.end) return end(fixed ? "A" : "B");
     draw();
   };
   const draw = () => {
     const canPhone = now < N.phoneUntil, canKnock = now < N.knockUntil && !fixed;
-    modal(`<div class="kicker">Saturday night · flat 3, opposite number 9</div><h1 class="clock">${hhmm(now)}</h1>
+    modal(`<div class="kicker">Friday night · flat 3, opposite number 9</div><h1 class="clock">${hhmm(now)}</h1>
       <div class="report nightlog">${log.slice(0, 3).map(l => esc(l)).join("\n")}</div>
       <p class="note">${fixed ? "Kessler's men are waiting in the next courtyard. Zugriff at 01.00." : "Knocking is possible until 01.00, while people still go in. The phone works until 02.00. Doing nothing is also a choice."}</p>
       <div class="choices">
@@ -344,11 +375,11 @@ function questNight(id) {
       m.querySelector("#ph").onclick = () => end("A");
       m.querySelector("#kn").onclick = () => end("C");
       m.querySelector("#wt").onclick = () => { sfx.click(); tick(20); };
-      m.querySelector("#mo").onclick = () => { let k = 0; while (!over && k++ < 60) tick(10); };
+      m.querySelector("#mo").onclick = () => { let k = 0; while (!over && !paused && k++ < 60) tick(10); };
     }, { lock: true, kind: "slip" });
   };
   clearInterval(nightTimer);
-  nightTimer = setInterval(() => { if (over || !$("#modal").classList.contains("open")) return clearInterval(nightTimer); tick(10); }, 7000);
+  nightTimer = setInterval(() => { if (over || !$("#modal").classList.contains("open")) return clearInterval(nightTimer); if (!paused) tick(10); }, 7000);
   draw();
 }
 

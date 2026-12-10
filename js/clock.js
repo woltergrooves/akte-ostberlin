@@ -18,6 +18,8 @@ const MONL = ["January", "February", "March", "April", "May", "June", "July", "A
 const LATE_PART = { "1989-okt": "evening", "1989-nov4": "day", "1989-nov": "night" };
 // maanden die pas later beginnen: augustus 1961 begint op de dertiende (de grens gaat dicht)
 const START_D = { "1961-aug": 13 };
+// B1: maanden die een paar dagen in de volgende maand doorlopen (alleen vaste momenten): de bruiloft op za 3 februari 1962
+const SPILL_D = { "1962-jan": 3 };
 const iso = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 const dateOf = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d, 12); };
 
@@ -69,7 +71,15 @@ function monthDays(s, holT) {
   if (![...pick].some(free)) { const fr = []; for (let d = d0; d <= n; d++) if (free(d)) fr.push(d); if (fr.length) pick.add(fr[Math.floor(r() * fr.length)]); }
   if (d0 > 1) pick.add(d0);
   let guard = 0; while (pick.size < Math.min(target, span) && guard++ < 200) pick.add(d0 + Math.floor(r() * span));
-  return [...pick].sort((a, b) => a - b).map(d => { const f = fixed.get(d) || { why: [], q: [] }; return mkDay(y, m, d, f.why, f.q); });
+  const out = [...pick].sort((a, b) => a - b).map(d => { const f = fixed.get(d) || { why: [], q: [] }; return mkDay(y, m, d, f.why, f.q); });
+  const sp = SPILL_D[T.key];
+  if (sp) {
+    const y2 = m === 12 ? y + 1 : y, m2 = m === 12 ? 1 : m + 1, pre = iso(y2, m2, 1).slice(0, 8), ex = new Map();
+    QUESTS.filter(q => q.on && q.on.startsWith(pre) && +q.on.slice(8) <= sp && s.quests && s.quests[q.id] && !s.quests[q.id].done)
+      .forEach(q => { const d = +q.on.slice(8), f = ex.get(d) || { why: [], q: [] }; f.why.push(q.title); f.q.push(q.id); ex.set(d, f); });
+    [...ex.keys()].sort((a, b) => a - b).forEach(d => out.push(mkDay(y2, m2, d, ex.get(d).why, ex.get(d).q)));
+  }
+  return out;
 }
 function mkDay(y, m, d, why, q) { const dt = new Date(y, m - 1, d, 12); return { d: iso(y, m, d), free: freeDay(dt), why: why || [], q: q || [] }; }
 function startDay(s) { const T = TURNS[s.t]; return { i: 0, part: (T && LATE_PART[T.key]) || "morning", act: false, duty: false, tired: false, over: false }; }

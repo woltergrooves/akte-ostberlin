@@ -829,8 +829,8 @@ export const TALKS1 = {
   stairs62: {
     cast: { gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 } },
     ends: {
-      passed: { e: { c: 4, d: 6 }, flag: "gerdPassed", r: "He goes down the stairs at an ordinary pace. At the door he turns, as if to thank you, and doesn't." },
-      held:   { e: { g: 4, c: -6 }, flag: "gerdHeld", r: "Two days later Gerd is home. A man at Hohenschönhausen told him you put in a word. You didn't." },
+      passed: { e: { c: 4, d: 6 }, bond: { gerd: 1 }, flag: "gerdPassed", r: "He goes down the stairs at an ordinary pace. At the door he turns, as if to thank you, and doesn't." },
+      held:   { e: { g: 4, c: -6 }, bond: { gerd: -1 }, flag: "gerdHeld", r: "Two days later Gerd is home. A man at Hohenschönhausen told him you put in a word. You didn't." },
     },
     start: "stairs",
     nodes: {

@@ -145,7 +145,9 @@ function openEvent(q) {
     // N9: geen keuze met deze key in het kaartje → de keuze komt uit `ends` van het script (gevolgen zitten al in sum)
     // B1: kaartkeuze én `ends` → `ends` geeft de gevolgen (zitten al in sum) en de tekst; het kaartje alleen nog `fx` en de kop
     const cc = choices.find(x => x.key === key);
-    const c = cc ? (en ? { ...cc, e: {}, flag: null, r: en.r || cc.r } : cc) : en ? { key, t: en.t || e.title, r: en.r || "", e: {} } : choices[0]; const m = { ...(c.e || {}) };
+    // F5-sporen (trace) blijven gelden: hun `e` zat in de kaartkeuze, die bij `ends` wegvalt
+    const tre = en && cc && e.trace && ((S.tunnel || {}).traces || {})[e.trace.find] ? { ...e.trace.e } : {};
+    const c = cc ? (en ? { ...cc, e: tre, flag: null, r: en.r || cc.r } : cc) : en ? { key, t: en.t || e.title, r: en.r || "", e: {} } : choices[0]; const m = { ...(c.e || {}) };
     for (const k in sum) m[k] = (m[k] || 0) + sum[k];
     chooseEvent(q, { ...c, e: m });
   } });

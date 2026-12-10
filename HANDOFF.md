@@ -24,7 +24,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-D1` = in `main` (9 dec, live, `main` 6b5b319, Vercel READY).
 - `fase-WR1` = helemaal in `main` (9 dec avond, `main` 8ed3765, Vercel READY; Akte II, III, epiloog erbij, nog niet geïmporteerd).
 - `fase-N9` = in `main` (10 dec, LIVE, `main` a4cd4e9).
-- `fase-B1` = B1a (Akte I 1961), nog niet in `main`.
+- `fase-B1` = B1a + B1b (Akte I 1961 + 1962), nog niet in `main`.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -188,11 +188,20 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fig_officier`/`fig_oma` bestonden niet (grijze blokken): overal → `fig_stasi`/`fig_vrouw` (alle talks-bestanden).
 - `canary` (24-9, zijmissie) staat nog naast *Moving day*; later samenvoegen of schrappen.
 - Test: `node tools/bot/b1.mjs [pad]` (IDS=t1,t1b,… ; alle drie paden, geen fouten); bot Akte I 9 beurten `DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1`: alle hoofdmissies klaar, geen fouten.
-- **Volgende: B1b** = 1962: `gerd62` in `t4` (keys sign/law/gi), `wedding62` (nieuw, 3-2-62), `padlock62` in `t5` (kelder), `times62` in `t5` (vervangt kaart `t5`, keys), nacht `night62k/p/x` in de nacht-stap van `t6` + `witness("gerd")` om 00.20, `stairs62` (vervangt `t6stairs`), `report62` (vervangt `t6b`, vlaggen `rep62t/f`), `bond` riedel/katrin/kessler/gerd. Daarna B1 testen en Sam om akkoord vragen voor `main`.
+- B1b gedaan, zie hieronder.
+
+## B1b · Akte I 1962 gebouwd (10 dec, branch `fase-B1`, NIET in `main`)
+- `t4` → `gerd62` (keys sign/law/gi; staptekst: Gerd zelf als `thomasRep61`). **Nieuw `t4b`** *The witness* (za 3-2-62, `wedding62`, kaart zonder `at`, knop *Go to the Standesamt*). Januari 1962 loopt door tot 3 feb.: `SPILL_D` in `clock.js` (alleen vaste momenten uit de volgende maand).
+- `t5` heet nu *The padlock* (20-8-62): fechter → **talk Herta** (`t5pad`, `padlock62`) → kelder doorzoeken. **Nieuw `t5b`** *The patrol times* (23-8 avond, thuis, kaart `t5` met `times62`, keys true/none/false). `openEvent`: `trace.e` blijft gelden bij `ends`.
+- Nacht (`questNight`, `qengine.js`): `NIGHT_VIS` 23.10 `night62k`, 23.50 `night62p`, 00.20 licht = `witness("gerd")`, 00.40 `night62x`; de klok stopt op de bezoeker, gesprek, dan verder. `riedelFlat3` → getuige `riedel`. Eindigt de nacht eerder: gemiste bezoekers toch getuige + regel in het eindkaartje (`NIGHT_MISSED`). `S.tunnel.nightTalk`. Kop „Friday night“. `NIGHT.arrivals`: 00.20 = het licht (elf tellen).
+- `t6stairs` → `stairs62` (passed/held, `bond.gerd` ±1), `t6b` → `report62` (true/edited/false). `t6morning`, `t6case` blijven kaartjes.
+- Test: `node tools/bot/b1.mjs [0|1|2]` met `IDS=t4,t4b,t5pad,t5,t6stairs,t6b` (geen fouten); `node tools/bot/night.mjs wait|phone|fixed` (alle vijf getuigen, geen fouten).
+- **Wens Sam (10 dec)**: gesprekken/missies moeten óp hun plek spelen (niet thuis-gesprek met het kantoor erachter). → fase **B1c**.
+- **Volgende: B1c** = scène-plek: elk gesprek krijgt een plek (`scene`: home/office/place/interieur) en de wereld gaat daarheen vóór het gesprek (thuis = flat-interieur, kantoor = office, plek = district op die plek, nacht = flat 3). Daarna B1 testen en Sam om akkoord vragen voor `main`.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
-3. **VOLGENDE FASE: B1b** (B1a = 1961 klaar op `fase-B1`). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
+3. **VOLGENDE FASE: B1c** (B1a + B1b klaar op `fase-B1`; B1c = gesprekken op hun plek, wens Sam 10 dec). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
