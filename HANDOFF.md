@@ -26,7 +26,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-N9` = in `main` (10 dec, LIVE, `main` a4cd4e9).
 - `fase-B1` = in `main` (10 dec, LIVE, `main` 64956ee, Vercel READY): B1a/b/c + dagplan + B2 (Akte II).
 - `fase-B3` = in `main` (10 dec, LIVE, `main` 6372056): B3 (Akte III als gesprekken).
-- `fase-B3b` = B3b (open punten Akte III), nog niet in `main`.
+- `fase-B3b` = in `main` (10 dec, LIVE): B3b (open punten Akte III).
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -228,17 +228,17 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Test: `CH=3 OUT=/tmp/b3 IDS=v1,…,v7home QID=… node tools/bot/b1.mjs [0|1|2]`: alle drie paden, geen fouten. Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1 node bot/run.mjs 30 3` (±45 min): Akte III helemaal door, alle veertien hoofdmomenten klaar, geen fouten.
 - Open punten: opgelost in B3b (hieronder).
 
-## B3b · open punten Akte III (10 dec, wens Sam, branch `fase-B3b`)
+## B3b · open punten Akte III (LIVE 10 dec, wens Sam „zet B3 live en fix alles“)
 - **Gymzaal** (v6): `op` krijgt optioneel `cam: { pos, look, fitW }` (`interiors.js`); de oude camera stond buiten de zaal in de mist. Figuren bij de teltafel + twee kerkelijke waarnemers langs de wand.
 - **Jens als kind**: `figure(M, name, x, z, ry, h, { kid })` → 1,42 m en hoofd ×1,22; cast-veld `kid: true` (talks3, Jens) geeft een eigen portret (`pk()` in `talk.js`); `op`-figuren en het nieuwe prop `person` kennen `kid` ook. In 1992 (talks92) is Jens 16: geen `kid`.
 - **Buitenplekken** zonder muren (`OUT` in `interiors.js`, `OPROOM.church`/`lake` met `out`): Gethsemanekirche (baksteen, spitsboogdeur, treden, hek met kaarsen, nacht) en Weißer See (bank, water, bomen, eend). v5b speelt aan het meer.
 - **Candles** (v8) in drie stappen: thuis (`candles89home`, Katrin, eind `go`) → **zoeken in de menigte** (`search` `crowd`: `ROOMS.crowd` in `opsroom.js` met prop `person` + kaarsen, `SEARCH.crowd` in `quest.js`, `need: 1`, `noNote`) → kaartje `v8b` (candles89 vanaf `street`, scène kerk met Jens en menigte). Nieuw veld `noNote` op een SEARCH (geen „Noted in …“).
 - **Side by side** (tab „Nr. 9“, pagina —): verschijnt na Liebig (`tunnel.v5`) of de notitie `s62fenster`. De doorslag („Fenster“) naast de proeven uit het notitieboek (`s83erika`, `s87optima`, `s88olympia`); de „e“ staat zichtbaar hoger bij „a hair above“. Tegels zetten `S.own.guess` (vierde tegel *None of these machines* = Gerd), telt in door89. CSS `.sbs`/`.sbw`.
-- Test: `ops.mjs search:crowd` (K=1: Jens gevonden, *Give up* netjes, geen fouten); `b1.mjs` v5b/v6/v8/v8b/v1b (schermafdrukken /tmp/b3b, geen fouten); `tools/bot/sbs.mjs` (tab Nr. 9, tegel tikken → guess, geen fouten).
+- Test: `ops.mjs search:crowd` (K=1: Jens gevonden, *Give up* netjes, geen fouten); `b1.mjs` v5b/v6/v8/v8b/v1b (schermafdrukken /tmp/b3b, geen fouten); `tools/bot/sbs.mjs` (tab Nr. 9, tegel tikken → guess, geen fouten). Bot Akte III `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1` (±45 min): alle hoofdmomenten klaar, geen fouten.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
-3. B1 + B2 + B3 **LIVE** (10 dec). B3b (open punten Akte III) op `fase-B3b`. **VOLGENDE FASE: B3b → `main` (akkoord Sam), dan B4** (epiloog 1992: `talks92.js`, acht momenten, eindscherm uit `e92`/`told92`, `FORMS.antrag92`, figuur Jens). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
+3. B1 + B2 + B3 + B3b **LIVE** (10 dec). **VOLGENDE FASE: B4** (epiloog 1992: `talks92.js`, acht momenten, eindscherm uit `e92`/`told92`, `FORMS.antrag92`, figuur Jens). Akte I opnieuw bouwen als proefstuk (fase B1): `talks1.js` importeren, de twaalf momenten als Vorgänge op de X1-kalender (2 per maand), kaartjes `t4`/`t5`/`t6stairs`/`t6b` opgaan in de gesprekken, de nacht (`night62k/p/x` + `witness("gerd")`) in de nacht-stap, `bond` voor riedel/katrin/kessler/gerd. Branch `fase-B1` vanaf `main`. Daarna II, III en de epiloog (met eindscherm uit `e92`/`told92`). *The cast* en de andere zijmissies naar gesprekken.
 4. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
