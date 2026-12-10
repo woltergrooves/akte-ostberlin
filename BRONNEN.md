@@ -102,3 +102,9 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Doorgaande vijfdaagse werkweek vanaf 28-8-1967; sinds april 1966 om de week vijf dagen. 1961–62 dus zaterdag werkdag. — bpb, Deutschland-Chronik 28-8-1967, https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/131655/28-august-1967/ ; GBl. II 1967 Nr. 38 (VO van 3-5-1967).
 - Feestdagen: met de VO van 1967 vervielen Ostermontag, Himmelfahrt, Reformationstag en Buß- und Bettag; 8 mei alleen 1950–66 en 1985. Karfreitag, 1 mei, Pfingstmontag, 7 okt., Kerstmis bleven. (Uit algemene kennis; bij twijfel historicus-pass.)
 - Tunnel 29: ontsnapping vrijdag 14 sept. 1962 → nacht van Kellerassel (t6) op vrijdag.
+
+## B5a · zijmissies Akte I als gesprekken (talksS1.js, moving61; historicus-pass 10 dec 2026)
+- Hausbuch: inschrijving bij bezoek van méér dan drie dagen; Pohl schrijft vanaf de eerste in (overijver). DDR Museum, „Who's getting in and out of the house? The house book“: https://www.ddr-museum.de/en/blog/archive/who-getting-and-out-house-house-book-german-democratic-republic
+- Ontruiming Bernauer Straße 24-9-1961 (±2.000 mensen; bestemmingen o.a. Mitte, Treptow, Pankow): bpb Deutschlandarchiv, „Zu den Zwangsräumungen in Berlin nach dem Mauerbau 1961“: https://www.bpb.de/themen/deutschlandarchiv/53114/zu-den-zwangsraeumungen-in-berlin-nach-dem-mauerbau-1961/ — Frau Ziegler nu naar Treptow.
+- GI (1950–1968): Bundesarchiv, MfS-Lexikon „Geheimer Informator (GI)“: https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/detail/geheimer-informator-gi/
+- Tram 46 en BVG (Ost, BVB pas 1969): ok. Westpaket 1962: Jacobs, ananasblik, Perlon-kousen. HO-café.

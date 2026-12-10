@@ -20,7 +20,8 @@ import { TALKS1 } from "./talks1.js";
 import { TALKS2 } from "./talks2.js";
 import { TALKS3 } from "./talks3.js";
 import { TALKS92 } from "./talks92.js";
-const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92 };
+import { TALKSS1 } from "./talksS1.js";
+const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1 };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------
@@ -143,6 +144,7 @@ function cardHead(e, q) {
 function openEvent(q) {
   if (!q || !S.queue.includes(q)) { rerender(); return; }   // al afgehandeld
   const e = ev(q);
+  if (e && e.dyn && !q.ctx) q.ctx = e.dyn(S, A);   // B5a: ctx ook als het kaartje rechtstreeks opent
   const { text, short, choices } = evView(e, q);
   // D1: een gesprek in plaats van het kaartje; het eind kiest de keuze (key), de opties onderweg tellen bij de gevolgen op
   // B2: {N} (het kind), {D} (de dode), {R} (rang) voor gesprekken vanaf Akte II

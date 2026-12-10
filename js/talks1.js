@@ -160,6 +160,7 @@ export const TALKS1 = {
       riedel: { n: "Frau Riedel", fig: "fig_vrouw", key: 0xe8d8f0 },
       vp: { n: "Wachtmeister", fig: "fig_vopo", key: 0xc8d8b0 },
       gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 },
+      ziegler: { n: "Frau Ziegler", fig: "fig_burgeres", key: 0xf0e0c8 },
     },
     ends: {
       pos:   { e: { d: 2, c: 2 }, flag: "riedelFlat3", r: "‘Attitude: positive.’ Flat 3, across from number nine. Clear view of your window." },
@@ -188,20 +189,37 @@ export const TALKS1 = {
           { who: "riedel", t: "My husband built it. Nineteen twenty-six. Green tiles, he chose them." },
           { who: "riedel", t: "From the kitchen I could see the cemetery. Where he is.", tone: "whisper" },
           { who: "riedel", t: "From Weißensee I'll see a gasworks." },
-        ], go: "light",
+        ], go: "ziegler",
       },
       carry: {
         lines: [
           { who: "nar", t: "FDJ students carry the wardrobes. The sideboard goes down on a strap. Three floors." },
-          { who: "vp", t: "Forty-one households. Count the sideboards, Genosse." },
-        ], go: "light",
+          { who: "vp", t: "Count the sideboards, Genosse. Somebody will ask." },
+        ], go: "ziegler",
       },
       lorry: {
         lines: [
           { who: "riedel", t: "At ten. Yes." },
           { who: "riedel", t: "In nineteen forty-five I also had ten minutes to pack." },
-        ], go: "light",
+        ], go: "ziegler",
       },
+      // B5a: de kanarie (was zijmissie `canary`), op hetzelfde trottoir
+      ziegler: {
+        lines: [
+          { who: "nar", t: "On the pavement, a second lorry. An old woman in the back, a birdcage on her knees." },
+          { who: "ziegler", t: "Ziegler. Ground floor. Forty years. They've given me a room in Treptow." },
+          { who: "ziegler", t: "With a window onto a wall. A different wall." },
+          { who: "nar", t: "The canary won't sing." },
+        ],
+        opts: [
+          { t: "Carry her mattress.", say: "Let me take that, Frau Ziegler.", e: { c: 2, fam: 1 }, go: "z1" },
+          { v: "notieren", t: "Note the remark.", say: "Repeat that, Frau Ziegler. For the form.", e: { g: 2, c: -4 }, flag: "zieglerNoted", go: "z2" },
+          { t: "Give the driver cigarettes.", say: "Take the corners gently.", e: { c: 1, d: 1 }, go: "z3" },
+        ],
+      },
+      z1: { lines: [{ who: "ziegler", t: "The bed stood by the window. Twenty-one to this morning." }], go: "light" },
+      z2: { lines: [{ who: "nar", t: "‘Hostile remark by an elderly citizen during resettlement.’ Three lines. The card will outlive her." }], go: "light" },
+      z3: { lines: [{ who: "nar", t: "The driver lights one. As the lorry pulls away, the canary sings." }], go: "light" },
       light: {
         lines: [
           { who: "nar", t: "In the hall a man in a work jacket stands at the meter cupboard, pliers in hand." },
