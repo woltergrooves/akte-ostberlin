@@ -37,8 +37,9 @@ const VERB = { notieren: "Notieren", nachfragen: "Nachfragen", schweigen: "Schwe
 
 // ---------- portretten: PS2-low-poly uit de bestaande figuren, één keer gerenderd en bewaard ----------
 const PORT = {};
+const pk = c => c.fig + (c.tint || "") + (c.kid ? ":kid" : "");   // B3b: Jens als kind heeft een eigen portret
 function portraits(cast) {
-  const need = Object.entries(cast).filter(([, c]) => c.fig && !PORT[c.fig + (c.tint || "")]);
+  const need = Object.entries(cast).filter(([, c]) => c.fig && !PORT[pk(c)]);
   if (!need.length) return;
   const M = world && world.opsCtx && world.opsCtx().M;
   let r = null;
@@ -47,7 +48,7 @@ function portraits(cast) {
     r.setPixelRatio(1); r.setSize(120, 150); r.outputColorSpace = THREE.SRGBColorSpace;
     for (const [, c] of need) {
       const sc = new THREE.Scene();
-      const f = figure(M, c.fig, 0, 0, c.ry == null ? 0.35 : c.ry); sc.add(f); f.updateMatrixWorld(true);
+      const f = figure(M, c.fig, 0, 0, c.ry == null ? 0.35 : c.ry, 1.68, { kid: c.kid }); sc.add(f); f.updateMatrixWorld(true);
       const hd = f.getObjectByName("Head"); const hp = new THREE.Vector3(0, 1.5, 0); if (hd) hd.getWorldPosition(hp);
       // kop en schouders: het Head-bot zit bij de nek, het midden van het hoofd ±10 cm hoger; hoofd in het bovenste derde
       const cam = new THREE.PerspectiveCamera(30, 120 / 150, 0.05, 20);
@@ -57,12 +58,12 @@ function portraits(cast) {
       const k = new THREE.DirectionalLight(c.key || 0xffd59a, 2.2); k.position.set(-1.6, 2.6, 1.4); sc.add(k);
       const rim = new THREE.DirectionalLight(0x8aa6c8, 1.6); rim.position.set(1.8, 1.2, -1.5); sc.add(rim);
       r.render(sc, cam);
-      PORT[c.fig + (c.tint || "")] = r.domElement.toDataURL("image/png");
+      PORT[pk(c)] = r.domElement.toDataURL("image/png");
     }
   } catch (e) { console.warn("portret", e && e.message); }
   if (r) { r.dispose(); try { r.forceContextLoss(); } catch (e) { } }
 }
-const portOf = c => c && c.fig ? PORT[c.fig + (c.tint || "")] || "" : "";
+const portOf = c => c && c.fig ? PORT[pk(c)] || "" : "";
 
 // ---------- tekst: letters als spans, met beweging per figuur en toon ----------
 function letters(txt, mo) {

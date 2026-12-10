@@ -93,6 +93,7 @@ function dienstbuch(el) {
     inboxView(body);
   } else if (dbTab === "nr9") {
     body.innerHTML = nr9HTML(nrSub);
+    body.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own = S.own || {}; S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); });
   } else {
     if (fileSub === "notes") body.innerHTML = notebookHTML();
     else if (fileSub === "targets") calendarView(body);
@@ -133,7 +134,23 @@ function nr9HTML(p) {
   return `<div class="nr9"><div class="kicker">Nr. 9 · ${esc(NR9_L[p] === "—" ? "———" : NR9_L[p])}</div><p class="who">${esc(NR9_HEAD[p])}</p>`
     + (rows.length ? rows.map(r => `<div class="nr9row"><span>${esc(r.y || "—")}</span><p>${esc(r.t.replace(/^19\d\d\.\s*/, ""))}</p></div>`).join("") : `<p class="muted mono">${esc(NR9_EMPTY[p])}</p>`)
     + (w.length ? `<div class="kicker" style="margin-top:12px">Witnesses · night of 15 September 1962</div><ul class="nr9wit">${w.map(k => `<li class="${N.wit[k].asked != null ? "ok" : ""}"><i>${N.wit[k].asked != null ? "☒" : "☐"}</i>${esc(WIT_L[k] || k)}${N.wit[k].asked != null ? ` <small>asked · ${esc(TURNS[N.wit[k].asked] ? TURNS[N.wit[k].asked].label : "")}</small>` : ""}</li>`).join("")}</ul><p class="muted small">Ticked once you have asked them about that night.</p>` : "")
-    + `</div>`;
+    + (p === "fifth" ? sideHTML() : "") + `</div>`;
+}
+// B3b: „Side by side“ (AKTE3-WR, moment 9): de doorslag van 16.9.62 naast de proeven die je genoteerd hebt.
+// Het spel zegt nooit wie het is; de speler legt ze naast elkaar en tikt een tegel aan (S.own.guess, telt in door89).
+const SIDE = [["katrin", "s83erika", "Katrin's Erika", "1983", "Ziesche"], ["kessler", "s87optima", "Kessler's Optima", "1987", "Review"], ["pohl", "s88olympia", "Pohl's Olympia", "1988", "Deutsche"]];
+const eWord = (w, up) => esc(w).replace(/e/g, `<i class="${up ? "up" : ""}">e</i>`);
+function sideHTML() {
+  const t = S.tunnel || {}, notes = S.notes || [], own = S.own || {};
+  if (t.v5 == null && !notes.some(n => n.k === "s62fenster")) return "";
+  const carbonUp = own.keeper !== "gerd";
+  const tile = (g, label, year, word, up, have) => `<button class="sbs${have ? "" : " none"}${own.guess === g ? " on" : ""}" data-g="${g}"><small>${esc(label)} · ${year}</small>`
+    + (have ? `<span class="sbw">${eWord(word, up)}</span>` : `<span class="sbw muted">no sample</span>`) + `</button>`;
+  return `<div class="kicker" style="margin-top:14px">Side by side</div>`
+    + `<div class="sbs carbon"><small>The carbon · GI „Fenster“ · 16.9.62</small><span class="sbw">${eWord("Fenster", carbonUp)}</span></div>`
+    + `<div class="sbgrid">${SIDE.map(([g, k, l, y, w]) => { const n = notes.find(x => x.k === k); return tile(g, l, y, w, n && /above/.test(n.txt), !!n); }).join("")}`
+    + `<button class="sbs${own.guess === "gerd" ? " on" : ""}" data-g="gerd"><small>None of these machines</small><span class="sbw">—</span></button></div>`
+    + `<p class="muted small">Samples come from your notebook. Tap the one that matches, if one does. You can change your mind.</p>`;
 }
 
 // ===================== F1: ÉÉN GIDS =====================

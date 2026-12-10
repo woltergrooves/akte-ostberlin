@@ -92,7 +92,7 @@ export const TALKS3 = {
   drawing83: {
     cast: {
       katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
-      jens: { n: "Jens", fig: "fig_burger", key: 0xc8e6c9 },
+      jens: { n: "Jens", fig: "fig_burger", kid: true, key: 0xc8e6c9 },
     },
     ends: {
       cover: { e: { c: -1 }, flag: "essayCover", r: "Frau Ziesche writes back: ‘Thank you for clarifying.’ Jens's next drawing is of traffic. It gets a gold star." },
@@ -833,7 +833,7 @@ export const TALKS3 = {
   candles89: {
     cast: {
       katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
-      jens: { n: "Jens", fig: "fig_burger", key: 0xc8e6c9 },
+      jens: { n: "Jens", fig: "fig_burger", kid: true, key: 0xc8e6c9 },
       thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a },
     },
     ends: {
@@ -1103,3 +1103,11 @@ export const TALKS3 = {
     },
   },
 };
+
+// B3b: moment 12 in drie delen: thuis (Katrin) → de menigte doorzoeken (3D, SEARCH.crowd) → de kerk (candles89 vanaf „street“).
+{
+  const C = TALKS3.candles89, home = { ...C.nodes.home, end: "go" }; delete home.go;
+  TALKS3.candles89home = { cast: { katrin: C.cast.katrin }, start: "home", nodes: { home },
+    ends: { go: { e: {}, r: "Schönhauser Allee is ten minutes on foot. Tonight it takes twenty, and nobody is going the other way." } } };
+  C.start = "street";
+}

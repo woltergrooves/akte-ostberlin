@@ -159,7 +159,7 @@ function searchSpot(st, D, sp) {
   const where = D.where || (S.flags.kellerFile ? "OV „Kellerassel“" : "your own notebook"); const f = qVal(sp.find);
   if (sp.clue) clue(S, sp.clue[0], sp.clue[1], f);
   if (st.find === "cellar") { (S.tunnel.finds = S.tunnel.finds || []).push(sp.k); if (S.flags.kellerFile) gainXP(4); } else { (S.tunnel["f_" + st.find] = S.tunnel["f_" + st.find] || []).push(sp.k); gainXP(3); }
-  return `${f}\n\nNoted in ${where}.`;
+  return D.noNote ? f : `${f}\n\nNoted in ${where}.`;
 }
 function questSearch(id, st) {
   const D = SEARCH[st.find], seen = new Set(); let msg = D.intro; const need = D.need || 3;

@@ -32,6 +32,11 @@ export const ROOMS = {
     { k: "drawer", type: "desk", at: [-0.3, -1.35] }, { k: "box", type: "grey", at: [0.75, -1.1] }, { k: "calendar", type: "calendar", at: [-1.5, -1.97] }, { k: "phone", type: "phone", at: [1.6, -1.5] }] },
   paint: { room: "cellar", restore: 0, props: [
     { k: "pohl", type: "tins", at: [-1.6, -1.6] }, { k: "flat4", type: "slats", at: [1.1, -1.95] }, { k: "coal", type: "heap", at: [1.5, 0.7] }, { k: "own", type: "pram", at: [-1.5, 0.8] }] },
+  crowd: { room: "church", restore: 0, props: [
+    { k: "w", type: "person", fig: "fig_vrouw", candle: true, at: [-1.85, -0.6], ry: 1.3 }, { k: "a", type: "person", fig: "fig_stasi", at: [1.4, 1.2], ry: -2.4 },
+    { k: "y", type: "person", fig: "fig_punk", candle: true, at: [-0.6, -0.2], ry: 0.4 }, { k: "g", type: "person", fig: "fig_burgeres", candle: true, at: [0.3, -1.55], ry: 0.1 },
+    { k: "j", type: "person", fig: "fig_burger", kid: true, candle: true, at: [1.75, -1.2], ry: -1.2 },
+    { k: "_1", type: "person", fig: "fig_burger", at: [-1.2, 0.9], ry: 2.6 }, { k: "_2", type: "person", fig: "fig_arbeider", candle: true, at: [0.9, 0.1], ry: -0.8 }, { k: "_3", type: "person", fig: "fig_dominee", at: [-0.2, -1.9], ry: 0 }] },
   hoa: { room: "dorm", restore: 0, props: [
     { k: "machine", type: "machine", at: [1.3, -1.6] }, { k: "crates", type: "crates", at: [1.6, 0.6], ry: -W }, { k: "calendar", type: "calendar", at: [0.1, -2.05] }, { k: "letters", type: "letters", at: [-0.6, -1.7] }],
     figs: [{ fig: "fig_vrouw", at: [-0.9, 1.2], ry: 2.6 }, { fig: "fig_burgeres", at: [0.6, -0.4], ry: -2.2 }] },

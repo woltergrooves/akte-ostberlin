@@ -1,0 +1,18 @@
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
+const fs = await import("fs");
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync("/tmp/akt/package/" + m[1]) }); });
+const pg = await ctx.newPage(); const errs = [];
+pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
+await pg.addInitScript(() => { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 3 })); });
+await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
+await pg.waitForTimeout(1500); await pg.evaluate(() => __akg.closeModal());
+await pg.evaluate(async () => { const S = __akg.S; S.own = S.own || {}; S.own.keeper = "kessler"; S.tunnel.v5 = "back";
+  S.notes = [{ k: "s83erika", txt: "Sample · Katrin's Erika, March 1983: every ‘e’ sits on the line." }, { k: "s87optima", txt: "Sample · Kessler's Optima, March 1987: every ‘e’ sits a hair above the line." }];
+  const t = await import("./js/talk.js"); t.nr9Add({ p: "fifth", k: "fenster", t: "1962. GI „Fenster“: four visitors, one window." }, {});
+  const d = await import("./js/dienstbuch.js"); d.openDienstbuch("nr9", "fifth"); });
+await pg.waitForTimeout(800);
+await pg.locator('.sbs[data-g="kessler"]').click(); await pg.waitForTimeout(500);
+await pg.screenshot({ path: "/tmp/b3b/sbs.png" });
+console.log("guess", await pg.evaluate(() => __akg.S.own.guess), errs.join("\n") || "no errors"); await b.close();

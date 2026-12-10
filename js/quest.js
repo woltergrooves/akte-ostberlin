@@ -358,7 +358,11 @@ export const QUESTS = [
   { id: "v8", kind: "main", line: "Akte Tunnel", from: "1989-okt", on: "1989-10-07", part: "evening", title: "Candles",
     dienst: "Private. 7 October. Jens went out at six. He said, to see.",
     tease: "Republic Day. Flags on every balcony, and a crowd on Schönhauser Allee that nobody ordered.",
-    steps: [{ k: "card", at: "home", ev: "v8", txt: "Go home. Jens's bed is made." }] },
+    steps: [
+      { k: "card", at: "home", ev: "v8", txt: "Go home. Jens's bed is made." },
+      { k: "search", find: "crowd", go: "Walk to Schönhauser Allee", txt: "Find Jens in the crowd outside the Gethsemanekirche." },
+      { k: "card", ev: "v8b", auto: true, txt: "The church railings. Jens." },
+    ] },
   { id: "vol6", kind: "side", once: true, line: "The Volunteers", from: "1989-sep", on: "1989-09-19", part: "day", title: "The other side",
     dienst: "Citizens Grabowski and Mundt notify the district office of a journey abroad: West Berlin, one day, ‘for observation’.",
     steps: [
@@ -779,7 +783,7 @@ export const QEV = {
       { t: "Lose the paperwork", d: "Until spring. Then longer.", e: { c: 6, d: 6 }, fx: S => { tw(S).hoa2 = "delay"; }, r: "Your memo needs three countersignatures. One signatory is on holiday until March. By March nobody at the works wants to be the one who signs." },
       { t: "Send her to the church", d: "The Zion parish takes people in.", e: { c: 4, d: 4, g: -2 }, fx: S => { tw(S).hoa2 = "church"; }, r: "Pastor Kühn finds her a room above the parish hall. The works stops asking in January. Her daughter is born in April." },
     ] },
-  v6: { id: "v6", via: "dossier", talk: "tally89", title: "The tally", who: "Oberleutnant Fuchs, polling station 112", scene: { ix: "op", op: { room: "gym", figs: [{ fig: "fig_burger", at: [0.8, -1.4], ry: -0.4 }, { fig: "fig_burger", at: [-0.9, -1.6], ry: 0.4 }] } }, text: "", choices: [] },
+  v6: { id: "v6", via: "dossier", talk: "tally89", title: "The tally", who: "Oberleutnant Fuchs, polling station 112", scene: { ix: "op", op: { room: "gym", figs: [{ fig: "fig_burger", at: [0.9, -1.5], ry: -0.5 }, { fig: "fig_burger", at: [-0.7, -1.7], ry: 0.4 }, { fig: "fig_burgeres", at: [-3.4, -0.4], ry: 1.4 }, { fig: "fig_dominee", at: [-3.4, 0.6], ry: 1.5 }], cam: { pos: [0.3, 1.65, 1.9], look: [0, 1.15, -2.0], fitW: 4.2 } } }, text: "", choices: [] },
   vol6: { id: "vol6", via: "gezin", title: "The other side", who: "Frau Grabowski, 91, and Herr Mundt, 93",
     text: "‘We've been allowed over since 1964,’ says Frau Grabowski. ‘Pensioners. We never went. Somebody had to watch the square.’ Mundt has packed a thermos and a stopwatch. ‘One day. To see what we've been missing. For the report.’",
     choices: [
@@ -798,8 +802,9 @@ export const QEV = {
   v2a: { id: "v2a", via: "gezin", talk: "exit84", title: "The application", who: "Thomas, Lychener Straße 40", scene: { ix: "op", op: { room: "flat", figs: [{ fig: "fig_burger", at: [0.5, -1.0], ry: -0.3 }] } }, text: "", choices: [] },
   v3b: { id: "v3b", via: "dossier", talk: "debt87", title: "One for me", who: "Major Kessler, lunch", scene: { ix: "op", op: { room: "office", figs: [{ fig: "fig_stasi", at: [0.5, -1.0], ry: -0.3 }] } }, text: "", choices: [] },
   v4b: { id: "v4b", via: "gezin", talk: "fuse88", title: "Same fuse as ever", who: "Gerd Mahlow, the landing", scene: { ix: "stairs" }, text: "", choices: [] },
-  v5b: { id: "v5b", via: "dossier", talk: "sister88", title: "Gisela", who: "Oberleutnant Fuchs, Weißer See", text: "", choices: [] },
-  v8: { id: "v8", via: "gezin", talk: "candles89", title: "Candles", who: "7 October 1989", text: "", choices: [] },
+  v5b: { id: "v5b", via: "dossier", talk: "sister88", title: "Gisela", who: "Oberleutnant Fuchs, Weißer See", scene: { ix: "op", op: { room: "lake", figs: [{ fig: "fig_burger", at: [0.35, -0.85], ry: 0.25 }] } }, text: "", choices: [] },
+  v8: { id: "v8", via: "gezin", talk: "candles89home", title: "Candles", who: "7 October 1989", text: "", choices: [] },
+  v8b: { id: "v8b", via: "gezin", talk: "candles89", title: "Candles", who: "Gethsemanekirche, Stargarder Straße", scene: { ix: "op", op: { room: "church", figs: [{ fig: "fig_burger", kid: true, at: [0.7, -0.9], ry: -0.4 }, { fig: "fig_burgeres", at: [-1.4, -1.2], ry: 0.5 }, { fig: "fig_punk", at: [-0.6, -1.6], ry: 0.2 }, { fig: "fig_vrouw", at: [-1.8, 0.2], ry: 1.2 }, { fig: "fig_dominee", at: [0.2, -1.9], ry: 0 }, { fig: "fig_arbeider", at: [1.7, 0.6], ry: -1.4 }] } }, text: "", choices: [] },
 };
 
 // ---------- doorzoeken (T5): wat er in de kelder van nr. 9 ligt ----------
@@ -847,6 +852,16 @@ export const FORMS = {
     late: "At three Kessler pulls the sheet out of the machine himself, half typed. ‘Finish it after the meeting. The dog has been in the West for weeks. It can wait.’" },
 };
 export const SEARCH = {
+  // B3b: 7 oktober 1989, Gethsemanekirche (Mahnwache sinds 2 okt.). Eén vondst: Jens.
+  crowd: { title: "The crowd outside the Gethsemanekirche", kicker: "Stargarder Straße · 7 October, evening", need: 1, noNote: true, done: "Go to him",
+    intro: "Candles along the railings, a hundred faces lit from below, and helmets at the corner. Jens is somewhere in this. Tap what you want to look at.",
+    spots: [
+      { k: "w", t: "A woman at the railings", nil: "A woman in a headscarf lights her candle from her neighbour's, says ‘Danke’, and doesn't look at you. Your anorak has told her enough." },
+      { k: "a", t: "A man in an anorak", nil: "A grey anorak, a folded newspaper, a face you know from the canteen. He looks through you. Neither of you is here." },
+      { k: "y", t: "A young man with a candle", nil: "Nineteen, perhaps, singing under his breath and pretending he isn't. Older than Jens. Not by much." },
+      { k: "g", t: "Two girls on the steps", nil: "Two girls from the EOS, one candle between them. One knows your face from parents' evening. She moves a step higher." },
+      { k: "j", t: "A boy with a bicycle lamp", find: "Jens. The bicycle lamp switched off, a candle in a jam jar, standing where he can see the street. He hasn't seen you yet." },
+    ] },
   cellar: { title: "The coal cellar of number 9", intro: "A new padlock, a bent nail. Inside: coal dust, a bicycle with no tyres, and a smell of wet sand that doesn't belong in a coal cellar. Tap what you want to look at.",
     spots: [
       { k: "fuse", t: "The fuse box", find: "A new cable runs from the meter to a separate fuse, and from there into the dark. Someone wanted light down here that the house wouldn't notice." },

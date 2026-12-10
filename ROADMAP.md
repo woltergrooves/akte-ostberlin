@@ -51,6 +51,7 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 - [x] **B2 · Akte II als gesprekken (10 dec, `fase-B1`)**: `talks2.js` in de kaartjes, nieuw *Eingaben* (`u5b`).
 - [x] **B1d**: Akte I + II getest, akkoord Sam → `main` (LIVE 10 dec, 64956ee).
 - [x] **B3 · Akte III als gesprekken (10 dec, `fase-B3`)**: `talks3.js` in de kaartjes, veertien momenten; nieuw `v1b`, `v2a`, `v3b`, `v4b`, `v5b`, `v8`. Akkoord Sam → `main`.
+- [x] **B3b (10 dec)**: gymzaal-camera, Jens als kind, Gethsemanekirche + Weißer See als buitenplek, zoeken in de menigte (*Candles*), strook *Side by side* in Nr. 9.
 - [ ] **B4**: epiloog 1992 (`talks92.js`) + eindscherm uit `e92`/`told92`.
 - [ ] Eindscherm uit `S.tunnel.e92` + `told92` (vervangt de vaste regels in `ending.js`): bij de bouw van de epiloog.
 

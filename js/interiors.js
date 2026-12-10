@@ -23,9 +23,11 @@ function plane(w, h, m, x, y, z, ry = 0) { const p = new THREE.Mesh(new THREE.Pl
 
 // figuur in een binnenruimte, rechtop met armen omlaag
 const AX = new THREE.Vector3(1, 0, 0);
-export function figure(M, name, x, z, ry = 0, h = 1.68) {
+export function figure(M, name, x, z, ry = 0, h = 1.68, o = {}) {
+  if (o.kid && h === 1.68) h = 1.42;   // B3b: Jens (13 in 1989) is een kind: kleiner, en een relatief groter hoofd
   const f = instance(M, name); if (!f) return fallbackFig(x, z, ry, h);
   f.scale.setScalar(h / 1.75);   // Quaternius-figuren zijn ±1,75 m (in de wijk ×0,78)
+  if (o.kid) { const hd = f.getObjectByName("Head"); if (hd) hd.scale.multiplyScalar(1.22); }
   ["UpperArmL", "UpperArmR"].forEach(n => { const b = f.getObjectByName(n); if (b) b.rotateOnAxis(AX, -1.3); });
   const g = new THREE.Group(); g.add(f); g.position.set(x, 0, z); g.rotation.y = ry; return g;
 }
@@ -59,6 +61,8 @@ const plaster = (base) => tex(64, 64, (g, w, h) => { g.fillStyle = base; g.fillR
 // elk voorwerp: { g, part (wat beweegt), move: { p:[dx,dy,dz], r:[rx,ry,rz] } (lokaal, t.o.v. thuis), top (hoogte label) }
 const brick = () => tex(64, 64, (g, w, h) => { g.fillStyle = "#5a554c"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) for (let x = (y / 8) % 2 * 8; x < w; x += 16) { g.fillStyle = `rgb(${104 + Math.random() * 22},${82 + Math.random() * 14},${70 + Math.random() * 12})`; g.fillRect(x + 1, y + 1, 14, 6); } g.fillStyle = "rgba(200,196,180,.28)"; g.fillRect(0, 0, w, h * 0.55); }, [5, 2]);
 const OPROOM = {
+  church: { out: "church", r: () => ({ w: 4.6, d: 4.4 }) },
+  lake: { out: "lake", r: () => ({ w: 4.6, d: 4.2 }) },
   cellar: { r: () => ({ w: 4.2, d: 4.0, h: 2.3, wallTex: brick(), floorTex: tiles("#3a3630", "#34302a", 4), bulb: 0xffcf88, bulbI: 2.6, amb: 0x5a5548, ambI: 0.5 }) },
   office: { r: () => ({ w: 4.4, d: 4.0, h: 2.9, wallTex: plaster("#b9b48e"), floorTex: boards("#5a4630"), bulbI: 4, ambI: 0.6 }),
     dress: S => { S.add(plane(1.1, 1.3, mat(0x9fb0b8), -1.0, 1.6, -1.96)); S.add(box(0.6, 0.8, 0.02, mat(0x8a2a22), 1.4, 1.8, -1.96)); } },
@@ -76,8 +80,61 @@ const OPROOM = {
       const t = new THREE.Group(); t.add(box(3.4, 0.05, 0.8, mat(0x6a5a3a), 0, 0.76, 0)); [[-1.6, -0.3], [1.6, -0.3], [-1.6, 0.3], [1.6, 0.3]].forEach(([x, z]) => t.add(box(0.05, 0.76, 0.05, mat(0x3a2a1a), x, 0.38, z))); t.add(box(0.5, 0.5, 0.4, mat(0x7a6a4a), 0, 1.03, 0)); t.add(box(0.12, 0.01, 0.03, mat(0x111111), 0, 1.285, 0)); t.position.set(0.2, 0, -2.4); S.add(t);
       S.add(box(1.4, 0.9, 0.03, mat(0x2a3a2a), 0.2, 2.6, -3.76)); const fl = plane(1.2, 0.7, mat(0xc42a1f), -2.4, 3.0, -3.76); S.add(fl); } },
 };
+
+// B3b: buitenplekken als „op“-ruimte (geen muren): zelfde maat als een kamer, zodat zoeken en de camera gewoon werken.
+function outdoor(S, { w, d, night, ground = 0x4a463e, sky }) {
+  S.background = new THREE.Color(sky); S.fog = new THREE.Fog(sky, 7, night ? 15 : 22);
+  const fl = plane(w + 14, d + 14, tm(tiles(night ? "#3c3a36" : "#6e6a5e", night ? "#34322e" : "#646056", 18)), 0, 0, 0); fl.rotation.x = -Math.PI / 2; S.add(fl);
+  S.userData.room = { w, d, h: 6 };
+}
+function candle(S, x, y, z, glow) {
+  const jar = cyl(0.045, 0.04, 0.1, lam({ color: 0xe8e0c0, transparent: true, opacity: 0.55 }), x, y + 0.05, z, 8); S.add(jar);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffd27a })); fl.position.set(x, y + 0.12, z); S.add(fl);
+  if (glow) { const L = new THREE.PointLight(0xffb45a, 1.6, 3.2, 1.6); L.position.set(x, y + 0.3, z); S.add(L); }
+}
+const OUT = {
+  // Gethsemanekirche, Stargarder Straße, 7 oktober 1989 's avonds: baksteen, spitsboogdeur, hek met kaarsen
+  church: (S, R) => {
+    outdoor(S, { w: R.w, d: R.d, night: true, sky: 0x0b0d16 });
+    const bt = brick(), bm = tm(bt, { color: 0xb8907a });
+    S.add(box(R.w + 4, 6.5, 0.4, bm, 0, 3.25, -R.d / 2 - 0.2));
+    const door = box(1.3, 2.4, 0.1, mat(0x2a1c14), 0, 1.2, -R.d / 2 + 0.02); S.add(door);
+    S.add(box(1.6, 0.25, 0.14, bm, 0, 2.55, -R.d / 2 + 0.03)); S.add(box(1.0, 0.25, 0.14, bm, 0, 2.8, -R.d / 2 + 0.03));   // spitsboog, getrapt
+    [-1.8, 1.8].forEach(x => { const win = box(0.6, 1.8, 0.06, lam({ color: 0xd8a860, emissive: 0x6a4a1a }), x, 3.6, -R.d / 2 + 0.01); S.add(win); });
+    // treden
+    for (let i = 0; i < 3; i++) S.add(box(2.6 - i * 0.3, 0.14, 0.4, mat(0x6a665e), 0, 0.07 + i * 0.14, -R.d / 2 + 0.7 - i * 0.3));
+    // hek links en rechts met kaarsen
+    const iron = mat(0x1c1e1c);
+    [-1, 1].forEach(sd => { const x = sd * (R.w / 2 - 0.1);
+      S.add(box(0.05, 0.05, R.d, iron, x, 1.0, 0)); S.add(box(0.05, 0.05, R.d, iron, x, 0.2, 0));
+      for (let z = -R.d / 2 + 0.2; z < R.d / 2; z += 0.18) S.add(cyl(0.012, 0.012, 1.1, iron, x, 0.55, z, 4));
+      for (let k = 0, z = -R.d / 2 + 0.4; z < R.d / 2; z += 0.55, k++) candle(S, x, 1.03, z, k % 2 === 0); });
+    for (let i = 0; i < 5; i++) candle(S, -0.8 + i * 0.4, 0.42, -R.d / 2 + 0.35, i === 2);
+    S.add(new THREE.AmbientLight(0x4a5070, 0.55));
+    const lamp = new THREE.PointLight(0xd8c08a, 2.2, 10, 1.4); lamp.position.set(1.6, 4.2, 1.6); S.add(lamp);
+    S.add(cyl(0.05, 0.06, 4.2, mat(0x3a3e3a), 1.9, 2.1, 1.9, 6));
+  },
+  // Weißer See, een zondag in juli: grind, een bank, water, bomen
+  lake: (S, R) => {
+    outdoor(S, { w: R.w, d: R.d, sky: 0xa8b8c4, ground: 0x8a8066 });
+    const water = plane(R.w + 14, 8, lam({ color: 0x5a7a86, transparent: true, opacity: 0.92 }), 0, 0.02, -R.d / 2 - 4); water.rotation.x = -Math.PI / 2; S.add(water);
+    const grass = plane(R.w + 14, 3, mat(0x5a6e3a), 0, 0.01, -R.d / 2 + 0.5); grass.rotation.x = -Math.PI / 2; S.add(grass);
+    const wood = mat(0x6a4a2c), iron = mat(0x2a2c2a);
+    const bench = new THREE.Group(); bench.add(box(1.6, 0.05, 0.42, wood, 0, 0.45, 0)); bench.add(box(1.6, 0.4, 0.05, wood, 0, 0.72, -0.2));
+    [-0.7, 0.7].forEach(x => bench.add(box(0.06, 0.45, 0.42, iron, x, 0.22, 0))); bench.position.set(0, 0, -1.2); S.add(bench);
+    [[-2.2, -1.6], [2.4, -1.9], [-2.9, 0.8], [3.1, 1.2]].forEach(([x, z]) => { S.add(cyl(0.12, 0.16, 2.6, mat(0x4a3a2a), x, 1.3, z, 7)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), mat(0x4e6a34)); c.position.set(x, 3.0, z); S.add(c); });
+    S.add(new THREE.AmbientLight(0xc8ccc0, 1.1));
+    const sun = new THREE.DirectionalLight(0xfff0d0, 1.6); sun.position.set(-3, 6, 4); S.add(sun);
+    // een eend, voor Fuchs
+    const duck = new THREE.Group(); duck.add(box(0.2, 0.1, 0.12, mat(0x6a5a3a), 0, 0.05, 0)); duck.add(box(0.07, 0.09, 0.07, mat(0x2e5a2e), 0.1, 0.13, 0)); duck.position.set(0.6, 0, -1.9); S.add(duck);
+  },
+};
 const G = () => new THREE.Group();
 const PROP = {
+  // B3b: een mens als zoekplek (menigte); draait zich om als je kijkt. pr = { fig, kid, candle }
+  person: (pr, M) => { const g = G(); const f = figure(M, pr.fig || "fig_burger", 0, 0, 0, 1.68, { kid: pr.kid }); g.add(f);
+    if (pr.candle) { const c = G(); c.add(cyl(0.04, 0.035, 0.1, lam({ color: 0xe8e0c0, transparent: true, opacity: 0.6 }), 0, 0, 0, 8)); const fl = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffd27a })); fl.position.y = 0.07; c.add(fl); c.position.set(0.18, pr.kid ? 0.85 : 1.0, 0.22); f.add(c); }
+    return { g, part: f, move: { p: [0, 0, 0], r: [0, 2.6, 0] }, top: pr.kid ? 1.7 : 1.95 }; },
   thing: () => { const g = G(); const p = box(0.4, 0.3, 0.3, mat(0x6a5a44), 0, 0.15, 0); g.add(p); return { g, part: p, top: 0.6 }; },
   fuse: () => { const g = G(); g.add(box(0.5, 0.6, 0.14, mat(0x3a3e38), 0, 1.6, 0)); const d = G(); d.position.set(-0.25, 1.6, 0.08); d.add(box(0.5, 0.6, 0.03, mat(0x4a4e46), 0.25, 0, 0)); g.add(d); g.add(cyl(0.012, 0.012, 1.2, mat(0x111111), 0.3, 1.0, 0.05, 4)); return { g, part: d, move: { p: [0, 0, 0], r: [0, -1.3, 0] }, top: 2.2 }; },
   heap: () => { const g = G(); g.add(new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.6, 7), mat(0x1a1a1c))); g.children[0].position.y = 0.3; const p = box(0.4, 0.14, 0.35, mat(0x222224), 0.1, 0.52, 0.1); g.add(p); return { g, part: p, move: { p: [0.45, -0.38, 0.35], r: [0, 0.5, 0.3] }, top: 1.0 }; },
@@ -297,12 +354,13 @@ export function buildInterior(kind, data = {}, M = {}) {
   // F5.3/F5.4: generieke missie-ruimte (zoeken, afluisteren in de gymzaal). data.op = { room, props:[{k,type,at,y,ry}], figs:[{fig,at,ry}] }
   else if (kind === "op") {
     const O = data.op || {}, R = OPROOM[O.room] || OPROOM.cellar;
-    const RR = R.r(); room(S, RR);
+    const RR = R.r(); if (R.out) OUT[R.out](S, RR); else room(S, RR);
     R.dress && R.dress(S, r);
-    (O.props || []).forEach(pr => { const b = (PROP[pr.type] || PROP.thing)(pr); b.g.position.set(pr.at[0], pr.y || 0, pr.at[1]); b.g.rotation.y = pr.ry || 0; S.add(b.g);
+    (O.props || []).forEach(pr => { const b = (PROP[pr.type] || PROP.thing)(pr, M); b.g.position.set(pr.at[0], pr.y || 0, pr.at[1]); b.g.rotation.y = pr.ry || 0; S.add(b.g);
       const part = b.part || b.g; props[pr.k] = { g: b.g, part, move: b.move || { p: [0.18, 0, 0.12], r: [0, 0.4, 0] }, home: { p: part.position.clone(), r: part.rotation.clone() }, top: b.top || 1.0 }; });
-    (O.figs || []).forEach(f => S.add(figure(M, f.fig, f.at[0], f.at[1], f.ry || 0)));
+    (O.figs || []).forEach(f => S.add(figure(M, f.fig, f.at[0], f.at[1], f.ry || 0, f.h || 1.68, { kid: f.kid })));
     camPos.set(0, 1.6, RR.d / 2 + 0.4); look.set(0, 1.1, -1); fitW = RR.w * 0.9;
+    if (O.cam) { camPos.set(...O.cam.pos); look.set(...O.cam.look); fitW = O.cam.fitW || fitW; }   // B3b: eigen camera (bijv. de gymzaal)
   }
 
   cam.position.copy(camPos); cam.lookAt(look);
