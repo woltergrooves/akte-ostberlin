@@ -11,6 +11,8 @@ const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
 await pg.addInitScript(ch => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); } catch (e) {} }, CH);
 await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
+// X2a: IMS=n maakt bij de start n IM's (Treffs komen in het dagplan)
+if (process.env.IMS) await pg.evaluate(n => { const S = __akg.S; S.people.filter(p => p.status === "vrij" && !p.family && /^p\d/.test(p.id)).slice(0, n).forEach(p => __akg.makeIM(p)); }, +process.env.IMS);
 const log = []; let last = "", same = 0, t0 = await pg.evaluate(() => __akg.S.t), steps = 0, reports = 0, teams = 0, days = 0, plans = 0;
 while (steps++ < 2500) {
   const st = await pg.evaluate(() => { const A = __akg, S = A.S; return { t: S.t, over: S.over, modal: document.querySelector("#modal").classList.contains("open"), sheet: document.querySelector("#sheet").classList.contains("open"), h1: (document.querySelector("#modalCard h1") || {}).textContent || "", top: A.guideTop() }; });
@@ -49,5 +51,5 @@ while (steps++ < 2500) {
   await pg.evaluate(() => __akg.coach && __akg.coach.go && __akg.coach.go()); await pg.waitForTimeout(250);
 }
 const S = await pg.evaluate(() => { const S = __akg.S; return { t: S.t, label: S.over || "", day: S.day, res: S.res, quota: S.quota, quests: Object.fromEntries(Object.entries(S.quests).map(([k, v]) => [k, (v.done ? (v.lapsed ? "lapsed" : "done") : "open@" + v.s) + " t" + v.t])) }; });
-console.log(JSON.stringify(S)); console.log("plans", typeof plans === "number" ? plans : 0, "reports", reports, "teams", teams, "days", days, "steps", steps); console.log(log.join(" ")); console.log(errs.slice(0, 15).join("\n") || "no errors");
+console.log(JSON.stringify(S)); console.log("net", JSON.stringify(await pg.evaluate(() => { const S = __akg.S; return { ims: S.people.filter(p => p.status === "im").map(p => p.code + ":" + (p.hist || []).map(h => h.k[0]).join("")), m: S.net && S.net.m }; }))); console.log("plans", typeof plans === "number" ? plans : 0, "reports", reports, "teams", teams, "days", days, "steps", steps); console.log(log.join(" ")); console.log(errs.slice(0, 15).join("\n") || "no errors");
 await b.close();

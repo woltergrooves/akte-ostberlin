@@ -282,7 +282,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 
 ## X2a · Treffs op de kalender (10 dec, branch `fase-X2`, NIET in `main`)
 - Volledig in `X2-OPZET.md` → *Stand X2a*. Kort: `js/net.js` (planning `netMonth`/`planTreffs`/`netJoin`, gemist `netSweep`, Treff `treffGo` → scène → gesprek → Treffbericht, tab `netView`), `S.net`, IM-velden `cat/place/every/risk/rel/hist/since`. Dagplan-item `k: "treff"` (`planItems`, `planRowTreff`); Treff gaat voor op zijn dagdeel. Met de klok komen IM-berichten alleen op de Treff (`imReportOne` in `turn.js`). `imCap()` = min(rang, 5). `SAVE_V` 4. `treffView` weg (KW-tafel toont het netwerk).
-- Test: `CH=2 node tools/bot/net.mjs [pad] [as|more|out]` (alles OK, geen fouten). Bot zie onder *Stand*.
+- Test: `CH=2 node tools/bot/net.mjs [pad] [as|more|out]` (alles OK, geen fouten). Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1`: Akte II (6 beurten) helemaal door, geen fouten; Akte I met `IMS=3` (nieuw: maakt 3 IM's bij de start) helemaal door, Treffs gehouden in elke maand, geen fouten.
+- Historicus-pass gedaan en verwerkt (motief Westgeld → Intershop, woningafdeling Rat des Stadtbezirks, opnemen = Kessler's gewoonte, bank/café riskanter); bron in `BRONNEN.md`. Nog geen dialoog/redacteur-ronde op de Treff-teksten (doen in X2b/X2d).
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.

@@ -21,8 +21,8 @@ import { imReportOne } from "./turn.js";
 // KW = konspirative Wohnung. Een bank in het park en een café zijn minder veilig (risico per Treff).
 const PLACE = {
   linde: { n: "KW „Linde“", at: "Lychener Straße 40, third floor left", risk: 1, nar: "The flat smells of floor polish and nobody. Two cups on the table, one of them clean." },
-  bench: { n: "The bench", at: "Kollwitzplatz, the east side", risk: 3, nar: "A bench, a newspaper, two people who do not know each other. Pigeons. A pram goes past twice." },
-  cafe: { n: "The café", at: "by the Hochbahn, Schönhauser Allee", risk: 4, nar: "A table at the back. The waitress brings two coffees and does not come again. Above you, a train." },
+  bench: { n: "The bench", at: "Kollwitzplatz, the east side", risk: 3, nar: "A bench, a newspaper, two people who do not know each other. Pigeons. A pram goes past twice. Not the safest place; the Ministry prefers a flat." },
+  cafe: { n: "The café", at: "by the Hochbahn, Schönhauser Allee", risk: 4, nar: "A table at the back. The waitress brings two coffees and does not come again. Above you, a train. Anyone could be at the next table." },
 };
 const placeOf = k => PLACE[k] || PLACE.linde;
 
@@ -142,7 +142,7 @@ function treffGo(tr) {
 
 // openingszinnen per motief (twee per motief, gekozen per IM); geen tijdvak-gebonden details
 const GREET = {
-  dm: ["‘They say Varna is warm in September. My wife keeps the brochure under the mattress, like a Western magazine.’", "‘I counted again last night. Still short. In real money, I mean. Not ours.’"],
+  dm: ["‘My daughter wants jeans from the Intershop. The real ones. You can't buy those with our money.’", "‘I counted again last night. Still short. In real money, I mean. Not ours.’"],
   kaffee: ["‘My sister-in-law gets coffee from Hamburg. She makes a point of drinking it when I visit.’", "‘You can smell it on some people. The ones with relatives over there. I never thought I'd envy a smell.’"],
   flat: ["‘We are four in two rooms. The boy sleeps in the hall. He's fourteen. He's longer than the hall.’", "‘The housing office says eleven years. I said I'd be dead by then. They said then it would go faster.’"],
   study: ["‘Her marks are good. Her marks for social activity are not. She doesn't sing loudly enough at the flag.’", "‘He wants to study medicine. They told me medicine wants the son of a worker.’"],
@@ -193,7 +193,7 @@ function runTreff(tr, im) {
       open: { lines: [{ who: "nar", t: pl.nar }, ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: (GREET[im.need] || GREET.silence)[ix] }], go: "rep" },
       rep: { lines: [rep ? { who: "im", t: rep.line } : { who: "im", t: "‘Nothing. People are careful at the moment. Or they're careful around me.’" }, ...(im.doubleAgent ? [{ who: "nar", t: `${N} answers before you have finished asking.` }] : [])], opts: opts.map(o => ({ t: o.t, v: o.v, go: o.go, e: o.e, fx: o.fx })) },
       r_pay: n(0, [{ who: "im", t: "‘Thank you.’" }, { who: "nar", t: `${N} puts it away without looking at it. It sounds sincere.` }]),
-      r_promise: n(0, [{ who: "im", t: "‘You can do that? Really?’" }, { who: "nar", t: "Now you will have to. Somebody at the Rat des Stadtbezirks owes Kessler a favour. Kessler will want to know why." }]),
+      r_promise: n(0, [{ who: "im", t: "‘You can do that? Really?’" }, { who: "nar", t: "Now you will have to. Somebody in the housing section at the Rat des Stadtbezirks owes Kessler a favour. Kessler will want to know why." }]),
       r_silence: n(0, [{ who: "im", t: "‘Where it is. Yes.’" }, { who: "nar", t: `${N} hears the threat in it as well. That is what it was for.` }]),
       r_buck: n(0, [{ who: "im", t: "‘My children have never seen one of these.’" }, { who: "nar", t: "Into the string bag, under the newspaper." }]),
       r_press: n(0, [{ who: "you", t: "‘It would be a pity. For your file, I mean. Files are long. They outlive people.’" }, { who: "im", t: "‘I'll bring more. I promise. Next time, more.’", tone: "shake" }]),
@@ -202,7 +202,7 @@ function runTreff(tr, im) {
       r_win: n(0, [{ who: "nar", t: `You talk about the children, the Black Sea, the Republic in twenty years. ${N} leaves smiling.` }]),
       r_win_no: n(0, [{ who: "nar", t: `${N} nods politely at the future. It is obvious that ${im.sex === "f" ? "she" : "he"} doesn't believe a word of it.` }]),
       r_check: n(0, [{ who: "nar", t: "You lay the reports next to what the bugs and the other sources say." }, ...chkLines]),
-      r_rec: n(0, [{ who: "nar", t: "The recorder in the bag hums. The neighbours, money, a cousin in the Party. All on tape now. You will never need to use it. That is the point of it." }]),
+      r_rec: n(0, [{ who: "nar", t: "The recorder in the bag hums. The neighbours, money, a cousin in the Party. All on tape now. The signed pledge in the safe should be leverage enough. This is Kessler's habit, not the Ministry's. You have picked it up." }]),
       task: { lines: [{ who: "nar", t: `Before ${N} goes: who next?` }], opts: [
         ...targets.map(q => ({ t: `Keep an eye on ${q.name}`, v: "melden", go: "bye", fx: () => { im.assign = q.id; } })),
         { t: "‘Keep your ears open.’", go: "bye" },

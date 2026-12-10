@@ -130,3 +130,8 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Rentnerreisen sinds 9-9-1964, met uitnodiging (Mundts neef in Spandau): https://www.deutschlandmuseum.de/en/?p=21507 ; Hongarije open 11-9-1989: https://www.bpb.de/geschichte/zeitgeschichte/deutschland-chronik/132210/11-september-1989
 - Geurconserven (glazen pot, gele doek): https://www.deutsches-spionagemuseum.de/en/sammlung/odour-capture — MfS-verzameling pas ±1979; de pot van de Volunteers uit 1962 is hun eigen amateurpot („We were first“). Geen Tesa (West): rubberring + pleister.
 - Goldene Hausnummer (Hausgemeinschaft, „Mach mit!“ van de Nationale Front): https://ostdeutscheallgemeine.com/article/die-stadt-und-der-muell-nostalgische-erinnerung-an-die-goldene-hausnummer-10324094 — jurysamenstelling onbevestigd; Alpinaweiß in Westpaket plausibel.
+
+## X2a · Treffs (historicus-pass 10 dec)
+- GI tot Richtlinie 1/68, daarna IM-categorieën; IMS als standaard in 1976 en 1983–89 (1/79: „IM zur politisch-operativen Durchdringung und Sicherung des Verantwortungsbereiches“). Bron: Bundesarchiv, MfS-Lexikon, „Geheimer Informator (GI)“.
+- KW als voorkeursplek; Treffs op straat/in een café kwamen voor maar golden als riskanter. Treffbericht na elke Treff met beoordeling van de bron; ritme varieerde (2–4 weken plausibel).
+- Gecorrigeerd: Westgeld niet voor een Zwarte Zee-reis (die ging in Mark via Reisebüro/FDGB) → motief „Westgeld for the Intershop“. Woningtoewijzing via de afdeling Wohnungspolitik van de Rat des Stadtbezirks. Een Treff heimelijk opnemen was geen routine: in de tekst Kessler's gewoonte, niet die van het ministerie.

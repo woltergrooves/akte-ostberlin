@@ -184,7 +184,7 @@ export function makeLinks(people, seed) {
 }
 // Wat informanten nodig hebben (fase 3, ideeën)
 export const NEEDS = {
-  dm: "Westgeld for a holiday on the Black Sea",
+  dm: "Westgeld for the Intershop",
   kaffee: "real coffee: Jacobs, from the West",
   flat: "a bigger flat, the waiting list is eleven years",
   study: "a university place for a son or daughter",
