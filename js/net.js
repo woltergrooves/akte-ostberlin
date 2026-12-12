@@ -16,6 +16,7 @@ import { stage } from "./scene.js";
 import { bar10, closeModal, closeSheet, modal, refresh, rerender, toast } from "./ui.js";
 import { sfx } from "./audio.js";
 import { imReportOne } from "./turn.js";
+import { vlHTML, vlItems, vlMonth, vlRow } from "./vorlauf.js";
 
 // ---------- plekken ----------
 // KW = konspirative Wohnung. Een bank in het park en een café zijn minder veilig (risico per Treff).
@@ -54,6 +55,7 @@ function netEnsure(s = S) {
   if (!s) return null;
   s.net = s.net || { treffs: [], m: {} };
   s.net.m = s.net.m || {};
+  s.net.vl = s.net.vl || [];   // X2b: IM-Vorläufe (vorlauf.js)
   (s.people || []).filter(p => p.status === "im").forEach(im => initIM(im, s));
   return s.net;
 }
@@ -90,6 +92,7 @@ function netMonth() {
   S.people.filter(p => p.status === "im").forEach(im => { im.cat = catFor(S.t); });   // nieuwe Akte, nieuwe categorie (X2d: geschiedenis)
   net.treffs = []; net.m = {};
   planTreffs(S);
+  vlMonth();   // X2b: open Vorläufe krijgen een afspraak in de nieuwe maand
 }
 // een nieuw IM halverwege de maand krijgt meteen een eerste Treff
 function netJoin(im) { if (!S || !S.days) return; netEnsure(); initIM(im, S); if (clockOn() && !S.net.treffs.some(x => x.im === im.id && !x.st)) planTreffs(S, [im]); }
@@ -118,8 +121,9 @@ const nextTreff = im => S && S.net ? S.net.treffs.find(x => x.im === im.id && !x
 const treffWhen = tr => tr ? `${dayLabel({ d: tr.d })} · ${PART_L[tr.part]} · ${placeOf(tr.place).n}` : "";
 
 // ---------- dagplan (dienstbuch.js) ----------
-function planItems(dy) { netSweep(); return treffsOn(dy.d).map(tr => ({ part: tr.part, k: "treff", im: tr.im })); }
+function planItems(dy) { netSweep(); return [...treffsOn(dy.d).map(tr => ({ part: tr.part, k: "treff", im: tr.im })), ...vlItems(dy)]; }
 function planRowTreff(it) {
+  if (it.k === "vl") return vlRow(it);   // X2b
   const tr = treffsOn(today().d).find(x => x.im === it.im && x.part === it.part); const im = tr && P(tr.im);
   if (!im) return null;
   const pl = placeOf(tr.place);
@@ -279,6 +283,7 @@ function netView(el) {
       <div class="imrow"><small>Next Treff</small> ${nt ? `<b>${esc(treffWhen(nt))}</b>` : `<span class="muted">${clockOn() ? "not this month" : "—"}</span>`}</div>
       ${nt && dy && nt.d === dy.d ? `<button class="act dbrow" data-meet="${S.net.treffs.indexOf(nt)}"><b>Go to the Treff</b><span>${esc(PART_L[nt.part])} · ${esc(placeOf(nt.place).at)}</span></button>` : ""}
     </div></div>`; }).join("") || `<p class="muted">You have no informers yet.</p>`}
+    ${vlHTML()}
     ${S.net.treffs.length ? `<div class="kicker dbsec">Treffs this month</div><ul class="aufb">${S.net.treffs.map(tr => { const im = P(tr.im); return im ? `<li class="${tr.st ? "muted" : ""}"><b>${esc(dayLabel({ d: tr.d }))} · ${esc(PART_L[tr.part])}</b> ${esc(label(im))}, ${esc(placeOf(tr.place).n)}${tr.st === 1 ? " · held" : tr.st === -1 ? " · missed" : tr.st === -2 ? " · cancelled" : ""}</li>` : ""; }).join("")}</ul>` : ""}`;
   el.querySelectorAll("[data-port]").forEach(img => { const im = P(img.dataset.port); const src = im ? portrait({ fig: figOf(im), ry: 0.35 }) : ""; if (src) img.src = src; else img.remove(); });
   el.querySelectorAll("[data-meet]").forEach(b => b.onclick = () => treffGo(S.net.treffs[+b.dataset.meet]));

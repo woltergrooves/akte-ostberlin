@@ -5,6 +5,7 @@ import { sfx } from "./audio.js";
 import { KEEPERS, QUESTS, qDef } from "./quest.js";
 import { IX, enterInterior } from "./interior.js";
 import { netBadge, netView, planItems, planRowTreff } from "./net.js";
+import { vlOf } from "./vorlauf.js";
 import { calendarView, cartotheek, caseView, familyView, inboxView, molView, openKader } from "./kartei.js";
 import { walkThere, wayP } from "./map.js";
 import { PARTS, PART_L, clockOn, dayLabel, endDay, spendTime, today } from "./clock.js";
@@ -16,7 +17,7 @@ import { $, S, imCap, addLog, esc, free, imCount, points, rank, save, sk, trLabe
 import { closeModal, closeSheet, confirmEnd, modal, personView, rerender, setMode, sheet, sheetTop } from "./ui.js";
 
 // X2a: tab Network zodra er een IM is (niet in 1992)
-const netOpen = () => !S.civ && (S.people.some(p => p.status === "im") || (S.net && S.net.treffs.length));
+const netOpen = () => !S.civ && (S.people.some(p => p.status === "im") || (S.net && (S.net.treffs.length || (S.net.vl || []).length)));
 // --- het Dienstbuch (F4: de hub) ---
 // Tabs: Auftrag · Neben · Akten (kartotheek, zaak, mol) · Post (inbox) · Your file (eigen dossier, doelen, gezin, Kaderakte).
 let dbTab = "auftrag", akSub = "people", fileSub = "own", nrSub = "you";
@@ -182,7 +183,7 @@ function freeItems() {
   if (S.case && S.mk > 0) o.push({ t: "Case: find the culprit", s: `${S.case.turns} turn${S.case.turns > 1 ? "s" : ""} left.`, go: () => openDienstbuch("akten", "case") });
   if (S.mk > 0) {
     const lev = S.people.find(p => p.status === "vrij" && !p.family && !p.secretIM && Object.keys(p.known).some(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker"));
-    if (lev && imCount() < Math.min(imCap(), S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
+    if (lev && !vlOf(lev) && imCount() < Math.min(imCap(), S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: clockOn() ? `A candidate. Open an IM-Vorlauf (${imCount()}/${S.quota.ims} IMs).` : `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
     const arr = S.people.find(p => p.status === "vrij" && !p.family && evidence(p) && p.dis >= 30);
     if (arr && S.mk >= 2 && S.res < S.quota.res) o.push({ t: `Evidence against ${arr.name}`, s: "An arrest counts as a result. Or let it go.", go: () => sheet(e => personView(e, arr)) });
     o.push({ t: `${S.mk} manpower left`, s: "Observe someone in the district you don't know yet.", go: () => { closeSheet(); setMode("district"); } });
@@ -221,7 +222,7 @@ function dayPlan() {
   const dy = today(); if (!dy) return null;
   if (!S.day.plan || S.day.plan.d !== dy.d) { S.day.plan = buildPlan(dy); save(); }
   // X2a: een Treff die er later vandaag bij kwam (nieuw IM) en gemiste Treffs
-  planItems(dy).forEach(x => { if (!S.day.plan.items.some(it => it.k === "treff" && it.im === x.im && it.part === x.part)) { S.day.plan.items.push(x); S.day.plan.items.sort((a, b) => PI(a.part) - PI(b.part)); } });
+  planItems(dy).forEach(x => { if (!S.day.plan.items.some(it => it.k === x.k && it.im === x.im && it.pid === x.pid && it.part === x.part)) { S.day.plan.items.push(x); S.day.plan.items.sort((a, b) => PI(a.part) - PI(b.part)); } });
   return S.day.plan;
 }
 function buildPlan(dy) {
@@ -245,7 +246,7 @@ function buildPlan(dy) {
 // een plan-item als regel voor de strook / het Dienstbuch (null = klaar of niet meer mogelijk)
 function planRow(it) {
   if (it.done) return null;
-  if (it.k === "treff") return planRowTreff(it);
+  if (it.k === "treff" || it.k === "vl") return planRowTreff(it);   // X2b: Vorlauf-afspraak
   if (it.k === "q") {
     const d = qDef(it.id), s = qState(it.id), st = qStepOf(it.id); if (!d || !s || s.done || !st) return null;
     return { t: d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
@@ -277,7 +278,7 @@ function spotFor() {
 function nextPlan() {
   const P = dayPlan(); if (!P) return null;
   // X2a: een Treff is een afspraak; op zijn dagdeel gaat hij voor
-  for (const it of P.items) { if (it.k === "treff" && it.part === S.day.part) { const r = planRow(it); if (r) return { ...r, part: it.part, it }; } }
+  for (const it of P.items) { if ((it.k === "treff" || it.k === "vl") && it.part === S.day.part) { const r = planRow(it); if (r) return { ...r, part: it.part, it }; } }
   for (const it of P.items) { if (PI(it.part) < PI(S.day.part) && it.k !== "q") continue; const r = planRow(it); if (r) return { ...r, part: it.part, it }; }
   return null;
 }
