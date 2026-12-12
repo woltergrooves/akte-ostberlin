@@ -59,3 +59,16 @@ Kandidaat (uit de kartotheek, met een hefboom: overtuiging, Westgeld/goederen, d
 - `SAVE_V` 4, `MIGRATE[3]`: IM-velden + Treffs voor de rest van de maand.
 - Test: `CH=2 node tools/bot/net.mjs [pad] [as|more|out]` (390×844, schermafdrukken /tmp/x2a): planning, tab, strook, Treff gespeeld, gemist, migratie 3→4, maandrapport. `sync.sh` exporteert nu `net`, `makeIM`, `migrate`, `P`, `openDienstbuch`.
 - Nog niet (X2b–d): werven als Vorgang, gevolgen van risico/`inflated`/`rel`, ontmaskering, vaste IM's met boog, writers' room voor de Treff-teksten (nu een eerste set, geen ronde gedraaid), historicus voor GI/IMS.
+
+## Stand X2b (13 dec, branch `fase-X2`)
+- `js/vorlauf.js`: `S.net.vl = [{ pid, st, ak, warm, spook, legend, next: { d, part }, miss, since, ch, lev, code }]`, st `auf → kontakt → werb → signed|refused|closed|lapsed`. Kop per tijdvak: `VLN()` = GI-Vorlauf (Akte I) / IM-Vorlauf.
+- Openen: persoonskaart *Open a Vorlauf* (met klok; zonder klok blijft *Recruit as IM*). Hoogstens 2 tegelijk (`VL_MAX`) en alleen als er plek is (`imCap`). Wie deze Akte weigerde of bij een andere eenheid staat, niet opnieuw (`vlNo`).
+- Afspraken (`schedule`): zelfde dagdelen als de Treffs, nooit tegelijk met een Treff of vast moment. Aufklärung ochtend/dag, Kontakt en Werbung 's avonds (vrije dag overdag). Dagplan-item `k: "vl"` (net `planItems` → `vlItems`, `planRowTreff` → `vlRow`); gaat voor op zijn dagdeel zoals een Treff. Nieuwe maand: `vlMonth` (in `netMonth`).
+- Aufklärung: 2 van 4 (Abteilung XII: geblokkeerd bij `secretIM`/mol/HA XX → Vorlauf dicht; ABV: een spoor + houding; Kaderakte: betrouwbaarheid `v.hon`; observatie 1 MP: het zwaarste geheim). Elk kost een dagdeel.
+- Kontaktgespräch (`talk.js`, cast `c`): legende Rat des Stadtbezirks / Volkspolizei (kantoor) of open (hun keuken). Keuzes zetten `warm`/`spook`; leugen volhouden = vooraf gerolde kans; kan uitlekken (`told`).
+- Werbung (KW „Linde“): hefboom kiezen met kans (bekend geheim = druk, plicht/vrede = overtuiging, wat ze willen = materieel), bonus uit Aufklärung/warm/spook; decknaam (3 vrije + *Let them choose*; niet „Linde“), dan schriftelijk (eigen hand, decknaam eronder) of handdruk (minder risico, minder loyaal). `makeIM` + `cat`, `pledge`, `lev`, `need` uit de hefboom. Weigeren: dis/fear omhoog, kans dat het uitlekt (IM's in hetzelfde huis risico +6, eigen dossier).
+- Gemist: Aufklärung schuift door; Kontakt/Werbung missen = koeler, twee keer = vervallen (Post-bericht).
+- `net.js`: `needL()` (in Akte I „West marks“ i.p.v. Intershop, ook in de Treff-opening).
+- Test: `CH=1|2|3 node tools/bot/vl.mjs [pad] [housing|police|open]` (390×844, /tmp/x2b): openen, 2× Aufklärung, Kontakt, Werbung (getekend/geweigerd), vervallen, maandwissel; geen fouten. `net.mjs` en bot Akte I/II (`PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1 IMS=2`) zonder fouten.
+- Writers' room: dialoog + redacteur + historicus verwerkt (zie `BRONNEN.md`).
+- Nog niet (X2c–d): gevolgen van risico, controle, ontmaskering/afschakelen; vaste IM's met boog; dossiers 1992.

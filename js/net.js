@@ -26,6 +26,8 @@ const PLACE = {
   cafe: { n: "The café", at: "by the Hochbahn, Schönhauser Allee", risk: 4, nar: "A table at the back. The waitress brings two coffees and does not come again. Above you, a train. Anyone could be at the next table." },
 };
 const placeOf = k => PLACE[k] || PLACE.linde;
+// X2b: wat een IM wil, per tijdvak (de Intershop bestaat pas vanaf 1962)
+const needL = k => k === "dm" && turn() && turn().ch === 1 ? "West marks" : (NEEDS[k] || "nothing you know of").split(",")[0];
 
 // ---------- categorie per tijdvak (historicus controleert in X2d) ----------
 // Akte I: GI (Geheimer Informator, tot 1968). Na Richtlinie 1/68 en 1/79: IMS (Sicherung van een terrein); IMB volgt in X2c.
@@ -127,7 +129,7 @@ function planRowTreff(it) {
   const tr = treffsOn(today().d).find(x => x.im === it.im && x.part === it.part); const im = tr && P(tr.im);
   if (!im) return null;
   const pl = placeOf(tr.place);
-  return { t: `Treff · ${label(im)}`, s: `${pl.n}, ${pl.at}. ${im.name} wants ${(NEEDS[im.need] || "nothing you know of").split(",")[0]}.`, go: () => treffGo(tr) };
+  return { t: `Treff · ${label(im)}`, s: `${pl.n}, ${pl.at}. ${im.name} wants ${needL(im.need)}.`, go: () => treffGo(tr) };
 }
 
 // ---------- de Treff ----------
@@ -146,7 +148,7 @@ function treffGo(tr) {
 
 // openingszinnen per motief (twee per motief, gekozen per IM); geen tijdvak-gebonden details
 const GREET = {
-  dm: ["‘My daughter wants jeans from the Intershop. The real ones. You can't buy those with our money.’", "‘I counted again last night. Still short. In real money, I mean. Not ours.’"],
+  dm: [() => turn().ch === 1 ? "‘My daughter wants real jeans. From over there. You can't buy those with our money.’" : "‘My daughter wants jeans from the Intershop. The real ones. You can't buy those with our money.’", "‘I counted again last night. Still short. In real money, I mean. Not ours.’"],
   kaffee: ["‘My sister-in-law gets coffee from Hamburg. She makes a point of drinking it when I visit.’", "‘You can smell it on some people. The ones with relatives over there. I never thought I'd envy a smell.’"],
   flat: ["‘We are four in two rooms. The boy sleeps in the hall. He's fourteen. He's longer than the hall.’", "‘The housing office says eleven years. I said I'd be dead by then. They said then it would go faster.’"],
   study: ["‘Her marks are good. Her marks for social activity are not. She doesn't sing loudly enough at the flag.’", "‘He wants to study medicine. They told me medicine wants the son of a worker.’"],
@@ -194,7 +196,7 @@ function runTreff(tr, im) {
     cast: { im: { n: `${im.name} · ${label(im)}`, fig: figOf(im) } },
     start: "open",
     nodes: {
-      open: { lines: [{ who: "nar", t: pl.nar }, ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: (GREET[im.need] || GREET.silence)[ix] }], go: "rep" },
+      open: { lines: [{ who: "nar", t: pl.nar }, ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: (g => typeof g === "function" ? g() : g)((GREET[im.need] || GREET.silence)[ix]) }], go: "rep" },
       rep: { lines: [rep ? { who: "im", t: rep.line } : { who: "im", t: "‘Nothing. People are careful at the moment. Or they're careful around me.’" }, ...(im.doubleAgent ? [{ who: "nar", t: `${N} answers before you have finished asking.` }] : [])], opts: opts.map(o => ({ t: o.t, v: o.v, go: o.go, e: o.e, fx: o.fx })) },
       r_pay: n(0, [{ who: "im", t: "‘Thank you.’" }, { who: "nar", t: `${N} puts it away without looking at it. It sounds sincere.` }]),
       r_promise: n(0, [{ who: "im", t: "‘You can do that? Really?’" }, { who: "nar", t: "Now you will have to. Somebody in the housing section at the Rat des Stadtbezirks owes Kessler a favour. Kessler will want to know why." }]),
@@ -275,7 +277,7 @@ function netView(el) {
   el.innerHTML = `<p class="who">Your informers: ${ims.length} of ${imCap()}. Five is as many as one officer can meet properly. An IM you do not meet stops telling you things. One you meet too often, in the same place, gets seen.</p>
     ${ims.map(im => { const nt = nextTreff(im), lh = lastH(im); return `<div class="imcard"><img alt="" data-port="${im.id}"><div class="imc">
       <div class="kicker">${esc(label(im))} · since ${esc((TURNS[im.since] || turn()).label)}</div><b>${esc(im.name)}</b> <small>${esc(im.job || "")}</small>
-      <div class="imrow"><small>Wants</small> ${esc((NEEDS[im.need] || "nothing you know of").split(",")[0])}</div>
+      <div class="imrow"><small>Wants</small> ${esc(needL(im.need))}</div>
       <div class="imrow"><small>Loyalty</small> ${bar10(im.loyal || 0)}</div>
       <div class="imrow"><small>Risk</small> <span class="imrisk r-${RISK_L(im.risk || 0)}">${RISK_L(im.risk || 0)}</span> <small class="muted">· ${esc(placeOf(im.place).n)}</small></div>
       <div class="imrow"><small>Source</small> ${esc(im.known && im.known.dubbel ? "double game exposed" : im.lies ? `${im.lies} lie${im.lies > 1 ? "s" : ""} caught` : REL_L[im.rel] || REL_L.open)}</div>
@@ -300,4 +302,4 @@ function netRepHTML() {
   return `<p class="note">Treffs: <b>${m.held || 0}</b> held${m.missed ? `, <b>${m.missed}</b> missed` : ""}${m.more ? ` · ${m.more} report${m.more > 1 ? "s" : ""} made more of` : ""}${m.out ? ` · ${m.out} left out` : ""}.</p>`;
 }
 
-export { PLACE, catFor, label as imLabel, figOf, initIM, netEnsure, planTreffs, netMonth, netJoin, netSweep, treffsOn, nextTreff, treffWhen, planItems, planRowTreff, treffGo, netView, netBadge, netBriefHTML, netRepHTML };
+export { needL, PLACE, catFor, label as imLabel, figOf, initIM, netEnsure, planTreffs, netMonth, netJoin, netSweep, treffsOn, nextTreff, treffWhen, planItems, planRowTreff, treffGo, netView, netBadge, netBriefHTML, netRepHTML };

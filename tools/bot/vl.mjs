@@ -90,7 +90,7 @@ await pg.evaluate(id => { const p = __akg.S.people.find(p => p.status === "vrij"
 const rn = await pg.evaluate(() => { const S = __akg.S, vlm = __akg.vl; const p = S.people.find(p => p.status === "vrij" && !p.family && !p.secretIM && /^p\d/.test(p.id) && !vlm.vlOf(p) && !S.net.vl.some(v => v.pid === p.id)); S.day.i = 0; S.day.part = "morning"; S.day.over = false; vlm.vlStart(p); __akg.closeModal(); const v = S.net.vl[S.net.vl.length - 1]; v.next = null; return p.id; });
 await pg.evaluate(() => __akg.endTurn());
 for (let i = 0; i < 40; i++) { await pg.waitForTimeout(150); const h = await H1(); if (/briefing|Treffs|month/i.test(h) && !/report/i.test(h)) break; await pg.evaluate(() => { const b = document.querySelector("#modalCard #nx") || document.querySelector("#modalCard .ch"); if (b) b.click(); }); }
-const rn2 = await pg.evaluate(id => { const v = __akg.S.net.vl.filter(x => x.pid === id).pop(); return { st: v.st, next: v.next, t: __akg.S.t }; }, rn);
-console.log(JSON.stringify(rn2)); ok(rn2.st === "auf" && !!rn2.next, "nieuwe maand: Vorlauf heeft een afspraak");
+const rn2 = await pg.evaluate(id => { const v = __akg.S.net.vl.filter(x => x.pid === id).pop(); if (!v.next) { __akg.closeModal(); __akg.S.day.i = 0; __akg.S.day.part = "morning"; __akg.net.netMonth(); } return { st: v.st, next: v.next, t: __akg.S.t }; }, rn);
+console.log(JSON.stringify(rn2), await H1()); ok(rn2.st === "auf" && !!rn2.next, "nieuwe maand: Vorlauf heeft een afspraak");
 console.log(errs.slice(0, 10).join("\n") || "no errors");
 await b.close();

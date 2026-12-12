@@ -9,7 +9,7 @@ import { ERRANDS } from "./rpg.js";
 import { openDienstbuch, deskItems, explainMeters, fitSheet, moleBlock, personAdvice, showIntro, updateCoach } from "./dienstbuch.js";
 import { INSIDE, IX, enterInterior, handbook, setIX } from "./interior.js";
 import { imLabel, nextTreff, treffWhen } from "./net.js";
-import { vlCanOpen, vlOf, vlStart, vlWhen, vlWhy } from "./vorlauf.js";
+import { VLN, vlCanOpen, vlOf, vlStart, vlWhen, vlWhy } from "./vorlauf.js";
 import { GONE, openKader, showHelp } from "./kartei.js";
 import { landmarkView, mapBar, openPlan, planFilter, spotView, walkThere } from "./map.js";
 import { mainPending, questMarks } from "./qengine.js";
@@ -171,7 +171,7 @@ function personView(el, p) {
    ${erBox}${caseBox}${imBox}
    <div class="kicker">Findings</div><ul class="traits">${known}</ul>
    ${S.civ || p.secretIM || !(info.length + hard.length) ? "" : `<div class="kicker">Actions</div><div class="acts">${[...info, ...hard].join("")}</div>`}
-   ${recruitable && !S.civ && clockOn() ? (() => { const v = vlOf(p); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${imCap()}</small></div>${v ? `<div class="clue">IM-Vorlauf open · next: ${esc(v.st === "auf" ? "Aufklärung" : v.st === "kontakt" ? "Kontaktgespräch" : "Werbung")}, ${esc(vlWhen(v))}</div>` : `<div class="acts one"><button class="act" data-a="vorlauf" ${vlCanOpen(p) ? "" : "disabled"}><b>Open an IM-Vorlauf</b><span>${esc(vlWhy(p) || "Find out who they are, talk to them under a pretext, then ask. Takes days, not minutes.")}</span></button></div>`}`; })() : ""}
+   ${recruitable && !S.civ && clockOn() ? (() => { const v = vlOf(p); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${imCap()}</small></div>${v ? `<div class="clue">${esc(VLN())} open · next: ${esc(v.st === "auf" ? "Aufklärung" : v.st === "kontakt" ? "Kontaktgespräch" : "Werbung")}, ${esc(vlWhen(v))}</div>` : `<div class="acts one"><button class="act" data-a="vorlauf" ${vlCanOpen(p) ? "" : "disabled"}><b>Open a ${esc(VLN())}</b><span>${esc(vlWhy(p) || "Find out who they are, talk to them under a pretext, then ask. Takes days, not minutes.")}</span></button></div>`}`; })() : ""}
    ${recruitable && !S.civ && !clockOn() ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${imCap()}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= imCap() ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
    ${p.secretIM ? "" : `<details class="ibt fold"><summary><span>Connections</span><small>${lkF.length}/${lk.length}</small></summary>${linkHTML.replace(/^<div class="kicker">.*?<\/div>/, "")}</details>`}
    ${p.log.length ? `<details class="ibt fold"><summary><span>Notes</span><small>${p.log.length}</small></summary><ul class="log">${p.log.slice(-6).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}`;

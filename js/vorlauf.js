@@ -15,7 +15,7 @@ import { talk } from "./talk.js";
 import { stage } from "./scene.js";
 import { closeModal, closeSheet, modal, refresh, rerender, toast } from "./ui.js";
 import { sfx } from "./audio.js";
-import { catFor, figOf, netEnsure } from "./net.js";
+import { catFor, figOf, needL, netEnsure } from "./net.js";
 
 const VL_MAX = 2;   // hoogstens twee Vorläufe tegelijk
 const ST_L = { auf: "Aufklärung", kontakt: "Kontaktgespräch", werb: "Werbung" };
@@ -26,6 +26,9 @@ const vlOpen = () => vls().filter(v => ST_L[v.st]);
 const vlNo = p => vls().some(v => v.pid === p.id && (v.st === "closed" || (v.st === "refused" && v.ch === turn().ch)));
 const vlCanOpen = p => !!p && p.status === "vrij" && !p.family && !vlOf(p) && !vlNo(p) && vlOpen().length < VL_MAX && imCount() < imCap();
 const vlWhy = p => p && vlNo(p) ? "Refused once, or registered elsewhere. Not again, not this Akte." : vlOpen().length >= VL_MAX ? "Two Vorläufe at a time. Finish one first." : imCount() >= imCap() ? "No room in your network." : "";
+// GI-Vorlauf in Akte I (Richtlinie 1/58), IM-Vorlauf daarna; tijdvakdetails
+const VLN = () => turn().ch === 1 ? "GI-Vorlauf" : "IM-Vorlauf";
+const era = (a, b, c) => turn().ch === 1 ? a : turn().ch === 2 ? b : c;
 const lc = t => t ? t[0].toLowerCase() + t.slice(1) : t;   // alleen de eerste letter (Duitse termen blijven)
 const akN = v => Object.keys(v.ak || {}).length;
 
@@ -63,7 +66,7 @@ function vlSweep() {
     if (!(S.day.over || v.next.d < dy.d || (v.next.d === dy.d && PARTS.indexOf(v.next.part) < pi))) return;
     if (v.st !== "auf") {
       v.miss = (v.miss || 0) + 1; v.warm = (v.warm || 0) - 1;
-      if (v.miss >= 2) { close(v, "lapsed"); addLog(p, "IM-Vorlauf lapsed"); inbox("im", `IM-Vorlauf lapsed: ${p.name}`, `Twice you did not come. ${p.fn} has stopped wondering what the Rat des Stadtbezirks wanted. The file goes back to the registry.`, p.id); return; }
+      if (v.miss >= 2) { close(v, "lapsed"); addLog(p, VLN() + " lapsed"); inbox("im", `${VLN()} lapsed: ${p.name}`, `Twice you did not come. ${p.fn} has stopped wondering what the Rat des Stadtbezirks wanted. The file goes back to the registry.`, p.id); return; }
       inbox("im", `Missed: ${ST_L[v.st]} with ${p.name}`, `${p.fn} waited. The next time will be cooler.`, p.id);
     }
     schedule(v, true);
@@ -76,10 +79,10 @@ function vlStart(p) {
   const net = netEnsure(); net.vl = net.vl || [];
   const v = { pid: p.id, st: "auf", ak: {}, warm: 0, spook: 0, miss: 0, since: S.t, ch: turn().ch };
   net.vl.push(v); schedule(v, true);
-  addLog(p, "IM-Vorlauf opened"); p.pages += 2;
+  addLog(p, VLN() + " opened"); p.pages += 2;
   save(); refresh(); rerender();
-  modal(`<div class="kicker">IM-Vorlauf · ${esc(p.name)}</div><h1>A candidate</h1>
-    <div class="result">A new folder, a number, a line in the register. Nobody tells ${esc(p.fn)}.\n\nFirst you find out who ${esc(pron(p))} is: the card index, the ABV, the cadre file at work, a day of observation. Two of the four will do. Then a first conversation under some pretext, and only then the question.\n\n${v.next ? `First step: <b>${esc(when(v))}</b>.` : "There is no day left this month. It starts next month."}</div>
+  modal(`<div class="kicker">${VLN()} · ${esc(p.name)}</div><h1>A candidate</h1>
+    <div class="result">A new folder, a number, a line in the register. Nobody tells ${esc(p.fn)}.\n\nTwo enquiries, a first conversation, then the question.\n\n${v.next ? `First step: <b>${esc(when(v))}</b>.` : "There is no day left this month. It starts next month."}</div>
     <button class="next" id="nx">Close the folder</button>`, m => { m.querySelector("#nx").onclick = closeModal; });
 }
 const when = v => v.next ? `${dayLabel({ d: v.next.d })} · ${PART_L[v.next.part]}` : "next month";
@@ -90,7 +93,7 @@ function vlRow(it) {
   const v = vlOpen().find(x => x.pid === it.pid && x.next && x.next.part === it.part && x.next.d === today().d), p = v && P(v.pid);
   if (!p) return null;
   const s = v.st === "auf" ? `Find out who ${p.name} is. ${akN(v)} of 2 enquiries done.` : v.st === "kontakt" ? `A first conversation with ${p.name}. Under a pretext, or openly.` : imCount() >= imCap() ? "No room in your network. Let an IM go first, or the candidate waits." : `Today you ask ${p.name}.`;
-  return { t: `IM-Vorlauf · ${ST_L[v.st]}`, s, go: () => vlGo(v) };
+  return { t: `${VLN()} · ${ST_L[v.st]}`, s, go: () => vlGo(v) };
 }
 function vlGo(v) {
   const p = P(v.pid); if (!p) return;
@@ -107,13 +110,13 @@ const done = (v, n = 1) => { if (clockOn()) spendTime(n); save(); refresh(); rer
 // Abteilung XII (de centrale kaartenbak), de ABV, de Kaderabteilung op het werk, een dag observatie.
 const AK = {
   xii: { t: "Ask Abteilung XII to check the card index", s: "Is anyone else already interested in this person?" },
-  abv: { t: "Ask the ABV", s: "The local Volkspolizei officer knows every Hausbuch in the street." },
+  abv: { t: "Ask the ABV", s: "The local Volkspolizei officer. He checks every Hausbuch in the street." },
   kader: { t: "Request the cadre file from work", s: "The personnel department sends it over. They do not ask why." },
   obs: { t: "Have them observed for a day · 1 MP", s: "Abteilung VIII. Two men, a car, a notebook." },
 };
 function enquire(v, p) {
   const left = Object.keys(AK).filter(k => !v.ak[k] && !(k === "kader" && !p.work) && !(k === "obs" && S.mk < 1));
-  modal(`<div class="kicker">IM-Vorlauf · Aufklärung · ${esc(p.name)}</div><h1>What do you want to know?</h1>
+  modal(`<div class="kicker">${VLN()} · Aufklärung · ${esc(p.name)}</div><h1>What do you want to know?</h1>
     <div class="result">${akN(v) ? `${akN(v)} enquiry done. One more, then a first conversation.` : "Two enquiries, then a first conversation."}</div>
     <div class="choices">${left.map(k => `<button class="ch" data-k="${k}"><b>${esc(AK[k].t)}</b><span>${esc(AK[k].s)}</span></button>`).join("")}</div>`, m => {
     m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { sfx.click(); closeModal(); akResult(v, p, b.dataset.k); });
@@ -125,8 +128,8 @@ function akResult(v, p, k) {
   const unknown = p.traits.filter(t => TRAITS[t] && !TRAITS[t].tw && !(p.known[t] && p.known[t].s === "zeker"));
   const reveal = list => { const t = list[0]; if (t) { p.known[t] = { s: "zeker" }; addLog(p, "Vorlauf: " + trLabel(t)); } return t; };
   if (k === "xii") {
-    if (p.secretIM || p.role === "mole" || p.haxx) { stop = true; txt = `The card comes back the same afternoon with a red tab. ‘Registered. Another service unit. Hands off.’ No name, no unit, no reason. Someone else got there first.`; }
-    else { v.fit = (v.fit || 0) + 1; txt = `The card comes back two days later. Not registered with any service unit. No objection. ${p.fn} has never been interesting to anyone. Until now.`; }
+    if (p.secretIM || p.role === "mole" || p.haxx) { stop = true; txt = `The card comes back the same afternoon with a red tab. ‘Registered with another service unit. Clear it with them first.’ You ring. Nobody rings back. Someone else got there first.`; }
+    else { v.fit = (v.fit || 0) + 1; txt = `The card comes back two days later. Not registered with any service unit. No objection. The card is thin, and clean.`; }
   }
   if (k === "abv") {
     const t = reveal(unknown.filter(t => !TRAITS[t].lev)) || reveal(unknown);
@@ -144,26 +147,26 @@ function akResult(v, p, k) {
   if (k === "obs") {
     S.mk = Math.max(0, S.mk - 1);
     const t = reveal(unknown.filter(t => TRAITS[t].lev).sort((a, b) => TRAITS[b].lev - TRAITS[a].lev)) || reveal(unknown);
-    txt = `The report runs to two pages. Left the house at 6.40. Tram. Work. Kaufhalle. Home at 17.55.${t ? `\n\nOne line is underlined twice: ${lc(trLabel(t))}.` : "\n\nNothing underlined. A dull life is also a finding."}`;
+    txt = `The report runs to two pages. Left the house at 6.40. Tram. Work. ${era("The HO shop", "Kaufhalle", "Kaufhalle")}. Home at 17.55.${t ? `\n\nOne line is underlined twice: ${lc(trLabel(t))}.` : "\n\nNothing underlined."}`;
   }
   if (stop) { close(v, "closed"); addLog(p, "Vorlauf closed: registered elsewhere"); gainXP(XP.trait); }
   else if (akN(v) >= 2) { v.st = "kontakt"; schedule(v, true); }
   else schedule(v, true);
   done(v);
   const nxt = stop ? "The Vorlauf is closed. You put the folder back in the registry." : v.st === "kontakt" ? `Enough for a first conversation. ${v.next ? `<b>${esc(when(v))}</b>.` : "Next month."}` : `One more enquiry. ${v.next ? `<b>${esc(when(v))}</b>.` : "Next month."}`;
-  modal(`<div class="kicker">IM-Vorlauf · ${esc(AK[k].t.replace(/ · .*/, ""))}</div><h1>${esc(p.name)}</h1><div class="result">${esc(txt)}\n\n${nxt}</div>
+  modal(`<div class="kicker">${VLN()} · ${esc(AK[k].t.replace(/ · .*/, ""))}</div><h1>${esc(p.name)}</h1><div class="result">${esc(txt)}\n\n${nxt}</div>
     <button class="next" id="nx">File it</button>`, m => { m.querySelector("#nx").onclick = closeModal; });
 }
 
 // ---------- stap 3: Kontaktgespräch ----------
 const LEGEND = {
-  housing: { t: "As the Rat des Stadtbezirks, about the housing", s: "A question about the house committee. Harmless, and everybody has a housing question.", room: "office" },
-  police: { t: "As the Volkspolizei, a witness statement", s: "A break-in in the building. Would they have a moment, to clarify a few matters?", room: "office" },
-  open: { t: "Openly, as the Ministry", s: "No pretext. Some people prefer it. Some never sleep again.", room: "flat" },
+  housing: { t: "As the Rat des Stadtbezirks, about the housing", s: "Harmless. Everybody has a housing question.", room: "office" },
+  police: { t: "As the Volkspolizei, a witness statement", s: "A break-in in the building. Just a few questions.", room: "office" },
+  open: { t: "Openly, as the Ministry", s: "No pretext. Some people prefer it.", room: "flat" },
 };
 function pickLegend(v, p) {
-  modal(`<div class="kicker">IM-Vorlauf · Kontaktgespräch · ${esc(p.name)}</div><h1>Who are you today?</h1>
-    <div class="result">The first conversation decides nothing. It is only to see whether ${esc(p.fn)} talks, and what about.</div>
+  modal(`<div class="kicker">${VLN()} · Kontaktgespräch · ${esc(p.name)}</div><h1>Who are you today?</h1>
+    <div class="result">The first conversation decides nothing. It shows whether ${esc(p.fn)} talks, and what about.</div>
     <div class="choices">${Object.entries(LEGEND).map(([k, l]) => `<button class="ch" data-k="${k}"><b>${esc(l.t)}</b><span>${esc(l.s)}</span></button>`).join("")}</div>`, m => {
     m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { sfx.click(); closeModal(); v.legend = b.dataset.k; const l = LEGEND[v.legend];
       stage({ ix: "op", op: { room: l.room, figs: [{ fig: figOf(p), at: [0.4, -1.1], ry: -0.25 }] } }, () => kontakt(v, p)); });
@@ -177,7 +180,7 @@ function kontakt(v, p) {
   const OPEN = {
     housing: [{ who: "nar", t: "A borrowed room at the Rat des Stadtbezirks. A rubber plant, a calendar from the Konsum, a form you do not need." }, { who: "c", t: hostile ? "‘If it's about the rent, I've paid it. I have the slips.’" : "‘Is it about the flat? We've been on the list since… well. You'll know.’" }],
     police: [{ who: "nar", t: "An office with a portrait on the wall and a typewriter nobody uses. You borrowed the room and the manner." }, { who: "c", t: hostile ? "‘I didn't see anything. I never see anything.’" : "‘A break-in? In our building? Nobody tells you anything.’" }],
-    open: [{ who: "nar", t: `${N}'s kitchen. You show the card for a second. It is enough.` }, { who: "c", t: "‘Oh.’", tone: "whisper" }, { who: "c", t: warm0 ? "‘Sit down, then. Coffee? It's only Mocca Fix.’" : "‘Have I done something?’" }],
+    open: [{ who: "nar", t: `${N}'s kitchen. You show the card for a second. It is enough.` }, { who: "c", t: "‘Oh.’", tone: "whisper" }, { who: "c", t: warm0 ? `‘Sit down, then. Coffee? It's only ${era("Muckefuck", "the cheap one", "the cheap one")}.’` : "‘Have I done something?’" }],
   };
   const T = {
     cast: { c: { n: p.name, fig: figOf(p) } },
@@ -190,21 +193,21 @@ function kontakt(v, p) {
         { t: "‘How are things at work?’", go: "work" },
         { t: `Mention, in passing, what you know`, v: "drohen", if: () => !!lev, go: "hint" },
       ] },
-      house: { lines: [{ who: "c", t: hostile ? "‘Neighbours. Some are nice. Some are not. Like everywhere.’" : "‘The Bergers upstairs argue. The student on the ground floor has visitors at all hours. And the woman next door gets parcels. From over there.’" }, { who: "nar", t: hostile ? "Nothing you could write down. That is also an answer." : `${N} enjoyed that more than ${she} would admit.` }], go: "why", fx: () => { if (!hostile) v.warm += 1; } },
+      house: { lines: [{ who: "c", t: hostile ? "‘Neighbours. Some are nice. Some are not. Like everywhere.’" : "‘Upstairs argue. Ground floor has visitors at all hours. Next door gets parcels.’" }, { who: "nar", t: hostile ? "Nothing you could write down. That is also an answer." : `${N} enjoyed that more than ${she} would admit.` }], go: "why", fx: () => { if (!hostile) v.warm += 1; } },
       quiet: { lines: [{ who: "nar", t: "You say nothing. The clock on the wall says it for you." }, { who: "c", t: p.fear >= 30 || warm0 ? "‘…I mean, if there's something I can help with. Of course.’" : "‘Is that all? Can I go?’" }], go: "why", fx: () => { v.warm += p.fear >= 30 || warm0 ? 1 : -1; } },
       work: { lines: [{ who: "c", t: p.work ? "‘Work is work. The norm went up again. The machines didn't.’" : "‘I'm at home. My pension does the work.’" }, { who: "nar", t: "Something human in the voice. A small door, slightly open." }], go: "why", fx: () => { v.warm += 1; } },
-      hint: { lines: [{ who: "you", t: "‘One hears things. About all of us. Not that it matters today.’" }, { who: "c", t: "‘What things?’", tone: "shake" }, { who: "nar", t: `${N} goes pale and then very polite. Fear is a start. It is not trust.` }], go: "why", fx: () => { p.fear = (p.fear || 0) + 15; v.warm -= 1; v.pressed = 1; } },
-      why: { lines: [{ who: "c", t: lg === "open" ? "‘Why me? There are people in this building who'd love to talk to you.’" : "‘Forgive me. But why are you really here?’" }], opts: [
+      hint: { lines: [{ who: "you", t: "‘One hears things. About everyone. Not that it matters today.’" }, { who: "c", t: "‘What things?’", tone: "shake" }, { who: "nar", t: `${N} goes pale and then very polite. Fear is a start. It is not trust.` }], go: "why", fx: () => { p.fear = (p.fear || 0) + 15; v.warm -= 1; v.pressed = 1; } },
+      why: { lines: [{ who: "c", t: lg === "open" ? "‘Why me? There are people in this building who'd love to talk to you.’" : lg === "police" ? "‘Forgive me. The police usually come in twos.’" : "‘Forgive me. The Rat usually writes first.’" }], opts: [
         lg === "open" ? { t: "‘Because you are honest. We need honest people.’", go: "honest", fx: () => { v.warm += p.dis < 20 ? 1 : 0; } }
           : { t: `Stick to the story · ${cLie}%`, v: "luegen", go: lieOk ? "lie_ok" : "lie_no" },
         ...(lg !== "open" ? [{ t: "Tell the truth: who you are", go: "truth" }] : []),
         { t: "‘That's enough for today. Thank you.’", go: "bye" },
       ] },
-      honest: { lines: [{ who: "c", t: "‘Honest. Yes. I suppose I am.’" }, { who: "nar", t: `${N} likes the word. People always like that word.` }], go: "bye" },
-      lie_ok: { lines: [{ who: "c", t: "‘Of course. Forgive me. One gets suspicious.’" }, { who: "nar", t: "The pretext holds. You will have to drop it later, and that will cost something." }], go: "bye" },
-      lie_no: { lines: [{ who: "c", t: "‘The Rat des Stadtbezirks doesn't come in a leather jacket.’" }, { who: "nar", t: `${N} has understood. And ${she} knows you know it.` }], go: "bye", fx: () => { v.spook += 1; } },
+      honest: { lines: [{ who: "c", t: "‘Honest. Yes. I suppose I am.’" }, { who: "nar", t: `${N} likes the word.` }], go: "bye" },
+      lie_ok: { lines: [{ who: "c", t: "‘Of course. You'll want to write that down.’" }, { who: "nar", t: "The pretext holds. You will have to drop it later." }], go: "bye" },
+      lie_no: { lines: [{ who: "c", t: lg === "police" ? "‘The police don't ask these questions.’" : "‘The Rat sends a letter. With a stamp.’" }, { who: "nar", t: `${N} has understood. And ${she} knows you know it.` }], go: "bye", fx: () => { v.spook += 1; } },
       truth: { lines: [{ who: "you", t: "‘I am not from the Rat des Stadtbezirks.’" }, { who: "c", t: "‘No. I thought not.’", tone: "whisper" }, { who: "nar", t: "No pretext to drop later. The silence after it is the longest of the afternoon." }], go: "bye", fx: () => { v.legend = "open"; if (p.dis >= 20) v.spook += 1; } },
-      bye: { lines: [{ who: "c", t: v.spook ? "‘I'll be going, then.’" : "‘If that's all. Goodbye.’" }], end: "done" },
+      bye: { lines: [{ who: "c", t: v.spook ? "‘I'll be going, then.’" : "‘I'll see myself out. I know where the stairs are.’" }], end: "done" },
     },
   };
   // fx op knopen: toepassen bij het binnengaan via de opties die erheen gaan
@@ -223,9 +226,9 @@ function kontakt(v, p) {
 // ---------- stap 4: Werbung ----------
 // De hefboom kies je hier: een bekend geheim (druk), overtuiging, of wat ze willen (materieel).
 const LEV_OPEN = {
-  press: "‘We know about it. Nobody else needs to.’",
-  belief: "‘This is about peace. About the Republic. About people like you who keep it standing.’",
-  need: "‘You want something. We can help. That is how it works, between friends.’",
+  press: "‘It's a small thing. It would be a pity if it grew.’",
+  belief: "‘Someone has to know what is said in this street. Better someone decent.’",
+  need: "‘Things get arranged. It helps to be someone we know.’",
 };
 function werbung(v, p) {
   const N = p.fn, she = p.sex === "f" ? "she" : "he";
@@ -236,21 +239,21 @@ function werbung(v, p) {
   const ways = [
     ...levs.map(t => ({ k: "press", lev: t, t: `Put it on the table: ${lc(trLabel(t))}`, v: "drohen", c: pct(recruitChance(p, t)) })),
     { k: "belief", lev: "gunst", t: "Speak of duty, and of peace", c: pct(recruitChance(p, "gunst") + (p.dis < 12 ? 0.08 : 0)) },
-    { k: "need", lev: "gunst", t: `Speak of what ${she} wants: ${lc(NEEDS[want].split(",")[0])}`, c: pct(recruitChance(p, "gunst") + 0.1) },
+    { k: "need", lev: "gunst", t: `Speak of what ${she} wants: ${lc(needL(want))}`, c: pct(recruitChance(p, "gunst") + 0.1) },
   ].map(w => ({ ...w, ok: R() * 100 < w.c }));
-  const free3 = CODES.filter(c => !S.codes.includes(c)); const r = makeRng((S.seed || 1) + p.id.length * 31 + S.t);
+  const free3 = CODES.filter(c => !S.codes.includes(c) && c !== "Linde"); const r = makeRng((S.seed || 1) + p.id.length * 31 + S.t);
   const codes = []; while (codes.length < 3 && free3.length) codes.push(free3.splice(Math.floor(r() * free3.length), 1)[0]);
   const own = rand(["Erika", "Lilie", "Specht", "Märchen", "Holunder", "Schwalbe", "Sternchen", "Biber"].filter(c => !S.codes.includes(c))) || codes[0];
   const out = { how: null, lev: null, pledge: "write", code: codes[0] };
   const yes = {
     press: [{ who: "c", t: "‘And if I say no?’", tone: "shake" }, { who: "you", t: "‘Nobody is forcing you. You are free to go. Everything stays as it is.’" }, { who: "nar", t: `${N} hears exactly what ‘as it is’ means. ${she[0].toUpperCase() + she.slice(1)} picks up the pen.` }],
     belief: [{ who: "c", t: "‘I've always thought somebody ought to keep an eye on things. Somebody sensible.’" }, { who: "nar", t: "It is said as if it had been waiting for years to be said." }],
-    need: [{ who: "c", t: "‘You could really arrange that?’" }, { who: "you", t: "‘We arrange a great deal. Quietly.’" }, { who: "nar", t: `A small calculation behind the eyes. It comes out in your favour.` }],
+    need: [{ who: "c", t: "‘You could really arrange that?’" }, { who: "you", t: "‘We arrange a great deal. Quietly.’" }, { who: "nar", t: `A small calculation behind the eyes.` }],
   };
   const no = {
     press: [{ who: "c", t: "‘Then tell them. Tell everyone. I'm not signing anything.’", tone: "cut" }, { who: "nar", t: "Some people, pushed against a wall, turn round. You had not expected it of this one." }],
     belief: [{ who: "c", t: "‘I keep my own eyes on my own things. That's enough for me.’" }, { who: "nar", t: "Polite, final, almost kind. The door is held open for you." }],
-    need: [{ who: "c", t: "‘So that's the price. No. Thank you.’" }, { who: "nar", t: `${N} looks at you the way one looks at a salesman at the door.` }],
+    need: [{ who: "c", t: "‘So that's the price. No. Thank you.’" }, { who: "nar", t: `${N} looks at you as one looks at a man selling brushes at the door.` }],
   };
   const T = {
     cast: { c: { n: p.name, fig: figOf(p) } },
@@ -262,19 +265,19 @@ function werbung(v, p) {
         ...(v.legend !== "open" ? [{ who: "you", t: "‘No. The Ministry for State Security. Sit down. Nobody is in trouble.’" }] : []),
         { who: "nar", t: v.warm >= 1 ? `${N} sits. Leans forward a little.` : v.spook ? `${N} sits on the edge of the chair, coat still on.` : `${N} sits. Hands in the lap.` },
       ], opts: ways.map((w, i) => ({ t: `${w.t} · ${w.c}%`, v: w.v, go: (w.ok ? "y_" : "n_") + w.k, fx: () => { out.how = w.k; out.lev = w.lev; out.ok = w.ok; }, say: LEV_OPEN[w.k] })) },
-      ...Object.fromEntries(Object.keys(yes).map(k => ["y_" + k, { lines: yes[k], go: "pledge" }])),
+      ...Object.fromEntries(Object.keys(yes).map(k => ["y_" + k, { lines: yes[k], go: "code" }])),
       ...Object.fromEntries(Object.keys(no).map(k => ["n_" + k, { lines: no[k], end: "refused" }])),
-      pledge: { lines: [{ who: "nar", t: "A sheet of paper, a pen. Usually they write it themselves, in their own hand, from your dictation: I declare that I will voluntarily…" }], opts: [
-        { t: "Dictate it. Their own hand, their own signature.", go: "code", fx: () => { out.pledge = "write"; } },
-        { t: "A handshake will do.", go: "hand", fx: () => { out.pledge = "hand"; } },
-      ] },
-      hand: { lines: [{ who: "c", t: "‘No paper?’" }, { who: "you", t: "‘Your word is enough.’" }, { who: "nar", t: "It is allowed. A handshake binds less, and leaves no page anybody could find. In the file it will say: verbal commitment." }], go: "code" },
       code: { lines: [{ who: "you", t: "‘You will need a name. For the reports. Nobody will know it is you.’" }], opts: [
-        ...codes.map(c => ({ t: `„${c}“`, go: "sign", fx: () => { out.code = c; } })),
+        ...codes.map(c => ({ t: `„${c}“`, go: "pledge", fx: () => { out.code = c; } })),
         { t: "Let them choose", go: "own", fx: () => { out.code = own; } },
       ] },
-      own: { lines: [{ who: "c", t: `‘„${own}“. Can it be „${own}“?’` }, { who: "nar", t: "People choose the strangest things. A dead aunt, a dog, a flower from the allotment. It goes into the file without comment." }], go: "sign" },
-      sign: { lines: [{ who: "nar", t: "The signature, or the hand. Then the rules: tell nobody, not your spouse, not your priest. The next meeting. A telephone number that is not a telephone number." }, { who: "c", t: "‘And now?’" }, { who: "you", t: "‘Now you go home. And keep your eyes open.’" }], end: "signed" },
+      own: { lines: [{ who: "c", t: `‘„${own}“. Can it be „${own}“?’` }, { who: "nar", t: "People choose strange names. A dead aunt. A dog. It goes into the file without comment." }], go: "pledge" },
+      pledge: { lines: [{ who: "nar", t: "A sheet, a pen. Their own hand, from your dictation: I, the undersigned, declare… Signed with the new name." }], opts: [
+        { t: "Dictate it. Their own hand, the codename underneath.", go: "sign", fx: () => { out.pledge = "write"; } },
+        { t: "A handshake will do.", go: "hand", fx: () => { out.pledge = "hand"; } },
+      ] },
+      hand: { lines: [{ who: "c", t: "‘No paper?’" }, { who: "you", t: "‘Your word is enough.’" }, { who: "nar", t: "Allowed, rarely. A handshake leaves no page anyone could find. The file says: verbal commitment." }], go: "sign" },
+      sign: { lines: [{ who: "nar", t: "The signature, or the hand. Then the rules: tell nobody, not even your priest." }, { who: "nar", t: "The next meeting. A telephone number that is not a telephone number." }, { who: "c", t: "‘And now?’" }, { who: "you", t: "‘Now you go home. And keep your eyes open.’" }], end: "signed" },
     },
   };
   let fin = false;
@@ -293,7 +296,7 @@ function signed(v, p, out, want) {
   const cost = out.how === "press" ? 5 + (TRAITS[out.lev] ? TRAITS[out.lev].lev || 1 : 1) * 2 : 3;
   const e = { c: -cost, g: 3 }; applyE(e); gainXP(XP.recruit);
   done(v);
-  modal(`<div class="kicker">IM-Vorlauf · Werbung</div><h1>${esc(p.cat)} „${esc(p.code)}“</h1><div class="result">${esc(p.name)} ${out.pledge === "write" ? "signs the Verpflichtungserklärung" : "shakes your hand. Verbal commitment"}. Codename: <b>„${esc(p.code)}“</b>. ${p.cat === "GI" ? "Geheimer Informator" : "Inoffizieller Mitarbeiter"}.\n\nThe first Treff is in the calendar. ${chips(e)}</div><button class="next" id="nx">Close the Vorlauf</button>`, m => { m.querySelector("#nx").onclick = closeModal; });
+  modal(`<div class="kicker">${VLN()} · Werbung</div><h1>${esc(p.cat)} „${esc(p.code)}“</h1><div class="result">${esc(p.name)} ${out.pledge === "write" ? "signs the Verpflichtungserklärung" : "shakes your hand. Verbal commitment"}. Codename: <b>„${esc(p.code)}“</b>. ${p.cat === "GI" ? "Geheimer Informator" : "IM zur Sicherung (IMS)"}.\n\nThe first Treff is in the calendar. ${chips(e)}</div><button class="next" id="nx">Close the Vorlauf</button>`, m => { m.querySelector("#nx").onclick = closeModal; });
 }
 function refused(v, p, out) {
   close(v, "refused");
@@ -302,7 +305,7 @@ function refused(v, p, out) {
   const e = { c: out.how === "press" ? -4 : -2, o: tells ? 3 : 1, d: tells ? 3 : 0, bu: tells ? -4 : 0 };
   applyE(e);
   done(v);
-  modal(`<div class="kicker">IM-Vorlauf · Werbung</div><h1>Refused</h1><div class="result">${esc(p.name)} does not sign. The Vorlauf goes back to the registry with a note: <i>not suitable at present</i>.${tells ? `\n\nWorse: ${esc(pron(p))} talks. By the weekend half the building knows that the Ministry asked.` : `\n\n${esc(p.fn)} will keep quiet. Probably. Most people do, out of shame.`} ${chips(e)}</div><button class="next" id="nx">Close the file</button>`, m => { m.querySelector("#nx").onclick = closeModal; });
+  modal(`<div class="kicker">${VLN()} · Werbung</div><h1>Refused</h1><div class="result">${esc(p.name)} does not sign. The Vorlauf goes back to the registry with a note: <i>not suitable at present</i>.${tells ? `\n\nWorse: ${esc(pron(p))} talks. By the weekend half the building knows that the Ministry asked.` : `\n\n${esc(p.fn)} will keep quiet. Probably.`} ${chips(e)}</div><button class="next" id="nx">Close the file</button>`, m => { m.querySelector("#nx").onclick = closeModal; });
 }
 // de kandidaat praat erover: buren horen het, jouw IM's in hetzelfde huis worden zichtbaarder (X2c: risico)
 function told(p, when, ch = 0.4) {
@@ -317,7 +320,7 @@ function told(p, when, ch = 0.4) {
 // ---------- Network-tab ----------
 function vlHTML() {
   const list = vlOpen(); if (!list.length) return "";
-  return `<div class="kicker dbsec">IM-Vorläufe · ${list.length} of ${VL_MAX}</div><ul class="aufb">${list.map(v => { const p = P(v.pid); return p ? `<li><b>${esc(p.name)}</b> · ${esc(ST_L[v.st])}${v.st === "auf" ? ` (${akN(v)}/2)` : ""} · ${esc(when(v))}</li>` : ""; }).join("")}</ul>`;
+  return `<div class="kicker dbsec">Vorläufe · ${list.length} of ${VL_MAX}</div><ul class="aufb">${list.map(v => { const p = P(v.pid); return p ? `<li><b>${esc(p.name)}</b> · ${esc(ST_L[v.st])}${v.st === "auf" ? ` (${akN(v)}/2)` : ""} · ${esc(when(v))}</li>` : ""; }).join("")}</ul>`;
 }
 
-export { VL_MAX, schedule as vlSchedule, busySet as vlBusy, vlOf, vlOpen, vlCanOpen, vlWhy, vlStart, vlItems, vlRow, vlGo, vlMonth, vlSweep, vlHTML, when as vlWhen };
+export { VLN, VL_MAX, schedule as vlSchedule, busySet as vlBusy, vlOf, vlOpen, vlCanOpen, vlWhy, vlStart, vlItems, vlRow, vlGo, vlMonth, vlSweep, vlHTML, when as vlWhen };

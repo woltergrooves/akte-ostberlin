@@ -31,7 +31,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-B5` = in `main` (10 dec, LIVE, `main` 3ac666e, Vercel READY): B5a.
 - `fase-B5b` = in `main` (10 dec, LIVE, `main` 07306f3, Vercel READY).
 - `fase-B5c` = in `main` (10 dec, LIVE, `main` fd9c498, Vercel READY): B5c + B5d.
-- `fase-X2` = X2-opzet + besluiten + **X2a gebouwd** (10 dec), NIET in `main`.
+- `fase-X2`: **X2a in `main`** (13 dec, LIVE, `main` e7d2467, Vercel READY). **X2b gebouwd** op `fase-X2` (13 dec), NIET in `main`.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -280,15 +280,21 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Besluiten Sam**: max 5 IM's · Treff = gesprek + kort verslag · één vast IM met boog per Akte · opbranden = echt verlies.
 - Bestaande basis: `makeIM`/`imReports` (`state.js`/`turn.js`), `treffView` (`interior.js`, vervalt), `ACT.recruit` + `recruitChance` (`rules.js`), `NEEDS` (`data.js`).
 
-## X2a · Treffs op de kalender (10 dec, branch `fase-X2`, NIET in `main`)
+## X2a · Treffs op de kalender (LIVE 13 dec, `main` e7d2467)
 - Volledig in `X2-OPZET.md` → *Stand X2a*. Kort: `js/net.js` (planning `netMonth`/`planTreffs`/`netJoin`, gemist `netSweep`, Treff `treffGo` → scène → gesprek → Treffbericht, tab `netView`), `S.net`, IM-velden `cat/place/every/risk/rel/hist/since`. Dagplan-item `k: "treff"` (`planItems`, `planRowTreff`); Treff gaat voor op zijn dagdeel. Met de klok komen IM-berichten alleen op de Treff (`imReportOne` in `turn.js`). `imCap()` = min(rang, 5). `SAVE_V` 4. `treffView` weg (KW-tafel toont het netwerk).
 - Test: `CH=2 node tools/bot/net.mjs [pad] [as|more|out]` (alles OK, geen fouten). Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1`: Akte II (6 beurten) helemaal door, geen fouten; Akte I met `IMS=3` (nieuw: maakt 3 IM's bij de start) helemaal door, Treffs gehouden in elke maand, geen fouten.
 - Historicus-pass gedaan en verwerkt (motief Westgeld → Intershop, woningafdeling Rat des Stadtbezirks, opnemen = Kessler's gewoonte, bank/café riskanter); bron in `BRONNEN.md`. Nog geen dialoog/redacteur-ronde op de Treff-teksten (doen in X2b/X2d).
+
+## X2b · werven als Vorgang (13 dec, branch `fase-X2`, NIET in `main`)
+- Volledig in `X2-OPZET.md` → *Stand X2b*. Kort: `js/vorlauf.js`; persoonskaart *Open a Vorlauf* (GI-Vorlauf in Akte I, IM-Vorlauf daarna; max 2) → Aufklärung (2 van 4: Abteilung XII, ABV, Kaderakte, observatie) → Kontaktgespräch (legende Rat des Stadtbezirks / Volkspolizei / open) → Werbung in KW „Linde“ (hefboom, decknaam, schriftelijk of handdruk). Afspraken als dagplan-item `k: "vl"` naast de Treffs. Geen saveversie nodig (`S.net.vl` lui).
+- Test: `CH=1|2|3 node tools/bot/vl.mjs [0|1|2] [housing|police|open]` (geen fouten); `net.mjs`; bot Akte I en II `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1 IMS=2` zonder fouten. `sync.sh` exporteert nu ook `vl`.
+- Writers' room (dialoog, redacteur) + historicus verwerkt; bronnen in `BRONNEN.md`. `net.js` `needL()`: geen Intershop in 1961.
+- Let op: een gesprek dat niet zelf een nieuw modal opent, moet in `done` `closeModal()` doen (anders klikt `#nx` het einde nog eens en loopt `done` dubbel).
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
 3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a + B5b LIVE**, **B5c + B5d LIVE**. B5 klaar.
-4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **X2a gebouwd** op `fase-X2` (wacht op akkoord Sam voor `main`). **VOLGENDE FASE: X2b** (werven als Vorgang: kandidaat → Aufklärung → Kontaktgespräch → Werbung, met writers' room + historicus).
+4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **X2a LIVE** (13 dec). **X2b gebouwd** op `fase-X2` (wacht op akkoord Sam voor `main`). **VOLGENDE FASE: X2c** (risico, controle, ontmaskering, afschakelen: gevolgen voor `risk`/`inflated`/`rel`, opbranden = echt verlies, met writers' room + historicus).
 5. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

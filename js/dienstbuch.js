@@ -183,7 +183,7 @@ function freeItems() {
   if (S.case && S.mk > 0) o.push({ t: "Case: find the culprit", s: `${S.case.turns} turn${S.case.turns > 1 ? "s" : ""} left.`, go: () => openDienstbuch("akten", "case") });
   if (S.mk > 0) {
     const lev = S.people.find(p => p.status === "vrij" && !p.family && !p.secretIM && Object.keys(p.known).some(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker"));
-    if (lev && !vlOf(lev) && imCount() < Math.min(imCap(), S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: clockOn() ? `A candidate. Open an IM-Vorlauf (${imCount()}/${S.quota.ims} IMs).` : `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
+    if (lev && !vlOf(lev) && imCount() < Math.min(imCap(), S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: clockOn() ? `A candidate. Open a Vorlauf (${imCount()}/${S.quota.ims} IMs).` : `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
     const arr = S.people.find(p => p.status === "vrij" && !p.family && evidence(p) && p.dis >= 30);
     if (arr && S.mk >= 2 && S.res < S.quota.res) o.push({ t: `Evidence against ${arr.name}`, s: "An arrest counts as a result. Or let it go.", go: () => sheet(e => personView(e, arr)) });
     o.push({ t: `${S.mk} manpower left`, s: "Observe someone in the district you don't know yet.", go: () => { closeSheet(); setMode("district"); } });
