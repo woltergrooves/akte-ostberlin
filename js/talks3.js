@@ -857,6 +857,9 @@ export const TALKS3 = {
         lines: [
           { who: "nar", t: "Schönhauser Allee. Candles along the church railings. Helmets at the corner." },
           { who: "nar", t: "Men in identical anoraks, each pretending not to know the others. You know them all." },
+          { who: "nar", t: "By the lorries, faces you stamped at four o'clock: {L}.", if: S => ((S.tunnel?.list89?.took) || []).some(x => x !== "Jens"),
+            nr9: { p: "you", k: "list89b", t: "1989. 7 October. At the church, the names from your cards, in person." } },
+          { who: "nar", t: "Fuchs wrote ‘with candle’. He was right about the candle.", if: S => S.tunnel?.list89?.jens === "watch" },
           { who: "nar", t: "{N} is on the church steps, a candle in a jam jar. {N} sees you, and says nothing.",
             if: S => kidOf(S) !== "peterW",
             nr9: { p: "child", k: "candles", t: "1989. {N} on the steps of the Gethsemanekirche, with a candle. Saw you." } },

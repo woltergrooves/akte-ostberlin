@@ -14,6 +14,7 @@ import { auftragOpen, mainPending, monthReport, qRunAuto, questOnChoice } from "
 import { $, A, Bd, imCap, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
 import { interlude, mgUI, startTurn } from "./turn.js";
 import { talk } from "./talk.js";
+import { listDesk } from "./list89.js";
 import { sceneFor, stage } from "./scene.js";
 import { TALKS as T0 } from "./talks.js";
 import { TALKS1 } from "./talks1.js";
@@ -150,7 +151,7 @@ function openEvent(q) {
   const { text, short, choices } = evView(e, q);
   // D1: een gesprek in plaats van het kaartje; het eind kiest de keuze (key), de opties onderweg tellen bij de gevolgen op
   // B2: {N} (het kind), {D} (de dode), {R} (rang) voor gesprekken vanaf Akte II
-  if (e.talk && TALKS[e.talk] && S.ch > 1) { const k = KID[kidOf(S)]; q.ctx = { N: k && k.N, D: (S.tunnel || {}).dead, R: rank().id, ...(q.ctx || {}) }; }
+  if (e.talk && TALKS[e.talk] && S.ch > 1) { const k = KID[kidOf(S)]; q.ctx = { N: k && k.N, D: (S.tunnel || {}).dead, R: rank().id, L: listNames(S), ...(q.ctx || {}) }; }
   // B1c: eerst naar de plek van het gesprek
   if (e.talk && TALKS[e.talk]) return stage(sceneFor(e, q), () => S.queue.includes(q) && talk(TALKS[e.talk], { ctx: q.ctx, done: (key, sum, said, en) => {
     // N9: geen keuze met deze key in het kaartje → de keuze komt uit `ends` van het script (gevolgen zitten al in sum)
@@ -193,11 +194,14 @@ function showChoice(q, c, e) {
     m => m.querySelector("#nx").onclick = () => { closeModal();
       const go = () => { if (c.end && c.flag === "fled") return finish("overgelopen");
         // B4: 9 november is niet meer het einde: daarna de rest van de maand, dan het tussenstuk naar de epiloog (1992)
+        if (c.desk === "list89") return listDesk(() => { save(); refresh(); if (qRunAuto()) return; if (!checkOver()) nextPending(); });   // Q3a
         if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => endTurn()); if (c.end) return endTurn(); if (qRunAuto()) return; if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
       // fase 4: 9 november, de Muur gaat open
       if (e.id === "muur" && !S.flags._mauerFilm) { S.flags._mauerFilm = true; save(); return world.cinematic("mauer", { caption: "<b>9 November 1989 · 23:30</b>Bornholmer Straße. The barrier goes up." }, go); }
       go(); }, { lock: true, kind: h.k });
 }
+// Q3a: wie van jouw lijst je bij de kerk ziet (hoogstens twee namen)
+function listNames(S) { const t = ((S.tunnel || {}).list89 || {}).took || []; const n = t.filter(x => x !== "Jens"); const w = ["", "one other", "two others", "three others", "four others", "five others", "six others"][n.length - 2] || `${n.length - 2} others`; return n.length > 2 ? `${n[0]}, ${n[1]} and ${w}` : n.join(" and "); }
 // ---------- november 1989: welke dossiers vernietig je? ----------
 function shredPicker(mode, done) {
   const files = S.people.filter(p => !p.secretIM && p.pages >= 8).sort((a, b) => b.pages - a.pages).slice(0, 8);

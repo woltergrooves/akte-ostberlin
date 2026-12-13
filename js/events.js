@@ -1,4 +1,5 @@
 // ===================== STORY: fixed and conditional events (English) =====================
+import { listByOthers } from "./list89.js";
 import { TURNS } from "./data.js";
 import { clue } from "./quest.js";
 const free = q => q.status === "vrij" || q.status === "zersetzt";
@@ -470,11 +471,11 @@ export const STORY = {
   }],
   "1989-okt": [{
     id: "zeven", tease: "On the radio: Gorbachev lands in East Berlin tomorrow. In the corridor, nobody is laughing.", via: "telefoon", title: "Forty years of the GDR", who: "Major Kessler — tense",
-    text: "‘Gorbachev is in town. At the Palast der Republik they are chanting his name. Tonight we move in at the Gethsemanekirche. You choose who from your district gets picked up.’",
+    text: "‘Gorbachev is at the Palast der Republik. They are chanting his name. Tonight there will be a crowd at the Gethsemanekirche, and the Bezirksverwaltung wants names from your district. For Zuführung. Fuchs collects the list at five.’\n\nIt is four o'clock. On your desk, a stack of index cards.",
     choices: [
-      { t: "Make a long list", d: "Everyone in your files.", e: { g: 10, c: -15, o: 8 }, fx: (S, A) => A.people().filter(p => p.status === "vrij" && p.pages >= 15).forEach(p => { A.log(p.id, "Arrested on 7 October 1989"); A.pages(p.id, 10); }), r: "Hundreds of people are picked up that night. Some are beaten. The pictures go round the world." },
-      { t: "Make a short list", d: "Only the ‘ringleaders’.", e: { g: 3, c: -4, o: 4 }, r: "You choose as few names as you can. It helps a little. Not enough." },
-      { t: "Refuse", d: "‘I won't do this, Genosse Major.’", e: { g: -25, c: 15, d: 20 }, flag: "refuse", r: "Silence. Kessler only says: ‘Go home.’ Two days later 70,000 people march in Leipzig. Nobody shoots." },
+      { t: "Do the list", d: "Index cards. One hour.", e: {}, desk: "list89", r: "Fuchs has put the cards in order of thickness. Next to them, a fresh stamp pad. The clock is where you can see it." },
+      { t: "Pocket the cards", d: "No cards, no list.", e: { g: -10, c: 10, d: 25 }, flag: "cardsHome89", fx: () => listByOthers("home"), r: "The stack goes into your briefcase, under the sandwiches. At five Fuchs finds an empty desk and a fresh stamp pad. At ten past he is on the phone to the Bezirksverwaltung, spelling your name." },
+      { t: "Refuse", d: "‘I won't do this, Genosse Major.’", e: { g: -25, c: 15, d: 20 }, flag: "refuse", fx: () => listByOthers("fuchs"), r: "Silence. Kessler only says: ‘Go home.’ At five Fuchs does the list at your desk, without sitting down. Same stamp every time. Two days later 70,000 people march in Leipzig. Nobody shoots." },
     ]
   }],
   "1989-nov4": [{
