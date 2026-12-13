@@ -28,16 +28,16 @@ const CAST = {
     ch: 2, code: "Korken", cat: "IMS", since: 1974, fn: "Uwe", ln: "Hanke", sex: "m", by: 1946, home: "dimi", work: "cafe",
     jobs: { 2: "barman, Café Mosaik", 3: "barman, Café Mosaik" }, traits: ["zwart"],
     need: "kaffee", place: "linde", every: 21, loyal: 40, honesty: 55,
-    beats: [["1976-apr", "korken0"], ["1976-nov", "korken1"], ["1977-aug", "korken2"]],
+    beats: [["1976-apr", "korken0"], ["1976-nov", "korken1"], ["1977-okt", "korken2"]],
     hand: "Kessler hands you a thin file: IMS „Korken“, Uwe Hanke, barman at Café Mosaik. Since 1974. ‘I recruited him myself. I never had time for artists.’",
     greet: null,
   },
   heider: {
-    ch: 3, code: "Lenz", cat: "IMB", since: 1981, fn: "Ralf", ln: "Heider", sex: "m", by: 1957, home: "greif", work: "cafe",
+    ch: 3, code: "Lenz", cat: "IMB", since: 1982, fn: "Ralf", ln: "Heider", sex: "m", by: 1957, home: "greif", work: "cafe",
     jobs: { 3: "poet; stoker by day" }, traits: ["samizdat"],
     need: "print", needT: "a book with a publisher in the GDR", place: "linde", every: 21, loyal: 40, honesty: 60,
     beats: [["1983-mrt", "lenz0"], ["1987-nov", "lenz1"], ["1989-sep", "lenz2"]],
-    hand: "A file from Hauptabteilung XX, now the Kreisdienststelle's: IMB „Lenz“, Ralf Heider, poet, stoker by day. Since 1981. Kessler: ‘He rhymes. Don't let it go to your head.’",
+    hand: "A file from Abteilung XX of the Bezirksverwaltung, lent to the Kreisdienststelle: IMB „Lenz“, Ralf Heider, poet, stoker by day. Since 1982. Kessler: ‘He rhymes. Don't let it go to your head.’",
     greet: ["The anthology is ‘under consideration’. It has been under consideration since 1981.", "I heated a school all week. Forty tonnes of brown coal. Then I wrote. Then I came here."],
   },
 };
@@ -102,7 +102,7 @@ const JUMP = {
       : f.schereLie ? { stay: false, y: 1963, l: "The PGH took her chairs in 1963. She never came to a Treff again. The file says: ‘contact broken off by the IM’." }
       : f.schereNo ? { stay: false, y: 1964, l: "Joined the PGH in 1963 and asked to be released. Closed in 1964: ‘no longer suitable’. She still cuts hair, in somebody else's salon." }
       : null,
-    3: () => ({ stay: false, y: 1979, l: "Retired in 1979. Her last report: who in the cooperative used the good scissors. The file was put on a shelf." }),
+    3: f => ({ stay: false, y: 1979, l: f.scherePromise ? "Closed the salon and retired in 1979. Her last report: which customers would miss her. The file was put on a shelf." : "Retired in 1979. Her last report: who in the cooperative used the good scissors. The file was put on a shelf." }),
   },
   hanke: {
     3: (f, p) => f.korkenJacobs || (p.loyal || 0) >= 50 ? { stay: true, l: `Still IMS „Korken“, behind the same bar. ${RE_79.replace(/^r/, "R")}. The poets at table four were not born when he started.` }
@@ -141,7 +141,7 @@ const FATE92 = {
   wendland: f => [
     "Died in 1986. The salon is a boutique now, with jeans in the window.",
     f.schereBook ? "Her appointment books went into the files of the customers she crossed. This year some of them read them. The crosses needed no explanation." : "Her typed reports are in the files of the customers she named. This year some of them read them. The spelling is perfect.",
-    f.schereName ? "One reader was a woman who was a girl in 1962. Her young man spent his service in Schwedt. Now she knows whose scissors." : f.schereKept ? "One page is missing from 1962, cut close to the spine. Nobody has asked about it." : "",
+    f.schereName ? "One reader was a woman who was a girl in 1962. Her young man was sent north to a punishment unit. Now she knows whose scissors." : f.schereKept ? "One page is missing from 1962, cut close to the spine. Nobody has asked about it." : "",
   ],
   hanke: f => [
     f.korkenAll ? "Jochen Kranz read his file in the spring: a beer mat, twelve names, his own in a different pencil. He went to Café Mosaik to pay back the sixty marks. It had been sold." : f.korkenStrike ? "Eleven people read about a Friday in 1976. Jochen Kranz did not: he is not in it. He still owes Hanke twenty marks." : "The regulars of 1976 read their files this spring. Their drinks are in it, table by table.",
@@ -149,9 +149,9 @@ const FATE92 = {
     "Hanke has his own bar in Friedrichshain now. Over the taps hangs a cork on a string. Nobody asks.",
   ],
   heider: f => [
-    f.lenzSign ? "His friends read their files from January. He signed with them in 1989. He wrote for you from 1981." : f.lenzStop ? "Switched off in September 1989, by you, ‘no longer required’. Exposed in March anyway. The file was closed, not destroyed." : "He signed the Neues Forum list in 1989, or he didn't. In March his friends found out it no longer mattered.",
+    f.lenzSign ? "His friends read their files from January. He signed with them in 1989. He wrote for you from 1982." : f.lenzStop ? "Switched off in September 1989, by you, ‘no longer required’. Exposed in March anyway. The file was closed, not destroyed." : "He signed the Neues Forum list in 1989, or he didn't. In March his friends found out it no longer mattered.",
     f.lenzRead ? "Thirty-one of his poems are in the file, with an officer's initials in the margin. Yours." : "",
-    "A West German publisher printed his collected poems this autumn. The reviews were about something else.",
+    "A small press in Hamburg printed his poems this autumn. The reviews were about something else.",
   ],
 };
 const END92 = { stopped: "Stopped", off: "Switched off", burned: "Exposed", handed: "Handed to Hauptabteilung II", dissolved: "Switched off in December 1989", dropped: "Dropped" };
@@ -160,7 +160,7 @@ function fateGeneric(p, i) {
   const k = p.imEnd && p.imEnd.k;
   if (k === "burned") return `The house knew already. In ${MON[i % 6]} it got it in writing.`;
   if (tg) return `${tg.name} read ${tg.sex === "f" ? "her" : "his"} file in ${MON[i % 6]}. „${p.exIM || p.code}“ on page after page. It took two weeks to put a name to „${p.exIM || p.code}“.`;
-  return (i % 2) ? "Nobody has asked for those pages yet. They are on a shelf at the Gauck authority, between other people's." : "Moved away in 1990. The file stayed.";
+  return (i % 2) ? "Nobody has asked for those pages yet. They are on a shelf at the Stasi records authority, between other people's." : "Moved away in 1990. The file stayed.";
 }
 function files92() {
   const ids = (S.net && S.net.ever) || [];

@@ -83,7 +83,7 @@ export const TALKSX2 = {
       },
       page2: {
         lines: [
-          { who: "im", t: "Her young man is at the border. He told her they left the boy lying there an hour." },
+          { who: "im", t: "Her young man is at the border. He told her they left the boy lying there nearly an hour." },
           { who: "im", t: "She told me under the dryer. Crying. I'm not giving you a girl for crying." },
         ],
         opts: [
@@ -108,7 +108,7 @@ export const TALKSX2 = {
           { who: "nar", t: "No book tonight. A letter, on Rat des Stadtbezirks paper, folded into four." },
           { who: "im", t: "The PGH ‘Modische Linie’ would welcome my three chairs. And my two driers." },
           { who: "im", t: "Welcome. As if the chairs had applied." },
-          { who: "im", if: S => fl(S, "schereName"), t: "I gave you the girl's young man. I have been told he is in Schwedt now. I gave you that." },
+          { who: "im", if: S => fl(S, "schereName"), t: "I gave you the girl's young man. He was sent north, to a punishment unit. I gave you that." },
           { who: "im", if: S => fl(S, "schereKept") && !fl(S, "schereName"), t: "You let me keep a page once. I'm asking for the rest of the book." },
           { who: "im", t: "Five years of crosses. Grabe said the salon stays mine. Say it as well." },
         ],
@@ -167,7 +167,7 @@ export const TALKSX2 = {
       in: {
         lines: [
           { who: "nar", t: "Hanke puts a beer mat on the table. Pencil on both sides, small capitals." },
-          { who: "im", t: "Friday, after the West news. They sang. Quietly, but all the verses." },
+          { who: "im", t: "Friday night, after the late West news. They sang. Quietly, but all the verses." },
           { who: "im", t: "Twelve names. The ones who knew the words." },
           { who: "nar", t: "The twelfth name is in a different pencil, pressed harder: ‘Jochen Kranz, painter’." },
         ],

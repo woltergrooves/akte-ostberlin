@@ -46,7 +46,7 @@ console.log(JSON.stringify(L.filter(x => /Wendland|Hanke/.test(x[0]))));
 p = await imOf("wendland"); console.log("wendland", JSON.stringify(p));
 ok(p.st === "im" ? p.cat === "IMS" : !!p.end, "Wendland: doorgegaan als IMS of gestopt met imEnd");
 let h = await imOf("hanke"); console.log(JSON.stringify(h)); ok(h && h.st === "im" && h.cat === "IMS", "Akte II: IMS „Korken“ overgedragen");
-for (const [m, tag] of [["1976-apr", "korken0"], ["1976-nov", "korken1"], ["1977-aug", "korken2"]]) { if (m !== "1976-apr") await goMonth(m); await treff("hanke", tag); }
+for (const [m, tag] of [["1976-apr", "korken0"], ["1976-nov", "korken1"], ["1977-okt", "korken2"]]) { if (m !== "1976-apr") await goMonth(m); await treff("hanke", tag); }
 h = await imOf("hanke"); console.log(JSON.stringify(h), await flags()); ok(h.arc.b === 3, "drie beats Akte II gespeeld");
 // sprong naar Akte III
 L = await pg.evaluate(() => { const S = __akg.S; S.t = window.__T.findIndex(x => x.key === "1977-okt"); const l = __akg.enterChapter(3); __akg.startTurn(); __akg.closeModal(); return l; });
