@@ -17,6 +17,7 @@ import { bar10, closeModal, closeSheet, modal, refresh, rerender, toast } from "
 import { sfx } from "./audio.js";
 import { imReportOne } from "./turn.js";
 import { vlHTML, vlItems, vlMonth, vlRow } from "./vorlauf.js";
+import { arcBeat, arcDone, castGreet, castMonth, catFor as catT, everAdd, files92HTML, needText } from "./netcast.js";
 import { bindCtl, checkSweep, confrontNodes, ctlRows, exHTML, noteAssign, offNode, offOpt, riskLine, riskTick, seenRoll, treffEnd } from "./netctl.js";
 
 // ---------- plekken ----------
@@ -28,11 +29,11 @@ const PLACE = {
 };
 const placeOf = k => PLACE[k] || PLACE.linde;
 // X2b: wat een IM wil, per tijdvak (de Intershop bestaat pas vanaf 1962)
-const needL = k => k === "dm" && turn() && turn().ch === 1 ? "West marks" : (NEEDS[k] || "nothing you know of").split(",")[0];
+const needL = k => k === "dm" && turn() && turn().ch === 1 ? "West marks" : (NEEDS[k] || needText(k) || "nothing you know of").split(",")[0];
 
 // ---------- categorie per tijdvak (historicus controleert in X2d) ----------
 // Akte I: GI (Geheimer Informator, tot 1968). Na Richtlinie 1/68 en 1/79: IMS (Sicherung van een terrein); IMB volgt in X2c.
-const catFor = t => { const T = TURNS[t]; return !T || T.ch === 1 ? "GI" : "IMS"; };
+const catFor = catT;   // X2d: netcast.js
 const label = im => `${im.cat || catFor(S.t)} „${im.code}“`;
 
 // figuur voor het portret en de scène
@@ -92,14 +93,16 @@ function planTreffs(s, ims) {
 function netMonth() {
   const net = netEnsure(); if (!net) return;
   net.treffs.filter(x => !x.st).forEach(x => missTreff(x));
-  S.people.filter(p => p.status === "im").forEach(im => { if (im.cat !== "IMB" || turn().ch !== 3) im.cat = catFor(S.t); });   // nieuwe Akte, nieuwe categorie (X2d: geschiedenis)
+  // X2d: de categorie verandert bij de sprong (netcast.js imCarry), niet elke maand
+  S.people.filter(p => p.status === "im" && !p.cat).forEach(im => { im.cat = catFor(S.t); });
+  castMonth();   // X2d: Kessler draagt het vaste IM van deze Akte over
   checkSweep(true); riskTick();   // X2c: controles van vorige maand, risico-tik (waarschuwing of opgebrand)
   net.treffs = []; net.m = {};
   planTreffs(S);
   vlMonth();   // X2b: open Vorläufe krijgen een afspraak in de nieuwe maand
 }
 // een nieuw IM halverwege de maand krijgt meteen een eerste Treff
-function netJoin(im) { if (!S || !S.days) return; netEnsure(); initIM(im, S); if (clockOn() && !S.net.treffs.some(x => x.im === im.id && !x.st)) planTreffs(S, [im]); }
+function netJoin(im) { if (!S) return; netEnsure(); everAdd(im); if (!S.days) return; initIM(im, S); if (clockOn() && !S.net.treffs.some(x => x.im === im.id && !x.st)) planTreffs(S, [im]); }
 
 // ---------- gemist ----------
 function missTreff(tr) {
@@ -164,6 +167,7 @@ const BYE = {
 };
 
 function runTreff(tr, im) {
+  const arc = arcBeat(im); if (arc && arc.script) return runArc(tr, im, arc);   // X2d: vast IM, eigen gesprek
   const pl = placeOf(tr.place), N = im.fn, ix = (im.id.charCodeAt(1) || 0) % 2;
   const rep = imReportOne(im);
   const item = { dm: "dm", kaffee: "kaffee" }[im.need], have = item ? S.inv[item] || 0 : 0;
@@ -201,7 +205,7 @@ function runTreff(tr, im) {
     cast: { im: { n: `${im.name} · ${label(im)}`, fig: figOf(im) } },
     start: "open",
     nodes: {
-      open: { lines: [{ who: "nar", t: pl.nar }, ...(seen ? [{ who: "nar", t: seen }] : []), ...(worry ? [{ who: "im", t: worry }] : []), ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: (g => typeof g === "function" ? g() : g)((GREET[im.need] || GREET.silence)[ix]) }], go: "rep" },
+      open: { lines: [{ who: "nar", t: pl.nar }, ...(seen ? [{ who: "nar", t: seen }] : []), ...(worry ? [{ who: "im", t: worry }] : []), ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: castGreet(im) ? `‘${castGreet(im)}’` : (g => typeof g === "function" ? g() : g)((GREET[im.need] || GREET.silence)[ix]) }], go: "rep" },
       rep: { lines: [rep ? { who: "im", t: rep.line } : { who: "im", t: "‘Nothing. People are careful at the moment. Or they're careful around me.’" }, ...(im.doubleAgent ? [{ who: "nar", t: `${N} answers before you have finished asking.` }] : [])], opts: opts.map(o => ({ t: o.t, v: o.v, go: o.go, e: o.e, fx: o.fx })) },
       r_pay: n(0, [{ who: "im", t: "‘Thank you.’" }, { who: "nar", t: `${N} puts it away without looking at it. It sounds sincere.` }]),
       r_promise: n(0, [{ who: "im", t: "‘You can do that? Really?’" }, { who: "nar", t: "Now you will have to. Somebody in the housing section at the Rat des Stadtbezirks owes Kessler a favour. Kessler will want to know why." }]),
@@ -229,6 +233,18 @@ function runTreff(tr, im) {
   let fin = false;
   talk(T, { done: (key, e) => { if (fin) return; fin = true; if (e && Object.keys(e).length) applyE(e); if (treffEnd(key, tr, im)) return; treffReport(tr, im, rep, how); } });
 }
+// X2d: een beat van een vast IM. Eerst de plek, dan hun eigen gesprek, dan het Treffbericht zoals altijd.
+function runArc(tr, im, arc) {
+  const seen = seenRoll(tr, im), pl = placeOf(tr.place);
+  const sc = { ...arc.script, nodes: { ...arc.script.nodes, _in: { lines: [{ who: "nar", t: pl.nar }, ...(seen ? [{ who: "nar", t: seen }] : [])], go: arc.script.start } }, start: "_in" };
+  let fin = false;
+  talk(sc, { done: (key, e, said, en) => {
+    if (fin) return; fin = true; arcDone(im);
+    if (e && Object.keys(e).length) applyE(e);
+    const r = en && en.r;
+    treffReport(tr, im, r ? { txt: r, line: r } : null, "arc");
+  } });
+}
 function probeFx(im, ok) {
   if (!ok) { im.loyal = clamp((im.loyal || 0) - 5); return; }
   im.honesty = Math.min(100, im.honesty + 5); gainXP(XP.talk);
@@ -246,7 +262,7 @@ function treffReport(tr, im, rep, how) {
   const pick = { info: rep ? "as" : null, rel: "open" };
   const fields = FIELDS.filter(f => f.id !== "info" || rep);
   modal(`<div class="kicker">Treffbericht · ${esc(dayLabel({ d: tr.d }))} · ${esc(placeOf(tr.place).n)}</div><h1>${esc(label(im))}</h1>
-    <div class="report">One page. Kessler reads the first line and the last. ${rep ? `What ${esc(im.fn)} said: <i>${esc(rep.txt)}</i>` : `${esc(im.fn)} brought nothing.`}</div>
+    <div class="report">One page. Kessler reads the first line and the last. ${how === "arc" && rep ? `<i>${esc(rep.txt)}</i>` : rep ? `What ${esc(im.fn)} said: <i>${esc(rep.txt)}</i>` : `${esc(im.fn)} brought nothing.`}</div>
     <div class="fform">${fields.map(f => `<div class="ffield"><div class="flab">${esc(f.label)}</div><div class="fopts">${f.opts.map(([v, l]) => `<button class="fchip${pick[f.id] === v ? " on" : ""}" data-f="${f.id}" data-v="${v}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div>
     <p class="note" id="tbn"></p>
     <button class="next" id="nx">Sign the Treffbericht</button>`, m => {
@@ -279,7 +295,9 @@ const RISK_L = r => r >= 60 ? "high" : r >= 30 ? "raised" : "low";
 const REL_L = { open: "not yet verified", rel: "reliable (your word)", doubt: "doubtful (your word)" };
 const netBadge = () => S && S.net && clockOn() && today() ? treffsOn(today().d).length : 0;
 function netView(el) {
-  netEnsure(); netSweep();
+  netEnsure();
+  if (S.civ) { el.innerHTML = files92HTML(); return; }   // X2d: 1992
+  netSweep();
   const ims = S.people.filter(p => p.status === "im");
   const dy = clockOn() ? today() : null;
   const lastH = im => (im.hist || []).filter(h => h.k === "held").slice(-1)[0];
@@ -314,4 +332,4 @@ function netRepHTML() {
   return `<p class="note">Treffs: <b>${m.held || 0}</b> held${m.missed ? `, <b>${m.missed}</b> missed` : ""}${m.more ? ` · ${m.more} report${m.more > 1 ? "s" : ""} made more of` : ""}${m.out ? ` · ${m.out} left out` : ""}.</p>`;
 }
 
-export { needL, PLACE, catFor, label as imLabel, figOf, initIM, netEnsure, planTreffs, netMonth, netJoin, netSweep, treffsOn, nextTreff, treffWhen, planItems, planRowTreff, treffGo, netView, netBadge, netBriefHTML, netRepHTML };
+export { runArc, needL, PLACE, catFor, label as imLabel, figOf, initIM, netEnsure, planTreffs, netMonth, netJoin, netSweep, treffsOn, nextTreff, treffWhen, planItems, planRowTreff, treffGo, netView, netBadge, netBriefHTML, netRepHTML };

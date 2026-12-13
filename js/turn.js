@@ -15,6 +15,7 @@ import { Bd, LH, P, Pron, QUOTA, R, S, addLog, clamp, discoverLinks, esc, free, 
 import { back, closeModal, modal, refresh, setMode, setWalkTurn } from "./ui.js";
 import { openDienstbuch } from "./dienstbuch.js";
 import { netBriefHTML, netMonth } from "./net.js";
+import { castSeed, imCarry } from "./netcast.js";
 import { PART_L, agendaHTML, clockOn, clockSeed, clockStart, clockTod, dayLabel, today } from "./clock.js";
 
 // ===================== SPELVERLOOP =====================
@@ -37,19 +38,17 @@ function enterChapter(n, quiet) {
         if (!story && r() < 0.5) { p.status = "uitgereisd"; addLog(p, `Bought free by Bonn in ${jy}`); lines.push([p.name, `Bought free by Bonn in ${jy}. Lives in Hamburg now.`]); }
         else { p.status = "vrij"; p.fear = 45; p.dis = Math.min(95, p.dis + 10); addLog(p, `Released in ${jy}`); lines.push([p.name, `Released in ${jy}. Came home thinner, and quieter.`]); }
       } else if (was === "zersetzt") { p.status = "vrij"; p.fear = 30; if (story || p.pages >= 10) lines.push([p.name, "Picked up the pieces, slowly. Never found out who broke them."]); }
-      else if (was === "im") {
-        if (story || r() < 0.5) { p.status = "vrij"; p.exIM = p.code; addLog(p, `Stopped reporting as IM „${p.code}“ in ${jy}`); lines.push([p.name, `Stopped reporting in ${jy}. The file on IM „${p.code}“ was closed, not destroyed.`]); }
-        else lines.push([p.name, `Still IM „${p.code}“. ${NUMW[Math.min(15, y - TURNS[S.t - 1].y)] || "Many"} years of meetings in the same flat.`]);
-      } else if (was === "gevlucht" && story) lines.push([p.name, "In the West."]);
+      else if (was === "im") { const l = imCarry(p, n, jy, y, r); if (l) lines.push(l); }   // X2d: de geschiedenis van het IM beslist else if (was === "gevlucht" && story) lines.push([p.name, "In the West."]);
       p.fear = Math.round((p.fear || 0) * 0.3); p.hide = 0; p.suspected = false; p.betrayed = undefined; p.caught = false;
     });
   }
   S.people = all.filter(p => p.family || p.age >= 16);
   S.kids = all.filter(p => !S.people.includes(p));
   S.people.forEach(p => eraPerson(p, n, r));
+  castSeed(n);   // X2d: de vaste IM's (netcast.js), vóór assignLife
   if (!quiet) {
     const grown = S.people.filter(p => !before.has(p.id));
-    grown.filter(p => !p.id.startsWith("p")).forEach(p => lines.push([p.name, `${p.age} now, ${p.job.split(" — ")[0]}. ${p.id === "brandt" && S.flags.brandtAerial ? "The boy from the courtyard in 1961." : p.id === "anna" ? "A baby when the Wall went up." : p.id === "micha" ? "Born after the Wall." : "A child the last time you looked."}`]));
+    grown.filter(p => !p.id.startsWith("p") && !p.cast).forEach(p => lines.push([p.name, `${p.age} now, ${p.job.split(" — ")[0]}. ${p.id === "brandt" && S.flags.brandtAerial ? "The boy from the courtyard in 1961." : p.id === "anna" ? "A baby when the Wall went up." : p.id === "micha" ? "Born after the Wall." : "A child the last time you looked."}`]));
     const g2 = grown.filter(p => p.id.startsWith("p")).length; if (g2) lines.push(["The district", `${g2} new faces: children in ${TURNS[S.t - 1].y}, adults now.`]);
     S.t = chapterStart(n);
   }

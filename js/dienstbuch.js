@@ -17,7 +17,7 @@ import { $, S, imCap, addLog, esc, free, imCount, points, rank, save, sk, trLabe
 import { closeModal, closeSheet, confirmEnd, modal, personView, rerender, setMode, sheet, sheetTop } from "./ui.js";
 
 // X2a: tab Network zodra er een IM is (niet in 1992)
-const netOpen = () => !S.civ && (S.people.some(p => p.status === "im" || p.imEnd) || (S.net && (S.net.treffs.length || (S.net.vl || []).length)));
+const netOpen = () => S.civ ? !!(S.people.some(p => p.exIM || p.imEnd) || (S.net && (S.net.ever || []).length)) : (S.people.some(p => p.status === "im" || p.imEnd) || (S.net && (S.net.treffs.length || (S.net.vl || []).length)));
 // --- het Dienstbuch (F4: de hub) ---
 // Tabs: Auftrag · Neben · Akten (kartotheek, zaak, mol) · Post (inbox) · Your file (eigen dossier, doelen, gezin, Kaderakte).
 let dbTab = "auftrag", akSub = "people", fileSub = "own", nrSub = "you";
@@ -60,7 +60,7 @@ function ownFileHTML() {
 function subChips(list, cur, key) { return `<div class="dbsub">${list.map(([k, l, n]) => `<button data-${key}="${k}" class="${k === cur ? "on" : ""}">${l}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div>`; }
 function dienstbuch(el) {
   const act = qActive(), bd = dbBadges();
-  const tabs = [["auftrag", "Auftrag"], ["neben", "Neben"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"], ...(netOpen() ? [["net", "Network"]] : []), ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])];
+  const tabs = [["auftrag", "Auftrag"], ["neben", "Neben"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"], ...(netOpen() ? [["net", S.civ ? "Informers" : "Network"]] : []), ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])];
   if (dbTab === "nr9" && !nr9Open()) dbTab = "auftrag";
   if (dbTab === "net" && !netOpen()) dbTab = "auftrag";
   if (dbTab === "akten" && akSub === "case" && !S.case) akSub = "people";

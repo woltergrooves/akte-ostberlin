@@ -1,4 +1,5 @@
 // ===================== UI: balk, sheet/modal/toast, personen en gebouwen =====================
+import { needText } from "./netcast.js";
 import { BUILDINGS, CHAPTERS, INCIDENTS, LINKS, NEEDS, TRAITS, TURNS, WORKPLACES, applyEra, monthOf, turnIndex, vitaOf } from "./data.js";
 import { sfx, startRing, stopRing, unlock as unlockAudio } from "./audio.js";
 import { dailyResult, openDaily, todayKey } from "./daily.js";
@@ -152,7 +153,7 @@ function personView(el, p) {
   if (p.status === "im") {
     const rel = p.known.dubbel ? "Double agent exposed" : p.lies ? `Low: ${p.lies} lie${p.lies > 1 ? "s" : ""} caught` : "Unknown (check reports by observing, or cross-check at a Treff)";
     const targets = S.people.filter(q => q !== p && free(q) && (q.home === p.home || (q.work && q.work === p.work)));
-    imBox = `<div class="box blue"><div class="kicker">Informer „${esc(p.code)}“</div><div class="clue">Reliability: ${esc(rel)}</div><div class="clue">Loyalty: ${bar10(p.loyal || 0)} · Wants: ${esc(NEEDS[p.need] || "nothing you know of")}</div>${S.t - (p.lastTreff ?? S.t) > 2 ? `<div class="clue red">No Treff for ${S.t - p.lastTreff} turns. Loyalty is dropping.</div>` : ""}${p.assign ? `<div class="clue">Assignment: ${esc(P(p.assign).name)}</div>` : ""}
+    imBox = `<div class="box blue"><div class="kicker">Informer „${esc(p.code)}“</div><div class="clue">Reliability: ${esc(rel)}</div><div class="clue">Loyalty: ${bar10(p.loyal || 0)} · Wants: ${esc(NEEDS[p.need] || needText(p.need) || "nothing you know of")}</div>${S.t - (p.lastTreff ?? S.t) > 2 ? `<div class="clue red">No Treff for ${S.t - p.lastTreff} turns. Loyalty is dropping.</div>` : ""}${p.assign ? `<div class="clue">Assignment: ${esc(P(p.assign).name)}</div>` : ""}
       <label class="sel">Give an assignment (1 MP): <select id="assignSel"><option value="">— choose a neighbour or colleague —</option>${targets.map(q => `<option value="${q.id}">${esc(q.name)}</option>`).join("")}</select></label>
       <div class="clue">Next Treff: ${nextTreff(p) ? esc(treffWhen(nextTreff(p))) : "none planned this month"}</div><div class="acts"><button class="act" data-a="treff"><b>Network</b><span>${esc(imLabel(p))} in your Dienstbuch</span></button><button class="act" data-a="drop"><b>Drop</b><span>0 MP</span></button></div></div>`;
   }

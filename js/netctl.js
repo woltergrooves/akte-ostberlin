@@ -10,6 +10,7 @@ import { clockOn, spendTime, today } from "./clock.js";
 import { applyE, chips } from "./rules.js";
 import { closeModal, modal, refresh, rerender, toast } from "./ui.js";
 import { sfx } from "./audio.js";
+import { hostCat } from "./netcast.js";
 
 // GI in Akte I (tot Richtlinie 1/68), daarna IM
 const kind = () => turn() && turn().ch === 1 ? "GI" : "IM";
@@ -59,7 +60,8 @@ function riskTick() {
     if (y >= 1988) d += 3;   // de kerken waarschuwen, mensen vragen meer
     im.risk = clamp((im.risk || 0) + d);
     // IMB (Richtlinie 1/79): wie herhaaldelijk op vijandig-negatieve personen is gezet
-    if (turn() && turn().ch === 3 && (im.hostN || 0) >= 2 && im.cat !== "IMB") { im.cat = "IMB"; addLog(im, "Re-registered as IMB"); }
+    const hc = turn() && hostCat(turn().ch);   // X2d: IMV (1/68) in Akte II, IMB (1/79) in Akte III
+    if (hc && (im.hostN || 0) >= 2 && im.cat !== hc) { im.cat = hc; im.catH = [...(im.catH || []), hc]; addLog(im, `Re-registered as ${hc}`); }
     // te veel aangedikt: de Auswertung legt het naast de rest
     if ((im.inflated || 0) >= 2 && R() < 0.12 * im.inflated) {
       const e = { g: -3 }; applyE(e); im.inflated = 0;
