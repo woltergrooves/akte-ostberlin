@@ -17,6 +17,7 @@ import { bar10, closeModal, closeSheet, modal, refresh, rerender, toast } from "
 import { sfx } from "./audio.js";
 import { imReportOne } from "./turn.js";
 import { vlHTML, vlItems, vlMonth, vlRow } from "./vorlauf.js";
+import { bindCtl, checkSweep, confrontNodes, ctlRows, exHTML, noteAssign, offNode, offOpt, riskLine, riskTick, seenRoll, treffEnd } from "./netctl.js";
 
 // ---------- plekken ----------
 // KW = konspirative Wohnung. Een bank in het park en een café zijn minder veilig (risico per Treff).
@@ -91,7 +92,8 @@ function planTreffs(s, ims) {
 function netMonth() {
   const net = netEnsure(); if (!net) return;
   net.treffs.filter(x => !x.st).forEach(x => missTreff(x));
-  S.people.filter(p => p.status === "im").forEach(im => { im.cat = catFor(S.t); });   // nieuwe Akte, nieuwe categorie (X2d: geschiedenis)
+  S.people.filter(p => p.status === "im").forEach(im => { if (im.cat !== "IMB" || turn().ch !== 3) im.cat = catFor(S.t); });   // nieuwe Akte, nieuwe categorie (X2d: geschiedenis)
+  checkSweep(true); riskTick();   // X2c: controles van vorige maand, risico-tik (waarschuwing of opgebrand)
   net.treffs = []; net.m = {};
   planTreffs(S);
   vlMonth();   // X2b: open Vorläufe krijgen een afspraak in de nieuwe maand
@@ -103,13 +105,14 @@ function netJoin(im) { if (!S || !S.days) return; netEnsure(); initIM(im, S); if
 function missTreff(tr) {
   const im = P(tr.im);
   if (!im || im.status !== "im") { tr.st = -2; return; }
-  tr.st = -1; im.loyal = clamp((im.loyal || 30) - 8); im.hist = im.hist || []; im.hist.push({ t: S.t, d: tr.d, k: "missed" });
+  tr.st = -1; im.loyal = clamp((im.loyal || 30) - 8); im.risk = clamp((im.risk || 0) + 2);   // X2c: alleen wachten valt op im.hist = im.hist || []; im.hist.push({ t: S.t, d: tr.d, k: "missed" });
   S.net.m.missed = (S.net.m.missed || 0) + 1;
   inbox("im", `Treff missed: ${label(im)}`, `${im.fn} waited at ${placeOf(tr.place).n} for forty minutes. Then went home. (Loyalty −8)`, im.id);
 }
 // voorbij en niet gehouden = gemist (de strook en het Dienstbuch roepen dit aan)
 function netSweep() {
   if (!S || !S.net || !clockOn()) return;
+  checkSweep();   // X2c
   const dy = today(); if (!dy) return;
   const pi = PARTS.indexOf(S.day.part);
   S.net.treffs.forEach(tr => {
@@ -169,6 +172,7 @@ function runTreff(tr, im) {
   const claims = []; S.people.forEach(q => Object.entries(q.known).forEach(([t, k]) => { if (k.s === "IM" && k.im === im.id) claims.push([q, t]); }));
   const missedLast = (im.hist || []).slice(-1)[0] && im.hist.slice(-1)[0].k === "missed";
   let how = "none";
+  const seen = seenRoll(tr, im), worry = riskLine(im), conf = confrontNodes(im);   // X2c
   const n = (k, lines, extra) => ({ lines, go: "task", ...extra });
   // keuzes (de oude Treff-acties)
   const opts = [];
@@ -180,6 +184,7 @@ function runTreff(tr, im) {
   opts.push({ t: `Ask for the details · ${cProbe}%`, v: "nachfragen", go: probeOk ? "r_probe" : "r_probe_no", fx: () => { how = "probe"; probeFx(im, probeOk); } });
   opts.push({ t: `Talk about the future · ${cWin}%`, go: winOk ? "r_win" : "r_win_no", fx: () => { how = "win"; if (winOk) { im.loyal = clamp((im.loyal || 0) + 18); im.honesty = Math.min(100, im.honesty + 5); gainXP(XP.talk); } } });
   if (claims.length && S.mk >= 1) opts.push({ t: "Cross-check their reports · 1 MP", v: "nachfragen", go: "r_check", fx: () => { how = "check"; S.mk = Math.max(0, S.mk - 1); } });
+  if (conf) opts.unshift(conf.opt);
   if (S.inv.kas && !im.held) opts.push({ t: "Switch on the recorder", go: "r_rec", e: { c: -2 }, fx: () => { how = "rec"; invAdd("kas", -1); im.held = true; } });
 
   // cross-check: vooraf uitrekenen wat er klopt (het toepassen gebeurt pas bij de keuze)
@@ -196,7 +201,7 @@ function runTreff(tr, im) {
     cast: { im: { n: `${im.name} · ${label(im)}`, fig: figOf(im) } },
     start: "open",
     nodes: {
-      open: { lines: [{ who: "nar", t: pl.nar }, ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: (g => typeof g === "function" ? g() : g)((GREET[im.need] || GREET.silence)[ix]) }], go: "rep" },
+      open: { lines: [{ who: "nar", t: pl.nar }, ...(seen ? [{ who: "nar", t: seen }] : []), ...(worry ? [{ who: "im", t: worry }] : []), ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: (g => typeof g === "function" ? g() : g)((GREET[im.need] || GREET.silence)[ix]) }], go: "rep" },
       rep: { lines: [rep ? { who: "im", t: rep.line } : { who: "im", t: "‘Nothing. People are careful at the moment. Or they're careful around me.’" }, ...(im.doubleAgent ? [{ who: "nar", t: `${N} answers before you have finished asking.` }] : [])], opts: opts.map(o => ({ t: o.t, v: o.v, go: o.go, e: o.e, fx: o.fx })) },
       r_pay: n(0, [{ who: "im", t: "‘Thank you.’" }, { who: "nar", t: `${N} puts it away without looking at it. It sounds sincere.` }]),
       r_promise: n(0, [{ who: "im", t: "‘You can do that? Really?’" }, { who: "nar", t: "Now you will have to. Somebody in the housing section at the Rat des Stadtbezirks owes Kessler a favour. Kessler will want to know why." }]),
@@ -210,15 +215,19 @@ function runTreff(tr, im) {
       r_check: n(0, [{ who: "nar", t: "You lay the reports next to what the bugs and the other sources say." }, ...chkLines]),
       r_rec: n(0, [{ who: "nar", t: "The recorder in the bag hums. The neighbours, money, a cousin in the Party. All on tape now. The signed pledge in the safe should be leverage enough. This is Kessler's habit, not the Ministry's. You have picked it up." }]),
       task: { lines: [{ who: "nar", t: `Before ${N} goes: who next?` }], opts: [
-        ...targets.map(q => ({ t: `Keep an eye on ${q.name}`, v: "melden", go: "bye", fx: () => { im.assign = q.id; } })),
+        ...targets.map(q => ({ t: `Keep an eye on ${q.name}`, v: "melden", go: "bye", fx: () => { im.assign = q.id; noteAssign(im, q); } })),
         { t: "‘Keep your ears open.’", go: "bye" },
+        offOpt,
       ] },
+      end_off: offNode(im),
+      ...(conf ? conf.nodes : {}),
       bye: { lines: [{ who: "im", t: bye[ix] }], end: "done" },
     },
   };
   // fx van de cross-check pas bij de keuze
   const ck = T.nodes.rep.opts.find(o => o.go === "r_check"); if (ck) { const f = ck.fx; ck.fx = s => { f(s); checkFx(); }; }
-  talk(T, { done: (key, e) => { if (e && Object.keys(e).length) applyE(e); treffReport(tr, im, rep, how); } });
+  let fin = false;
+  talk(T, { done: (key, e) => { if (fin) return; fin = true; if (e && Object.keys(e).length) applyE(e); if (treffEnd(key, tr, im)) return; treffReport(tr, im, rep, how); } });
 }
 function probeFx(im, ok) {
   if (!ok) { im.loyal = clamp((im.loyal || 0) - 5); return; }
@@ -283,12 +292,15 @@ function netView(el) {
       <div class="imrow"><small>Source</small> ${esc(im.known && im.known.dubbel ? "double game exposed" : im.lies ? `${im.lies} lie${im.lies > 1 ? "s" : ""} caught` : REL_L[im.rel] || REL_L.open)}</div>
       <div class="imrow"><small>Last Treff</small> ${lh ? esc(dayLabel({ d: lh.d }) + " " + lh.d.slice(0, 4)) : "—"}</div>
       <div class="imrow"><small>Next Treff</small> ${nt ? `<b>${esc(treffWhen(nt))}</b>` : `<span class="muted">${clockOn() ? "not this month" : "—"}</span>`}</div>
+      ${ctlRows(im)}
       ${nt && dy && nt.d === dy.d ? `<button class="act dbrow" data-meet="${S.net.treffs.indexOf(nt)}"><b>Go to the Treff</b><span>${esc(PART_L[nt.part])} · ${esc(placeOf(nt.place).at)}</span></button>` : ""}
     </div></div>`; }).join("") || `<p class="muted">You have no informers yet.</p>`}
     ${vlHTML()}
+    ${exHTML()}
     ${S.net.treffs.length ? `<div class="kicker dbsec">Treffs this month</div><ul class="aufb">${S.net.treffs.map(tr => { const im = P(tr.im); return im ? `<li class="${tr.st ? "muted" : ""}"><b>${esc(dayLabel({ d: tr.d }))} · ${esc(PART_L[tr.part])}</b> ${esc(label(im))}, ${esc(placeOf(tr.place).n)}${tr.st === 1 ? " · held" : tr.st === -1 ? " · missed" : tr.st === -2 ? " · cancelled" : ""}</li>` : ""; }).join("")}</ul>` : ""}`;
   el.querySelectorAll("[data-port]").forEach(img => { const im = P(img.dataset.port); const src = im ? portrait({ fig: figOf(im), ry: 0.35 }) : ""; if (src) img.src = src; else img.remove(); });
   el.querySelectorAll("[data-meet]").forEach(b => b.onclick = () => treffGo(S.net.treffs[+b.dataset.meet]));
+  bindCtl(el, () => netView(el));   // X2c: plek, controle, afschakelen
 }
 
 // ---------- briefing en maandrapport ----------

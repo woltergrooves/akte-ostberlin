@@ -189,9 +189,9 @@ export function lifeTick(S, h) {
 
   // 4. de buren vertrouwen een IM niet meer
   S.people.filter(p => p.status === "im" && !p.secretIM && !p.suspected).forEach(im => {
-    let c = 0.03 + (im.lies || 0) * 0.02 + (h.year >= 1988 ? 0.03 : 0);
+    let c = 0.03 + (im.lies || 0) * 0.02 + (h.year >= 1988 ? 0.03 : 0) + (im.risk || 0) / 400;   // X2c: wie vaak gezien wordt, valt op
     if (S.people.some(q => q.home === im.home && q.status === "gevangen" && last[q.id] && last[q.id] !== "gevangen")) c += 0.25;
-    if (h.R() < c) { im.suspected = true; h.queue("spitzel", { pid: im.id }); }
+    if (h.R() < c) { im.suspected = true; im.risk = Math.min(100, (im.risk || 0) + 25); h.queue("spitzel", { pid: im.id }); }
   });
 
   // 5. onder grote druk verraadt iemand een ander om zichzelf te redden
@@ -291,6 +291,16 @@ function reach(S, h, p, out) {
 // ---------- scènes die uit het leven van de bewoners komen ----------
 // Zelfde vorm als CONDITIONAL; tekst komt uit ctx (dyn). {N} = naam, {T} = doelwit, {Z} = Hij/Zij.
 export const LIFE_EVENTS = {
+  // X2c: het risico van een IM is te hoog (netctl.js riskTick). Eén waarschuwing; wie doorgaat, kan opbranden.
+  dekon: {
+    id: "dekon", via: "dossier", title: "Seen", who: "A note from the ABV",
+    dyn: (S, A, c) => { const p = A.p(c.pid); return { ...c, N: p.code, text: `The ABV mentions it in passing, the way he mentions everything: a neighbour of ${p.name} has asked him who ${p.fn} meets, and why always on the same evening.\n\nNothing has happened. That is how it starts. IM „${p.code}“ has been seen once too often.` }; },
+    choices: [
+      { t: "Lie low", d: "Fewer Treffs, and only in a flat.", e: { mk: -1 }, fx: (S, A, c) => { const p = A.p(c.pid); p.place = "linde"; p.every = 28; p.risk = Math.max(0, (p.risk || 0) - 20); p.loyal = Math.max(0, (p.loyal || 0) - 5); p.dkIgnored = false; if (S.net) S.net.treffs.forEach(x => { if (x.im === p.id && !x.st) x.place = "linde"; }); A.log(c.pid, "Treffs moved to a flat after being seen"); }, r: "Once a month, a flat, a different time each time. „{N}“ says it is a relief. It sounds like one." },
+      { t: "Switch them off", d: "Quietly, before the street does it for you.", e: {}, fx: (S, A, c) => { A.switchOff(c.pid, "exposed"); }, r: "A last meeting, short. The file on „{N}“ goes to the archive. The neighbour will find something else to wonder about." },
+      { t: "Carry on", d: "It is probably nothing.", e: { g: 1 }, fx: (S, A, c) => { const p = A.p(c.pid); p.dkIgnored = true; A.log(c.pid, "Kept on after being seen"); }, r: "It is probably nothing. It usually is. Kessler likes a source that keeps producing." },
+    ],
+  },
   plea: {
     id: "plea", via: "dossier", title: "Someone in the corridor", who: "The duty officer",
     dyn: (S, A, c) => { const p = A.p(c.pid), t = A.p(c.tid); const why = p.goal && p.goal.k === "love" ? "They were not married. They were not anything, on paper." : p.id === "kuehn" ? "He has his collar on. He came on foot." : `${p.fn} has been sitting there since seven.`; return { ...c, text: `${p.name} is sitting on the bench outside your office and will not leave. ${p.fn} wants to talk about ${t.name}.\n\n${why}\n\n‘I am not asking you to undo anything. I am asking you to tell me where ${t.fn} is. And whether ${t.fn} is warm.’` }; },
@@ -331,9 +341,9 @@ export const LIFE_EVENTS = {
     id: "spitzel", via: "dossier", title: "Chalk on a door", who: "IM handler's note",
     dyn: (S, A, c) => { const p = A.p(c.pid); return { ...c, N: p.code, text: `Somebody has written one word on the door of ${p.name} in ${A.bd(p.home).name.replace(/\.$/, "")}, in chalk, in capitals: SPITZEL. IM „${p.code}“ has scrubbed it off twice. It comes back.\n\nThe neighbours have stopped talking when ${p.fn} is on the stairs.` }; },
     choices: [
-      { t: "Protect your source", d: "A flat elsewhere, through the housing office.", e: { mk: -1, c: -1 }, fx: (S, A, c) => { const p = A.p(c.pid), from = p.home; p.home = A.rand(["greif", "dimi", "lychener"].filter(b => b !== from)); if (p.day) Object.keys(p.day).forEach(k => { if (p.day[k] === from) p.day[k] = p.home; }); p.loyal = Math.min(100, (p.loyal || 0) + 15); p.suspected = false; A.log(c.pid, "Moved by the Ministry after being exposed"); }, r: "A van, two men, one afternoon. „{N}“ is grateful, and will be useful again. In a new stairwell." },
+      { t: "Protect your source", d: "A flat elsewhere, through the housing office.", e: { mk: -1, c: -1 }, fx: (S, A, c) => { const p = A.p(c.pid), from = p.home; p.home = A.rand(["greif", "dimi", "lychener"].filter(b => b !== from)); if (p.day) Object.keys(p.day).forEach(k => { if (p.day[k] === from) p.day[k] = p.home; }); p.loyal = Math.min(100, (p.loyal || 0) + 15); p.suspected = false; p.risk = Math.max(0, (p.risk || 0) - 30); A.log(c.pid, "Moved by the Ministry after being exposed"); }, r: "A van, two men, one afternoon. „{N}“ is grateful, and will be useful again. In a new stairwell." },
       { t: "Let it blow over", d: "Chalk washes off.", e: {}, fx: (S, A, c) => { const p = A.p(c.pid); p.loyal = Math.max(0, (p.loyal || 0) - 20); p.fear = Math.min(100, (p.fear || 0) + 25); p.honesty = Math.max(10, p.honesty - 15); A.log(c.pid, "Left alone after the word on the door"); }, r: "The reports get shorter. One of them is just the date." },
-      { t: "Burn them", d: "Drop the IM. Let the street have them.", e: { c: -4, bu: 3 }, fx: (S, A, c) => { A.setStatus(c.pid, "vrij"); const p = A.p(c.pid); p.dis = Math.min(95, p.dis + 20); A.log(c.pid, "Dropped as an IM once the street knew"); S.fates[c.pid] = S.fates[c.pid] || "Was called Spitzel in the stairwell until 1989, and in the newspaper after 1992. Moved to the Baltic coast."; }, r: "The street trusts you a little more, for reasons it would rather not think about." },
+      { t: "Burn them", d: "Drop the IM. Let the street have them.", e: { c: -4, bu: 3 }, fx: (S, A, c) => { S.fates[c.pid] = S.fates[c.pid] || "Was called Spitzel in the stairwell until 1989, and in the newspaper after 1992. Moved to the Baltic coast."; A.burnIM(c.pid, "dropped"); A.log(c.pid, "Dropped as an IM once the street knew"); }, r: "The street trusts you a little more, for reasons it would rather not think about." },
     ],
   },
 };

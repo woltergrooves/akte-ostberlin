@@ -17,7 +17,7 @@ import { $, S, imCap, addLog, esc, free, imCount, points, rank, save, sk, trLabe
 import { closeModal, closeSheet, confirmEnd, modal, personView, rerender, setMode, sheet, sheetTop } from "./ui.js";
 
 // X2a: tab Network zodra er een IM is (niet in 1992)
-const netOpen = () => !S.civ && (S.people.some(p => p.status === "im") || (S.net && (S.net.treffs.length || (S.net.vl || []).length)));
+const netOpen = () => !S.civ && (S.people.some(p => p.status === "im" || p.imEnd) || (S.net && (S.net.treffs.length || (S.net.vl || []).length)));
 // --- het Dienstbuch (F4: de hub) ---
 // Tabs: Auftrag · Neben · Akten (kartotheek, zaak, mol) · Post (inbox) · Your file (eigen dossier, doelen, gezin, Kaderakte).
 let dbTab = "auftrag", akSub = "people", fileSub = "own", nrSub = "you";

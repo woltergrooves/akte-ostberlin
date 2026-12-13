@@ -13,6 +13,7 @@ import { HOL_T, envFor } from "./turn.js";
 import { monthDays, startDay } from "./clock.js";
 import { netEnsure, netJoin, planTreffs } from "./net.js";
 import { closeModal, modal, refresh, rerender, toast } from "./ui.js";
+import { burnIM, switchOff } from "./netctl.js";
 
 
 const SAVE = "akte-save-v9", ENDS = "akte-endings-v2";
@@ -141,6 +142,7 @@ const A = {
   log: (id, txt) => addLog(P(id), txt),
   setStatus: (id, st) => { const p = P(id); if (p) { p.status = st; if (st === "gevangen") S.stats.arrests++; } },
   makeIM: (id, code) => makeIM(P(id), code),
+  burnIM: (id, why) => burnIM(P(id), why), switchOff: (id, why) => switchOff(P(id), why, true),   // X2c
   spawnIM: (code, work) => { const c = S.people.filter(p => p.work === work && p.status === "vrij" && !p.family && !p.secretIM && p.id.startsWith("p")); const p = rand(c); if (p) makeIM(p, code.replace("-2", "")); },
   workers: w => S.people.filter(p => p.work === w),
   bd: Bd, recruitRoom: () => imCount() < imCap(), year: () => turn().y,
