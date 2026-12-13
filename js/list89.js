@@ -64,9 +64,9 @@ function apply(cards, out, by) {
     if (k.id === "vols") { if (s === "take") { S.fates.vols89 = "taken"; c -= 2; } return; }
     const p = P(k.id); if (!p) return;
     if (k.im) { L.im = s; p.risk = clamp((p.risk || 0) + (s === "take" ? -20 : s === "strike" ? 10 : 0), 0, 100);
-      if (s === "take") { addLog(p, "Taken in on 7 October 1989, as cover"); c -= 2; } return; }
+      if (s === "take") { addLog(p, "Taken in on 7 October 1989, with the others"); c -= 2; } return; }
     if (s === "take") { p.pages += 10; addLog(p, "Taken in on 7 October 1989 (your list)"); g += 1; c -= 2;
-      S.fates[p.id] = "Was taken in outside the Gethsemanekirche on the night of 7 October 1989 and held until the next afternoon. In 1992 read whose list it was."; }
+      S.fates[p.id] = "Taken in near the Gethsemanekirche on 7 October 1989. Held until the early hours of the 9th. In 1992 read whose list it was."; }
     else if (s === "watch") { p.pages += 3; addLog(p, "Watched on 7 October 1989"); }
     else { c += 1; g -= 1; }
   });
@@ -79,9 +79,9 @@ function summary(cards, out, late, done) {
   const L = S.tunnel.list89; const n = L.took.filter(x => x !== "Jens").length; const W = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][n] || String(n);
   const say = n === 0 ? "‘Nobody? In Prenzlauer Berg? On the fortieth?’ He writes something on the back of his hand."
     : n <= 2 ? `‘${W}. The Bezirksverwaltung said thirty. They'll have to make do.’`
-    : `‘${W}. Tidy.’ He squares the cards on your desk, the way you square a file before it goes upstairs.`;
+    : `‘${W}. Tidy. You have a gift for it.’ He squares the cards on your desk, the way you square a file before it goes upstairs.`;
   modal(`<div class="stamp">LISTE</div><div class="kicker">7 October 1989 · 17:00</div><h1>${late ? "Fuchs is at the door" : "The list"}</h1>
-    <div class="result">${late ? "You are still holding a card when Fuchs comes in. He finishes the stack himself, standing up. Same stamp every time. Then he reads it.\n\n" : "Fuchs reads it standing. "}${esc(say)}</div>${chips(L.e)}
+    <div class="result">${late ? "You are still holding a card when Fuchs comes in. He finishes the stack himself, standing up. Then he reads it.\n\n" : "Fuchs reads it standing. "}${esc(say)}</div>${chips(L.e)}
     ${cards.map(k => `<div class="ep-item"><b>${esc(k.name)}</b><p>${STAMP[out[k.id]].de}</p></div>`).join("")}
     <button class="next" id="nx">Continue →</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); done(); }, { lock: true });
 }

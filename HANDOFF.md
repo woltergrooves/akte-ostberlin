@@ -31,7 +31,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-B5` = in `main` (10 dec, LIVE, `main` 3ac666e, Vercel READY): B5a.
 - `fase-B5b` = in `main` (10 dec, LIVE, `main` 07306f3, Vercel READY).
 - `fase-B5c` = in `main` (10 dec, LIVE, `main` fd9c498, Vercel READY): B5c + B5d.
-- `fase-X2`: **X2a + X2b + X2c in `main`** (13 dec, LIVE, `main` cde9658, Vercel READY). **X2d gebouwd** op `fase-X2` (13 dec), NIET in `main`.
+- `fase-X2` = helemaal in `main` (13 dec, LIVE, `main` 20be32e, Vercel READY): X2a–d.
+- `fase-Q34`: **Q3a gebouwd** (13 dec), NIET in `main`.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -296,18 +297,22 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Test: `CH=1|2|3 node tools/bot/ctl.mjs` (geen fouten); bot I/II `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1 IMS=3` zonder fouten. `sync.sh` exporteert nu `ctl` en `chooseEvent`.
 - Dialoog + historicus verwerkt (KD zonder eigen Abt. VIII en AKG; GI in Akte I; Freikauf vanaf 1963); bronnen in `BRONNEN.md`.
 
-## X2d · vaste IM's, doorlopen over de Aktes, 1992 (13 dec, branch `fase-X2`, NIET in `main`)
+## X2d · vaste IM's, doorlopen over de Aktes, 1992 (LIVE 13 dec, `main` 20be32e)
 - Volledig in `X2-OPZET.md` → *Stand X2d*. Kort: `js/netcast.js` + `js/talksX2.js`. Drie vaste IM's, door Kessler overgedragen in de eerste maand van hun Akte: **GI „Schere“** (Gertrud Wendland, kapster, 1961–62), **IMS „Korken“** (Uwe Hanke, barman Café Mosaik, 1976–77), **IMB „Lenz“** (Ralf Heider, dichter/stoker, 1983–89, uitgeleend door BV Abt. XX). Elk drie beats (eigen Treff-gesprek, dan Treffbericht); keuzes = vlaggen die terugkomen in de volgende beat, de sprong en 1992. (Naam „Brenner“ vermeden: dat is Peter Brenner, het kind.)
 - Doorlopen bij een sprong (`imCarry`): de geschiedenis beslist (loyaliteit, risico, waarschuwing, leeftijd); herregistratie 1968 (GI → IMS) en 1980 (IMV → IMB); `catH`. IMV in Akte II. Naar 1992: iedereen afgeschakeld. Tab **Informers** in 1992 (`files92HTML`).
 - Test: `node tools/bot/cast.mjs [0|1|2]` (geen fouten, alle paden); bot Akte I en II `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1 IMS=2` zonder fouten. `sync.sh` exporteert nu `cast`, `enterChapter`, `startTurn`.
 - Dialoog + redacteur + historicus verwerkt; bronnen in `BRONNEN.md`. Open check: `WRITERS-ROOM.md` zegt Bereitschaftspolizei aan de grens tot aug. 1962; historicus vond NVA-Grenzbrigaden al in 1962.
 - Saves midden in Akte II/III krijgen hun vaste IM pas bij de volgende Akte.
 
+## Q3a · de lijst van 7 oktober (13 dec, branch `fase-Q34`, NIET in `main`)
+- Volledig in `Q34-OPZET.md` → *Stand Q3a*. Kort: `js/list89.js`, kaart `zeven` → *Work the cards* (kaartjesstapel, 75 s echte klok, Zuführen/Beobachten/Streichen) / *Pocket the cards* / *Refuse* (Fuchs doet de lijst). `S.tunnel.list89`; regels in `candles89` (ctx `{L}`). Test `node tools/bot/list.mjs desk|home|refuse [take|watch|strike|mix]` (`CLOCK=1` = echte klok).
+- Let op: `sync.sh` niet draaien terwijl de bot loopt (wist de site; de bot overleefde het, maar riskant).
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
 3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a + B5b LIVE**, **B5c + B5d LIVE**. B5 klaar.
-4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **X2a–c LIVE** (13 dec). **X2d gebouwd** op `fase-X2` (wacht op akkoord Sam voor `main`). Daarmee is X2 klaar.
-5. **VOLGENDE FASE: Q3/Q4 afronden** (stap 4 van de volgorde): de open punten in ROADMAP *Q3* en *Q4* nalopen tegen wat B3/B4 al bouwden (keuzes onder tijdsdruk op 7 oktober en 9 november 1989, de shredder aan de hoofdlijn, galerij van eindes); daarna X4 + W1.
+4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **X2a–c LIVE** (13 dec). **X2d LIVE** (13 dec, `main` 20be32e). X2 klaar.
+5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a** (de lijst van 7 oktober) gebouwd op `fase-Q34`, wacht op akkoord Sam. **VOLGENDE: Q4a** (de shredder van 9 november onder tijdsdruk, gekoppeld aan netwerk, eigen dossier en 1992), dan **Q4b** (archief: galerij van eindes en waarheden); daarna X4 + W1.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

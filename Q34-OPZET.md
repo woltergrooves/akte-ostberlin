@@ -43,3 +43,12 @@ Q3a → Q4a → Q4b. Per stap: tekst → dialoog + redacteur + historicus → bo
 ## Aannames (geen vraag nodig)
 - Echte-tijdklok bij beide, met *Simple missions* als uitweg (zelfde knop als bij de 3D-missies).
 - Bestaande gevolgen van `zeven`/`muur` (Gunst, Geweten, `refuse`, `shred`, `walk`, `keep`) blijven; einde `nee` blijft bereikbaar.
+
+## Stand Q3a (13 dec, branch `fase-Q34`)
+- `js/list89.js`: `deck()` (5 dikste vrije dossiers, eigen IM met hoogste risico op plek 3, vrijwilligers als vol4/5/6 gespeeld, Jens als laatste met alleen Beobachten/Streichen), `listDesk(done)` (modal per kaart, klok 75 s via `setInterval`, geen klok bij *Simple missions* of `navigator.webdriver`; open kaarten → Fuchs: Zuführen, Jens: Beobachten), `apply()` (pagina's, log, `S.fates`, IM-risico −20/+10, `applyE` behalve als Fuchs de lijst deed, Nr. 9-regels), `listByOthers("fuchs"|"home")`.
+- `S.tunnel.list89 = { by: you|late|fuchs|none, took, watch, struck, jens, im, e }`.
+- Kaart `zeven` (events.js): *Work the cards* (`desk: "list89"`, hook in `showChoice` in `rules.js`) · *Pocket the cards* (vlag `cardsHome89`, geen lijst) · *Refuse* (vlag `refuse`, Fuchs doet de lijst: alles Zuführen). Einde `nee` blijft.
+- `candles89`: regel „By the lorries, faces you stamped at four o'clock: {L}.“ (ctx `L` = `listNames` in `rules.js`) en „Fuchs wrote ‘with candle’…“ als Jens op Beobachten bleef.
+- Redacteur + historicus verwerkt (Gorbi-roepen = 6 oktober, vrij in de vroege ochtend van 9 oktober, KD-lijst en IM-dekking = plausibele fictie); bronnen in `BRONNEN.md`.
+- Test: `node tools/bot/list.mjs desk|home|refuse [take|watch|strike|mix]`, `CLOCK=1` voor de echte klok (Fuchs aan de deur); alles zonder fouten.
+- Nog open voor Q4b/epiloog: de lijst in `own92` noemen; regel voor de vrijwilligers in het eindscherm (`S.fates.vols89`).

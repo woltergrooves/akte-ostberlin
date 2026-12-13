@@ -119,13 +119,13 @@ Volgorde: G1 + G2 samen (één stap), dan G3, G4, G5; G6 loopt mee bij elke stap
 ### Q3 Akte III hoofdlijn en zijlijnen — WIP op `main`
 - [x] V1–V7, zijlijnen Volunteers 4–6, Golden house number, Contract workers, bandopnames (`tapes`), epiloog.
 - [x] Jouw rapport typen aan het eind van een maand (F3, maandrapport).
-- [ ] Morele keuzes onder tijdsdruk (*Papers, Please*) bij 7 oktober en 9 november 1989.
-- [ ] Aanpassen aan het beurtmodel F3.
+- [ ] Morele keuzes onder tijdsdruk (*Papers, Please*) bij 7 oktober en 9 november 1989. Opzet `Q34-OPZET.md`. **Q3a** (7 oktober, de lijst): gebouwd op `fase-Q34`. Q4a (9 november, de shredder) volgt.
+- [x] Aanpassen aan het beurtmodel F3 (via X1 en B3).
 
 ### Q4 Finale en epiloog
 - [ ] November 1989: welke dossiers vernietig je (bestaat, koppelen aan de hoofdlijn).
-- [ ] **Epiloog in 3D**: leeszaal van het archief, 1992. Script klaar (`EPILOOG-WR.md`, `js/talks92.js`, writers' room 9 dec); 3D-leeszaal, rij op de trappen en het eindscherm per figuur nog bouwen.
-- [ ] Galerij van eindes en gevonden waarheden.
+- [x] **Epiloog in 3D** (B4): leeszaal van het archief, 1992. Script klaar (`EPILOOG-WR.md`, `js/talks92.js`, writers' room 9 dec); 3D-leeszaal, rij op de trappen en het eindscherm per figuur nog bouwen.
+- [ ] Galerij van eindes en gevonden waarheden (**Q4b**, `Q34-OPZET.md`).
 
 ---
 
