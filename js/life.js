@@ -294,7 +294,7 @@ export const LIFE_EVENTS = {
   // X2c: het risico van een IM is te hoog (netctl.js riskTick). Eén waarschuwing; wie doorgaat, kan opbranden.
   dekon: {
     id: "dekon", via: "dossier", title: "Seen", who: "A note from the ABV",
-    dyn: (S, A, c) => { const p = A.p(c.pid); return { ...c, N: p.code, text: `The ABV mentions it in passing, the way he mentions everything: a neighbour of ${p.name} has asked him who ${p.fn} meets, and why always on the same evening.\n\nNothing has happened. That is how it starts. IM „${p.code}“ has been seen once too often.` }; },
+    dyn: (S, A, c) => { const p = A.p(c.pid); return { ...c, N: p.code, text: `The ABV mentions it in passing, the way he mentions everything: a neighbour of ${p.name} has asked him who ${p.fn} meets, and why always on the same evening.\n\nNothing has happened. That is how it starts. ${A.year() < 1968 ? "GI" : "IM"} „${p.code}“ has been seen once too often.` }; },
     choices: [
       { t: "Lie low", d: "Fewer Treffs, and only in a flat.", e: { mk: -1 }, fx: (S, A, c) => { const p = A.p(c.pid); p.place = "linde"; p.every = 28; p.risk = Math.max(0, (p.risk || 0) - 20); p.loyal = Math.max(0, (p.loyal || 0) - 5); p.dkIgnored = false; if (S.net) S.net.treffs.forEach(x => { if (x.im === p.id && !x.st) x.place = "linde"; }); A.log(c.pid, "Treffs moved to a flat after being seen"); }, r: "Once a month, a flat, a different time each time. „{N}“ says it is a relief. It sounds like one." },
       { t: "Switch them off", d: "Quietly, before the street does it for you.", e: {}, fx: (S, A, c) => { A.switchOff(c.pid, "exposed"); }, r: "A last meeting, short. The file on „{N}“ goes to the archive. The neighbour will find something else to wonder about." },

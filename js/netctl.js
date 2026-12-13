@@ -11,7 +11,9 @@ import { applyE, chips } from "./rules.js";
 import { closeModal, modal, refresh, rerender, toast } from "./ui.js";
 import { sfx } from "./audio.js";
 
-const lab = im => `${im.cat || "IM"} „${im.exIM || im.code}“`;
+// GI in Akte I (tot Richtlinie 1/68), daarna IM
+const kind = () => turn() && turn().ch === 1 ? "GI" : "IM";
+const lab = im => `${im.cat || kind()} „${im.exIM || im.code}“`;
 const his = im => pron(im) === "she" ? "her" : "his";
 
 // ---------- de waarheid over een bron (verborgen; alleen controle laat haar zien) ----------
@@ -26,7 +28,7 @@ const RES_L = { rel: "reliable", mixed: "reliable in part", unrel: "unreliable",
 // ---------- gezien worden op de Treff (net.js runTreff) ----------
 const SEEN_P = { linde: 0.04, bench: 0.15, cafe: 0.22 };
 const SEEN = {
-  linde: "On the stairs, a door on the second floor opens a crack and closes again. Somebody in this house counts visitors.",
+  linde: "On the stairs, a door on the second floor opens a crack and closes again.",
   bench: "The woman with the pram goes past a third time. She looks at the pigeons. Then at you. Then at the pigeons.",
   cafe: "At the next table a man folds his newspaper very small, and leaves without finishing his coffee.",
 };
@@ -61,7 +63,8 @@ function riskTick() {
     // te veel aangedikt: de Auswertung legt het naast de rest
     if ((im.inflated || 0) >= 2 && R() < 0.12 * im.inflated) {
       const e = { g: -3 }; applyE(e); im.inflated = 0;
-      inbox("im", `From the AKG: IM „${im.code}“`, `The evaluation group has read your Treffberichte on IM „${im.code}“ next to everything else in the files. Your reports promise more than the files contain. Kessler initials the memo without comment. ${chips(e)}`, im.id);
+      const akg = turn() && turn().ch === 3;   // AKG pas vanaf 1978, bij de Bezirksverwaltung; daarvoor Auswertung in de KD
+      inbox("im", `${akg ? "From the Bezirk's AKG" : "From Auswertung"}: ${kind()} „${im.code}“`, `${akg ? "The Bezirk's evaluation and control group" : "Auswertung"} has read your Treffberichte on ${kind()} „${im.code}“ next to everything else in the files. Your reports promise more than the files contain. Kessler initials the memo. ‘Berlin reads the summary,’ he says. ${chips(e)}`, im.id);
     }
     // te hoog: opgebrand, of eerst een waarschuwing
     if (im.risk >= 85 || (im.dkIgnored && im.risk >= 70 && R() < 0.5)) { burnIM(im, "street"); return; }
@@ -91,12 +94,12 @@ function burnIM(im, why = "street") {
   S.people.filter(q => q.status === "im" && q.home === im.home).forEach(q => { q.risk = clamp((q.risk || 0) + 10); });
   const leave = turn() && turn().y >= 1976 && R() < 0.4;
   if (leave) { if (!im.traits.includes("ausreise")) im.traits.push("ausreise"); im.goal = { k: "exit", tgt: null, prog: 40, seen: true }; }
-  addLog(im, `Exposed as IM „${code}“`);
-  svc("im", `IM „${code}“ (${im.name}) exposed. The source is lost.`);
-  S.fates[im.id] = S.fates[im.id] || (leave ? `Applied to leave a year after the word went round the stairwell. Lives in Hanover. Doesn't talk about it.` : `Stayed. Nobody in the building said good morning again until 1990, and after 1992 not then either.`);
+  addLog(im, `Exposed as ${kind()} „${code}“`);
+  svc("im", `${kind()} „${code}“ (${im.name}) exposed. The source is lost.`);
+  S.fates[im.id] = S.fates[im.id] || (leave ? `Applied to leave a year after the word went round the stairwell. Lives in Hanover. Doesn't talk about it.` : `Stayed. Nobody in the building said good morning again until 1990, Not in 1990. Not after 1992.`);
   if (why === "dropped") return;
   const e = { g: -3, bu: -2 }; applyE(e);
-  inbox("im", `Exposed: IM „${code}“`, `It happened the way it always does: nobody says anything, and everybody knows. ${im.name} has been seen once too often. The neighbours stop talking when ${pron(im)} is on the stairs; somebody has left a newspaper on the mat with one word underlined.\n\nAn IM the street knows about tells you nothing. The file is closed: Dekonspiration.${leave ? `\n\nA year from now ${pron(im)} will apply to leave.` : ""} ${chips(e)}`, im.id);
+  inbox("im", `Exposed: ${kind()} „${code}“`, `It happened the way it always does: nobody says anything, and everybody knows. ${im.name} has been seen once too often. The neighbours stop talking when ${pron(im)} is on the stairs; somebody has left a newspaper on the mat with one word underlined.\n\nA source the street can name has nothing left to say. The file is closed: Dekonspiration.${leave ? `\n\nA year from now ${pron(im)} will apply to leave.` : ""} ${chips(e)}`, im.id);
   sfx.bad && sfx.bad();
 }
 
@@ -117,9 +120,9 @@ function switchOff(im, why, quiet) {
     lines.push(`Without a signature to be afraid of, ${im.fn} tells a neighbour. Not everything. Enough.`);
   } else if (im.pledge === "write") lines.push("The Verpflichtungserklärung stays in the file. So does the fear of it.");
   endIM(im, "off");
-  addLog(im, `Switched off as IM „${im.exIM}“`);
-  svc("im", `IM „${im.exIM}“ (${im.name}) switched off: ${WHY.find(w => w[0] === why)[1].toLowerCase()}.`);
-  S.fates[im.id] = S.fates[im.id] || `Stopped being IM „${im.exIM}“ in ${turn().y}. The file went to the archive, closed but not destroyed.`;
+  addLog(im, `Switched off as ${kind()} „${im.exIM}“`);
+  svc("im", `${kind()} „${im.exIM}“ (${im.name}) switched off: ${WHY.find(w => w[0] === why)[1].toLowerCase()}.`);
+  S.fates[im.id] = S.fates[im.id] || `Stopped being ${kind()} „${im.exIM}“ in ${turn().y}. The file went to the archive, closed but not destroyed.`;
   if (Object.keys(e).length) applyE(e);
   if (!quiet) save();
   return { e, lines, talks };
@@ -134,7 +137,7 @@ function switchOffModal(im, after) {
     m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { sfx.click(); why = b.dataset.w; m.querySelectorAll("[data-w]").forEach(x => x.classList.toggle("on", x === b)); });
     m.querySelector("#nx").onclick = () => {
       const out = switchOff(im, why); closeModal(); refresh(); rerender();
-      modal(`<div class="kicker">Abschlussbericht</div><h1>${esc(lab(im))} · closed</h1><div class="result">${esc(im.name)} is no longer your informer.${out.lines.length ? "\n\n" + esc(out.lines.join("\n\n")) : ""} ${chips(out.e)}</div><button class="next" id="nx">File it</button>`, m2 => { m2.querySelector("#nx").onclick = () => { closeModal(); after && after(); }; });
+      modal(`<div class="kicker">Abschlussbericht</div><h1>${esc(lab(im))} · closed</h1><div class="result">${esc(im.name)} Cooperation ended. The file is closed.${out.lines.length ? "\n\n" + esc(out.lines.join("\n\n")) : ""} ${chips(out.e)}</div><button class="next" id="nx">File it</button>`, m2 => { m2.querySelector("#nx").onclick = () => { closeModal(); after && after(); }; });
     };
   }, { lock: true });
 }
@@ -145,9 +148,9 @@ function handOver(im) {
   const code = im.code; endIM(im, "handed");
   im.status = "gevangen"; S.stats.arrests = (S.stats.arrests || 0) + 1; im.pages += 20;
   S.people.filter(q => q !== im && free(q) && !q.family && q.home === im.home).forEach(q => { q.dis = Math.min(95, (q.dis || 0) + 6); q.fear = Math.min(100, (q.fear || 0) + 10); });
-  addLog(im, `Handed over to Hauptabteilung II as IM „${code}“ with contacts to the other side`);
-  svc("im", `IM „${code}“ (${im.name}) handed over to Hauptabteilung II.`);
-  S.fates[im.id] = S.fates[im.id] || "Arrested in the spring. Sentenced, then bought free by Bonn. Never found out which meeting had been the last one.";
+  addLog(im, `Handed over to Hauptabteilung II as ${kind()} „${code}“ with contacts to the other side`);
+  svc("im", `${kind()} „${code}“ (${im.name}) handed over to Hauptabteilung II.`);
+  S.fates[im.id] = S.fates[im.id] || (turn().y < 1963 ? "Arrested. Sentenced. Exchanged years later." : "Arrested in the spring. Sentenced, then bought free by Bonn.") + " Never found out which meeting had been the last one.";
   const e = { g: 3, c: -6 }; applyE(e);
   return { e };
 }
@@ -173,10 +176,10 @@ function checkSweep(force) {
 function checkDone(c) {
   const im = P(c.im); if (!im || im.status !== "im") return;
   let res = truth(im), how;
-  if (c.by === "viii") how = "Abteilung VIII watched the next three meetings and the stairwell. Their report is two pages and has no adjectives.";
+  if (c.by === "viii") how = "Observation from the Bezirksverwaltung, Abteilung VIII, watched the next three meetings and the stairwell. Their report is two pages and has no adjectives.";
   else {
     const o = P(c.by), acc = !o ? 0.5 : o.doubleAgent ? 0.3 : (o.honesty || 50) / 100;
-    how = o ? `IM „${o.code}“ was set on ${im.fn} without being told why.` : "The second source is no longer available.";
+    how = o ? `${kind()} „${o.code}“ was set on ${im.fn} without being told why.` : "The second source is no longer available.";
     if (R() > acc) res = rand(["rel", "mixed", "unrel"].filter(x => x !== res));
   }
   im.chk = { res, t: S.t, by: c.by === "viii" ? "viii" : "im" };
@@ -185,7 +188,7 @@ function checkDone(c) {
   if (im.rel === "rel" && (res === "unrel" || res === "double")) { e.g = (e.g || 0) - 2; more.push("Your own Treffberichte call this source reliable. Your signature is under that."); }
   if (c.by === "viii" && (im.inflated || 0) > 0) { e.g = (e.g || 0) - 2; im.inflated = 0; more.push("And Kessler now has Abteilung VIII's report next to yours. Yours was more exciting."); }
   if (Object.keys(e).length) applyE(e);
-  inbox("im", `Überprüfung: IM „${im.code}“`, `${how}\n\nResult: ${RES_L[res]}.${more.length ? "\n\n" + more.join(" ") : ""} ${chips(e)}`, im.id);
+  inbox("im", `Überprüfung: ${kind()} „${im.code}“`, `${how}\n\nResult: ${RES_L[res]}.${more.length ? "\n\n" + more.join(" ") : ""} ${chips(e)}`, im.id);
 }
 
 // ---------- in de Treff (net.js runTreff) ----------
@@ -203,7 +206,7 @@ function confrontNodes(im) {
         { t: "‘We're finished, you and I.’", d: "Switch them off", v: "schweigen", go: "c_off" },
         { t: "‘There are two men waiting downstairs.’", d: "Hand them over", v: "melden", go: "c_hand" },
       ] },
-      c_turn: { lines: [{ who: "nar", t: `From now on, what ${N} carries across is what you write. Kessler likes it. It means more paper, and more meetings, and nobody may ever know.` }], go: "task" },
+      c_turn: { lines: [{ who: "nar", t: `From now on, what ${N} carries across is what you write. Kessler likes it. More paper. More meetings. Nobody asks which pocket the paper ends up in.` }], go: "task" },
       c_off: { lines: [{ who: "im", t: "‘That's all? You'll just… let me go?’" }, { who: "nar", t: "Nobody lets anybody go. The file stays where it is." }], end: "off" },
       c_hand: { lines: [{ who: "nar", t: `${N} looks at the door, then at you. Does not run. Hardly anybody does.` }], end: "hand" },
     },
@@ -221,7 +224,7 @@ function treffEnd(key, tr, im) {
   if (key === "off") switchOffModal(im, () => { save(); refresh(); rerender(); });
   else {
     const out = handOver(im); save(); refresh(); rerender();
-    modal(`<div class="kicker">Hauptabteilung II</div><h1>${esc(lab(im))} · handed over</h1><div class="result">Two men in anoraks, a Wartburg with the engine running. The case goes to the counter-intelligence people; the interrogators of Abteilung IX do the rest. ${esc(im.fn)}'s file moves to another building, and with it every Treffbericht you ever signed. ${chips(out.e)}</div><button class="next" id="nx">Close the file</button>`, m => { m.querySelector("#nx").onclick = closeModal; });
+    modal(`<div class="kicker">Hauptabteilung II</div><h1>${esc(lab(im))} · handed over</h1><div class="result">Two men in anoraks, a Wartburg with the engine running. The case goes to the counter-intelligence people; Abteilung IX does the rest. ${esc(im.fn)}'s file moves to another building, and with it every Treffbericht you ever signed. ${chips(out.e)}</div><button class="next" id="nx">Close the file</button>`, m => { m.querySelector("#nx").onclick = closeModal; });
   }
   return true;
 }
@@ -230,7 +233,7 @@ function treffEnd(key, tr, im) {
 const PL_N = { linde: "KW „Linde“", bench: "The bench", cafe: "The café" };
 function ctlRows(im) {
   const pend = (S.net && S.net.chk || []).find(c => c.im === im.id);
-  const chk = im.chk ? `<div class="imrow"><small>Checked</small> <span>${esc(RES_L[im.chk.res])} <small class="muted">(${im.chk.by === "viii" ? "Abt. VIII" : "second IM"}, ${esc((TURNS[im.chk.t] || turn()).label)})</small></span></div>` : "";
+  const chk = im.chk ? `<div class="imrow"><small>Checked</small> <span>${esc(RES_L[im.chk.res])} <small class="muted">(${im.chk.by === "viii" ? "Abt. VIII (Bezirk)" : "second source"}, ${esc((TURNS[im.chk.t] || turn()).label)})</small></span></div>` : "";
   return `${chk}${pend ? `<div class="imrow"><small>Checked</small> <span class="muted">under way</span></div>` : ""}
     <div class="imctl"><button class="fchip" data-place="${im.id}">Meet at: ${esc(PL_N[im.place] || PL_N.linde)}</button>${pend ? "" : `<button class="fchip" data-chk="${im.id}">Check the source</button>`}<button class="fchip" data-off="${im.id}">Switch off</button></div>`;
 }
@@ -243,10 +246,10 @@ function checkModal(im, after) {
   const os = checkers(im);
   modal(`<div class="kicker">Überprüfung · ${esc(lab(im))}</div><h1>Check the source</h1>
     <div class="report">Lay ${esc(im.fn)}'s reports next to something ${esc(pron(im))} cannot see. The answer comes in a few days. It may not flatter you either: your Treffberichte are in the same file.</div>
-    <div class="acts">${os.slice(0, 4).map(o => `<button class="act" data-by="${o.id}"><b>Set IM „${esc(o.code)}“ on ${esc(im.fn)}</b><span>Free. Only as good as „${esc(o.code)}“. Their risk +3.</span></button>`).join("")}
-    <button class="act" data-by="viii"${(S.mk || 0) < 1 ? " disabled" : ""}><b>Abteilung VIII · observation</b><span>1 MP. Two pages, no adjectives. Also reads your reports.</span></button></div>
+    <div class="acts">${os.slice(0, 4).map(o => `<button class="act" data-by="${o.id}"><b>Set ${kind()} „${esc(o.code)}“ on ${esc(im.fn)}</b><span>Free. Only as good as „${esc(o.code)}“. Their risk +3.</span></button>`).join("")}
+    <button class="act" data-by="viii"${(S.mk || 0) < 1 ? " disabled" : ""}><b>Observation · Bezirk, Abteilung VIII</b><span>1 MP. Requested through the Bezirksverwaltung. Two pages, no adjectives. Also reads your reports.</span></button></div>
     <button class="next ghost" id="nx">Not now</button>`, m => {
-    m.querySelectorAll("[data-by]").forEach(b => b.onclick = () => { if (b.disabled) return; sfx.click(); if (checkStart(im, b.dataset.by)) toast(`Überprüfung under way: IM „${esc(im.code)}“.`); closeModal(); after && after(); });
+    m.querySelectorAll("[data-by]").forEach(b => b.onclick = () => { if (b.disabled) return; sfx.click(); if (checkStart(im, b.dataset.by)) toast(`Überprüfung under way: ${kind()} „${esc(im.code)}“.`); closeModal(); after && after(); });
     m.querySelector("#nx").onclick = closeModal;
   });
 }
