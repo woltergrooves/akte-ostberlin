@@ -162,6 +162,15 @@ function fateGeneric(p, i) {
   if (tg) return `${tg.name} read ${tg.sex === "f" ? "her" : "his"} file in ${MON[i % 6]}. „${p.exIM || p.code}“ on page after page. It took two weeks to put a name to „${p.exIM || p.code}“.`;
   return (i % 2) ? "Nobody has asked for those pages yet. They are on a shelf at the Stasi records authority, between other people's." : "Moved away in 1990. The file stayed.";
 }
+// Q4a: zijn eigen dossier is weg; zijn berichten staan nog in de dossiers van anderen, tenzij die ook door de machine gingen
+function shredLines(p) {
+  const code = p.exIM || p.code, sh = S.shredded || [], torn = (S.torn || []).includes(p.id);
+  const tg = (p.assign && S.people.find(q => q.id === p.assign)) || null;
+  const first = p.shred89 === "colleagues" ? `A colleague put the file on „${code}“ through the machine while you were at Bornholmer Straße.` : torn ? `You tore the file on „${code}“ by hand on 9 November. Torn paper can be pieced together. It is in a bag, waiting its turn.` : `The file on „${code}“ went through the machine on 9 November. Strips that fine were never pieced back together.`;
+  if (tg && sh.includes(tg.id)) return [first, `${tg.name}'s file went into the same sack. Nobody ever put a name to „${code}“.`];
+  if (tg) return [first, `The reports didn't. They were in ${tg.name}'s file too, page after page. It took ${tg.sex === "f" ? "her" : "him"} two weeks to put a name to „${code}“.`];
+  return [first, castOf(p) ? "The reports were in other people's files. Burn the file, and they are still in forty others." : "The reports were in other people's files. So far nobody has gone looking for this one."];
+}
 function files92() {
   const ids = (S.net && S.net.ever) || [];
   const all = S.people.filter(p => ids.includes(p.id) || p.exIM || p.imEnd || p.status === "im");
@@ -170,8 +179,9 @@ function files92() {
     const c = castOf(p), held = (p.hist || []).filter(h => h.k === "held").length + (p.hist || []).filter(h => h.k === "years").reduce((a, h) => a + (h.n || 0), 0);
     const cats = (p.catH || [p.cat || "IM"]).filter((x, j, a) => a.indexOf(x) === j).join(" → ");
     const end = p.imEnd ? `${END92[p.imEnd.k] || p.imEnd.k}${p.imEnd.y && p.imEnd.k !== "dissolved" ? `, ${p.imEnd.y}` : ""}` : END92.dissolved;
-    const lines = c ? FATE92[p.id](f).filter(Boolean) : [fateGeneric(p, i)];
-    return { p, code: p.exIM || p.code, cats, held, end, lines };
+    let lines = c ? FATE92[p.id](f).filter(Boolean) : [fateGeneric(p, i)];
+    if (p.shred89) lines = [...shredLines(p), ...(c ? lines.slice(-1) : [])];   // Q4a: het IM-dossier ging door de shredder
+    return { p, code: p.exIM || p.code, cats, held, end: p.shred89 ? `${end} · file destroyed, 9 November 1989` : end, lines };
   });
 }
 function files92HTML() {

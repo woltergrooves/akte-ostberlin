@@ -964,3 +964,10 @@ body.civ #navOffice,body.civ #bugBtn,body.civ #hud .mk{display:none!important}
 .imcard .dbrow{margin-top:6px}
 /* X2c: controle en afschakelen per IM */
 .imctl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.imctl .fchip{font-size:12px;padding:5px 8px}
+/* Q4a · shredder */
+.shbar{display:flex;align-items:center;gap:8px;margin:6px 0;font:700 12px var(--head);text-transform:uppercase;letter-spacing:.5px}
+.shbar span{width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shbar i{flex:1;height:10px;background:rgba(0,0,0,.12);display:block}
+.shbar b{display:block;height:100%;width:0;background:#c98a2b;transition:width .1s linear}
+.shbar b.hot{background:var(--red)} .shbar b.g{background:#4a5d3a}
+.shact{min-height:44px;margin:4px 0} .shact p{margin:4px 0;font-size:14px;font-style:italic}

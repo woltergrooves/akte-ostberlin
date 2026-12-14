@@ -414,6 +414,7 @@ export const TALKS92 = {
           { who: "nar", t: "Long tables, green lamps, a clock three minutes slow.", if: S => S.tunnel?.own92 !== "not" },
           { who: "nar", t: "Your file: four folders, buff covers. One says „Assel“. One says nothing at all.", if: S => S.tunnel?.own92 !== "not" },
           { who: "arch", t: "Your own name we leave in. You were staff. Everyone else I've done with a pen.", if: S => S.tunnel?.own92 !== "not" },
+          { who: "nar", t: "Kessler's folder on you is not among them. You fed it to the machine yourself, 9 November. These were never kept in your office.", if: S => S.tunnel?.own92 !== "not" && (S.shredded || []).includes("own") },
           { who: "arch", t: "There's a lot of black in yours. You knew a lot of people.", if: S => S.tunnel?.own92 !== "not" },
           // niet aangevraagd
           { who: "nar", t: "November. A brown envelope on the mat. No sender, no letter. One photocopy.", if: T("own92", "not") },

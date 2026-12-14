@@ -15,6 +15,7 @@ import { $, A, Bd, imCap, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy
 import { interlude, mgUI, startTurn } from "./turn.js";
 import { talk } from "./talk.js";
 import { listDesk } from "./list89.js";
+import { shredDesk } from "./shredder.js";
 import { sceneFor, stage } from "./scene.js";
 import { TALKS as T0 } from "./talks.js";
 import { TALKS1 } from "./talks1.js";
@@ -202,21 +203,8 @@ function showChoice(q, c, e) {
 }
 // Q3a: wie van jouw lijst je bij de kerk ziet (hoogstens twee namen)
 function listNames(S) { const t = ((S.tunnel || {}).list89 || {}).took || []; const n = t.filter(x => x !== "Jens"); const w = ["", "one other", "two others", "three others", "four others", "five others", "six others"][n.length - 2] || `${n.length - 2} others`; return n.length > 2 ? `${n[0]}, ${n[1]} and ${w}` : n.join(" and "); }
-// ---------- november 1989: welke dossiers vernietig je? ----------
-function shredPicker(mode, done) {
-  const files = S.people.filter(p => !p.secretIM && p.pages >= 8).sort((a, b) => b.pages - a.pages).slice(0, 8);
-  const own = [{ id: "own", name: "Your own personnel file", sub: `${S.ownLog.length} notes about your conduct` }];
-  if (mode === "walk") { files.forEach(p => { if (R() < 0.5) S.shredded.push(p.id); }); return done(); }
-  const max = 4 + (S.flags.sorted ? 2 : 0); const pick = new Set();
-  const draw = () => modal(`<div class="stamp">VERNICHTEN</div><div class="kicker">9 November 1989, 23:40</div><h1>Which files?</h1>
-    <div class="result">The shredder overheats every ten minutes. You have time for <b>${max} sacks</b>${S.flags.sorted ? " (you sorted ahead on 4 November)" : ""}. What you shred, nobody reads in 1992. Including the people it was about.</div>
-    <div class="choices">${[...own, ...files.map(p => ({ id: p.id, name: p.name, sub: `${p.pages} pages · ${STATUS_L[p.status]}` }))].map(f => `<button class="ch pick${pick.has(f.id) ? " on" : ""}" data-f="${f.id}"><b>${pick.has(f.id) ? "▣" : "□"} ${esc(f.name)}</b><span>${esc(f.sub)}</span></button>`).join("")}</div>
-    <button class="next" id="go">Shred ${pick.size} of ${max}</button>`, m => {
-    m.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { const f = b.dataset.f; if (pick.has(f)) pick.delete(f); else if (pick.size < max) pick.add(f); sfx.paper(); draw(); });
-    m.querySelector("#go").onclick = () => { S.shredded = [...pick]; sfx.type(14); closeModal(); done(); };
-  }, { lock: true });
-  draw();
-}
+// ---------- november 1989: de shredder (Q4a, shredder.js) ----------
+const shredPicker = (mode, done) => shredDesk(mode, done);
 function nextPending() { const q = S.queue.find(q => ev(q).via === "telefoon"); if (q) world.setRinging(true); }
 
 // ---------- acties ----------

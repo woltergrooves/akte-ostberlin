@@ -72,7 +72,7 @@ function finish(cause) {
     naam: ["A name in everyone's file", "When the files were opened, your name was in hundreds of folders. People you had never met knew exactly who you were. You move to a city where nobody knows you."],
   }[id];
   const epi = S.ch === 4;   // B4: einde na de epiloog 1992
-  const files = epi ? "" : F.shred ? "On 15 January 1990 citizens storm the headquarters on Normannenstraße. They find thousands of sacks of shredded paper. Some of it is still being pieced back together today, your sacks included."
+  const files = epi ? "" : F.shred ? "On 15 January 1990 citizens storm the headquarters on Normannenstraße. They find sacks of paper everywhere. The fine strips from the machines can never be read again. The torn pages can: about 16,000 bags, pieced together slowly, by hand and later by computer."
     : F.keep ? "On 15 January 1990 citizens storm the headquarters. Your cupboard is intact. Thanks to files like yours, from 1992 people can read what happened to their lives."
       : F.walk ? "While you stood at Bornholmer Straße, your colleagues shredded half the night. Your files were still there when the citizens came in, in January 1990."
         : "";
@@ -97,7 +97,12 @@ function finish(cause) {
   // lotgevallen
   const lines = [];
   const seen = new Set();
-  S.shredded.filter(id => id !== "own").forEach(id => { const p = P(id); if (p) { lines.push([p.name, `Requested their file in 1992. It had gone through a shredder in November 1989. Archivists are still piecing the scraps together. ${p.name.split(" ")[0]} never found out who did what.`]); seen.add(id); } });
+  // Q4a: versnipperd of met de hand gescheurd (alleen gescheurd papier is te reconstrueren); IM's staan in de tab Informers
+  const torn = S.torn || [];
+  S.shredded.filter(id => id !== "own").forEach(id => { const p = P(id); if (!p) return; seen.add(id);
+    if (p.shred89) { lines.push([`${p.name} (IM „${p.exIM || p.code}“)`, `The file on „${p.exIM || p.code}“ went into a sack on 9 November 1989. The reports were still in other people's files.`]); return; }
+    lines.push([p.name, torn.includes(id) ? `Requested their file in 1992. You had torn it by hand in November 1989. Somewhere in about 16,000 bags it is waiting to be pieced together. ${p.name.split(" ")[0]} is still waiting too.` : `Requested their file in 1992. It had gone through a shredder in November 1989. Strips that fine are never read again. ${p.name.split(" ")[0]} never found out who did what.`]); });
+  if (S.shredded.includes("list89")) lines.push(["The list of 7 October", "Went through the machine on 9 November, four pages. Nobody who was on it ever read whose hand it was in."]);
   // R1: wat de geheime rollen achteraf bleken
   // R5: de onthulling van IM „Rimbaud“ staat bovenaan
   if (S.own && S.own.keeper && !epi) lines.unshift(["Your own file", `In 1992 you read it in the reading room. The hand behind it was ${KEEPERS[S.own.keeper]}’s.${S.own.guess ? (S.own.guess === S.own.keeper ? " You had known for years." : ` You had been sure it was ${KEEPERS[S.own.guess]}.`) : ""}`]);
