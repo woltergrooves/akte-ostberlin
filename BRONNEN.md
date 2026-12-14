@@ -166,3 +166,8 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Berliner Zeitung, „7. und 8. Oktober 1989 in Ost-Berlin“: https://www.berliner-zeitung.de/article/7-und-8-oktober-1989-in-ost-berlin-ein-letztes-mal-wird-protest-gewaltsam-beendet-1362459
 - „Gorbi“-roepen: vooral bij de FDJ-fakkeloptocht van 6-10 (daarom „last night the torches“).
 - **Fictie, plausibel maar niet bewezen**: een namenlijst van een Kreisdienststelle voor de Zuführungen van 7-10 (de meeste arrestaties waren geïmproviseerd op straat; MfS-lijsten in die dagen wel bekend, bv. „Aktion Rückweisung“); een IM die als dekking wordt meegenomen.
+
+## Q4a · 9 november 1989, de shredder (historicus 14 dec)
+- Bundesarchiv, *Die Stasi im Jahr 1989: November 1989* en *Dezember 1989* (vernietiging sinds begin november; 21/22 november chaos en richtlijn Schwanitz; stop 4 december; bezetting Erfurt 4 december).
+- Bundesarchiv, Stasi-Unterlagen-Archiv, *Rekonstruktion* (vorvernichtete, gescheurde stukken; „über 16.000“ zakken; ePuzzler Fraunhofer IPK gestopt 2016; fijne snippers niet reconstrueerbaar).
+- MfS-Lexikon, *Personalakten* (Kaderakten bij de Kaderabteilungen / HA Kader und Schulung).

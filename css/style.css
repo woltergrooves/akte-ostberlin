@@ -971,3 +971,6 @@ body.civ #navOffice,body.civ #bugBtn,body.civ #hud .mk{display:none!important}
 .shbar b{display:block;height:100%;width:0;background:#c98a2b;transition:width .1s linear}
 .shbar b.hot{background:var(--red)} .shbar b.g{background:#4a5d3a}
 .shact{min-height:44px;margin:4px 0} .shact p{margin:4px 0;font-size:14px;font-style:italic}
+/* Q4b · archief */
+.arc-g{margin:4px 0 8px} .arc-g>b{font:700 13px var(--head);text-transform:uppercase;letter-spacing:.5px}
+.arc-g .traits{margin:2px 0 0}

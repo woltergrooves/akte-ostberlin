@@ -1,6 +1,7 @@
 // ===================== EINDE =====================
 import { REAL_MOLE, mole, revealLine } from "./mole.js";
 import { ARCHIVE } from "./meta.js";
+import { record, tally } from "./archive.js";
 import { SKILLS } from "./rpg.js";
 import { KEEPERS, akte3Lines } from "./quest.js";
 import { fillW } from "./rules.js";
@@ -101,7 +102,7 @@ function finish(cause) {
   const torn = S.torn || [];
   S.shredded.filter(id => id !== "own").forEach(id => { const p = P(id); if (!p) return; seen.add(id);
     if (p.shred89) { lines.push([`${p.name} (IM „${p.exIM || p.code}“)`, `The file on „${p.exIM || p.code}“ went into a sack on 9 November 1989. The reports were still in other people's files.`]); return; }
-    lines.push([p.name, torn.includes(id) ? `Requested their file in 1992. You had torn it by hand in November 1989. Somewhere in about 16,000 bags it is waiting to be pieced together. ${p.name.split(" ")[0]} is still waiting too.` : `Requested their file in 1992. It had gone through a shredder in November 1989. Strips that fine are never read again. ${p.name.split(" ")[0]} never found out who did what.`]); });
+    lines.push([p.name, torn.includes(id) ? `Requested their file in 1992. You had torn it by hand in November 1989. Somewhere in about 16,000 bags it is waiting to be pieced together. ${p.name.split(" ")[0]} is still waiting too.` : `Requested their file in 1992. It had gone through a shredder in November 1989. Strips that fine are never read again. ${p.name.split(" ")[0]} never learned who had reported on them.`]); });
   if (S.shredded.includes("list89")) lines.push(["The list of 7 October", "Went through the machine on 9 November, four pages. Nobody who was on it ever read whose hand it was in."]);
   // R1: wat de geheime rollen achteraf bleken
   // R5: de onthulling van IM „Rimbaud“ staat bovenaan
@@ -117,7 +118,8 @@ function finish(cause) {
     const txt = { gevangen: `Was held in Hohenschönhausen, then in Bautzen. Rehabilitated in 1990. File: ${p.pages} pages.`, zersetzt: `Lost friends, work and self-confidence without knowing why. Only understood in 1992, on page ${Math.max(3, p.pages - 10)} of ${p.pages}.`, im: `Was IM „${p.code}“. Exposed after 1992 by neighbours reading their own files.`, gevlucht: "Fled via Hungary in 1989 and only came back in 1991 to clear the flat.", uitgereisd: "Was allowed to leave. Only came back to visit after 1990.", vrij: `In 1992 read a file of ${p.pages} pages about themselves.` }[p.status] || "";
     lines.push([p.name, txt]);
   });
-  const found = endings();
+  record(S);   // Q4b: eindes en waarheden in het archief
+  const found = endings(), ar = tally();
   const st = S.stats;
   modal(`<div class="stamp">${id === "gearresteerd" ? "VERHAFTET" : "AKTE GEÖFFNET"}</div>
     <div class="kicker">${cause === "gearresteerd" || cause === "overgeplaatst" ? esc(turn().label) : "Epilogue · Stasi Records Act, 1992"}</div>
@@ -127,7 +129,7 @@ function finish(cause) {
     ${lines.map(([n, t]) => `<div class="ep-item"><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join("")}
     <div class="ep-item"><b>Your service record</b><p>Rank ${esc(rank().id)} · ${S.xp} XP · ${Object.keys(SKILLS).map(k => `${SKILLS[k].short} ${sk(k)}`).join(" ")} · conscience ${S.geweten} · ${S.stats.errands || 0} favours done · ${st.recruits} IMs recruited · ${st.arrests} arrests · ${st.zersetzung}× Zersetzung · ${st.solved + st.wrong} cases ‘solved’, ${st.wrong} of them with the wrong culprit</p></div>
     <div class="ep-item"><b>Pinboard</b><p>${S.links.filter(l => l.found).length} of ${S.links.length} connections found · ${S.stats.complete || 0} files complete</p></div>
-    <div class="ep-item"><b>Endings found: ${found.length} of ${Object.keys(ENDINGS).length}</b><p>${Object.entries(ENDINGS).map(([k, v]) => found.includes(k) ? `✓ ${esc(v)}` : "? ???").join(" · ")}</p></div>
+    ${epi ? `<div class="ep-item arch"><b>The archive</b><p>Endings ${ar.ends} of ${ar.endsN} · Truths found ${ar.truths} of ${ar.truthsN}. On the title screen, under Archive.</p></div>` : `<div class="ep-item"><b>Endings found: ${found.length} of ${Object.keys(ENDINGS).length}</b><p>${Object.entries(ENDINGS).map(([k, v]) => found.includes(k) ? `✓ ${esc(v)}` : "? ???").join(" · ")}</p></div>`}
     ${ARCHIVE[found.length - 1] ? `<div class="ep-item arch"><b>New in the archive: ${esc(ARCHIVE[found.length - 1][0])}</b><p>${esc(ARCHIVE[found.length - 1][1])}</p></div>` : ""}
     <p class="note"><i>In 1989 the Stasi had some 91,000 full-time staff and almost 190,000 informers. Since 1992 more than three million people have asked to see their files.</i></p>
     <button class="next" id="nx">Play again</button>`,

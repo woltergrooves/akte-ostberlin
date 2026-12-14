@@ -10,7 +10,7 @@ const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
 await pg.addInitScript(() => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 3 })); } catch (e) {} });
 if (process.env.CLOCK) await pg.addInitScript(() => { Object.defineProperty(navigator, "webdriver", { get: () => false }); globalThis.__shredSpeed = 6; });
-await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
+await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
 await pg.waitForTimeout(1500); await pg.evaluate(() => __akg.closeModal());
 // voorbereiding: IM's (één met doelwit), dikke dossiers, de lijst, de doos nog in huis
 await pg.evaluate(() => { const S = __akg.S; const ps = S.people.filter(p => p.status === "vrij"); ps.slice(0, 6).forEach((p, i) => p.pages = 40 - i * 3);

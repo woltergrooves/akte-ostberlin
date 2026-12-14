@@ -52,3 +52,15 @@ Q3a → Q4a → Q4b. Per stap: tekst → dialoog + redacteur + historicus → bo
 - Redacteur + historicus verwerkt (Gorbi-roepen = 6 oktober, vrij in de vroege ochtend van 9 oktober, KD-lijst en IM-dekking = plausibele fictie); bronnen in `BRONNEN.md`.
 - Test: `node tools/bot/list.mjs desk|home|refuse [take|watch|strike|mix]`, `CLOCK=1` voor de echte klok (Fuchs aan de deur); alles zonder fouten.
 - Nog open voor Q4b/epiloog: de lijst in `own92` noemen; regel voor de vrijwilligers in het eindscherm (`S.fates.vols89`).
+
+## Stand Q4a (14 dec, branch `fase-Q4`)
+- `js/shredder.js`: `folders()` (Kessler's map over jou · max. 4 IM's, „Lenz“ voorop · de lijst van 7 oktober als die bestaat · doos 1977/0412 als `folder89 = archive` · 5 dikste doelwitten; tijd per map = 2 + pagina's/8 s, ×0,7 met `sorted`), `shredDesk(mode, done)`: werktafel met klok 90 s (23.40–00.40), hittebalk (+11/s bij voeren, −6/s stil; 100 = 10 s stil), foto's (doos, doelwitten ≥ 25 pp.) lopen vast op de helft (3× *Pull it free*), tijdens stilstand *Tear by hand* (+6% per tik, telt als gescheurd). Zonder klok (*Simple missions*/bot): keuzelijst (4 zakken, +2 met `sorted`). `walk` = collega's doen de helft (niet jouw map, niet de doos), zichtbaar per map.
+- Uitkomst: `S.shredded` (ids, `own`, `list89`, `box`), `S.torn`, `p.shred89` (`you`/`colleagues`) bij IM's, `S.tunnel.shred89`, `folder89 = shred` (doos), `list89.shred` (fates van de opgepakten: nooit geweten wiens lijst). Hook: `shredPicker` in `rules.js` → `shredDesk`.
+- 1992: `netcast.shredLines` (tab *Informers*: „file destroyed, 9 November 1989“; berichten staan nog in het dossier van het doelwit, tenzij dat ook door de machine ging → nooit ontmaskerd), eindscherm (versnipperd = nooit meer leesbaar, gescheurd = wacht in ±16.000 zakken; de lijst), `own92` (regel als Kessler's map weg is).
+- Historicus verwerkt: shredders liepen al sinds begin november (BArch „November 1989“), Kaderakte ligt bij de Kaderabteilung van de BV (dus: Kessler's map over jou), alleen gescheurd papier is reconstrueerbaar (BArch Rekonstruktion, ±16.000 zakken), geen merk of seconden als feit; bronnen in `BRONNEN.md`.
+- Test: `node tools/bot/shred.mjs shred|walk`, `CLOCK=1` = werktafel versneld ×6 (vastlopen + stilstand + scheuren); geen fouten.
+
+## Stand Q4b (14 dec, branch `fase-Q4`)
+- `js/archive.js`: `END92` (Thomas, het kind, Katrin, Kessler, „Fenster“ in persoon, Jens: 19) en `TRUTHS` (wie stierf op nr. 9, je rapport, het kind van 1977, wie je dossier bijhield, doos 1977/0412, de lijst, 9 november: 27); `record(S)` in `finish()`, `localStorage` `akte-truths-v1`; niet gevonden = „???? · jaartal“.
+- Archief op het titelscherm toont beide groepen; titelregel en eindscherm 1992 tellen *Endings* (oude 8 + 1992) en *Truths found*.
+- Test: `PORT=… node tools/bot/arc.mjs` (geen fouten).

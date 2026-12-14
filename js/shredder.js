@@ -19,7 +19,7 @@ const isIM = p => p.status === "im" || p.exIM || p.imEnd || ((S.net && S.net.eve
 function folders() {
   const F = [];
   // je Kaderakte ligt bij de Kaderabteilung van de Bezirksverwaltung (historicus); hier ligt alleen wat Kessler over jou bijhoudt
-  F.push({ id: "own", name: "Kessler's folder on you", sub: `${S.ownLog.length} notes on your conduct · your personnel file is at the Bezirksverwaltung`, pages: 12 + S.ownLog.length * 2 });
+  F.push({ id: "own", name: "Kessler's folder on you", sub: `${S.ownLog.length} note${S.ownLog.length === 1 ? "" : "s"} on your conduct`, pages: 12 + S.ownLog.length * 2 });
   const ims = S.people.filter(isIM).sort((a, b) => (b.id === "heider") - (a.id === "heider") || (b.pages || 0) - (a.pages || 0)).slice(0, 4);
   ims.forEach(p => F.push({ id: p.id, im: true, name: `IM „${p.exIM || p.code}“`, sub: `${p.name} · ${p.status === "im" ? "active" : "former"}`, pages: Math.max(15, p.pages || 0) }));
   const L = (S.tunnel || {}).list89;
@@ -59,7 +59,7 @@ function shredDesk(mode, done) {
     q("shClk").textContent = hhmm(st.t / SECS);
     q("shHeat").style.width = `${Math.min(100, st.heat)}%`; q("shHeat").className = st.heat > 80 || st.stall ? "hot" : "";
     q("shName").textContent = st.cur ? st.cur.name : "—"; q("shProg").style.width = `${Math.round(st.prog * 100)}%`;
-    q("shAct").innerHTML = st.stall ? `<p>The machine coughs, stalls, smells of hot dust. It won't start for ${Math.ceil(st.stall)} seconds.</p>${st.cur ? `<button class="ch" data-a="tear"><b>Tear by hand</b><span>Four pieces a page. Slow. Torn paper can be pieced together again.</span></button>` : ""}`
+    q("shAct").innerHTML = st.stall ? `<p>The machine stalls and smells of hot dust. ${Math.ceil(st.stall)} seconds.</p>${st.cur ? `<button class="ch" data-a="tear"><b>Tear by hand</b><span>Slow. Torn paper can be pieced together.</span></button>` : ""}`
       : st.jammed ? `<p>A photograph has wrapped itself round the blades.</p><button class="ch" data-a="jam"><b>Pull it free</b><span>${JAM_TAPS - st.jam} more</span></button>`
         : st.cur ? `<p>Feeding: ${esc(st.cur.name)}</p>` : `<p>Pick the next folder.</p>`;
     q("shList").innerHTML = F.map(f => { const d = st.done.has(f.id), on = st.cur && st.cur.id === f.id;
