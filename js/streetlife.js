@@ -33,7 +33,7 @@ function goods(v) {
 const GOODS_T = {
   butter: "Butter. You may only buy it where your name is on the customer list. The lists in Berlin, says the woman in front of you, have a hundred thousand more names on them than the city has people.",
   oranges: "Oranges. It must be nearly Christmas, or nearly a Party occasion. Nobody asks which.",
-  "Cuban oranges": "Cuban oranges: green, full of pips, and as dry as a resolution. The queue knows this. The queue is forty people long.",
+  "Cuban oranges": "Cuban oranges: green, full of pips, and as sour as a resolution. The queue knows this. The queue is forty people long.",
   "Hungarian peaches": "Peaches, from Hungary, one net per person. A man at the back is already explaining that he is two persons.",
   "tomato ketchup": "Ketchup. Two men carry it in as if it were nitroglycerine. By the second crate there are twenty people at the door.",
 };
@@ -67,7 +67,7 @@ const EV = {
         : S.ch === 2 ? "A lorry borrowed from somebody's brigade, a wall unit in eleven pieces. They have been on the housing list for six years. The young woman shows everybody the allocation slip. It has been folded so often that it is coming apart."
         : v === 0 ? "A handcart and two mattresses. The people before them got their exit papers at last, and one day to pack. There is a pale rectangle on the door where the name was. The new people have brought a name plate of their own and no screwdriver."
         : v === 1 ? "A young couple, a child, a washing machine on a pram. Two rooms, a kitchen, the lavatory half a flight down. They are looking up at the windows and holding hands."
-        : "Two students and a mattress. The flat has been empty for two years. They have no slip. They changed the lock last night and will pay the rent into the housing office's account every month, with the right reference. After three receipts, they say, nobody has the heart.";
+        : "Two students and a mattress. The flat has been empty since spring. They have no slip. They changed the lock last night and will pay the rent into the housing office's account every month, with the right reference. After three receipts, they say, nobody has the heart.";
       const black = late && v === 2; return { kicker: `Sredzkistraße · the pavement`, text: T,
       ch: [
         { k: "carry", t: "Carry something", d: "Four boxes, as far as the door. Takes an hour or two.", time: 1, e: { bu: 4, xp: 2 }, chore: "boxes", r: () => `${black ? "They thank you and ask what you do. ‘Housing,’ you say. It goes quiet on the stairs until the kettle boils." : "You are given a glass of beer on the stairs and a place on the bottom step. People who have carried a sofa past each other have no secrets."}\n\n${gossip().line}` },
@@ -80,7 +80,7 @@ const EV = {
     when: () => true,
     card: x => { const w = P(x.who), n = w ? w.name : "A man in overalls", car = S.ch === 1 ? "Wartburg" : "Trabant"; return {
       kicker: "Knaackstraße", text: S.ch === 1 ? `A ${car} with its bonnet up. There are not many cars in this street, so it has an audience. ${n} knows what it is. It is the fan belt, or it is everything else.`
-        : pick([`A ${car} with its bonnet up. ${n} waited twelve years for it and is not going to raise his voice to it now.`, `A ${car}, bonnet up. ${n} has laid the parts out on a newspaper in the order in which they came off. The newspaper has started to blow away.`, `A ${car}. ${n} says it ran perfectly until it was needed.`], x.v).replace("his voice", w && w.sex === "f" ? "her voice" : "his voice"),
+        : pick([`A ${car} with its bonnet up. ${n} waited ${year() < 1980 ? "ten" : "thirteen"} years for it and is not going to raise his voice to it now.`, `A ${car}, bonnet up. ${n} has laid the parts out on a newspaper in the order in which they came off. The newspaper has started to blow away.`, `A ${car}. ${n} says it ran perfectly until it was needed.`], x.v).replace("his voice", w && w.sex === "f" ? "her voice" : "his voice"),
       ch: [
         { k: "push", t: "Push", d: "Round the back, both hands.", time: 1, e: { bu: 4, xp: 2 }, chore: "push", r: () => `It goes off down the street in a blue cloud, and a hand waves from the window.${w ? `\n\n${noteOn(x, "Owes you a push.")} ${Pron(w)} will remember who pushed.` : ""}`, fx: () => { if (w) w.dis = Math.max(0, (w.dis || 0) - 4); } },
         { k: "belt", t: "Offer a pair of stockings", d: S.ch === 1 ? "For the fan belt. Your mother's." : "For the fan belt. Katrin's.", e: { bu: 5, fam: -2 }, r: () => `Twisted twice round and knotted. It holds as far as the garage, and by the weekend the whole street has heard of it. ${S.ch === 1 ? "Your mother says they were her good ones. They were her only ones." : "Katrin asks which pair. There is no right answer."}` },

@@ -188,3 +188,18 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Internationaler Subbotnik (11/12 april 1970, Leninjahr): https://www.deutsche-digitale-bibliothek.de/item/UE2VFYQ6UXW5NJSYMLG7E5RBXVQRBAKS
 - Algemeen bekend, nog niet met een bron nagelopen (historicus-pass in W1c): Cubaanse sinaasappels, kousen als V-snaar, kolen op de stoep en bijbetalen tot de kelder, vlaggen tellen door de ABV, „schwarz wohnen“ met huur overmaken.
 - Fictie: de Aufbausonntag op 17-9-1961 en 23-9-1962, de data van de keuringen, nummer 14.
+
+### W1b · aanvulling (historicus-pass, 15 dec)
+- Cubaanse sinaasappels: groen, hard, zuur en vol pitten; schaars zuidfruit vooral rond Kerst, Pasen, 1 mei en 7 oktober: https://ostdeutscheallgemeine.com/article/groenland-orangen-zu-weihnachten-warum-die-apfelsinen-in-der-ddr-gruen-und-sauer-waren-10544559 · https://www.bpb.de/themen/deutschlandarchiv/163470/bananen-gute-apfelsinen-erdnuesse-u-a-sind-doch-keine-kapitalistischen-privilegien/
+- V-riem voor de ventilator: Trabant 601 https://de.wikipedia.org/wiki/Trabant_601 · Wartburg 311 https://www.autozeitung.de/wartburg-311-dreizylinder-motor-83123.html (de kous als noodriem: anekdote, niet bevestigd). Wachttijd Trabant ongeveer tien, later tot dertien jaar en langer: https://en.wikipedia.org/wiki/Trabant
+- „Schwarz wohnen“: lege Altbauwoningen, weken of maanden leeg, o.a. Lychener Straße: https://www.bmgev.de/mieterecho/artikel/schwarzwohnen-in-der-ddr (huur overmaken zonder toewijzing: niet bevestigd)
+- Niet bevestigd: kolen op de stoep en bijbetalen tot de kelder, vlaggen tellen door de ABV.
+
+## W1c · losse eindjes (15 dec)
+- Wochenpost: weekblad sinds december 1953, met een puzzel- en humorrubriek onder Heinz Knobloch; meer dan een miljoen pas vanaf 1971: https://en.wikipedia.org/wiki/Wochenpost (kruiswoordraadsel en schaarste in 1962: aanname)
+- Stadtbad Oderberger Straße: 63 kuipen, 60 douches; zwembad dicht in 1986, reinigingsafdeling langer open: https://www.berliner-mieterverein.de/magazin/online/mm0715/071524.htm · woningen zonder bad tot in de jaren 80: https://www.berliner-mieterverein.de/?p=29653
+- Ontslag na een uitreisaanvraag, met andere redenen op papier: https://www.bpb.de/themen/deutschlandarchiv/179376/die-arbeitsrechtlichen-konsequenzen-in-der-ddr-bei-stellung-eines-ausreiseantrages/
+- §249 StGB-DDR (asoziales Verhalten): https://www.gvoon.de/art/dokumente/1987/strafrecht-ddr-kommentar-strafgesetzbuch-stgb-1987/pdf/strafrecht-ddr-kommentar-strafgesetzbuch-stgb-1987-seite_521.pdf
+- Woningen die door de vlucht vóór de Muur leegstonden, werden opnieuw vergeven: https://www.bpb.de/themen/deutschlandarchiv/53114/zu-den-zwangsraeumungen-in-berlin-nach-dem-mauerbau-1961/
+- Niet bevestigd (plausibel, nog nazoeken): zegel en inventaris bij zo'n woning, SED-lid in een kerkkoor, koor in de Zionskirche, zelf ingebouwd bad, gescheiden paren in één flat, werk op kerkelijke begraafplaatsen voor aanvragers, studieplaats in ruil voor rapporten.
+- Fictie: alle zeven verhalen en de namen Lehnert, Zabel en Kunze.

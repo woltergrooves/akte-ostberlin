@@ -75,7 +75,7 @@ export const TALKSL = {
       ], go: "open" },
       open: { lines: [
         { who: "nar", t: "The Wochenpost. The crossword. Two handwritings: one goes across, the other goes down." },
-        { who: "b", t: "You can't get a subscription. You have to wait until somebody dies." },
+        { who: "b", t: "It's sold out by noon. You have to know the woman at the kiosk." },
         { who: "a", t: "I had one copy. {He2} had a pencil." },
         { who: "nar", t: "They have been coming since May. Until today, the paper did the talking." },
         { who: "a", t: "Four down. ‘It has ears.’ Four letters." },

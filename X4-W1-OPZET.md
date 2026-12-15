@@ -18,6 +18,9 @@ Stap 5 van de volgorde (besluit Sam 8 dec). **Eerst W1, dan X4**: de bewoners, h
 - **X4c** Friedrichshain, **X4d** Pankow tot Bornholmer Straße, daarna de Trabant.
 - Historicus vóór de bouw: lijn en stations per jaar, wat er in 1961 op de Alex stond.
 
+## Stand W1c (15 dec)
+- Zeven losse eindjes: twee in Akte I, twee in Akte II, drie in Akte III. Twee keer zien (of volgen), dan zelf besluiten of je gaat kijken. Details in `HANDOFF.md` → *W1c*.
+
 ## Regels W1a
 - **Vast per persoon**: wie wanneer vertrekt, hoort bij die persoon en dat dagdeel. Dezelfde persoon gaat elke werkdag als eerste. Daardoor is het te leren.
 - Werkdag: ochtend → werk · middag = boodschap of pauze en terug · avond → vrije tijd · nacht → thuis of elders.
