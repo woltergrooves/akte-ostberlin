@@ -320,7 +320,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `js/residents.js`: `route` (deur → stoep → straat → deur), `tripOf`/`walkersNow` (tocht per dagdeel uit `p.day`; vertrek vast per persoon; pauze-boodschap; vrije dag = niet naar het werk), `onDoor` (opmerken → `S.watch[pid][dagdeel]`, tweede dag = gewoonte), `followOnFoot` (dagdeel, 0 MP, één keer per dag: `S.fol`; gebruikt `ops.run("shadow", { path })`; terugval = kans), `syncCast`/`castCard` (Volunteers op de oostbank met Lotte per Akte, tip één keer per dag `S.volTip`; Pohl als buste in het raam). Geen saveversie nodig (velden zijn lui; `enterChapter` maakt ze leeg).
 - `world.js`: `setWalkers([{ trip }])` → `tripShow`/`tripStep` (wachten, lopen, binnen, terug, herhaling na 230 s), `walkerTrip`, `walkerDone`, `setCast`, `addTappables`; deuren openen voor bewoners (`d.hold`). Tikken op cast = `onBuilding("c:…")`.
 - Straatkaart: *Follow on foot* (nieuw) en *Have them observed* (1 MP, was „Follow“). Dossier: rij *Seen by you*.
-- Test: `node tools/bot/res.mjs` (`CH=1,2,3`; RES OK, geen fouten). BOTREGEL
+- Test: `node tools/bot/res.mjs` (`CH=1,2,3`; RES OK, geen fouten). Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1`: Akte II 3 beurten en Akte I 2 beurten (`SKIPSIDE=1`), geen fouten; Akte III niet met de bot gespeeld (wel `res.mjs`). `run.mjs` wacht nu 800 ms na `questDo` (race met `stage()`), en kent `PORT=`.
 - Historische controle zelf gedaan (geen aparte agent); bronnen in `BRONNEN.md`. Teksten zijn kort en nog niet door dialoog/redacteur.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)

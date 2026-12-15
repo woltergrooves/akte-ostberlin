@@ -10,7 +10,7 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, (r) => { const
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
 await pg.addInitScript(ch => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); } catch (e) {} }, CH);
-await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
+await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
 // X2a: IMS=n maakt bij de start n IM's (Treffs komen in het dagplan)
 if (process.env.IMS) await pg.evaluate(n => { const S = __akg.S; S.people.filter(p => p.status === "vrij" && !p.family && /^p\d/.test(p.id)).slice(0, n).forEach(p => __akg.makeIM(p)); }, +process.env.IMS);
 const log = []; let last = "", same = 0, t0 = await pg.evaluate(() => __akg.S.t), steps = 0, reports = 0, teams = 0, days = 0, plans = 0;
@@ -47,7 +47,7 @@ while (steps++ < 2500) {
   if (top.kind === "free") { await pg.evaluate(() => __akg.endTurn()); continue; }
   if (top.kind === "quest" && process.env.SKIPSIDE === "1" && top.text.includes("Nebenvorgang")) { log.push(`t${st.t} skipside`); await pg.evaluate(() => { __akg.S.track = null; __akg.endTurn(); }); await pg.waitForTimeout(80); continue; }
   if (top.kind === "quest" && TEAM) { const ok = await pg.evaluate(id => { const st = __akg.qStepOf(id); if (st && ["listen", "shadow"].includes(st.k) && __akg.S.mk) { __akg.questTeam(id); return true; } return false; }, top.id); if (ok) { teams++; continue; } }
-  if (top.kind === "quest" && same >= 2) { await pg.evaluate(id => __akg.questDo(id), top.id); same = 0; await pg.waitForTimeout(80); continue; }
+  if (top.kind === "quest" && same >= 2) { await pg.evaluate(id => __akg.questDo(id), top.id); same = 0; await pg.waitForTimeout(800); continue; }
   await pg.evaluate(() => __akg.coach && __akg.coach.go && __akg.coach.go()); await pg.waitForTimeout(250);
 }
 const S = await pg.evaluate(() => { const S = __akg.S; return { t: S.t, label: S.over || "", day: S.day, res: S.res, quota: S.quota, quests: Object.fromEntries(Object.entries(S.quests).map(([k, v]) => [k, (v.done ? (v.lapsed ? "lapsed" : "done") : "open@" + v.s) + " t" + v.t])) }; });
