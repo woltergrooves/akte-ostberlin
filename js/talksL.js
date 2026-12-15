@@ -54,7 +54,7 @@ export const TALKSL = {
     cast: two,
     ends: {
       rep: { e: { g: 3, c: -3, bu: -1, xp: 3 }, r: "Dead letter box, Kollwitzplatz, wall. Kessler is delighted. For six weeks two men photograph a crossword. The solution goes up to Berlin, and comes back with a mistake marked in red." },
-      wall: { e: { c: 2, bu: 3, xp: 3 }, r: "Nobody says anything for a while. Then {G} takes a rubber out of a coat pocket, rubs out the hare, and writes it in. It fits." },
+      wall: { e: { c: 2, bu: 3, xp: 3 }, r: "Nobody says anything for a while. Then {G} takes a rubber out of a coat pocket, rubs out the hare, and writes in the wall. It fits." },
       leave: { e: { c: 1, bu: 1, xp: 3 }, r: "You get up and leave them the paper. Behind you somebody says ‘Good afternoon’. Somebody says it back." },
     },
     start: "in",
