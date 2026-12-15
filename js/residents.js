@@ -13,8 +13,9 @@ import { closeModal, closeSheet, modal, refresh, toast, walkMap } from "./ui.js"
 import { opsFor, questMarks } from "./qengine.js";
 import { dogPose, makeDog } from "./ops.js";
 import { sfx } from "./audio.js";
+import { syncStreet } from "./streetlife.js";
 
-const CELL = 9.5, WALK = 1.8, LOOP = 230, EDGE = 36.4;   // EDGE: zover kan de speler naar het westen en oosten
+const CELL = 9.5, WALK = 1.8, LOOP = 230, EDGE = 44.8;   // EDGE: zover kan de speler naar het westen en oosten
 const PREV = { morning: "night", day: "morning", dusk: "day", night: "dusk" };
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 233280; return h; };
 const roll = (...k) => makeRng(hash(k.join("|")) + (S.seed || 1))();
@@ -26,12 +27,14 @@ const PLACE_N = { kplatz: "Kollwitzplatz", ubahn: "the U-Bahn at Dimitroffstraß
 const nameOf = id => PLACE_N[id] || placeName(id).replace(/ \(.*\)$/, "");
 function spot(id) {
   if (id === "kplatz") return { x: -18.4, z: 1.7, wz: 2.95, stay: true };
-  if (id === "ubahn" || id === "street") return { x: -41, z: -15.6, wz: -16.05, west: true };
+  if (id === "ubahn" || id === "street") return { x: -42.75, z: -8.9, wz: -6.55, west: true };   // W1b: de trap naar het perron, onder de Hochbahn
   const b = BUILDINGS.find(q => q.id === id);
   if (b) { const [dx, dz] = DOOR[id] || [0, 2.1]; return { x: b.x * CELL + dx, z: b.z * CELL + dz, wz: (b.z + 0.5) * CELL - WALK }; }
   const s = spotById(id); if (!s) return null;
   const x = s.at[0] * CELL, z = s.at[1] * CELL;
-  if (x < -37) return { x: -41, z, wz: (z > 0 ? 1.5 : -1.5) * CELL - WALK, west: true };
+  // W1b: de Schönhauser Allee is nu te voet bereikbaar; deze deuren kijken naar de straat
+  if (id === "konnopke" || id === "kino") return { x: id === "kino" ? -40.85 : -41.5, z: z + 0.2, wz: -6.55 };
+  if (id === "dynamo") return { x: -45.1, z: 12.45, wz: 12.45 };
   return { x, z: z + 0.5, wz: (Math.round(s.at[1]) + 0.5) * CELL - WALK };
 }
 // route van deur naar deur over de stoepen. off = eigen plek op de stoep, zodat mensen niet door elkaar lopen
@@ -39,7 +42,7 @@ function route(a, b, off = 0.2) {
   const A = spot(a), B = spot(b); if (!A || !B) return null;
   const az = A.wz + off, bz = B.wz + off, pts = [[A.x, A.z], [A.x, az]];
   if (Math.abs(A.wz - B.wz) > 0.1) {
-    let best = null; for (let i = -4; i <= 3; i++) { const vx = (i + 0.5) * CELL, d = Math.abs(A.x - vx) + Math.abs(B.x - vx); if (!best || d < best.d - 0.01) best = { vx, d }; }
+    let best = null; for (let i = -5; i <= 4; i++) { const vx = (i + 0.5) * CELL, d = Math.abs(A.x - vx) + Math.abs(B.x - vx); if (!best || d < best.d - 0.01) best = { vx, d }; }
     const sx = best.vx + (A.x < best.vx ? -1 : 1) * (WALK - off);
     pts.push([sx, az], [sx, bz]);
   }
@@ -160,7 +163,7 @@ function followPath(i, p, q) {
   let sx = a[0] - (b[0] - a[0]) / d * 7, sz = a[1] - (b[1] - a[1]) / d * 7;
   // komt iemand net de deur uit, dan sta je langs de stoep, niet in de gevel
   if (Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]) && Math.abs(a[0] - Math.round(a[0] / CELL) * CELL) < 2.6) { const wz = out[1][1]; sz = wz; sx = a[0] + (out[2] && out[2][0] > a[0] ? -7 : 7); }
-  sx = Math.max(-36.5, Math.min(36.5, sx));
+  sx = Math.max(-EDGE, Math.min(EDGE, sx));
   return { legs, path: { fig: world.walkerFig(i), start: [sx, sz], pts: out, who: p.fn } };
 }
 function followOnFoot(i) {
@@ -238,7 +241,7 @@ function syncCast() {
   C.volOn = !S.civ && light && dry && !questMarks().some(m => /^vol/.test(m.id)) && turn().key !== "1989-nov";
   C.pohlOn = !S.civ && !!po && (free(po) || po.status === "im") && dry && (light || (env.tod === "dusk" && !turn().winter)) && placeAt(po, env.tod) === "kollwitz";
   C.dogs.forEach((d, i) => d.visible = i === Math.min(3, S.ch) - 1); C.hair.color.setHex(S.ch === 1 ? 0x5a4a38 : S.ch === 2 ? 0x8a8478 : 0xc4c0b6);
-  world.setCast([...(C.volOn ? [{ id: "vol", x: -16.9, z: -0.6, r: 1.9, label: volKnown() ? "Frau Grabowski and Herr Mundt" : "The bench" }] : []), ...(C.pohlOn ? [{ id: "pohl", x: -29.26, z: 2.95, r: 1.5, label: "Herr Pohl, at his window" }] : [])]);
+  world.setCast([...syncStreet(), ...(C.volOn ? [{ id: "vol", x: -16.9, z: -0.6, r: 1.9, label: volKnown() ? "Frau Grabowski and Herr Mundt" : "The bench" }] : []), ...(C.pohlOn ? [{ id: "pohl", x: -29.26, z: 2.95, r: 1.5, label: "Herr Pohl, at his window" }] : [])]);
 }
 // één waarneming per dag van de bank: iemand van wie je de gewoonte nog niet kent
 function volTip() {

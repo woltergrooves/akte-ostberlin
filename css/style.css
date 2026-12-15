@@ -829,6 +829,9 @@ body.ops #hud,body.ops #nav,body.ops #coach,body.ops #act,body.ops #viewBtn,body
 #ops[data-mode=listen] .sight,#ops[data-mode=search] .sight,#ops[data-mode=measure] .sight,#ops[data-mode=photo] .sight{display:none}
 #ops[data-mode=listen] .sus span,#ops[data-mode=search] .sus span,#ops[data-mode=measure] .sus span,#ops[data-mode=photo] .sus span{color:var(--lcd)}
 #ops[data-mode=listen] .sus b,#ops[data-mode=search] .sus b,#ops[data-mode=measure] .sus b,#ops[data-mode=photo] .sus b{background:var(--lcd)}
+#ops[data-mode=chore] .ophat,#ops[data-mode=chore] .sight{display:none}
+#ops[data-mode=chore] .sus span{color:var(--lcd)}
+#ops[data-mode=chore] .sus b{background:var(--lcd)}
 #ops[data-mode=measure] .sus.high b{background:var(--red)}
 #ops .opdo.dim{opacity:.55}
 #ops .opbubs{position:fixed;inset:0;pointer-events:none}

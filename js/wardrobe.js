@@ -32,6 +32,11 @@ const KINDS = {
   jar: c => [[cyl(0.055, 0.055, 0.13, 10, -0.1, 0.02), c], [cyl(0.045, 0.045, 0.09, 8, -0.11, 0.02), 0xe0c040], [cyl(0.058, 0.058, 0.02, 10, -0.03, 0.02), 0x8a8a84]],
   paper: c => [[new THREE.BoxGeometry(0.42, 0.3, 0.008).translate(0.18, 0.02, 0.12), c], [new THREE.BoxGeometry(0.4, 0.05, 0.009).translate(0.18, 0.13, 0.12), 0x2a2a2a]],
 };
+Object.assign(KINDS, {   // W1b: bezem, kolenemmer, verhuisdoos
+  broom: c => [[cyl(0.016, 0.016, 1.15, 6, -0.15, 0.06), c], [new THREE.BoxGeometry(0.3, 0.1, 0.07).translate(0, -0.74, 0.06), 0xb89a58]],
+  bucket: c => [[cyl(0.12, 0.09, 0.2, 10, -0.3, 0), c], [cyl(0.105, 0.105, 0.03, 10, -0.2, 0), 0x1c1b1a], [new THREE.BoxGeometry(0.2, 0.012, 0.012).translate(0, -0.07, 0), 0x2a2a2a]],
+  crate: c => [[new THREE.BoxGeometry(0.34, 0.26, 0.3).translate(0, -0.16, 0.06), c], [new THREE.BoxGeometry(0.345, 0.02, 0.06).translate(0, -0.03, 0.06), 0x9a8a68]],
+});
 export const HELD = { parcel: 0xd8d0b8, packet: 0x7a2e22, jar: 0xc8d8d0, paper: 0xe4e0d2 };
 function piece(kind, col) {
   const key = kind + col; if (cache.has(key)) return cache.get(key);

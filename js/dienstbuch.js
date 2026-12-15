@@ -259,6 +259,7 @@ function planRow(it) {
     const un = S.inbox.filter(i => !i.read).length;
     return { t: "Post and telex", s: un ? `${un} new report${un > 1 ? "s" : ""}. Read what came in.` : "The morning post, the telex from Berlin, the Hausbuch extracts. Read them.", go: () => { mark(1); openDienstbuch("post"); } };
   }
+  if ((it.k === "beat" || it.k === "free") && (it.part === "morning" || it.part === "day")) { const sr = streetRow(); if (sr) return sr; }   // W1b: er is iets te doen op straat
   if (it.k === "beat") return S.mk > 0
     ? { t: "Out in the district", s: `${S.mk} manpower. Observe someone you don't know yet, or listen to the street.`, go: () => { mark(1); closeSheet(); setMode("district"); } }
     : { t: "Walk the district", s: "Talk to people in the street. Gossip is free.", go: () => { mark(1); closeSheet(); setMode("district"); } };

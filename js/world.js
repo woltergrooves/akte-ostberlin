@@ -1058,7 +1058,7 @@ export function createWorld(container, H, M = {}) {
   treeSpots.forEach(([x, z], k) => { if (z > VZ1 - 1.5 || z < VZ0) return; const t = new THREE.Group(); t.add(cyl(0.09, 0.14, 1.9, trunkMat, 0, 0.95, 0, 7));
     const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), treeMat); core.position.y = 2.25; core.scale.set(1, 0.85, 1); core.userData.noCol = true; t.add(core); leaves.push(core);
     const c = new THREE.Mesh(cardGeo, cardMat); c.castShadow = true; c.userData.noCol = true; c.rotation.y = k; t.add(c);
-    t.position.set(x, 0, z); t.scale.setScalar(0.85 + ((k * 37) % 10) / 25); treeG.add(t); });
+    t.position.set(x, 0, z); t.scale.setScalar(0.85 + ((k * 37) % 10) / 25); t.userData.top = [core, c]; treeG.add(t); });
   // boomspiegels (fase 5c): vierkant aarde met blad en een laag ijzeren hekje; samengevoegd
   {
     const soil = canvasTex(64, 64, (g, w, h) => { g.fillStyle = "#3a2f24"; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const v = 40 + Math.random() * 30; g.fillStyle = `rgb(${v + 10},${v},${v - 8})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } for (let i = 0; i < 14; i++) { g.fillStyle = ["#7a5a2a", "#8a6a2a", "#5a4a22", "#c8c0a8"][i % 4]; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 3, 2, Math.random() * 3, 0, 7); g.fill(); } g.strokeStyle = "#8a857a"; g.lineWidth = 4; g.strokeRect(0, 0, w, h); });
@@ -1272,13 +1272,15 @@ export function createWorld(container, H, M = {}) {
     treeG.children.forEach(t => collide(t));
     PARK.boxes.forEach(b => { const c = addBox(...b); if (b.eraMin) c.eraMin = b.eraMin; });
     COLS.forEach(c => { if (!c.bld) return; const f = FOOT[c.bld] || (FOOT[c.bld] = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 }); f.x0 = Math.min(f.x0, c.x0); f.x1 = Math.max(f.x1, c.x1); f.z0 = Math.min(f.z0, c.z0); f.z1 = Math.max(f.z1, c.z1); });
+    for (let z = VZ0 + 1; z < VZ1; z += 4.2) [-0.7, 0.7].forEach(o => addBox(-4.5 * CELL + o - 0.11, -4.5 * CELL + o + 0.11, z - 0.11, z + 0.11, 0, 0.4));   // W1b: pijlers van de Hochbahn
     // blokken van de stad rondom die aan de speelwijk grenzen
     for (let bz = -3; bz <= 2; bz++) [-6, 6].forEach(bx => addBox(bx * CELL - 1.9, bx * CELL + 1.9, bz * CELL - 1.9, bz * CELL + 1.9));
     for (let bx = -6; bx <= 6; bx++) addBox(bx * CELL - 1.9, bx * CELL + 1.9, -3 * CELL - 1.9, -3 * CELL + 1.9);
   }
-  const PR = 0.26;
+  const PR = 0.26, XMAX = 45.2;   // W1b: loopgrens op de overkant van de Schönhauser Allee en de Storkower Straße (was 37)
+  let dynBlocks = [];             // W1b: spullen van straatgebeurtenissen (streetlife.js)
   function pushOut(x, z) {
-    for (let it = 0; it < 2; it++) near(x, z, 1).forEach(c => {
+    for (let it = 0; it < 2; it++) [...near(x, z, 1), ...dynBlocks].forEach(c => {
       if (c.eraMin && curEra && curEra < c.eraMin) return;   // R4: auto's die er in 1961 niet stonden
       const cx = Math.max(c.x0, Math.min(c.x1, x)), cz = Math.max(c.z0, Math.min(c.z1, z)); const dx = x - cx, dz = z - cz; const d2 = dx * dx + dz * dz;
       if (d2 >= PR * PR) return;
@@ -1331,7 +1333,7 @@ export function createWorld(container, H, M = {}) {
     IN.cam.position.x = x; IN.cam.position.z = z; IN.cam.position.y = 1.55 + (moving ? Math.sin(performance.now() / 160) * 0.012 : 0);
     const L = new THREE.Vector3(x + fx * Math.cos(FP.pitch), IN.cam.position.y + Math.sin(FP.pitch), z + fz * Math.cos(FP.pitch)); IN.cam.lookAt(L);
   }
-  function setWalking(b) { walking = b; syncInput(); viewBtn.innerHTML = b ? "Map<small>overview</small>" : "Walk<small>street level</small>"; document.body.classList.toggle("walking", b && mode === "district"); controls.enabled = !b && mode === "district"; sky.visible = b; D.fog.near = b ? 38 : 100; D.fog.far = b ? 170 : 185; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); }
+  function setWalking(b) { walking = b; if (!b) treeG.children.forEach(tr => { if (tr.userData.hid) { tr.userData.hid = false; tr.userData.top[1].visible = true; tr.userData.top[0].visible = !winter; } }); syncInput(); viewBtn.innerHTML = b ? "Map<small>overview</small>" : "Walk<small>street level</small>"; document.body.classList.toggle("walking", b && mode === "district"); controls.enabled = !b && mode === "district"; sky.visible = b; D.fog.near = b ? 38 : 100; D.fog.far = b ? 170 : 185; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); }
   viewBtn.addEventListener("click", e => { e.stopPropagation(); sfx.click(); if (walking && H.onMapBtn) { H.onMapBtn(); return; } setWalking(!walking); try { localStorage.setItem("akte-view", walking ? "walk" : "map"); } catch (er) {} if (!walking) camTo(PL.x, PL.z, Math.max(1.3, dCam.zoom), 0.5); });
   function uiBlocked() { return document.body.classList.contains("sheet-open") || document.body.classList.contains("kader-open") || !!document.querySelector("#modal.open") || !!document.querySelector("#title.open"); }
   const _v2 = new THREE.Vector3();
@@ -1353,7 +1355,7 @@ export function createWorld(container, H, M = {}) {
       walkers.forEach(p => { const dx = nx - p.position.x, dz = nz - p.position.z, d2 = dx * dx + dz * dz; if (d2 < 0.36 && d2 > 1e-6) { const d = Math.sqrt(d2); nx = p.position.x + dx / d * 0.6; nz = p.position.z + dz / d * 0.6; } });
       cars.forEach(c => { const dx = nx - c.position.x, dz = nz - c.position.z; if (dx * dx + dz * dz < 0.7) { const d = Math.hypot(dx, dz) || 1; nx = c.position.x + dx / d * 0.84; nz = c.position.z + dz / d * 0.84; } });
       [nx, nz] = pushOut(nx, nz);
-      nx = Math.max(-37, Math.min(37, nx)); nz = Math.max(-17.4, Math.min(zMax(), nz));
+      if (Math.abs(nx) > XMAX && Math.abs(PL.x) <= XMAX && H.onEdge) H.onEdge(); nx = Math.max(-XMAX, Math.min(XMAX, nx)); nz = Math.max(-17.4, Math.min(zMax(), nz));
       if (finale && Math.abs(nz - SUR.Z.wall) < 0.45 && Math.abs(nx) > 4.1 && wallSegs[0] && wallSegs[0].visible) nz = PL.z;
       PL.x = nx; PL.z = nz;
       // GTA: camera draait langzaam mee achter de speler als je niet zelf kijkt
@@ -1371,6 +1373,9 @@ export function createWorld(container, H, M = {}) {
     camGoal.copy(head).addScaledVector(camDir, tt); camGoal.y = Math.max(0.35, camGoal.y);
     wCam.position.lerp(camGoal, Math.min(1, dt * 12)); _v2.set(PL.x - camDir.x * 0.0, 1.45 + PL.pitch * 0.3, PL.z); wCam.lookAt(_v2);
     sky.position.copy(wCam.position); skyMat.uniforms.t.value = t;
+    // W1b: een boomkruin waar de camera in of vlak achter zit, verdwijnt even (de stam blijft)
+    { const cx = wCam.position.x, cz = wCam.position.z, ex = PL.x - cx, ez = PL.z - cz, e2 = Math.max(0.01, ex * ex + ez * ez);
+      treeG.children.forEach(tr => { const dx = tr.position.x - cx, dz = tr.position.z - cz, f = Math.max(0, Math.min(0.85, (dx * ex + dz * ez) / e2)), hide = Math.hypot(dx - ex * f, dz - ez * f) < 1.35 * tr.scale.x; const tp = tr.userData.top; if (tr.userData.hid !== hide) { tr.userData.hid = hide; tp[1].visible = !hide; tp[0].visible = !hide && !winter; } }); }
     // schaduwen volgen de speler (scherper dan over de hele wijk)
     sun.target.position.set(PL.x, 0, PL.z); sun.position.copy(sun.target.position).add(SUN_OFF);
     // wat is er dichtbij om mee te doen?
@@ -1773,6 +1778,7 @@ export function createWorld(container, H, M = {}) {
     walkerTrip: i => { const T = walkers[i] && walkers[i].userData.trip; return T && T.st === "go" && !T.off ? { pts: T.pts, s: T.dir > 0 ? T.s : T.len - T.s, dir: T.dir, len: T.len } : null; },
     walkerDone: i => { const T = walkers[i] && walkers[i].userData.trip; if (T) T.off = true; },   // te voet gevolgd: die is er vandaag geweest
     setCast(list) { castPts = list || []; },
+    setBlocks(list) { dynBlocks = list || []; },   // W1b: [{ x0, x1, z0, z1 }]
     addTappables(list) { list.forEach(o => dTappables.push(o)); },
     walkerFig: i => walkers[i] && walkers[i].userData.fig,
     selectWalker(i, label) { walkSel = i == null ? null : { i, label }; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); },
@@ -1805,7 +1811,7 @@ export function createWorld(container, H, M = {}) {
         im.children.forEach((c, i) => c.position.set((i - (n - 1) / 2) * 0.55, 0, 0));
       });
       bInfo = info || {}; spotInfo = spI || {}; spotDim = spotsDim || {};
-      if (wtr !== winter) { winter = wtr; groundMat.color.set(winter ? 0xd9d9d4 : 0x5f5a4c); treeMat.color.set(0x3f4e2e); cardMat.map = winter ? leafWinter : leafSummer; cardMat.needsUpdate = true; leaves.forEach(l => l.visible = !winter); SEASON.summer.forEach(m => m.visible = !winter); SEASON.winter.forEach(m => m.visible = winter); coronaMat.opacity = winter ? 0.55 : 0.3; D.fog.color.copy(winter ? fogWinter : fogCol); applyEnv(); }
+      if (wtr !== winter) { winter = wtr; groundMat.color.set(winter ? 0xd9d9d4 : 0x5f5a4c); treeMat.color.set(0x3f4e2e); cardMat.map = winter ? leafWinter : leafSummer; cardMat.needsUpdate = true; leaves.forEach(l => l.visible = !winter); treeG.children.forEach(tr => { tr.userData.hid = null; }); SEASON.summer.forEach(m => m.visible = !winter); SEASON.winter.forEach(m => m.visible = winter); coronaMat.opacity = winter ? 0.55 : 0.3; D.fog.color.copy(winter ? fogWinter : fogCol); applyEnv(); }
       if (fin !== finale) { finale = fin; if (fin) { PL.x = 0; PL.z = SUR.Z.fence + 2; PL.rot = 0; PL.yaw = Math.PI; PL.pitch = 0.2; const off = new THREE.Vector3().subVectors(dCam.position, controls.target); controls.target.set(0, 0, WALL_Z + 3); dCam.position.copy(controls.target).add(off); } crowd.visible = fin; fireworks.forEach(f => f.visible = fin); if (!fin) wallSegs.forEach(s => { s.visible = true; s.rotation.set(0, 0, 0); s.position.y = 0; }); else if (!wallSegs[0].rotation.x) wallSegs.forEach(s => s.visible = false); }
     },
     // baken: lichtzuil boven een gebouw (tutorial in de loopmodus), null = uit

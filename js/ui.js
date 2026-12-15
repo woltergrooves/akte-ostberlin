@@ -7,6 +7,7 @@ import { ARCHIVE, MEDALS, MODS, medals, unlockedMods } from "./meta.js";
 import { archiveHTML, tally } from "./archive.js";
 import { whereNow } from "./life.js";
 import { syncCast, walkersNow } from "./residents.js";
+import { streetIs } from "./streetlife.js";
 import { SPOTS, spotOpen } from "./spots.js";
 import { ERRANDS } from "./rpg.js";
 import { openDienstbuch, deskItems, explainMeters, fitSheet, moleBlock, personAdvice, showIntro, updateCoach } from "./dienstbuch.js";
@@ -52,7 +53,7 @@ function refresh() {
   mapBar();
   const mo = monthOf(T); const env = envFor(); world.setSky(env);
   const gone = {}; S.people.forEach(p => { if (GONE.includes(p.status) && !(S.life && S.life.taken[p.id])) gone[p.home] = (gone[p.home] || 0) + 1; });
-  world.setDistrict({ era: T.ch, spots: spI, spotsDim: spD, gone, planet: S.t >= turnIndex("1987-okt"), info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: mo === 3 || mo === 4, fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
+  world.setDistrict({ era: T.ch, spots: spI, spotsDim: spD, gone, planet: S.t >= turnIndex("1987-okt"), info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: streetIs("subbotnik"), fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck || streetIs("delivery") ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
   world.setClip(S.clips && S.clips[T.key] || null);
   world.setNews((T.news.find(n => n[0] === "ND" || n[0] === "AK") || ["", "Plan fulfilled: our factories report record figures."])[1]);
   world.setPinboard({ cards: S.people.filter(p => !p.secretIM && Object.keys(p.known).length).length, threads: S.links.filter(l => l.found).length });

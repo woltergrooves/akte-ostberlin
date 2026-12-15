@@ -18,7 +18,7 @@ for (const ch of (process.env.CH || "1,2,3").split(",").map(Number)) {
     for (const free of [false, true]) for (const part of ["morning", "day", "evening", "night"]) {
       const i = S.days.findIndex(d => d.free === free); if (i < 0) continue; S.day.i = i; S.day.part = part; S.day.over = false;
       const L = rs.walkersNow(); let hit = [], order = L.slice().sort((a, b) => a.trip.delay - b.trip.delay).slice(0, 3).map(x => x.p.fn);
-      L.forEach(({ p, trip }) => { const T = trip.pts; for (let k = 1; k < T.length - 2; k++) { const a = T[k], c = T[k + 1], n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.5); for (let j = 0; j <= n; j++) { const x = a[0] + (c[0] - a[0]) * j / n, z = a[1] + (c[1] - a[1]) * j / n; if (Math.abs(x) > 36.4) continue; const q = o.pushOut(x, z), d = Math.hypot(q[0] - x, q[1] - z); if (d > 0.9) { hit.push(`${p.id}:${trip.from}>${trip.to}@${x.toFixed(1)},${z.toFixed(1)}`); break; } } } });
+      L.forEach(({ p, trip }) => { const T = trip.pts; for (let k = 1; k < T.length - 2; k++) { const a = T[k], c = T[k + 1], n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.5); for (let j = 0; j <= n; j++) { const x = a[0] + (c[0] - a[0]) * j / n, z = a[1] + (c[1] - a[1]) * j / n; if (Math.abs(x) > 45) continue; const q = o.pushOut(x, z), d = Math.hypot(q[0] - x, q[1] - z); if (d > 0.9) { hit.push(`${p.id}:${trip.from}>${trip.to}@${x.toFixed(1)},${z.toFixed(1)}`); break; } } } });
       const w = free && part !== "evening" && part !== "night" ? L.filter(x => x.trip.to === x.p.work && x.p.work !== "kerk" && x.p.work !== "cafe").length : 0;
       out.push({ free, part, n: L.length, hit: [...new Set(hit)], order, w, ex: L.slice(0, 3).map(x => `${x.p.fn} ${x.trip.from}>${x.trip.to}`) });
     } return out; });

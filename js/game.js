@@ -4,6 +4,7 @@
 // ending.js (einde) · qengine.js (quest-motor) · dienstbuch.js (Dienstbuch + gids) · ui.js (balk, sheet/modal, personen, gebouwen)
 // kartei.js (kartotheek, inbox, Kaderakte) · wijk.js (wijk, verhoor) · interior.js (binnenruimtes, Treff, kantoor) · map.js (vrije tijd, stadsplan, minikaart)
 import { castCard, onDoor } from "./residents.js";
+import { streetCard } from "./streetlife.js";
 import { STORY } from "./events.js";
 import { MOLE_STORY } from "./mole.js";
 import { createWorld } from "./world.js";
@@ -16,13 +17,14 @@ import { goAerial, miniTick, openPlan } from "./map.js";
 import { qActive, qStepOf, questDo } from "./qengine.js";
 import { $, FRESH, S, clearSave, save, setWorld, world } from "./state.js";
 import { clipTap, newGame } from "./turn.js";
-import { back, bar, closeModal, closeSheet, confirmEnd, openBuilding, setMode, sheet, showTitle, viewPref } from "./ui.js";
+import { back, bar, closeModal, closeSheet, confirmEnd, openBuilding, setMode, sheet, showTitle, toast, viewPref } from "./ui.js";
 import { walkerCard } from "./wijk.js";
 import { endDay } from "./clock.js";
 
 // R5: de scènes van het mol-mysterie bij de verhaalscènes voegen
 Object.entries(MOLE_STORY).forEach(([k, a]) => (STORY[k] = STORY[k] || []).push(...a));
 // ===================== START =====================
+let edgeT = 0;
 async function boot() {
   // laadscherm: modellen ophalen (fase 2)
   const ld = $("#loader"), bar = $("#loader .lbar i"), pct = $("#loader .lpct");
@@ -46,8 +48,9 @@ async function boot() {
       if (k === "prikbord") return sheet(pinboardView);
       if (k === "boek") return handbook("regels");
     },
-    onBuilding: id => { if (S && !S.over) { if (id.startsWith("c:")) castCard(id.slice(2)); else openBuilding(id); } },
+    onBuilding: id => { if (S && !S.over) { if (id === "c:street") streetCard(); else if (id.startsWith("c:")) castCard(id.slice(2)); else openBuilding(id); } },
     onDoor: i => onDoor(i),
+    onEdge: () => { const n = Date.now(); if (n - edgeT < 20000) return; edgeT = n; toast("From here on it is another Kreisdienststelle's district. They are particular about that."); },   // W1b
     onInterior: k => onInterior(k),
     onWalker: i => { if (S && !S.over) walkerCard(i); },
     onQuest: id => { if (S && !S.over) questDo(id); },

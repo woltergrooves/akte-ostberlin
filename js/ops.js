@@ -9,6 +9,7 @@ import { sfx } from "./audio.js";
 import { figure } from "./interiors.js";
 import { hasRoomOp, listen as listenOp, search as searchOp } from "./opsroom.js";
 import { measure as measureOp, photo as photoOp } from "./opsmeasure.js";
+import { chore as choreOp } from "./opschore.js";
 
 // ---------- instelling en terugval ----------
 const SIMPLE_KEY = "akte-simple-missions";
@@ -64,7 +65,7 @@ const DROPS = {
     ],
   },
 };
-export function hasOp(kind, find) { return kind === "shadow" ? find === "_path" || !!ROUTES[find] : kind === "drop" ? !!DROPS[find] : kind === "listen" || kind === "search" ? hasRoomOp(kind, find) : ["lead", "measure", "photo"].includes(kind); }
+export function hasOp(kind, find) { return kind === "shadow" ? find === "_path" || !!ROUTES[find] : kind === "drop" ? !!DROPS[find] : kind === "listen" || kind === "search" ? hasRoomOp(kind, find) : ["lead", "measure", "photo", "chore"].includes(kind); }
 
 // ---------- F5.2: de teckel (Lotte, Lotte II, Lotte III; later Cocci) ----------
 // Laag-poly, ±0,33 m hoog, vier poten die zwaaien. userData.mouth = waar hij iets in de bek draagt; userData.collar = de lijn.
@@ -123,7 +124,7 @@ export function createOps(ctx) {
     run(kind, def, done) { if (cur) cur.stop(); const fin = how => { cur = null; done(how); };
       cur = kind === "shadow" ? shadow(def, fin) : kind === "drop" ? drop(def, fin) : kind === "lead" ? lead(def, fin)
         : kind === "listen" ? listenOp(ctx, THREE, figure, ctx.M, def, (...a) => { cur = null; done(...a); }) : kind === "search" ? searchOp(ctx, THREE, def, (...a) => { cur = null; done(...a); })
-        : kind === "measure" ? measureOp(ctx, def, fin) : kind === "photo" ? photoOp(ctx, def, fin) : null; if (!cur) done("lost"); return api; },
+        : kind === "measure" ? measureOp(ctx, def, fin) : kind === "photo" ? photoOp(ctx, def, fin) : kind === "chore" ? choreOp(ctx, def, fin) : null; if (!cur) done("lost"); return api; },
     // testhaak: "auto" = automatische piloot die echt volgt; "win"|"seen"|"lost" = meteen afsluiten
     cheat(how = "auto", k = 1) { if (!cur) return false; if (how === "auto") { cur.auto = true; cur.k = k; } else cur.finish(how); return true; },
     state: () => cur && cur.peek(),

@@ -56,6 +56,16 @@ function freeDay(dt) {
 }
 
 // --- de dagen die ertoe doen ---
+// W1b: de Subbotnik. Maart/april (de jaarlijkse voorjaarsschoonmaak) op een zaterdag, nooit in het paasweekend;
+// in 1961–62 een Aufbausonntag van het Nationales Aufbauwerk (zaterdag was toen een werkdag).
+function subbotDay(t) {
+  const T = TURNS[t]; if (!T || T.late || T.y >= 1990) return null;
+  const m = monthOf(T), y = T.y, n = new Date(y, m, 0).getDate();
+  if (y < 1970) { if (m !== 9) return null; for (let d = 17; d <= n; d++) if (new Date(y, m - 1, d, 12).getDay() === 0) return iso(y, m, d); return null; }
+  if (m !== 3 && m !== 4) return null;
+  for (let d = m === 3 ? n : 14; d > 0; d--) { const dt = new Date(y, m - 1, d, 12); if (dt.getDay() !== 6) continue; if (Math.abs(Math.round((easter(y) - dt) / 864e5)) <= 1) continue; return iso(y, m, d); }
+  return null;
+}
 // pure functie op een spelstand (ook voor de save-migratie): vaste momenten (Vorgänge met `on`), feestdagen, de datum uit
 // HOL_T, aangevuld met vrije en gewone dagen tot 6–8.
 function monthDays(s, holT) {
@@ -66,6 +76,7 @@ function monthDays(s, holT) {
   const fixed = new Map(), add = (d, why, q) => { const f = fixed.get(d) || { why: [], q: [] }; if (why && !f.why.includes(why)) f.why.push(why); if (q) f.q.push(q); fixed.set(d, f); };
   QUESTS.filter(q => q.on && q.on.startsWith(ym) && s.quests && s.quests[q.id] && !s.quests[q.id].done).forEach(q => add(+q.on.slice(8), q.title, q.id));
   for (let d = 1; d <= n; d++) { const h = holiday(new Date(y, m - 1, d, 12)); if (h) add(d, h); }
+  { const sd = subbotDay(s.t); if (sd) add(+sd.slice(8), y < 1970 ? "Reconstruction Sunday" : "Subbotnik"); }   // W1b
   const ht = holT && holT[T.key]; if (ht && /^\d+ /.test(ht)) add(parseInt(ht, 10), ht.replace(/^[^:]*:\s*/, "").replace(/^./, c => c.toUpperCase()));
   const d0 = START_D[T.key] || 1, span = n - d0 + 1;
   const target = 6 + Math.floor(r() * 3), pick = new Set(fixed.keys());
@@ -178,4 +189,4 @@ function agendaHTML() {
 // maandrapport: dagen die je niet gebruikte
 function unusedDays() { if (!clockOn()) return 0; return S.day.over ? 0 : S.days.length - 1 - S.day.i; }
 
-export { PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, onLabel, endDay, navEndHTML, agendaHTML, unusedDays };
+export { subbotDay, PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, onLabel, endDay, navEndHTML, agendaHTML, unusedDays };

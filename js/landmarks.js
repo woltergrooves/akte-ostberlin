@@ -78,6 +78,10 @@ export function buildHochbahn(D, K, x, z0, z1, stationZ) {
   const st = canvasTex(160, 24, (c, w, h) => { c.fillStyle = "#f1eee2"; c.fillRect(0, 0, w, h); c.fillStyle = "#1f4f86"; c.fillRect(0, 0, 22, h); c.fillStyle = "#fff"; c.font = "bold 16px Arial"; c.fillText("U", 6, 18); c.fillStyle = "#1d1d1d"; c.font = "600 13px Arial"; c.fillText("Dimitroffstraße", 28, 17); });
   [-1, 1].forEach(sd => { const s = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.36), new THREE.MeshLambertMaterial({ map: st, side: THREE.DoubleSide })); s.position.set(x + sd * 1.02, H + 0.9, stationZ); s.rotation.y = sd * Math.PI / 2; g.add(s); });
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.userData.noCol = true; } });
+  // W1b: de trap naar het perron (zuidkant van het station), met leuningen. Je kunt er nog niet op: de trein komt in X4a.
+  { const st2 = mat(0x8a8a80), n = 14, z2 = stationZ + 3.6 + 1.6; for (let k = 0; k < n; k++) { const s = box(1.0, H / n, 0.28, st2, x, H / n * (k + 0.5), z2 - k * 0.28 + 0.0); s.castShadow = s.receiveShadow = true; s.userData.noCol = true; g.add(s); }
+    [-0.55, 0.55].forEach(o => { const L2 = Math.hypot(n * 0.28, H), r = box(0.05, 0.5, L2, steel, x + o, H / 2 + 0.45, z2 - (n - 1) * 0.14); r.rotation.x = Math.atan2(H, n * 0.28); r.userData.noCol = true; g.add(r); });
+    const body = box(1.1, 1.6, n * 0.28 - 1.2, new THREE.MeshBasicMaterial({ visible: false }), x, 0.8, z2 - (n - 1) * 0.14 - 0.7); g.add(body); }
   D.add(g); return g;
 }
 
