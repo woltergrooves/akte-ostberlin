@@ -126,7 +126,7 @@ Volgorde: G1 + G2 samen (één stap), dan G3, G4, G5; G6 loopt mee bij elke stap
 ### Q4 Finale en epiloog
 - [x] November 1989: de shredder (Q4a, LIVE 15 dec).
 - [x] **Epiloog in 3D** (B4): leeszaal van het archief, 1992. Script klaar (`EPILOOG-WR.md`, `js/talks92.js`, writers' room 9 dec); 3D-leeszaal, rij op de trappen en het eindscherm per figuur nog bouwen.
-- [ ] Galerij van eindes en gevonden waarheden (**Q4b**, `Q34-OPZET.md`): gebouwd op `fase-Q4`.
+- [x] Galerij van eindes en gevonden waarheden (**Q4b**, LIVE 15 dec).
 
 ---
 
@@ -137,7 +137,7 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 - [x] **W1a · dagritmes die je kunt zien (15 dec, branch `fase-W1`)**: `js/residents.js`; bewoners lopen van deur naar deur volgens hun dagritme (vast vertrek per persoon, pauze-boodschap, vrije dagen), zelf opmerken (twee dagen dezelfde deur = gewoonte), te voet volgen (dagdeel, geen MP, 3D-schaduwen op de echte route), de Volunteers op hun bank en Pohl aan het raam. Opzet: `X4-W1-OPZET.md`.
 - [ ] **W1b**: straatgebeurtenissen (levering + rij, verhuizing, kapotte auto, Subbotnik, gouden huisnummer) en de loopgrens bij de Schönhauser Allee.
 - [ ] **W1c**: een gewoonte die niet klopt → zijklus zonder opdracht.
-- [x] Bewoners met dagritmes die je kunt leren (wie gaat wanneer de deur uit, wie praat met wie), zichtbaar in 3D.
+- [x] Bewoners met dagritmes die je kunt leren, zichtbaar in 3D (wie met wie praat: W1c).
 - [ ] Zelf iets ontdekken zonder opdracht → wordt een zijklus in *Free time*.
 - [x] De vaste cast in de straat (Volunteers op hun bank, de teckel, Pohl aan het raam; gouden huisnummer in W1b).
 - [ ] Straatgebeurtenissen: een rij voor de winkel als er iets binnenkomt, Subbotnik, een verhuizing, een kapotte Trabant.
