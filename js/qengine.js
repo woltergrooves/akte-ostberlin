@@ -477,4 +477,4 @@ function monthReport(done) {
 }
 
 
-export { SIDE_MONTHS, SIDE_NEW, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questForm, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };
+export { opsFor, SIDE_MONTHS, SIDE_NEW, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questForm, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };

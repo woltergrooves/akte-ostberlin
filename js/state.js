@@ -4,6 +4,7 @@ import { BUILDINGS, LINKS, NEEDS, RANKS, TRAITS, TURNS, turnIndex } from "./data
 import { molNote } from "./mole.js";
 import { sfx } from "./audio.js";
 import { MEDALS, award } from "./meta.js";
+import { watchRows } from "./residents.js";
 import { LIFE_EVENTS, TODS, TOD_WORD, goalText, whereNow } from "./life.js";
 import { spotById } from "./spots.js";
 import { XP, XP_PER_POINT } from "./rpg.js";
@@ -164,6 +165,7 @@ function lifeRows(p) {
   let h = "";
   if (free(p) || p.status === "im") h += `<dt>Now</dt><dd>${knows ? esc(now === p.home ? "at home" : placeName(now)) : "unknown"}${(p.fear || 0) >= 60 ? " <span class=\"tag amber\">afraid</span>" : ""}${p.hide > S.t ? " <span class=\"tag amber\">warned</span>" : ""}</dd>`;
   if (knows) h += `<dt>Routine</dt><dd>${TODS.map(t => `${TOD_WORD[t]}: <b>${esc(p.day[t] === p.home ? "home" : placeName(p.day[t]))}</b>`).join("<br>")}</dd>`;
+  h += watchRows(p);
   if (p.goal && p.goal.k !== "quiet") h += `<dt>Wants</dt><dd>${p.goal.seen ? esc(goalText(p, P)) + (p.goal.frozen ? " <span class=\"tag amber\">on hold: too afraid</span>" : ` <span class="cbar"><i style="width:${Math.min(100, p.goal.prog)}%"></i></span>`) : `<span class="muted">unknown · observe, tap or ask an IM</span>`}</dd>`;
   return h;
 }

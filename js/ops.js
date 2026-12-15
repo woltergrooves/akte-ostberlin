@@ -64,7 +64,7 @@ const DROPS = {
     ],
   },
 };
-export function hasOp(kind, find) { return kind === "shadow" ? !!ROUTES[find] : kind === "drop" ? !!DROPS[find] : kind === "listen" || kind === "search" ? hasRoomOp(kind, find) : ["lead", "measure", "photo"].includes(kind); }
+export function hasOp(kind, find) { return kind === "shadow" ? find === "_path" || !!ROUTES[find] : kind === "drop" ? !!DROPS[find] : kind === "listen" || kind === "search" ? hasRoomOp(kind, find) : ["lead", "measure", "photo"].includes(kind); }
 
 // ---------- F5.2: de teckel (Lotte, Lotte II, Lotte III; later Cocci) ----------
 // Laag-poly, ±0,33 m hoog, vier poten die zwaaien. userData.mouth = waar hij iets in de bek draagt; userData.collar = de lijn.
@@ -84,7 +84,7 @@ export function makeDog(THREE, col = 0x8a4a22) {
   return g;
 }
 // gang: v = snelheid (m/s), sniff = neus naar de grond
-function dogPose(d, v, dt, sniff) {
+export function dogPose(d, v, dt, sniff) {
   const u = d.userData; u.ph += dt * (4 + v * 9);
   const a = Math.min(0.7, v * 0.45); u.legs.forEach((l, i) => l.rotation.x = Math.sin(u.ph + (i === 0 || i === 3 ? 0 : Math.PI)) * a);
   u.tail.rotation.y = Math.sin(u.ph * (v > 0.1 ? 1.2 : 2.4)) * (sniff ? 0.2 : 0.5);
@@ -131,7 +131,7 @@ export function createOps(ctx) {
 
   // ===================== SCHADUWEN =====================
   function shadow(def, done) {
-    const R = ROUTES[def.route], el = hudEl(), sub = el.querySelector(".opsub"), cue = el.querySelector(".opcue"); el.dataset.mode = "shadow";
+    const R = def.path || ROUTES[def.route], el = hudEl(), sub = el.querySelector(".opsub"), cue = el.querySelector(".opcue"); el.dataset.mode = "shadow";
     el.querySelector(".opk").textContent = def.kicker || def.title || "";
     // pad met cumulatieve lengtes
     const P = R.pts.map(p => ({ x: p[0], z: p[1], o: p[2] || {} })); let acc = 0;
@@ -188,7 +188,7 @@ export function createOps(ctx) {
         anim(tgt, "idle");
       } else if (st.s >= LEN) { return finish("win"); }
       else {
-        st.s = Math.min(LEN, st.s + SPD * dt); const q = at(st.s); tgt.position.set(q.x, 0, q.z); facing = Math.atan2(q.dx, q.dz); anim(tgt, "walk", SPD / 0.85);
+        st.s = Math.min(LEN, st.s + SPD * dt); const q = at(st.s), w = def.path ? ctx.pushOut(q.x, q.z) : [q.x, q.z]; tgt.position.set(w[0], 0, w[1]); facing = Math.atan2(q.dx, q.dz); anim(tgt, "walk", SPD / 0.85);
         // een punt bereikt
         while (st.next < P.length && st.s >= P[st.next].s) {
           const o = P[st.next].o; st.next++;

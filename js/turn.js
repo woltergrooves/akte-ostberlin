@@ -26,7 +26,7 @@ const NUMW = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"
 function enterChapter(n, quiet) {
   const C = CHAPTERS[n - 1], y = C.y0, r = makeRng(S.seed + n * 977), lines = [];
   const before = new Set(S.people.map(p => p.id));
-  applyEra(n);
+  applyEra(n); S.watch = {}; S.fol = {}; S.volTip = null;   // W1a: nieuwe Akte, nieuwe gewoonten
   const all = [...S.people, ...(S.kids || [])];
   all.forEach(p => { p.age = y - p.by; });
   if (!quiet) {

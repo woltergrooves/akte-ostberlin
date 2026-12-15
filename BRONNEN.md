@@ -171,3 +171,10 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Bundesarchiv, *Die Stasi im Jahr 1989: November 1989* en *Dezember 1989* (vernietiging sinds begin november; 21/22 november chaos en richtlijn Schwanitz; stop 4 december; bezetting Erfurt 4 december).
 - Bundesarchiv, Stasi-Unterlagen-Archiv, *Rekonstruktion* (vorvernichtete, gescheurde stukken; „über 16.000“ zakken; ePuzzler Fraunhofer IPK gestopt 2016; fijne snippers niet reconstrueerbaar).
 - MfS-Lexikon, *Personalakten* (Kaderakten bij de Kaderabteilungen / HA Kader und Schulung).
+
+## W1a · bewoners met een dagritme (15 dec)
+- Boodschappen onder werktijd: GHDI, „Die Mangelwirtschaft in Ostdeutschland erschwert die Weihnachtseinkäufe“ (21-12-1980): https://germanhistorydocs.org/de/zwei-deutsche-staaten-1961-1989/die-mangelwirtschaft-in-ostdeutschland-erschwert-die-weihnachtseinkaeufe-21-dezember-1980 (werkenden klagen dat bijzondere verkopen vaak tijdens werktijd zijn en er daarna niets goeds meer is; een rij zonder dat iemand weet waarvoor: regel „joins the queue without asking what it is for“). Voor 1961–62 geen aparte bron: aanname.
+- U-Bahnhof aan de Schönhauser Allee: geopend 1913 als Danziger Straße, Eberswalder Straße sinds 1991 (Wikipedia, Eberswalder Straße); in het spel Dimitroffstraße 1950–1991 (zie R3).
+- Voor X4: lijn A (nu U2) reed 1961–1993 in het Oosten Thälmannplatz – Pankow (Vinetastraße), via Alexanderplatz, Senefelderplatz en Dimitroffstraße: https://urbanrail.net/eu/de/b/bln-u2.htm
+- Werkweek: zaterdag werkdag tot 28-8-1967 (zie X1).
+- Fictie: de dagelijkse waarneming van de Volunteers, Pohls opmerkingen.

@@ -2,10 +2,10 @@
 import { FAKEABLE, TRAITS } from "./data.js";
 import { sfx } from "./audio.js";
 import { playMinigame } from "./minigames.js";
-import { whereNow } from "./life.js";
 import { ERRANDS, XP, buildStory, errandFor, repWord } from "./rpg.js";
 import { ACT, after, applyE, chips, spend } from "./rules.js";
-import { Bd, INV, P, Pron, R, S, addLog, churchy, completion, conf, discoverLinks, esc, free, invAdd, medal, obj, placeName, pron, rand, save, sk, svc, talkChance, trLabel, world } from "./state.js";
+import { Bd, INV, P, Pron, R, S, addLog, churchy, completion, conf, discoverLinks, esc, free, invAdd, medal, obj, pron, rand, save, sk, svc, talkChance, trLabel, world } from "./state.js";
+import { canFollow, followOnFoot, nameOf } from "./residents.js";
 import { envFor, mgUI } from "./turn.js";
 import { closeModal, modal, personView, refresh, sheet, toast, walkMap } from "./ui.js";
 
@@ -35,17 +35,19 @@ function walkerCard(i) {
     const t = w.anon === "vopo" ? "A Volkspolizist checks the papers of a Trabant driver. He salutes you without quite knowing why." : w.anon === "stasi" ? "A man in a leather coat. He looks at you, you look at him. Colleagues. Neither of you nods." : `Someone you don't know ${rand(DAILY)}`;
     return modal(`<div class="kicker">On the street</div><h1>${w.anon === "vopo" ? "Volkspolizei" : w.anon === "stasi" ? "A colleague?" : "A passer-by"}</h1><div class="result">${esc(t)}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); world.selectWalker(null); });
   }
-  const dest = whereNow(p, envFor().tod), going = dest !== p.home && dest !== "street" ? ` On the way to ${placeName(dest)}.` : "";
+  const fol = canFollow(i), seen = ((S.watch || {})[p.id] || {})[envFor().tod], going = w.trip && (seen || p.pages >= 5 || p.status === "im") ? ` On the way to ${nameOf(w.trip.to)}.` : "";
   const mood = (p.imEnd && p.imEnd.k === "burned" && p.status === "vrij" ? `Was IM „${p.exIM}“. The whole stairwell knows. ${p.fn} looks at you as if you had done it.` : p.status === "im" ? (p.suspected ? `IM „${p.code}“. Doesn't look at you. Doesn't look at anyone.` : `IM „${p.code}“. Nods at you, a fraction too quickly.`) : p.owes ? `${p.fn} raises a hand to you from across the street. Means it.` : p.goal && p.goal.k === "rise" && p.goal.seen ? `${p.fn} greets you a fraction too warmly.` : p.hide > S.t ? `${p.fn} sees you and checks the street behind ${obj(p)}.` : p.fear > 40 ? "Sees you and crosses the street." : p.dis > 50 ? "Looks straight through you." : `${p.fn} ${rand(DAILY)}`) + going;
   const talked = S.talked[p.id], er = S.errands.find(x => x.pid === p.id);
   modal(`<div class="kicker">On the street · ${esc(Bd(p.home).name)}</div><h1>${esc(p.name)}</h1><div class="who">${esc(p.job)}, ${p.age}</div><div class="result">${esc(mood)}</div>
     ${er ? `<p class="note">${esc(p.fn)} is still waiting for the favour you promised: ${esc(ERRANDS[er.k].t.toLowerCase())}.</p>` : ""}
     <div class="choices"><button class="ch" id="talk" ${talked ? "disabled" : ""}><b>Talk to ${obj(p)}</b><span>${talked ? "Already spoke this turn." : S.rep.buurt < 20 ? "The district has turned cold on you. Hard going." : "Free. You choose how to play it."}</span></button>
-    <button class="ch" id="fol" ${S.mk < 1 ? "disabled" : ""}><b>Follow ${obj(p)}</b><span>1 MP · the same as Observe</span></button>
+    ${fol.why ? `<button class="ch" id="foot" ${fol.ok ? "" : "disabled"}><b>Follow ${obj(p)} on foot</b><span>${fol.why}</span></button>` : ""}
+    ${S.civ ? "" : `<button class="ch" id="fol" ${S.mk < 1 ? "disabled" : ""}><b>Have ${obj(p)} observed</b><span>1 MP · colleagues do the walking</span></button>`}
     <button class="ch" id="fil"><b>Open the file</b><span>${p.pages} pages · ${completion(p)}% complete${er ? " · favour waiting" : ""}</span></button></div>`, m => {
     const end = () => { world.selectWalker(null); };
     m.querySelector("#talk").onclick = () => talkMenu(p, end);
-    m.querySelector("#fol").onclick = () => { closeModal(); end(); sheet(e => personView(e, p)); ACT.observe(p); };
+    const ft = m.querySelector("#foot"); if (ft) ft.onclick = () => { end(); followOnFoot(i); };
+    if (m.querySelector("#fol")) m.querySelector("#fol").onclick = () => { closeModal(); end(); sheet(e => personView(e, p)); ACT.observe(p); };
     m.querySelector("#fil").onclick = () => { closeModal(); end(); sheet(e => personView(e, p)); };
   });
 }

@@ -1300,7 +1300,7 @@ export function createWorld(container, H, M = {}) {
     return best;
   }
   const head = new THREE.Vector3(), camDir = new THREE.Vector3(), camGoal = new THREE.Vector3();
-  let interact = null;
+  let interact = null, castPts = [];
   const actBtn = document.createElement("button"); actBtn.id = "act"; document.body.appendChild(actBtn);
   actBtn.addEventListener("click", e => { e.stopPropagation(); if (!interact) return; sfx.click(); if (interact.kind === "w") H.onWalker(interact.i); else H.onBuilding(interact.id); });
   const viewBtn = document.createElement("button"); viewBtn.id = "viewBtn"; document.body.appendChild(viewBtn);
@@ -1376,6 +1376,7 @@ export function createWorld(container, H, M = {}) {
     // wat is er dichtbij om mee te doen?
     interact = null; let bd = 1e9;
     walkers.forEach((p, i) => { if (!walkInfo[i] || !p.visible) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d < 1.7 && d < bd) { bd = d; interact = { kind: "w", i, label: "Talk" }; } });
+    if (!interact) castPts.forEach(c => { const d = Math.hypot(c.x - PL.x, c.z - PL.z); if (d < c.r && d < bd) { bd = d; interact = { kind: "c", id: "c:" + c.id, label: c.label }; } });   // W1a: de bank, Pohl aan het raam
     if (!interact) {
       [...BUILDINGS.map(b => b.id), "booth", "litfass", ...SPOTS.map(s => "s:" + s.id)].forEach(id => { const f = FOOT[id]; if (!f) return; const cx = Math.max(f.x0, Math.min(f.x1, PL.x)), cz = Math.max(f.z0, Math.min(f.z1, PL.z)); const d = Math.hypot(PL.x - cx, PL.z - cz); if (d < 1.0 && d < bd) { bd = d; interact = { kind: "b", id, label: id.startsWith("s:") ? (SPOTS.find(s => "s:" + s.id === id) || {}).short : id === "booth" ? "Use phone box" : id === "litfass" ? "Read the posters" : id === "mfs" ? "MfS · Kreisdienststelle" : "Enter " + SHORT[id] }; } });
     }
@@ -1599,6 +1600,29 @@ export function createWorld(container, H, M = {}) {
     } catch (e) { winOn = false; }
   }
   const opsTicks = new Set();
+  // W1a: bewoners lopen een echte tocht (residents.js): vertrek na `delay`, van deur naar deur, eventueel terug, en na `loop` opnieuw
+  function tripPos(T, s) { let k = 1; while (k < T.cum.length - 1 && T.cum[k] < s) k++; const a = T.pts[k - 1], b = T.pts[k], L = Math.max(1e-6, T.cum[k] - T.cum[k - 1]), f = Math.min(1, Math.max(0, (s - T.cum[k - 1]) / L)); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, b[0] - a[0], b[1] - a[1]]; }
+  const tripDoor = ([x, z]) => doors.forEach(d => { if (Math.abs(d.wx - x) < 1.9 && Math.abs(d.wz - z) < 1.1) d.hold = 1.4; });
+  function tripShow(p, u, dt) {
+    const T = u.trip; T.t += dt;
+    if (T.st === "wait" && T.t >= T.delay) { T.st = "go"; T.dir = 1; T.s = 0; tripDoor(T.pts[0]); }
+    if (T.st === "in" && T.t >= T.until) { if (T.back && T.dir > 0) { T.st = "go"; T.dir = -1; tripDoor(T.pts[T.pts.length - 1]); } else { T.st = "wait"; T.t = T.delay - Math.max(8, T.loop - T.run); T.run = 0; } }
+    const on = (T.st === "go" || (T.st === "in" && T.stay && T.dir > 0)) && !T.off; p.visible = on;
+    if (!on) p.position.set(999, 0, 999); else { T.run += dt; if (p.position.x > 900) { const q = tripPos(T, T.s); p.position.set(q[0], 0, q[1]); p.rotation.y = Math.atan2(q[2] * T.dir, q[3] * T.dir); } }
+    return on;
+  }
+  function tripStep(p, u, dt, i) {
+    const T = u.trip, A = u.A;
+    if (T.st !== "go") { if (A) A.play("idle", 0.4); return u.face || 0; }
+    T.s = Math.max(0, Math.min(T.len, T.s + T.dir * 0.95 * dt)); const q = tripPos(T, T.s), inner = T.s > 1.5 && T.s < T.len - 1.5, w = inner ? pushOut(q[0], q[1]) : q; p.position.set(w[0], 0, w[1]); u.face = Math.atan2(q[2] * T.dir, q[3] * T.dir);
+    if (A) A.play("walk", 0.3, 1.1); else posePerson(p, Math.sin(clock.elapsedTime * 7 + u.ph) * 0.6, false);
+    if (T.dir > 0 ? T.s >= T.len : T.s <= 0) {
+      const end = T.dir > 0 ? T.pts[T.pts.length - 1] : T.pts[0]; T.st = "in"; T.until = T.t + (T.stay ? 40 : 22) + (u.ph % 7) * 3; if (!T.stay || T.dir < 0) tripDoor(end);
+      if (T.dir > 0 && walking && mode === "district" && !film && H.onDoor && Math.hypot(end[0] - PL.x, end[1] - PL.z) < 13 && rayClear(PL.x, PL.z, end[0], end[1] + 0.5)) H.onDoor(i);
+    }
+    return u.face;
+  }
+  function rayClear(ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); return L < 0.5 || rayClip(new THREE.Vector3(ax, 1.6, az), new THREE.Vector3(dx / L, 0, dz / L), L) >= L - 0.9; }
   function loop() {
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     // overgang kantoor -> wijk: camera vliegt door het raam, dan zakt de wijk-camera naar zijn plek
@@ -1646,8 +1670,10 @@ export function createWorld(container, H, M = {}) {
         if (u.horiz) c.position.set(ax, 0, ac); else c.position.set(ac, 0, ax);
         const dx = c.position.x - px, dz = c.position.z - pz; if (dx * dx + dz * dz > 1e-6) c.rotation.y = Math.atan2(-dz, dx); });
       walkers.forEach((p, i) => { const u = p.userData, A = u.A; let face;
+        if (u.trip && !tripShow(p, u, dt)) return;   // W1a: binnen of nog niet vertrokken
         if (walkSel && walkSel.i === i) { face = walking ? Math.atan2(PL.x - p.position.x, PL.z - p.position.z) : Math.atan2(dCam.position.x - p.position.x, dCam.position.z - p.position.z); if (walking) PL.rot = Math.atan2(p.position.x - PL.x, p.position.z - PL.z); if (A) A.play("talk", 0.3); else posePerson(p, 0, false); }
         else if (walking && mode === "district" && !film && Math.hypot(p.position.x - PL.x, p.position.z - PL.z) < 0.85) { u.stop = Math.max(u.stop, 0.8); face = u.face = Math.atan2(PL.x - p.position.x, PL.z - p.position.z); if (A) A.play("idle", 0.3); }
+        else if (u.trip) face = tripStep(p, u, dt, i);
         else if (u.stop > 0) { u.stop -= dt; if (A) A.play("idle", 0.4); else posePerson(p, 0, false); face = u.face; }
         else {
           u.pos += u.dir * u.speed * dt; if (u.pos > u.max) { u.pos = u.max; u.dir = -1; } if (u.pos < u.min) { u.pos = u.min; u.dir = 1; }
@@ -1674,8 +1700,8 @@ export function createWorld(container, H, M = {}) {
         westMusic(lv * 0.6); rainSound(rain.visible ? (mode === "district" ? (walking ? 0.6 : 0.35) : 0.15) : 0); if (booms) boom(lv * 0.8); }
       winLit.update(dt, t, env.tod === "night" || env.tod === "dusk");
       { const wv = walking && !film && mode === "district";
-        doors.forEach(d => { const o = wv && Math.abs(PL.x - d.wx) < 1.5 && Math.abs(PL.z - d.wz) < 1.5 && Math.hypot(PL.x - d.wx, PL.z - d.wz) < 1.3;
-          if (o !== d.open) { d.open = o; if (o) sfx.door(); }
+        doors.forEach(d => { if (d.hold > 0) d.hold -= dt; const near = wv && Math.abs(PL.x - d.wx) < 1.5 && Math.abs(PL.z - d.wz) < 1.5 && Math.hypot(PL.x - d.wx, PL.z - d.wz) < 1.3, o = near || d.hold > 0;
+          if (o !== d.open) { d.open = o; if (near) sfx.door(); }
           const a1 = d.open ? 1.35 : 0; if (Math.abs(d.a - a1) > 0.001) { d.a += (a1 - d.a) * Math.min(1, dt * (d.open ? 3.5 : 2.5)); d.leaves.forEach(l => { l.rotation.y = l.userData.sd * d.a; }); } }); }
       if (film) filmTick(dt);
       const walkView = walking && !film;
@@ -1722,7 +1748,7 @@ export function createWorld(container, H, M = {}) {
     rain.visible = env.weather === "rain"; snow.visible = winter && env.weather === "snow";
     // bij regen en 's nachts zijn er minder mensen op straat
     const few = env.weather === "rain" || env.tod === "night";
-    walkers.forEach((p, i) => { p.visible = !(few && i % 2 === 1) && !(p.userData.fig === "fig_punk" && curEra && curEra < 3); });   // R4: geen punks vóór de jaren 80
+    walkers.forEach((p, i) => { if (p.userData.trip) return; p.visible = !(few && i % 2 === 1) && !(p.userData.fig === "fig_punk" && curEra && curEra < 3); });   // R4: geen punks vóór de jaren 80
   }
 
   let sealKey = "", topV = null, topPrev = null;
@@ -1738,7 +1764,16 @@ export function createWorld(container, H, M = {}) {
     setKassette(b) { kasOpen = b; },
     setPinboard(d) { if (d.cards !== pinData.cards || d.threads !== pinData.threads) { pinData = d; drawPins(); } },
     setMarks,
-    setWalkers(list) { for (let i = 0; i < walkers.length; i++) walkInfo[i] = list[i] || null; },
+    setWalkers(list) {
+      for (let i = 0; i < walkers.length; i++) { const u = walkers[i].userData, tr = list[i] && list[i].trip; walkInfo[i] = list[i] || null;
+        if (tr) { const cum = [0]; tr.pts.forEach((q, k) => { if (k) cum.push(cum[k - 1] + Math.hypot(q[0] - tr.pts[k - 1][0], q[1] - tr.pts[k - 1][1])); }); u.trip = { ...tr, cum, len: cum[cum.length - 1], t: 0, s: 0, dir: 1, run: 0, st: "wait", until: 0, off: false }; u.stop = 0; walkers[i].position.set(999, 0, 999); walkers[i].visible = false; }
+        else if (u.trip) { u.trip = null; } }
+      applyEnv();   // wie geen tocht heeft, weer zichtbaar volgens het weer
+    },
+    walkerTrip: i => { const T = walkers[i] && walkers[i].userData.trip; return T && T.st === "go" && !T.off ? { pts: T.pts, s: T.dir > 0 ? T.s : T.len - T.s, dir: T.dir, len: T.len } : null; },
+    walkerDone: i => { const T = walkers[i] && walkers[i].userData.trip; if (T) T.off = true; },   // te voet gevolgd: die is er vandaag geweest
+    setCast(list) { castPts = list || []; },
+    addTappables(list) { list.forEach(o => dTappables.push(o)); },
     walkerFig: i => walkers[i] && walkers[i].userData.fig,
     selectWalker(i, label) { walkSel = i == null ? null : { i, label }; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); },
     getMode: () => mode,

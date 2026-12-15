@@ -5,7 +5,8 @@ import { sfx, startRing, stopRing, unlock as unlockAudio } from "./audio.js";
 import { dailyResult, openDaily, todayKey } from "./daily.js";
 import { ARCHIVE, MEDALS, MODS, medals, unlockedMods } from "./meta.js";
 import { archiveHTML, tally } from "./archive.js";
-import { outNow, whereNow } from "./life.js";
+import { whereNow } from "./life.js";
+import { syncCast, walkersNow } from "./residents.js";
 import { SPOTS, spotOpen } from "./spots.js";
 import { ERRANDS } from "./rpg.js";
 import { openDienstbuch, deskItems, explainMeters, fitSheet, moleBlock, personAdvice, showIntro, updateCoach } from "./dienstbuch.js";
@@ -59,6 +60,7 @@ function refresh() {
   else walkMap.forEach(w => { const p = w && w.pid && P(w.pid); if (p) { w.name = p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null; w.hot = p.status !== "im" && evidence(p); } });
   $("#navEnd").innerHTML = navEndHTML();
   if (world.setMarks) world.setMarks(questMarks());
+  syncCast();
   const nb = $("#navDb"); if (nb) { const n = deskItems().length + S.inbox.filter(i => !i.read).length; nb.innerHTML = `Dienstbuch${mainPending() || n ? `<b>${n || "!"}</b>` : ""}`; }
   updateCoach();
 }
@@ -70,17 +72,17 @@ const wKey = () => S.day ? `${S.t}.${S.day.i}.${S.day.part}` : S.t;
 const FIGSEX = { fig_burger: "m", fig_arbeider: "m", fig_dominee: "m", fig_punk: "m", fig_burgeres: "f", fig_vrouw: "f" };
 function assignWalkers() {
   walkTurn = wKey(); walkMap = [];
-  const tod = envFor().tod;
-  const pool = S.people.filter(p => (free(p) || p.status === "im") && !p.family && outNow(p, tod)).sort(() => R() - 0.5);
+  // W1a: alleen wie volgens zijn dagritme ergens heen gaat (residents.js); wie het eerst vertrekt, komt het eerst aan de beurt
+  const trips = new Map(walkersNow().map(x => [x.p.id, x.trip])), pool = S.people.filter(p => trips.has(p.id)).sort((a, b) => trips.get(a.id).delay - trips.get(b.id).delay);
   const used = new Set();
   for (let i = 0; i < 32; i++) {
     const fig = world.walkerFig(i); const sx = FIGSEX[fig];
     let p = null;
     if (fig === "fig_dominee") p = pool.find(q => q.id === "kuehn" && !used.has(q.id));
-    else if (fig === "fig_punk") p = pool.find(q => q.traits.includes("punk") && !used.has(q.id)) || pool.find(q => q.sex === "m" && q.age < 30 && !used.has(q.id));
-    else if (sx && used.size < 16) p = pool.find(q => q.sex === sx && !used.has(q.id) && (fig !== "fig_vrouw" || q.age > 45));
+    else if (fig === "fig_punk") p = S.ch < 3 ? null : pool.find(q => q.traits.includes("punk") && !used.has(q.id)) || pool.find(q => q.sex === "m" && q.age < 30 && !used.has(q.id));
+    else if (sx && used.size < 20) p = pool.find(q => q.sex === sx && !used.has(q.id) && (fig !== "fig_vrouw" || q.age > 45));
     if (p) used.add(p.id);
-    walkMap[i] = p ? { pid: p.id, name: p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null, hot: p.status !== "im" && evidence(p) } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : "anon" };
+    walkMap[i] = p ? { pid: p.id, trip: trips.get(p.id), name: p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null, hot: p.status !== "im" && evidence(p) } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : "anon" };
   }
   world.setWalkers(walkMap);
 }

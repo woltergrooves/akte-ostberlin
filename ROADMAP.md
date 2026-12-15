@@ -95,6 +95,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 - [ ] Post openstomen (Abt. M), banden uitwerken en Abteilung 26 aansturen (zelf plaatsen blijft geparkeerd), foto's ontwikkelen, vermommingscursus.
 
 ### X4 · Meer stad
+- [ ] Opzet in `X4-W1-OPZET.md`: X4a U-Bahn (lijn A, station Dimitroffstraße), X4b Alexanderplatz, X4c/d daarna.
 - [ ] Mitte/Alex, Friedrichshain, Pankow tot Bornholmer Straße; tram en S-Bahn, later je eigen Trabant. De stad verandert per Akte. Eerst één wijk (Mitte), dan de rest.
 
 ### X5 · Langere hoofdlijn
@@ -123,7 +124,7 @@ Volgorde: G1 + G2 samen (één stap), dan G3, G4, G5; G6 loopt mee bij elke stap
 - [x] Aanpassen aan het beurtmodel F3 (via X1 en B3).
 
 ### Q4 Finale en epiloog
-- [ ] November 1989: welke dossiers vernietig je (bestaat, koppelen aan de hoofdlijn).
+- [x] November 1989: de shredder (Q4a, LIVE 15 dec).
 - [x] **Epiloog in 3D** (B4): leeszaal van het archief, 1992. Script klaar (`EPILOOG-WR.md`, `js/talks92.js`, writers' room 9 dec); 3D-leeszaal, rij op de trappen en het eindscherm per figuur nog bouwen.
 - [ ] Galerij van eindes en gevonden waarheden (**Q4b**, `Q34-OPZET.md`): gebouwd op `fase-Q4`.
 
@@ -133,9 +134,12 @@ Volgorde: G1 + G2 samen (één stap), dan G3, G4, G5; G6 loopt mee bij elke stap
 Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per Akte historisch juist (historicus-pass per onderdeel, bronnen in `BRONNEN.md`). Humor droog, absurd en satirisch, nooit ten koste van slachtoffers.
 
 ### W1 · Een levende wijk
-- [ ] Bewoners met dagritmes die je kunt leren (wie gaat wanneer de deur uit, wie praat met wie), zichtbaar in 3D.
+- [x] **W1a · dagritmes die je kunt zien (15 dec, branch `fase-W1`)**: `js/residents.js`; bewoners lopen van deur naar deur volgens hun dagritme (vast vertrek per persoon, pauze-boodschap, vrije dagen), zelf opmerken (twee dagen dezelfde deur = gewoonte), te voet volgen (dagdeel, geen MP, 3D-schaduwen op de echte route), de Volunteers op hun bank en Pohl aan het raam. Opzet: `X4-W1-OPZET.md`.
+- [ ] **W1b**: straatgebeurtenissen (levering + rij, verhuizing, kapotte auto, Subbotnik, gouden huisnummer) en de loopgrens bij de Schönhauser Allee.
+- [ ] **W1c**: een gewoonte die niet klopt → zijklus zonder opdracht.
+- [x] Bewoners met dagritmes die je kunt leren (wie gaat wanneer de deur uit, wie praat met wie), zichtbaar in 3D.
 - [ ] Zelf iets ontdekken zonder opdracht → wordt een zijklus in *Free time*.
-- [ ] De vaste cast in de straat (Volunteers op hun bank, de teckel, Pohl aan het raam, het gouden huisnummer).
+- [x] De vaste cast in de straat (Volunteers op hun bank, de teckel, Pohl aan het raam; gouden huisnummer in W1b).
 - [ ] Straatgebeurtenissen: een rij voor de winkel als er iets binnenkomt, Subbotnik, een verhuizing, een kapotte Trabant.
 
 ### W2 · Je eigen leven

@@ -3,6 +3,7 @@
 // state.js (spelstaat S, helpers, opslaan) · turn.js (maandverloop, briefing) · rules.js (gebeurtenissen, acties, maand afsluiten)
 // ending.js (einde) · qengine.js (quest-motor) · dienstbuch.js (Dienstbuch + gids) · ui.js (balk, sheet/modal, personen, gebouwen)
 // kartei.js (kartotheek, inbox, Kaderakte) · wijk.js (wijk, verhoor) · interior.js (binnenruimtes, Treff, kantoor) · map.js (vrije tijd, stadsplan, minikaart)
+import { castCard, onDoor } from "./residents.js";
 import { STORY } from "./events.js";
 import { MOLE_STORY } from "./mole.js";
 import { createWorld } from "./world.js";
@@ -45,7 +46,8 @@ async function boot() {
       if (k === "prikbord") return sheet(pinboardView);
       if (k === "boek") return handbook("regels");
     },
-    onBuilding: id => { if (S && !S.over) openBuilding(id); },
+    onBuilding: id => { if (S && !S.over) { if (id.startsWith("c:")) castCard(id.slice(2)); else openBuilding(id); } },
+    onDoor: i => onDoor(i),
     onInterior: k => onInterior(k),
     onWalker: i => { if (S && !S.over) walkerCard(i); },
     onQuest: id => { if (S && !S.over) questDo(id); },

@@ -33,7 +33,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-B5c` = in `main` (10 dec, LIVE, `main` fd9c498, Vercel READY): B5c + B5d.
 - `fase-X2` = helemaal in `main` (13 dec, LIVE, `main` 20be32e, Vercel READY): X2a–d.
 - `fase-Q34` = in `main` (14 dec, LIVE, `main` 56d3284): Q3a.
-- `fase-Q4`: **Q4a + Q4b gebouwd** (14 dec), NIET in `main`.
+- `fase-Q4` = in `main` (15 dec, LIVE, `main` b6a0b33, Vercel READY): Q4a + Q4b.
+- `fase-W1`: **W1a gebouwd** (15 dec), NIET in `main`.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -309,10 +310,18 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Volledig in `Q34-OPZET.md` → *Stand Q3a*. Kort: `js/list89.js`, kaart `zeven` → *Work the cards* (kaartjesstapel, 75 s echte klok, Zuführen/Beobachten/Streichen) / *Pocket the cards* / *Refuse* (Fuchs doet de lijst). `S.tunnel.list89`; regels in `candles89` (ctx `{L}`). Test `node tools/bot/list.mjs desk|home|refuse [take|watch|strike|mix]` (`CLOCK=1` = echte klok).
 - Let op: `sync.sh` niet draaien terwijl de bot loopt (wist de site; de bot overleefde het, maar riskant).
 
-## Q4a + Q4b · shredder en archief (14 dec, branch `fase-Q4`, NIET in `main`)
+## Q4a + Q4b · shredder en archief (LIVE 15 dec, `main` b6a0b33, akkoord Sam)
 - Volledig in `Q34-OPZET.md` → *Stand Q4a* en *Stand Q4b*. Kort: `js/shredder.js` (werktafel 90 s, hittebalk, foto's lopen vast, met de hand scheuren; mappen = Kessler's map over jou, netwerk met „Lenz“ voorop, de lijst, doos 1977/0412, doelwitten; collega's bij *To Bornholmer Straße*), gevolgen in 1992 (`netcast.shredLines`, eindscherm, `own92`). `js/archive.js` (eindes 1992 per figuur + waarheden, `localStorage` `akte-truths-v1`, archief op het titelscherm, teller op het eindscherm 1992).
 - Historicus + redacteur verwerkt (shredders sinds begin november; Kaderakte bij de BV; alleen gescheurd papier reconstrueerbaar; geen spoilers in archiefkoppen).
 - Test: `node tools/bot/shred.mjs shred|walk` (`CLOCK=1` versneld), `node tools/bot/arc.mjs` (`PORT=` voor een tweede kopie: `AKT=/tmp/akt2 sh tools/bot/sync.sh`, server op 8766, zo stoort het de lopende bot niet).
+
+## W1a · bewoners met een dagritme (15 dec, branch `fase-W1`, NIET in `main`)
+- Opzet W1 + X4: `X4-W1-OPZET.md` (projectkopie `claude/akte-x4-w1-opzet.md`). Volgorde: W1a → W1b → W1c → X4a (U-Bahn) → X4b (Alexanderplatz).
+- `js/residents.js`: `route` (deur → stoep → straat → deur), `tripOf`/`walkersNow` (tocht per dagdeel uit `p.day`; vertrek vast per persoon; pauze-boodschap; vrije dag = niet naar het werk), `onDoor` (opmerken → `S.watch[pid][dagdeel]`, tweede dag = gewoonte), `followOnFoot` (dagdeel, 0 MP, één keer per dag: `S.fol`; gebruikt `ops.run("shadow", { path })`; terugval = kans), `syncCast`/`castCard` (Volunteers op de oostbank met Lotte per Akte, tip één keer per dag `S.volTip`; Pohl als buste in het raam). Geen saveversie nodig (velden zijn lui; `enterChapter` maakt ze leeg).
+- `world.js`: `setWalkers([{ trip }])` → `tripShow`/`tripStep` (wachten, lopen, binnen, terug, herhaling na 230 s), `walkerTrip`, `walkerDone`, `setCast`, `addTappables`; deuren openen voor bewoners (`d.hold`). Tikken op cast = `onBuilding("c:…")`.
+- Straatkaart: *Follow on foot* (nieuw) en *Have them observed* (1 MP, was „Follow“). Dossier: rij *Seen by you*.
+- Test: `node tools/bot/res.mjs` (`CH=1,2,3`; RES OK, geen fouten). BOTREGEL
+- Historische controle zelf gedaan (geen aparte agent); bronnen in `BRONNEN.md`. Teksten zijn kort en nog niet door dialoog/redacteur.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
@@ -320,5 +329,6 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 2. Tabblad „Nr. 9“ en de scriptvelden: **N9 LIVE** (10 dec, `main` a4cd4e9).
 3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a + B5b LIVE**, **B5c + B5d LIVE**. B5 klaar.
 4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **X2a–c LIVE** (13 dec). **X2d LIVE** (13 dec, `main` 20be32e). X2 klaar.
-5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a** (de shredder) en **Q4b** (archief) gebouwd op `fase-Q4`, wachten op akkoord Sam. **VOLGENDE na akkoord: X4 + W1** (zie ROADMAP).
+5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
+5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a** gebouwd op `fase-W1`, wacht op akkoord Sam. **VOLGENDE na akkoord: W1b** (de straat leeft: gebeurtenissen, en de loopgrens bij de Schönhauser Allee), dan W1c, X4a, X4b.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
