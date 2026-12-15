@@ -342,7 +342,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Geen saveversie nodig (lui). Een nieuw eindje = één blok in `LOOSE` + één in `TALKSL` (`rep` = gemeld).
 - Writers' room op W1a, W1b en W1c: dialoog/redacteur en historicus (sonnet) verwerkt; bronnen en wat **niet** bevestigd is in `BRONNEN.md`.
 - Ook: fout in `west.js` hersteld (vuurwerk gebruikte een variabele die niet bestond), `toast(html, ms)`, `sync.sh` stil.
-- Test: `CH=1,2,3 node tools/bot/loose.mjs` (alle zeven, alle drie uitkomsten, ±5 min) en `CH=1 ID=lamp61 AT=-25.5,4.5 node tools/bot/loosewalk.mjs` (de bewoner loopt er zelf heen; ±3 min per stuk). Laat geen chrome-processen achter: dan loopt alles vast (`pkill -f swiftshader`).
+- Test: `CH=1,2,3 node tools/bot/loose.mjs` (alle zeven, alle drie uitkomsten, ±5 min) en `CH=1 ID=lamp61 AT=-25.5,4.5 node tools/bot/loosewalk.mjs` (de bewoner loopt er zelf heen; ±3 min per stuk). Bot (2 beurten, `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1`) Akte I en III en `res.mjs` CH=2: geen fouten. Na de laatste tekstwijzigingen alleen syntaxcontrole. Laat geen chrome-processen achter: dan loopt alles vast (`pkill -f swiftshader`).
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
