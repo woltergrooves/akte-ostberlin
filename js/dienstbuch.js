@@ -1,4 +1,5 @@
 // ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
+import { streetRow } from "./streetlife.js";
 import { TRAITS, TURNS, YOU_BORN, chapterOf } from "./data.js";
 import { CODE as MOL_CODE, blockNote } from "./mole.js";
 import { sfx } from "./audio.js";

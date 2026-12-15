@@ -25,3 +25,8 @@ Stap 5 van de volgorde (besluit Sam 8 dec). **Eerst W1, dan X4**: de bewoners, h
 - **Opmerken is gratis**: zie je iemand ergens naar binnen gaan (binnen 13 m, vrij zicht), dan staat het in het dossier. Op een tweede dag dezelfde deur = gewoonte (+1 pagina, +1 XP).
 - **Te voet volgen kost een dagdeel, geen MP** (X1: eigen tijd tegenover andermans tijd). Het gebruikt het schaduwsysteem van F5.1 met de echte route van die persoon. Ongezien tot de deur = gewoonte zeker, 3 pagina's en soms het geheim dat bij die deur hoort. Gezien = angst en weerstand. Eén keer per persoon per dag.
 - De **Volunteers** op de bank geven één keer per dag een waarneming door; **Pohl** hangt uit het raam en weet hoe laat jij thuiskwam.
+
+## Stand W1b (15 dec)
+- Gebouwd zoals gepland, plus kolen, Pioniers en vlaggen tellen. Details in `HANDOFF.md` → *W1b*.
+- Meedoen = een dagdeel en iets doen in 3D (vegen, sjouwen, duwen). Voorbijlopen is altijd gratis.
+- De trap naar station Dimitroffstraße staat er al; X4a laat de trein rijden en je instappen.

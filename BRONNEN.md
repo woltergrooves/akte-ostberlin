@@ -178,3 +178,13 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Voor X4: lijn A (nu U2) reed 1961–1993 in het Oosten Thälmannplatz – Pankow (Vinetastraße), via Alexanderplatz, Senefelderplatz en Dimitroffstraße: https://urbanrail.net/eu/de/b/bln-u2.htm
 - Werkweek: zaterdag werkdag tot 28-8-1967 (zie X1).
 - Fictie: de dagelijkse waarneming van de Volunteers, Pohls opmerkingen.
+
+## W1b · de straat leeft (15 dec)
+- Goldene Hausnummer: verleend door de Magistrat, vooral populair in Oost-Berlijn in de jaren 80; oproep „Schöner unser Berlin“ van 9-4-1986, voorbeeld Fischerinsel 2 (1987): https://ostdeutscheallgemeine.com/article/die-stadt-und-der-muell-nostalgische-erinnerung-an-die-goldene-hausnummer-10324094 · in het spel daarom september 1986.
+- „Vorbildliche Hausgemeinschaft“ en de wedstrijd „Schöner unsere Städte und Gemeinden – Mach mit!“ (vanaf 1967, Nationale Front): R. Kreis, „Die DDR ist unser Haus“: https://wallstein-verlag.de/openaccess/9783835352001-014.pdf
+- Titel „Hervorragende Hausgemeinschaft im Nationalen Aufbauwerk“ bij 36 Aufbaustunden per kiesgerechtigde (oproep van een Kreisausschuss): Neuer Weg 1960: https://www.gvoon.de/art/dokumente/1960/neuer-weg-zk-sed-ddr-1960/pdf/neuer-weg-zk-sed-ddr-1960-seite_0224.pdf
+- Boter op klantenlijsten, ±100.000 meer namen dan inwoners (mei 1961): GHDI: https://germanhistorydocs.org/de/die-besatzungszeit-und-die-entstehung-zweier-staaten-1945-1961/information-ueber-die-stimmung-der-bevoelkerung-zur-versorgung-in-berlin-und-im-bezirk-potsdam-19-mai-1961
+- Pioniers langs de deuren voor oud papier, flessen en potten; opbrengst voor solidariteit: https://brandenburg.museum-digital.de/pdf/object/3635.pdf?lang=de · https://www.berliner-zeitung.de/article/118460
+- Internationaler Subbotnik (11/12 april 1970, Leninjahr): https://www.deutsche-digitale-bibliothek.de/item/UE2VFYQ6UXW5NJSYMLG7E5RBXVQRBAKS
+- Algemeen bekend, nog niet met een bron nagelopen (historicus-pass in W1c): Cubaanse sinaasappels, kousen als V-snaar, kolen op de stoep en bijbetalen tot de kelder, vlaggen tellen door de ABV, „schwarz wohnen“ met huur overmaken.
+- Fictie: de Aufbausonntag op 17-9-1961 en 23-9-1962, de data van de keuringen, nummer 14.

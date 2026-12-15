@@ -34,7 +34,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-X2` = helemaal in `main` (13 dec, LIVE, `main` 20be32e, Vercel READY): X2a–d.
 - `fase-Q34` = in `main` (14 dec, LIVE, `main` 56d3284): Q3a.
 - `fase-Q4` = in `main` (15 dec, LIVE, `main` b6a0b33, Vercel READY): Q4a + Q4b.
-- `fase-W1`: **W1a gebouwd** (15 dec), NIET in `main`.
+- `fase-W1` = in `main` (15 dec, LIVE, `main` a323350, Vercel READY): W1a.
+- `fase-W1b`: **W1b gebouwd** (15 dec), NIET in `main`.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -315,13 +316,23 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Historicus + redacteur verwerkt (shredders sinds begin november; Kaderakte bij de BV; alleen gescheurd papier reconstrueerbaar; geen spoilers in archiefkoppen).
 - Test: `node tools/bot/shred.mjs shred|walk` (`CLOCK=1` versneld), `node tools/bot/arc.mjs` (`PORT=` voor een tweede kopie: `AKT=/tmp/akt2 sh tools/bot/sync.sh`, server op 8766, zo stoort het de lopende bot niet).
 
-## W1a · bewoners met een dagritme (15 dec, branch `fase-W1`, NIET in `main`)
+## W1a · bewoners met een dagritme (LIVE 15 dec, `main` a323350, akkoord Sam)
 - Opzet W1 + X4: `X4-W1-OPZET.md` (projectkopie `claude/akte-x4-w1-opzet.md`). Volgorde: W1a → W1b → W1c → X4a (U-Bahn) → X4b (Alexanderplatz).
 - `js/residents.js`: `route` (deur → stoep → straat → deur), `tripOf`/`walkersNow` (tocht per dagdeel uit `p.day`; vertrek vast per persoon; pauze-boodschap; vrije dag = niet naar het werk), `onDoor` (opmerken → `S.watch[pid][dagdeel]`, tweede dag = gewoonte), `followOnFoot` (dagdeel, 0 MP, één keer per dag: `S.fol`; gebruikt `ops.run("shadow", { path })`; terugval = kans), `syncCast`/`castCard` (Volunteers op de oostbank met Lotte per Akte, tip één keer per dag `S.volTip`; Pohl als buste in het raam). Geen saveversie nodig (velden zijn lui; `enterChapter` maakt ze leeg).
 - `world.js`: `setWalkers([{ trip }])` → `tripShow`/`tripStep` (wachten, lopen, binnen, terug, herhaling na 230 s), `walkerTrip`, `walkerDone`, `setCast`, `addTappables`; deuren openen voor bewoners (`d.hold`). Tikken op cast = `onBuilding("c:…")`.
 - Straatkaart: *Follow on foot* (nieuw) en *Have them observed* (1 MP, was „Follow“). Dossier: rij *Seen by you*.
 - Test: `node tools/bot/res.mjs` (`CH=1,2,3`; RES OK, geen fouten). Bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1`: Akte II 3 beurten en Akte I 2 beurten (`SKIPSIDE=1`), geen fouten; Akte III niet met de bot gespeeld (wel `res.mjs`). `run.mjs` wacht nu 800 ms na `questDo` (race met `stage()`), en kent `PORT=`.
 - Historische controle zelf gedaan (geen aparte agent); bronnen in `BRONNEN.md`. Teksten zijn kort en nog niet door dialoog/redacteur.
+
+## W1b · de straat leeft (15 dec, branch `fase-W1b`, NIET in `main`)
+- `js/streetlife.js`: per maand een paar dagen met een gebeurtenis op straat (Akte I/II drie, Akte III één of twee), zonder opdracht: `delivery`, `moving`, `car`, `subbotnik`, `coal`, `pioneers`, `flags`, `jury`. Rooster `build()` (per maand vast, zo min mogelijk herhaling: `S.strN`), `S.str` = `{ t, list, done, skip }`; `streetNow()` (ochtend + middag), `streetCard()`, `syncStreet()` (3D, via `syncCast`), `streetRow()` (dagplan: vervangt een `beat`/`free`-regel). Geen saveversie nodig; `enterChapter` maakt ze leeg.
+- Meedoen kost een dagdeel, geen MP. **Vier klusjes in 3D** (`js/opschore.js`, `ops.run("chore", def)`, vormen `sweep`/`carry`/`push`): vegen, kolen sjouwen, verhuisdozen, auto duwen. Geen klok, geen straf; *Give up* kan. Bij *Simple missions*/bot alleen het kaartje.
+- **Huis Kollwitzstraße 12**: `S.house = { pts, won }`. Meehelpen geeft punten; de keuring (`jury`, 1962-aug, 1977-aug, 1986-sep; nodig: 3) geeft een oorkonde (I: NAW, II: *Mach mit!*) of het gouden huisnummer (III), zichtbaar boven de deur.
+- Subbotnik heeft een vaste zaterdag in de kalender (`clock.subbotDay`, maart/april, niet in het paasweekend); in Akte I een Aufbausonntag in september. De vegende groep staat er nu alleen op die dag (was: heel maart en april).
+- **Loopgrens** x ±45,2 (was ±37; `XMAX` in `world.js`, `EDGE` in `residents.js`): hele Schönhauser Allee te voet, Konnopke, Colosseum en BFC bereikbaar, pijlers van de Hochbahn botsen, trap naar station Dimitroffstraße (nog niet te beklimmen: X4a). Bewoners lopen nu echt naar die deuren. Aan de rand één droge regel (`onEdge`).
+- `world.setBlocks` (tijdelijke botsvakken); boomkruinen tussen camera en speler verdwijnen even (`walkTick`).
+- Test: `CH=1,2,3 IDS=… node tools/bot/street.mjs` (per Akte ±6 min: I en III alle acht soorten, II drie soorten; geen fouten), `res.mjs` CH=2, bot Akte I (1 beurt), II (2), III (3) met `PLAN=1`, geen fouten. Tip: `eslint` met alleen `no-undef` vindt ontbrekende imports in seconden.
+- Feiten zelf gecontroleerd (bronnen in `BRONNEN.md`); **nog geen dialoog/redacteur/historicus-ronde met agents** op de teksten van W1a en W1b. Akte III herhaalt soorten (±6 keer per soort, drie teksten): meer varianten schrijven in W1c of W3.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
@@ -330,5 +341,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a + B5b LIVE**, **B5c + B5d LIVE**. B5 klaar.
 4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **X2a–c LIVE** (13 dec). **X2d LIVE** (13 dec, `main` 20be32e). X2 klaar.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
-5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a** gebouwd op `fase-W1`, wacht op akkoord Sam. **VOLGENDE na akkoord: W1b** (de straat leeft: gebeurtenissen, en de loopgrens bij de Schönhauser Allee), dan W1c, X4a, X4b.
-6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (Hochbahn buiten loopgrens x ±37); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a LIVE** (15 dec). **W1b** gebouwd op `fase-W1b`, wacht op akkoord Sam. **VOLGENDE na akkoord: W1c** (zelf ontdekken: een gewoonte die niet klopt wordt een zijklus zonder opdracht; plus de schrijfronde met agents over de teksten van W1a/W1b), dan X4a (U-Bahn), X4b (Alexanderplatz).
+6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

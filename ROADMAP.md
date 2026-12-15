@@ -134,13 +134,13 @@ Volgorde: G1 + G2 samen (één stap), dan G3, G4, G5; G6 loopt mee bij elke stap
 Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per Akte historisch juist (historicus-pass per onderdeel, bronnen in `BRONNEN.md`). Humor droog, absurd en satirisch, nooit ten koste van slachtoffers.
 
 ### W1 · Een levende wijk
-- [x] **W1a · dagritmes die je kunt zien (15 dec, branch `fase-W1`)**: `js/residents.js`; bewoners lopen van deur naar deur volgens hun dagritme (vast vertrek per persoon, pauze-boodschap, vrije dagen), zelf opmerken (twee dagen dezelfde deur = gewoonte), te voet volgen (dagdeel, geen MP, 3D-schaduwen op de echte route), de Volunteers op hun bank en Pohl aan het raam. Opzet: `X4-W1-OPZET.md`.
-- [ ] **W1b**: straatgebeurtenissen (levering + rij, verhuizing, kapotte auto, Subbotnik, gouden huisnummer) en de loopgrens bij de Schönhauser Allee.
+- [x] **W1a · dagritmes die je kunt zien (15 dec, LIVE)**: `js/residents.js`; bewoners lopen van deur naar deur volgens hun dagritme (vast vertrek per persoon, pauze-boodschap, vrije dagen), zelf opmerken (twee dagen dezelfde deur = gewoonte), te voet volgen (dagdeel, geen MP, 3D-schaduwen op de echte route), de Volunteers op hun bank en Pohl aan het raam. Opzet: `X4-W1-OPZET.md`.
+- [x] **W1b · de straat leeft (15 dec, branch `fase-W1b`)**: acht soorten straatgebeurtenissen (`js/streetlife.js`), vier klusjes in 3D (`js/opschore.js`), de keuring en het gouden huisnummer, loopgrens tot over de Schönhauser Allee.
 - [ ] **W1c**: een gewoonte die niet klopt → zijklus zonder opdracht.
 - [x] Bewoners met dagritmes die je kunt leren, zichtbaar in 3D (wie met wie praat: W1c).
 - [ ] Zelf iets ontdekken zonder opdracht → wordt een zijklus in *Free time*.
 - [x] De vaste cast in de straat (Volunteers op hun bank, de teckel, Pohl aan het raam; gouden huisnummer in W1b).
-- [ ] Straatgebeurtenissen: een rij voor de winkel als er iets binnenkomt, Subbotnik, een verhuizing, een kapotte Trabant.
+- [x] Straatgebeurtenissen: een rij voor de winkel als er iets binnenkomt, Subbotnik, een verhuizing, een kapotte Trabant.
 
 ### W2 · Je eigen leven
 - [ ] Thuis als eigen 3D-scène: Katrin, Thomas, later de kinderen; gesprekken aan tafel.
