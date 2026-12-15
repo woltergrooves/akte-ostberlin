@@ -14,6 +14,7 @@ import { opsFor, questMarks } from "./qengine.js";
 import { dogPose, makeDog } from "./ops.js";
 import { sfx } from "./audio.js";
 import { syncStreet } from "./streetlife.js";
+import { looseAt, looseCard, loosePohl, looseSeen, looseText, syncLoose } from "./loose.js";
 
 const CELL = 9.5, WALK = 1.8, LOOP = 230, EDGE = 44.8;   // EDGE: zover kan de speler naar het westen en oosten
 const PREV = { morning: "night", day: "morning", dusk: "day", night: "dusk" };
@@ -61,6 +62,7 @@ function leisure(p, tod) {
   return o[Math.floor(roll(p.id, tod, "free") * o.length)];
 }
 function placeAt(p, tod) {
+  const lo = looseAt(p, tod); if (lo && !lo.back) return lo.to;   // W1c: een gewoonte die niet klopt
   let w = whereNow(p, tod);
   if (dayFree() && (tod === "morning" || tod === "day") && (w === p.work || w === "street" || w === "konsum")) w = leisure(p, tod);
   return w === "street" ? "ubahn" : w;
@@ -70,8 +72,18 @@ function lunch(p) {
   const at = placeAt(p, "day"), o = ["konsum", "konsum", "konsum", "kplatz", "cafe"].filter(x => x !== at && !(x === "konsum" && p.work === "konsum"));
   return o[Math.floor(roll(p.id, "lunch") * o.length)];
 }
+// W1c: wie bij een los eindje hoort, vertrekt als eerste (dus altijd te zien), de tweede een minuut later; op het muurtje elk aan een kant
+function looseTrip(p, tod, lo) {
+  let from = placeAt(p, PREV[tod]); if (lo.back) from = placeAt(p, tod); if (tod === "morning" || lo.home) from = p.home; if (from === lo.to) from = p.home;
+  const pts = route(from, lo.to, lo.i ? 0.34 : 0.06); if (!pts) return null;
+  const stay = !!spot(lo.to).stay; if (stay) { const dx = lo.i ? 1.3 : -1.1, n = pts.length; for (const k of [n - 1, n - 2]) pts[k] = [pts[k][0] + dx, pts[k][1]]; }
+  // weet je het al, dan zitten ze er als je aankomt; anders twee minuten, zodat je ze kunt zien zonder te wachten
+  if (stay && lo.s === 2) return { from, to: lo.to, back: false, pts: [[pts[pts.length - 1][0], pts[pts.length - 1][1] + 1.2], pts[pts.length - 1]], stay: 1200, delay: 0.1 + lo.i * 0.4, loop: 170 };
+  return { from, to: lo.to, back: lo.back, pts, stay: stay ? 120 : false, delay: 3 + lo.i * 14, loop: 170 };
+}
 // de tocht van dit dagdeel, of null (blijft binnen). Vertrek: vast per persoon en dagdeel
 function tripOf(p, tod) {
+  const lo = looseAt(p, tod); if (lo && lo.main) return looseTrip(p, tod, lo);
   let from = placeAt(p, PREV[tod]), to = placeAt(p, tod), back = false;
   if (tod === "morning" && dayFree()) from = whereNow(p, "night");
   if (tod === "day" && (from === to || dayFree())) {
@@ -107,9 +119,9 @@ let lastT = 0;
 // world.js: walker i gaat bij zijn bestemming naar binnen, dichtbij en in het zicht
 function onDoor(i) {
   const w = walkMap[i], p = w && w.pid && P(w.pid); if (!p || !w.trip || !S || S.over || S.civ) return;
-  const tod = envFor().tod, r = note(p, tod, w.trip.to, false);
+  const tod = envFor().tod, lo = looseSeen(p, tod, false), r = note(p, tod, w.trip.to, false);
   if (r.habit) { p.pages += 1; gainXP(1); addLog(p, `Seen again ${PART_W[tod]}: ${nameOf(w.trip.to)}`); }
-  save();
+  save(); if (lo) return;   // W1c: heeft zijn eigen melding
   const now = Date.now(); if (!r.isNew || (!r.habit && now - lastT < 9000)) return; lastT = now;
   toast(r.habit ? `<b>${esc(who(p))}</b>, ${esc(nameOf(w.trip.to))}. Again. Twice is a habit.` : `<b>${esc(who(p))}</b> goes to ${esc(nameOf(w.trip.to))}. You remember it without trying.`);
 }
@@ -178,7 +190,7 @@ function followOnFoot(i) {
 // welk geheim past bij welke deur, en wat je dan ziet. {P} = voornaam, {p}/{o} = she/he, her/him
 const CLUE = {
   kerk: [["kerk", "{P} has {h} own hook for the coat."], ["vrede", "{P} turns the collar over before going in. There is a badge under it. Swords, ploughshares."], ["milieu", "{P} is carrying jam jars. River water, labelled."], ["punk", "The music starts as {P} reaches the cellar steps. It may be music."]],
-  cafe: [["samizdat", "{P} goes in with a fat briefcase and puts it under somebody else's chair."], ["biermann", "Somebody inside is singing, quietly. It stops when the door opens and starts again when they see it is {P}."], ["drank", "The glass is on the table before {P} has sat down."], ["zwart", "{P} changes something with the waiter. It is not the order."]],
+  cafe: [["samizdat", "{P} goes in with a fat briefcase and puts it under somebody else's chair."], ["biermann", "Somebody inside is singing, quietly. It stops when the door opens and starts again when they see it is {P}."], ["drank", "The glass is on the table before {P} has sat down."], ["zwart", "{P} gives the waiter something and gets something back. Neither of them is on the menu."]],
   konsum: [["schulden", "{P} counts the money outside, then goes in, then comes out without the bread."], ["zwart", "{P} doesn't queue. {P} goes round the back and knocks twice."], ["klager", "{P} asks for the complaints book by its full title."]],
   kegel: [["drank", "{P} is greeted by name, by everybody, including the dog."]],
   kino: [["affaire", "Two tickets. {P} came alone, and does not sit alone."]],
@@ -195,13 +207,14 @@ const PLAIN = {
 function followEnd(p, tod, to, back, how) {
   stepTime({ k: "follow", time: 1 });
   const flat = BUILDINGS.some(b => b.id === to && b.res) && to !== p.home, T = s => s.replaceAll("{P}", p.fn).replaceAll("{p}", pron(p)).replaceAll("{h}", p.sex === "f" ? "her" : "his");
-  let h = "", body = "", e = {};
+  let h = "", body = "", e = {}; const lt = how === "win" && !back ? looseText(p, tod) : null;
   if (how === "win") {
     h = "Unseen"; e = { xp: 4 }; p.pages += 3; if (!back) note(p, tod, to, true); addLog(p, `Followed on foot ${PART_W[tod]}: ${nameOf(to)}`);
     const c = to === p.work ? null : (CLUE[flat ? "flat" : to] || []).find(([t]) => p.traits.includes(t) && !conf(p, t) && TRAITS[t]);
     const sp = spot(to), k = to === p.work ? "work" : to === p.home ? "home" : PLAIN[to] ? to : sp && sp.west ? "west" : "any";
     body = `${p.name} · ${nameOf(to)}.\n\n${T(c ? c[1] : rand(PLAIN[k]))}`;
-    if (c) { p.known[c[0]] = { s: "zeker" }; discoverLinks(); body += `\n\n✓ ${trLabel(c[0])}`; }
+    if (lt) { body = lt + "\n\nNobody asked you to notice. It is in your Dienstbuch, under Loose ends."; looseSeen(p, tod, true); }
+    else if (c) { p.known[c[0]] = { s: "zeker" }; discoverLinks(); body += `\n\n✓ ${trLabel(c[0])}`; }
   } else if (how === "seen") { h = "Seen"; e = { bu: -1 }; p.fear = Math.min(100, (p.fear || 0) + 8); p.dis = Math.min(95, p.dis + 5); addLog(p, "Noticed you following"); body = `${p.fn} turns round, looks at your hat, then at your shoes. The shoes decide it. ${Pron(p)} walks home by the longest route there is, and by supper the stairwell knows what you look like.`; }
   else { h = "Lost"; body = `A tram, a pram, a woman asking the way. When the street is clear again, it is clear of ${p.fn} too.`; }
   applyE(e); save(); refresh();
@@ -241,13 +254,13 @@ function syncCast() {
   C.volOn = !S.civ && light && dry && !questMarks().some(m => /^vol/.test(m.id)) && turn().key !== "1989-nov";
   C.pohlOn = !S.civ && !!po && (free(po) || po.status === "im") && dry && (light || (env.tod === "dusk" && !turn().winter)) && placeAt(po, env.tod) === "kollwitz";
   C.dogs.forEach((d, i) => d.visible = i === Math.min(3, S.ch) - 1); C.hair.color.setHex(S.ch === 1 ? 0x5a4a38 : S.ch === 2 ? 0x8a8478 : 0xc4c0b6);
-  world.setCast([...syncStreet(), ...(C.volOn ? [{ id: "vol", x: -16.9, z: -0.6, r: 1.9, label: volKnown() ? "Frau Grabowski and Herr Mundt" : "The bench" }] : []), ...(C.pohlOn ? [{ id: "pohl", x: -29.26, z: 2.95, r: 1.5, label: "Herr Pohl, at his window" }] : [])]);
+  world.setCast([...syncLoose(), ...syncStreet(), ...(C.volOn ? [{ id: "vol", x: -16.9, z: -0.6, r: 1.9, label: volKnown() ? "Frau Grabowski and Herr Mundt" : "The bench" }] : []), ...(C.pohlOn ? [{ id: "pohl", x: -29.26, z: 2.95, r: 1.5, label: "Herr Pohl, at his window" }] : [])]);
 }
 // één waarneming per dag van de bank: iemand van wie je de gewoonte nog niet kent
 function volTip() {
   if (S.volTip === dkey()) return null;
   const tod = envFor().tod, c = walkersNow().filter(({ p, trip }) => !((S.watch || {})[p.id] || {})[tod] && trip.to !== p.work); if (!c.length) return null;
-  const x = c[Math.floor(roll(dkey(), tod, "tip") * c.length)]; S.volTip = dkey(); note(x.p, tod, x.trip.to, false); if (x.p.pages < 6 && !Object.keys(x.p.known).length) x.p.pages += 1; addLog(x.p, `Reported from the bench: ${nameOf(x.trip.to)}`); save(); return x;
+  const x = c.find(q => { const l = looseAt(q.p, tod); return l && l.main; }) || c[Math.floor(roll(dkey(), tod, "tip") * c.length)]; S.volTip = dkey(); note(x.p, tod, x.trip.to, false); looseSeen(x.p, tod, false); if (x.p.pages < 6 && !Object.keys(x.p.known).length) x.p.pages += 1; addLog(x.p, `Reported from the bench: ${nameOf(x.trip.to)}`); save(); return x;
 }
 const VOL_IDLE = {
   1: ["‘Nothing since ten,’ says Herr Mundt. ‘Suspicious in itself.’", "‘Don't look at us,’ says Frau Grabowski. ‘Sit down and don't look at us.’"],
@@ -261,7 +274,8 @@ const POHL = {
 };
 function castCard(id) {
   if (!S || S.over) return; sfx.click(); const ch = Math.max(1, Math.min(3, S.ch));
-  if (id === "pohl") return modal(`<div class="kicker">Kollwitzstraße 12 · first floor</div><h1>Herr Pohl</h1><div class="result">${esc(POHL[ch][hash(dkey()) % 3])}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = closeModal);
+  if (id === "loose") return looseCard();   // W1c
+  if (id === "pohl") return modal(`<div class="kicker">Kollwitzstraße 12 · first floor</div><h1>Herr Pohl</h1><div class="result">${esc(loosePohl() || POHL[ch][hash(dkey()) % 3])}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = closeModal);
   if (!volKnown()) return modal(`<div class="kicker">Kollwitzplatz · the bench by the sandpit</div><h1>Two pensioners and a dachshund</h1><div class="result">They stop talking when you come near. The dachshund doesn't.</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = closeModal);
   const x = volTip(), p = x && x.p;
   const txt = x ? `‘${p.sex === "f" ? "Woman" : "Man"}, ${Math.round(p.age / 5) * 5 || 20}, ${p.name.split(" ").pop()},’ says Frau Grabowski without moving her lips. ‘${nameOf(x.trip.to).replace(/^./, c => c.toUpperCase())}. Alone.’\n\nMundt shows you the stopwatch. ${dogName()} confirms it.` : rand(VOL_IDLE[ch]);

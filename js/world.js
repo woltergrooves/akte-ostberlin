@@ -1610,7 +1610,7 @@ export function createWorld(container, H, M = {}) {
   const tripDoor = ([x, z]) => doors.forEach(d => { if (Math.abs(d.wx - x) < 1.9 && Math.abs(d.wz - z) < 1.1) d.hold = 1.4; });
   function tripShow(p, u, dt) {
     const T = u.trip; T.t += dt;
-    if (T.st === "wait" && T.t >= T.delay) { T.st = "go"; T.dir = 1; T.s = 0; tripDoor(T.pts[0]); }
+    if (T.st === "wait" && T.t >= T.delay) { T.st = "go"; T.dir = 1; T.s = 0; T.saw = 0; tripDoor(T.pts[0]); }
     if (T.st === "in" && T.t >= T.until) { if (T.back && T.dir > 0) { T.st = "go"; T.dir = -1; tripDoor(T.pts[T.pts.length - 1]); } else { T.st = "wait"; T.t = T.delay - Math.max(8, T.loop - T.run); T.run = 0; } }
     const on = (T.st === "go" || (T.st === "in" && T.stay && T.dir > 0)) && !T.off; p.visible = on;
     if (!on) p.position.set(999, 0, 999); else { T.run += dt; if (p.position.x > 900) { const q = tripPos(T, T.s); p.position.set(q[0], 0, q[1]); p.rotation.y = Math.atan2(q[2] * T.dir, q[3] * T.dir); } }
@@ -1618,11 +1618,13 @@ export function createWorld(container, H, M = {}) {
   }
   function tripStep(p, u, dt, i) {
     const T = u.trip, A = u.A;
+    // W1c: wie op het muurtje zit, zie je ook als je later aankomt (één keer per zit)
+    if (T.st === "in" && T.stay && T.dir > 0 && !T.saw && walking && mode === "district" && !film && H.onDoor && Math.hypot(p.position.x - PL.x, p.position.z - PL.z) < 11) { T.saw = 1; H.onDoor(i); }
     if (T.st !== "go") { if (A) A.play("idle", 0.4); return u.face || 0; }
     T.s = Math.max(0, Math.min(T.len, T.s + T.dir * 0.95 * dt)); const q = tripPos(T, T.s), inner = T.s > 1.5 && T.s < T.len - 1.5, w = inner ? pushOut(q[0], q[1]) : q; p.position.set(w[0], 0, w[1]); u.face = Math.atan2(q[2] * T.dir, q[3] * T.dir);
     if (A) A.play("walk", 0.3, 1.1); else posePerson(p, Math.sin(clock.elapsedTime * 7 + u.ph) * 0.6, false);
     if (T.dir > 0 ? T.s >= T.len : T.s <= 0) {
-      const end = T.dir > 0 ? T.pts[T.pts.length - 1] : T.pts[0]; T.st = "in"; T.until = T.t + (T.stay ? 40 : 22) + (u.ph % 7) * 3; if (!T.stay || T.dir < 0) tripDoor(end);
+      const end = T.dir > 0 ? T.pts[T.pts.length - 1] : T.pts[0]; T.st = "in"; T.until = T.t + (T.stay ? (T.stay > 1 ? T.stay : 40) : 22) + (u.ph % 7) * 3; if (!T.stay || T.dir < 0) tripDoor(end);
       if (T.dir > 0 && walking && mode === "district" && !film && H.onDoor && Math.hypot(end[0] - PL.x, end[1] - PL.z) < 13 && rayClear(PL.x, PL.z, end[0], end[1] + 0.5)) H.onDoor(i);
     }
     return u.face;

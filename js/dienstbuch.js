@@ -1,5 +1,6 @@
 // ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
 import { streetRow } from "./streetlife.js";
+import { goLook, looseHTML, looseRow } from "./loose.js";
 import { TRAITS, TURNS, YOU_BORN, chapterOf } from "./data.js";
 import { CODE as MOL_CODE, blockNote } from "./mole.js";
 import { sfx } from "./audio.js";
@@ -88,6 +89,7 @@ function dienstbuch(el) {
     body.querySelectorAll("[data-desk]").forEach(b => b.onclick = () => { closeSheet(); openEvent(gs.desk[+b.dataset.desk]); });
     body.querySelectorAll("[data-free]").forEach(b => b.onclick = () => { const f = gs.free[+b.dataset.free]; if (f && f.go) f.go(); });
     body.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => { const x = (guideSections.plan || [])[+b.dataset.plan]; if (x && x.r.go) { closeSheet(); x.r.go(); } });
+    body.querySelectorAll("[data-loose]").forEach(b => b.onclick = () => goLook(b.dataset.loose));
     body.querySelectorAll("[data-end]").forEach(b => b.onclick = () => confirmEnd());
   } else if (dbTab === "neben") {
     const done = QUESTS.filter(d => { const s = qState(d.id); return s && s.done; }).reverse();
@@ -253,6 +255,7 @@ function planRow(it) {
     return { t: d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
   }
   const mark = n => { it.done = true; if (n && PI(S.day.part) < PI(it.part)) S.day.part = it.part; if (n) spendTime(n); save(); };
+  if (["desk", "beat", "free", "eve"].includes(it.k)) { const lr = looseRow(it.part); if (lr) return lr; }   // W1c: wat je zelf ontdekt hebt
   if (it.k === "desk" && S.civ) return { t: "A morning at home", s: "Coffee, the paper, the job adverts. You read all of them. None of them reads you back.", go: () => { mark(1); closeSheet(); } };
   if (it.k === "desk") {
     const f = freeItems().find(x => x.go && !/manpower left/.test(x.t));
@@ -327,6 +330,7 @@ function guideSections() {
     h += `<div class="kicker dbsec">Today · ${esc(dayLabel(today()))}</div>` + (rows.length ? rows.map((x, i) => `<button class="act dbrow" data-plan="${i}"><b>${esc(PART_L[x.it.part])} · ${esc(x.r.t)}</b><span>${esc(x.r.s)}</span></button>`).join("") : `<p class="muted small">Nothing more today.</p>`);
     guideSections.plan = rows;
   }
+  h += looseHTML();   // W1c
   if (desk.length) h += `<div class="kicker dbsec">On your desk</div>` + desk.map((q, i) => { const e = ev(q); return `<button class="act dbrow" data-desk="${i}"><b>${esc(e.title)}</b><span>${esc(DESK_L[e.via] || "Report")}</span></button>`; }).join("");
   if (free.length) h += `<div class="kicker dbsec">Free time</div>` + free.map((f, i) => `<button class="act dbrow" data-free="${i}"${f.go ? "" : " disabled"}><b>${esc(f.t)}</b><span>${esc(f.s)}</span></button>`).join("");
   h += `<button class="next ghost" data-end="1">End the month</button>`;

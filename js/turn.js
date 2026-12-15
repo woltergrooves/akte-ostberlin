@@ -18,6 +18,8 @@ import { netBriefHTML, netMonth } from "./net.js";
 import { castSeed, imCarry } from "./netcast.js";
 import { PART_L, agendaHTML, clockOn, clockSeed, clockStart, clockTod, dayLabel, today } from "./clock.js";
 
+import { looseLines, looseMonth } from "./loose.js";
+
 // ===================== SPELVERLOOP =====================
 // R4: vaste data die in een bepaalde maand anders zijn dan het feestdagenlijstje
 const HOL_T = { "1961-aug": "13 August: the sector border is closed", "1962-aug": "13 August: one year of the ‘Antifascist Protection Wall’", "1976-apr": "23 April: the Palast der Republik opens" };
@@ -62,6 +64,7 @@ function enterChapter(n, quiet) {
   else if (!quiet && n === 2 && S.flags.tunnelTip) lines.push(["Kessler", "Major now. He still keeps a report from September 1962 in his bottom drawer."]);
   // Q2: wat er van het kind en van Thomas werd, voor Akte III
   if (!quiet && n === 3 && S.tunnel && S.tunnel.kid) { const k = KID[S.tunnel.kid], e = S.tunnel.kidEnd; lines.push([k.who.split(",")[0], { freed: "Finished his apprenticeship. Asked once more, in 1980, who rang Keibelstraße that night.", court: "Lost his place at the EOS. Works nights at the gasworks.", im: "Still reporting. Never about you, as far as you know.", ban: "Has not been back since 1977. The flowers still come by post.", free: "Still comes over twice a year, as far as the sign.", moved: "Types invoices in Lichtenberg. Married, two children, no card.", read: "Left the Ministry in 1979, quietly, for a job in a library.", line: "Studies history in Leipzig. Her essay is still pinned up at the school.", pin: "A Pioneer leader now. Keeps the photograph of you on her wall.", none: "Stopped asking. Or stopped asking you.", signed: "Still typing at the Ministry. Types nothing about you, as far as you know." }[e] || "You lost track. Or chose to."]); }
+  if (!quiet && n !== 4) lines.splice(Math.min(3, lines.length), 0, ...looseLines(n).slice(0, 2));   // W1c
   // nieuwe start van het bureau
   Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: (QUOTA[y] || { res: 0 }).res + mainsInPlan(), ims: (QUOTA[y] || { ims: 0 }).ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
   if (!quiet) { S.gunst = clamp(55 + (S.gunst - 50) / 3); S.dossier = clamp(S.dossier * 0.5); S.onrust = 18; S.gezin = Math.max(S.gezin, n === 2 ? 65 : 55); }
@@ -133,7 +136,7 @@ function startTurn() {
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); satTick();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); looseMonth(); satTick();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }

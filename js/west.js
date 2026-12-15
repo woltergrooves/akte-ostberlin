@@ -245,7 +245,7 @@ export function buildWest(D, K, SUR, P) {
       fw.forEach(f => {
         f.t += dt;
         if (f.t < 0) { f.pts.visible = false; return; }
-        if (!f.pts.visible) { f.pts.visible = true; booms++; f.o.set(-55 + Math.random() * 110, 18 + Math.random() * 9, F0 + 6 + Math.random() * 34); f.pts.material.color.setHex(BULB_COLS[Math.floor(Math.random() * BULB_COLS.length)]); }
+        if (!f.pts.visible) { f.pts.visible = true; booms++; f.o.set(-55 + Math.random() * 110, 18 + Math.random() * 9, F0Z() + 6 + Math.random() * 34); f.pts.material.color.setHex(BULB_COLS[Math.floor(Math.random() * BULB_COLS.length)]); }
         const k = f.t, a = f.pts.geometry.attributes.position;
         for (let i = 0; i < f.n; i++) { const d = f.dirs[i]; a.array[i * 3] = f.o.x + d.x * k * 5; a.array[i * 3 + 1] = f.o.y + d.y * k * 5 - k * k * 0.9; a.array[i * 3 + 2] = f.o.z + d.z * k * 5; }
         a.needsUpdate = true; f.pts.material.opacity = Math.max(0, 1 - k / 2.2);

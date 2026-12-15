@@ -5,7 +5,7 @@
 set -e
 REPO=$(cd "$(dirname "$0")/../.." && pwd); AKT=${AKT:-/tmp/akt}
 mkdir -p "$AKT"
-if [ ! -f "$AKT/package/build/three.module.js" ]; then (cd "$AKT" && npm pack three@0.160.0 >/dev/null && tar xzf three-0.160.0.tgz); fi
+if [ ! -f "$AKT/package/build/three.module.js" ]; then (cd "$AKT" && npm pack --silent three@0.160.0 >/dev/null 2>&1 && tar xzf three-0.160.0.tgz); fi
 rm -rf "$AKT/site" && mkdir -p "$AKT/site"
 cp -r "$REPO/index.html" "$REPO/css" "$REPO/js" "$REPO/assets" "$AKT/site/"
 cat >> "$AKT/site/js/game.js" <<'X'

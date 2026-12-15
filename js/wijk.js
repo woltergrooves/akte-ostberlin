@@ -7,6 +7,7 @@ import { ACT, after, applyE, chips, spend } from "./rules.js";
 import { Bd, INV, P, Pron, R, S, addLog, churchy, completion, conf, discoverLinks, esc, free, invAdd, medal, obj, pron, rand, save, sk, svc, talkChance, trLabel, world } from "./state.js";
 import { canFollow, followOnFoot, nameOf } from "./residents.js";
 import { envFor, mgUI } from "./turn.js";
+import { looseCard, looseWho } from "./loose.js";
 import { closeModal, modal, personView, refresh, sheet, toast, walkMap } from "./ui.js";
 
 // ===================== WIJK INTERACTIEF (fase 3D) =====================
@@ -29,7 +30,8 @@ function gossip(srcName, sure) {
 }
 function walkerCard(i) {
   const w = walkMap[i]; if (!w || S.over) return;
-  const p = w.pid ? P(w.pid) : null; sfx.click();
+  const p = w.pid ? P(w.pid) : null; if (p && looseWho(p.id)) return looseCard();   // W1c
+  sfx.click();
   world.selectWalker(i, p ? p.name : w.anon === "vopo" ? "Volkspolizist" : w.anon === "stasi" ? "Leather coat" : "Passer-by");
   if (!p) {
     const t = w.anon === "vopo" ? "A Volkspolizist checks the papers of a Trabant driver. He salutes you without quite knowing why." : w.anon === "stasi" ? "A man in a leather coat. He looks at you, you look at him. Colleagues. Neither of you nods." : `Someone you don't know ${rand(DAILY)}`;
