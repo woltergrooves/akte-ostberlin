@@ -59,6 +59,12 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
   - [x] B5c · Akte III (Gouden Huisnummer ×3, *Cocci* ×2, potje, Unter den Linden, Hoa ×2, Westen; vol4b/vol6b blijven kaartjes), 10 dec
   - [x] B5d · *The cast* (Neuererwesen 1983: gipsarm / boodschappennet / gieter, veldtest met de camera op Kollwitzplatz, de commissie + het rapport van de Volunteers), 10 dec
 
+## Nu eerst: D2 · gesprekken in hele zinnen (wens Sam, 16 dec)
+- [x] D2a · Akte I (branch `fase-D2`)
+- [ ] D2b · Akte II
+- [ ] D2c · Akte III
+- [ ] D2d · 1992 en de vaste Treff-teksten
+
 ## Volgorde (besluit 8 dec, de logische route)
 Regels: (1) eerst afmaken wat half af is, (2) eerst structuur, dan de inhoud die erop rust, (3) uiterlijk en balans pas als er niets meer verschuift. `main` blijft altijd speelbaar.
 1. **F5 afmaken**: F5.6 (*Cocci*) naar `main`, *25 metres*, *The cast*.
@@ -136,7 +142,7 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 ### W1 · Een levende wijk
 - [x] **W1a · dagritmes die je kunt zien (15 dec, LIVE)**: `js/residents.js`; bewoners lopen van deur naar deur volgens hun dagritme (vast vertrek per persoon, pauze-boodschap, vrije dagen), zelf opmerken (twee dagen dezelfde deur = gewoonte), te voet volgen (dagdeel, geen MP, 3D-schaduwen op de echte route), de Volunteers op hun bank en Pohl aan het raam. Opzet: `X4-W1-OPZET.md`.
 - [x] **W1b · de straat leeft (15 dec, LIVE)**: acht soorten straatgebeurtenissen (`js/streetlife.js`), vier klusjes in 3D (`js/opschore.js`), de keuring en het gouden huisnummer, loopgrens tot over de Schönhauser Allee.
-- [x] **W1c · losse eindjes (15 dec, branch `fase-W1c`)**: zeven gewoontes die niet kloppen, zelf te ontdekken, met gesprek en gevolg (`js/loose.js`, `js/talksL.js`).
+- [x] **W1c · losse eindjes (16 dec, LIVE)**: zeven gewoontes die niet kloppen, zelf te ontdekken, met gesprek en gevolg (`js/loose.js`, `js/talksL.js`).
 - [x] Bewoners met dagritmes die je kunt leren, zichtbaar in 3D (wie met wie praat: W1c).
 - [ ] Zelf iets ontdekken zonder opdracht → wordt een zijklus in *Free time*.
 - [x] De vaste cast in de straat (Volunteers op hun bank, de teckel, Pohl aan het raam; gouden huisnummer in W1b).

@@ -11,13 +11,13 @@ pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m =
 await pg.addInitScript(() => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1 })); } catch (e) {} });
 await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
 await pg.waitForTimeout(1500);
-await pg.evaluate(async m => { __akg.closeModal(); const S = __akg.S; S.tunnel = S.tunnel || {}; S.flags.riedelFlat3 = true; if (m === "fixed") S.flags.timesFalse = true;
+await pg.evaluate(async m => { for (let k = 0; k < 20; k++) { __akg.closeModal(); __akg.closeSheet(); await new Promise(r => setTimeout(r, 60)); } const S = __akg.S; S.tunnel = S.tunnel || {}; S.flags.riedelFlat3 = true; if (m === "fixed") S.flags.timesFalse = true;
   const q = await import("./js/qengine.js"); q.questNight("t6"); }, MODE);
 let shots = 0;
 for (let i = 0; i < 400; i++) {
   await pg.waitForTimeout(120);
-  const s = await pg.evaluate(() => { const m = document.querySelector("#modal"); return { talk: m.classList.contains("k-talk"), opts: [...document.querySelectorAll(".tko")].length, clock: (document.querySelector("h1.clock") || {}).textContent, res: (document.querySelector(".result") || {}).textContent, log: (document.querySelector(".nightlog") || {}).textContent }; });
-  if (s.res != null && !s.talk) { console.log("END", s.res, "\n", s.log || ""); await pg.screenshot({ path: `${OUT}/${MODE}-end.png` }); break; }
+  const s = await pg.evaluate(() => { const m = document.querySelector("#modal"); return { open: m.classList.contains("open"), talk: m.classList.contains("k-talk"), opts: [...document.querySelectorAll(".tko")].length, clock: (document.querySelector("h1.clock") || {}).textContent, res: (document.querySelector(".result") || {}).textContent, log: (document.querySelector(".nightlog") || {}).textContent }; });
+  if (s.open && s.res != null && !s.talk) { console.log("END", s.res, "\n", s.log || ""); await pg.screenshot({ path: `${OUT}/${MODE}-end.png` }); break; }
   if (s.talk) { if (s.opts) { if (shots++ < 3) await pg.screenshot({ path: `${OUT}/${MODE}-talk${shots}.png` }); await pg.locator(".tko").first().click(); } else await pg.evaluate(() => { const b = document.querySelector("#nx"); if (b && !b.hidden) { b.click(); b.click(); } }); continue; }
   if (s.clock) { console.log("clock", s.clock); if (MODE === "phone") await pg.click("#ph"); else await pg.click("#mo"); }
 }
