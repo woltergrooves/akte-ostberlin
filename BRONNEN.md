@@ -203,3 +203,9 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Woningen die door de vlucht vóór de Muur leegstonden, werden opnieuw vergeven: https://www.bpb.de/themen/deutschlandarchiv/53114/zu-den-zwangsraeumungen-in-berlin-nach-dem-mauerbau-1961/
 - Niet bevestigd (plausibel, nog nazoeken): zegel en inventaris bij zo'n woning, SED-lid in een kerkkoor, koor in de Zionskirche, zelf ingebouwd bad, gescheiden paren in één flat, werk op kerkelijke begraafplaatsen voor aanvragers, studieplaats in ruil voor rapporten.
 - Fictie: alle zeven verhalen en de namen Lehnert, Zabel en Kunze.
+
+## De Muur per periode (16 dec 2026, `border.js`)
+- Landesdenkmalamt Berlin, *Aufbau und Entwicklung* (berlin.de): 1961 gemetseld van betonstenen met betonbalken en Y-vormige ijzers voor het draad; hinterlandmuur ca. 3 m, strookkant wit; Grenzmauer ca. 4 m met buisrand.
+- Mitteilungen der DGAMN (journals.ub.uni-heidelberg.de, art. 69693): vier generaties, 1961 blokken, 1963 liggende platen, ca. 1968 platen met buisrand, ca. 1975 Grenzmauer 75.
+- bpb.de, *13. August 1961*: Panzersperren, Stacheldraht und Mauern vanaf de eerste nacht. Wikipedia *Fortifications of the inner German border*: BT-11 sinds 1969, BT-9 midden jaren 70.
+- Niet bevestigd, eigen keuze: welk type in 1976–77 precies aan de Bernauer Straße stond (het spel toont de derde generatie) en de plaats van torens, schuttingen en schijnwerpers.

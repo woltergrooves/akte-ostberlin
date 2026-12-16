@@ -60,10 +60,12 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
   - [x] B5d · *The cast* (Neuererwesen 1983: gipsarm / boodschappennet / gieter, veldtest met de camera op Kollwitzplatz, de commissie + het rapport van de Volunteers), 10 dec
 
 ## Nu eerst: D2 · gesprekken in hele zinnen (wens Sam, 16 dec)
-- [x] D2a · Akte I (branch `fase-D2`)
-- [ ] D2b · Akte II
-- [ ] D2c · Akte III
+- [x] D2a · Akte I (LIVE 16 dec)
+- [x] D2b · Akte II (branch `fase-D2`)
+- [x] D2c · Akte III (branch `fase-D2`)
+- [x] U1 · bovenbalk, strook zonder spoilers, pop-ups, de Muur per beurt, `line61` (branch `fase-D2`)
 - [ ] D2d · 1992 en de vaste Treff-teksten
+- [ ] D3 · spanningsronde: elk hoofdgesprek krijgt een inzet en een keuze die pijn doet (begin: `midnight61`, `gerd62`, `times62`, `tenth76`, `exit84`)
 
 ## Volgorde (besluit 8 dec, de logische route)
 Regels: (1) eerst afmaken wat half af is, (2) eerst structuur, dan de inhoud die erop rust, (3) uiterlijk en balans pas als er niets meer verschuift. `main` blijft altijd speelbaar.

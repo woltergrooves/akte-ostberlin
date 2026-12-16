@@ -99,7 +99,7 @@ function mkDay(y, m, d, why, q) { const dt = new Date(y, m - 1, d, 12); return {
 function startDay(s) { const T = TURNS[s.t]; return { i: 0, part: (T && LATE_PART[T.key]) || "morning", act: false, duty: false, tired: false, over: false }; }
 // Wat je vooraf over een dag mag weten: feestdagen en nieuws wel, de titel van een missie pas als die begonnen is.
 function whyOf(dy, gone) {
-  const t = (dy.q || []).map(id => QUESTS.find(q => q.id === id)).filter(Boolean), known = t.filter(q => { const s = S.quests && S.quests[q.id]; return gone || (s && (s.s > 0 || s.done)); }).map(q => q.title);
+  const t = (dy.q || []).map(id => QUESTS.find(q => q.id === id)).filter(Boolean), known = t.filter(q => { const s = S.quests && S.quests[q.id]; return gone || (today() && dy.d <= today().d && s && (s.s > 0 || s.done)); }).map(q => q.title);
   const pub = dy.why.filter(w => !t.some(q => q.title === w));
   return known[0] || pub[0] || (t.length ? "An appointment" : "");
 }

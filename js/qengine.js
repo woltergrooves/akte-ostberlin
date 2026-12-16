@@ -68,7 +68,7 @@ function qAdvance(id, quiet, opt) {
   const was = d.steps[s.s]; if (was) (S.helpSeen = S.helpSeen || {})[helpKey(was)] = 1;
   if (!quiet) stepTime(was, opt && opt.team);   // X1c: wat je zelf doet, kost een dagdeel
   s.s++;
-  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) (S.mlog = S.mlog || []).push(id); if (!quiet) popup({ k: "done", kicker: d.kind === "main" ? "Auftrag" : "Nebenvorgang", title: d.title, sub: "It goes into this month's report.", stamp: "Erledigt" }); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
+  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) (S.mlog = S.mlog || []).push(id); if (!quiet) popup({ k: "done", kicker: d.kind === "main" ? "Auftrag" : "Nebenvorgang", title: d.title, sub: S.civ ? "" : "It goes into this month's report.", stamp: "Erledigt" }); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
   else if (d.steps[s.s].auto) S.qAuto = id;
   if (!quiet) { save(); refresh(); }
 }
@@ -426,7 +426,7 @@ function mainsInPlan() {
 function briefOrders() {
   const act = qActive(), nw = act.filter(d => qState(d.id).t === S.t), cont = act.filter(d => qState(d.id).t < S.t), gone = (S.lapsedNow || []).map(qDef).filter(Boolean);
   if (!nw.length && !cont.length && !gone.length) return { h: "", n: 0 };
-  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(notYet(d) && !qState(d.id).s ? "An appointment" : d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}${clockOn() && d.on ? ` · ${esc(onLabel(d))}` : ""}</span></li>`;
+  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(notYet(d) ? "An appointment" : d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}${clockOn() && d.on ? ` · ${esc(onLabel(d))}` : ""}</span></li>`;
   const contM = cont.filter(d => d.kind === "main"), contS = cont.filter(d => d.kind !== "main"), more = contS.length > 3 ? contS.length - 3 : 0;
   const wait = (S.sideWait || []).filter(id => { const d = qDef(id); return d && (!d.cond || d.cond(S)); }).length;
   return { n: nw.length, h: `<div class="kicker dbsec">This month</div><ul class="aufb">${nw.map(d => row(["New", "new"], d)).join("")}${contM.map(d => row(["Still open", "open"], d)).join("")}${contS.slice(0, 3).map(d => row(["Waiting", "open"], d)).join("")}${more ? `<li class="muted">…and ${more} more side Vorgänge in the Dienstbuch. None of them has a deadline.</li>` : ""}${gone.map(d => row(["Closed, no result", "gone"], d)).join("")}</ul>${wait ? `<p class="note">${wait} more side ${wait > 1 ? "matters are" : "matter is"} on Kessler's desk. ${wait > 1 ? "They come" : "It comes"} to you next month.</p>` : ""}` };
