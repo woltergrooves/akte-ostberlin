@@ -220,23 +220,23 @@ export const TALKSX2 = {
   lenz0: {
     cast: { im: { n: "Ralf Heider · IMB „Lenz“", fig: "fig_burger", key: 0xd8e8c8 } },
     ends: {
-      list:   { e: { xp: 3 }, flag: "lenzList", fx: S => lo(S, "heider", -4), r: "He writes twenty-two names from memory. He spells his own correctly, in the middle." },
-      others: { e: { xp: 1 }, flag: "lenzOthers", fx: S => lo(S, "heider", -4), r: "‘One I know. The other writes better than I do, so I never looked.’" },
-      poem:   { e: { c: 1 }, flag: "lenzRead", fx: S => lo(S, "heider", 15), r: "You read the poem twice. He watches your eyes the way a stoker watches a gauge." },
+      list:   { e: { xp: 3 }, flag: "lenzList", fx: S => lo(S, "heider", -4), r: "He writes down twenty-two names from memory. One of them, in the middle of the list, is his own, and he has spelt it correctly." },
+      others: { e: { xp: 1 }, flag: "lenzOthers", fx: S => lo(S, "heider", -4), r: "‘I know who one of them is,’ he says. ‘The other one writes better than I do, so I never wanted to find out.’" },
+      poem:   { e: { c: 1 }, flag: "lenzRead", fx: S => lo(S, "heider", 15), r: "You read the poem twice. He works as a stoker, and he watches your eyes the way he would watch a pressure gauge." },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "Heider is late, and brings a poem instead of an apology. Typed, single-spaced." },
-          { who: "im", t: "Your predecessor wanted names. Names and a poem, then." },
-          { who: "im", t: "Saturday. A reading in a back room on Lychener Straße. Twenty-two people." },
-          { who: "im", t: "Counting me, three of us were writing it down. I'm the only one who rhymes." },
+          { who: "nar", t: "This is Ralf Heider, a poet who works as a stoker. He is your informer „Lenz“. He comes late, and he has brought you a poem instead of an apology." },
+          { who: "im", t: "The officer before you always wanted names from me. So today I have some names for you, and a poem as well." },
+          { who: "im", t: "On Saturday there was a reading in somebody's back room in Lychener Straße. Twenty-two people came to it." },
+          { who: "im", t: "Three of those people were writing everything down for your office, and I was one of them. I'm the only one who can rhyme." },
         ],
         opts: [
-          { v: "nachfragen", t: "Ask who the others are.", say: "The other two. Who?", end: "others" },
-          { t: "Ask for the guest list.", say: "All twenty-two. Names and addresses.", end: "list" },
-          { t: "Read the poem.", say: "Give me the poem first.", end: "poem" },
+          { v: "nachfragen", t: "Ask who the others are.", say: "Who are the other two?", end: "others" },
+          { t: "Ask for the guest list.", say: "I need all twenty-two names, with their addresses.", end: "list" },
+          { t: "Read the poem.", say: "Let me read the poem first.", end: "poem" },
         ],
       },
     },
@@ -245,28 +245,28 @@ export const TALKSX2 = {
   lenz1: {
     cast: { im: { n: "Ralf Heider · IMB „Lenz“", fig: "fig_burger", key: 0xd8e8c8 } },
     ends: {
-      lie:   { e: { c: -2 }, flag: "lenzLie", fx: S => lo(S, "heider", 10), r: "‘Good,’ he says. ‘Good.’ He says it twice more on the stairs." },
-      truth: { e: { c: 1, g: -1 }, flag: "lenzKnows", fx: S => { lo(S, "heider", -8); fe(S, "heider", 15); }, r: "‘So my reports go to Berlin,’ he says. ‘I always wanted a bigger readership.’" },
-      quiet: { e: { c: -1 }, flag: "lenzQuiet", fx: S => fe(S, "heider", 10), r: "He waits. You say nothing. It turns up in a poem; you find it in 1988." },
+      lie:   { e: { c: -2 }, flag: "lenzLie", fx: S => lo(S, "heider", 10), r: "‘Good,’ he says. ‘That's good.’ You can hear him say it twice more on his way down the stairs." },
+      truth: { e: { c: 1, g: -1 }, flag: "lenzKnows", fx: S => { lo(S, "heider", -8); fe(S, "heider", 15); }, r: "‘So people in Berlin headquarters are reading my reports,’ he says. ‘Well, I always wanted to have more readers.’" },
+      quiet: { e: { c: -1 }, flag: "lenzQuiet", fx: S => fe(S, "heider", 10), r: "He waits for an answer, and you don't give him one. Later he puts your silence into a poem. You find it in 1988." },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "Heider keeps his gloves on. He hasn't slept, or he wants you to think so." },
-          { who: "im", t: "Tuesday night they went into the Zionskirche cellar. Took the duplicator. Took people." },
-          { who: "im", t: "I told you the duplicator stood in the cellar. One sentence. Was that the sentence?" },
-          { who: "im", if: S => fl(S, "lenzRead"), t: "You read my poem twice, once. Now read my face." },
+          { who: "nar", t: "Heider doesn't take off his gloves. He looks as if he hasn't slept, or he wants you to think that he hasn't." },
+          { who: "im", t: "On Tuesday night your people went into the cellar of the Zionskirche. They took the printing machine away, and they arrested the people who were there." },
+          { who: "im", t: "I once told you that the machine was in that cellar. It was only one sentence. Did you go in there because of my sentence?" },
+          { who: "im", if: S => fl(S, "lenzRead"), t: "You once read a poem of mine twice, because you wanted to understand it. So look at my face now, and read that." },
         ],
         clock: 12, silent: "sil",
         opts: [
           { v: "luegen", t: "Say it wasn't him.", say: "It had nothing to do with you.", end: "lie" },
-          { t: "Tell him it was Berlin.", say: "Not us. It came from Berlin.", end: "truth" },
+          { t: "Tell him it was Berlin.", say: "It wasn't this office that did it. The order came from headquarters.", end: "truth" },
         ],
       },
       sil: {
         lines: [
-          { who: "im", t: "Your silence goes in the file as well, you know. Mine does." },
+          { who: "im", t: "You aren't answering me. I'll have to put that in my report, you know. You always put it in yours when I don't answer." },
         ], end: "quiet",
       },
     },
@@ -275,23 +275,23 @@ export const TALKSX2 = {
   lenz2: {
     cast: { im: { n: "Ralf Heider · IMB „Lenz“", fig: "fig_burger", key: 0xd8e8c8 } },
     ends: {
-      sign:   { e: { g: 2, c: -2 }, flag: "lenzSign", r: "He signs the next evening, between a vet and a pastor. Your report: ‘as instructed’." },
-      stop:   { e: { c: 3, g: -2 }, flag: "lenzStop", r: "You write ‘no longer required’. By morning nobody inside the list reports to you." },
-      choose: { e: { c: 1 }, flag: "lenzChoose", fx: S => lo(S, "heider", 6), r: "‘A free choice,’ he says. ‘From you.’ The woman downstairs bangs on the ceiling." },
+      sign:   { e: { g: 2, c: -2 }, flag: "lenzSign", r: "He signs it the next evening, between a vet and a pastor. In your report you write that he did it ‘as instructed’." },
+      stop:   { e: { c: 3, g: -2 }, flag: "lenzStop", r: "You write in his file that he is ‘no longer required’. By the next morning you have nobody left who can tell you what happens inside the Neues Forum." },
+      choose: { e: { c: 1 }, flag: "lenzChoose", fx: S => lo(S, "heider", 6), r: "‘You're giving me a free choice,’ he says. ‘You, of all people.’ He laughs so loudly that the woman downstairs bangs on her ceiling." },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "Heider has an unopened letter from a West Berlin publisher, and a question." },
-          { who: "im", t: "The Neues Forum list is going round. Do I sign? You always tell me." },
-          { who: "im", t: "Sign, and I'm theirs. Don't, and I'm yours. I only ever wanted to be printed." },
-          { who: "im", if: S => fl(S, "lenzKnows"), t: "And whatever I say goes to Berlin. So say something Berlin can read." },
+          { who: "nar", t: "Heider has a letter from a publisher in West Berlin, and he hasn't opened it yet. First he wants to ask you something." },
+          { who: "im", t: "People are collecting signatures for the Neues Forum, the new opposition. Shall I sign it or not? You always tell me what to do." },
+          { who: "im", t: "If I sign it, I belong to them, and if I don't, I belong to you. All I ever wanted was to see my poems printed." },
+          { who: "im", if: S => fl(S, "lenzKnows"), t: "And I know that everything I say here goes to headquarters. So please give me an answer that headquarters can read." },
         ],
         opts: [
-          { t: "Tell him to sign.", say: "Sign it. Then tell me who else does.", end: "sign" },
-          { t: "Tell him to stop.", say: "Don't sign anything. We're finished.", end: "stop" },
-          { t: "Let him choose.", say: "Do what you like. For once.", end: "choose" },
+          { t: "Tell him to sign.", say: "Sign it, and then tell me who else has signed.", end: "sign" },
+          { t: "Tell him to stop.", say: "Don't sign anything for me. You and I are finished.", end: "stop" },
+          { t: "Let him choose.", say: "For once you can do whatever you like.", end: "choose" },
         ],
       },
     },
