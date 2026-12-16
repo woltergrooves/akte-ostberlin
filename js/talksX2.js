@@ -125,32 +125,32 @@ export const TALKSX2 = {
   korken0: {
     cast: { im: { n: "Uwe Hanke · IMS „Korken“", fig: "fig_burger", key: 0xc8d8e8 } },
     ends: {
-      poem:  { e: { g: 1, c: -1 }, flag: "korkenPoem", fx: S => lo(S, "hanke", 5), r: "He recites the lighthouse badly. You write it down well. That is the job." },
-      names: { e: { xp: 3 }, flag: "korkenNames", fx: S => lo(S, "hanke", -3), r: "‘Names I can do,’ he says. ‘Names don't rhyme.’" },
-      leave: { e: { c: 2, g: -1 }, flag: "korkenLeave", fx: S => lo(S, "hanke", 8), r: "‘A poet who doesn't get written down,’ Hanke says. ‘He'll be furious.’" },
+      poem:  { e: { g: 1, c: -1 }, flag: "korkenPoem", fx: S => lo(S, "hanke", 5), r: "He recites the poem about the lighthouse very badly, and you write it down very neatly. That is the job." },
+      names: { e: { xp: 3 }, flag: "korkenNames", fx: S => lo(S, "hanke", -3), r: "‘I can do names,’ says Hanke. ‘Names are easier. They don't have to rhyme.’" },
+      leave: { e: { c: 2, g: -1 }, flag: "korkenLeave", fx: S => lo(S, "hanke", 8), r: "‘So there's a poet who doesn't get written down,’ says Hanke. ‘He'll be furious if he ever finds out.’" },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "Uwe Hanke wipes the table in the safe flat with his sleeve before he sits. Habit." },
-          { who: "im", t: "Kessler said you'd be younger. You're only new." },
-          { who: "im", t: "Thursday. Table four: two painters, one poet. Three Pfeffi. Nobody paid." },
-          { who: "im", t: "The poet read something about a lighthouse. Everybody knew it wasn't a lighthouse." },
+          { who: "nar", t: "This is Uwe Hanke, the barman from Café Mosaik. He is your informer „Korken“. Before he sits down, he wipes the table of the safe flat with his sleeve." },
+          { who: "im", t: "Kessler told me that you'd be younger than him. You aren't so young. You're only new." },
+          { who: "im", t: "Let me tell you about Thursday. At table four I had two painters and a poet. They drank three Pfeffi, and nobody paid for them." },
+          { who: "im", t: "The poet read out something about a lighthouse. Everybody in the room knew that it wasn't really about a lighthouse." },
         ],
         opts: [
-          { v: "nachfragen", t: "Ask what it was.", say: "What was the lighthouse, then?", go: "light" },
-          { t: "Ask for names only.", say: "Names. Not poetry.", end: "names" },
+          { v: "nachfragen", t: "Ask what it was.", say: "What was the lighthouse supposed to be, then?", go: "light" },
+          { t: "Ask for names only.", say: "I only need the names, not the poetry.", end: "names" },
         ],
       },
       light: {
         lines: [
-          { who: "im", t: "The Wall, if you're slow. The Party, if you're quick. Kessler's quick." },
-          { who: "im", t: "Twelve lines. Nobody clapped. Clapping is evidence." },
+          { who: "im", t: "If you're slow, you think it's the Wall. If you're quick, you think it's the Party. Kessler is quick." },
+          { who: "im", t: "The poem had twelve lines, and nobody clapped at the end. If you clap, somebody might write down that you did." },
         ],
         opts: [
-          { v: "notieren", t: "Take down the poem.", say: "Say it again. Slowly.", end: "poem" },
-          { t: "Leave the poet.", say: "Leave the lighthouse out.", end: "leave" },
+          { v: "notieren", t: "Take down the poem.", say: "Please say the poem again, slowly.", end: "poem" },
+          { t: "Leave the poet.", say: "Leave the poem out of it. I never heard about a lighthouse.", end: "leave" },
         ],
       },
     },
@@ -159,32 +159,32 @@ export const TALKSX2 = {
   korken1: {
     cast: { im: { n: "Uwe Hanke · IMS „Korken“", fig: "fig_burger", key: 0xc8d8e8 } },
     ends: {
-      all:    { e: { g: 2, c: -2 }, flag: "korkenAll", fx: S => { lo(S, "hanke", 6); }, r: "Twelve names go to the Bezirk. One owes a barman sixty marks. Not in the report." },
-      strike: { e: { c: 2, g: -1 }, flag: "korkenStrike", fx: S => { lo(S, "hanke", -10); const p = imOf(S, "hanke"); if (p) p.honesty = Math.min(100, (p.honesty || 50) + 10); }, r: "You strike the twelfth name. ‘He'll never pay me now,’ says Hanke. ‘Or know why.’" },
+      all:    { e: { g: 2, c: -2 }, flag: "korkenAll", fx: S => { lo(S, "hanke", 6); }, r: "Twelve names go to headquarters. One of those twelve owes your barman sixty marks, but your report doesn't mention that." },
+      strike: { e: { c: 2, g: -1 }, flag: "korkenStrike", fx: S => { lo(S, "hanke", -10); const p = imOf(S, "hanke"); if (p) p.honesty = Math.min(100, (p.honesty || 50) + 10); }, r: "You cross out the twelfth name. ‘Now he'll never pay me back,’ says Hanke, ‘and he'll never know how lucky he was.’" },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "Hanke puts a beer mat on the table. Pencil on both sides, small capitals." },
-          { who: "im", t: "Friday night, after the late West news. They sang. Quietly, but all the verses." },
-          { who: "im", t: "Twelve names. The ones who knew the words." },
-          { who: "nar", t: "The twelfth name is in a different pencil, pressed harder: ‘Jochen Kranz, painter’." },
+          { who: "nar", t: "Hanke puts a beer mat on the table. He has written on both sides of it in pencil, in very small capitals." },
+          { who: "im", t: "It was on Friday night, after the late news from the West. They sang Biermann's songs. They sang them quietly, but they knew every verse." },
+          { who: "im", t: "I've written down twelve names for you. Those are the people who knew all the words." },
+          { who: "nar", t: "You notice that the twelfth name was written with a different pencil, and pressed much harder: ‘Jochen Kranz, painter’." },
         ],
         opts: [
-          { v: "nachfragen", t: "Ask about Kranz.", say: "Kranz. Different pencil.", go: "kranz" },
-          { t: "Take all twelve.", say: "Good. Twelve.", end: "all" },
+          { v: "nachfragen", t: "Ask about Kranz.", say: "You wrote Kranz down with a different pencil. Why?", go: "kranz" },
+          { t: "Take all twelve.", say: "Good work. I'll take all twelve names.", end: "all" },
         ],
       },
       kranz: {
         lines: [
-          { who: "im", t: "He sang loudest. Ask anyone." },
-          { who: "nar", t: "Anyone who was there. Which is the other eleven." },
-          { who: "im", t: "And he owes me sixty marks since July. That's not why. It's not not why." },
+          { who: "im", t: "He sang louder than anybody else in the room. You can ask anyone who was there." },
+          { who: "nar", t: "The only people who were there are the other eleven on this beer mat." },
+          { who: "im", t: "All right, he has owed me sixty marks since July. That isn't the reason. But it isn't quite not the reason, either." },
         ],
         opts: [
-          { t: "Take all twelve.", say: "Twelve it is.", flag: "korkenKnew", end: "all" },
-          { t: "Strike the last name.", say: "Eleven. Pay your own debts.", end: "strike" },
+          { t: "Take all twelve.", say: "Then I'll take all twelve of them.", flag: "korkenKnew", end: "all" },
+          { t: "Strike the last name.", say: "I'll take eleven. You can collect your own debts.", end: "strike" },
         ],
       },
     },
@@ -193,24 +193,24 @@ export const TALKSX2 = {
   korken2: {
     cast: { im: { n: "Uwe Hanke · IMS „Korken“", fig: "fig_burger", key: 0xc8d8e8 } },
     ends: {
-      jokes:  { e: { g: 2, c: -2 }, flag: "korkenJokes", r: "Your report goes to Berlin with eleven coffee jokes, numbered. Number seven is filed twice." },
-      jacobs: { e: { c: 1 }, flag: "korkenJacobs", fx: S => { lo(S, "hanke", 20); if (S.inv) S.inv.kaffee = Math.max(0, (S.inv.kaffee || 0) - 1); }, r: "He smells the packet before it goes in his coat. ‘Kessler's. I'd know it anywhere.’" },
-      out:    { e: { c: 2, g: -1 }, flag: "korkenOut", fx: S => lo(S, "hanke", 5), r: "‘Mood good. Supply questions discussed objectively.’ Both true, in a way." },
+      jokes:  { e: { g: 2, c: -2 }, flag: "korkenJokes", r: "Your report goes to Berlin with eleven jokes about coffee in it, all numbered. Somebody there likes number seven so much that he files it twice." },
+      jacobs: { e: { c: 1 }, flag: "korkenJacobs", fx: S => { lo(S, "hanke", 20); if (S.inv) S.inv.kaffee = Math.max(0, (S.inv.kaffee || 0) - 1); }, r: "He smells the packet before he puts it inside his coat. ‘This is the coffee from your office,’ he says. ‘I'd know it anywhere.’" },
+      out:    { e: { c: 2, g: -1 }, flag: "korkenOut", fx: S => lo(S, "hanke", 5), r: "You write: ‘The mood is good. Questions of supply were discussed objectively.’ In a way both of those sentences are true." },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "Hanke brings a paper bag. Inside: coffee grounds, used, dried on a newspaper." },
-          { who: "im", t: "Kaffee-Mix. Half coffee, half whatever. The guests call it ‘Erichs Krönung’." },
-          { who: "im", t: "You wanted the mood. That is the mood." },
-          { who: "im", if: S => fl(S, "korkenStrike"), t: "Kranz paid me, by the way. Forty marks. I let him off twenty. Don't write that." },
-          { who: "im", t: "Your office has Jacobs. I can smell it on your coat." },
+          { who: "nar", t: "Hanke has brought a paper bag. There are used coffee grounds in it, which he has dried on a newspaper." },
+          { who: "im", t: "This is the new Kaffee-Mix. Half of it is coffee, and half of it is anything else. My guests call it ‘Erichs Krönung’, after Honecker." },
+          { who: "im", t: "You asked me to report on the mood in the café. Well, that is the mood." },
+          { who: "im", if: S => fl(S, "korkenStrike"), t: "Kranz has paid me, by the way. He had forty marks, so I let him off the other twenty. Please don't write that down." },
+          { who: "im", t: "In your office you drink real Jacobs coffee from the West. I can smell it on your coat." },
         ],
         opts: [
-          { v: "notieren", t: "Write down the jokes.", say: "Give me the jokes. All of them.", end: "jokes" },
-          { t: "Give him the Jacobs.", if: S => (S.inv && S.inv.kaffee) > 0, say: "Here. From the strongbox.", end: "jacobs" },
-          { t: "Leave the jokes out.", say: "Keep the jokes. I'll write ‘objective’.", end: "out" },
+          { v: "notieren", t: "Write down the jokes.", say: "Tell me the jokes they make about it. I want to hear all of them.", end: "jokes" },
+          { t: "Give him the Jacobs.", if: S => (S.inv && S.inv.kaffee) > 0, say: "Here, take this packet. It's from the strongbox.", end: "jacobs" },
+          { t: "Leave the jokes out.", say: "Keep the jokes to yourself. I'll write that people were ‘objective’.", end: "out" },
         ],
       },
     },

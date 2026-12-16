@@ -18,43 +18,43 @@ export const TALKSS2 = {
     nodes: {
       door: {
         lines: [
-          { who: "nar", t: "Pohl's flat. The same clock, two minutes fast. Fourteen years older." },
-          { who: "nar", if: keep("pohl"), t: "On the dresser, on a crocheted mat: a grey W63." },
-          { who: "pohl", if: keep("pohl"), t: "Two men from the Post, Genosse. Last Tuesday. In a week." },
-          { who: "pohl", if: keep("pohl"), t: "Eight years on the list. Then a week. The Post sent two men; I gave them tea." },
-          { who: "nar", if: not(keep("pohl")), t: "On the dresser, on a crocheted mat: nothing. A space the size of a telephone." },
-          { who: "pohl", if: not(keep("pohl")), t: "Eight years on the list, Genosse. I write to the Deutsche Post every month." },
-          { who: "pohl", if: not(keep("pohl")), t: "Lenin had one in 1918. I'd settle for ringing the BVB about the 46." },
+          { who: "nar", t: "You are in the flat of your neighbour, Herr Pohl. He has the same clock as in 1962, still two minutes fast, and he is fourteen years older." },
+          { who: "nar", if: keep("pohl"), t: "On the dresser, on a little crocheted mat, stands a brand-new grey telephone." },
+          { who: "pohl", if: keep("pohl"), t: "Two men from the Post came last Tuesday, Genosse, and put it in. It took them one week from the day they wrote to me." },
+          { who: "pohl", if: keep("pohl"), t: "I had been on the waiting list for eight years, and then it took a week. I didn't ask why. I gave the two men a cup of tea." },
+          { who: "nar", if: not(keep("pohl")), t: "On the dresser lies a little crocheted mat with nothing on it. The empty space is exactly the size of a telephone." },
+          { who: "pohl", if: not(keep("pohl")), t: "I've been on the waiting list for a telephone for eight years, Genosse. I write to the Post about it every month." },
+          { who: "pohl", if: not(keep("pohl")), t: "Lenin had a telephone in 1918. I only want one so that I can ring the tram company about the number 46." },
         ],
         clock: 12, silent: "dust",
         opts: [
-          { v: "nachfragen", t: "Ask how.", say: "How does a man get a telephone, Herr Pohl?", go: "how" },
-          { t: "Promise to ring.", say: "I'll ring you from the office. Once.", bond: { pohl: 1 }, go: "ring" },
+          { v: "nachfragen", t: "Ask how.", say: "How does a man get a telephone in this city, Herr Pohl?", go: "how" },
+          { t: "Promise to ring.", say: "I'll ring you from the office one day, just to see if it works.", bond: { pohl: 1 }, go: "ring" },
         ],
       },
       dust: {
         lines: [
-          { who: "nar", if: keep("pohl"), t: "He dusts the receiver with his sleeve. It is not dusty." },
-          { who: "nar", if: not(keep("pohl")), t: "He dusts the crocheted mat with his sleeve. There is nothing on it." },
-          { who: "pohl", t: "You're a quiet one. The 46 is quiet too, when it's late." },
+          { who: "nar", if: keep("pohl"), t: "He dusts the receiver with his sleeve, although there isn't any dust on it." },
+          { who: "nar", if: not(keep("pohl")), t: "He dusts the crocheted mat with his sleeve, although there isn't anything on it." },
+          { who: "pohl", t: "You're very quiet this evening. The number 46 is quiet like that as well, when it isn't coming." },
         ], go: "how",
       },
       how: {
         lines: [
-          { who: "pohl", if: keep("pohl"), t: "Persistence. Letters. A carbon of each." },
-          { who: "pohl", if: keep("pohl"), t: "It isn't in the directory. I never put it in." },
-          { who: "pohl", if: not(keep("pohl")), t: "A doctor gets one. A Party secretary. A man who mends lifts." },
-          { who: "pohl", if: not(keep("pohl")), t: "A man who ran trains for twenty-seven years writes letters. With a carbon." },
+          { who: "pohl", if: keep("pohl"), t: "You have to be persistent. You have to write letters, and you have to keep a carbon copy of each one." },
+          { who: "pohl", if: keep("pohl"), t: "You won't find my number in the directory, by the way. I never asked them to put it in, and they never asked me." },
+          { who: "pohl", if: not(keep("pohl")), t: "A doctor gets a telephone, and so does a Party secretary. A man who repairs lifts gets one too." },
+          { who: "pohl", if: not(keep("pohl")), t: "But a man who ran trains for twenty-seven years has to write letters. I keep a carbon copy of every one." },
         ],
         opts: [
-          { t: "Leave it there.", say: "Persistence, Herr Pohl. I'll remember that.", end: "ask" },
-          { t: "Promise to ring.", say: "I'll ring you from the office. Once.", bond: { pohl: 1 }, go: "ring" },
+          { t: "Leave it there.", say: "You have to be persistent. I'll remember that, Herr Pohl.", end: "ask" },
+          { t: "Promise to ring.", say: "I'll ring you from the office one day, just to see if it works.", bond: { pohl: 1 }, go: "ring" },
         ],
       },
       ring: {
         lines: [
-          { who: "pohl", if: keep("pohl"), t: "Four o'clock is good. I'm always in at four." },
-          { who: "pohl", if: not(keep("pohl")), t: "When I have one, you'll be the first. Then the BVB." },
+          { who: "pohl", if: keep("pohl"), t: "Four o'clock would be a good time. I'm always at home at four." },
+          { who: "pohl", if: not(keep("pohl")), t: "When I have a telephone, you'll be the first person I ring. The tram company will be the second." },
         ], end: "ring",
       },
     },
@@ -67,40 +67,40 @@ export const TALKSS2 = {
       mundt: { n: "Herr Mundt", fig: "fig_burger", key: 0xc8e0d0 },
     },
     ends: {
-      on:  { e: { xp: 3 }, r: "Mundt starts his stopwatch, for luck. Lotte II barks at a man with a long paper bag. The bag is full of leeks." },
-      off: { e: { c: 1 }, r: "‘Everything is your department,’ says Frau Grabowski. ‘You told us so in 1962.’ You did." },
+      on:  { e: { xp: 3 }, r: "Mundt starts his stopwatch, just in case. Lotte II barks at a man who is carrying a long paper bag. It turns out to be full of leeks." },
+      off: { e: { c: 1 }, r: "‘Everything is your department,’ says Frau Grabowski. ‘You told us that yourself in 1962.’ It is true. You did." },
     },
     start: "bench",
     nodes: {
       bench: {
         lines: [
-          { who: "nar", t: "Same bench. Fourteen years. A new dachshund, Lotte II." },
-          { who: "mundt", t: "Forty-eight boxes of bananas. Delivered Tuesday, six-fourteen." },
-          { who: "mundt", t: "Twelve on the shelf. We counted from the bus shelter." },
-          { who: "grab", t: "Thirty-six boxes, Genosse. In a Republic that counts everything else." },
+          { who: "nar", t: "Your two Volunteers, Herr Mundt and Frau Grabowski, are on the same bench as fourteen years ago. They have a new dachshund, called Lotte II." },
+          { who: "mundt", t: "We have something to report. Forty-eight boxes of bananas were delivered to the Kaufhalle on Tuesday, at fourteen minutes past six." },
+          { who: "mundt", t: "But only twelve boxes ever reached the shelf. We counted them from the bus shelter." },
+          { who: "grab", t: "So thirty-six boxes have disappeared, Genosse, in a Republic that counts everything else." },
         ],
         clock: 12, silent: "lotte",
         opts: [
-          { v: "nachfragen", t: "Ask who took them.", say: "Who carried them out?", go: "who" },
-          { t: "‘Not my department.’", say: "Bananas aren't my department.", end: "off" },
+          { v: "nachfragen", t: "Ask who took them.", say: "Did you see who carried them out?", go: "who" },
+          { t: "‘Not my department.’", say: "Bananas are not my department, I'm afraid.", end: "off" },
         ],
       },
       lotte: {
         lines: [
-          { who: "nar", t: "Lotte II sits on your shoe and looks at the Kaufhalle." },
-          { who: "grab", t: "She knows. She was there on Tuesday. She can't make a statement." },
+          { who: "nar", t: "You don't know what to say. The dachshund sits down on your shoe and looks across at the Kaufhalle." },
+          { who: "grab", t: "Lotte knows who did it. She was there on Tuesday. It's a pity that she can't make a statement." },
         ], go: "who",
       },
       who: {
         lines: [
-          { who: "mundt", t: "A Wartburg. Tarpaulin on the roof rack. The back door, not the front." },
-          { who: "grab", t: "He didn't take the number. His eyes." },
-          { who: "mundt", t: "My eyes are fine. The tarpaulin was over the plate." },
-          { who: "mundt", t: "Ask the queue. Queues keep better records than we do." },
+          { who: "mundt", t: "It was a man in a Wartburg, with a tarpaulin on the roof rack. He came to the back door of the shop, not the front." },
+          { who: "grab", t: "Herr Mundt didn't write down the number of the car. It's his eyes, you know." },
+          { who: "mundt", t: "There is nothing wrong with my eyes. The tarpaulin was hanging over the number plate." },
+          { who: "mundt", t: "You should ask the people in the queue outside the shop. A queue keeps better records than we do." },
         ],
         opts: [
-          { t: "‘I'll look into it.’", say: "I'll look into it. Today.", end: "on" },
-          { t: "‘Not my department.’", say: "Bananas aren't my department.", end: "off" },
+          { t: "‘I'll look into it.’", say: "I'll look into it today.", end: "on" },
+          { t: "‘Not my department.’", say: "Bananas are not my department, I'm afraid.", end: "off" },
         ],
       },
     },
@@ -111,44 +111,44 @@ export const TALKSS2 = {
   store76: {
     cast: { mgr: { n: "The manager", fig: "fig_burgeres", key: 0xe0e0c8 } },
     ends: {
-      close:   { e: { g: -4, c: 4 }, flag: "bananaClosed", r: "All forty-eight on the shelf next Tuesday. Kessler's secretary stops speaking to you." },
-      take:    { e: { g: 2, c: -3 }, r: "You carry a box back to the office yourself. Kessler takes two and looks at you as if you had finally understood something." },
-      weather: { e: { c: -1 }, flag: "bananaWeather", r: "‘Ecuador,’ says Mundt, and writes it down. Frau Grabowski says nothing. She has seen the Wartburg too." },
+      close:   { e: { g: -4, c: 4 }, flag: "bananaClosed", r: "Next Tuesday all forty-eight boxes are on the shelf, and for one morning everybody in the street has bananas. Kessler's secretary stops speaking to you." },
+      take:    { e: { g: 2, c: -3 }, r: "You carry a box of bananas back to the office yourself. Kessler takes two of them and looks at you as if you had finally understood something." },
+      weather: { e: { c: -1 }, flag: "bananaWeather", r: "‘So it was the weather in Ecuador,’ says Mundt, and he writes it down. Frau Grabowski says nothing. She has seen the Wartburg as well." },
     },
     start: "list",
     nodes: {
       list: {
         lines: [
-          { who: "nar", t: "The storeroom. Crates, a scale, a list on a nail, in biro." },
-          { who: "nar", t: "‘Bückware, Tuesday. SED district office 12. Poliklinik 6. Sports club 6. Kreisdienststelle MfS 12.’" },
-          { who: "nar", t: "Your own office. Kessler's secretary collects on Wednesdays. You've eaten some." },
-          { who: "mgr", t: "That's a distribution list, Genosse. Not a confession." },
+          { who: "nar", t: "You are in the storeroom of the Kaufhalle, among the crates. On a nail by the scales hangs a list, written in biro." },
+          { who: "nar", t: "‘Under the counter, Tuesday: SED district office 12 boxes. Poliklinik 6. Sports club 6. Kreisdienststelle MfS 12.’" },
+          { who: "nar", t: "The last one is your own office. Kessler's secretary fetches the boxes on Wednesdays, and you have eaten some of those bananas yourself." },
+          { who: "mgr", t: "That is a distribution list, Genosse. I'd ask you not to look at it as if it were a confession." },
         ],
         clock: 12, silent: "who",
         opts: [
-          { v: "nachfragen", t: "Ask who decides.", say: "Who writes this list?", go: "who" },
-          { v: "drohen", t: "Threaten the manager.", say: "Thirty-six boxes. That's an economic crime.", go: "crime" },
+          { v: "nachfragen", t: "Ask who decides.", say: "Who decides what goes on this list?", go: "who" },
+          { v: "drohen", t: "Threaten the manager.", say: "Thirty-six boxes of bananas are missing. That is an economic crime.", go: "crime" },
         ],
       },
       who: {
         lines: [
-          { who: "mgr", t: "Nobody writes it. It's always been written." },
-          { who: "mgr", t: "Put them all out and the district office rings. Then the Poliklinik. Then you." },
+          { who: "mgr", t: "Nobody decides it. The list was already hanging here when I started, and I've never dared to take it down." },
+          { who: "mgr", t: "If I put every box on the shelf, the district office rings me up. Then the Poliklinik rings. And then your office rings." },
         ], go: "choose",
       },
       crime: {
         lines: [
-          { who: "mgr", t: "Then arrest your secretary first. She's due tomorrow at ten." },
+          { who: "mgr", t: "In that case you should arrest your own secretary first. She's coming to collect your boxes tomorrow at ten." },
         ], go: "choose",
       },
       choose: {
         lines: [
-          { who: "nar", t: "Outside, the queue. Two pensioners and a dachshund at the front." },
+          { who: "nar", t: "Outside, people are queuing for bananas that they won't get. Two pensioners and a dachshund are standing right at the front." },
         ],
         opts: [
-          { t: "Close the ring.", say: "Next Tuesday, all of them go on the shelf. Mine too.", end: "close" },
-          { t: "Take your twelve.", say: "Put a box aside for the office. I'll carry it.", end: "take" },
-          { v: "luegen", t: "Blame the harvest.", say: "Tell the queue it's the harvest. In Ecuador.", end: "weather" },
+          { t: "Close the ring.", say: "Next Tuesday every box goes on the shelf, and that includes ours.", end: "close" },
+          { t: "Take your twelve.", say: "Put a box aside for my office. I'll carry it there myself.", end: "take" },
+          { v: "luegen", t: "Blame the harvest.", say: "Tell the people in the queue that the harvest was bad in Ecuador.", end: "weather" },
         ],
       },
     },
@@ -158,50 +158,50 @@ export const TALKSS2 = {
   brandt77: {
     cast: { brandt: { n: "Dieter Brandt", fig: "fig_arbeider", key: 0xd8e8b0 } },
     ends: {
-      evict: { e: { g: 3, c: -2 }, r: "The KWV gives the flat to a family off the list. It is tiled, painted and plumbed. Brandt gets a bottle of Rotkäppchen, unsigned." },
-      legal: { e: { c: 2, g: -1 }, flag: "brandtFlat", r: "The KWV is delighted: a tenant who pays. A week later it sends Brandt a bill for the tiles it didn't lay." },
-      fine:  { e: { g: 2 }, r: "He pays the fine in coins. Then the August rent, also in coins, to the KWV, which takes it." },
+      evict: { e: { g: 3, c: -2 }, r: "The housing administration gives the flat to a family from the waiting list. It is already tiled, painted and plumbed. Somebody sends Brandt a bottle of Rotkäppchen without a name on it." },
+      legal: { e: { c: 2, g: -1 }, flag: "brandtFlat", r: "The housing administration is delighted to have a tenant who pays. A week later it sends Brandt a bill for the tiles, which he bought and laid himself." },
+      fine:  { e: { g: 2 }, r: "He pays the fine in coins. Then he pays the rent for August, also in coins, and the housing administration accepts it as it always has." },
     },
     start: "stairs",
     nodes: {
       stairs: {
         lines: [
-          { who: "nar", t: "A man in the doorway with a bucket of plaster. He doesn't put it down." },
-          { who: "brandt", t: "Brandt. Mechanic. Flat four. Housing office, or the other lot?" },
-          { who: "brandt", t: "I pay the rent. They take it. Every month since seventy-five." },
-          { who: "brandt", t: "Twenty-six receipts. In my trade that's called a warranty." },
+          { who: "nar", t: "In the doorway of flat four stands a man with a bucket of wet plaster. According to the records, nobody has lived here since 1975." },
+          { who: "brandt", t: "My name is Brandt, and I'm a mechanic. Are you from the housing office, or are you from the other lot?" },
+          { who: "brandt", t: "I do pay my rent, you know. I've paid it every month since 1975, and they've taken it every month." },
+          { who: "brandt", t: "I have twenty-six receipts from them. In my trade we'd call that a guarantee." },
         ],
         clock: 12, silent: "bucket",
         opts: [
-          { v: "nachfragen", t: "Ask about the receipts.", say: "Show me the receipts.", go: "receipts" },
-          { v: "drohen", t: "‘Schwarzwohnen.’", say: "You know what this is called, Herr Brandt.", go: "word" },
+          { v: "nachfragen", t: "Ask about the receipts.", say: "Show me those receipts, please.", go: "receipts" },
+          { v: "drohen", t: "‘Schwarzwohnen.’", say: "You know what it's called when somebody just moves into an empty flat, Herr Brandt.", go: "word" },
         ],
       },
       bucket: {
         lines: [
-          { who: "nar", t: "He puts the bucket down at last, on his own floor." },
-          { who: "brandt", t: "Heavy. Like the waiting list. Eleven years on that." },
+          { who: "nar", t: "You say nothing for so long that he puts the bucket down at last. He puts it down on his own floor." },
+          { who: "brandt", t: "That bucket is heavy. So is the waiting list for a flat. I was on it for eleven years before I gave up." },
         ], go: "receipts",
       },
       receipts: {
         lines: [
-          { who: "nar", t: "A tin box. Twenty-six receipts, KWV stamp, his name, flat four." },
-          { who: "brandt", t: "They know I'm here. They just don't know they know." },
+          { who: "nar", t: "He shows you a tin box with twenty-six rent receipts. Each one has the stamp of the housing administration, his own name and ‘flat four’." },
+          { who: "brandt", t: "So they do know that I live here. They just don't know that they know it." },
         ], go: "choose",
       },
       word: {
         lines: [
-          { who: "brandt", t: "Schwarzwohnen. I know. I also know who tiled the bathroom. Me." },
+          { who: "brandt", t: "It's called Schwarzwohnen, living in a flat without permission. I know the word. I also know who tiled the bathroom, because it was me." },
         ], go: "choose",
       },
       choose: {
         lines: [
-          { who: "brandt", t: "So. Which do you take home, Genosse: the flat, or me?" },
+          { who: "brandt", t: "So which one are you going to take away with you, Genosse? Is it the flat, or is it me?" },
         ],
         opts: [
-          { t: "Legalise it.", say: "One form. My signature. You keep the flat.", end: "legal" },
-          { t: "Fine him.", say: "A hundred marks. Then we'll see.", end: "fine" },
-          { v: "melden", t: "Evict him.", say: "The KWV wants its flat back.", end: "evict" },
+          { t: "Legalise it.", say: "It takes one form and my signature, and then you can keep the flat.", end: "legal" },
+          { t: "Fine him.", say: "You'll pay a fine of a hundred marks, and then we'll see.", end: "fine" },
+          { v: "melden", t: "Evict him.", say: "The housing administration wants its flat back.", end: "evict" },
         ],
       },
     },
@@ -214,43 +214,43 @@ export const TALKSS2 = {
       mundt: { n: "Herr Mundt", fig: "fig_burger", key: 0xc8e0d0 },
     },
     ends: {
-      pay:    { e: { fam: -1 }, r: "Jacobs, from the shelf. Everybody uses it. Now so do you." },
+      pay:    { e: { fam: -1 }, r: "You give them a packet of Jacobs from the shelf of seized parcels. Everybody in the building helps himself from that shelf, and now you do too." },
       refuse: { e: { c: 1 } },
     },
     start: "label",
     nodes: {
       label: {
         lines: [
-          { who: "nar", t: "A note on the back of a Kaffee-Mix label, in Mundt's capitals." },
-          { who: "nar", t: "‘REPORTS SUSPENDED UNTIL FURTHER NOTICE.’" },
-          { who: "grab", t: "Sixteen years, unpaid. We are pensioners, not mercenaries." },
-          { who: "mundt", t: "We want no money. One packet of real coffee. Under the bench. Sunday." },
+          { who: "nar", t: "Your Volunteers have left you a note on the bench. It is written on the back of a Kaffee-Mix label, in Herr Mundt's capitals." },
+          { who: "nar", t: "‘ALL REPORTS ARE SUSPENDED UNTIL FURTHER NOTICE.’" },
+          { who: "grab", t: "We have been watching this square for you for sixteen years, and nobody ever paid us. We are pensioners, not mercenaries." },
+          { who: "mundt", t: "We don't want any money. We want one packet of real coffee. You can leave it under the bench on Sunday." },
         ],
         clock: 12, silent: "mix",
         opts: [
-          { v: "nachfragen", t: "Ask what's wrong with Kaffee-Mix.", say: "The Kaffee-Mix is perfectly good coffee.", go: "mix" },
-          { v: "drohen", t: "Remind them who they report to.", say: "You report to the Republic. Not to a coffee tin.", go: "threat" },
+          { v: "nachfragen", t: "Ask what's wrong with Kaffee-Mix.", say: "There is nothing wrong with Kaffee-Mix. It's perfectly good coffee.", go: "mix" },
+          { v: "drohen", t: "Remind them who they report to.", say: "You report to the Republic, and not to a coffee tin.", go: "threat" },
         ],
       },
       mix: {
         lines: [
-          { who: "grab", t: "Half coffee. Half roast peas, rye, beet. It's on the packet." },
-          { who: "mundt", t: "Peas, I say. She says rye." },
+          { who: "grab", t: "Only half of it is coffee. The other half is roasted peas, rye and sugar beet. It says so on the packet." },
+          { who: "mundt", t: "I can taste the peas. She says that it's the rye." },
         ], go: "choose",
       },
       threat: {
         lines: [
-          { who: "grab", t: "We report to the bench. The bench has been here longer than you." },
-          { who: "mundt", t: "Lotte reports to nobody. Lotte is on strike with us." },
+          { who: "grab", t: "No, we report to this bench, Genosse. The bench has been here longer than you have." },
+          { who: "mundt", t: "Lotte doesn't report to anybody, but she has joined the strike as well." },
         ], go: "choose",
       },
       choose: {
         lines: [
-          { who: "nar", t: "Abteilung M, at the Bezirksverwaltung, keeps a shelf of seized parcels. Nobody counts it." },
+          { who: "nar", t: "You happen to know that the postal department at headquarters has a shelf of parcels seized from the West. Nobody ever counts what is on it." },
         ],
         opts: [
-          { t: "Pay them.", say: "Sunday. Under the bench. Jacobs.", end: "pay" },
-          { t: "Refuse.", say: "The Republic doesn't pay in coffee.", end: "refuse" },
+          { t: "Pay them.", say: "You'll find a packet of Jacobs under the bench on Sunday.", end: "pay" },
+          { t: "Refuse.", say: "The Republic does not pay its people in coffee.", end: "refuse" },
         ],
       },
     },
@@ -259,41 +259,41 @@ export const TALKSS2 = {
   // ── A foreign object · augustus 1977 · kantoor, Kessler met de telex ──────────────
   telex77: {
     cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
-    ends: { go: { e: {}, r: "The tape is ten metres. Kessler watches you roll it up, to check you can." } },
+    ends: { go: { e: {}, r: "The tape measure is ten metres long. Kessler makes you roll it up in front of him, to be sure that you can." } },
     start: "telex",
     nodes: {
       telex: {
         lines: [
-          { who: "nar", t: "A telex, relayed by the HA I liaison at the Grenzregiment. 10.52." },
-          { who: "nar", t: "‘Ball, leather, brown. From West Berlin. In the strip, approx. 25 m from the border marking.’" },
-          { who: "nar", t: "‘Three children, Western, waiting.’" },
-          { who: "kessler", t: "Approximately is what the Grenztruppen write. We write numbers." },
+          { who: "nar", t: "You are in Kessler's office. A telex has come in from the border regiment, sent at 10.52 this morning." },
+          { who: "nar", t: "‘One ball, leather, brown, has come over from West Berlin. It is lying in the border strip, approx. 25 m from the border marking.’" },
+          { who: "nar", t: "‘Three children are standing on the Western side. They are waiting.’" },
+          { who: "kessler", t: "The border troops write ‘approximately’. We don't do that in this office. We write down numbers." },
         ],
         clock: 12, silent: "tape",
         opts: [
-          { v: "nachfragen", t: "Ask why it matters.", say: "It's a ball, Genosse Major.", go: "why" },
-          { v: "notieren", t: "Read the slip underneath.", say: "What's pinned underneath, Genosse Major?", go: "slip" },
+          { v: "nachfragen", t: "Ask why it matters.", say: "But it's only a ball, Genosse Major.", go: "why" },
+          { v: "notieren", t: "Read the slip underneath.", say: "What is that slip of paper underneath, Genosse Major?", go: "slip" },
         ],
       },
       why: {
         lines: [
-          { who: "kessler", t: "It's a ball today. Tomorrow it's a ladder. The file must say how far." },
+          { who: "kessler", t: "Today it's a ball, and tomorrow it might be a ladder. The file has to say exactly how far it came." },
         ], go: "slip",
       },
       slip: {
         lines: [
-          { who: "nar", t: "Pinned underneath, on lined paper: ‘10.29. Ball. G. & M.’",
+          { who: "nar", t: "Under the telex he has pinned a slip of lined paper. It says: ‘10.29. Ball. G. & M.’ Those are your two pensioners on the bench.",
             note: { k: "n77ball", txt: "Aug 77: the Volunteers reported the ball at 10.29. Two minutes before the Grenztruppen." } },
-          { who: "kessler", t: "Two minutes ahead of a regiment. File it under routine. Tell nobody." },
+          { who: "kessler", t: "They were two minutes faster than an entire regiment. File that under routine, and don't tell anybody about it." },
         ], go: "tape",
       },
       tape: {
         lines: [
-          { who: "nar", t: "He takes a tape measure from his drawer and holds it out." },
-          { who: "kessler", t: "HA I has signed you a pass. The tape comes back. Rolled." },
+          { who: "nar", t: "He takes a tape measure out of his drawer and holds it out to you." },
+          { who: "kessler", t: "The army has signed a pass for you, so you can go and measure it. I want that tape back, and I want it rolled up." },
         ],
         opts: [
-          { t: "Take the tape.", say: "To the centimetre, Genosse Major.", end: "go" },
+          { t: "Take the tape.", say: "I'll measure it to the centimetre, Genosse Major.", end: "go" },
         ],
       },
     },
@@ -312,30 +312,30 @@ export const TALKSS2 = {
     nodes: {
       form: {
         lines: [
-          { who: "nar", t: "The tape said {Y}. The telex says ‘approx. 25 m’. {P}" },
-          { who: "nar", t: "One line is left on the form: distance." },
-          { who: "kessler", t: "Well? I lent you my tape. What did it say?" },
+          { who: "nar", t: "Your tape measure said {Y}. The telex from the border regiment says ‘approx. 25 m’. {P}" },
+          { who: "nar", t: "There is one line left on your form. It asks for the distance between the ball and the border." },
+          { who: "kessler", t: "Well, how far was it? I didn't lend you my tape measure for nothing." },
         ],
         clock: 12, silent: "choose",
         opts: [
-          { v: "nachfragen", t: "Ask where to measure from.", say: "From the wall, or from the marking?", go: "from" },
+          { v: "nachfragen", t: "Ask where to measure from.", say: "Do I measure from the Wall, or from the border marking?", go: "from" },
           { t: "Fill in the line.", say: "", go: "choose" },
         ],
       },
       from: {
         lines: [
-          { who: "kessler", t: "The marking lies west of the wall, on our side of it. Everybody forgets." },
-          { who: "kessler", t: "Measure from where you like. Write where you measured from." },
+          { who: "kessler", t: "From the marking. That's the real border, and it's on the other side of the Wall. Everybody forgets that." },
+          { who: "kessler", t: "But you can measure from wherever you like, as long as you write down where you started." },
         ], go: "choose",
       },
       choose: {
         lines: [
-          { who: "nar", t: "The typewriter waits. So does Kessler." },
+          { who: "nar", t: "The typewriter is waiting for a number, and so is Kessler." },
         ],
         opts: [
-          { t: "Write what the tape said.", say: "{Y}.", end: "tape" },
-          { t: "Write ‘25,00 m’.", say: "Twenty-five metres, Genosse Major. Exactly.", end: "exact" },
-          { t: "Write ‘approx. 25 m’.", say: "Approximately twenty-five.", end: "approx" },
+          { t: "Write what the tape said.", say: "It was {Y}, Genosse Major.", end: "tape" },
+          { t: "Write ‘25,00 m’.", say: "It was twenty-five metres exactly, Genosse Major.", end: "exact" },
+          { t: "Write ‘approx. 25 m’.", say: "It was approximately twenty-five metres, Genosse Major.", end: "approx" },
         ],
       },
     },
