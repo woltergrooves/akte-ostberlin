@@ -61,9 +61,9 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 
 ## Nu eerst: D2 · gesprekken in hele zinnen (wens Sam, 16 dec)
 - [x] D2a · Akte I (LIVE 16 dec)
-- [x] D2b · Akte II (branch `fase-D2`)
-- [x] D2c · Akte III (branch `fase-D2`)
-- [x] U1 · bovenbalk, strook zonder spoilers, pop-ups, de Muur per beurt, `line61` (branch `fase-D2`)
+- [x] D2b · Akte II (LIVE 16 dec)
+- [x] D2c · Akte III (LIVE 16 dec)
+- [x] U1 · bovenbalk, strook zonder spoilers, pop-ups, de Muur per beurt, `line61` (LIVE 16 dec)
 - [ ] D2d · 1992 en de vaste Treff-teksten
 - [ ] D3 · spanningsronde: elk hoofdgesprek krijgt een inzet en een keuze die pijn doet (begin: `midnight61`, `gerd62`, `times62`, `tenth76`, `exit84`)
 
