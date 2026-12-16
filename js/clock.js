@@ -97,6 +97,12 @@ function monthDays(s, holT) {
 }
 function mkDay(y, m, d, why, q) { const dt = new Date(y, m - 1, d, 12); return { d: iso(y, m, d), free: freeDay(dt), why: why || [], q: q || [] }; }
 function startDay(s) { const T = TURNS[s.t]; return { i: 0, part: (T && LATE_PART[T.key]) || "morning", act: false, duty: false, tired: false, over: false }; }
+// Wat je vooraf over een dag mag weten: feestdagen en nieuws wel, de titel van een missie pas als die begonnen is.
+function whyOf(dy, gone) {
+  const t = (dy.q || []).map(id => QUESTS.find(q => q.id === id)).filter(Boolean), known = t.filter(q => { const s = S.quests && S.quests[q.id]; return gone || (s && (s.s > 0 || s.done)); }).map(q => q.title);
+  const pub = dy.why.filter(w => !t.some(q => q.title === w));
+  return known[0] || pub[0] || (t.length ? "An appointment" : "");
+}
 // nieuwe maand: in startTurn() na questsStart()
 function clockStart(holT) { S.days = monthDays(S, holT); S.day = startDay(S); }
 
@@ -144,7 +150,7 @@ function nextDay(tired) {
   const dy = today();
   S.day.tired = !!tired && !dy.free;
   S.day.part = S.day.tired ? "day" : "morning";
-  toast(`<b>${esc(dayLabel(dy))}</b>${dy.why.length ? ` · ${esc(dy.why[0])}` : dy.free ? " · a free day" : ""}${S.day.tired ? "<br>You slept through the morning." : ""}`);
+  toast(`<b>${esc(dayLabel(dy))}</b>${whyOf(dy) ? ` · ${esc(whyOf(dy))}` : dy.free ? " · a free day" : ""}${S.day.tired ? "<br>You slept through the morning." : ""}`);
 }
 // X1c: een Vorgang met een vaste datum: de dag springt erheen (wat ertussen ligt, gaat voorbij)
 function jumpTo(on, part) {
@@ -158,7 +164,7 @@ function jumpTo(on, part) {
 function questJump(d) {
   if (!d || !d.on || !clockOn()) return;
   const n = jumpTo(d.on, d.part);
-  if (n) toast(`<b>${esc(clockLabel())}</b><br>${esc(d.title)}. ${n > 1 ? `${n - 1} day${n > 2 ? "s" : ""} pass${n > 2 ? "" : "es"} without you.` : ""}`);
+  if (n) toast(`<b>${esc(clockLabel())}</b>${n > 1 ? "<br>" : ""}${n > 1 ? `${n - 1} day${n > 2 ? "s" : ""} pass${n > 2 ? "" : "es"} without you.` : ""}`);
 }
 // datum voor in de Dienstbuch-regel van een Vorgang
 function onLabel(d) { if (!d || !d.on) return ""; return `${dayLabel({ d: d.on })} · ${PART_L[d.part || "morning"]}`; }
@@ -169,14 +175,16 @@ function endDay() {
   if (!S || S.over) return;
   if (!clockOn() || lastDay()) return confirmEnd();
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
-  const fam = S.ch === 1 ? "your mother" : "Katrin and Jens", civ = !!S.civ;
+  const fam = famL(), civ = !!S.civ;
   const go = e => { closeModal(); closeSheet(); if (e) applyE(e); nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); };
   if (S.day.part === "night") return go(null);
   const ev = S.day.part === "evening";
-  modal(`<div class="kicker">${esc(clockLabel())}</div><h1>End the day</h1><div class="result">${ev ? "The evening is still yours." : civ ? "The rest of the day is yours. They all are, now." : "The rest of the day is still yours. Kessler leaves at six; nobody counts after that."}\n\nNext: <b>${esc(dayLabel(S.days[S.day.i + 1]))}</b>${S.days[S.day.i + 1].why.length ? ` · ${esc(S.days[S.day.i + 1].why[0])}` : ""}.</div>
+  modal(`<div class="kicker">${esc(clockLabel())}</div><h1>End the day</h1><div class="result">${ev ? "The evening is still yours." : civ ? "The rest of the day is yours. They all are, now." : "The rest of the day is still yours. Kessler leaves at six; nobody counts after that."}\n\nNext: <b>${esc(dayLabel(S.days[S.day.i + 1]))}</b>${whyOf(S.days[S.day.i + 1]) ? ` · ${esc(whyOf(S.days[S.day.i + 1]))}` : ""}.</div>
    <div class="choices"><button class="ch" id="home"><b>An evening at home</b><span>Supper with ${esc(fam)}. Family +2.</span></button>${civ ? `<button class="ch" id="late"><b>A beer at the corner</b><span>Nobody there asks what you used to do. Family −1.</span></button>` : `<button class="ch" id="late"><b>Stay late at the office</b><span>The light in your window is noticed. Favour +1, family −1.</span></button>`}<button class="ch" id="n"><b>Not yet</b></button></div>`,
     m => { m.querySelector("#home").onclick = () => go({ fam: 2 }); m.querySelector("#late").onclick = () => go(civ ? { fam: -1 } : { g: 1, fam: -1 }); m.querySelector("#n").onclick = closeModal; });
 }
+// met wie je thuis aan tafel zit: tot de bruiloft (3 februari 1962) je moeder, daarna Katrin, vanaf Akte II ook Jens
+const famL = () => S.ch !== 1 ? "Katrin and Jens" : S.quests && S.quests.t4b && S.quests.t4b.done || turn().y === 1962 && monthOf(turn()) > 2 ? "Katrin" : "your mother";
 function navEndHTML() {
   if (!clockOn() || lastDay()) { const T = turn(); return `End the month<small>to ${esc((TURNS[S.t + 1] || T).label)}</small>`; }
   return `End the day<small>next: ${esc(dayLabel(S.days[S.day.i + 1]))}</small>`;
@@ -184,9 +192,9 @@ function navEndHTML() {
 // briefing: de maand als agenda-strook
 function agendaHTML() {
   if (!clockOn()) return "";
-  return `<div class="kicker dbsec">The days that matter</div><div class="agenda">${S.days.map((dy, k) => `<div class="ag${k === S.day.i ? " now" : ""}${dy.free ? " free" : ""}${dy.q.length ? " fix" : ""}"><b>${esc(dayLabel(dy))}</b><span>${esc(dy.why[0] || (dy.free ? "Free day" : S.civ ? "Weekday" : "Working day"))}</span></div>`).join("")}</div>`;
+  return `<div class="kicker dbsec">The days that matter</div><div class="agenda">${S.days.map((dy, k) => `<div class="ag${k === S.day.i ? " now" : ""}${dy.free ? " free" : ""}${dy.q.length ? " fix" : ""}"><b>${esc(dayLabel(dy))}</b><span>${esc(whyOf(dy, k < S.day.i) || (dy.free ? "Free day" : S.civ ? "Weekday" : "Working day"))}</span></div>`).join("")}</div>`;
 }
 // maandrapport: dagen die je niet gebruikte
 function unusedDays() { if (!clockOn()) return 0; return S.day.over ? 0 : S.days.length - 1 - S.day.i; }
 
-export { subbotDay, PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, onLabel, endDay, navEndHTML, agendaHTML, unusedDays };
+export { subbotDay, PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, onLabel, endDay, navEndHTML, famL, whyOf, agendaHTML, unusedDays };

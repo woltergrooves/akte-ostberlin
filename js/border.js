@@ -93,14 +93,21 @@ export function buildSurroundings(D, K) {
   flat(SZ, Z_WALL - Z_HINT + 0.6, grass, 0, (Z_WALL + Z_HINT) / 2, 0.035);                 // dekt het straatraster af
   const keep = g.children.length;   // R4: alles hierna is de grens van na 1975 (wordt een eigen groep)
   const sandM = mat(0xffffff, { map: sand }); out.groundMats.push(sandM);
+  flat(SZ, Z_ROAD - 0.95 - Z_HINT, sandM, 0, (Z_ROAD - 0.95 + Z_HINT) / 2, 0.038);          // ook achter de hinterlandmuur geharkt zand, geen gras
   flat(SZ, 2.6, sandM, 0, Z_SAND, 0.04);
   flat(SZ, 1.9, mat(0xffffff, { map: slab }), 0, Z_ROAD, 0.045);
   flat(SZ, 0.6, mat(0x4a4a40), 0, Z_SAND + 1.6, 0.042);                                       // Kfz-Sperrgraben
-  // Hinterlandmauer: lage betonmuur met witte bovenrand, afgesloten straten
-  const hint = canvasTex(64, 32, (c, w, h) => { const r = rng(3); c.fillStyle = "#a9a59a"; c.fillRect(0, 0, w, h); c.fillStyle = "#d9d5c9"; c.fillRect(0, 0, w, 6); for (let x = 0; x < w; x += 16) { c.fillStyle = "#86837a"; c.fillRect(x, 0, 1, h); } for (let i = 0; i < 12; i++) { c.fillStyle = `rgba(60,55,45,${r() * 0.25})`; c.fillRect(r() * w, 6, 1 + r() * 2, h); } }, 1);
-  hint.wrapS = THREE.RepeatWrapping; hint.repeat.set(SZ / 4, 1);
-  const hm = new THREE.Mesh(new THREE.BoxGeometry(SZ, 2.4, 0.25), [mat(0xa9a59a), mat(0xa9a59a), mat(0xd9d5c9), mat(0xa9a59a), lam({ map: hint }), lam({ map: hint })]);
-  hm.position.set(0, 1.2, Z_HINT); hm.castShadow = true; hm.receiveShadow = true; g.add(hm);
+  // Hinterlandmauer (ca. 3 m): van het Oosten gezien de eerste muur. Oostkant kaal beton, strookkant wit geschilderd, zodat een
+  // vluchteling ertegen afsteekt (Landesdenkmalamt Berlin, „Aufbau und Entwicklung“).
+  const hintTex = (base, seed, dirt) => { const t = canvasTex(128, 64, (c, w, h) => { const r = rng(seed); c.fillStyle = base; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 16) { c.fillStyle = "rgba(50,46,38,.45)"; c.fillRect(0, y, w, 1); c.fillStyle = "rgba(255,255,250,.18)"; c.fillRect(0, y + 1, w, 1); }
+    for (let k = 0; k < 220; k++) { c.fillStyle = `rgba(60,55,45,${r() * dirt})`; c.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); }
+    for (let k = 0; k < 9; k++) { const x = r() * w, y = Math.floor(r() * 4) * 16; c.fillStyle = `rgba(70,55,38,${dirt * 0.8})`; c.fillRect(x, y, 1, 6 + r() * 20); }
+    c.fillStyle = "rgba(60,52,38,.35)"; c.fillRect(0, h - 7, w, 7); }, 1); t.wrapS = THREE.RepeatWrapping; t.repeat.set(SZ / 5, 1); return t; };
+  const hE = lam({ map: hintTex("#a7a397", 3, 0.3) }), hW = lam({ map: hintTex("#e6e3d8", 5, 0.1) }), hTop = mat(0x8d897e);
+  const hm = new THREE.Mesh(new THREE.BoxGeometry(SZ, 3, 0.18), [hTop, hTop, hTop, hTop, hW, hE]);   // +z = naar de strook
+  hm.position.set(0, 1.5, Z_HINT); hm.castShadow = true; hm.receiveShadow = true; g.add(hm);
+  { const gs = []; for (let x = -SZ / 2; x <= SZ / 2; x += 2.5) { tmp.position.set(x, 1.55, Z_HINT); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); gs.push(new THREE.BoxGeometry(0.2, 3.1, 0.3).applyMatrix4(tmp.matrix)); } const hp = new THREE.Mesh(mergeGeometries(gs), mat(0x98948a)); hp.castShadow = true; g.add(hp); }
   // signaalhek
   const post = mat(0x6d6f68);
   const fenceGeos = [];
@@ -120,18 +127,20 @@ export function buildSurroundings(D, K) {
   // Panzersperren (Tschechenigel), los verspreid
   const igel = mat(0x4e4a44); const igGeos = [];
   for (let x = -54; x <= 54; x += 4.5 + ((x * 7) % 3)) for (let k = 0; k < 3; k++) { tmp.position.set(x, 0.42, Z_SAND - 0.4); tmp.rotation.set(k === 0 ? Math.PI / 4 : 0, k === 1 ? Math.PI / 4 : 0, k === 2 ? Math.PI / 4 : 0); tmp.updateMatrix(); const ax = new THREE.BoxGeometry(k === 0 ? 1.1 : 0.12, k === 1 ? 1.1 : 0.12, k === 2 ? 1.1 : 0.12); ax.applyMatrix4(tmp.matrix); igGeos.push(ax); }
-  g.add(new THREE.Mesh(mergeGeometries(igGeos), igel));
-  // wachttorens BT-11 (vierkante schacht, achthoekige kanzel)
-  const tw = mat(0xbcb8ac), glass = lam({ color: 0x2e3a42, emissive: 0x0a1014 });
-  [[-38, 0.3], [9, 0], [44, 0.6]].forEach(([x, rot]) => {
-    const t = new THREE.Group();
-    t.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.4, 1.1), tw)); t.children[0].position.y = 3.2;
-    const cab = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.1, 1.4, 8), tw); cab.position.y = 7.1; t.add(cab);
-    const gl = new THREE.Mesh(new THREE.CylinderGeometry(1.27, 1.27, 0.55, 8), glass); gl.position.y = 7.2; t.add(gl);
-    const rf = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.16, 8), tw); rf.position.y = 7.9; t.add(rf);
-    const sp = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.3, 0.45), mat(0x2a2a2a)); sp.position.set(0, 8.15, 0.2); t.add(sp);
-    t.position.set(x, 0, Z_ROAD - 0.2); t.rotation.y = rot; t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(t);
-  });
+  const IG = new THREE.Group(); IG.add(new THREE.Mesh(mergeGeometries(igGeos), igel)); g.add(IG);
+  // wachttorens: BT-11 (sinds 1969: ronde schacht, achthoekige kanzel) en BT-9 (midden jaren 70: vierkante schacht en kanzel)
+  const tw = mat(0xbcb8ac), glass = lam({ color: 0x2e3a42, emissive: 0x0a1014 }), T9 = new THREE.Group(), T11 = new THREE.Group(); g.add(T9, T11);
+  const tower = (x, rot, sq) => {
+    const t = new THREE.Group(), add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = o.receiveShadow = true; t.add(o); return o; };
+    if (sq) { add(new THREE.BoxGeometry(1.5, 5.2, 1.5), tw, 2.6); add(new THREE.BoxGeometry(1.9, 1.7, 1.9), tw, 6.05); add(new THREE.BoxGeometry(1.94, 0.7, 1.94), glass, 6.2); add(new THREE.BoxGeometry(2.1, 0.14, 2.1), tw, 6.95); }
+    else { add(new THREE.CylinderGeometry(0.5, 0.5, 6.4, 12), tw, 3.2); add(new THREE.CylinderGeometry(1.25, 1.1, 1.4, 8), tw, 7.1); add(new THREE.CylinderGeometry(1.27, 1.27, 0.55, 8), glass, 7.2); add(new THREE.CylinderGeometry(1.45, 1.45, 0.16, 8), tw, 7.9); }
+    add(new THREE.BoxGeometry(0.35, 0.3, 0.45), mat(0x2a2a2a), sq ? 7.2 : 8.15); t.position.set(x, 0, Z_ROAD - 0.2); t.rotation.y = rot; return t;
+  };
+  [[-38, 0.3], [9, 0], [44, 0.6]].forEach(([x, r]) => T11.add(tower(x, r, false))); [[-38, 0], [9, 0], [44, 0]].forEach(([x, r], i) => T9.add(tower(x, r, i !== 1)));
+  // Hundelaufanlage: een looplijn tussen palen, met hondenhokken (Grenzanlage Akte II en III)
+  { const gs = []; for (let x = -54; x <= 54; x += 12) { tmp.rotation.set(0, 0, 0); tmp.position.set(x, 0.85, Z_FENCE + 1); tmp.updateMatrix(); gs.push(new THREE.BoxGeometry(0.1, 1.7, 0.1).applyMatrix4(tmp.matrix)); }
+    tmp.position.set(0, 1.6, Z_FENCE + 1); tmp.updateMatrix(); gs.push(new THREE.BoxGeometry(108, 0.025, 0.025).applyMatrix4(tmp.matrix)); g.add(new THREE.Mesh(mergeGeometries(gs), post));
+    const hk = []; for (let x = -48; x <= 48; x += 24) { tmp.position.set(x, 0.4, Z_FENCE + 0.7); tmp.updateMatrix(); hk.push(new THREE.BoxGeometry(0.9, 0.8, 0.7).applyMatrix4(tmp.matrix)); } g.add(new THREE.Mesh(mergeGeometries(hk), mat(0x5c4a36))); }
   // Vorderlandmauer: Grenzmauer 75, L-vormige segmenten van 1,2 m met buisrand. Oostkant kaal, westkant graffiti.
   const segTex = i => canvasTex(48, 144, (c, w, h) => {
     const r = rng(100 + i * 13); c.fillStyle = "#d4d0c4"; c.fillRect(0, 0, w, h);
@@ -156,6 +165,7 @@ export function buildSurroundings(D, K) {
   const footGeo = new THREE.BoxGeometry(1.18, 0.14, 1.1); footGeo.translate(0, 0.07, -0.6);
   const tubeGeo = new THREE.CylinderGeometry(0.21, 0.21, 1.17, 10); tubeGeo.rotateZ(Math.PI / 2); tubeGeo.translate(0, 3.78, 0);
   // samengevoegd per materiaal, behalve de middelste segmenten (die gaan open op 9 november)
+  const G75 = new THREE.Group(); g.add(G75);
   const merged = new Map(); const madd = (m, geo) => { if (!merged.has(m)) merged.set(m, []); merged.get(m).push(geo); };
   let i = 0;
   for (let x = -SZ / 2 + 0.6; x <= SZ / 2; x += 1.2, i++) {
@@ -165,7 +175,7 @@ export function buildSurroundings(D, K) {
     if (gap) {
       const s = new THREE.Group(); const slabM = new THREE.Mesh(segGeo, mats); const foot = new THREE.Mesh(footGeo, sideM); const tube = new THREE.Mesh(tubeGeo, topM);
       s.add(slabM, foot, tube); s.position.set(x, 0, Z_WALL); s.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      g.add(s); out.gapSegs.push(s);
+      G75.add(s); out.gapSegs.push(s);
     } else {
       tmp.position.set(x, 0, Z_WALL); tmp.rotation.set(0, 0, 0); tmp.updateMatrix();
       // BoxGeometry heeft 6 groepen; per vlak samenvoegen kan niet, dus per segment: 3 meshes-in-1 via groups
@@ -183,30 +193,80 @@ export function buildSurroundings(D, K) {
       geo.clearGroups(); const per = 6, idxPerFace = 6; const n = geos.length;
       for (let s = 0; s < n; s++) for (let f = 0; f < per; f++) geo.addGroup((s * per + f) * idxPerFace, idxPerFace, f);
     }
-    const me = new THREE.Mesh(geo, m); me.castShadow = true; me.receiveShadow = true; g.add(me); geos.forEach(x => x.dispose());
+    const me = new THREE.Mesh(geo, m); me.castShadow = true; me.receiveShadow = true; G75.add(me); geos.forEach(x => x.dispose());
   });
+  // Derde generatie (vanaf ca. 1968): liggende betonplaten tussen staanders, met dezelfde buisrand. Zo stond hij er in 1976–77 nog;
+  // de Grenzmauer 75 kwam er stuk voor stuk voor in de plaats.
+  const G68 = new THREE.Group(); g.add(G68);
+  { const pt = i => { const t = canvasTex(128, 96, (c, w, h) => { const r = rng(900 + i); c.fillStyle = "#bdb8ab"; c.fillRect(0, 0, w, h);
+      for (let k = 0; k < 4; k++) { const v = 176 + Math.floor(r() * 22); c.fillStyle = `rgb(${v},${v - 4},${v - 15})`; c.fillRect(0, k * 24, w, 22); c.fillStyle = "rgba(45,42,36,.6)"; c.fillRect(0, k * 24 + 22, w, 2); }
+      for (let k = 0; k < 160; k++) { c.fillStyle = `rgba(70,62,48,${r() * 0.2})`; c.fillRect(r() * w, r() * h, 2, 2); } }, 1); t.wrapS = THREE.RepeatWrapping; t.repeat.set(SZ / 3, 1); return lam({ map: t }); };
+    const w = new THREE.Mesh(new THREE.BoxGeometry(SZ, 3.3, 0.16), [sideM, sideM, topM, sideM, pt(1), pt(2)]); w.position.set(0, 1.65, Z_WALL); w.castShadow = w.receiveShadow = true; G68.add(w);
+    const gs = []; for (let x = -SZ / 2; x <= SZ / 2; x += 3) { tmp.rotation.set(0, 0, 0); tmp.position.set(x, 1.7, Z_WALL); tmp.updateMatrix(); gs.push(new THREE.BoxGeometry(0.22, 3.4, 0.34).applyMatrix4(tmp.matrix)); } G68.add(new THREE.Mesh(mergeGeometries(gs), sideM));
+    const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, SZ, 10), topM); tb.rotation.z = Math.PI / 2; tb.position.set(0, 3.45, Z_WALL); tb.castShadow = true; G68.add(tb); }
   out.Z = { hint: Z_HINT, fence: Z_FENCE, light: Z_LIGHT, road: Z_ROAD, sand: Z_SAND, wall: Z_WALL };
   // R4: twee grenzen. Modern (Grenzmauer 75, strook, torens) vanaf Akte II; in 1961 een muur van holle blokken met prikkeldraad.
   const M = new THREE.Group(); g.children.slice(keep).forEach(o => M.add(o)); g.add(M);
   const E = new THREE.Group(); E.visible = false; g.add(E);
+  // Akte I: in augustus 1961 prikkeldraad tussen betonpalen en Spaanse ruiters; daarna een gemetselde muur van betonstenen met
+  // Y-vormige ijzers voor het draad. Aan de Oostkant een tweede afrastering met schuttingen, daartussen omgewoelde grond.
+  const E0 = new THREE.Group(), E1 = new THREE.Group(), E2 = new THREE.Group(); E.add(E0, E1, E2);
   {
-    const blk = canvasTex(64, 32, (c, w, h) => { const r = rng(61); c.fillStyle = "#8d8a82"; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) for (let x = (y / 8) % 2 ? -8 : 0; x < w; x += 16) { const v = 120 + Math.floor(r() * 30); c.fillStyle = `rgb(${v},${v - 3},${v - 10})`; c.fillRect(x + 1, y + 1, 14, 6); } }, 1);
-    blk.wrapS = THREE.RepeatWrapping; blk.repeat.set(SZ / 3, 1);
-    const bm = lam({ map: blk }), side = mat(0x77746c);
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(SZ, 2.2, 0.35), [side, side, mat(0x6f6c64), side, bm, bm]); wall.position.set(0, 1.1, Z_WALL); wall.castShadow = true; wall.receiveShadow = true; E.add(wall);
-    const wire = mat(0x3a3a36), geos = [];
-    for (let x = -SZ / 2; x <= SZ / 2; x += 2.6) { tmp.position.set(x, 2.55, Z_WALL); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); geos.push(new THREE.BoxGeometry(0.06, 0.7, 0.06).applyMatrix4(tmp.matrix)); [-0.25, 0.25].forEach(dz => { tmp.position.set(x, 2.95, Z_WALL + dz); tmp.rotation.set(dz > 0 ? -0.6 : 0.6, 0, 0); tmp.updateMatrix(); geos.push(new THREE.BoxGeometry(0.05, 0.4, 0.05).applyMatrix4(tmp.matrix)); }); }
-    [[2.4, 0], [2.7, -0.18], [2.7, 0.18], [3.05, -0.32], [3.05, 0.32]].forEach(([y, dz]) => { tmp.position.set(0, y, Z_WALL + dz); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); geos.push(new THREE.BoxGeometry(SZ, 0.02, 0.02).applyMatrix4(tmp.matrix)); });
-    // rollen prikkeldraad aan de oostkant, en spanische Reiter
-    for (let x = -50; x <= 50; x += 3.4 + ((x * 13) % 4 + 4) % 4) for (let k = 0; k < 7; k++) { tmp.position.set(x + k * 0.35, 0.45, Z_WALL - 1.6); tmp.rotation.set(0, Math.PI / 2, k * 0.5); tmp.updateMatrix(); geos.push(new THREE.TorusGeometry(0.42, 0.015, 3, 10).applyMatrix4(tmp.matrix)); }
-    E.add(new THREE.Mesh(mergeGeometries(geos), wire));
-    // houten uitkijkpost
-    const wood = mat(0x5a4632); const t = new THREE.Group();
-    [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.2, 0.14), wood); l.position.set(x, 2.1, z); t.add(l); });
-    const hut = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.6), wood); hut.position.y = 4.7; t.add(hut); const rf = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.6, 4), mat(0x3a3430)); rf.position.y = 5.55; rf.rotation.y = Math.PI / 4; t.add(rf);
-    t.position.set(12, 0, Z_WALL - 3); t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); E.add(t);
+    const put = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => { tmp.position.set(x, y, z); tmp.rotation.set(rx, ry, rz); tmp.updateMatrix(); return geo.applyMatrix4(tmp.matrix); };
+    const mesh = (p, gs, m) => { const o = new THREE.Mesh(mergeGeometries(gs), m); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+    const wire = mat(0x3f3e38), conc = mat(0x8f8b81), wood = mat(0x5a4632), rr = rng(1961);
+    // omgewoelde grond met klinkers en puin in plaats van gras
+    const earth = canvasTex(128, 64, (c, w, h) => { const r = rng(62); c.fillStyle = "#7d705a"; c.fillRect(0, 0, w, h);
+      for (let k = 0; k < 520; k++) { const v = r(); c.fillStyle = v < 0.5 ? "rgba(60,50,38,.4)" : v < 0.85 ? "rgba(160,146,118,.4)" : "rgba(120,60,44,.6)"; c.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); }
+      for (let y = 0; y < 14; y += 4) for (let x = (y / 4) % 2 ? -3 : 0; x < w; x += 6) { const v = 96 + Math.floor(r() * 26); c.fillStyle = `rgb(${v},${v - 3},${v - 9})`; c.fillRect(x, y, 5, 3); } }, 1);
+    earth.wrapS = THREE.RepeatWrapping; earth.repeat.set(SZ / 9, 1); const eM = mat(0xffffff, { map: earth }); out.groundMats.push(eM);
+    const ep = new THREE.Mesh(new THREE.PlaneGeometry(SZ, Z_WALL - Z_HINT + 0.6), eM); ep.rotation.x = -Math.PI / 2; ep.position.set(0, 0.05, (Z_WALL + Z_HINT) / 2); ep.receiveShadow = true; E.add(ep);
+    // afrastering van betonpalen met prikkeldraad (op een lijn z)
+    const fenceAt = (p, z, hgt) => { const ps = [], ws = []; for (let x = -SZ / 2; x <= SZ / 2; x += 2.4) ps.push(put(new THREE.BoxGeometry(0.12, hgt, 0.12), x, hgt / 2, z));
+      for (let y = 0.25; y < hgt; y += 0.27) ws.push(put(new THREE.BoxGeometry(SZ, 0.025, 0.025), 0, y, z));
+      for (let x = -60; x < 60; x += 2.4) { ws.push(put(new THREE.BoxGeometry(2.95, 0.02, 0.02), x + 1.2, hgt / 2, z, 0, 0, 0.62), put(new THREE.BoxGeometry(2.95, 0.02, 0.02), x + 1.2, hgt / 2, z, 0, 0, -0.62)); }
+      mesh(p, ps, conc); mesh(p, ws, wire); };
+    const coil = (p, z, step) => { const gs = []; for (let x = -56; x <= 56; x += step) gs.push(put(new THREE.TorusGeometry(0.45, 0.014, 3, 10), x, 0.45, z, 0, Math.PI / 2 + (rr() - 0.5) * 0.5, 0)); mesh(p, gs, wire); };
+    const riders = (p, z) => { const gs = []; for (let x = -50; x <= 50; x += 5.2) { gs.push(put(new THREE.BoxGeometry(3, 0.1, 0.1), x, 0.75, z)); for (const k of [-1.2, 0, 1.2]) gs.push(put(new THREE.BoxGeometry(0.09, 1.7, 0.09), x + k, 0.75, z, 0.75), put(new THREE.BoxGeometry(0.09, 1.7, 0.09), x + k, 0.75, z, -0.75)); } mesh(p, gs, wood); };
+    // E0 · augustus 1961: alleen draad, ruiters en de eerste stapels stenen
+    fenceAt(E0, Z_WALL, 1.9); riders(E0, Z_WALL - 1.5); coil(E0, Z_WALL - 2.6, 0.42);
+    { const gs = []; for (let x = -42; x <= 42; x += 14) for (let k = 0; k < 18; k++) gs.push(put(new THREE.BoxGeometry(0.56, 0.3, 0.34), x + (k % 3) * 0.6, 0.15 + Math.floor(k / 6) * 0.31, Z_WALL - 3.8 + (Math.floor(k / 3) % 2) * 0.4)); mesh(E0, gs, conc); }
+    // E1 · vanaf september 1961: de gemetselde muur
+    const blk = canvasTex(128, 64, (c, w, h) => { const r = rng(61); c.fillStyle = "#6d6a62"; c.fillRect(0, 0, w, h);
+      for (let y = 0; y < 40; y += 20) for (let x = (y / 20) % 2 ? -21 : 0; x < w; x += 43) { const v = 138 + Math.floor(r() * 22); c.fillStyle = `rgb(${v},${v - 3},${v - 11})`; c.fillRect(x + 1, h - y - 19, 41, 18); }
+      for (let y = 0; y < 16; y += 8) for (let x = (y / 8) % 2 ? -8 : 0; x < w; x += 16) { const v = 118 + Math.floor(r() * 34); c.fillStyle = `rgb(${v},${v - 4},${v - 12})`; c.fillRect(x + 1, 8 + y, 14, 6); }
+      c.fillStyle = "#9b978c"; c.fillRect(0, 0, w, 7); for (let k = 0; k < 60; k++) { c.fillStyle = "rgba(214,208,192,.55)"; c.fillRect(r() * w, 8 + r() * (h - 8), 2 + r() * 4, 1); } }, 1);
+    blk.wrapS = THREE.RepeatWrapping; blk.repeat.set(SZ / 4, 1); const bm = lam({ map: blk }), side = mat(0x77746c);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(SZ, 2.2, 0.35), [side, side, side, side, bm, bm]); wall.position.set(0, 1.1, Z_WALL); wall.castShadow = wall.receiveShadow = true; E1.add(wall);
+    { const gs = []; for (let x = -SZ / 2; x <= SZ / 2; x += 2.6) gs.push(put(new THREE.BoxGeometry(0.05, 0.4, 0.05), x, 2.4, Z_WALL), put(new THREE.BoxGeometry(0.05, 0.6, 0.05), x, 2.8, Z_WALL - 0.19, -0.7), put(new THREE.BoxGeometry(0.05, 0.6, 0.05), x, 2.8, Z_WALL + 0.19, 0.7));
+      [[2.45, 0], [2.7, -0.1], [2.7, 0.1], [2.85, -0.22], [2.85, 0.22], [3.02, -0.36], [3.02, 0.36]].forEach(([y, dz]) => gs.push(put(new THREE.BoxGeometry(SZ, 0.022, 0.022), 0, y, Z_WALL + dz))); mesh(E1, gs, wire); }
+    coil(E1, Z_WALL - 1.5, 0.5);
+    // Panzersperren (al vanaf augustus 1961)
+    { const gs = []; for (let x = -52; x <= 52; x += 7) for (let k = 0; k < 3; k++) gs.push(put(new THREE.BoxGeometry(k === 0 ? 1.5 : 0.14, k === 1 ? 1.5 : 0.14, k === 2 ? 1.5 : 0.14), x, 0.55, Z_WALL - 3.4, k === 0 ? Math.PI / 4 : 0, k === 1 ? Math.PI / 4 : 0, k === 2 ? Math.PI / 4 : 0)); mesh(E, gs, mat(0x4e4a44)); }
+    // Oostkant: tweede afrastering, met hier en daar een schutting die het zicht wegneemt
+    fenceAt(E, Z_HINT, 2.1);
+    const plank = canvasTex(64, 64, (c, w, h) => { const r = rng(17); for (let x = 0; x < w; x += 8) { const v = 92 + Math.floor(r() * 34); c.fillStyle = `rgb(${v + 14},${v},${v - 22})`; c.fillRect(x, 0, 7, h); c.fillStyle = "#2c241a"; c.fillRect(x + 7, 0, 1, h); } }, 1); plank.wrapS = THREE.RepeatWrapping; plank.repeat.set(2.5, 1);
+    const pm = lam({ map: plank }); [-33, -8.5, 14, 35].forEach(x => { const b = new THREE.Mesh(new THREE.BoxGeometry(6.5, 2.5, 0.1), pm); b.position.set(x, 1.25, Z_HINT + 0.12); b.castShadow = b.receiveShadow = true; E1.add(b); });
+    // houten wachttorens; in 1962 meer torens, schijnwerpers op palen en een geharkte strook
+    const hutAt = (p, x) => { const t = new THREE.Group(); [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].forEach(([a, b]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.2, 0.14), wood); l.position.set(a, 2.1, b); t.add(l); });
+      const hut = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.6), wood); hut.position.y = 4.7; t.add(hut); const rf = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.6, 4), mat(0x3a3430)); rf.position.y = 5.55; rf.rotation.y = Math.PI / 4; t.add(rf);
+      t.position.set(x, 0, Z_WALL - 4.6); t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); p.add(t); };
+    hutAt(E1, 12); hutAt(E2, -20); hutAt(E2, 40);
+    const rk = new THREE.Mesh(new THREE.PlaneGeometry(SZ, 2.2), sandM); rk.rotation.x = -Math.PI / 2; rk.position.set(0, 0.06, Z_WALL - 5.2); E2.add(rk);
+    { const gs = [], hd = []; for (let x = -56; x <= 56; x += 9) { gs.push(put(new THREE.CylinderGeometry(0.07, 0.09, 4.4, 6), x, 2.2, Z_HINT + 1.1)); hd.push(put(new THREE.CylinderGeometry(0.28, 0.14, 0.3, 8), x, 4.3, Z_HINT + 1.4, 1.2)); } mesh(E2, gs, wood); mesh(E2, hd, lampHead); }
   }
-  out.setEra = era => { M.visible = era >= 2; E.visible = era < 2; westM.forEach((m, k) => { m.map = era >= 3 ? gMaps[k] : bareMaps[k]; m.needsUpdate = true; }); };
+  // 1992: de Muur is weg. Een kale strook, een paar vergeten segmenten en een stuk hinterlandmuur.
+  const N92 = new THREE.Group(); N92.visible = false; g.add(N92); out.rest = [-33, -27];
+  { const gm = mat(0x9a9774, { map: sand }); out.groundMats.push(gm); const gx = new THREE.Mesh(new THREE.PlaneGeometry(SZ, Z_WALL - Z_HINT + 0.6), gm); gx.rotation.x = -Math.PI / 2; gx.position.set(0, 0.04, (Z_WALL + Z_HINT) / 2); N92.add(gx);
+    for (let k = 0; k < 5; k++) { const s = new THREE.Group(); s.add(new THREE.Mesh(segGeo, [sideM, sideM, topM, sideM, westM[k % 4], westM[(k + 2) % 4]]), new THREE.Mesh(footGeo, sideM)); s.position.set(-32.4 + k * 1.2, 0, Z_WALL); s.traverse(o => { if (o.isMesh) o.castShadow = true; }); N92.add(s); } }
+  // ch = Akte, key = beurt („1961-aug“)
+  out.setEra = (ch, key = "") => {
+    const y = +key.slice(0, 4) || 0;
+    M.visible = ch === 2 || ch === 3; E.visible = ch < 2; N92.visible = ch >= 4;
+    E0.visible = key === "1961-aug"; E1.visible = !E0.visible; E2.visible = y >= 1962;
+    G68.visible = ch === 2; G75.visible = ch !== 2; T11.visible = ch === 2; T9.visible = ch !== 2; IG.visible = ch === 2;
+    westM.forEach((m, k) => { m.map = ch >= 3 ? gMaps[k] : bareMaps[k]; m.needsUpdate = true; });
+  };
   // West: stoep en straat langs de Muur, uitkijkplatform met toeristen
   const pl = new THREE.Group(); pl.add(new THREE.Mesh(new THREE.BoxGeometry(3, 0.15, 1.6), mat(0x6b5a44))); pl.children[0].position.y = 2.4;
   [[-1.4, -0.7], [1.4, -0.7], [-1.4, 0.7], [1.4, 0.7]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.4, 0.1), mat(0x4a3e30)); l.position.set(x, 1.2, z); pl.add(l); });

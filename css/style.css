@@ -981,3 +981,56 @@ body.civ #navOffice,body.civ #bugBtn,body.civ #hud .mk{display:none!important}
 /* Q4b · archief */
 .arc-g{margin:4px 0 8px} .arc-g>b{font:700 13px var(--head);text-transform:uppercase;letter-spacing:.5px}
 .arc-g .traits{margin:2px 0 0}
+
+/* ===================== Bovenbalk 2 (16 dec) ===================== */
+#hud .hrow{gap:6px}
+#hud .hrow .date{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap;font-size:15px;letter-spacing:1.4px;padding:4px 9px 3px}
+#hud .hrow .date i{font:400 16px/1 var(--mono);letter-spacing:0;text-transform:none;color:var(--amber)}
+#hud .hrow .rk{flex:none;white-space:nowrap;font-size:12px;letter-spacing:1.2px;margin-left:0}
+#hud .stats{gap:8px}
+#hud .stat{position:relative}
+#hud .dl{position:absolute;right:0;top:16px;font:400 19px/1 var(--mono);padding:1px 4px;background:#0d0f0b;color:var(--lcd);pointer-events:none;animation:dlUp 1.7s ease-out forwards}
+#hud .dl.bad{color:#ff6a5a}
+@keyframes dlUp{0%{opacity:0;transform:translateY(8px) scale(.7)}14%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
+#hud .mk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:7px}
+#hud .mk>span{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#14170f;box-shadow:inset 1px 1px 0 #000;padding:4px 6px 3px;font:500 10.5px/1 var(--head);letter-spacing:.8px;text-transform:uppercase;color:#a9ac98;white-space:nowrap}
+#hud .mk b{font:400 17px/1 var(--mono);letter-spacing:0;color:var(--amber)}
+#hud .mk .ok b{color:var(--lcd)} #hud .mk .nil b{color:#8a8c7c}
+#hud .mk .bump{animation:mkBump .5s ease-out}
+@keyframes mkBump{30%{transform:scale(1.08);background:#3a3d22}}
+#viewBtn,body[data-mode=district]:not(.walking) #viewBtn{top:calc(var(--hudH,130px) + 8px)}
+body[data-mode=district]:not(.walking) #viewBtn{margin-top:34px}
+#abar{top:calc(var(--hudH,130px) + 4px)}
+#toast,#flash{top:calc(var(--hudH,130px) + 10px)}
+body.sheet-open #coach{top:calc(var(--hudH,130px) + 4px)}
+
+/* ---------- Strook: kop + doel ---------- */
+#coach .ct:before{content:none}
+#coach .ct{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+#coach .chd{font:500 11.5px/1 var(--head);letter-spacing:1.3px;text-transform:uppercase;color:#5a5440}
+#coach .chd .step{margin:0 6px 0 0;padding:2px 5px 1px;color:#fff;display:inline-block}
+#coach.wait .step{background:#2f4a68}
+#coach.swap .ct{animation:coSwap .32s ease-out}
+@keyframes coSwap{0%{opacity:0;transform:translateX(14px)}100%{opacity:1;transform:none}}
+
+/* ===================== Pop-ups (popup.js) ===================== */
+#popup{position:fixed;left:0;right:0;top:calc(var(--hudH,130px) + 12px);z-index:34;display:flex;justify-content:center;pointer-events:none;visibility:hidden;--pc:var(--gold)}
+#popup.on{visibility:visible}
+#popup .pcard{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;position:relative;display:flex;align-items:center;gap:12px;width:min(92vw,400px);min-height:74px;padding:11px 14px 13px 11px;background:var(--paper);color:var(--ink);border-left:7px solid var(--pc);box-shadow:5px 5px 0 rgba(0,0,0,.55);overflow:hidden;opacity:0;transform:translateX(-110%) rotate(-3deg);transition:transform .24s ease-in,opacity .24s}
+#popup.on .pcard{opacity:1;transform:rotate(-.6deg);transition:none;animation:puIn .5s cubic-bezier(.2,1.25,.4,1)}
+@keyframes puIn{0%{opacity:0;transform:translateX(-110%) rotate(-4deg)}70%{opacity:1;transform:translateX(8px) rotate(.4deg)}100%{transform:rotate(-.6deg)}}
+#popup .pic{flex:none;width:46px;height:46px;background:#22261d;display:grid;place-items:center;box-shadow:inset 1px 1px 0 #000}
+#popup.on .pic{animation:puPic .5s .16s cubic-bezier(.2,1.6,.4,1) backwards}
+@keyframes puPic{0%{transform:scale(.2) rotate(-25deg)}}
+#popup svg{width:30px;height:30px;fill:var(--pc)} #popup svg .x,#popup svg .o{fill:none;stroke:var(--pc);stroke-width:2.6} #popup svg .x{stroke:#fff}
+#popup .ptx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#popup .ptx small{font:500 11.5px/1 var(--head);letter-spacing:1.5px;text-transform:uppercase;color:#7a2018}
+#popup .ptx b{font:700 19px/1.12 var(--head);letter-spacing:.4px}
+#popup .ptx span{font:400 16px/1.15 var(--mono);color:#4a4636}
+#popup .pst{position:absolute;right:10px;top:8px;font:700 12px/1 var(--head);letter-spacing:1.6px;text-transform:uppercase;font-style:normal;color:var(--red);border:2px solid var(--red);padding:4px 6px 3px;transform:rotate(7deg);opacity:.82}
+#popup.on .pst{animation:puSt .24s .4s ease-in backwards}
+@keyframes puSt{0%{opacity:0;transform:scale(2.6) rotate(-9deg)}}
+#popup .pbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--pc);transform-origin:left;animation:puBar 3.6s linear forwards}
+@keyframes puBar{to{transform:scaleX(0)}}
+#popup.pk-lost{--pc:#c23a2a} #popup.pk-done,#popup.pk-skill{--pc:#7fae4c} #popup.pk-clue{--pc:#7fa3c8}
+@media (prefers-reduced-motion:reduce){#popup .pcard,#popup.on .pcard,#popup.on .pic,#popup.on .pst,#coach.swap .ct,#hud .mk .bump{animation:none;transform:none}#hud .dl{animation-duration:1.7s;animation-timing-function:steps(1)}}

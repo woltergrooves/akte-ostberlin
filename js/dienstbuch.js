@@ -10,13 +10,13 @@ import { netBadge, netView, planItems, planRowTreff } from "./net.js";
 import { vlOf } from "./vorlauf.js";
 import { calendarView, cartotheek, caseView, familyView, inboxView, molView, openKader } from "./kartei.js";
 import { walkThere, wayP } from "./map.js";
-import { PARTS, PART_L, clockOn, dayLabel, endDay, spendTime, today } from "./clock.js";
+import { PARTS, PART_L, clockOn, dayLabel, endDay, famL, onLabel, questJump, spendTime, today, whyOf } from "./clock.js";
 import { SPOTS, spotOpen } from "./spots.js";
-import { follow, mainPending, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
+import { follow, mainPending, notYet, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
 import { NR9_P, nr9 } from "./talk.js";
 import { $, S, imCap, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
-import { closeModal, closeSheet, confirmEnd, modal, personView, rerender, setMode, sheet, sheetTop } from "./ui.js";
+import { closeModal, closeSheet, confirmEnd, modal, personView, refresh, rerender, setMode, sheet, sheetTop } from "./ui.js";
 
 // X2a: tab Network zodra er een IM is (niet in 1992)
 const netOpen = () => S.civ ? !!(S.people.some(p => p.exIM || p.imEnd) || (S.net && (S.net.ever || []).length)) : (S.people.some(p => p.status === "im" || p.imEnd) || (S.net && (S.net.treffs.length || (S.net.vl || []).length)));
@@ -33,6 +33,7 @@ function openDienstbuch(tab, sub) {
 }
 function qCard(d, active) {
   const s = qState(d.id), st = active && qStepOf(d.id), tracked = S.track === d.id;
+  if (active && notYet(d) && !s.s) return `<div class="vorgang later"><div class="kicker">${esc(onLabel(d))}</div><h3>An appointment</h3><p class="mono dline">You will hear what it is about when the time comes.</p><div class="acts one"><button class="act" data-do="${d.id}"><b>Skip ahead to it</b><span>The days in between pass without you.</span></button></div></div>`;
   const steps = d.steps.map((x, i) => (i < s.s || s.done) && !(s.short && i >= s.s) ? `<li class="ok">${esc(qVal(x.txt))}</li>` : i === s.s && !s.done ? `<li class="now">${esc(qVal(x.txt))}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
   const sa = stAt(st), team = st && TEAM_K.includes(st.k);
   const btns = !st ? "" : `${team ? `<div class="acts one"><button class="act" data-team="${d.id}" ${S.mk ? "" : "disabled"}><b>Send a team · 1 MP</b><span>${S.mk ? "Abteilung VIII does it for you. Less careful, no credit." : "No manpower left this month."}</span></button></div>` : ""}<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
@@ -42,7 +43,7 @@ const CAND = ["katrin", "kessler", "pohl", "gerd"];
 const dbBadges = () => {
   const act = qActive();
   return {
-    auftrag: act.filter(d => d.kind === "main").length + deskItems().length,
+    auftrag: act.filter(d => d.kind === "main" && !notYet(d)).length + deskItems().length,
     neben: act.filter(d => d.kind === "side").length,
     akten: S.case ? 1 : 0,
     post: S.inbox.filter(i => !i.read).length + S.queue.filter(q => ev(q).via === "dossier" && !questScene(q)).length,
@@ -219,7 +220,6 @@ function helpFor(st) { const k = helpKey(st); return S.helpSeen && S.helpSeen[k]
 // Elke dag heeft een plan per dagdeel: vaste momenten van vandaag op hun dagdeel, één zijmissie zonder datum,
 // en voor de lege dagdelen routine (ochtend: bureau, dag: de wijk, avond: Feierabend of thuis). De strook volgt het plan.
 const PI = p => PARTS.indexOf(p);
-const dated = d => d && d.on && clockOn() && today() && d.on > today().d;   // hoort bij een latere dag
 function dayPlan() {
   if (!clockOn()) return null;
   const dy = today(); if (!dy) return null;
@@ -252,7 +252,8 @@ function planRow(it) {
   if (it.k === "treff" || it.k === "vl") return planRowTreff(it);   // X2b: Vorlauf-afspraak
   if (it.k === "q") {
     const d = qDef(it.id), s = qState(it.id), st = qStepOf(it.id); if (!d || !s || s.done || !st) return null;
-    return { t: d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
+    if (notYet(d)) return { t: "An appointment", s: "You will hear what it is about when the time comes.", main: true, later: d.part, go: () => goLater(it.id) };
+    return { t: s.s ? d.title : d.kind === "main" ? "Auftrag" : d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
   }
   const mark = n => { it.done = true; if (n && PI(S.day.part) < PI(it.part)) S.day.part = it.part; if (n) spendTime(n); save(); };
   if (["desk", "beat", "free", "eve"].includes(it.k)) { const lr = looseRow(it.part); if (lr) return lr; }   // W1c: wat je zelf ontdekt hebt
@@ -271,7 +272,7 @@ function planRow(it) {
   if (it.k === "eve") {
     const sp = !S.day.act && spotFor();
     if (sp) return { t: `Feierabend: ${sp.short || sp.name}`, s: sp.desc, go: () => { it.done = true; save(); closeSheet(); setMode("district"); walkThere(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name); } };
-    return { t: "An evening at home", s: S.ch === 1 ? "Supper with your mother." : "Supper with Katrin and Jens.", go: () => { it.done = true; save(); endDay(); } };
+    return { t: "An evening at home", s: `Supper with ${famL()}.`, go: () => { it.done = true; save(); endDay(); } };
   }
   return null;
 }
@@ -287,38 +288,42 @@ function nextPlan() {
   for (const it of P.items) { if (PI(it.part) < PI(S.day.part) && it.k !== "q") continue; const r = planRow(it); if (r) return { ...r, part: it.part, it }; }
   return null;
 }
+// later vandaag: de klok gaat door tot het zover is; pas dan staat in de strook wat je moet doen
+const LATER_L = { day: "This afternoon", evening: "This evening", night: "Tonight" };
+function goLater(id) { questJump(qDef(id)); S.track = id; save(); closeSheet(); refresh(); }
+const strip = (step, head, body, h) => `<div class="chd"><span class="step">${step}</span>${head ? esc(head) : ""}</div><div class="cgo">${body}</div>${h ? `<span class="chelp">${esc(h)}</span>` : ""}`;
+function deskStep(q) {
+  const e = ev(q), tel = e.via === "telefoon";
+  return { kind: "desk", q, text: strip("On your desk", DESK_L[e.via] || "Report", tel ? "The telephone is ringing." : e.via === "gezin" ? "Somebody at home wants to talk to you." : esc(e.title)), go: () => openEvent(q), target: tel && world.getMode() === "office" ? '#labels [data-id="o:telefoon"]' : null };
+}
+// de titel van een Vorgang staat er pas bij als je eraan begonnen bent; nooit hoeveel stappen er nog komen
+function questStep(id) {
+  const d = qDef(id), s = qState(id), st = qStepOf(id);
+  return { kind: "quest", id, text: strip(d.kind === "main" ? "Auftrag" : "Nebenvorgang", s.s || d.kind !== "main" ? d.title : "", esc(qVal(st.txt)), helpFor(st)), go: () => follow(id),
+    target: world.getMode() !== "office" ? null : st.office ? '#labels [data-id="o:typemachine"]' : st.phone ? '#labels [data-id="o:telefoon"]' : null };
+}
 function guideTop() {
   if (!S || S.over) return null;
+  if (S.queue) { const q = deskItems()[0]; if (q && clockOn()) return deskStep(q); }
   if (clockOn()) {
-    const q = deskItems()[0];
-    if (q) { const e = ev(q); return { kind: "desk", q, text: `<span class="step">On your desk</span> <b>${esc(DESK_L[e.via] || "Report")}:</b> ${esc(e.title)}`, go: () => openEvent(q), target: e.via === "telefoon" && world.getMode() === "office" ? '#labels [data-id="o:telefoon"]' : null }; }
-    // een zelf gevolgde Vorgang die vandaag kan, gaat voor
-    const later = d => d.on === today().d && d.part && PI(d.part) > PI(S.day.part);
-    const tr = S.track && qStepOf(S.track) && !dated(qDef(S.track)) && !later(qDef(S.track)) ? S.track : null;
+    // een zelf gevolgde Vorgang die nu kan, gaat voor
+    const tr = S.track && qStepOf(S.track) && !notYet(qDef(S.track)) ? S.track : null;
     const n = nextPlan();
-    const tid = tr && !(n && n.it.k === "q" && n.it.id !== tr && qDef(n.it.id).kind === "main" && qDef(tr).kind !== "main") ? tr : n && n.it.k === "q" ? n.it.id : null;
-    if (tid) {
-      const d = qDef(tid), s = qState(tid), st = qStepOf(tid), h = helpFor(st);
-      const when = d.on === today().d && d.part && PI(d.part) > PI(S.day.part) ? `${PART_L[d.part]} · ` : "";
-      return { kind: "quest", id: tid, text: `<span class="step">${when}${d.kind === "main" ? "Auftrag" : "Nebenvorgang"} ${s.s + 1}/${d.steps.length}</span> ${esc(qVal(st.txt))}${h ? `<span class="chelp">${esc(h)}</span>` : ""}`, go: () => follow(tid),
-        target: world.getMode() !== "office" ? null : st.office ? '#labels [data-id="o:typemachine"]' : st.phone ? '#labels [data-id="o:telefoon"]' : null };
-    }
-    if (n) return { kind: "free", text: `<span class="step">${PART_L[n.part]}</span> <b>${esc(n.t)}</b> ${esc(n.s)}`, go: n.go };
-    const nx = S.days[S.day.i + 1];
-    return { kind: "end", text: nx ? `<span class="step">Today is done</span> Next: <b>${esc(dayLabel(nx))}</b>${nx.why.length ? ` · ${esc(nx.why[0])}` : ""}. Tap to end the day.` : "<span class=\"step\">Last day</span> End the month here.", go: () => endDay(), target: "#navEnd" };
+    const mainFirst = n && n.it.k === "q" && n.it.id !== tr && qDef(n.it.id).kind === "main" && !notYet(qDef(n.it.id));
+    const tid = tr && !(mainFirst && qDef(tr).kind !== "main") ? tr : n && n.it.k === "q" && !notYet(qDef(n.it.id)) ? n.it.id : null;
+    if (tid) return questStep(tid);
+    if (n && n.later) return { kind: "wait", id: n.it.id, text: strip(LATER_L[n.later] || "Later", "An appointment", `Nothing more until then. Tap to go on to ${n.later === "night" ? "the night" : `the ${n.later === "day" ? "afternoon" : n.later}`}.`), go: n.go };
+    if (n) return { kind: "free", text: strip(PART_L[n.part], n.t, esc(n.s)), go: n.go };
+    const nx = S.days[S.day.i + 1], w = nx && whyOf(nx);
+    return nx ? { kind: "end", text: strip("Today is done", "", `Next: ${esc(dayLabel(nx))}${w ? ` · ${esc(w)}` : ""}. Tap to end the day.`), go: () => endDay(), target: "#navEnd" }
+      : { kind: "end", text: strip("Last day", "", "Nothing more this month. Tap to end it."), go: () => endDay(), target: "#navEnd" };
   }
   const tid = S.track && qStepOf(S.track) ? S.track : (mainPending() || {}).id;
-  if (tid) {
-    const d = qDef(tid), s = qState(tid), st = qStepOf(tid);
-    const h = helpFor(st);
-    return { kind: "quest", id: tid, text: `<span class="step">${d.kind === "main" ? "Auftrag" : "Nebenvorgang"} ${s.s + 1}/${d.steps.length}</span> ${esc(qVal(st.txt))}${h ? `<span class="chelp">${esc(h)}</span>` : ""}`, go: () => follow(tid),
-      target: world.getMode() !== "office" ? null : st.office ? '#labels [data-id="o:typemachine"]' : st.phone ? '#labels [data-id="o:telefoon"]' : null };
-  }
-  const q = deskItems()[0];
-  if (q) { const e = ev(q); return { kind: "desk", q, text: `<span class="step">On your desk</span> <b>${esc(DESK_L[e.via] || "Report")}:</b> ${esc(e.title)}`, go: () => openEvent(q), target: e.via === "telefoon" && world.getMode() === "office" ? '#labels [data-id="o:telefoon"]' : null }; }
+  if (tid) return questStep(tid);
+  const q = deskItems()[0]; if (q) return deskStep(q);
   const f = freeItems();
-  if (f.length) return { kind: "free", text: `<span class="step">Free time</span> Orders done. <b>${esc(f[0].t)}</b>${f.length > 1 ? ` and ${f.length - 1} more` : ""}. Tap to choose.`, go: () => openDienstbuch("auftrag") };
-  return { kind: "end", text: "<span class=\"step\">Orders done</span> Use the days that are left, or end the month here.", go: () => confirmEnd(), target: "#navEnd" };
+  if (f.length) return { kind: "free", text: strip("Free time", f[0].t, `Orders done.${f.length > 1 ? ` ${f.length - 1} more in the Dienstbuch.` : ""} Tap to choose.`), go: () => openDienstbuch("auftrag") };
+  return { kind: "end", text: strip("Orders done", "", "Use the days that are left, or end the month here."), go: () => confirmEnd(), target: "#navEnd" };
 }
 // Dienstbuch, tab Auftrag: onder de hoofdmissies de zaken op je bureau en de vrije tijd
 function guideSections() {
@@ -355,8 +360,10 @@ function updateCoach() {
   if (world && world.beacon) world.beacon(tgt);
   if (world && world.pointer) world.pointer(tgt, wayP ? wayP.label : qp ? qp.label : "");
   if (!coachStep || $("#title").classList.contains("open")) { el.className = ""; fitSheet(); return; }
-  el.className = "show " + coachStep.kind;
-  el.innerHTML = `<div class="ct">${coachStep.text}</div><span class="arr">›</span>`;
+  const swap = el.dataset.x !== coachStep.text; el.dataset.x = coachStep.text;
+  if (swap || !el.firstChild) el.innerHTML = `<div class="ct">${coachStep.text}</div><span class="arr">›</span>`;
+  if (swap) { el.className = ""; void el.offsetWidth; }
+  el.className = "show " + coachStep.kind + (swap ? " swap" : el.classList.contains("swap") ? " swap" : "");
   fitSheet();
 }
 setInterval(() => {

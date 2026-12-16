@@ -4,6 +4,7 @@
 //   in de Treffberichten (rel = „reliable“, inflated = „make more of it“).
 // Afschakelen: met een Abschlussbericht, op de Treff of vanuit Network. Opbranden = echt verlies, met gevolgen in het huis.
 // Per IM: chk {res, t, by}, imEnd {t, k, d} (na afloop), dk (maand van de laatste waarschuwing), dkIgnored, turned, hostN.
+import { popup } from "./popup.js";
 import { TURNS } from "./data.js";
 import { LH, P, R, S, addLog, clamp, esc, free, inbox, pron, rand, save, svc, turn } from "./state.js";
 import { clockOn, spendTime, today } from "./clock.js";
@@ -100,6 +101,7 @@ function burnIM(im, why = "street") {
   svc("im", `${kind()} „${code}“ (${im.name}) exposed. The source is lost.`);
   S.fates[im.id] = S.fates[im.id] || (leave ? `Applied to leave a year after the word went round the stairwell. Lives in Hanover. Doesn't talk about it.` : `Stayed. Nobody in the building said good morning again until 1990, Not in 1990. Not after 1992.`);
   if (why === "dropped") return;
+  popup({ k: "lost", kicker: "Source lost", title: `${kind()} „${code}“`, sub: `${im.name} has been recognised.`, stamp: "Enttarnt" });
   const e = { g: -3, bu: -2 }; applyE(e);
   inbox("im", `Exposed: ${kind()} „${code}“`, `It happened the way it always does: nobody says anything, and everybody knows. ${im.name} has been seen once too often. The neighbours stop talking when ${pron(im)} is on the stairs; somebody has left a newspaper on the mat with one word underlined.\n\nA source the street can name has nothing left to say. The file is closed: Dekonspiration.${leave ? `\n\nA year from now ${pron(im)} will apply to leave.` : ""} ${chips(e)}`, im.id);
   sfx.bad && sfx.bad();

@@ -125,7 +125,7 @@ export function createWorld(container, H, M = {}) {
   const labelsEl = document.getElementById("labels");
 
   let mode = "office";
-  let IN = null, interiorBadges = {}, kasOpen = false, curYear = 0, curEra = 0;   // binnenruimte, geldkistje, spandoekjaar
+  let IN = null, interiorBadges = {}, kasOpen = false, curYear = 0, curEra = 0, curWall = null;   // binnenruimte, geldkistje, spandoekjaar
   const clock = new THREE.Clock();
 
   // ======================= KANTOOR =======================
@@ -1290,7 +1290,7 @@ export function createWorld(container, H, M = {}) {
     return [x, z];
   }
   // stripOpen: alleen tijdens een missie-actie in de grensstrook (25 metres), met begeleiding
-  function zMax() { return finale ? SUR.Z.wall + 9 : stripOpen ? SUR.Z.wall - 0.45 : SUR.Z.hint - 0.4; }
+  function zMax() { return finale || curEra >= 4 ? SUR.Z.wall + 9 : stripOpen ? SUR.Z.wall - 0.45 : SUR.Z.hint - 0.4; }
   // straal van het hoofd naar de camera: korter als er een muur tussen zit
   function rayClip(o, d, maxT) {
     let best = maxT; const mx = o.x + d.x * maxT, mz = o.z + d.z * maxT;
@@ -1356,6 +1356,7 @@ export function createWorld(container, H, M = {}) {
       cars.forEach(c => { const dx = nx - c.position.x, dz = nz - c.position.z; if (dx * dx + dz * dz < 0.7) { const d = Math.hypot(dx, dz) || 1; nx = c.position.x + dx / d * 0.84; nz = c.position.z + dz / d * 0.84; } });
       [nx, nz] = pushOut(nx, nz);
       if (Math.abs(nx) > XMAX && Math.abs(PL.x) <= XMAX && H.onEdge) H.onEdge(); nx = Math.max(-XMAX, Math.min(XMAX, nx)); nz = Math.max(-17.4, Math.min(zMax(), nz));
+      if (curEra >= 4 && Math.abs(nz - SUR.Z.wall) < 0.6 && nx > SUR.rest[0] && nx < SUR.rest[1]) nz = PL.z;   // 1992: de laatste segmenten
       if (finale && Math.abs(nz - SUR.Z.wall) < 0.45 && Math.abs(nx) > 4.1 && wallSegs[0] && wallSegs[0].visible) nz = PL.z;
       PL.x = nx; PL.z = nz;
       // GTA: camera draait langzaam mee achter de speler als je niet zelf kijkt
@@ -1797,9 +1798,10 @@ export function createWorld(container, H, M = {}) {
       setFolders(n); officeBadges = badges || {}; caseF.visible = !!caseOpen;
       if (calText[0] !== date || calText[1] !== month) { calText = [date, month]; drawCal(); }
     },
-    setDistrict({ era, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
+    setDistrict({ era, key: turnKey, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
-      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); if (SUR.setEra) SUR.setEra(era); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; if (!winOn) { win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; } walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
+      if (era && SUR.setEra && turnKey !== curWall) { curWall = turnKey; SUR.setEra(era, turnKey); }   // de Muur hoort bij de maand, niet alleen bij de Akte
+      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; if (!winOn) { win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; } walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
       if (lGroups.thaelmann) { const open = !!planet; lGroups.thaelmann.userData.dome.visible = open; lGroups.thaelmann.userData.site.visible = !open; }
@@ -1848,7 +1850,7 @@ export function createWorld(container, H, M = {}) {
     look(x, z, zoom, dur = 0.01) { camTo(x, z, zoom, dur); },
     walking: () => walking && mode === "district",
     setWalking: b => setWalking(!!b),
-    _pl: () => PL,
+    _pl: () => PL, _cam: () => ({ cam: dCam, ctl: controls }),
     // F5: klein haakje voor ops.js (geen splitsing van world.js)
     opsCtx: () => ({ THREE, D, cam: wCam, M, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
       onTick: f => opsTicks.add(f), offTick: f => opsTicks.delete(f),

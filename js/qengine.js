@@ -3,7 +3,8 @@ import { turnIndex, TURNS } from "./data.js";
 import { sfx, stopRing } from "./audio.js";
 import { eavesdrop } from "./leisure.js";
 import { FORMS, OPSDEF, LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
-import { helpKey } from "./dienstbuch.js";
+import { coachStep, helpKey, openDienstbuch } from "./dienstbuch.js";
+import { popup } from "./popup.js";
 import { closePlan, setWayP, walkThere, wayP } from "./map.js";
 import { applyE, chips, ev, openEvent, spend, sub } from "./rules.js";
 import { $, A, R, S, deed, esc, gainXP, inbox, save, setEvCtx, svc, turn, world } from "./state.js";
@@ -12,7 +13,7 @@ import { createOps, hasOp, ops3D } from "./ops.js";
 import { monthsToReview } from "./turn.js";
 import { form as formOp } from "./opsform.js";
 import { cm } from "./opsmeasure.js";
-import { clockOn, onLabel, questJump, stepTime, today, unusedDays } from "./clock.js";
+import { PARTS, clockOn, onLabel, questJump, stepTime, today, unusedDays } from "./clock.js";
 import { talk, witness } from "./talk.js";
 import { netRepHTML } from "./net.js";
 import { TALKS1 } from "./talks1.js";
@@ -67,7 +68,7 @@ function qAdvance(id, quiet, opt) {
   const was = d.steps[s.s]; if (was) (S.helpSeen = S.helpSeen || {})[helpKey(was)] = 1;
   if (!quiet) stepTime(was, opt && opt.team);   // X1c: wat je zelf doet, kost een dagdeel
   s.s++;
-  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) (S.mlog = S.mlog || []).push(id); if (!quiet) toast(`<b>Vorgang closed:</b> ${esc(d.title)}`); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
+  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) (S.mlog = S.mlog || []).push(id); if (!quiet) popup({ k: "done", kicker: d.kind === "main" ? "Auftrag" : "Nebenvorgang", title: d.title, sub: "It goes into this month's report.", stamp: "Erledigt" }); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
   else if (d.steps[s.s].auto) S.qAuto = id;
   if (!quiet) { save(); refresh(); }
 }
@@ -82,13 +83,19 @@ function qNote(id, txt) { const s = qState(id); if (!s || !txt) return; (s.log =
 // openstaande hoofdstap (blokkeert het einde van de beurt)
 function mainPending() { if (!S || !S.quests) return null; return qActive().find(d => { const st = qStepOf(d.id); return d.kind === "main" && st && !st.opt && st.k !== "story"; }) || null; }
 function trackedPlace() {
-  if (!S || !S.quests) return null;
-  const id = S.track && qStepOf(S.track) ? S.track : (mainPending() || {}).id;
-  const st = id && qStepOf(id); return stAt(st) ? PLACES[stAt(st)] : null;
+  // baken, pijl en minikaart volgen dezelfde Vorgang als de strook onderaan
+  if (!S || !S.quests || !coachStep || coachStep.kind !== "quest") return null;
+  const st = qStepOf(coachStep.id); return stAt(st) ? PLACES[stAt(st)] : null;
+}
+// Wat nog niet aan de beurt is (latere dag, of later vandaag): niet op de kaart, geen baken, geen titel. Eén regel voor strook, kaart en Dienstbuch.
+function notYet(d) {
+  if (!d || !d.on || !clockOn() || !today()) return false;
+  if (d.on !== today().d) return d.on > today().d;
+  return !!d.part && PARTS.indexOf(d.part) > PARTS.indexOf(S.day.part);
 }
 function questMarks() {
   if (!S || !S.quests) return [];
-  return qActive().map(d => { const st = qStepOf(d.id); if (!st || !stAt(st) || st.k === "story") return null; const pl = PLACES[stAt(st)]; return { id: d.id, x: pl.x, z: pl.z, fig: qVal(st.fig) || null, label: qVal(st.who) || pl.label, main: d.kind === "main" }; }).filter(Boolean);
+  return qActive().map(d => { const st = qStepOf(d.id); if (notYet(d) || !st || !stAt(st) || st.k === "story") return null; const pl = PLACES[stAt(st)]; return { id: d.id, x: pl.x, z: pl.z, fig: qVal(st.fig) || null, label: qVal(st.who) || pl.label, main: d.kind === "main" }; }).filter(Boolean);
 }
 // een stap uitvoeren (ook zonder erheen te lopen: ‘Go now’)
 function questDo(id) {
@@ -123,6 +130,17 @@ function follow(id) {
   if (stAt(st)) { const pl = PLACES[stAt(st)]; return walkThere(pl.x, pl.z, qVal(st.who) || pl.label); }
   questDo(id);
 }
+// Pop-up „nieuwe opdracht“: pas als een Vorgang echt aan de beurt is, één keer (S.popQ), en nooit met een titel die iets verraadt.
+setInterval(() => {
+  if (!S || S.over || !S.quests || !turn() || $("#modal").classList.contains("open") || $("#title").classList.contains("open")) return;
+  const P = S.popQ = S.popQ || {};
+  const nw = qActive().filter(d => !P[d.id] && !notYet(d) && qStepOf(d.id)); if (!nw.length) return;
+  const old = !Object.keys(P).length && S.t > 0 && !turn().first;   // oude save: wat al liep, niet alsnog melden
+  nw.forEach(d => P[d.id] = S.t); save(); if (old) return;
+  const m = nw.filter(d => d.kind === "main" && !qState(d.id).s), n = nw.filter(d => d.kind !== "main" && !qState(d.id).s);
+  if (m.length) popup({ k: "quest", kicker: "New Auftrag", title: S.civ ? "Something to do" : "An order for you", sub: qVal(qStepOf(m[0].id).txt), stamp: "Neu" });
+  if (n.length) popup({ k: "quest", kicker: n.length > 1 ? `${n.length} new side matters` : "New side matter", title: n.map(d => d.title).join(" · "), sub: "Dienstbuch, under Neben.", go: () => openDienstbuch("neben") });
+}, 900);
 // aankomst in de loopmodus
 setInterval(() => {
   if (!S || S.over || !S.quests || !world || !world.walking() || world.getMode() !== "district" || world.inFilm()) return;
@@ -131,7 +149,7 @@ setInterval(() => {
   for (const d of qActive()) {
     const st = qStepOf(d.id); if (!st || !stAt(st) || st.k === "story" || st.tap) continue;
     if (d.kind !== "main" && S.track !== d.id) continue;
-    if (d.on && clockOn() && today() && d.on > today().d && S.track !== d.id) continue;   // X2a: hoort bij een latere dag
+    if (notYet(d)) continue;   // X2a: hoort bij een latere dag
     const g = PLACES[stAt(st)]; if (Math.hypot(g.x - pl.x, g.z - pl.z) < (st.r || 3.2)) { if (wayP) { setWayP(null); world.beacon(null); world.pointer(null); } questDo(d.id); break; }
   }
 }, 400);
@@ -408,7 +426,7 @@ function mainsInPlan() {
 function briefOrders() {
   const act = qActive(), nw = act.filter(d => qState(d.id).t === S.t), cont = act.filter(d => qState(d.id).t < S.t), gone = (S.lapsedNow || []).map(qDef).filter(Boolean);
   if (!nw.length && !cont.length && !gone.length) return { h: "", n: 0 };
-  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}${clockOn() && d.on ? ` · ${esc(onLabel(d))}` : ""}</span></li>`;
+  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(notYet(d) && !qState(d.id).s ? "An appointment" : d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}${clockOn() && d.on ? ` · ${esc(onLabel(d))}` : ""}</span></li>`;
   const contM = cont.filter(d => d.kind === "main"), contS = cont.filter(d => d.kind !== "main"), more = contS.length > 3 ? contS.length - 3 : 0;
   const wait = (S.sideWait || []).filter(id => { const d = qDef(id); return d && (!d.cond || d.cond(S)); }).length;
   return { n: nw.length, h: `<div class="kicker dbsec">This month</div><ul class="aufb">${nw.map(d => row(["New", "new"], d)).join("")}${contM.map(d => row(["Still open", "open"], d)).join("")}${contS.slice(0, 3).map(d => row(["Waiting", "open"], d)).join("")}${more ? `<li class="muted">…and ${more} more side Vorgänge in the Dienstbuch. None of them has a deadline.</li>` : ""}${gone.map(d => row(["Closed, no result", "gone"], d)).join("")}</ul>${wait ? `<p class="note">${wait} more side ${wait > 1 ? "matters are" : "matter is"} on Kessler's desk. ${wait > 1 ? "They come" : "It comes"} to you next month.</p>` : ""}` };
@@ -477,4 +495,4 @@ function monthReport(done) {
 }
 
 
-export { opsFor, SIDE_MONTHS, SIDE_NEW, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questForm, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };
+export { notYet, opsFor, SIDE_MONTHS, SIDE_NEW, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questForm, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };

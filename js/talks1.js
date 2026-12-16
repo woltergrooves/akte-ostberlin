@@ -7,63 +7,81 @@ export const TALKS1 = {
   line61: {
     cast: { thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a } },
     ends: {
-      rep:   { e: { g: 3, c: -4 }, flag: "thomasNamed61", r: "‘Student T., sympathetic to provocateurs.’ That is what you write about him. You leave out that he is your brother, because the form has no box for brothers." },
-      home:  { e: { fam: 2 }, r: "He walks away slowly and looks back at you twice. Behind him the suitcase reaches the pavement, and somebody on the Western side applauds." },
-      stand: { e: { c: 3, d: 3 }, flag: "thomasCrowd61", r: "You stand next to each other until the suitcase is safely down. On the tram home neither of you says a word about it." },
+      rep:   { e: { g: 3, c: -6 }, flag: "thomasNamed61", r: "The man in the light coat writes it down and thanks you. Thomas is too far away to hear it. In your own report it says: ‘Student T., sympathetic to provocateurs.’ You leave out that he is your brother, because the form has no box for brothers." },
+      home:  { e: { fam: 2, d: 1 }, r: "Thomas stops halfway to the door and stares at you. Then he goes, and he looks back twice. The suitcase reaches the pavement without him. The man in the light coat has heard the word ‘mother’, and he is smiling." },
+      stand: { e: { c: 4, d: 4 }, flag: "thomasCrowd61", r: "For one minute your brother leans against that front door like somebody who is waiting for a tram. They have to push him out of the way. By then the suitcase is on the pavement, and somebody on the Western side applauds. On the tram home neither of you says a word about it." },
     },
     start: "line",
     nodes: {
       line: {
         lines: [
-          { who: "nar", t: "It is a week since they put up the wire. In Bernauer Straße the houses are in the East, but the pavement outside is in the West. The front doors have been nailed shut." },
-          { who: "nar", t: "On the third floor a woman is lowering her suitcase out of the window on a washing line. Everybody in the street is watching." },
-          { who: "thomas", t: "It's an engineering problem, really. She needs a weight, a rope and strong nerves." },
-          { who: "thomas", t: "The weight and the nerves are fine. It's the rope I'm worried about." },
-          { who: "thomas", t: "Oh, it's you. Has the Herr Leutnant come to count us?", tone: "cut" },
+          { who: "nar", t: "It is Sunday morning. Since last night there has been barbed wire right across Berlin. Here the houses are in the East, but the pavement in front of them is in the West." },
+          { who: "nar", t: "A policeman is guarding the front door, so that nobody can walk out. Three floors above his head a woman is letting her suitcase down on a washing line." },
+          { who: "thomas", t: "Don't look up like that, little brother. If you look up, he'll look up too.", tone: "whisper" },
+          { who: "nar", t: "It is your brother Thomas. He doesn't take his eyes off the policeman." },
+          { who: "thomas", t: "She needs four minutes to get it down, and he turns round every three. I've been timing him. It isn't going to work.", tone: "shake" },
         ],
-        clock: 10, silent: "count",
+        clock: 12, silent: "quiet",
         opts: [
-          { v: "nachfragen", t: "Ask why he's here.", say: "Shouldn't you be with your FDJ group?", go: "here" },
-          { t: "Count with him.", say: "Somebody has to count you. You may as well help me.", bond: { thomas: 1 }, go: "count" },
+          { t: "Distract the policeman.", say: "Stay where you are. I'll go and talk to him.", e: { c: 3, d: 2 }, bond: { thomas: 2 }, flag: "helped61", go: "distract" },
+          { v: "nachfragen", t: "Ask why he's here.", say: "What are you doing here? You're supposed to be with your FDJ group.", go: "here" },
           { v: "drohen", t: "Order him home.", say: "Go home, Thomas. That's an order.", e: { c: -2 }, bond: { thomas: -1 }, go: "threat" },
         ],
       },
-      here: {
+      quiet: {
         lines: [
-          { who: "thomas", t: "They sent us to the Brandenburg Gate on the thirteenth. We had to stand behind the factory militia and look determined." },
-          { who: "thomas", t: "I took a wrong turn on the way and ended up here. It was a wrong turn of about three kilometres.", note: { k: "n61fdj", txt: "Thomas, Aug 1961: left his FDJ group at the Brandenburg Gate on the 13th. Walked off." } },
+          { who: "thomas", t: "You're not saying anything. You never do, when it matters." },
+        ], go: "here",
+      },
+      distract: {
+        lines: [
+          { who: "nar", t: "You show the policeman your card and ask him for a light. He is about nineteen. His hand is shaking so much that he needs three matches." },
+          { who: "nar", t: "Behind his back the suitcase comes down a whole floor. When you return, Thomas looks at you as if he had never met you before." },
+          { who: "thomas", t: "You've just helped her. I saw you do it. What are you going to write about that in your report?" },
         ], go: "rope",
       },
-      count: {
+      here: {
         lines: [
-          { who: "thomas", t: "There are sixty-one people on this side, four policemen, and one Leutnant who is counting them." },
-          { who: "thomas", t: "You can put me down as number sixty-two. I'd hate to be left out.", tone: "calm" },
+          { who: "thomas", t: "I was with them. This morning they put us in front of the Brandenburg Gate, behind the factory militia, and told us to look determined." },
+          { who: "thomas", t: "I looked determined for an hour, and then I simply walked away. Nobody stopped me. You could still walk away from things this morning.", note: { k: "n61fdj", txt: "Thomas, 13 Aug 1961: left his FDJ group at the Brandenburg Gate. Walked off. ‘Nobody stopped me.’" } },
+          { who: "thomas", t: "Now it's my turn to ask. Who are you today? Are you my brother, or are you the Herr Leutnant?", tone: "cut" },
+        ],
+        clock: 10, silent: "rope",
+        opts: [
+          { t: "‘Your brother.’", say: "I'm your brother. That's why I'm telling you to be careful.", bond: { thomas: 1 }, go: "rope" },
+          { t: "‘I'm on duty.’", say: "I'm on duty, Thomas. Please don't make it difficult for me.", e: { g: 1 }, bond: { thomas: -1 }, go: "duty" },
+        ],
+      },
+      duty: {
+        lines: [
+          { who: "thomas", t: "You've had that uniform for a few months, and I've been your brother for twenty-one years. But all right, I'll remember it." },
         ], go: "rope",
       },
       threat: {
         lines: [
-          { who: "thomas", t: "Yes, Herr Leutnant. At once, Herr Leutnant." },
-          { who: "nar", t: "He doesn't move. In his whole life he has never once moved because you told him to." },
+          { who: "thomas", t: "Yes, Herr Leutnant! At once, Herr Leutnant!", tone: "cut" },
+          { who: "nar", t: "He says it so loudly that the people next to you move away. Nobody wants to stand beside a Leutnant today." },
+          { who: "thomas", t: "Did you see that? One word from me, and you're all alone in the middle of a crowd. Is that what you wanted to be?" },
         ], go: "rope",
       },
       rope: {
         lines: [
-          { who: "nar", t: "The washing line jerks. The suitcase swings against the drainpipe and gets stuck there." },
-          { who: "thomas", t: "She used the wrong knot. If she'd tied a bowline, that suitcase would be in the West by now." },
-          { who: "nar", t: "A policeman is hammering on the front door below her. Then the door gives way, and you hear boots on the stairs." },
-          { who: "thomas", t: "How long does a man need to climb three floors? I'd say twenty seconds, or twenty-five if he has to hold on to his cap.", note: { k: "n61sums", txt: "Thomas times everything. Three floors: ‘twenty seconds, twenty-five with a cap’." } },
-          { who: "thomas", t: "She's going to make it. You can write that down too, if you're writing things down.", tone: "whisper" },
+          { who: "nar", t: "Then the washing line jerks. The suitcase hits the drainpipe and bursts open, and a child's shoe falls on the pavement, right in front of the policeman.", tone: "cut" },
+          { who: "nar", t: "He looks up and sees the woman. He shouts for the two men on the corner, and they start to run." },
+          { who: "thomas", t: "They need twenty seconds to that door, or twenty-five if they hold on to their caps. If somebody leans against it, they need a minute.", note: { k: "n61sums", txt: "Thomas times everything. From the corner to the door: ‘twenty seconds, twenty-five if they hold on to their caps’." } },
+          { who: "thomas", t: "One minute is enough for her. I'm going over there now. You don't have to help me. You only have to not see me.", tone: "whisper" },
+          { who: "nar", t: "He is already walking. Beside you stands a man in a light coat, with a notebook just like yours. ‘That young man over there,’ he says. ‘Do you know him, Genosse?’", tone: "shake" },
         ],
-        clock: 12, silent: "ropeSilent",
+        clock: 14, silent: "ropeSilent",
         opts: [
-          { v: "melden", t: "Write him down.", end: "rep" },
-          { t: "Send him home.", say: "Go home, Thomas. Mother has made soup.", end: "home" },
-          { v: "schweigen", t: "Watch the rope.", end: "stand" },
+          { v: "melden", t: "Tell him who it is.", say: "He's a student, Genosse. His name begins with a T.", end: "rep" },
+          { v: "luegen", t: "Say you don't know him.", say: "I've never seen him before. I think he's waiting for a tram.", end: "stand" },
+          { t: "Call Thomas back.", say: "Thomas! Come home. Mother has made soup.", end: "home" },
         ],
       },
       ropeSilent: {
         lines: [
-          { who: "nar", t: "You say nothing. The suitcase comes loose by itself and drops the last metre to the pavement." },
+          { who: "nar", t: "You don't answer him. The man in the light coat waits for a moment, and then he writes something down all the same." },
         ], end: "stand",
       },
     },

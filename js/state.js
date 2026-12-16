@@ -15,6 +15,7 @@ import { monthDays, startDay } from "./clock.js";
 import { netEnsure, netJoin, planTreffs } from "./net.js";
 import { closeModal, modal, refresh, rerender, toast } from "./ui.js";
 import { burnIM, switchOff } from "./netctl.js";
+import { popup } from "./popup.js";
 
 
 const SAVE = "akte-save-v9", ENDS = "akte-endings-v2";
@@ -60,7 +61,7 @@ const churchy = p => p.traits.some(t => ["kerk", "vrede", "milieu"].includes(t))
 function gainXP(n) {
   if (!n || !S) return; const before = points(); S.xp += n;
   while (S.rank < RANKS.length - 1 && S.xp >= RANKS[S.rank + 1].xp) { S.rank++; S.promo = (S.promo || 0) + 1; svc("promo", `Promoted to ${RANKS[S.rank].id}.`); }
-  if (points() > before) S.flags._sp = true;
+  if (points() > before) { S.flags._sp = true; popup({ k: "skill", kicker: "Kaderakte", title: "New skill point", sub: "Tap your rank at the top to spend it." }); }
 }
 // kans bij een gesprek: basis + vaardigheid + reputatie − angst/wrok
 function talkChance(p, skill, base = 40) { return pc(base + sk(skill) * 9 + (S.rep.buurt - 50) / 4 + (churchy(p) ? (S.rep.kerk - 50) / 4 : 0) + (p.owes ? 15 : 0) - (p.fear || 0) / 5 - p.dis / 4); }
@@ -70,7 +71,7 @@ function showPromo(next) {
     <div class="result">‘Experience counts, comrade. They are talking about you at Normannenstraße.’\n\nFrom next turn: ${rank().mk} manpower, room for ${rank().ims} IMs and ${rank().bugs} bugging sets.</div><button class="next" id="nx">Continue</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); if (next) next(); }, { lock: true });
 }
 function invAdd(k, n = 1) { S.inv[k] = Math.max(0, (S.inv[k] || 0) + n); }
-function medal(id) { if (S && MEDALS[id] && !(S.service || []).some(x => x.k === "medal" && x.txt === MEDALS[id].t)) svc("medal", MEDALS[id].t); if (award(id)) { sfx.fanfare(); toast(`<b>Decoration:</b> ${esc(MEDALS[id].t)}`); } }
+function medal(id) { if (S && MEDALS[id] && !(S.service || []).some(x => x.k === "medal" && x.txt === MEDALS[id].t)) svc("medal", MEDALS[id].t); if (award(id)) { popup({ k: "medal", kicker: "Decoration", title: MEDALS[id].t, stamp: "Verliehen" }); } }
 // ---------- verbanden en dossiercompleetheid (prikbord) ----------
 const conf = (p, t) => p.known[t] && p.known[t].s === "zeker";
 const linksOf = p => S.links.filter(l => (l.a === p.id || l.b === p.id) && P(l.a) && P(l.b));   // R4: alleen wie er in dit hoofdstuk is
@@ -133,7 +134,7 @@ function deed(k, x) { if (!S) return; S.wk = S.wk || {}; if (x === undefined) S.
 function inbox(k, title, text, pid) { S.inbox.unshift({ id: uid(), k, title, text, pid, t: S.t, read: false }); if (S.inbox.length > 60) S.inbox.length = 60; }
 function nextCode() { const c = CODES.find(c => !S.codes.includes(c)) || "X-" + S.codes.length; S.codes.push(c); return c; }
 function makeIM(p, code) { if (!p) return; p.status = "im"; p.code = code || nextCode(); if (code) S.codes.push(code); p.lies = 0; S.stats.recruits++; deed("recruit"); const gi = turn() && turn().ch === 1 ? "GI" : "IM"; addLog(p, `Recruited as ${gi} „${p.code}“`); svc("im", `${p.name} signs as ${gi} „${p.code}“.`);
-  p.need = p.need || rand(Object.keys(NEEDS)); p.loyal = Math.max(20, p.loyal || 30); p.lastTreff = S.t; netJoin(p); if (imCount() >= 6) medal("netz"); }
+  p.need = p.need || rand(Object.keys(NEEDS)); p.loyal = Math.max(20, p.loyal || 30); p.lastTreff = S.t; netJoin(p); popup({ k: "im", kicker: "New informer", title: `${gi} „${p.code}“`, sub: `${p.name} now reports to you.`, stamp: "Verpflichtet" }); if (imCount() >= 6) medal("netz"); }
 
 const A = {
   p: P, people: () => S.people, rand,

@@ -278,7 +278,7 @@ export const TALKSS3 = {
     nodes: {
       desk: {
         lines: [
-          { who: "nar", t: "It is past midnight, at Whitsun. The police have arrested young people who were listening to a concert on the Western side of the Wall. The station is full of boys in leather." },
+          { who: "nar", t: "It is past midnight, at Whitsun. The police have arrested young people who were listening to a concert beyond the Wall. The station is full of boys in leather." },
           { who: "nar", t: "At the end of the row sit your two Volunteers, with their dachshund. Frau Grabowski is eighty-nine, and Herr Mundt is ninety-one." },
           { who: "vopo", t: "They gave me your name, Genosse. They gave me your name before they gave me their own." },
           { who: "mundt", t: "We were only there to observe the young people. They were very loud, and the music from the West was even louder." },

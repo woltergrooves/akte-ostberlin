@@ -16,7 +16,7 @@ import { imLabel, nextTreff, treffWhen } from "./net.js";
 import { VLN, vlCanOpen, vlOf, vlStart, vlWhen, vlWhy } from "./vorlauf.js";
 import { GONE, openKader, showHelp } from "./kartei.js";
 import { landmarkView, mapBar, openPlan, planFilter, spotView, walkThere } from "./map.js";
-import { mainPending, questMarks } from "./qengine.js";
+import { mainPending, notYet, questMarks } from "./qengine.js";
 import { ACT, EV_NEED, SEV_TAG, accuse, bestLever, chips, clueText, endTurn, ev, evScore, evidence, openEvent, recruitChance } from "./rules.js";
 import { $, Bd, imCap, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
 import { TOD_L, envFor, newGame } from "./turn.js";
@@ -26,19 +26,43 @@ import { doErrand, interrogate } from "./wijk.js";
 // ===================== UI =====================
 function bar10(v) { const n = Math.round(clamp(v) / 10); return `<span class="sus3 l10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`; }
 function bar(lbl, v, cls) { const seg = Math.round(v / 10); return `<div class="stat ${cls || ""}"><div class="sl"><span>${lbl}</span><b>${String(v).padStart(3, "0")}</b></div><div class="bar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < seg ? "on" : ""}"></i>`).join("")}</div></div>`; }
+// Bovenbalk: alles komt hier uit S; `syncTick` tekent hem opnieuw zodra de stand verandert, ook als een scherm vergeet refresh() te doen.
+let lastHud = {}, hudRun = null;
+function renderHud() {
+  if (!S || !turn()) return;
+  const T = turn(), civ = !!S.civ;
+  document.body.classList.toggle("civ", civ);   // B4: 1992, geen dienst meer
+  const meters = civ ? [["Conscience", S.geweten, "sc"], ["Family", S.gezin, "sg"]] : [["Favour", S.gunst, "sg"], ["Conscience", S.geweten, "sc"], ["Suspicion", S.dossier, "sd"]];
+  const q = S.quota || { res: 0, ims: 0 }, n = imCount(), tile = (k, l, v, max, cls) => `<span class="${cls}" data-k="${k}">${l}<b>${v}/${max}</b></span>`;
+  const [dt, pt] = clockOn() ? clockLabel().split(" · ") : [T.label, ""];
+  $("#hud").innerHTML = `<div class="hrow"><span class="date">${esc(dt)}${pt ? `<i>${esc(pt)}</i>` : ""}</span><button class="rk" id="rkBtn">${esc(rank().id)}${points() > 0 ? `<b>+${points()}</b>` : ""}</button><button class="help" id="helpBtn" aria-label="Help">?</button></div>
+   <div class="stats">${meters.map(([l, v, c]) => bar(l, Math.round(v), c)).join("")}</div>${civ ? "" : `
+   <div class="mk">${tile("mk", "Manpower", S.mk, Math.max(S.mk, rank().mk), S.mk ? "" : "nil")}${tile("res", "Results", S.res, q.res, S.res >= q.res ? "ok" : "")}${tile("ims", "Informers", n, q.ims, n >= q.ims ? "ok" : "")}</div>`}`;
+  $("#helpBtn").onclick = showHelp; $("#rkBtn").onclick = () => openKader();
+  $("#hud .stats").onclick = explainMeters; if ($("#hud .mk")) $("#hud .mk").onclick = explainMeters;
+  // wat veranderde: het verschil stijgt op naast de meter, de tegel licht op
+  const now = { mk: S.mk, res: S.res, ims: n }; meters.forEach(m => now[m[2]] = Math.round(m[1]));
+  const run = S.seed + ":" + civ + ":" + S.ch; if (hudRun !== run) { hudRun = run; lastHud = {}; }
+  meters.forEach(([, , k]) => { const d = now[k] - lastHud[k]; if (!d) return; const e = $(`#hud .stat.${k}`); if (!e || !isFinite(d)) return; e.classList.add(d > 0 ? "pulseUp" : "pulseDown"); e.insertAdjacentHTML("beforeend", `<span class="dl${(k === "sd") === (d > 0) ? " bad" : ""}">${d > 0 ? "+" : "−"}${Math.abs(d)}</span>`); });
+  ["mk", "res", "ims"].forEach(k => { if (lastHud[k] !== undefined && lastHud[k] !== now[k]) { const e = $(`#hud [data-k=${k}]`); if (e) e.classList.add("bump"); } });
+  lastHud = now;
+  const h = $("#hud").getBoundingClientRect().height; if (h) document.documentElement.style.setProperty("--hudH", Math.round(h) + "px");
+}
+// Eén keer per 0,5 s: klopt wat er op het scherm staat nog met S? Zo niet, dan opnieuw tekenen.
+let sig = "";
+const stateSig = () => S && turn() ? [S.seed, S.t, S.day && S.day.i, S.day && S.day.part, S.gunst, S.geweten, S.dossier, S.gezin, S.mk, S.res, S.quota && S.quota.res, S.quota && S.quota.ims, imCount(), S.rank, points(), S.queue.length, S.inbox.filter(i => !i.read).length, S.track, world && world.getMode(), Object.entries(S.quests || {}).map(([k, v]) => k + v.s + (v.done ? "x" : "")).join()].join("|") : "";
+setInterval(() => {
+  if (!S || S.over || !world || document.hidden) return;
+  const n = stateSig(); if (n === sig) return; sig = n;
+  renderHud(); updateCoach(); $("#navEnd").innerHTML = navEndHTML(); if (world.setMarks) world.setMarks(questMarks());
+}, 500);
+addEventListener("resize", () => { const h = $("#hud") && $("#hud").getBoundingClientRect().height; if (h) document.documentElement.style.setProperty("--hudH", Math.round(h) + "px"); });
+
 function refresh() {
   if (S && turn()) applyEra(turn().ch);   // R4: namen van gebouwen per hoofdstuk (ook na laden)
   if (!S) return;
   const T = turn();
-  $("#hud").innerHTML = `<div class="hrow"><span class="date">${esc(clockOn() ? clockLabel() : T.label)}</span><button class="rk" id="rkBtn">${esc(rank().id)}${points() > 0 ? `<b>+${points()}</b>` : ""}</button><button class="help" id="helpBtn" aria-label="Help">?</button></div>
-   ${S.civ ? `<div class="stats">${bar("Conscience", S.geweten, "sc")}${bar("Family", S.gezin, "sg")}</div>` : `<div class="stats">${bar("Favour", S.gunst, "sg")}${bar("Conscience", S.geweten, "sc")}${bar("Suspicion", S.dossier, "sd")}</div>
-   <div class="mk"><span class="mkl">MP</span>${"<i class=on></i>".repeat(S.mk)}${"<i></i>".repeat(Math.max(0, rank().mk - S.mk))}<span class="goal">Plan ${T.y}: <b>${S.res}/${S.quota.res}</b> res. · <b>${imCount()}/${S.quota.ims}</b> IM</span></div>`}`;
-  $("#helpBtn").onclick = showHelp; $("#rkBtn").onclick = () => openKader();
-  // LED's knipperen bij een verandering
-  const nowV = S.civ ? { sg: S.gezin, sc: S.geweten } : { sg: S.gunst, sc: S.geweten, sd: S.dossier };
-  document.body.classList.toggle("civ", !!S.civ);   // B4: 1992, geen dienst meer
-  Object.entries(nowV).forEach(([k, v]) => { if (lastV[k] !== undefined && lastV[k] !== v) { const e = $(`#hud .stat.${k}`); if (e) { e.classList.add(v > lastV[k] ? "pulseUp" : "pulseDown"); } } lastV[k] = v; });
-  $("#hud .stats").onclick = explainMeters; if ($("#hud .mk")) $("#hud .mk").onclick = explainMeters;
+  renderHud();
   const unread = S.inbox.filter(i => !i.read).length;
   const pend = via => S.queue.filter(q => ev(q).via === via).length;
   const phone = pend("telefoon");
@@ -53,7 +77,7 @@ function refresh() {
   mapBar();
   const mo = monthOf(T); const env = envFor(); world.setSky(env);
   const gone = {}; S.people.forEach(p => { if (GONE.includes(p.status) && !(S.life && S.life.taken[p.id])) gone[p.home] = (gone[p.home] || 0) + 1; });
-  world.setDistrict({ era: T.ch, spots: spI, spotsDim: spD, gone, planet: S.t >= turnIndex("1987-okt"), info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: streetIs("subbotnik"), fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck || streetIs("delivery") ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
+  world.setDistrict({ era: T.ch, key: T.key, spots: spI, spotsDim: spD, gone, planet: S.t >= turnIndex("1987-okt"), info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: mo === 5 || T.key === "1987-okt" || T.key === "1989-okt", subbotnik: streetIs("subbotnik"), fdj: mo === 5 || T.key === "1989-okt" || T.key === "1987-okt", pioneers: mo === 6, queue: (S.buck || streetIs("delivery") ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 });
   world.setClip(S.clips && S.clips[T.key] || null);
   world.setNews((T.news.find(n => n[0] === "ND" || n[0] === "AK") || ["", "Plan fulfilled: our factories report record figures."])[1]);
   world.setPinboard({ cards: S.people.filter(p => !p.secretIM && Object.keys(p.known).length).length, threads: S.links.filter(l => l.found).length });
@@ -62,11 +86,11 @@ function refresh() {
   $("#navEnd").innerHTML = navEndHTML();
   if (world.setMarks) world.setMarks(questMarks());
   syncCast();
-  const nb = $("#navDb"); if (nb) { const n = deskItems().length + S.inbox.filter(i => !i.read).length; nb.innerHTML = `Dienstbuch${mainPending() || n ? `<b>${n || "!"}</b>` : ""}`; }
+  const nb = $("#navDb"); if (nb) { const n = deskItems().length + S.inbox.filter(i => !i.read).length, mp = mainPending(); nb.innerHTML = `Dienstbuch${(mp && !notYet(mp)) || n ? `<b>${n || "!"}</b>` : ""}`; }
   updateCoach();
 }
 
-let lastV = {}, walkTurn = -1, walkMap = []; function setWalkTurn(v) { walkTurn = v; }
+let walkTurn = -1, walkMap = []; function setWalkTurn(v) { walkTurn = v; }
 // X1: voorbijgangers wisselen per dag en dagdeel
 const wKey = () => S.day ? `${S.t}.${S.day.i}.${S.day.part}` : S.t;
 // voorbijgangers koppelen aan bewoners: zelfde soort figuur, alleen wie vrij rondloopt
@@ -293,4 +317,4 @@ function confirmEnd() {
     m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); if (S.queue.length) return endTurn(); world.act("type", endTurn); }; m.querySelector("#n").onclick = closeModal; });
 }
 
-export { sheetTop, bar10, bar, refresh, lastV, walkTurn, walkMap, setWalkTurn, FIGSEX, assignWalkers, stack, sheet, closeSheet, back, rerender, resultSheet, modal, closeModal, flashT, flash, toastT, toast, personRow, bindRows, hostility, personView, openBuilding, buildingView, setMode, archiveView, showTitle, VIEW_KEY, viewPref, chooseView, viewChooser, confirmEnd };
+export { sheetTop, bar10, bar, refresh, walkTurn, walkMap, setWalkTurn, FIGSEX, assignWalkers, stack, sheet, closeSheet, back, rerender, resultSheet, modal, closeModal, flashT, flash, toastT, toast, personRow, bindRows, hostility, personView, openBuilding, buildingView, setMode, archiveView, showTitle, VIEW_KEY, viewPref, chooseView, viewChooser, confirmEnd };

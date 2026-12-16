@@ -3,7 +3,7 @@ import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
 const fs = await import("fs"), OUT = "/tmp/look"; fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync("/tmp/akt/package/" + m[1]) }); });
+await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync((process.env.AKT || "/tmp/akt") + "/package/" + m[1]) }); });
 const pg = await ctx.newPage(), errs = []; pg.on("pageerror", e => errs.push(e.message)); await pg.addInitScript(() => sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1 })));
 await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 }); await pg.waitForTimeout(1500);
 for (const a of process.argv.slice(2)) { const [id, node, n] = a.split(":");

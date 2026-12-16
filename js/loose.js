@@ -4,6 +4,7 @@
 // klopt niet: dan staat het in het Dienstbuch onder *Loose ends* en kun je gaan kijken (kost dat dagdeel). Dan een gesprek
 // (talksL.js), drie uitkomsten, een regel in de volgende maand en soms na de sprong.
 // S.loose[id] = { who: [pid, pid2?], s: 0 ongezien | 1 opgevallen | 2 klopt niet | 3 klaar, days: [datum], end, t, told }
+import { popup } from "./popup.js";
 import { BUILDINGS, makeRng, turnIndex } from "./data.js";
 import { P, S, addLog, esc, free, inbox, save, turn, world } from "./state.js";
 import { PARTS, PART_L, clockOn, spendTime, today } from "./clock.js";
@@ -157,7 +158,7 @@ function looseSeen(p, tod, sure) {
 }
 function tell(id) {
   const L = LOOSE[id];
-  if (document.querySelector("#modal").classList.contains("open") || document.body.classList.contains("ops")) return toast(`<b>${esc(L.title)}.</b> It is in your Dienstbuch, under Loose ends.`);
+  if (document.querySelector("#modal").classList.contains("open") || document.body.classList.contains("ops")) return popup({ k: "clue", kicker: "Something does not fit", title: L.title, sub: "Dienstbuch, under Loose ends." });
   sfx.type(4); modal(`<div class="kicker">Nobody asked</div><h1>${esc(L.title)}</h1><div class="result">${esc(fill(L.two, ctxOf(id)))}</div><p class="note">There is no order for this and no file. It is in your Dienstbuch, under Loose ends. You can look into it ${L.tod === "day" ? "in the lunch hour" : `in the ${PT[L.tod]}`}, or leave it alone.</p><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); refresh(); });
 }
 const looseText = (p, tod) => { const l = looseAt(p, tod); return l && l.main && S.loose[l.id].s < 3 ? fill(LOOSE[l.id].two, ctxOf(l.id)) : null; };

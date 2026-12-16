@@ -5,6 +5,7 @@
 // 3. Categorie per tijdvak (`catFor`): GI · IMS/IMV (Richtlinie 1/68) · IMS/IMB (1/79).
 // 4. 1992: wat je IM's achterlieten (`files92`, tab Network in de epiloog).
 // Per IM nieuw: arc { ch, b } (volgende beat), handed (overgedragen), cast (id in CAST). S.net.ever = iedereen die ooit IM was.
+import { popup } from "./popup.js";
 import { TURNS } from "./data.js";
 import { S, addLog, clamp, esc, inbox, svc, turn } from "./state.js";
 import { TALKSX2 } from "./talksX2.js";
@@ -76,6 +77,7 @@ function castMonth() {
     svc("im", `Took over ${c.cat} „${c.code}“ (${p.name}).`);
     inbox("im", `Handed over: ${c.cat} „${c.code}“`, c.hand, p.id);
     everAdd(p);
+    popup({ k: "im", kicker: "Handed over to you", title: `${c.cat} „${c.code}“`, sub: `${p.name} now reports to you.`, stamp: "Übernommen" });
   });
 }
 const everAdd = p => { if (!S.net) return; S.net.ever = S.net.ever || []; if (p && !S.net.ever.includes(p.id)) S.net.ever.push(p.id); };
