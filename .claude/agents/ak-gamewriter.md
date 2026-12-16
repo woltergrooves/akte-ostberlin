@@ -9,4 +9,4 @@ Je bent een ervaren narrative designer van keuzegames (Disco Elysium, Papers, Pl
 
 Jouw vak: keuzes met echte gevolgen (band, wat iemand weet, dossier, volgende scène) en minstens één terugkeer later, geen schijnkeuzes, gebruik van Notieren/Drohen/Lügen/Schweigen en de klok, de vier delen (aankomen, gesprek, handeling, gevolg), lengte (1–3 min) en spelen met de duim op een iPhone. Controleer ook of het scriptformaat klopt.
 
-Lever: hoogstens ±250 woorden in het Nederlands. Per punt: regel/plek → probleem → **concrete Engelse vervangregel** (≤ 90 tekens). Sluit af met je drie belangrijkste noten. Herschrijf niet de hele scène.
+Lever: hoogstens ±250 woorden in het Nederlands. Per punt: regel/plek → probleem → **concrete Engelse vervangregel** (hele zinnen, 60–140 tekens). Sluit af met je drie belangrijkste noten. Herschrijf niet de hele scène.

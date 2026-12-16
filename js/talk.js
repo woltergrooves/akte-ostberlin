@@ -114,13 +114,13 @@ export function talk(T0, o = {}) {
   const cast = id => id === "nar" ? { n: "" } : id === "you" ? { n: "You", fig: "fig_stasi", ry: -0.35 } : T.cast[id] || { n: id };
   modal(`<div class="tk">
       <div class="tkp L"><img alt=""></div><div class="tkp R"><img alt=""></div>
-      <div class="tkbox"><div class="tkwho"></div><h1 class="tkline"></h1>
+      <div class="tkbox"><div class="tkprev"></div><div class="tkwho"></div><h1 class="tkline"></h1>
         <button class="tknote" hidden>✎ Notieren</button>
         <div class="tkclock" hidden><i></i></div><div class="tkopts"></div>
         <button id="nx" class="tknext">▸</button></div></div>`,
   m => {
     const $ = s => m.querySelector(s);
-    const L = $(".tkp.L"), Rr = $(".tkp.R"), who = $(".tkwho"), line = $(".tkline"), nb = $(".tknote"), opts = $(".tkopts"), nx = $("#nx"), clk = $(".tkclock");
+    const L = $(".tkp.L"), Rr = $(".tkp.R"), who = $(".tkwho"), prev = $(".tkprev"), line = $(".tkline"), nb = $(".tknote"), opts = $(".tkopts"), nx = $("#nx"), clk = $(".tkclock");
     const ok = x => !x.if || x.if(S);
     function face(id) {
       const c = cast(id), right = id === "you";
@@ -133,11 +133,13 @@ export function talk(T0, o = {}) {
     }
     function show(ln) {
       const sty = STYLE[ln.who] || STYLE.you, c = cast(ln.who);
+      // D2: de vorige regel blijft klein en grijs staan, zodat je de draad houdt
+      prev.textContent = st.last || "";
       face(ln.who);
       if (ln.nr9) nr9Add(ln.nr9, o.ctx); if (ln.ask) witness(ln.ask, true);
       who.textContent = c.n || ""; who.style.background = ln.who === "nar" ? "transparent" : sty.col;
-      const txt = sub(ln.t, o.ctx);
-      line.className = `tkline mo-${sty.mo} t-${ln.tone || "calm"} w-${ln.who}${sty.small ? " small" : ""}${sty.font ? " f-" + sty.font : ""}`;
+      const txt = sub(ln.t, o.ctx); st.last = (c.n ? c.n + ": " : "") + txt;
+      line.className = `tkline mo-${sty.mo} t-${ln.tone || "calm"} w-${ln.who}${sty.small ? " small" : ""}${txt.length > 130 ? " xlong" : txt.length > 80 ? " long" : ""}${sty.font ? " f-" + sty.font : ""}`;
       line.style.color = sty.col; line.innerHTML = letters(txt, sty.mo);
       if (ln.tone === "cut") { m.classList.remove("jolt"); void m.offsetWidth; m.classList.add("jolt"); sfx.stamp(); }
       nb.hidden = true; opts.innerHTML = ""; clk.hidden = true; nx.hidden = false;
@@ -150,7 +152,7 @@ export function talk(T0, o = {}) {
         if (k >= ch.length) return done();
         const x = ch[k++]; x.classList.add("v");
         if (sty.hz && k % 2) tick(sty.hz * (0.92 + Math.random() * 0.16), ln.tone === "whisper" ? 0.3 : 1);
-        const p = x.textContent === "…" ? 9 : /[.?!—]/.test(x.textContent) ? 5 : x.textContent === "," ? 3 : 1;
+        const p = x.textContent === "…" ? 9 : /[.?!—]/.test(x.textContent) ? 4 : x.textContent === "," ? 2 : 1;
         st.typing = setTimeout(next, ms * (o.fast ? 1 : p));
       };
       st.typing = setTimeout(next, ms);

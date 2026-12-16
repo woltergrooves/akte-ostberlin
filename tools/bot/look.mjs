@@ -1,0 +1,12 @@
+// D2: kijk hoe gespreksregels op 390×844 staan. node tools/bot/look.mjs line61:line:2 gerd62:mother:1 …  (script:knoop:aantal tikken) → /tmp/look
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
+const fs = await import("fs"), OUT = "/tmp/look"; fs.mkdirSync(OUT, { recursive: true });
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync("/tmp/akt/package/" + m[1]) }); });
+const pg = await ctx.newPage(), errs = []; pg.on("pageerror", e => errs.push(e.message)); await pg.addInitScript(() => sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1 })));
+await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 }); await pg.waitForTimeout(1500);
+for (const a of process.argv.slice(2)) { const [id, node, n] = a.split(":");
+  const r = await pg.evaluate(async ([id, node, n]) => { const t = await import("./js/talk.js"); let T; for (const f of ["talks", "talks1", "talks2", "talks3", "talks92", "talksL", "talksS1", "talksS2", "talksS3", "talksX2"]) { const m = await import(`./js/${f}.js`); for (const k in m) if (m[k] && m[k][id]) T = m[k][id]; } __akg.closeModal(); __akg.S.looseFig = { a: "fig_burger", b: "fig_vrouw" }; t.talk({ ...T, start: node }, { ctx: { N: "Peter" }, done: () => {} }); const nx = () => document.querySelector("#nx"); for (let i = 0; i < n; i++) { nx().click(); nx().click(); } nx().click(); await new Promise(r => setTimeout(r, 500)); const q = document.querySelector(".tkbox").getBoundingClientRect(), p = document.querySelector(".tkprev").getBoundingClientRect(), l = document.querySelector(".tkline").getBoundingClientRect(), o = document.querySelector(".tkopts").getBoundingClientRect(); return { top: Math.round(p.height ? p.top : l.top), line: Math.round(l.height), opts: Math.round(o.height), bottom: Math.round(Math.max(l.bottom, o.bottom)), nx: Math.round(nx().getBoundingClientRect().top) }; }, [id, node, +n]);
+  console.log(a, JSON.stringify(r)); await pg.screenshot({ path: `${OUT}/${a.replace(/:/g, "-")}.png` }); }
+console.log(errs.join("\n") || "no errors"); await b.close();

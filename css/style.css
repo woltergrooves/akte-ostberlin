@@ -906,8 +906,12 @@ body:has(.modal.k-talk.open) #labels,body:has(.modal.k-talk.open) #coach{visibil
 .tkline.small{font-size:24px}
 .tkline.f-mono{font:400 27px/1.1 var(--mono);text-shadow:2px 2px 0 #000}
 .tkline.f-type{font:700 24px/1.2 "Courier New",monospace}
+.tkline.long{font-size:24px;line-height:1.18}.tkline.xlong{font-size:21px;line-height:1.22}.tkline.small.long{font-size:22px}.tkline.small.xlong{font-size:20px}
+.tkline.f-mono.long{font-size:23px;line-height:1.14}.tkline.f-mono.xlong{font-size:21px;line-height:1.16}
+.tkline.f-type.long{font-size:20px}.tkline.f-type.xlong{font-size:18px}
+.tkprev{font:400 14px/1.3 var(--body);color:#a39c86;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tkprev:empty{display:none}
 .tkline.t-whisper{font-size:21px;opacity:.82}
-.tkline.t-cut{font-size:33px}
+.tkline.t-cut{font-size:33px}.tkline.t-cut.long{font-size:26px}.tkline.t-cut.xlong{font-size:22px}
 .tkline.mo-restless i.v{animation:tkjit .5s steps(2) var(--d) infinite}
 .tkline.t-shake i.v{animation:tkshk .18s steps(2) var(--d) infinite}
 .tkline.mo-sway i.v{animation:tksway 2.8s ease-in-out var(--d) infinite}

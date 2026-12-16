@@ -40,7 +40,9 @@ Stasi-simulator in de browser (iPhone eerst). Jij bent MfS-officier in de Kreisd
 
 ## Regels voor tekst
 - Toon, vertel niet. Eén concreet ding per scène. **Humor komt uit het systeem, nooit uit de slachtoffers.** Ernst zonder melodrama. Wat níet gezegd wordt, telt. Echte slachtoffers alleen als nieuws of herinnering, zonder grap en zonder keuze over hun lot.
-- Gesprekken: regels ≤ 90 tekens, een gesprek duurt 1–3 minuten, opties ≤ 5 woorden met het werkwoord voorop.
+- **Gesprekken moeten in één keer te volgen zijn (wens Sam, 16 dec 2026).** Schrijf hele, gewone zinnen met een onderwerp en een werkwoord, zoals mensen praten. Een zin heeft meestal 7–18 woorden. Losse brokjes van twee of drie woorden alleen als antwoord (‘Yes, Herr Leutnant.’) of één keer als klap, nooit drie op een rij.
+- Zeg wie en wat: ‘my friend Gerd’, niet alleen ‘he’; noem bij binnenkomst wie iemand is en waar je bent. Eén gedachte per regel. Een grap of hint mag nooit het enige zijn waar de betekenis in zit: de lezer moet ook zonder voorkennis snappen wat er gebeurt en wat er op het spel staat.
+- Regels meestal 60–140 tekens, hoogstens ±170. Een gesprek duurt 1–3 minuten; opties ≤ 5 woorden met het werkwoord voorop, de uitgesproken zin (`say`) is een hele zin. Gerd en Pohl houden hun eigen stem, maar ook zij praten in zinnen.
 - **Elke keuze heeft gevolgen** (band, wat iemand weet, je dossier, welke scène volgt), en elke grote keuze komt in een latere Akte terug. Geen gratis goede optie en geen slechte zonder winst.
 - Werkwoorden: *Notieren* (wordt bewijs of spoor), *Nachfragen*, *Schweigen* (de klok loopt af), *Drohen* (kost Gewissen), *Lügen*, *Melden*.
 

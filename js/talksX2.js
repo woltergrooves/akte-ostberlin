@@ -12,36 +12,36 @@ export const TALKSX2 = {
   schere0: {
     cast: { im: { n: "Gertrud Wendland · GI „Schere“", fig: "fig_vrouw", key: 0xe8c8b0 } },
     ends: {
-      book:  { e: { xp: 3 }, flag: "schereBook", fx: S => lo(S, "wendland", 10), r: "She leaves the book with you until Tuesday. ‘Don't fold the pages. The customers can tell.’" },
-      typed: { e: { g: 1 }, flag: "schereTyped", fx: S => lo(S, "wendland", -6), r: "‘A typewriter,’ she says. ‘In a salon. People will think I've gone into the civil service.’" },
+      book:  { e: { xp: 3 }, flag: "schereBook", fx: S => lo(S, "wendland", 10), r: "She leaves the book with you until Tuesday. ‘Please don't fold the pages,’ she says. ‘My customers would notice.’" },
+      typed: { e: { g: 1 }, flag: "schereTyped", fx: S => lo(S, "wendland", -6), r: "‘You want me to have a typewriter in a hair salon?’ she says. ‘People will think that I've joined the civil service.’" },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "Frau Wendland arrives two minutes early. In her view that is the same as on time." },
-          { who: "nar", t: "She puts the salon's appointment book on the table. It smells of setting lotion." },
-          { who: "im", t: "Leutnant Grabe took his coffee black and his reports on Tuesdays. Are you a Tuesday?" },
-          { who: "im", t: "Red ink is a perm. Green is a cut. A small cross means they talked." },
-          { who: "nar", t: "Four crosses. One, on the eleventh: ‘to the sister, Spandau, before Sunday’." },
-          { who: "nar", t: "It is the twenty-second. The Sunday was the thirteenth." },
-          { who: "im", t: "I wrote it on the Friday. Leutnant Grabe collected on Tuesdays." },
+          { who: "nar", t: "This is Frau Wendland. She has her own hair salon, and she has been an informer for years. She arrives two minutes early, which she regards as being on time." },
+          { who: "nar", t: "She puts the salon's appointment book on the table in front of you. It smells of setting lotion." },
+          { who: "im", t: "The Leutnant before you was called Grabe. He drank his coffee black, and he came for my reports every Tuesday. Will you be coming on Tuesdays too?" },
+          { who: "im", t: "I'll explain how it works. Red ink is a perm and green ink is a haircut. If there's a small cross, it means that the customer talked." },
+          { who: "nar", t: "You find four crosses. Next to one of them, on the eleventh, she has written: ‘To her sister in Spandau, before Sunday’. Spandau is in the West." },
+          { who: "nar", t: "Today is the twenty-second. That Sunday was the thirteenth, when they closed the border. The customer has been gone for days." },
+          { who: "im", t: "I wrote that down on the Friday. But Leutnant Grabe only ever came to collect on Tuesdays." },
         ],
         opts: [
-          { t: "Take the book.", say: "I'll take the book as it is.", end: "book" },
-          { t: "Ask for typed reports.", say: "From now on, a typed report. Every week.", end: "typed" },
-          { v: "nachfragen", t: "Ask what she wants.", say: "What did Grabe promise you?", go: "want" },
+          { t: "Take the book.", say: "I'll take the book just as it is.", end: "book" },
+          { t: "Ask for typed reports.", say: "From now on I'd like a typed report from you every week.", end: "typed" },
+          { v: "nachfragen", t: "Ask what she wants.", say: "What did Leutnant Grabe promise you in return?", go: "want" },
         ],
       },
       want: {
         lines: [
-          { who: "im", t: "The salon stays mine. Three chairs, my name over the door. Not the PGH." },
-          { who: "im", t: "Since my husband went over in fifty-eight, the salon is all the family I keep." },
-          { who: "im", t: "Grabe wrote it down. Somewhere. Ask him." },
+          { who: "im", t: "That I can keep my salon. It's three chairs with my own name over the door. I don't want to be put into a cooperative." },
+          { who: "im", t: "My husband went over to the West in 1958. Since then the salon is all the family I've got." },
+          { who: "im", t: "Leutnant Grabe wrote that down somewhere. You'll have to ask him where." },
         ],
         opts: [
-          { t: "Take the book.", say: "Then we'll keep it as it was.", flag: "schereAsked", end: "book" },
-          { t: "Ask for typed reports.", say: "Typed reports. And I'll remember the chairs.", flag: "schereAsked", end: "typed" },
+          { t: "Take the book.", say: "Then we'll keep things the way they were.", flag: "schereAsked", end: "book" },
+          { t: "Ask for typed reports.", say: "I need typed reports. But I won't forget about your three chairs.", flag: "schereAsked", end: "typed" },
         ],
       },
     },
@@ -50,45 +50,45 @@ export const TALKSX2 = {
   schere1: {
     cast: { im: { n: "Gertrud Wendland · GI „Schere“", fig: "fig_vrouw", key: 0xe8c8b0 } },
     ends: {
-      name:  { e: { g: 2, c: -3 }, flag: "schereName", fx: S => { lo(S, "wendland", -15); fe(S, "wendland", 10); }, r: "She writes the name on the back of a price list. She leaves her umbrella behind." },
-      kept:  { e: { c: 2, g: -1 }, flag: "schereKept", fx: S => lo(S, "wendland", 12), r: "Kessler asks about the gap in the copy you made. ‘Two washes,’ you say. He writes that down." },
-      melden: { e: { g: 3, c: -4 }, flag: "schereMeld", fx: S => { lo(S, "wendland", -20); fe(S, "wendland", 25); }, r: "Kessler reads your note. ‘Nail scissors. Clever woman.’ It is a warning to you." },
+      name:  { e: { g: 2, c: -3 }, flag: "schereName", fx: S => { lo(S, "wendland", -15); fe(S, "wendland", 10); }, r: "She writes the name on the back of a price list and gives it to you. She is in such a hurry to leave that she forgets her umbrella." },
+      kept:  { e: { c: 2, g: -1 }, flag: "schereKept", fx: S => lo(S, "wendland", 12), r: "Kessler asks you why there is a gap in your copy of the book. ‘It was only two washes,’ you tell him. He writes that down." },
+      melden: { e: { g: 3, c: -4 }, flag: "schereMeld", fx: S => { lo(S, "wendland", -20); fe(S, "wendland", 25); }, r: "Kessler reads your note. ‘She used nail scissors. That's a clever woman,’ he says. It sounds like praise, but he means it as a warning to you." },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "Frau Wendland keeps her coat on. The book, again. Three crosses." },
-          { who: "im", t: "Since the boy at Zimmerstraße, nobody talks under the dryer. They just read." },
-          { who: "nar", t: "A page is missing, the eighth to the tenth. Nail scissors, close to the spine." },
-          { who: "im", t: "Nothing of interest on that page. Two washes and a set." },
+          { who: "nar", t: "Frau Wendland has brought you the appointment book again, but she keeps her coat on. There are only three crosses in it this time." },
+          { who: "im", t: "Since that boy was shot in Zimmerstraße, nobody talks to me under the dryer any more. They only read their magazines." },
+          { who: "nar", t: "One page is missing, from the eighth to the tenth. Somebody has cut it out with nail scissors, very close to the spine." },
+          { who: "im", t: "There was nothing interesting on that page. It was only two washes and a set." },
         ],
         clock: 14, silent: "quiet",
         opts: [
-          { v: "nachfragen", t: "Ask about the page.", say: "Who was on the missing page?", go: "page" },
-          { t: "Let it go.", say: "Two washes and a set. Fine.", end: "kept" },
-          { v: "melden", t: "Report the cut page.", say: "I'll have to put the page in my report.", end: "melden" },
+          { v: "nachfragen", t: "Ask about the page.", say: "Who was on the page that you cut out?", go: "page" },
+          { t: "Let it go.", say: "If it was only two washes and a set, then that's fine.", end: "kept" },
+          { v: "melden", t: "Report the cut page.", say: "I'll have to mention the missing page in my report.", end: "melden" },
         ],
       },
       quiet: {
         lines: [
-          { who: "nar", t: "You say nothing. She folds her gloves, then unfolds them." },
-          { who: "im", t: "A girl. Her mother has had a set on Fridays since 1948.", tone: "whisper" },
+          { who: "nar", t: "You say nothing and wait. She folds her gloves, and then she unfolds them again." },
+          { who: "im", t: "All right. It was a girl. Her mother has been coming to me every Friday since 1948.", tone: "whisper" },
         ], go: "page2",
       },
       page: {
         lines: [
-          { who: "im", t: "A girl. Her mother has had a set on Fridays since 1948." },
+          { who: "im", t: "It was a girl. Her mother has been coming to me every Friday since 1948." },
         ], go: "page2",
       },
       page2: {
         lines: [
-          { who: "im", t: "Her young man is at the border. He told her they left the boy lying there nearly an hour." },
-          { who: "im", t: "She told me under the dryer. Crying. I'm not giving you a girl for crying." },
+          { who: "im", t: "Her young man is a guard at the border. He told her that they left that boy lying there for almost an hour." },
+          { who: "im", t: "She told me about it under the dryer, and she was crying. I'm not going to report a girl to you because she cried." },
         ],
         opts: [
-          { v: "notieren", t: "Take the name.", say: "I need the name of the young man.", end: "name" },
-          { t: "Leave the page.", say: "Keep your page.", end: "kept" },
+          { v: "notieren", t: "Take the name.", say: "I need to know the name of the young man.", end: "name" },
+          { t: "Leave the page.", say: "Then keep your page, Frau Wendland.", end: "kept" },
         ],
       },
     },
@@ -97,25 +97,25 @@ export const TALKSX2 = {
   schere2: {
     cast: { im: { n: "Gertrud Wendland · GI „Schere“", fig: "fig_vrouw", key: 0xe8c8b0 } },
     ends: {
-      promise: { e: { g: -2 }, flag: "scherePromise", fx: S => lo(S, "wendland", 20), r: "You ring the Rat. The man there owes Kessler a favour. Kessler notices." },
-      no:      { e: { c: -1 }, flag: "schereNo", fx: S => lo(S, "wendland", -25), r: "‘Then whose department is it?’ she says. ‘You had all my Tuesdays.’" },
-      lie:     { e: { c: -2 }, flag: "schereLie", fx: S => lo(S, "wendland", 8), r: "She thanks you. You make no call. The next letter comes in a thinner envelope." },
+      promise: { e: { g: -2 }, flag: "scherePromise", fx: S => lo(S, "wendland", 20), r: "You telephone the district council. The man there owes Kessler a favour, so he agrees. Kessler finds out that you used it." },
+      no:      { e: { c: -1 }, flag: "schereNo", fx: S => lo(S, "wendland", -25), r: "‘Then whose department is it?’ she says. ‘I gave your people every Tuesday I had.’" },
+      lie:     { e: { c: -2 }, flag: "schereLie", fx: S => lo(S, "wendland", 8), r: "She thanks you warmly. You never make the telephone call. The next letter she gets from the council comes in a thinner envelope." },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "No book tonight. A letter, on Rat des Stadtbezirks paper, folded into four." },
-          { who: "im", t: "The PGH ‘Modische Linie’ would welcome my three chairs. And my two driers." },
-          { who: "im", t: "Welcome. As if the chairs had applied." },
-          { who: "im", if: S => fl(S, "schereName"), t: "I gave you the girl's young man. He was sent north, to a punishment unit. I gave you that." },
-          { who: "im", if: S => fl(S, "schereKept") && !fl(S, "schereName"), t: "You let me keep a page once. I'm asking for the rest of the book." },
-          { who: "im", t: "Five years of crosses. Grabe said the salon stays mine. Say it as well." },
+          { who: "nar", t: "Frau Wendland hasn't brought the book tonight. She has brought a letter from the district council, folded into four." },
+          { who: "im", t: "They write that the hairdressers' cooperative, ‘Modische Linie’, would be pleased to welcome my three chairs and my two dryers." },
+          { who: "im", t: "They would be pleased to welcome them! As if my chairs had sent in an application." },
+          { who: "im", if: S => fl(S, "schereName"), t: "I gave you the name of that girl's young man. They've sent him to a punishment unit up north. I did that for you." },
+          { who: "im", if: S => fl(S, "schereKept") && !fl(S, "schereName"), t: "You once let me keep a page. Now I'm asking you to let me keep the rest of the book." },
+          { who: "im", t: "I've been putting crosses in that book for five years. Grabe promised me that the salon would stay mine. I want to hear it from you as well." },
         ],
         opts: [
-          { t: "Promise the salon.", say: "Your salon stays yours. I'll see to it.", end: "promise" },
-          { t: "Say it's not yours.", say: "Craft cooperatives are not my department.", end: "no" },
-          { v: "luegen", t: "Promise, then forget.", say: "I'll speak to them. Leave it with me.", end: "lie" },
+          { t: "Promise the salon.", say: "The salon stays yours, Frau Wendland. I'll see to it.", end: "promise" },
+          { t: "Say it's not yours.", say: "I'm sorry, but craft cooperatives are not my department.", end: "no" },
+          { v: "luegen", t: "Promise, then forget.", say: "I'll speak to them about it. You can leave it to me.", end: "lie" },
         ],
       },
     },
