@@ -8,6 +8,7 @@ import { S, esc, save, turn } from "./state.js";
 import { applyE, openEvent } from "./rules.js";
 import { closeModal, closeSheet, confirmEnd, flash, modal, refresh, toast } from "./ui.js";
 import { sfx } from "./audio.js";
+import { dayCard } from "./daycard.js";
 
 const PARTS = ["morning", "day", "evening", "night"];
 const PART_L = { morning: "Morning", day: "Day", evening: "Evening", night: "Night" };
@@ -144,13 +145,21 @@ function stepTime(st, team) {
   if (st.k === "night") return spendNight();
   dutyCheck(); spendTime(st.time ?? 1);
 }
+// de overgang naar een andere dag: scheurkalender, met wat je vandaag al mag weten
+const WDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const leafOf = dy => { const dt = dateOf(dy.d); return { wd: WDL[dt.getDay()], n: dt.getDate(), mon: `${MONL[dt.getMonth()]} ${dt.getFullYear()}`, red: dt.getDay() === 0 }; };
+function showDay(from, to) {
+  const gap = Math.round((dateOf(to.d) - dateOf(from.d)) / 864e5), w = whyOf(to);
+  dayCard(leafOf(from), leafOf(to), gap > 1 ? `${gap} days later` : "The next day", [w === "An appointment" ? "You have an appointment today." : w ? `${w}.` : to.free ? "A free day." : "A working day.", S.day.tired ? "You slept through the morning." : ""]);
+}
 function nextDay(tired) {
   if (S.day.i >= S.days.length - 1) { S.day.over = true; S.day.part = "night"; return; }
+  const was = today();
   S.day.i++; S.day.act = false; S.day.duty = false;
   const dy = today();
   S.day.tired = !!tired && !dy.free;
   S.day.part = S.day.tired ? "day" : "morning";
-  toast(`<b>${esc(dayLabel(dy))}</b>${whyOf(dy) ? ` · ${esc(whyOf(dy))}` : dy.free ? " · a free day" : ""}${S.day.tired ? "<br>You slept through the morning." : ""}`);
+  showDay(was, dy);
 }
 // X1c: een Vorgang met een vaste datum: de dag springt erheen (wat ertussen ligt, gaat voorbij)
 function jumpTo(on, part) {
@@ -163,8 +172,8 @@ function jumpTo(on, part) {
 }
 function questJump(d) {
   if (!d || !d.on || !clockOn()) return;
-  const n = jumpTo(d.on, d.part);
-  if (n) toast(`<b>${esc(clockLabel())}</b>${n > 1 ? "<br>" : ""}${n > 1 ? `${n - 1} day${n > 2 ? "s" : ""} pass${n > 2 ? "" : "es"} without you.` : ""}`);
+  const was = today(); jumpTo(d.on, d.part);
+  if (today() !== was) showDay(was, today());
 }
 // datum voor in de Dienstbuch-regel van een Vorgang
 function onLabel(d) { if (!d || !d.on) return ""; return `${dayLabel({ d: d.on })} · ${PART_L[d.part || "morning"]}`; }

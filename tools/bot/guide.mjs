@@ -17,7 +17,7 @@ for (let i = 0; i < N && Date.now() - T0 < MAX; i++) { steps++;
     const pop = document.querySelector("#popup"); const p = pop && pop.classList.contains("on") ? pop.innerText.replace(/\n+/g, " | ") : "";
     if (m.classList.contains("open")) { see("venster", m.innerText); const c = m.querySelector(".tko,.ch,#nx,.next"); if (c) { c.click(); if (c.id === "nx" && m.classList.contains("k-talk")) c.click(); } return { m: 1, out, p }; }
     A.refresh(); const g = A.guideTop(), c = document.querySelector("#coach");
-    see("strook", c.innerText); see("knop", document.querySelector("#navEnd").innerText);
+    see("strook", c.innerText); const C = await import("./js/clock.js"), nd = S.day && S.days[S.day.i + 1]; if (nd && c.textContent.includes(C.dayLabel(nd))) out.push("strook noemt de volgende dag: " + c.textContent.slice(0, 80)); if (g && g.kind === "quest" && E.notYet(Q.qDef(g.id))) out.push("strook toont latere opdracht " + g.id); see("knop", document.querySelector("#navEnd").innerText);
     if (g && c.querySelector(".cgo") && !c.textContent.replace(/\s+/g, "").toLowerCase().includes((g.text.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, "").toLowerCase()).slice(0, 25))) out.push("strook loopt achter: " + c.textContent.slice(0, 60) + " ≠ " + g.text.replace(/<[^>]+>/g, " ").slice(0, 60));
     const pl = E.trackedPlace(), st = g && g.kind === "quest" ? E.stAt(E.qStepOf(g.id)) : null;
     if (!!pl !== !!st || (pl && Q.PLACES[st] !== pl)) out.push("baken wijkt af van de strook");

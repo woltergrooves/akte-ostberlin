@@ -45,6 +45,7 @@ function renderHud() {
   const run = S.seed + ":" + civ + ":" + S.ch; if (hudRun !== run) { hudRun = run; lastHud = {}; }
   meters.forEach(([, , k]) => { const d = now[k] - lastHud[k]; if (!d) return; const e = $(`#hud .stat.${k}`); if (!e || !isFinite(d)) return; e.classList.add(d > 0 ? "pulseUp" : "pulseDown"); e.insertAdjacentHTML("beforeend", `<span class="dl${(k === "sd") === (d > 0) ? " bad" : ""}">${d > 0 ? "+" : "−"}${Math.abs(d)}</span>`); });
   ["mk", "res", "ims"].forEach(k => { if (lastHud[k] !== undefined && lastHud[k] !== now[k]) { const e = $(`#hud [data-k=${k}]`); if (e) e.classList.add("bump"); } });
+  now.part = pt; if (pt && lastHud.part && lastHud.part !== pt) { const e = $("#hud .date i"); if (e) e.classList.add("bump"); }
   lastHud = now;
   const h = $("#hud").getBoundingClientRect().height; if (h) document.documentElement.style.setProperty("--hudH", Math.round(h) + "px");
 }

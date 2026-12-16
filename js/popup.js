@@ -4,6 +4,7 @@
 // Eigen vorm: een dossierkaart die binnenschuift, met een stempel die erop neerkomt. Blokkeert niets; tikken = sluiten (of openen).
 // popup({ k, kicker, title, sub, stamp, go })   k = im | lost | quest | done | clue | skill | medal
 import { sfx } from "./audio.js";
+import { dayCardBusy } from "./daycard.js";
 import { S, esc, world } from "./state.js";
 
 const ICON = {
@@ -20,7 +21,7 @@ const q = []; let cur = null, hideT = 0;
 
 const el = () => { let e = document.getElementById("popup"); if (!e) { e = document.createElement("div"); e.id = "popup"; e.setAttribute("role", "status"); document.body.appendChild(e); } return e; };
 const has = (id, c = "open") => { const e = document.getElementById(id); return !!e && e.classList.contains(c); };
-const busy = () => !S || has("modal") || has("title") || has("kader") || has("toast", "show") || has("flash", "show") || document.hidden || document.body.classList.contains("ops") || document.body.classList.contains("film") || (world && world.inFilm && world.inFilm());
+const busy = () => !S || dayCardBusy() || has("modal") || has("title") || has("kader") || has("toast", "show") || has("flash", "show") || document.hidden || document.body.classList.contains("ops") || document.body.classList.contains("film") || (world && world.inFilm && world.inFilm());
 
 export function popup(o) {
   if (!S || !o || !o.title) return;

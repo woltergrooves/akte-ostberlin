@@ -1034,3 +1034,25 @@ body.sheet-open #coach{top:calc(var(--hudH,130px) + 4px)}
 @keyframes puBar{to{transform:scaleX(0)}}
 #popup.pk-lost{--pc:#c23a2a} #popup.pk-done,#popup.pk-skill{--pc:#7fae4c} #popup.pk-clue{--pc:#7fa3c8}
 @media (prefers-reduced-motion:reduce){#popup .pcard,#popup.on .pcard,#popup.on .pic,#popup.on .pst,#coach.swap .ct,#hud .mk .bump{animation:none;transform:none}#hud .dl{animation-duration:1.7s;animation-timing-function:steps(1)}}
+
+/* ===================== Dagovergang (daycard.js) ===================== */
+#daycard{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:#0b0c09;cursor:pointer;perspective:900px}
+#daycard.on{display:grid;animation:dcIn .18s ease-out}
+#daycard.out{opacity:0;transition:opacity .3s}
+@keyframes dcIn{0%{opacity:0}}
+#daycard .dcw{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px}
+#daycard .pad{position:relative;width:184px;height:224px;background:#2b2820;box-shadow:7px 7px 0 rgba(0,0,0,.6);border-top:14px solid #5d2018;margin-bottom:26px}
+#daycard .leaf{position:absolute;inset:0;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 8px 14px}
+#daycard .leaf i{font:500 17px/1 var(--head);letter-spacing:2px;text-transform:uppercase;font-style:normal;color:#7a2018}
+#daycard .leaf b{font:700 116px/.95 var(--head)}
+#daycard .leaf span{font:500 19px/1 var(--head);letter-spacing:2px;text-transform:uppercase}
+#daycard .leaf.red b,#daycard .leaf.red span{color:var(--red)}
+#daycard .old{transform-origin:12% 0;animation:dcTear .75s .45s cubic-bezier(.5,0,.9,.6) forwards}
+@keyframes dcTear{0%{transform:none}30%{transform:rotateX(28deg) rotate(3deg)}100%{transform:translate(70px,120vh) rotate(38deg);opacity:.9}}
+#daycard h2{font:700 25px/1.15 var(--head);letter-spacing:1px;color:var(--paper);margin:0 0 8px;animation:dcTxt .35s .95s ease-out backwards}
+#daycard p{font:400 18px/1.3 var(--mono);color:#c9c3a6;margin:0 0 4px;max-width:320px;animation:dcTxt .35s 1.1s ease-out backwards}
+@keyframes dcTxt{0%{opacity:0;transform:translateY(8px)}}
+#hud .date i.bump{animation:ptBump .9s ease-out}
+@keyframes ptBump{0%{background:var(--amber);color:#14170f}60%{background:var(--amber);color:#14170f}}
+@media (prefers-reduced-motion:reduce){#daycard .old{animation:dcGone .01s .5s forwards}#daycard h2,#daycard p,#hud .date i.bump{animation:none}}
+@keyframes dcGone{to{opacity:0}}

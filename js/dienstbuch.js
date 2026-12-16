@@ -10,7 +10,7 @@ import { netBadge, netView, planItems, planRowTreff } from "./net.js";
 import { vlOf } from "./vorlauf.js";
 import { calendarView, cartotheek, caseView, familyView, inboxView, molView, openKader } from "./kartei.js";
 import { walkThere, wayP } from "./map.js";
-import { PARTS, PART_L, clockOn, dayLabel, endDay, famL, onLabel, questJump, spendTime, today, whyOf } from "./clock.js";
+import { PARTS, PART_L, clockOn, dayLabel, endDay, famL, onLabel, questJump, spendTime, today } from "./clock.js";
 import { SPOTS, spotOpen } from "./spots.js";
 import { follow, mainPending, notYet, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
@@ -314,8 +314,8 @@ function guideTop() {
     if (tid) return questStep(tid);
     if (n && n.later) return { kind: "wait", id: n.it.id, text: strip(LATER_L[n.later] || "Later", "An appointment", `Nothing more until then. Tap to go on to ${n.later === "night" ? "the night" : `the ${n.later === "day" ? "afternoon" : n.later}`}.`), go: n.go };
     if (n) return { kind: "free", text: strip(PART_L[n.part], n.t, esc(n.s)), go: n.go };
-    const nx = S.days[S.day.i + 1], w = nx && whyOf(nx);
-    return nx ? { kind: "end", text: strip("Today is done", "", `Next: ${esc(dayLabel(nx))}${w ? ` · ${esc(w)}` : ""}. Tap to end the day.`), go: () => endDay(), target: "#navEnd" }
+    // alleen vandaag: nooit iets van een volgende dag in de strook (wens Sam), dat leest als een opdracht voor nu
+    return S.days[S.day.i + 1] ? { kind: "end", text: strip("Today is done", "", "Nothing left to do today. Tap to end the day."), go: () => endDay(), target: "#navEnd" }
       : { kind: "end", text: strip("Last day", "", "Nothing more this month. Tap to end it."), go: () => endDay(), target: "#navEnd" };
   }
   const tid = S.track && qStepOf(S.track) ? S.track : (mainPending() || {}).id;
