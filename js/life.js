@@ -14,7 +14,7 @@ const has = (p, t) => p.traits.includes(t);
 export function makeRoutine(p, r, partner) {
   const home = p.home, work = p.work && BUILDINGS.some(b => b.id === p.work) ? p.work : null;
   const day = { morning: work || (r() < 0.6 ? "konsum" : home), day: work || home, dusk: home, night: home };
-  if (!work && p.work === "uni") { day.morning = "street"; day.day = "street"; }   // Humboldt-Uni ligt buiten de wijk
+  if (!work && (p.work === "uni" || p.work === "alex")) { day.morning = "street"; day.day = "street"; }   // Humboldt-Uni ligt buiten de wijk
   // avonden: wat iemand is, bepaalt waar je hem vindt
   const ev = [];
   if (has(p, "drank")) ev.push("cafe", "cafe");

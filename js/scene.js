@@ -41,6 +41,7 @@ export function stage(sc, fn) {
       enterInterior(sc.ix, sc.bid || null, sc.op ? { op: sc.op } : null); return later(fn);
     }
     const pl = PLACES[sc]; if (!pl) return fn();
+    if (world.place && world.place()) world.setPlace(null);   // X4
     const P = world._pl(), near = world.getMode() === "district" && Math.hypot(P.x - pl.x, P.z - pl.z) < 6;
     if (near) return fn();
     setMode("district"); if (world.setWalking) world.setWalking(true);

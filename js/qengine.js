@@ -255,6 +255,7 @@ function opsFor(kind, find) {
   if (!ops3D() || !hasOp(kind, find) || !world || !world.opsCtx) return null;
   if (S && S.flags) S.flags._wijkHint = true;   // geen uitleg-toast over de HUD heen
   if (world.getMode() !== "district") setMode("district");
+  if (world.place && world.place()) world.setPlace(null);   // X4: missies spelen in de wijk
   world.setWalking(true);
   return OPS || (OPS = createOps(world.opsCtx()));
 }

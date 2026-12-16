@@ -84,14 +84,22 @@ function restOf(root) {
   BONES.forEach(n => { const b = root.getObjectByName(n); if (b) rest[n] = b.quaternion.clone(); });
   return rest;
 }
-function buildClips(rest) {
+// X4: bij de vrouwenfiguren (fig_vrouw, fig_burgeres) staan de assen van de benen een kwartslag anders: AZ/AX zwaaiden opzij.
+// Per beenbot de lokale as bepalen die echt naar voren draait; wijkt die af van AZ/AX, dan gebruikt de clip die.
+function legAxes(root) {
+  const out = {}, inv = new THREE.Quaternion(), q = new THREE.Quaternion(); root.updateMatrixWorld(true); root.getWorldQuaternion(inv).invert();
+  [["UpperLegL", -1, AZ], ["UpperLegR", 1, AZ], ["LowerLegL", 1, AX], ["LowerLegR", 1, AX]].forEach(([n, sg, std]) => { const b = root.getObjectByName(n); if (!b) return;
+    const a = new THREE.Vector3(sg, 0, 0).applyQuaternion(b.getWorldQuaternion(q).premultiply(inv).invert()).normalize(); if (a.dot(std) < 0.8) out[n] = { std, a }; });
+  return out;
+}
+function buildClips(rest, legs = {}) {
   const clips = {};
   Object.entries(POSES).forEach(([name, P]) => {
     const steps = name === "idle" ? 16 : 12; const times = []; const vals = {};
     for (let i = 0; i <= steps; i++) {
       const ph = i / steps; times.push(ph * P.dur); const pose = P.pose(ph % 1);
       Object.keys(rest).forEach(bn => {
-        const q = rest[bn].clone(); (pose[bn] || []).forEach(([ax, a]) => q.multiply(qa.setFromAxisAngle(ax, a)));
+        const q = rest[bn].clone(); (pose[bn] || []).forEach(([ax, a]) => q.multiply(qa.setFromAxisAngle(legs[bn] && legs[bn].std === ax ? legs[bn].a : ax, a)));
         (vals[bn] || (vals[bn] = [])).push(q.x, q.y, q.z, q.w);
       });
     }
@@ -104,7 +112,7 @@ function buildClips(rest) {
 // Koppel een mixer aan een figuur (de skinned kopie van instance()). kind = figuursoort (cache-sleutel)
 export function animate(root, kind) {
   let clips = cache.get(kind);
-  if (!clips) { clips = buildClips(restOf(root)); cache.set(kind, clips); }
+  if (!clips) { clips = buildClips(restOf(root), legAxes(root)); cache.set(kind, clips); }
   const mixer = new THREE.AnimationMixer(root);
   const acts = {}; Object.keys(clips).forEach(n => { acts[n] = mixer.clipAction(clips[n]); });
   const A = { mixer, acts, cur: null,

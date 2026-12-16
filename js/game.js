@@ -5,6 +5,8 @@
 // kartei.js (kartotheek, inbox, Kaderakte) · wijk.js (wijk, verhoor) · interior.js (binnenruimtes, Treff, kantoor) · map.js (vrije tijd, stadsplan, minikaart)
 import { castCard, onDoor } from "./residents.js";
 import { streetCard } from "./streetlife.js";
+import { ubahnTap } from "./ubahn.js";
+import { alexTap } from "./alexlife.js";
 import { STORY } from "./events.js";
 import { MOLE_STORY } from "./mole.js";
 import { createWorld } from "./world.js";
@@ -48,7 +50,7 @@ async function boot() {
       if (k === "prikbord") return sheet(pinboardView);
       if (k === "boek") return handbook("regels");
     },
-    onBuilding: id => { if (S && !S.over) { if (id === "c:street") streetCard(); else if (id.startsWith("c:")) castCard(id.slice(2)); else openBuilding(id); } },
+    onBuilding: id => { if (S && !S.over) { if (id.startsWith("c:") && (ubahnTap(id.slice(2)) || alexTap(id.slice(2)))) return; if (id === "c:street") streetCard(); else if (id.startsWith("c:")) castCard(id.slice(2)); else openBuilding(id); } },
     onDoor: i => onDoor(i),
     onEdge: () => { const n = Date.now(); if (n - edgeT < 20000) return; edgeT = n; toast("From here on it is another Kreisdienststelle's district. They are particular about that."); },   // W1b
     onInterior: k => onInterior(k),

@@ -241,6 +241,7 @@ export const WORKPLACES = {
   cafe: { name: "Café Mosaik", paper: "beer mats and till roll" },
   konsum: { name: "Kaufhalle", paper: "brown wrapping paper" },
   uni: { name: "Humboldt-Universität", paper: "thin lecture paper" },
+  alex: { name: "Department store, Alexanderplatz", paper: "printed wrapping paper from a department store" },   // X4b: gaat elke werkdag met de U-Bahn
 };
 
 export const TYPEWRITERS = [
@@ -287,6 +288,7 @@ const JOBS = {
   cafe: ["waitress","cook","barman","poet (unlicensed)","painter"],
   konsum: ["cashier","shelf stacker","store manager"],
   uni: ["philosophy student","biology student","teaching assistant"],
+  alex: ["sales assistant","window dresser","lift attendant"],
 };
 
 // Vaste verhaalpersonages (R1): naam, leeftijd, baan en karakter liggen vast.
@@ -371,7 +373,7 @@ export function generatePeople(seed) {
     return { ...p, traits: [...traits], core: undefined, pool: undefined };
   });
   const homes = ["kollwitz", "lychener", "greif", "greif", "dimi", "dimi"];
-  const works = ["kerk", "fabriek", "fabriek", "school", "kliniek", "cafe", "cafe", "konsum", "uni"];
+  const works = ["kerk", "fabriek", "fabriek", "school", "kliniek", "cafe", "cafe", "konsum", "uni", "alex"];
   const usedNames = new Set(people.map(p => p.fn + p.ln));
   const extraTraits = ["rias", "westfam", "kerk", "affaire", "schulden", "zwart", "drank", "kindstudie", "milieu", "vrede", "samizdat", "vlucht", "punk", "loyaal", "klager", "ausreise"];
   for (let i = 0; i < 22; i++) {

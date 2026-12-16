@@ -44,6 +44,8 @@ export const sfx = {
   bad() { tone(196, 0.18, { g: 0.08 }); tone(147, 0.25, { g: 0.08, at: 0.16 }); buzz([30, 40, 30]); },
   fanfare() { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.22, { type: "sawtooth", g: 0.05, at: i * 0.16 })); tone(1047, 0.6, { type: "sawtooth", g: 0.05, at: 0.66 }); },
   steam() { noise(0.6, { f: 6000, q: 0.3, g: 0.05, type: "highpass" }); },
+  // X4a: trein op de Hochbahn: gerommel dat aanzwelt, met de tik van de railvoegen
+  train(v = 1, d = 5) { noise(d, { f: 170, q: 0.5, g: 0.5 * v, type: "lowpass", decay: d }); for (let i = 0; i < d * 2.6; i++) { const at = i * 0.38; noise(0.05, { f: 700, q: 1.5, g: 0.10 * v, at }); noise(0.05, { f: 620, q: 1.5, g: 0.08 * v, at: at + 0.1 }); } },
   door() { noise(0.4, { f: 520, q: 4, g: 0.07, decay: 0.4 }); tone(150, 0.35, { type: "sawtooth", g: 0.012, slide: 1.5, at: 0.03 }); noise(0.06, { f: 900, g: 0.12, at: 0.0 }); },
   shutter() { noise(0.05, { f: 2000, g: 0.3 }); noise(0.05, { f: 1200, g: 0.25, at: 0.08 }); },
 };
