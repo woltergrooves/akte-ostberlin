@@ -38,6 +38,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-W1b` = in `main` (15 dec, LIVE, `main` e27e757, Vercel READY): W1b.
 - `fase-W1c` = in `main` (16 dec, LIVE, `main` e333cd8, Vercel READY): W1c.
 - `fase-D2`: D2a (Akte I) **LIVE** (16 dec, `main` 74ed622, Vercel READY). **D2b + D2c + U1** (hieronder) staan op `fase-D2`, NIET in `main`: wacht op akkoord Sam.
+- `fase-X4` = `fase-D2` + X4a + X4b (16 dec), NIET in `main`: wacht op akkoord Sam.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -363,6 +364,18 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Motor (`talk.js`, alle Aktes): de vorige regel blijft klein en grijs boven de naam staan; lange regels krijgen een kleinere letter (`long` > 80, `xlong` > 130 tekens); kortere pauze na een punt.
 - Test: `b1.mjs` alle drie paden Akte I (hoofd- en zijmissies), `night.mjs wait` (test hersteld, was stuk), `loose.mjs` CH=1, `look.mjs script:knoop:tikken` (schermafdruk + maten); geen fouten. Nog geen redacteur- of historicus-agent op de nieuwe teksten.
 
+## X4a + X4b · de U-Bahn en de Alexanderplatz (16 dec, branch `fase-X4`, NIET in `main`)
+- Gebouwd bovenop `fase-D2` (bevat dus ook D2b, D2c en U1). Live zetten = `fase-X4` ff-only in `main`, dan gaat alles tegelijk mee.
+- **`js/ubahn.js`** (X4a): twee treinen op de Hochbahn met vaste dienstregeling (`U.trains`, `tick`), vooroorlogse gele wagens tot 1978, daarna GI met nog een oude ertussen. Tik op de trap (`c:ubahn`) → kaart → *Go up to the platform* (gratis) of *Take the train* → op het perron (`platform`) wachten, *Get on* als de trein staat → `ride` (lijnbalk) → `arrive`. Stationsnamen per jaar (`stops`, `terminus`; 1992 Eberswalder Straße). 's Nachts en na de laatste dag geen rit.
+- **Kosten**: één dagdeel, afgerekend bij terugkomst (`S.trip = { k, act }`, `syncUbahn` via `syncCast` bij elke `refresh`), hoe je ook weggaat (trein, Office, District, End the day, een missie, herladen). Eén activiteit per uitstap. `S.alexN` telt per Akte. Geen saveversie nodig.
+- **`js/alex.js`** (3D): `buildAlex(ctx, { v, late62 })`, v 1 = 1961–62, 2, 3, 4 = 4-11-1989 (menigte van ±900 instanties, lorry, borden), 5 = 1992. Staat in dezelfde scène op x = 600. `facade()` heeft een eigen lichtkaart voor 's avonds.
+- **`js/alexlife.js`**: `SIGHTS[v]` (18 plekken, elk twee keuzes), `alexFolk` (bewoners die er werken, studeren of vrij zijn: iedereen met `placeAt` = `ubahn`), kaart *Watch* / *Say hello*. Nieuwe plek = `spot` in `alex.js` + blok in `SIGHTS`.
+- **`world.setPlace(p, at)`** (`world.js`): tweede plek in dezelfde scène: `{ id, b, y, camY, boxes, pts, tick, env, leave }`; `world.place()`. X4c/d kunnen dit hergebruiken. `opsFor`, `stage`, `walkThere`, `setMode`, `setWalking(false)` sluiten de plek zelf.
+- Nieuwe werkplek `alex` (warenhuis) in `data.js`: alleen in **nieuwe** saves. Op vrije dagen gaan bewoners soms naar de Alex; het dagplan stelt het ook voor (`tripRow`).
+- **Fout hersteld (hele spel)**: `fig_vrouw` en `fig_burgeres` zwaaiden hun benen opzij; `legAxes` in `anim.js` bepaalt nu de juiste as (lopen, rennen, zitten).
+- Redacteur + historicus verwerkt, bronnen in `BRONNEN.md` (repo).
+- Test: `ALL=1 node tools/bot/alex.mjs 1961-sep 1976-jul 1986-sep 1989-nov4 1992-mei` (*ALEX OK*, elke keuze). Ook `res.mjs` CH=2, `guide.mjs 8 1`, bot Akte I (2 beurten) en III (1 beurt): geen fouten. Niet getest: snelheid op een echte iPhone; bot Akte II.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
@@ -370,5 +383,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a + B5b LIVE**, **B5c + B5d LIVE**. B5 klaar.
 4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **X2a–c LIVE** (13 dec). **X2d LIVE** (13 dec, `main` 20be32e). X2 klaar.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
-5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a LIVE** (15 dec). **W1b LIVE** (15 dec). **W1c LIVE** (16 dec). **EERST D2 afmaken**: D2a LIVE, D2b + D2c + U1 gebouwd op `fase-D2`, wachten op akkoord Sam; **VOLGENDE: D2d** (1992 + netwerkteksten), dan **D3** (spanningsronde gesprekken). Daarna X4a (U-Bahn), X4b (Alexanderplatz). W1c was (zelf ontdekken: een gewoonte die niet klopt wordt een zijklus zonder opdracht; plus de schrijfronde met agents over de teksten van W1a/W1b), dan X4a (U-Bahn), X4b (Alexanderplatz).
-6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; Hochbahn zonder treinen; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a LIVE** (15 dec). **W1b LIVE** (15 dec). **W1c LIVE** (16 dec). **X4a + X4b gebouwd** (16 dec, op verzoek van Sam vóór D2d) op `fase-X4`, samen met D2b + D2c + U1: wacht op akkoord om live te gaan. **VOLGENDE: D2d** (1992 + vaste netwerkteksten in hele zinnen), dan **D3** (spanningsronde gesprekken), daarna X4c (Friedrichshain) en X4d (Pankow tot Bornholmer Straße).
+6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

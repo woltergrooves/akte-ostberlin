@@ -117,7 +117,7 @@ function arrive() {
   if (!AX || AX.key !== key) { if (AX) AX.dispose(); AX = buildAlex({ ...ctx, car: n => { const c = instance(ctx.M, n); if (!c) return null; c.scale.setScalar(0.5); c.traverse(q => { q.userData.noCol = true; }); return c; } }, o); }
   S.trip = { k: tripKey(), act: 0 }; S.alexN = (S.alexN || 0) + 1; placeFolk(AX); save();
   const [ux, uz] = AX.spot.ubahn; AX.g.visible = true;
-  world.setPlace({ id: "alex", b: [OX - 21, OX + 21.5, AX.v === 1 ? -11.4 : -11, 17], boxes: AX.boxes, at: [OX + ux, uz - 1.2, Math.PI], pitch: 0.1, pts: () => alexPts(AX), tick: AX.tick, env: AX.env, leave: () => { AX.g.visible = false; } });
+  world.setPlace({ id: "alex", b: [OX - 21, OX + 21.5, AX.v === 1 ? -11.4 : -11, 17], boxes: AX.boxes, at: [OX + ux, uz - 1.2, Math.PI], pitch: 0.1, pts: () => alexPts(AX), tick: AX.tick, env: AX.env, leave: () => { AX.g.visible = false; setTimeout(() => { if (S && S.trip && world.place() !== "alex") refresh(); }, 60); } });
   world.fade(0); refresh();
   toast(S.alexN === 1 ? "<b>Alexanderplatz.</b> You have until the end of this part of the day. The U-Bahn home leaves from the same stairs." : "<b>Alexanderplatz.</b>", 4200);
 }

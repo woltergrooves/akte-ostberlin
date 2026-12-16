@@ -33,3 +33,7 @@ Stap 5 van de volgorde (besluit Sam 8 dec). **Eerst W1, dan X4**: de bewoners, h
 - Gebouwd zoals gepland, plus kolen, Pioniers en vlaggen tellen. Details in `HANDOFF.md` → *W1b*.
 - Meedoen = een dagdeel en iets doen in 3D (vegen, sjouwen, duwen). Voorbijlopen is altijd gratis.
 - De trap naar station Dimitroffstraße staat er al; X4a laat de trein rijden en je instappen.
+
+## Stand X4a + X4b (16 dec)
+- Gebouwd zoals gepland, op `fase-X4`. Een uitstap kost één dagdeel, geen MP; rondkijken op het perron is gratis. Details in `claude/akte-handoff.md` → *X4a + X4b*.
+- X4c en X4d kunnen `world.setPlace` en het patroon van `alex.js`/`alexlife.js` hergebruiken.
