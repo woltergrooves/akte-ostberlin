@@ -15,7 +15,12 @@ Doel: het leven naast het werk, en het werk zelf als iets wat je met je handen d
 - **X3a · Post openstomen** ✓ (18 dec, Stelle 12): stoom, lijm, tijd, en wat je overschrijft.
 - **X3b · Banden uitwerken** ✓ (18 dec): luisteren, typen, wat je weglaat.
 - **X3c · Fotolab en vermomming** ✓ (18 dec): ontwikkelen in de donkere kamer; de cursus met pruik en snor.
-- Besloten (Sam, 18 dec): thuis eerst; een vakmanschap-klus kost een half dagdeel. Opzet: `W2-X3-OPZET.md`. **W2 + X3 klaar (18 dec). Volgende: fase 6b · X4e (tram, S-Bahn, Pankow, Weißensee).**
+- Besloten (Sam, 18 dec): thuis eerst; een vakmanschap-klus kost een half dagdeel. Opzet: `W2-X3-OPZET.md`. **W2 + X3 klaar (18 dec).**
+
+## Fase 6c · controle en redactie (uit de GPT-analyse, 18 dec; vóór fase 6b)
+- **Controlechat**: per mogelijke schrijver (Katrin, Kessler, Pohl, Gerd) een test van het mysterie (welke aanwijzingen altijd komen, welke je kunt missen, of je de schrijver dan nog kunt raden); een onzichtbare speeltijdteller per Akte en per soort activiteit; oude saves en de overgang tussen de Aktes; het bruiloftsjaar (tussenstuk zegt 1966, bruiloft is 1962). Plus de open punten van X3c/W2c: het fotolab ook voor je eigen foto's uit missies (en de foto's van 1962 met een aanwijzing over de schrijver), de Skatspelers zichtbaar terug in de wijk. *(1 chat)*
+- **Redactiechat**: redacteur en historicus over de dialogen van D2a–d, de epiloog eerst. *(1 chat)*
+- Daarna fase 6b.
 
 ## Fase 6b · X4e · de rest van de stad
 - **Tram en S-Bahn** als rit (zoals de U-Bahn), Pankow (Majakowskiring, Schloss Schönhausen, van buiten), Weißensee. *(1 chat)*
