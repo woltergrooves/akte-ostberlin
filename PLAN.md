@@ -6,6 +6,24 @@ Wat er nog moet gebeuren tot het spel af is, in de volgorde van de roadmap (besl
 - Speelbaar van 1961 tot 1992: drie Aktes en de epiloog, alle hoofdmomenten als gesprekken, zijmissies, IM-netwerk, dagen in de maand, een levende wijk, de U-Bahn naar de Alexanderplatz, de Karl-Marx-Allee en de Bornholmer Straße.
 - Geschatte speeltijd nu: ±10–12 uur. Doel: 20–30 uur zonder opvulling.
 
+## Parallel werken (Claude Max, 18 dec)
+Sam heeft Claude Max: meerdere chats tegelijk, elk op een eigen **spoor**. Een spoor = een reeks fases die vooral **eigen bestanden** raakt, zodat de sporen elkaar niet in de weg zitten. **Hoogstens drie sporen tegelijk.** De volgorde binnen een spoor blijft zoals hieronder.
+
+| Spoor | Wat (in volgorde) | Raakt vooral | Prompt |
+|---|---|---|---|
+| **A · Fundament** | 6c controlechat (mysterietest per schrijver, speeltijdteller, oude saves/overgangen, bruiloftsjaar, fotolab met eigen missiefoto's + foto's 1962, Skatspelers in de wijk, voorbijgangers aanspreekbaar + merkje) → kleine nazorg → Q8 techniek (PWA, oudere iPhones) | `clock.js`, `qengine.js`, `state.js`, `turn.js`, `ui.js`, `wijk.js`, `tools/bot/` | „Lees claude/akte-handoff.md. Spoor A: ga verder met de volgende fase van spoor A.“ |
+| **B · Verhaal** | 6c redactie (D2a–d, epiloog eerst) → D3 ronde 2 (`report62`, `turbine76`, `door89`) → X5 opzet + per Akte → W3 tien echte gevallen | `js/talks*.js`, gesprekstekst in `quest.js`/`events.js`, `*-WR.md`, `BRONNEN.md` | „Lees claude/akte-handoff.md. Spoor B: ga verder met de volgende fase van spoor B.“ |
+| **C · Stad** | 6b X4e (tram, S-Bahn, Pankow, Weißensee) → eigen Trabant → W5 West-Berlijn | nieuwe 3D-modules (`kit3d.js`, `ubahn.js`, `triplife.js`, nieuwe plekken), `map.js` | „Lees claude/akte-handoff.md. Spoor C: ga verder met de volgende fase van spoor C.“ |
+| **D · Media** (zodra A of B rust) | W6 tv, radio, krant, Kino | nieuwe modules (`media*.js`), kantoor/thuis-hotspots | „… Spoor D …“ |
+| **later, niet parallel** | G graphics (raakt `world.js` en alle 3D: pas als C stilligt), W4/L, Q9 balans als allerlaatste | alles | |
+
+**Regels voor elke chat (ook in `HANDOFF.md`):**
+1. Werk op een eigen branch `<spoor>-<fase>` (bijv. `A-6c`), vanaf de nieuwste `main`.
+2. Status van een spoor staat in **`SPOREN.md`** (één blok per spoor; schrijf alleen in je eigen blok). `HANDOFF.md` krijgt pas bij live-gaan één korte regel + verwijzing.
+3. Gedeelde bestanden (`rules.js` TALKS-lijst, `dienstbuch.js` dagplan, `sync.sh`, `css/style.css`, `BRONNEN.md`, `ROADMAP.md`): alleen toevoegen aan het eind van een blok, niets herschikken. Conflicten bij het samenvoegen: beide blokken houden.
+4. Live zetten: eerst `git fetch`, rebase op `origin/main`, tests opnieuw, dan `--ff-only` naar `main` — na akkoord Sam. Eén spoor tegelijk live zetten; Vercel READY controleren.
+5. `world.js` is van niemand: kleine haakjes mogen, grote wijzigingen alleen in spoor C (en later G).
+
 ## Fase 6 · W2 + X3 · je eigen leven en vakmanschap (volgende)
 Doel: het leven naast het werk, en het werk zelf als iets wat je met je handen doet.
 - **W2a · Thuis als 3D-scène** ✓ (18 dec): de flat in de Kollwitzstraße per Akte (moeder → Katrin → Katrin en Jens); eten aan tafel als kort gesprek; wat er op tafel staat zegt iets over de maand.
@@ -53,4 +71,5 @@ Doel: het leven naast het werk, en het werk zelf als iets wat je met je handen d
 - Test op een echte iPhone: snelheid van de Alex (900 figuren) en de nieuwe plekken.
 
 ## Totaal
+Met drie sporen tegelijk ±15–20 rondes in plaats van ±40 chats achter elkaar.
 ±40–45 chats tot een afgerond spel van 20–30 uur. Na fase 6 en 6b (±9 chats) is het „levensdeel“ af; na fase 7 de inhoud; daarna uiterlijk, breedte en balans.
