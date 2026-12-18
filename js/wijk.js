@@ -42,7 +42,7 @@ function walkerCard(i) {
   const talked = S.talked[p.id], er = S.errands.find(x => x.pid === p.id);
   modal(`<div class="kicker">On the street · ${esc(Bd(p.home).name)}</div><h1>${esc(p.name)}</h1><div class="who">${esc(p.job)}, ${p.age}</div><div class="result">${esc(mood)}</div>
     ${er ? `<p class="note">${esc(p.fn)} is still waiting for the favour you promised: ${esc(ERRANDS[er.k].t.toLowerCase())}.</p>` : ""}
-    <div class="choices"><button class="ch" id="talk" ${talked ? "disabled" : ""}><b>Talk to ${obj(p)}</b><span>${talked ? "Already spoke this turn." : S.rep.buurt < 20 ? "The district has turned cold on you. Hard going." : "Free. You choose how to play it."}</span></button>
+    <div class="choices"><button class="ch" id="talk" ${talked ? "disabled" : ""}><b>Talk to ${obj(p)}</b><span>${talked ? "Already spoke today." : S.rep.buurt < 20 ? "The district has turned cold on you. Hard going." : "Free. You choose how to play it."}</span></button>
     ${fol.why ? `<button class="ch" id="foot" ${fol.ok ? "" : "disabled"}><b>Follow ${obj(p)} on foot</b><span>${fol.why}</span></button>` : ""}
     ${S.civ ? "" : `<button class="ch" id="fol" ${S.mk < 1 ? "disabled" : ""}><b>Have ${obj(p)} observed</b><span>1 MP · colleagues do the walking</span></button>`}
     <button class="ch" id="fil"><b>Open the file</b><span>${p.pages} pages · ${completion(p)}% complete${er ? " · favour waiting" : ""}</span></button></div>`, m => {

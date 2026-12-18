@@ -68,7 +68,7 @@ function talkChance(p, skill, base = 40) { return pc(base + sk(skill) * 9 + (S.r
 function showPromo(next) {
   S.promo = 0; sfx.fanfare(); if (S.rank >= 3) medal("major"); save(); refresh();
   modal(`<div class="promo"><div class="epau"><i></i><i></i><i></i></div><div class="ptxt"><div class="dymo">Beförderung</div><b>${esc(rank().id)}</b><small>Kessler pins the new shoulder boards on you himself.</small></div></div>
-    <div class="result">‘Experience counts, comrade. They are talking about you at Normannenstraße.’\n\nFrom next turn: ${rank().mk} manpower, room for ${rank().ims} IMs and ${rank().bugs} bugging sets.</div><button class="next" id="nx">Continue</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); if (next) next(); }, { lock: true });
+    <div class="result">‘Experience counts, comrade. They are talking about you at Normannenstraße.’\n\nFrom next month: ${rank().mk} manpower a month, room for ${rank().ims} IMs and ${rank().bugs} bugging sets.</div><button class="next" id="nx">Continue</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); if (next) next(); }, { lock: true });
 }
 function invAdd(k, n = 1) { S.inv[k] = Math.max(0, (S.inv[k] || 0) + n); }
 function medal(id) { if (S && MEDALS[id] && !(S.service || []).some(x => x.k === "medal" && x.txt === MEDALS[id].t)) svc("medal", MEDALS[id].t); if (award(id)) { popup({ k: "medal", kicker: "Decoration", title: MEDALS[id].t, stamp: "Verliehen" }); } }

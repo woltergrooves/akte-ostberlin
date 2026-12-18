@@ -3,7 +3,7 @@ import { listByOthers } from "./list89.js";
 import { TURNS } from "./data.js";
 import { clue } from "./quest.js";
 const free = q => q.status === "vrij" || q.status === "zersetzt";
-// e: g=favour c=conscience o=unrest d=own file (suspicion) fam=family fu=rivalry Fuchs res=results mk=manpower next turn (negative = less)
+// e: g=favour c=conscience o=unrest d=own file (suspicion) fam=family fu=rivalry Fuchs res=results mk=manpower (negative = less: this month, the rest next month)
 
 export const STORY = {
   // ================ AKTE I · 1961–1962 ================
@@ -313,7 +313,7 @@ export const STORY = {
     id: "balaton", via: "gezin", title: "Lake Balaton", who: "Katrin, your wife",
     text: "‘My sister has got us a spot at a campsite on Lake Balaton. Two weeks, in August. Jens talks about nothing else. You're coming, aren't you?’",
     choices: [
-      { t: "Go on holiday", d: "2 less manpower next turn.", e: { fam: 18, g: -3, mk: -2 }, r: "In Hungary you see West German families in Mercedes cars. Jens stares at them. So do you, when nobody is looking." },
+      { t: "Go on holiday", d: "2 less manpower this month.", e: { fam: 18, g: -3, mk: -2 }, r: "In Hungary you see West German families in Mercedes cars. Jens stares at them. So do you, when nobody is looking." },
       { t: "Work comes first", d: "They go without you.", e: { fam: -12, g: 4 }, r: "Katrin says nothing. Jens sends a postcard addressed to ‘Mum and Dad’, but only Mum is in the picture." },
     ]
   }],
@@ -418,7 +418,7 @@ export const STORY = {
     id: "springsteen", via: "gezin", title: "Bruce in Weißensee", who: "Jens, 12",
     text: "On 19 July the FDJ is putting on a concert by an American rock star at the cycling track in Weißensee. Hundreds of thousands of people. Jens begs: ‘All the boys in my class are going! Come with me, please?’",
     choices: [
-      { t: "Go with Jens", d: "1 less manpower next turn.", e: { fam: 14, mk: -1 }, r: "In the crowd, 160,000 East Germans sing along to songs about freedom and driving away. Jens sits on your shoulders. For a moment you are not an officer." },
+      { t: "Go with Jens", d: "1 less manpower this month.", e: { fam: 14, mk: -1 }, r: "In the crowd, 160,000 East Germans sing along to songs about freedom and driving away. Jens sits on your shoulders. For a moment you are not an officer." },
       { t: "Work: lots of ‘elements’ there", d: "You walk around with a camera.", e: { g: 4, fam: -8 }, fx: (S, A) => A.people().filter(p => p.traits.includes("punk")).forEach(p => A.know(p.id, "punk")), r: "You photograph faces. In one of the photos, far away, is your own son." },
     ]
   }],

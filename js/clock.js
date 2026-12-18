@@ -167,7 +167,7 @@ function showDay(from, to) {
 function nextDay(tired) {
   if (S.day.i >= S.days.length - 1) { S.day.over = true; S.day.part = "night"; return; }
   const was = today();
-  S.day.i++; S.day.act = false; S.day.duty = false; S.day.half = false; S.day.paid = {};
+  S.day.i++; S.day.act = false; S.day.duty = false; S.day.half = false; S.day.paid = {}; S.home = false; S.talked = {};   // naar huis en praten: per dag
   const dy = today();
   S.day.tired = !!tired && !dy.free;
   S.day.part = S.day.tired ? "day" : "morning";

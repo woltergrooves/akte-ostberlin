@@ -166,7 +166,7 @@ function personView(el, p) {
   }
   if (free(p) && p.status === "vrij") {
     btn(hard, "warn", "Warn", 1, S.mk < 1, "Scare them. Less defiant.");
-    btn(hard, "verhoor", "Interrogate", 2, S.mk < 2 || p.pages < 10 || S.used["v" + p.id], S.used["v" + p.id] ? "Done this turn." : p.pages < 10 ? `Needs 10 pages (${p.pages}).` : "");
+    btn(hard, "verhoor", "Interrogate", 2, S.mk < 2 || p.pages < 10 || S.used["v" + p.id], S.used["v" + p.id] ? "Done this month." : p.pages < 10 ? `Needs 10 pages (${p.pages}).` : "");
     btn(hard, "arrest", "Arrest", 2, S.mk < 2 || !evidence(p), evidence(p) ? "" : `Evidence ${evScore(p)}/${EV_NEED}.`);
   }
   const levs = Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev);

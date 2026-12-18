@@ -233,7 +233,7 @@ function overtime(kind, back) {
   const opts = kind === "tape" ? { text: "we will see each other on Sunday the coffee was good the children are tired the stove is broken again", keys: rand([["Hungary", "form", "parcel"], ["Hamburg", "border", "lake"], ["leaflet", "stencil", "church"]]) } : kind === "letter" ? { to: rand(S.people.filter(p => free(p))).name, addr: "Berlin 1055" } : { seed: S.t * 7 + 3 };
   playMinigame(kind, mgUI, { ...opts, reward: "+1 manpower if you succeed" }, res => {
     if (res.ok) { S.mk++; save(); refresh(); }
-    modal(`<h1>${res.ok ? "Good work" : "Never mind"}</h1><div class="result">${res.ok ? "Kessler notices you stayed late. One more manpower this turn." : "Nobody noticed. Back to your desk."}</div><button class="next" id="nx">Continue</button>`, m => m.querySelector("#nx").onclick = () => back(), { lock: true });
+    modal(`<h1>${res.ok ? "Good work" : "Never mind"}</h1><div class="result">${res.ok ? "Kessler notices you stayed late. One more manpower this month." : "Nobody noticed. Back to your desk."}</div><button class="next" id="nx">Continue</button>`, m => m.querySelector("#nx").onclick = () => back(), { lock: true });
   });
 }
 const mgUI = { modal: (h, m, o) => modal(h, m, o), closeModal: () => closeModal(), sfx };

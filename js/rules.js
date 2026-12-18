@@ -14,6 +14,7 @@ import { auftragOpen, mainPending, monthReport, qRunAuto, questOnChoice } from "
 import { $, A, Bd, imCap, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
 import { interlude, mgUI, startTurn } from "./turn.js";
 import { talk } from "./talk.js";
+import { clockOn } from "./clock.js";
 import { listDesk } from "./list89.js";
 import { shredDesk } from "./shredder.js";
 import { sceneFor, stage } from "./scene.js";
@@ -81,7 +82,7 @@ function applyE(e) {
   const dd = (e.d || 0) > 0 ? Math.round(e.d * (1 - sk("geh") * 0.1)) : (e.d || 0);
   S.dossier = clamp(S.dossier + dd); S.gezin = clamp(S.gezin + (e.fam || 0)); S.fuchs = clamp(S.fuchs + (e.fu || 0));
   if (e.res) { S.res += e.res; S.resTotal += e.res; }
-  if (e.mk) S.mkNext += e.mk;
+  if (e.mk) { if (e.mk > 0) S.mk += e.mk; else { const now = Math.min(S.mk || 0, -e.mk); S.mk -= now; S.mkNext -= -e.mk - now; } }   // manpower: meteen, wat er niet meer is gaat van volgende maand af
   if (e.xp) gainXP(e.xp);
   if (e.bu) rep("buurt", e.bu); if (e.ki) rep("kerk", e.ki);
 }
@@ -208,7 +209,7 @@ const shredPicker = (mode, done) => shredDesk(mode, done);
 function nextPending() { const q = S.queue.find(q => ev(q).via === "telefoon"); if (q) world.setRinging(true); }
 
 // ---------- acties ----------
-function spend(n) { if (S.mk < n) { toast("Not enough manpower this turn."); return false; } S.mk -= n; return true; }
+function spend(n) { if (S.mk < n) { toast("Not enough manpower this month. It is topped up on the first of next month."); return false; } S.mk -= n; return true; }
 function after(msg, e) { applyE(e); save(); refresh(); if (checkOver()) return; rerender(); if (S.promo && !$("#modal").classList.contains("open")) { if (msg) flash(msg + chips(e)); return showPromo(); } if (msg) flash(msg + chips(e)); }
 
 const ACT = {
@@ -290,7 +291,7 @@ const ACT = {
     if (!spend(2)) return; S.bugs[bid] = S.t; deed("bug", bid);
     after(`<h1>Bugs ordered</h1><div class="result">You sign the form for Abteilung 26. Two days later a ‘plumber’ and a ‘chimney sweep’ visit ${esc(Bd(bid).name)}. From next turn the transcripts land on your desk.</div>`, { c: -1 });
   },
-  home() { if (S.home) return toast("You already went home early this turn."); if (!spend(1)) return; S.home = true; after(`<h1>Home early</h1><div class="result">${rand(["You eat at the table with Katrin and Jens. Nobody asks how your day was.", "Jens shows you his Russian homework. You help him with the cases.", "Katrin puts a record on. You dance in the kitchen, just for a moment."])}</div>`, { fam: 7, c: 1 }); },
+  home() { if (S.home) return toast("You already went home early today."); if (clockOn() && !["morning", "day"].includes(S.day.part)) return toast("It is evening already. Go home at the end of the day."); S.home = true; if (clockOn()) { S.day.part = "evening"; save(); } /* jijzelf gaat naar huis: dat kost de rest van de werkdag, geen manpower */ after(`<h1>Home early</h1><div class="result">${rand(S.ch === 1 ? ["Your mother has made potato soup. She doesn't ask why you are home before six, and you don't tell her.", "You carry the coal up from the cellar before it gets dark. Your mother watches from the window and says nothing."] : S.ch === 2 ? ["Katrin hands you the baby and sits down for the first time today. Jens falls asleep on your shoulder.", "You eat at the table with Katrin while it is still light. Nobody asks how your day was."] : ["You eat at the table with Katrin and Jens. Nobody asks how your day was.", "Jens shows you his Russian homework. You help him with the cases.", "Katrin puts a record on. You dance in the kitchen, just for a moment."])}</div>`, { fam: 7, c: 1 }); },
 };
 function recruitChance(p, how) { let c = how === "gunst" ? 0.2 + p.loyal / 180 - p.dis / 250 : 0.32 + (TRAITS[how].lev || 1) * 0.16 + p.fear / 250 - p.dis / 300; c += sk("ueb") * 0.04 + (p.owes ? 0.15 : 0) + (kompromat(p) ? 0.12 : 0) + (churchy(p) ? (S.rep.kerk - 50) / 500 : 0); return Math.max(0.05, Math.min(0.95, c)); }
 function bestLever(p) { return Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker").sort((a, b) => TRAITS[b].lev - TRAITS[a].lev)[0] || "gunst"; }

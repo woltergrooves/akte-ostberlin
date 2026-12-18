@@ -133,7 +133,7 @@ function familyView(el) {
       : (g >= 60 ? "Jens is learning to sit up. Katrin hums while she works. The flat smells of coal and milk." : g >= 35 ? "Katrin is tired. So are you. Jens cries at three every night, as if on a schedule." : "Katrin eats alone. Jens knows your voice better from the telephone.");
     el.innerHTML = `<div class="kicker">Family</div><h2>${ch === 1 ? `Mother, Thomas & ${esc(kt)}` : "Katrin & Jens"}</h2><div class="statline">${bar("Family", g, "sf")}</div><p class="who">${esc(k1)}</p>
      ${pend.map((q, i) => `<button class="row hot" data-q="${i}"><span class="rn"><b>${esc(ev(q).title)}</b><small>${esc(ev(q).who || "")}</small></span><span class="rp">!</span></button>`).join("")}
-     <div class="acts"><button class="act" id="home" ${S.home || S.mk < 1 ? "disabled" : ""}><b>${ch === 1 ? "Sunday dinner at your mother's" : "Go home early"}</b><span>1 MP · family +7${S.home ? " · already done" : ""}</span></button></div>${shortHTML()}`;
+     <div class="acts"><button class="act" id="home" ${S.home ? "disabled" : ""}><b>${ch === 1 ? "Sunday dinner at your mother's" : "Go home early"}</b><span>The rest of the working day · family +7${S.home ? " · already done" : ""}</span></button></div>${shortHTML()}`;
     el.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { b.disabled = true; openEvent(pend[+b.dataset.q]); });
     el.querySelector("#home").onclick = () => ACT.home(); bindShort(el);
     return;
@@ -141,7 +141,7 @@ function familyView(el) {
   const k = S.flags.alone ? "Katrin and Jens live in Rostock. The flat is quiet." : g >= 70 ? "Katrin laughs at your bad jokes again. Jens wants to do ‘something with computers’ when he grows up." : g >= 45 ? "It's quiet at home. Maybe too quiet." : g >= 25 ? "Katrin no longer asks what time you'll be home. Jens stays in his room." : "Katrin sleeps on the sofa. Or you do. It no longer matters who.";
   el.innerHTML = `<div class="kicker">Family</div><h2>Katrin & Jens</h2><div class="statline">${bar("Family", g, "sf")}</div><p class="who">${esc(k)}</p>
    ${pend.map((q, i) => `<button class="row hot" data-q="${i}"><span class="rn"><b>${esc(ev(q).title)}</b><small>${esc(ev(q).who || "")}</small></span><span class="rp">!</span></button>`).join("")}
-   <div class="acts"><button class="act" id="home" ${S.home || S.mk < 1 ? "disabled" : ""}><b>Go home early</b><span>1 MP · family +7${S.home ? " · already done" : ""}</span></button></div>
+   <div class="acts"><button class="act" id="home" ${S.home ? "disabled" : ""}><b>Go home early</b><span>The rest of the working day · family +7${S.home ? " · already done" : ""}</span></button></div>
    ${shortHTML()}<p class="muted small">A low family score has consequences. Including for how your story ends.</p>`;
   el.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { b.disabled = true; openEvent(pend[+b.dataset.q]); });
   el.querySelector("#home").onclick = () => ACT.home(); bindShort(el);
