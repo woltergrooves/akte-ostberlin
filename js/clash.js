@@ -10,11 +10,11 @@
 import { clockOn, famL, nextDay, today } from "./clock.js";
 import { homeEra } from "./home.js";
 import { talk } from "./talk.js";
-import { applyE, chips } from "./rules.js";
+import { applyE, chips, openEvent } from "./rules.js";
 import { IX, enterInterior } from "./interior.js";
 import { sfx } from "./audio.js";
 import { S, esc, save, turn } from "./state.js";
-import { closeModal, closeSheet, modal, refresh } from "./ui.js";
+import { closeModal, closeSheet, modal, refresh, toast } from "./ui.js";
 
 const C = () => (S.clash = S.clash && S.clash.seen ? S.clash : { t: -1, seen: [], late: 0 });
 export const clashLate = () => { if (S) C().late = (C().late || 0) + 1; };   // Skat, laat op kantoor: telt voor de belofte
@@ -72,6 +72,7 @@ export function clashRow() {
 }
 export function clashPlay(x, done) {
   closeModal(); closeSheet();
+  if (S.queue && S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
   const c = C(); c.t = S.t; if (!c.seen.includes(x.id)) c.seen.push(x.id); save();
   const end = (e, r) => { applyE(e || {}); save(); refresh();
     modal(`<div class="kicker">${esc(famL())}</div><h1>${esc(x.title)}</h1><div class="result">${esc(r || "")}</div>${chips(e || {})}<button class="next" id="nx">Good night</button>`,

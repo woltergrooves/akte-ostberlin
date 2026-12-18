@@ -11,6 +11,8 @@ const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
 await pg.addInitScript(ch => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); } catch (e) {} }, CH);
 await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 60000 });
+// DAYLOG=1: volg de datum; meld elke stap terug in de tijd (wens Sam 18 dec: „van 13 naar 16 en dan weer naar 14“)
+if (process.env.DAYLOG) await pg.evaluate(() => { window.__dl = []; let last = ""; setInterval(() => { const S = __akg.S; if (!S || !S.days || !S.days[S.day.i]) return; const d = S.days[S.day.i].d; if (d !== last) { if (last && d < last && d.slice(0, 7) === last.slice(0, 7)) window.__dl.push(`BACK ${last} → ${d} (t${S.t}, i${S.day.i}, days ${S.days.map(x => x.d.slice(8)).join(",")})`); last = d; window.__dl.push(d); } }, 50); });
 // X2a: IMS=n maakt bij de start n IM's (Treffs komen in het dagplan)
 if (process.env.IMS) await pg.evaluate(n => { const S = __akg.S; S.people.filter(p => p.status === "vrij" && !p.family && /^p\d/.test(p.id)).slice(0, n).forEach(p => __akg.makeIM(p)); }, +process.env.IMS);
 const log = []; let last = "", same = 0, t0 = await pg.evaluate(() => __akg.S.t), steps = 0, reports = 0, teams = 0, days = 0, plans = 0;
@@ -51,5 +53,6 @@ while (steps++ < 2500) {
   await pg.evaluate(() => __akg.coach && __akg.coach.go && __akg.coach.go()); await pg.waitForTimeout(250);
 }
 const S = await pg.evaluate(() => { const S = __akg.S; return { t: S.t, label: S.over || "", day: S.day, res: S.res, quota: S.quota, quests: Object.fromEntries(Object.entries(S.quests).map(([k, v]) => [k, (v.done ? (v.lapsed ? "lapsed" : "done") : "open@" + v.s) + " t" + v.t])) }; });
+if (process.env.DAYLOG) { const dl = await pg.evaluate(() => window.__dl); console.log("daylog", dl.filter(x => !x.startsWith("BACK")).join(" ")); dl.filter(x => x.startsWith("BACK")).forEach(x => console.log(x)); }
 console.log(JSON.stringify(S)); console.log("net", JSON.stringify(await pg.evaluate(() => { const S = __akg.S; return { ims: S.people.filter(p => p.status === "im").map(p => p.code + ":" + (p.hist || []).map(h => h.k[0]).join("")), m: S.net && S.net.m }; }))); console.log("plans", typeof plans === "number" ? plans : 0, "reports", reports, "teams", teams, "days", days, "steps", steps); console.log(log.join(" ")); console.log(errs.slice(0, 15).join("\n") || "no errors");
 await b.close();
