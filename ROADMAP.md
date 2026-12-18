@@ -101,7 +101,10 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 
 ### X3 · Vakmanschap als 3D-minigames
 - [x] **X3a · Post openstomen (18 dec, `fase-W2a`)**: Stelle 12, één keer per maand, half dagdeel; stomen, lezen (Abschrift), dichtplakken (`js/opspost.js`). Opzet `W2-X3-OPZET.md`.
-- [x] Banden uitwerken (X3b, 18 dec). - [ ] Abteilung 26 aansturen (zelf plaatsen blijft geparkeerd), foto's ontwikkelen, vermommingscursus.
+- [x] Banden uitwerken (X3b, 18 dec).
+- [x] **X3c · Fotolab en vermomming (18 dec, `fase-W2c`)**: donkere kamer (bureau-item, half dagdeel) en cursus bij de Maskenbildnerin van Abt. VIII (Akte II/III, minder opvallen bij schaduwen) (`js/opsphoto.js`).
+- [x] **W2c + W2d (18 dec, `fase-W2c`)**: Skat in de „Gut Holz“, een dag in de volkstuin of datsja (`js/weekend.js`); thuis botsen (`js/clash.js`).
+- [ ] Abteilung 26 aansturen (zelf plaatsen blijft geparkeerd).
 
 ### X4 · Meer stad
 - [x] **X4a · U-Bahn (16 dec, `fase-X4`)**: rijdende treinen, perron, rit voor één dagdeel (`js/ubahn.js`).
