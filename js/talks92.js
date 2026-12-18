@@ -40,15 +40,15 @@ export const TALKS92 = {
     nodes: {
       radio: {
         lines: [
-          { who: "nar", t: "Thursday, 2 January 1992, in your kitchen. The radio says that from today, anyone with a file may read it." },
+          { who: "nar", t: "Thursday, 2 January 1992, in your kitchen. The radio says that from today, anyone may apply to see their file." },
           { who: "nar", t: "On the oilcloth lie two application forms. Katrin has already filled hers in, in capital letters.", if: nkeep("katrin") },
-          { who: "nar", t: "Field nine asks for your ‘Former employer’. Field ten wants a ‘Reason for application’, in four lines.", if: nkeep("katrin") },
+          { who: "nar", t: "The form asks for your name, your birth name and your addresses. A line for a reason says ‘if applicable’.", if: nkeep("katrin") },
           { who: "nar", t: "On the oilcloth lie two application forms from the new authority. Neither of you has touched them.", if: keep("katrin") },
           { who: "katrin", t: "I'm not applying for mine. I know what's in it, because I typed half of it myself.", if: keep("katrin"), tone: "whisper" },
           { who: "nar", t: "Through the wall you can hear Pohl's radio. It's the same news again, only a little louder.", if: keep("pohl") },
-          { who: "jens", t: "On the seventh of October you showed them your card. Will they black that out in your file?", if: T("jens89", "found") },
+          { who: "jens", t: "On the seventh of October you showed your service card to the police. Is that in your file as well?", if: T("jens89", "found") },
           { who: "jens", t: "On the seventh of October you stood next to me at the church. Is that in there as well?", if: T("jens89", "stood") },
-          { who: "jens", t: "Somebody rang the bell for me at seven that morning. Will his name be in your file?", if: T("jens89", "taken") },
+          { who: "jens", t: "Somebody rang our bell for me at seven that morning. Will his name be in your file?", if: T("jens89", "taken") },
           { who: "jens", t: "Are you in those files yourself, or were you only ever the one doing the writing?", if: S => !S.tunnel?.jens89 },
         ],
         clock: 14, silent: "pencil",
@@ -95,7 +95,7 @@ export const TALKS92 = {
       queue: {
         lines: [
           { who: "nar", t: "May 1992. There is a queue on the pavement outside the Records Authority, and everyone in it wears a good coat." },
-          { who: "nar", t: "Third in the queue stand Frau Grabowski and Herr Mundt, with a flask and a folding stool between them.", if: S => !!S.tunnel?.volLast },
+          { who: "nar", t: "Your old neighbours Frau Grabowski and Herr Mundt are third in the queue, with a flask and a folding stool.", if: S => !!S.tunnel?.volLast },
           { who: "grabowski", t: "We watched this street for twenty-seven years, and they've nothing on us. Not a single page.", if: S => !!S.tunnel?.volLast },
           { who: "grabowski", t: "So we're filing a complaint with the authority. In triplicate, of course. We know how it's done.", if: S => !!S.tunnel?.volLast },
           { who: "nar", t: "Across the road stands a van that says ‘Mahlow, Elektro’, with a ladder tied to the roof.", if: keep("gerd") },
@@ -106,20 +106,19 @@ export const TALKS92 = {
         lines: [
           { who: "thomas", t: "It's forty minutes from Kreuzberg to here. In eight years you sent me one postcard. Hello, brother.", if: F("thomasGone84") },
           { who: "thomas", t: "They refused my application in eighty-four, because I was a ‘bearer of state secrets’. Very well argued, I thought.", if: F("thomasKept84") },
-          { who: "thomas", t: "That form took five years, and this one took two hours. Progress has a slope, apparently.", if: F("thomasWait84") },
           { who: "thomas", t: "My file has three hundred and twelve pages. I'm told that's about average for an engineer.",
             if: S => !(S.flags?.thomasGone84 || S.flags?.thomasKept84 || S.flags?.thomasWait84) },
-          { who: "thomas", t: "They gave me priority, because I count as ‘persecuted’. So it took five months instead of five years." },
-          { who: "thomas", t: "Every name in it is blacked out. The neighbours, my colleagues, Gerd. Black, black and black again." },
-          { who: "thomas", t: "The officers' names they don't black out, though. Officers they leave exactly as they found them.", tone: "cut", if: hasPage },
+          { who: "thomas", t: "They put me near the front, because I need the file for my rehabilitation claim. So it took five months, not five years." },
+          { who: "thomas", t: "Every name in it that isn't staff is blacked out. The neighbours, my colleagues, my friends. Black, black and black again." },
+          { who: "thomas", t: "The officers' names they don't black out, though. Nor the informers'. Those they leave exactly as they found them.", tone: "cut", if: hasPage },
           // de bladzijde
-          { who: "nar", t: "He shows you a measures plan from December 1976: test bay instead of drawing office. It carries your signature.", if: TP("plan"),
+          { who: "nar", t: "He shows you a plan from December 1976 that moves him from the drawing office to the test bay. It carries your signature.", if: TP("plan"),
             nr9: { p: "thomas", k: "read92", t: "1992. Read your plan of 1976 in the reading room. Your name, not blacked out." } },
           { who: "thomas", t: "Seven years in the test bay. And all that time I thought it was because of my temper.", if: TP("plan") },
           { who: "nar", t: "Next comes his exit application from 1984. In the margin someone wrote ‘Not recommended’, with your initials.", if: TP("kept"),
             nr9: { p: "thomas", k: "read92", t: "1992. Found ‘Not recommended’ on his application of 1984. Your initials." } },
           { who: "thomas", t: "Two words, and you initialled both of them. You never did waste a signature, did you?", if: TP("kept") },
-          { who: "nar", t: "Next comes the list from the turbine works, November 1976. Under it, typed, is your name.", if: TP("list"),
+          { who: "nar", t: "Then the list from the turbine works, November 1976: the signatures for Biermann, typed out by you.", if: TP("list"),
             nr9: { p: "thomas", k: "read92", t: "1992. Found the list of 1976 in his file. Your name under it." } },
           { who: "thomas", t: "I'm fourth from the bottom. You could at least have put us in alphabetical order.", if: TP("list") },
           { who: "nar", t: "Then a mood report from August 1961: ‘Student T., sympathetic to provocateurs.’ You wrote it.", if: TP("named"),
@@ -206,7 +205,7 @@ export const TALKS92 = {
           { who: "nar", t: "The bench by the sandpit on Kollwitzplatz. Monika Wendt, thirty-eight, holds a folder shut on her knee.", if: K("monika") },
           { who: "nar", t: "The bench by the sandpit on Kollwitzplatz. Peter Brenner, thirty-one, has a folder under his arm.", if: K("peterE", "peterW") },
           { who: "nar", t: "The bench by the sandpit on Kollwitzplatz. Sabine Lenz, twenty-nine, has brought a folder and a flask.", if: K("sabine") },
-          { who: "kid", t: "I applied as next of kin, on behalf of the dead. I had to give a reason, and I had to pay." },
+          { who: "kid", t: "I applied as next of kin of {D}. I had to state my reason, and I had to prove that {D} was dead." },
           // de doos
           { who: "kid", t: "Box 1977/0412 was in there. Your report, the post-mortem, and photographs of a window.", if: T("folder89", "archive") },
           { who: "kid", t: "They found the box under a desk in 1990. Somebody had pushed it square against the wall.", if: T("folder89", "archive") },
@@ -215,7 +214,7 @@ export const TALKS92 = {
           { who: "kid", t: "The index lists a box, 1977/0412. But the box isn't there, and nobody knows where it went.", if: T("folder89", "home") },
           { who: "kid", t: "The index lists a box, 1977/0412. Next to it someone wrote ‘Destroyed, 11.1989.’", if: T("folder89", "shred") },
           { who: "kid", t: "The index lists a box, 1977/0412. Next to it: ‘Removed, 11.1989. Signed for: illegible.’", if: T("folder89", "fuchs") },
-          { who: "kid", t: "One carbon copy survived, in somebody else's file. It says ‘Photographs: to follow.’ They never did.",
+          { who: "kid", t: "One carbon of your report survived, in somebody else's file. At the bottom it says ‘Photographs: to follow.’",
             if: S => !boxRead(S), tone: "cut" },
           // het rapport
           { who: "kid", t: "Your report says you were ‘present from 22.40’. It's the only page that says anybody was there at all.", if: S => boxRead(S) && F("rep62t")(S) },
@@ -223,7 +222,7 @@ export const TALKS92 = {
           { who: "kid", t: "Your report says ‘persons unknown’. I would rather have had a wrong name than no name at all.",
             if: S => boxRead(S) && !S.flags?.rep62t && !S.flags?.rep62f },
           // 1976, 1983
-          { who: "kid", t: "You told me in seventy-six, and it matches the file. I checked every single minute.", if: F("childTruth") },
+          { who: "kid", t: "In seventy-six you told me what happened, and it matches the file. I checked every single minute.", if: F("childTruth") },
           { who: "kid", t: "In seventy-seven you sent me to Kessler. I've written to him in Spandau, but he doesn't answer.", if: F("childBlame") },
           { who: "kid", t: "You never answered me back then. Now I have it in writing, and there's still no answer.", if: F("childSilent") },
           { who: "kid", t: "In eighty-three you gave me Fuchs's name. I found him. These days he sells insurance.", if: T("kid3", "told") },
@@ -277,7 +276,7 @@ export const TALKS92 = {
     cast: { katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff } },
     ends: {
       forgave: { e: { c: 4, fam: 3 }, fx: E("katrin", "forgave"), bond: { katrin: 1 }, r: "Katrin unties Jens's shoelace from the copies and puts it back in his shoe. That is all she does. It is quite a lot." },
-      not:     { e: { fam: -4 }, fx: E("katrin", "not"), bond: { katrin: -2 }, r: "Katrin takes the copies into the bedroom. In September she goes to sleep at her sister's in Leipzig, ‘for a while’." },
+      not:     { e: { fam: -4 }, fx: E("katrin", "not"), bond: { katrin: -2 }, r: "Katrin takes the copies into the bedroom. In September she goes to stay with her sister in Leipzig, ‘for a while’." },
       never:   { e: { fam: 1, c: -2 }, fx: E("katrin", "never"), r: "The copies go on top of the wardrobe, where the typewriter case used to stand. Nobody takes them down again." },
     },
     start: "table",
@@ -292,7 +291,7 @@ export const TALKS92 = {
           { who: "katrin", t: "On page forty-one you find the bug in the socket. They wrote that down as well.", if: nkeep("katrin") },
           { who: "katrin", t: "You told me it was ‘a routine test’. They typed that too, with a question mark after it.", if: S => nkeep("katrin")(S) && F("saidRoutine88")(S) },
           { who: "katrin", t: "You said ‘theirs’, just that one word. Somebody underlined it twice.", if: S => nkeep("katrin")(S) && F("saidTheirs88")(S) },
-          { who: "katrin", t: "My letter to Frau Ziesche is in there. Somebody at the school made a copy of it.", if: F("essayKatrin") },
+          { who: "katrin", t: "My letter to Jens's old teacher, Frau Ziesche, is in there. Somebody at the school made a copy.", if: F("essayKatrin") },
           { who: "katrin", t: "What I want to know isn't in any of these pages. When did you know they were listening?", if: nkeep("katrin"), tone: "cut" },
           // keeper
           { who: "nar", t: "August. Katrin's application form is still behind the bread bin, and still unsigned.", if: keep("katrin") },
@@ -303,7 +302,7 @@ export const TALKS92 = {
         opts: [
           { t: "Tell her when.", say: "In eighty-seven, when Fuchs got my chair. That's when I knew.", if: nkeep("katrin"), go: "when" },
           { v: "luegen", t: "Say you didn't know.", say: "I didn't know, Katrin. Not until page forty-one.", if: nkeep("katrin"), go: "lie" },
-          { t: "Say you know.", say: "I know, Katrin. I've known about it since November.", if: keep("katrin"), go: "know" },
+          { t: "Say since November.", say: "I know, Katrin. I've known about it since November.", if: keep("katrin"), go: "know" },
           { t: "Promise not to read it.", say: "I won't read mine. Then neither of us will know.", if: keep("katrin"), flag: "promisedKatrin92", go: "promise" },
         ],
       },
@@ -315,8 +314,8 @@ export const TALKS92 = {
       },
       lie: {
         lines: [
-          { who: "katrin", t: "Page forty-one is a Sunday. But page twelve is a Wednesday, back in eighty-eight." },
-          { who: "katrin", t: "On page twelve you turn the radio up. In all our years, you never once turned the radio up.", tone: "cut" },
+          { who: "katrin", t: "That can't be right. On page twelve, early in eighty-eight, you turn the radio up in the kitchen." },
+          { who: "katrin", t: "In all our years you never once turned the radio up. So you knew long before page forty-one.", tone: "cut" },
         ], end: "not",
       },
       know: {
@@ -345,20 +344,20 @@ export const TALKS92 = {
     ends: {
       signed:  { e: { c: -6 }, fx: S => { (S.tunnel ||= {}).fuchs92 = "signed"; }, r: "Fuchs blots your signature with a paper napkin, and then he keeps the napkin as well." },
       refused: { e: { c: 3 }, fx: S => { (S.tunnel ||= {}).fuchs92 = "refused"; }, r: "Fuchs pays for both coffees. On the receipt he writes the date and your name, in pencil." },
-      told:    { e: { c: 5 }, flag: "fuchsReported92", fx: S => { (S.tunnel ||= {}).fuchs92 = "told"; }, r: "In October a letter from the authority asks you to come in as a witness. Fuchs, you hear, has already been in twice." },
+      told:    { e: { c: 5 }, flag: "fuchsReported92", fx: S => { (S.tunnel ||= {}).fuchs92 = "told"; }, r: "In October the public prosecutor's office asks you to come in as a witness. Fuchs, you hear, has already been in twice." },
       box:     { e: { c: -3 }, fx: S => { const t = (S.tunnel ||= {}); t.fuchs92 = "box"; t.box92 = "you"; }, r: "You sign. A week later the box is on your doormat, in a carrier bag from a West department store. Nothing is missing. Fuchs counted it for you." },
     },
     start: "cafe",
     nodes: {
       cafe: {
         lines: [
-          { who: "nar", t: "A café in Schöneberg, with a view of a car park. Fuchs pays in D-Mark without looking at the coins." },
+          { who: "nar", t: "Fuchs, your old junior officer, waits in a café in Schöneberg. He pays in D-Mark without looking at the coins." },
           { who: "nar", t: "He puts a card on the table: ‘R. Fuchs. Risk assessment.’ It's an insurer you've seen on the side of buses." },
           { who: "fuchs", t: "We assess people here. Who's reliable, who drinks, who has a brother in the West. I had the training for it." },
           { who: "fuchs", t: "{N} rang my office twice. Very persistent. I do wonder who gave them my name.", if: T("kid3", "told") },
           { who: "fuchs", t: "You never signed off my thesis. I've forgiven you for that. I keep a list of what I forgive.", if: T("v2", "refused") },
           { who: "fuchs", t: "I saw you holding a candle on the seventh. I never told anyone. That has a certain value now.", if: F("stood89") },
-          { who: "fuchs", t: "I know what you kept on me in eighty-eight. I kept a copy of your copy.", if: F("fuchsDirt") },
+          { who: "fuchs", t: "I know about the file you kept on me in eighty-eight. I made a copy before the shredder.", if: F("fuchsDirt") },
           { who: "fuchs", t: "Your box is in our office safe, by the way. 1977/0412. It's fireproof. I could bring it to you.", if: T("folder89", "fuchs") },
           { who: "fuchs", t: "My firm wants a declaration from my old superior: ‘Junior officer, carried out instructions.’" },
           { who: "fuchs", t: "I need your signature, as my superior at the time. It reads well. It's perfectly clean." },
@@ -367,7 +366,7 @@ export const TALKS92 = {
         opts: [
           { t: "Sign it.", end: "signed" },
           { t: "Refuse.", say: "No, Fuchs. I won't sign it.", go: "refuse" },
-          { v: "melden", t: "Tell the authority.", say: "I'll tell the authority where you're working now.", go: "told" },
+          { v: "melden", t: "Go to the prosecutor.", say: "I'll tell the public prosecutor what you did in eighty-nine.", go: "told" },
           { t: "Ask for the box.", say: "Bring me the box first. Then I'll sign.", if: T("folder89", "fuchs"), go: "box" },
         ],
       },
@@ -383,12 +382,12 @@ export const TALKS92 = {
       },
       told: {
         lines: [
-          { who: "fuchs", t: "The authority, yes. They'll want to talk to you as well. I assumed you'd thought of that.", tone: "cut",
-            nr9: { p: "fuchs", k: "told92", t: "1992. You reported him to the authority. He had assumed you would." } },
+          { who: "fuchs", t: "The prosecutor, yes. He'll want to talk to you as well. I assumed you'd thought of that.", tone: "cut",
+            nr9: { p: "fuchs", k: "told92", t: "1992. You reported him to the prosecutor. He had assumed you would." } },
         ], end: "told",
       },
       box: {
-        lines: [ { who: "fuchs", t: "So it's a trade: your signature for my carrier bag. How very seventy-seven of you.",
+        lines: [ { who: "fuchs", t: "So it's a trade: your signature for what's in my safe. How very seventy-seven of you.",
           nr9: { p: "fuchs", k: "sign92", t: "1992. You signed his declaration, for the box. A trade." } } ],
         end: "box",
       },
@@ -402,7 +401,7 @@ export const TALKS92 = {
     ends: {
       read:   { e: { c: 2 }, fx: S => { (S.tunnel ||= {}).own92r = "read"; }, r: "You hand the folders back in the order you received them. The archivist checks them. You were always tidy." },
       folded: { e: { c: 0 }, fx: S => { (S.tunnel ||= {}).own92r = "folded"; }, r: "The slip stays in your inside pocket, folded once. Some days you can feel it there." },
-      posted: { e: { c: 1 }, fx: S => { (S.tunnel ||= {}).own92r = "posted"; }, r: "You read it at the kitchen table. Then you put it back in the envelope, as if somebody might come and check." },
+      posted: { e: { c: 1 }, fx: S => { (S.tunnel ||= {}).own92r = "posted"; }, r: "You take the slip home unopened. At the kitchen table you read it, then fold it again as if somebody might check." },
       burned: { e: { c: -3 }, fx: S => { (S.tunnel ||= {}).own92r = "burned"; }, r: "The stove takes the copy in one breath. Somewhere there is another copy. There always is." },
     },
     start: "open",
@@ -413,8 +412,8 @@ export const TALKS92 = {
           { who: "nar", t: "November. Eleven months in the queue, and the letter calls that quick. You go to the reading room.", if: S => S.tunnel?.own92 !== "not" },
           { who: "nar", t: "Long tables, green lamps, and a clock on the wall that runs three minutes slow.", if: S => S.tunnel?.own92 !== "not" },
           { who: "nar", t: "Your file is four folders with buff covers. One says „Assel“. One says nothing at all.", if: S => S.tunnel?.own92 !== "not" },
-          { who: "arch", t: "We leave your own name in, because you were staff. Everyone else's I've blacked out with a pen.", if: S => S.tunnel?.own92 !== "not" },
-          { who: "nar", t: "Kessler's folder on you is not among them. You fed it to the shredder yourself on 9 November. These folders were never kept in your office.", if: S => S.tunnel?.own92 !== "not" && (S.shredded || []).includes("own") },
+          { who: "arch", t: "Anyone who wasn't staff or an informer I've blacked out with a pen. Staff names stay in, and so does yours.", if: S => S.tunnel?.own92 !== "not" },
+          { who: "nar", t: "Kessler's own folder on you is missing. You fed it to the shredder yourself on 9 November 1989.", if: S => S.tunnel?.own92 !== "not" && (S.shredded || []).includes("own") },
           { who: "arch", t: "There's a lot of black in yours. You must have known a great many people.", if: S => S.tunnel?.own92 !== "not" },
           // niet aangevraagd
           { who: "nar", t: "November. A brown envelope lies on your doormat. There is no sender and no letter, only one photocopy.", if: T("own92", "not") },
@@ -433,7 +432,7 @@ export const TALKS92 = {
           { who: "nar", t: "OPK „Assel“, page 88: ‘Wrote “no findings” in a case with findings.’ Someone underlined it twice.", if: T("hoa", "closed") },
           { who: "nar", t: "The jury minutes from 1986 are copied in: ‘exemplary vigilance’. They're filed under character, not under evidence.", if: T("house", "gold") },
           { who: "nar", t: "In the margin of those minutes there is a small, careful handwriting. It is Pohl's.", if: S => T("house", "gold")(S) && keep("pohl")(S) },
-          { who: "arch", t: "Is that a report in your wallet? From the volunteers on the bench? May I copy it? We have nothing like it.", if: T("volLast", "kept") },
+          { who: "arch", t: "Is that the volunteers' last report in your wallet, from the bench? May I copy it? We have nothing like it.", if: T("volLast", "kept") },
         ], go: "carbon",
       },
       carbon: {
@@ -462,7 +461,7 @@ export const TALKS92 = {
           { who: "nar", t: "„Fenster“: registered 10.1961, Ministry typing pool. The name under it is Katrin's maiden name.", if: keep("katrin") },
           { who: "nar", t: "„Fenster“: registered 4.1960, Reichsbahn security. Erich Pohl, Kollwitzstraße 12, your neighbour.", if: keep("pohl") },
           { who: "nar", t: "„Fenster“: registered 9.1961. Gerd Mahlow, electrician. Below it: ‘Source reported orally.’", if: keep("gerd") },
-          { who: "nar", t: "„Fenster“: only a registration number from 1962. There is no personal file. The handler was Major Kessler.", if: keep("kessler") },
+          { who: "nar", t: "„Fenster“: only a registration number from 1962, and no personal file. The handler is entered as Hauptmann Kessler.", if: keep("kessler") },
           { who: "arch", t: "There's nobody behind this one, only a handler. We see that now and then.", if: keep("kessler") },
           { who: "nar", t: "You already knew. You read the line twice anyway, in case it changed.", if: F("namedWriter89") },
           { who: "nar", t: "It is not the name you said on the landing in 1989. That person has read their file too, by now.", if: F("wrongWriter89") },
@@ -497,12 +496,12 @@ export const TALKS92 = {
           { who: "kessler", t: "The report on her visit went into my stove. It isn't in my file. I looked.", if: F("debtPaid87") },
           { who: "kessler", t: "In my file there are four pages copied out by hand. Your hand. I'd know your sevens anywhere.", if: F("debtCopy87") },
           { who: "kessler", t: "On my slip it says ‘Consulted:’ and then your name. That was correct. I'd have done the same.", if: F("debtRefused87") },
-          { who: "kessler", t: "Not here, and not in front of Gisela. In December I'll come to you instead.", if: keep("kessler"), tone: "whisper" },
+          { who: "kessler", t: "There's something I'll tell only you, not here and not in front of Gisela. In December I'll come to you.", if: keep("kessler"), tone: "whisper" },
           { who: "kessler", t: "So. What did you tell them? Thomas, the child, your wife. I'd like the figures, please." },
         ],
         clock: 14, silent: "pension",
         opts: [
-          { t: "Thank him.", say: "Thank you, Herr Major. For keeping the box all those years.", go: "thanks" },
+          { t: "Thank him.", say: "Thank you, Herr Major. For what you kept for me all those years.", go: "thanks" },
           { v: "nachfragen", t: "Ask him why.", say: "Why did you keep it? Tell me the real reason.", go: "why" },
           { t: "Give him the figures.", go: "figures" },
         ],
@@ -523,15 +522,15 @@ export const TALKS92 = {
       },
       figures: {
         lines: [
-          { who: "nar", t: "Thomas: you told him yourself.", if: T2("thomas", "forgave") },
-          { who: "nar", t: "Thomas: he read it in his own file.", if: T2("thomas", "not") },
-          { who: "nar", t: "Thomas: there was nothing for him to read.", if: T2("thomas", "never") },
-          { who: "nar", t: "The child: you told them yourself.", if: T2("kid", "forgave") },
-          { who: "nar", t: "The child: they have the report now.", if: T2("kid", "not") },
-          { who: "nar", t: "The child: still waiting for an answer.", if: T2("kid", "never") },
-          { who: "nar", t: "Katrin: you told her yourself.", if: T2("katrin", "forgave") },
-          { who: "nar", t: "Katrin: she read it in her own file.", if: T2("katrin", "not") },
-          { who: "nar", t: "Katrin: the copies are still on top of the wardrobe.", if: T2("katrin", "never") },
+          { who: "nar", t: "You tell Kessler that you told Thomas yourself, on the steps outside the archive.", if: T2("thomas", "forgave") },
+          { who: "nar", t: "You tell Kessler that Thomas read it in his own file, before you could say a word.", if: T2("thomas", "not") },
+          { who: "nar", t: "You tell Kessler that Thomas found nothing about you in his file, so you told him nothing.", if: T2("thomas", "never") },
+          { who: "nar", t: "You tell Kessler that you told the child yourself, on the bench at Kollwitzplatz.", if: T2("kid", "forgave") },
+          { who: "nar", t: "You tell Kessler that the child has your report now, in a folder, and has read it.", if: T2("kid", "not") },
+          { who: "nar", t: "You tell Kessler that the child is still waiting for an answer from you.", if: T2("kid", "never") },
+          { who: "nar", t: "You tell Kessler that you told Katrin yourself, at the kitchen table.", if: T2("katrin", "forgave") },
+          { who: "nar", t: "You tell Kessler that Katrin read it in her own file, in four afternoons.", if: T2("katrin", "not") },
+          { who: "nar", t: "You tell Kessler that Katrin keeps her copies on top of the wardrobe.", if: T2("katrin", "never") },
           { who: "kessler", t: "Better than most, worse than some. About average, I'd say, for this street." },
         ], end: "never",
       },
@@ -555,7 +554,7 @@ export const TALKS92 = {
     ends: {
       all:   { e: { c: 6, fam: 3 }, fx: S => { E("writer", W(S))(S); (S.tunnel ||= {}).told92 = "all"; if (S.own?.keeper === "katrin") (S.bond ||= {}).katrin = (S.bond.katrin || 0) - 1; }, r: "You tell Jens everything, from the window to the box. It takes until the last tram. He doesn't write anything down." },
       yours: { e: { c: -4, fam: 1 }, fx: S => { E("writer", W(S))(S); (S.tunnel ||= {}).told92 = "yours"; }, r: "You tell Jens the version in the report. He listens politely. He has heard better ones at school." },
-      read:  { e: { c: 2, fam: -1 }, fx: S => { E("writer", W(S))(S); (S.tunnel ||= {}).told92 = "read"; }, r: "You put the folders on the table. ‘Read it first. Then ask.’ Jens reads until two. In the morning his light is still on." },
+      read:  { e: { c: 2, fam: -1 }, fx: S => { E("writer", W(S))(S); (S.tunnel ||= {}).told92 = "read"; }, r: "You put the photocopies of your file on the table. ‘Read them first, then ask.’ Jens reads until two, and his light is still on at dawn." },
       later: { e: { fam: -2 }, fx: S => { E("writer", W(S))(S); (S.tunnel ||= {}).told92 = "later"; }, r: "‘Ask me again in four years,’ you say. Jens writes the date in the margin of the worksheet and underlines it." },
     },
     start: "fifth",
@@ -564,7 +563,7 @@ export const TALKS92 = {
         lines: [
           // Pohl: de trap, de brief van de dienst
           { who: "nar", t: "On the landing stands Pohl, holding a letter from the authority. It has been opened many times.", if: keep("pohl") },
-          { who: "pohl", t: "I applied as a person concerned, and they sent me my own file. Eight hundred pages written by me.", if: keep("pohl") },
+          { who: "pohl", t: "I applied as a former informer, and they sent me copies. Eight hundred pages, nearly all of them written by me.", if: keep("pohl") },
           { who: "pohl", t: "And nine pages about me, after seventy-six years. Even the Reichsbahn kept more on me than that.", if: keep("pohl"), tone: "cut" },
           { who: "pohl", t: "The tram was late that night. I typed ‘draws the curtain by hand.’ And you did draw it.", if: keep("pohl"),
             nr9: { p: "fifth", k: "v92", t: "Pohl, 1992: ‘Eight hundred pages by me. Nine about me.’" } },
@@ -574,10 +573,9 @@ export const TALKS92 = {
           { who: "gerd", t: "I read my file. They had me down as ‘reliable, limited’. That's fair enough, I'd say.", if: keep("gerd") },
           { who: "gerd", t: "In sixty-two I did the talking and a man did the typing. I never held a camera. I held the light.", if: keep("gerd"),
             nr9: { p: "fifth", k: "v92", t: "Gerd, 1992: ‘I never held a camera. I held the light.’" } },
-          { who: "gerd", t: "I sent you to Frau Liebig. Wrong order, but the right cable.", if: S => keep("gerd")(S) && F("gerdTold88")(S) },
           // Kessler: jouw overloop, de map „Sohn“
           { who: "nar", t: "December. Kessler stands on your landing, in a West coat that doesn't suit him.", if: keep("kessler") },
-          { who: "kessler", t: "This is as thick as a hymn book. ‘Sohn.’ Never registered, never kept in any building but mine.", if: keep("kessler") },
+          { who: "kessler", t: "This is the file I kept on you, as thick as a hymn book. I called it ‘Sohn’ and never registered it.", if: keep("kessler") },
           { who: "kessler", t: "„Fenster“ was me. A number without a person. I stood in a doorway across the street with a camera.", if: keep("kessler"),
             nr9: { p: "fifth", k: "v92", t: "Kessler, 1992: ‘„Fenster“ was me. A number, no person.’" } },
           { who: "kessler", t: "The authority hasn't got this file. Nobody has it. Now you have it.", if: keep("kessler") },
@@ -588,8 +586,7 @@ export const TALKS92 = {
           { who: "katrin", t: "‘The subject draws the curtain by hand.’ You did. I was glad, because then I didn't have to look.", if: keep("katrin"),
             nr9: { p: "fifth", k: "v92", t: "Katrin, 1992: ‘You drew the curtain. I was glad. I didn't have to look.’" } },
           // reveal89
-          { who: "nar", t: "In 1989 you didn't ask anyone anything. And since then, nobody has asked you to.", if: T("reveal89", "quiet") },
-          { who: "nar", t: "You heard all of it in 1989. Now it's written down on paper, and that is different.", if: T("reveal89", "all") },
+          { who: "nar", t: "In 1989 you never asked who took the photographs. Since then, nobody has asked you anything either.", if: T("reveal89", "quiet") },
         ],
         clock: 16, silent: "wquiet",
         opts: [
@@ -638,7 +635,7 @@ export const TALKS92 = {
         opts: [
           { t: "Tell him all of it.", say: "Sit down, Jens. It starts in a cellar.", go: "all" },
           { v: "luegen", t: "Tell him your version.", say: "There was an incident at the border. I wrote the report.", go: "yours" },
-          { t: "Give him the folders.", if: S => S.tunnel?.own92 !== "not" || !!S.tunnel?.box92, go: "read" },
+          { t: "Give him the photocopies.", if: S => S.tunnel?.own92 !== "not" || !!S.tunnel?.box92, go: "read" },
           { v: "schweigen", t: "Ask me in four years.", go: "later" },
         ],
       },
@@ -648,7 +645,7 @@ export const TALKS92 = {
             nr9: { p: "you", k: "told92", t: "1992. You told Jens all of it, from the cellar to the box." } },
           { who: "jens", t: "Mutti knew about this? Then I'll ask her too. Tonight.", if: keep("katrin") },
           { who: "jens", t: "Who got the third carbon? There's always a third, isn't there." },
-          { who: "nar", t: "You push your carbon across the oilcloth to him. Now Jens has one too." },
+          { who: "nar", t: "You slide the photocopies across the oilcloth. For once the third copy ends up in the right hands." },
         ],
         end: "all",
       },

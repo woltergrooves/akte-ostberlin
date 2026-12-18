@@ -258,3 +258,10 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Zwaarden-tot-ploegscharen-embleem vanaf najaar 1981; Biermann-concert Keulen november 1976; Staatsbürgerkunde vanaf klas 7 (Jens, geb. nov. 1975, dus pas vanaf 1988; de `school`-botsing heeft die grens). Restitutie na 1990 „Rückgabe vor Entschädigung“ (Vermögensgesetz); tuinpachters later beschermd door het Schuldrechtsanpassungsgesetz (1994).
 - VKSK: opkooppunten betaalden voor konijnen en fruit meer dan de winkelprijs (algemeen gedocumenteerd); de bedragen 12 en 8 Mark en het terugkopen zijn spelvrijheid.
 - **Niet bevestigd / spelvrijheid**: een donkere kamer in de Kreisdienststelle en dat de officier zelf afdrukt (observatiefoto's gingen normaal via Abt. VIII); een cursus bij een Maskenbildnerin in Akte II en III en dat ze bij de Volksbühne werkte; de witte linten aan de antenne (laat jaren 80, begindatum niet gevonden, in het spel vanaf 1987); Kolonie „Feierabend“ in Pankow, de datsja van Kessler's zwager, de „Gut Holz“; de details van de claim in 1992.
+
+## 6c · redactie epiloog 1992 (spoor B, 18 dec)
+- Eigen dossier: geen reden nodig (§13 StUG), formulier zonder werkgeversveld; 2-1-1992 = aanvragen, niet meteen lezen. https://www.gesetze-im-internet.de/stug/__13.html · https://www.bpb.de/themen/deutsche-teilung/kontraste/77633/die-freunde-als-stasi-spitzel-die-eroeffnung-der-gauckbehoerde/
+- Zwart: namen van Betroffenen en derden; namen en decknamen van MfS-medewerkers en IM's blijven staan. https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/warum-werden-stasi-unterlagen-geschwaerzt/
+- Oud-IM (Pohl als schrijver): kopieën van eigen dossier, derden geanonimiseerd (§16 StUG). https://www.gesetze-im-internet.de/stug/__16.html
+- Nabestaanden: reden + overlijdensbewijs. https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/akteneinsicht-fuer-privatpersonen/
+- De Behörde roept geen getuigen op: dat doet de Staatsanwaltschaft (fuchs92 `told` gaat nu naar de officier van justitie). Niet bevestigd: voorrang wegens rehabilitatie (Thomas), „één decknaam per keer“.
