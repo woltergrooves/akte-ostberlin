@@ -37,3 +37,10 @@ Stap 5 van de volgorde (besluit Sam 8 dec). **Eerst W1, dan X4**: de bewoners, h
 ## Stand X4a + X4b (16 dec)
 - Gebouwd zoals gepland, op `fase-X4`. Een uitstap kost één dagdeel, geen MP; rondkijken op het perron is gratis. Details in `claude/akte-handoff.md` → *X4a + X4b*.
 - X4c en X4d kunnen `world.setPlace` en het patroon van `alex.js`/`alexlife.js` hergebruiken.
+
+## Stand X4c + X4d (18 dec)
+- `js/kit3d.js`: gedeelde bouwstenen (gevel met lichtkaart, bord, blok, lantaarn, boom, U-ingang, voorbijgangers). `js/fhain.js` (x = 900) en `js/bornholm.js` (x = 1200) bouwen de plekken; `js/triplife.js` heeft `SIGHTS[dest][v]` en dezelfde regel als de Alex: één ding per uitstap.
+- `ubahn.js`: station-kaart heeft drie bestemmingen (Alexanderplatz, *Change at Alexanderplatz for Strausberger Platz*, *One stop north, to Schönhauser Allee*). `DEST`, `FAR`, `rideFar`, `arriveFar`, `homeFar`, `AWAY`; afrekenen zoals bij de Alex (één dagdeel). `S.farN` telt per bestemming.
+- Karl-Marx-Allee: v1 1961 (Stalinallee, het beeld tot 13/14 nov. 1961; in 1962 vers grind; bouwplaats naar de Alex) · v2 fontein (1967) · v3 tegels pas vanaf 1987 (`o.tiles`), parade-tribune alleen op 7-10-1989 · v5 1992. Geen stationsnamen Weberwiese/Frankfurter Tor en geen café-namen (niet bevestigd).
+- Bornholmer Straße: slagboom, barakken, lichtmasten, toren (hout in 1961–62), Hinterlandmauer, spookstation met westelijke treinen die doorrijden; in 1961–62 geen West-Berlijnse auto's (pas vanaf 17-12-1963). 1992: lege strook, station weer open (22-12-1990), over de brug lopen.
+- Test: `node tools/bot/trip.mjs 1961-sep 1976-jul 1989-okt 1992-mei` (`ALL=1` = elke keuze): *TRIP OK*.

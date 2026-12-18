@@ -1,0 +1,47 @@
+// X4c/X4d-test: Karl-Marx-Allee (fhain) en Bornholmer Straße (bornholm) per beurt.
+// PORT=8765 node tools/bot/trip.mjs 1961-sep 1962-aug 1976-jul 1987-okt 1989-okt 1992-mei   → /tmp/x4cd/<beurt>-<dest>-*.png
+// ALL=1 speelt elke keuze van elke plek. Afgeleid van alex.mjs.
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
+const fs = await import("fs"), OUT = process.env.OUT || "/tmp/x4cd", AKT = process.env.AKT || "/tmp/akt"; fs.mkdirSync(OUT, { recursive: true });
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync(AKT + "/package/" + m[1]) }); });
+const errs = []; let bad = 0; const ok = (c, t) => { console.log(`${c ? "ok " : "BAD"} ${t}`); if (!c) bad++; };
+const OXS = { fhain: 900, bornholm: 1200 };
+for (const key of process.argv.slice(2)) {
+  const y = +key.slice(0, 4), ch = y < 1970 ? 1 : y < 1980 ? 2 : y < 1990 ? 3 : 4;
+  const pg = await ctx.newPage(); pg.on("pageerror", e => errs.push(`PAGEERR ${key} ` + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push(`CONSOLE ${key} ` + m.text()); });
+  await pg.addInitScript(c => sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: c })), ch);
+  await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && __akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1200);
+  await pg.evaluate(() => { for (let k = 0; k < 20; k++) { __akg.closeModal(); __akg.closeSheet(); } });
+  await pg.evaluate(async k => { const d = await import("./js/data.js"), c = await import("./js/clock.js"), S = __akg.S; const t = d.turnIndex(k); if (S.t !== t) { S.t = t; S.ch = d.TURNS[t].ch; c.clockStart({}); } S.queue = []; const i = S.days.findIndex(x => !x.free); S.day.i = Math.max(0, i); S.day.part = "day"; __akg.setMode("district"); __akg.world.setWalking(true); __akg.refresh(); }, key);
+  await pg.addStyleTag({ content: "#popup,#toast{opacity:.0!important}" }); await pg.waitForTimeout(800);
+  for (const dest of ["fhain", "bornholm"]) {
+    const ox = OXS[dest];
+    await pg.evaluate(() => { for (let k = 0; k < 20; k++) __akg.closeModal(); });
+    await pg.evaluate(async () => { const u = await import("./js/ubahn.js"); u.station(); }); if (dest === "fhain") await pg.screenshot({ path: `${OUT}/${key}-1kaart.png` });
+    await pg.evaluate(d => document.querySelector(d === "fhain" ? "#rideE" : "#rideN").click(), dest); await pg.waitForTimeout(400);
+    if (dest === "fhain") { // via het perron: wachten op de trein, instappen
+      let on = false; for (let k = 0; k < 200 && !on; k++) { await pg.waitForTimeout(500); on = await pg.evaluate(() => /Get on/.test(document.querySelector("#act.on")?.textContent || "")); }
+      ok(on, `${key} fhain: train stands`); if (on) await pg.evaluate(() => document.querySelector("#act").click()); else await pg.evaluate(async () => (await import("./js/ubahn.js")).ride());
+      await pg.waitForTimeout(700);
+    }
+    await pg.screenshot({ path: `${OUT}/${key}-${dest}-rit.png` }); await pg.evaluate(() => document.querySelector("#nx").click()); await pg.waitForTimeout(1800);
+    ok(await pg.evaluate(() => __akg.world.place()) === dest, `${key} at ${dest}`);
+    const look = async (n, x, z, yaw, pitch = 0.05) => { await pg.evaluate(([x, z, yaw, pitch]) => { const p = __akg.world._pl(); Object.assign(p, { x, z, yaw, pitch, rot: yaw + Math.PI, lookT: 99, speed: 0 }); }, [ox + x, z, yaw, pitch]); await pg.waitForTimeout(1600); await pg.screenshot({ path: `${OUT}/${key}-${dest}-${n}.png` }); };
+    if (dest === "fhain") { await look("a", -20, 10, -1.6); await look("b", 0, 11, Math.PI * 0.9); await look("c", 20, 8, 1.4); }
+    else { await look("a", -60, 2, -1.57); await look("b", 0, 2, -1.57); await look("c", y >= 1992 ? 40 : 4, 0, y >= 1992 ? -2.6 : -1.9, 0.25); }
+    const r = await pg.evaluate(async ([all, dest]) => { const A = await import("./js/triplife.js"), v = __akg.S.ch >= 4 ? 5 : __akg.S.ch, out = [], S = __akg.S, c = document.querySelector("#modalCard");
+      for (const k of Object.keys(A.SIGHTS[dest][v])) { const n = A.SIGHTS[dest][v][k].ch.length; for (let i = 0; i < (all ? n : 1); i++) { S.trip.act = 0; A.tripTap(`trip:${dest}:${k}`); if (!i) out.push("# " + c.innerText.replace(/\n+/g, " | ")); c.querySelector(`[data-c="${i}"]`).click(); out.push(`   ${i}: ` + c.innerText.replace(/\n+/g, " | ")); __akg.closeModal(); } }
+      S.trip.act = 1; A.tripTap(`trip:${dest}:` + Object.keys(A.SIGHTS[dest][v])[0]); out.push("gebruikt: " + c.querySelectorAll("[data-c]").length); __akg.closeModal(); return out; }, [!!process.env.ALL, dest]);
+    console.log(r.join("\n")); ok(/gebruikt: 0/.test(r[r.length - 1]), `${key} ${dest} one thing per trip`); ok(!r.some(x => /undefined|NaN|\{|\$/.test(x)), `${key} ${dest} no holes in texts`);
+    // elke plek heeft een punt in 3D
+    const miss = await pg.evaluate(dest => { const P = __akg.world.place(); return P === dest ? "" : "not there"; }, dest); ok(!miss, `${key} ${dest} still there`);
+    const a = await pg.evaluate(() => [__akg.S.day.i, __akg.S.day.part].join());
+    await pg.evaluate(async () => { (await import("./js/ubahn.js")).ubahnTap("trip-home"); document.querySelector("#nx").click(); }); await pg.waitForTimeout(700);
+    const z = await pg.evaluate(() => [__akg.S.day.i, __akg.S.day.part, __akg.world.place(), !!__akg.S.trip].join()); ok(z.endsWith(",,false") && z !== a + ",,false", `${key} ${dest} home: ${a} → ${z}`);
+    await pg.evaluate(() => { __akg.S.day.part = "day"; __akg.refresh(); });
+  }
+  await pg.close();
+}
+console.log(errs.join("\n") || "no errors"); console.log(bad || errs.length ? `${bad} BAD` : "TRIP OK"); await b.close();

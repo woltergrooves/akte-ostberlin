@@ -39,6 +39,8 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-W1c` = in `main` (16 dec, LIVE, `main` e333cd8, Vercel READY): W1c.
 - `fase-D2`: D2a (Akte I) **LIVE** (16 dec, `main` 74ed622, Vercel READY). **D2b + D2c + U1** (hieronder) **LIVE** (16 dec avond, akkoord Sam).
 - `fase-X4` = in `main` (16 dec, LIVE, `main` 99840cf): X4a + X4b. Bevat U2 (`fase-D2`) niet.
+- `fase-D3` (= `fase-D2` + D3 + fix `v2a`) = in `main` (18 dec, LIVE, `main` 2b1df68, Vercel READY).
+- `fase-X4cd` = X4c + X4d + documenten (18 dec, wacht op akkoord Sam voor `main`).
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -377,7 +379,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Redacteur + historicus verwerkt, bronnen in `BRONNEN.md` (repo).
 - Test: `ALL=1 node tools/bot/alex.mjs 1961-sep 1976-jul 1986-sep 1989-nov4 1992-mei` (*ALEX OK*, elke keuze). Ook `res.mjs` CH=2, `guide.mjs 8 1`, bot Akte I (2 beurten) en III (1 beurt): geen fouten. Niet getest: snelheid op een echte iPhone; bot Akte II.
 
-## D3 · spanningsronde gesprekken (18 dec, branch `fase-D3` = `fase-D2` + D3, NIET in `main`, wacht op akkoord Sam)
+## D3 · spanningsronde gesprekken (LIVE 18 dec, `main` 2b1df68, samen met D2d, akkoord Sam)
 - Vijf hoofdgesprekken kregen een derde die meekijkt en eindkeuzes die iets kosten (structuur, eindes en vlaggen gelijk; alleen nieuwe knopen ervóór):
   - `midnight61`: Pohl doet beneden zijn deur open en vraagt wie de man met de rugzak is; Thomas wacht op de trap op je antwoord. Nieuwe knopen `named` (vlag `pohlSaw61`, nr9 `pohl61`), `denied` (`pohlLie61`), `phone` (Pohl hoort je draaien → `rep`), `pohlSilent`. Notitie `n61pohlstairs`. `stay` kost nu iets („I'll tell her that you kept me“). Pohl noteert in zijn eigen boekje, niet in het Hausbuch (historicus).
   - `gerd62`: Katrin typt de gastenlijst aan dezelfde tafel: „favour or a trade?“; reactieknopen `signK`/`lawK`/`giK`. Box negen = „the person who confirms the hardship“ (geen borg in de wet).
@@ -387,7 +389,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Dramaturg + redacteur + historicus (sonnet) verwerkt. Bronnen: Wehrpflichtgesetz 24-1-1962 (chronik-der-mauer.de), DDR Museum over het Hausbuch, bpb over gevolgen Ausreiseantrag.
 - `tools/bot/b1.mjs` kent nu story-kaartjes: `IDS=1961-sepb@0` (beurtsleutel@index).
 - Test: `CH=1 IDS=1961-sepb@0,t4,t5 QID=t4:t4:0,t5:t5:3`, `CH=2 IDS=u3thomas QID=u3thomas:u3:2 PRE='__akg.S.flags.folderCopy=1'`, `CH=3 IDS=v2a QID=v2a:v2a:0`, elk pad 0/1/2: geen fouten.
-- Open: op de schermafdruk van `v2a` is Jens (kind-figuur in `scene.op.figs`) niet te zien; nakijken. Volgende D3-ronde kan `report62`, `turbine76`, `door89` doen.
+- Opgelost (18 dec, 2b1df68): Jens stond niet in `scene.op.figs` van `v2a`; nu kind-figuur + prop `crates`. Volgende D3-ronde kan `report62`, `turbine76`, `door89` doen.
+
+## X4c + X4d · Karl-Marx-Allee en Bornholmer Straße (18 dec, branch `fase-X4cd`)
+- Volledig in `X4-W1-OPZET.md` → *Stand X4c + X4d*. Kort: `js/kit3d.js` (gedeelde 3D-bouwstenen), `js/fhain.js` (x = 900), `js/bornholm.js` (x = 1200), `js/triplife.js` (`SIGHTS[dest][v]`, `tripTap`, `tripPts`). `ubahn.js`: drie bestemmingen op de station-kaart, `DEST`/`FAR`/`rideFar`/`arriveFar`/`homeFar`, `AWAY` = plekken buiten de wijk (afrekenen, minikaart uit). Tik-id's `c:trip:<dest>:<k>` en `c:trip-home` (game.js).
+- Historicus vóór de bouw (bronnen en wat **niet** bevestigd is in `BRONNEN.md` → X4c/X4d), redacteur na de bouw.
+- Test: `node tools/bot/trip.mjs 1961-sep 1976-jul 1989-okt 1992-mei` met `ALL=1`: *TRIP OK*, geen fouten. Schermafdrukken in /tmp/x4cd.
+- Nieuwe plek = bouwfunctie met `kit()` + blok in `FAR` (ubahn.js) + `SIGHTS[dest]` (triplife.js) + id in `AWAY` en in de minikaart-check (`map.js`).
+- README herschreven (18 dec, wens Sam: alle documenten up-to-date).
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
@@ -396,5 +405,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a + B5b LIVE**, **B5c + B5d LIVE**. B5 klaar.
 4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **X2a–c LIVE** (13 dec). **X2d LIVE** (13 dec, `main` 20be32e). X2 klaar.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
-5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a LIVE** (15 dec). **W1b LIVE** (15 dec). **W1c LIVE** (16 dec). **X4a + X4b LIVE** (16 dec). D2a–c + U1 + U2 **LIVE**. D2d klaar op `fase-D2`, **D3 klaar op `fase-D3`** (beide wachten op akkoord). **VOLGENDE: D2d + D3 live zetten**, daarna X4c (Friedrichshain) en X4d (Pankow tot Bornholmer Straße).
+5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d klaar** (18 dec, `fase-X4cd`).
+5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
+5d. **VOLGENDE: W2 + X3** (stap 6 van de volgorde): eerst een opzet (`W2-X3-OPZET.md`) met besluiten van Sam: thuis als 3D-scène, Kneipe/datsja, tekorten als spel; post openstomen, banden uitwerken, fotolab.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

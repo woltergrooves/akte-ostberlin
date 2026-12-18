@@ -1,6 +1,6 @@
 # Roadmap
 
-Opgeschoond op 6 dec 2026, aangevuld 7 dec (fase F, W, L). Richting: `claude/akte-visie.md`. Schrijfregels: `claude/akte-schrijfbijbel.md`. Hoofdlijn Akte I: `claude/akte-tunnel-akte1.md`. Gecontroleerde feiten en bronnen: `BRONNEN.md`. Fundament: `claude/akte-fundament.md`. Stand van de branches: `claude/akte-handoff.md`.
+Opgeschoond op 6 dec 2026, aangevuld 7 dec (fase F, W, L), bijgewerkt 18 dec (D2d, D3, X4c, X4d). Richting: `claude/akte-visie.md`. Schrijfregels: `claude/akte-schrijfbijbel.md`. Hoofdlijn Akte I: `claude/akte-tunnel-akte1.md`. Gecontroleerde feiten en bronnen: `BRONNEN.md`. Fundament: `claude/akte-fundament.md`. Stand van de branches: `claude/akte-handoff.md`.
 
 Werkwijze: elke fase een eigen branch, daarna `--ff-only` in `main`. `main` is altijd speelbaar. Elke push naar `main` gaat live op Vercel (alleen de hoofdlink).
 
@@ -64,8 +64,8 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 - [x] D2b · Akte II (LIVE 16 dec)
 - [x] D2c · Akte III (LIVE 16 dec)
 - [x] U1 · bovenbalk, strook zonder spoilers, pop-ups, de Muur per beurt, `line61` (LIVE 16 dec)
-- [ ] D2d · 1992 en de vaste Treff-teksten
-- [x] D3 · spanningsronde (18 dec, `fase-D3`): elk hoofdgesprek krijgt een inzet en een keuze die pijn doet (begin: `midnight61`, `gerd62`, `times62`, `tenth76`, `exit84`)
+- [x] D2d · 1992 en de vaste Treff-teksten (LIVE 18 dec)
+- [x] D3 · spanningsronde (LIVE 18 dec): elk hoofdgesprek krijgt een inzet en een keuze die pijn doet (begin: `midnight61`, `gerd62`, `times62`, `tenth76`, `exit84`)
 
 ## Volgorde (besluit 8 dec, de logische route)
 Regels: (1) eerst afmaken wat half af is, (2) eerst structuur, dan de inhoud die erop rust, (3) uiterlijk en balans pas als er niets meer verschuift. `main` blijft altijd speelbaar.
@@ -105,7 +105,9 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 ### X4 · Meer stad
 - [x] **X4a · U-Bahn (16 dec, `fase-X4`)**: rijdende treinen, perron, rit voor één dagdeel (`js/ubahn.js`).
 - [x] **X4b · Alexanderplatz (16 dec, `fase-X4`)**: eigen 3D-plek in vijf versies, 20 plekken met keuzes, bewoners die er werken (`js/alex.js`, `js/alexlife.js`).
-- [ ] X4c Friedrichshain, X4d Pankow tot Bornholmer Straße (opzet `X4-W1-OPZET.md`).
+- [x] **X4c · Karl-Marx-Allee (18 dec)**: lijn A + E naar Strausberger Platz; de Allee in vier versies (1961 Stalinallee met het beeld, 1976–77 met de fontein, 1983–89 met afvallende tegels en de parade van 7 oktober 1989, 1992), plekken met keuzes (`js/fhain.js`, `js/triplife.js`, `js/kit3d.js`).
+- [x] **X4d · Bornholmer Straße (18 dec)**: één halte noord, te voet tot de slagboom; spookstation in de sleuf, de brug, de toren; in 1992 open en lopend over de Bösebrücke (`js/bornholm.js`).
+- [ ] De eigen Trabant, tram en S-Bahn als rit, Pankow (Majakowskiring, Schloss Schönhausen).
 - [ ] Mitte/Alex, Friedrichshain, Pankow tot Bornholmer Straße; tram en S-Bahn, later je eigen Trabant. De stad verandert per Akte. Eerst één wijk (Mitte), dan de rest.
 
 ### X5 · Langere hoofdlijn
@@ -127,7 +129,7 @@ Volgorde: G1 + G2 samen (één stap), dan G3, G4, G5; G6 loopt mee bij elke stap
 
 ## Nu: van scènes naar questlines
 
-### Q3 Akte III hoofdlijn en zijlijnen — WIP op `main`
+### Q3 Akte III hoofdlijn en zijlijnen (klaar)
 - [x] V1–V7, zijlijnen Volunteers 4–6, Golden house number, Contract workers, bandopnames (`tapes`), epiloog.
 - [x] Jouw rapport typen aan het eind van een maand (F3, maandrapport).
 - [ ] Morele keuzes onder tijdsdruk (*Papers, Please*) bij 7 oktober en 9 november 1989. Opzet `Q34-OPZET.md`. **Q3a** (7 oktober, de lijst): LIVE (14 dec, `main` 56d3284). **Q4a** (9 november, de shredder): gebouwd op `fase-Q4`.
