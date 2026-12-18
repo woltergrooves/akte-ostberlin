@@ -838,7 +838,7 @@ export const QEV = {
   v7: { id: "v7", via: "dossier", talk: "shred89", title: "Box 1977/0412", who: "Kessler's office, Saturday", scene: "office", text: "", choices: [] },
   v7home: { id: "v7home", via: "gezin", talk: "door89", title: "The door", who: "Kollwitzstraße 12, Saturday night", scene: { ix: "stairs" }, text: "", choices: [] },
   v1b: { id: "v1b", via: "gezin", talk: "drawing83", title: "Mein Vati", who: "Katrin and Jens, the kitchen", text: "", choices: [] },
-  v2a: { id: "v2a", via: "gezin", talk: "exit84", title: "The application", who: "Thomas, Lychener Straße 40", scene: { ix: "op", op: { room: "flat", figs: [{ fig: "fig_burger", at: [0.5, -1.0], ry: -0.3 }] } }, text: "", choices: [] },
+  v2a: { id: "v2a", via: "gezin", talk: "exit84", title: "The application", who: "Thomas, Lychener Straße 40", scene: { ix: "op", op: { room: "flat", props: [{ k: "boxes", type: "crates", at: [-1.7, -1.3], ry: 0.2 }], figs: [{ fig: "fig_burger", at: [0.5, -1.0], ry: -0.3 }, { fig: "fig_burger", at: [-0.9, -0.6], ry: 0.5, kid: true }] } }, text: "", choices: [] },
   v3b: { id: "v3b", via: "dossier", talk: "debt87", title: "One for me", who: "Major Kessler, lunch", scene: { ix: "op", op: { room: "office", figs: [{ fig: "fig_stasi", at: [0.5, -1.0], ry: -0.3 }] } }, text: "", choices: [] },
   v4b: { id: "v4b", via: "gezin", talk: "fuse88", title: "Same fuse as ever", who: "Gerd Mahlow, the landing", scene: { ix: "stairs" }, text: "", choices: [] },
   v5b: { id: "v5b", via: "dossier", talk: "sister88", title: "Gisela", who: "Oberleutnant Fuchs, Weißer See", scene: { ix: "op", op: { room: "lake", figs: [{ fig: "fig_burger", at: [0.35, -0.85], ry: 0.25 }] } }, text: "", choices: [] },
