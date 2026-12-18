@@ -32,7 +32,7 @@ const CAFE = (name) => ({
   label: name(), title: name(),
   text: () => S.ch === 1 ? "The café has big windows and small tables, and it is full of young people who have made one cup last since lunch. A waitress in a white apron moves between them as if she were crossing a river on stones."
     : S.ch >= 4 ? "The café is open, but nobody is sure for how long. The new prices are written on a piece of card in a hand that does not quite believe them."
-    : "The café is warm and smells of coffee and wet coats. At the tables by the window people sit with one cup for an hour, and look at the Allee as if it were the sea.",
+    : "The café is warm and smells of coffee and wet coats. At the tables by the window people sit with one cup for an hour, and look at the Allee as if it were a film.",
   ch: [
     { t: "Sit by the window", d: "Conscience +2. An hour that belongs to nobody.", e: { c: 2 }, r: () => pick(["You order a coffee and watch the trams and the Trabants and the people who walk the whole length of the Allee because it is beautiful. Nobody here knows who you are. For an hour you aren't anybody either.", "The window steams up from the inside. A child at the next table draws a house in the steam, and then a second house, and then a wall between them. Her mother wipes it all away with her sleeve, without a word."]) },
     { t: "Watch the corner table", d: "Two people who should not know each other.", go: couple },
@@ -48,7 +48,7 @@ const FOUNTAIN = {
 };
 const TILES = {
   label: "The timber roof", title: "The tiles",
-  text: () => y() >= 1992 ? "The tiles are still falling, but now there is an argument about who has to pay for the timber roof. Somebody has written on one of its posts that the building is older than the argument."
+  text: () => y() >= 1992 ? "The tiles are still falling, but now there is an argument about who has to pay for the timber roof. Somebody has written ‘Who pays?’ on one of its posts."
     : "The façade is covered with ceramic tiles, and some of them have come loose. Along the arcade a timber roof has been built over the pavement to catch them. People walk underneath it with their shoulders slightly raised, as if that would help.",
   ch: [
     { t: "Pick up a tile", d: "There is one at your feet.", e: { c: 2 }, r: () => "It is cream-coloured and heavier than it looks, and on the back there is a little grey mortar and a stamp you can't read. You put it in your pocket. At home you put it on the windowsill, and nobody asks you about it, which is how you know that everybody has one." },
@@ -75,10 +75,10 @@ const WEST = {
 };
 const PARADE = {
   label: "The stand", title: "The parade",
-  text: () => "On the far side of the Allee there is a stand draped in red, and behind the barriers the soldiers and the tanks are coming past in a noise you feel in your teeth. The people on the pavement wave little paper flags that were handed out this morning.",
+  text: () => "On the far side of the Allee there is a stand draped in red, and behind the barriers the soldiers and the armoured vehicles are coming past in a noise you feel in your teeth. The people on the pavement wave little paper flags that were handed out this morning.",
   ch: [
     { t: "Wave a flag", d: "Favour +1, Conscience −1.", e: { g: 1, c: -1 }, r: () => "You wave. The man next to you waves exactly as hard as you do. You look at each other and both understand that each of you is watching the other one waving." },
-    { t: "Watch the crowd, not the tanks", d: "Somebody is not waving.", e: { xp: 3, c: -1 }, r: () => "A young woman in the second row is holding her flag upside down. It might be an accident. You write it down, and then you write ‘possibly an accident’, and then you cross that out." },
+    { t: "Watch the crowd, not the vehicles", d: "Somebody is not waving.", e: { xp: 3, c: -1 }, r: () => "A young woman in the second row is holding her flag upside down. It might be an accident. You write it down, and then you write ‘possibly an accident’, and then you cross that out." },
   ],
 };
 
@@ -88,21 +88,21 @@ const GATE = {
   text: () => S.ch === 1 ? "The street goes up towards the bridge and then stops at a barrier, a hut and two soldiers. Beyond them is the bridge, and beyond the bridge is Wedding, which belongs to the French. The soldiers look at you, and you stop where they want you to stop."
     : "Lamps on tall masts, low huts, a striped barrier, a fence in front of all of it. A car comes from the other side, stops, and is looked at for a long time. Then the barrier goes up for it, and down again behind it, and the bridge is empty.",
   ch: [
-    { t: "Watch the cars come through", d: "Who comes, and who meets them.", e: { xp: 3, g: 1 }, r: () => `Three cars in an hour. The second one has ${S.ch === 1 ? "West German" : "West Berlin"} plates and stops round the corner, and an elderly woman gets in with a cake tin. You write down the number. Then you look at the cake tin for a while, because it is the only thing in your notebook today that has been baked.` },
+    { t: "Watch the cars come through", d: "Who comes, and who meets them.", e: { xp: 3, g: 1 }, r: () => `Three cars in an hour. The second one has Western plates and stops round the corner, and an elderly woman gets in with a cake tin. You write down the number. Then you look at the cake tin for a while, because it is the only thing in your notebook today that has been baked.` },
     { t: "Show your card and ask to look", d: "Conscience −1.", e: { g: 1, c: -1 }, r: () => "The lieutenant looks at your card for a long time and then lets you stand inside the hut for five minutes. You see the forms, the stamps, a kettle, and a list of names on the wall. He turns the list round before you can read it. ‘You understand,’ he says, and you do." },
   ],
 };
 const BELOW = {
   label: "The trains below", title: "The station nobody uses",
-  text: () => "From the street you can see down into the railway cutting. There is a platform down there, with a roof and a staircase, and the trains from the West go through without stopping. Two border soldiers stand on the empty platform, as if they were waiting for one of them.",
+  text: () => "From the street you can see down into the railway cutting. There is a platform down there, with a roof and a staircase, and the trains from the West go through without stopping. Two border soldiers stand on the empty platform, as if they were waiting for a train that is not allowed to stop.",
   ch: [
     { t: "Watch the next train", d: "Conscience +2.", e: { c: 2 }, r: () => "It comes slowly, because the line curves, and for a moment you can see the passengers. A man is reading a newspaper. A girl looks out of the window at the empty platform, and at the soldiers, and at you on the bridge above them. Then she is in the other half of the city again." },
-    { t: "Note how often they run", d: "A timetable is information.", e: { xp: 2, g: 1 }, r: () => "Every ten minutes, in both directions, and the soldiers on the platform never look up at the passengers. You write down the times. They are exactly the same as in the timetable you could buy in West Berlin, and you have just spent an hour copying it." },
+    { t: "Note how often they run", d: "A timetable is information.", e: { xp: 2, g: 1 }, r: () => "Every few minutes, in both directions, and the soldiers on the platform never look up at the passengers. You write down the times. They match the timetable on sale in West Berlin, so you have just spent an hour copying what anyone can buy." },
   ],
 };
 const TOWER = {
   label: "The watchtower", title: "The tower",
-  text: () => y() >= 1992 ? "One tower is still standing, because nobody has decided who owns it. Children have written their names on the door, and somebody has planted beans at its foot."
+  text: () => y() >= 1992 ? "One tower is still standing. Children have written their names on the door, and somebody has planted beans at its foot."
     : "The tower stands at the corner of the strip. You can't see the man in it, but you know that he can see you, and that he is noting down a person in a grey coat who is looking at the tower.",
   ch: [
     { t: "Look back at it", d: "Conscience +1.", e: { c: 1 }, r: () => y() >= 1992 ? "You go up to the door and put your hand on it. It is just concrete, cold and a little damp. A boy on a bicycle asks if you were in there. You tell him no, quite truthfully." : "You look up at it for a whole minute. Then you notice that you have straightened your coat, and you go home." },
@@ -114,15 +114,15 @@ const CORNER = {
   text: () => "It is a small pub with a big stove, and the regulars live in the streets near the wall. They talk about the border the way people at the seaside talk about the sea: as if it were weather.",
   ch: [
     { t: "Have a beer and listen", d: "The talk is about the neighbours.", go: talk("kneipe") },
-    { t: "Ask about the bridge", d: "Conscience −1, Favour +1.", e: { g: 1, c: -1, xp: 2 }, r: () => "The landlord says that the bridge is called after a man named Böse, and that this is the only funny thing about it. Then he asks what you want to know about it, and you hear how quiet the room has become." },
+    { t: "Ask about the bridge", d: "Conscience −1, Favour +1.", e: { g: 1, c: -1, xp: 2 }, r: () => "The landlord says that everybody here calls it simply the bridge, and that he has never needed another name for it. Then he asks what you want to know about it, and you hear how quiet the room has become." },
   ],
 };
 const BRIDGE = {
   label: "The bridge", title: "The Bösebrücke",
   text: () => "You can walk across now. Halfway over there is no line, no paint, nothing to tell you that it was ever anything but a bridge. Cars come and go, and the barrier has gone to wherever barriers go.",
   ch: [
-    { t: "Walk to the other side", d: "Conscience +4.", e: { c: 4 }, r: () => "It takes two minutes. On the other side there is a bakery and a bus stop and a man selling Christmas trees, though it isn't Christmas. You buy a roll, because you feel you ought to do something, and you eat it on the way back." },
-    { t: "Stand in the middle", d: "Look both ways.", e: { c: 2 }, r: () => "From the middle you can see both stations, both streets, and the place where the barrier stood. A woman stops beside you. ‘I was here that night,’ she says, without being asked. ‘Were you?’ You tell her that you were at home." },
+    { t: "Walk to the other side", d: "Conscience +4.", e: { c: 4 }, r: () => "It takes two minutes. On the other side there is a bakery and a bus stop and a flower stall and a man selling newspapers. You buy a roll, because you feel you ought to do something, and you eat it on the way back." },
+    { t: "Stand in the middle", d: "Look both ways.", e: { c: 2 }, r: () => "From the middle you can see both streets and the place where the barrier stood. A woman stops beside you. ‘I was here on the ninth of November,’ she says, without being asked. ‘Were you?’ You tell her that you were at home." },
   ],
 };
 const STATION92 = {
@@ -168,7 +168,7 @@ function tripPts(dest, X) {
   return out;
 }
 const used = () => !S.trip || S.trip.act;
-const USED = () => S.civ ? "You have seen what you came for. The rest is just walking." : "You have done one thing here today. A second one would be a habit, and you know what habits are for.";
+const USED = () => S.civ ? "You have seen what you came for. The rest is just walking." : "You have done one thing here today. A second one would start to look like a habit, and habits get written down.";
 let VNOW = {};
 function tripTap(id) {
   if (!id.startsWith("trip:")) return false; const [, dest, k] = id.split(":"), s = (SIGHTS[dest][VNOW[dest]] || {})[k]; if (!s) return true;

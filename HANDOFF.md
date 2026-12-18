@@ -393,7 +393,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 
 ## X4c + X4d · Karl-Marx-Allee en Bornholmer Straße (18 dec, branch `fase-X4cd`)
 - Volledig in `X4-W1-OPZET.md` → *Stand X4c + X4d*. Kort: `js/kit3d.js` (gedeelde 3D-bouwstenen), `js/fhain.js` (x = 900), `js/bornholm.js` (x = 1200), `js/triplife.js` (`SIGHTS[dest][v]`, `tripTap`, `tripPts`). `ubahn.js`: drie bestemmingen op de station-kaart, `DEST`/`FAR`/`rideFar`/`arriveFar`/`homeFar`, `AWAY` = plekken buiten de wijk (afrekenen, minikaart uit). Tik-id's `c:trip:<dest>:<k>` en `c:trip-home` (game.js).
-- Historicus vóór de bouw (bronnen en wat **niet** bevestigd is in `BRONNEN.md` → X4c/X4d), redacteur na de bouw.
+- Historicus vóór de bouw (bronnen en wat **niet** bevestigd is in `BRONNEN.md` → X4c/X4d), redacteur na de bouw (verwerkt; aparte rittekst voor 1992).
 - Test: `node tools/bot/trip.mjs 1961-sep 1976-jul 1989-okt 1992-mei` met `ALL=1`: *TRIP OK*, geen fouten. Schermafdrukken in /tmp/x4cd.
 - Nieuwe plek = bouwfunctie met `kit()` + blok in `FAR` (ubahn.js) + `SIGHTS[dest]` (triplife.js) + id in `AWAY` en in de minikaart-check (`map.js`).
 - README herschreven (18 dec, wens Sam: alle documenten up-to-date).

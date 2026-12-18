@@ -122,6 +122,7 @@ const partW = () => ({ morning: "morning", day: "afternoon", evening: "evening" 
 const RIDE_FAR = {
   fhain: ["You change at Alexanderplatz and take line E for two stops. The carriages are just as full and the faces are just as careful, but the people on this line carry more shopping.", "At Alexanderplatz you change trains in a crowd that knows the way without looking up. Two stops later you come up the stairs into a street that is wider than any street ought to be."],
   bornholm: ["One stop north. At Schönhauser Allee you come out under the railway bridge and walk up Bornholmer Straße, past the cobbler, the pub and the coal yard. The closer you get to the bridge, the fewer people there are, and the more of them look at you.", "One stop, and then the walk. Bornholmer Straße climbs a little towards the bridge, and halfway up you can already see the tall lamps of the crossing. They are switched on even in daylight."],
+  bornholm92: ["One stop north, and then the walk up Bornholmer Straße. Nobody looks at you any more. At the top of the street the bridge is simply a bridge, with traffic on it going both ways."],
 };
 const FAR = {
   fhain: { ox: FX, build: buildFhain, start: [-32, 5.2, Math.PI], b: () => [-37, 41, -22, 12.8], o: () => ({ v: farV(), stalin: turn().y === 1961, tiles: turn().y >= 1987, parade: turn().key === "1989-okt" ? "40 JAHRE DDR" : null }),
@@ -135,7 +136,7 @@ function rideFar() {
   const F = FAR[DEST], s = F.stops(); U && (U.hold = true); sfx.door(); world.fade(0.75);
   modal(`<div class="kicker">${esc(F.kick())}</div><h1>${esc(F.title())}</h1>
     <div class="ubl">${s.map((n, i) => `<span class="${i === 0 ? "a" : i === s.length - 1 ? "z" : ""}"><i></i>${esc(n)}</span>`).join("")}<em></em></div>
-    <div class="result">${esc(pick(RIDE_FAR[DEST]))}</div><button class="next" id="nx">${esc(F.get)}</button>`, m => { m.querySelector("#nx").onclick = () => { closeModal(); arriveFar(DEST); }; }, { lock: true });
+    <div class="result">${esc(pick(RIDE_FAR[DEST === "bornholm" && S.ch >= 4 ? "bornholm92" : DEST]))}</div><button class="next" id="nx">${esc(F.get)}</button>`, m => { m.querySelector("#nx").onclick = () => { closeModal(); arriveFar(DEST); }; }, { lock: true });
   sfx.train(0.6, 4);
 }
 function arriveFar(dest) {
