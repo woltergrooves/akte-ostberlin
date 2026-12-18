@@ -40,7 +40,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-D2`: D2a (Akte I) **LIVE** (16 dec, `main` 74ed622, Vercel READY). **D2b + D2c + U1** (hieronder) **LIVE** (16 dec avond, akkoord Sam).
 - `fase-X4` = in `main` (16 dec, LIVE, `main` 99840cf): X4a + X4b. Bevat U2 (`fase-D2`) niet.
 - `fase-D3` (= `fase-D2` + D3 + fix `v2a`) = in `main` (18 dec, LIVE, `main` 2b1df68, Vercel READY).
-- `fase-X4cd` = X4c + X4d + documenten (18 dec, wacht op akkoord Sam voor `main`).
+- `fase-X4cd` = in `main` (18 dec, LIVE, akkoord Sam): X4c + X4d + documenten.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -391,7 +391,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Test: `CH=1 IDS=1961-sepb@0,t4,t5 QID=t4:t4:0,t5:t5:3`, `CH=2 IDS=u3thomas QID=u3thomas:u3:2 PRE='__akg.S.flags.folderCopy=1'`, `CH=3 IDS=v2a QID=v2a:v2a:0`, elk pad 0/1/2: geen fouten.
 - Opgelost (18 dec, 2b1df68): Jens stond niet in `scene.op.figs` van `v2a`; nu kind-figuur + prop `crates`. Volgende D3-ronde kan `report62`, `turbine76`, `door89` doen.
 
-## X4c + X4d · Karl-Marx-Allee en Bornholmer Straße (18 dec, branch `fase-X4cd`)
+## X4c + X4d · Karl-Marx-Allee en Bornholmer Straße (LIVE 18 dec, akkoord Sam)
 - Volledig in `X4-W1-OPZET.md` → *Stand X4c + X4d*. Kort: `js/kit3d.js` (gedeelde 3D-bouwstenen), `js/fhain.js` (x = 900), `js/bornholm.js` (x = 1200), `js/triplife.js` (`SIGHTS[dest][v]`, `tripTap`, `tripPts`). `ubahn.js`: drie bestemmingen op de station-kaart, `DEST`/`FAR`/`rideFar`/`arriveFar`/`homeFar`, `AWAY` = plekken buiten de wijk (afrekenen, minikaart uit). Tik-id's `c:trip:<dest>:<k>` en `c:trip-home` (game.js).
 - Historicus vóór de bouw (bronnen en wat **niet** bevestigd is in `BRONNEN.md` → X4c/X4d), redacteur na de bouw (verwerkt; aparte rittekst voor 1992).
 - Test: `node tools/bot/trip.mjs 1961-sep 1976-jul 1989-okt 1992-mei` met `ALL=1`: *TRIP OK*, geen fouten. Schermafdrukken in /tmp/x4cd.
@@ -405,7 +405,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a + B5b LIVE**, **B5c + B5d LIVE**. B5 klaar.
 4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **X2a–c LIVE** (13 dec). **X2d LIVE** (13 dec, `main` 20be32e). X2 klaar.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
-5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d klaar** (18 dec, `fase-X4cd`).
+5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
 5d. **VOLGENDE: W2 + X3** (stap 6 van de volgorde): eerst een opzet (`W2-X3-OPZET.md`) met besluiten van Sam: thuis als 3D-scène, Kneipe/datsja, tekorten als spel; post openstomen, banden uitwerken, fotolab.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
