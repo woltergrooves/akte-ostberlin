@@ -1,0 +1,51 @@
+# AKTE · het volledige plan (18 dec 2026)
+
+Wat er nog moet gebeuren tot het spel af is, in de volgorde van de roadmap (besluit Sam 8 dec): eerst afmaken wat half af is, dan structuur, dan inhoud, dan uiterlijk, en balans als laatste. Elke fase: opzet → besluiten Sam → bouwen op een eigen branch → test (bot + losse test) → writers' room / historicus → akkoord Sam → live. Schatting in chats van ±1 fase per chat.
+
+## Waar we staan (18 dec)
+- Speelbaar van 1961 tot 1992: drie Aktes en de epiloog, alle hoofdmomenten als gesprekken, zijmissies, IM-netwerk, dagen in de maand, een levende wijk, de U-Bahn naar de Alexanderplatz, de Karl-Marx-Allee en de Bornholmer Straße.
+- Geschatte speeltijd nu: ±10–12 uur. Doel: 20–30 uur zonder opvulling.
+
+## Fase 6 · W2 + X3 · je eigen leven en vakmanschap (volgende)
+Doel: het leven naast het werk, en het werk zelf als iets wat je met je handen doet.
+- **W2a · Thuis als 3D-scène**: de flat in de Kollwitzstraße per Akte (moeder → Katrin → Katrin en Jens); eten aan tafel als kort gesprek; wat er op tafel staat zegt iets over de maand. *(1 chat)*
+- **W2b · Tekorten als spel**: de rij, *Bückware*, ruilen met buren, de Trabant-wachtlijst (jaren) en de telefoonaanvraag als dingen die lopen over de Aktes heen. *(1 chat)*
+- **W2c · Kneipe, datsja, volkstuin**: Skat met vaste spelers (die ook in je kartotheek staan), een weekend buiten. *(1 chat)*
+- **W2d · Werk en thuis botsen**: Gezin en Geweten krijgen gevolgen (ruzie, een kind dat iets doorvertelt, Katrin die vragen stelt). *(1 chat)*
+- **X3a · Post openstomen** (Abteilung M): stoom, lijm, tijd, en wat je overschrijft. *(1 chat)*
+- **X3b · Banden uitwerken**: luisteren, typen, wat je weglaat. *(1 chat)*
+- **X3c · Fotolab en vermomming**: ontwikkelen in de donkere kamer; de cursus met pruik en snor. *(1 chat)*
+- Beslissen (Sam): welke van de drie (thuis / tekorten / Kneipe) eerst; hoeveel tijd een vakmanschap-klus kost (dagdeel of korter).
+
+## Fase 6b · X4e · de rest van de stad
+- **Tram en S-Bahn** als rit (zoals de U-Bahn), Pankow (Majakowskiring, Schloss Schönhausen, van buiten), Weißensee. *(1 chat)*
+- **De eigen Trabant**: pas als de wachtlijst uit W2b je er een geeft (in Akte III), dan rijden in de wijk en naar de plekken. *(1–2 chats)*
+
+## Fase 7 · X5 + W3 · inhoud (later, besluit Sam 18 dec: nog niet)
+- **X5**: meer hoofdmomenten per Akte, gevolgen die doorlopen tussen de Aktes, eigen bogen voor Kessler, Fuchs, Pohl, Gerd. Eerst een opzet met de writers' room. *(opzet 1 chat, daarna ±1 chat per Akte)*
+- **W3**: tien nieuwe echte gevallen als zijmissies (bronnenonderzoek, historicus). *(2–3 chats)*
+- **D3 ronde 2**: spanning in `report62`, `turbine76`, `door89`. *(1 chat)*
+
+## Fase 8 · W6 · media
+- Televisie (DFF en Westfernsehen, gegenereerde satire in echte formats), radio (DT64, RIAS, zonder songteksten), krant (*Neues Deutschland*, je eigen operatie op pagina 6), Kino (een film van die tijd). *(3 chats)*
+
+## Fase 9 · G · graphics (over de dan grote stad)
+- **G1 + G2** licht en nabewerking per Akte (ORWO-kleur) · **G3** straatmeubilair (historicus per jaar) · **G4** eigen figuren voor de cast · **G5** gevels (Altbau met kogelgaten, WBS 70) · **G6** prestaties en *Graphics: low* voor oudere iPhones. *(4–5 chats)*
+
+## Fase 10 · W4 + W5 + L · rollen, het Westen, lange adem
+- **W4** tweede loopbaan (Abteilung M, Passkontrolle, zelf IM) en meer eindes. *(2 chats)*
+- **W5** dienstreizen naar West-Berlijn als missie. *(1–2 chats)*
+- **L** elke run een ander leven, het archief over runs heen, relikwieën, heat-niveaus, uitdagingen. Harde regel: de geschiedenis blijft vast. *(3–4 chats)*
+
+## Fase 11 · Q5–Q9 · afronding
+- Q5 vrijheid buiten het boekje · Q6 portretten, stemmen, muziek · Q7 koppeling Berlin Metro Life · Q8 techniek (PWA, oudere iPhones, modellen) · **Q9 balans als allerlaatste**. *(4–5 chats)*
+
+## Kleine nazorg (tussendoor, als er ruimte is)
+- Routes `kid`/`fuchs` in 3D (de loopgrens ligt nu voorbij de Hochbahn).
+- Brandt is vaak de mol (pool te klein).
+- Labels op het stadsplan overlappen bij ver uitzoomen; tram van bovenaf; Trabant-boodschap per tijdvak.
+- Handanimatie `openFile` kan blijven hangen.
+- Test op een echte iPhone: snelheid van de Alex (900 figuren) en de nieuwe plekken.
+
+## Totaal
+±40–45 chats tot een afgerond spel van 20–30 uur. Na fase 6 en 6b (±9 chats) is het „levensdeel“ af; na fase 7 de inhoud; daarna uiterlijk, breedte en balans.

@@ -407,5 +407,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. **VOLGENDE: W2 + X3** (stap 6 van de volgorde): eerst een opzet (`W2-X3-OPZET.md`) met besluiten van Sam: thuis als 3D-scène, Kneipe/datsja, tekorten als spel; post openstomen, banden uitwerken, fotolab.
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **VOLGENDE: W2 + X3** (stap 6 van de volgorde): eerst een opzet (`W2-X3-OPZET.md`) met besluiten van Sam: thuis als 3D-scène, Kneipe/datsja, tekorten als spel; post openstomen, banden uitwerken, fotolab.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

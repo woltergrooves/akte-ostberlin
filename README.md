@@ -64,6 +64,7 @@ tools/bot/            testbot en losse tests (Playwright)
 
 ## Documenten
 
+- [PLAN.md](PLAN.md): het volledige plan tot het spel af is.
 - [ROADMAP.md](ROADMAP.md): fases en volgorde.
 - [HANDOFF.md](HANDOFF.md): stand van zaken en werkwijze voor de volgende sessie.
 - [WRITERS-ROOM.md](WRITERS-ROOM.md): canon, cast, stemmen en schrijfregels. Per Akte: `AKTE1-WR.md`, `AKTE2-WR.md`, `AKTE3-WR.md`, `EPILOOG-WR.md`.
