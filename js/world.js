@@ -1514,9 +1514,12 @@ export function createWorld(container, H, M = {}) {
     oCam.aspect = aspect;
     const vfov = aspect < 1 ? 62 : 54; oCam.fov = vfov;
     const halfW = aspect < 1 ? 0.92 : 1.45; // hoeveel bureau in beeld
-    const d = Math.max(1.5, halfW / (Math.tan(THREE.MathUtils.degToRad(vfov / 2)) * aspect));
+    const tv = Math.tan(THREE.MathUtils.degToRad(vfov / 2));
+    // ook genoeg hoogte: op een iPad (breder dan een telefoon) viel de voorkant van het bureau (krant, knipsel) weg
+    const halfH = aspect < 1 ? 1.95 : 1.85;
+    const d = Math.max(1.5, halfW / (tv * aspect), halfH / tv);
     const dir = new THREE.Vector3(0, aspect < 1 ? 0.36 : 0.42, 1).normalize();
-    oTarget.set(0, aspect < 1 ? 1.12 : 1.1, -0.45);
+    oTarget.set(0, aspect < 1 ? 1.12 : 1.02, aspect < 1 ? -0.45 : -0.3);
     oCam.position.copy(oTarget).addScaledVector(dir, d);
     oCam.lookAt(oTarget); oCam.updateProjectionMatrix(); oBase.copy(oCam.position);
     wCam.aspect = aspect; wCam.fov = aspect < 1 ? 72 : 60; wCam.updateProjectionMatrix();
