@@ -226,7 +226,8 @@ export function createWorld(container, H, M = {}) {
   const woodTex = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#5a3d24"; g.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { g.strokeStyle = `rgba(30,18,8,${0.1 + Math.random() * 0.2})`; g.beginPath(); const y = Math.random() * h; g.moveTo(0, y); g.bezierCurveTo(w / 3, y + Math.random() * 10 - 5, w * 2 / 3, y + Math.random() * 10 - 5, w, y); g.stroke(); } });
   const deskMat = mat(0xffffff, { map: woodTex, roughness: 0.55 });
   const desk = new THREE.Group();
-  desk.add(box(2.3, 0.06, 2.5, deskMat, 0, DESK_Y - 0.03, 0.4));
+  desk.add(box(2.3, 0.06, 2.05, deskMat, 0, DESK_Y - 0.03, 0.175));   // blad tot net voorbij de krant (was 2,5 m diep: liep door tot onder in beeld)
+  desk.add(box(2.3, 0.1, 0.04, deskMat, 0, DESK_Y - 0.09, 1.18));   // voorrand
   // voorgrond: krant, notitieblok, stempel
   let newsLine = "";
   const newsTex = canvasTex(256, 320, (g, w, h) => { }, 1);
