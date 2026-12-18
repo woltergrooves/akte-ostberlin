@@ -13,7 +13,7 @@ import { talk } from "./talk.js";
 import { applyE, chips } from "./rules.js";
 import { IX, enterInterior } from "./interior.js";
 import { sfx } from "./audio.js";
-import { S, esc, save } from "./state.js";
+import { S, esc, save, turn } from "./state.js";
 import { closeModal, closeSheet, modal, refresh } from "./ui.js";
 
 const C = () => (S.clash = S.clash && S.clash.seen ? S.clash : { t: -1, seen: [], late: 0 });
@@ -45,8 +45,8 @@ const CL = [
     lines: () => [{ who: "k", t: "A man rang the bell today and asked if you were at home. He didn't give a name. He had a car with a Berlin number." }, { who: "k", t: "Are they watching us now as well? Tell me, because I'd like to know what to wear." }],
     opts: [{ t: "‘It's routine.’", end: "routine" }, { v: "melden", t: "Tell her what you know.", end: "tell" }, { t: "Ask what he looked like.", end: "ask" }],
     ends: { routine: { e: { fam: -1 }, r: "‘Routine,’ Katrin repeats. She closes the curtains, although it isn't dark yet." }, tell: { e: { fam: 2, c: 1, d: 2 }, r: "You tell her as much as you can, which is not much. She listens like somebody listening to a radio from far away." }, ask: { e: { fam: -2, c: -1 }, r: "‘You're doing it now,’ Katrin says. ‘You're asking me like a witness.’ She goes to bed without answering." } } },
-  { id: "school", if: S => S.ch === 3 && S.geweten >= 55, title: "A letter from school", cast: () => ({ k: KAT, j: JENS }),
-    lines: () => [{ who: "nar", t: "There is a letter from the school on the table. The class teacher would like a word with ‘the father’." }, { who: "j", t: "I only said what you said at supper. That the people who went to Hungary aren't ill." }, { who: "k", t: "He said it in civics. In front of the class and the Pioneer leader." }],
+  { id: "school", if: S => S.ch === 3 && turn().y >= 1988 && S.geweten >= 55, title: "A letter from school", cast: () => ({ k: KAT, j: JENS }),
+    lines: () => [{ who: "nar", t: "There is a letter from the school on the table. The class teacher would like a word with ‘the father’." }, { who: "j", t: "I only said what you said at supper. That the people who want to leave aren't all traitors." }, { who: "k", t: "He said it in civics class. In front of everybody, and the Pioneer leader." }],
     opts: [{ t: "Go to the school yourself.", end: "go" }, { t: "Ask Kessler to make it disappear.", end: "kes" }, { t: "Tell Jens to keep quiet in future.", end: "quiet" }],
     ends: { go: { e: { fam: 2, d: 3 }, r: "The teacher sees your card and goes pale. ‘A misunderstanding,’ she says. Jens's report says ‘politically mature’, and he never forgives you for it." }, kes: { e: { g: -2, fam: 1 }, r: "Kessler makes one call. ‘Your son talks like your brother,’ he says afterwards. ‘That is not a compliment.’" }, quiet: { e: { fam: -3, c: -1 }, r: "Jens nods. From then on he says nothing at supper at all, and Katrin looks at you as if you had planned it." } } },
   { id: "sleep", if: S => S.geweten < 30, title: "Three in the morning", cast: () => kat() ? { k: KAT } : { k: MUM },

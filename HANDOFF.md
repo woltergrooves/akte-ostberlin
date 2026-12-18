@@ -417,6 +417,12 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Historicus (×2) + redacteur verwerkt; bronnen en modelwaarden in `BRONNEN.md` → W2b/X3b.
 - Nog open: interlude zegt „Married Katrin in 1966“, maar de bruiloft is 3-2-1962 en W2a noemt de huwelijksreis 1962 (interior.js zegt 1974). Gelijktrekken in nazorg.
 
+## X3c + W2c + W2d · fotolab, vermomming, Skat, buiten, thuis botsen (18 dec, branch `fase-W2c`, NIET in `main`, wacht op akkoord Sam)
+- Volledig in `W2-X3-OPZET.md` → *Stand X3c + W2c + W2d*. Kort: `js/opsphoto.js` (donkere kamer als bureau-item, `S.lab12`; cursus Abt. VIII in Akte II/III, `S.disg`, effect in schaduwen via `disgK` in `ops.js`), `js/weekend.js` (Skat in de „Gut Holz“, `S.skat`; dag buiten mei–sep, `S.outW`; nieuwe buitenplek `garden` in `interiors.js`; **`leisure.js` is de oude Kino/Kegel-module, niet overschrijven**), `js/clash.js` (avondregel thuis: broken/away/quarrel/ask/school/sleep, `S.clash`, `clashLate` uit Skat en *Stay late*, `awayNow` in `home.js`).
+- Ook (wens Sam 18 dec): kantoorcamera op iPad (krant/knipsel weer in beeld, `resize` in `world.js` met `halfH`); pop-up „New Auftrag“ herhaalde in de eerste maand (`S.popQ` met `in`), pop-up komt na een gesprek alleen terug als je hem nauwelijks zag.
+- Historicus + redacteur (één sonnet-agent) verwerkt; bronnen en spelvrijheid in `BRONNEN.md` → *X3c + W2c + W2d*.
+- Test: `CH=1|2|3 [CLOCK=1] node tools/bot/life2.mjs` (*LIFE2 OK*); bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1` Akte I (2), II (2), III (1): geen fouten.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
@@ -426,5 +432,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3 loopt**: W2a + X3a LIVE; W2b + X3b LIVE. **VOLGENDE: X3c (fotolab en vermomming) + W2c (Kneipe, datsja, volkstuin, Skat).**
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d gebouwd op `fase-W2c` (akkoord Sam nodig). **VOLGENDE: fase 6b · X4e (tram en S-Bahn als rit, Pankow, Weißensee).**
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

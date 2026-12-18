@@ -34,7 +34,7 @@ const TALKL = {
   klager: "{N} has written to the Staatsrat again. About the roof, the fourteenth time. They know {his} handwriting in Pankow.",
   vlucht: "{N} asked me how deep the Baltic is near Rügen. I said deep enough, and {he} didn't laugh.",
   kindstudie: "{N}'s eldest wants to study medicine. So now the whole family is very keen on the May Day parade.",
-  grenzg: "{N} used to work in Wedding until August. {He} still has a West Berlin season ticket in his wallet.",
+  grenzg: "{N} used to work in Wedding until August. {He} still has a West Berlin season ticket in {his} wallet.",
   biermann: "{N} has a tape of the Cologne concert. {He} plays it in the bathroom with the taps running.",
   punk: "{N} goes to the punk concerts in the church hall. {He} came back with a safety pin through {his} ear.",
   vrede: "{N} had a patch on {his} anorak at work. Swords into something. The foreman cut it off with scissors.",
@@ -53,7 +53,7 @@ const CHAT = [
   "The Kegelbahn is booked by the brigade on Thursday. They throw like they work: slowly, and on overtime.",
   "Ober, three more! And a Korn for the one who has to pay.",
   "The Pilsner is warm again. They say the cooling unit is in the Plan for next year.",
-  "Hertha, Union, Dynamo, it's all the same to me. I watch the referee: he's the only one with a future.",
+  "Union, Dynamo, Hertha: it's all the same to me. I watch the referee: he's the only one with a future.",
 ];
 const VAL = { "♣": 12, "♠": 11, "♥": 10, "♦": 9 };
 const BIDS = [18, 20, 22, 23, 24, 27, 30, 33, 35, 36, 40, 44, 45, 46, 48, 50, 54, 55, 59, 60];
@@ -113,7 +113,7 @@ export function skatEvening(done) {
     const talkL = cards.length ? cards.map(c => `${esc(c.who.name)}: ‘${esc(c.line)}’`).join("\n\n") : `${esc(pl[g % 2].name)}: ‘${esc(CHAT[(S.t + g) % CHAT.length])}’`;
     const max = BIDS.filter(b => b <= h.val).pop() || 0, opp = 18 + [0, 2, 4, 5, 6, 9, 12][Math.floor(Math.random() * 7)];
     modal(`<div class="stamp">SKAT</div><div class="kicker">Game ${g + 1} of 3 · Kegelbahn „Gut Holz“</div><h1>Your hand</h1>
-      <div class="result">${talkL}\n\nYou pick up your cards: ${esc(h.desc)} ${h.mit ? `With ${h.spitzen}` : `Without ${h.spitzen}`}, play ${h.spitzen + 1}${h.suit === "♥" ? ", hearts" : ""}: you can bid up to ${h.val}.</div>
+      <div class="result">${talkL}\n\nYou pick up your cards: ${esc(h.desc)} ${h.mit ? `With ${h.spitzen}` : `Without ${h.spitzen}`}, play ${h.spitzen + 1}: you can bid up to ${h.val}.</div>
       <div class="choices"><button class="ch" id="pass"><b>Pass</b><span>Let one of them play it.</span></button>${max >= 18 ? `<button class="ch" id="bid"><b>Bid up to ${max}</b><span>If they go higher, you let them have it.</span></button>` : ""}<button class="ch" id="push"><b>Bid ${Math.max(max, opp) + (max >= opp ? 0 : 3)} and play it</b><span>More than your hand is worth, perhaps.</span></button></div>`,
       m => {
         const play = bid => { const need = bid > h.val ? 9.5 : 7.2, win = h.str + Math.random() * 3.2 >= need, v = Math.max(bid, h.val);

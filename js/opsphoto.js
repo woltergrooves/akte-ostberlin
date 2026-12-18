@@ -23,9 +23,9 @@ const shuf = a => [...a].sort(() => Math.random() - 0.5);
 // ---------- (1) de donkere kamer ----------
 // wat een observatiefoto kan laten zien: { het juiste detail, wat het bewijst }; de andere twee details zijn vulling
 const SHOT = {
-  affaire: () => ({ k: "The two of them at the tram stop", w: "a hand on an arm that is not the hand of a husband", at: "at the tram stop on the Schönhauser Allee" }),
+  affaire: () => ({ k: "The two of them at the tram stop", w: "two people standing much too close for neighbours", at: "at the tram stop on the Schönhauser Allee" }),
   westfam: () => ({ k: "The car behind them", w: "a West German number plate, Hamburg, parked outside the door", at: "outside the front door" }),
-  zwart: () => ({ k: "The folded notes in the hand", w: "the notes are blue and smaller than ours: West marks, changing hands", at: "in the doorway of the Kaufhalle" }),
+  zwart: () => ({ k: "The folded notes in the hand", w: "the notes are foreign and smaller than ours: West marks, changing hands", at: "in the doorway of the Kaufhalle" }),
   kerk: () => ({ k: "The notice board behind them", w: "the parish notice board of the Zionskirche, and a hand pinning something to it", at: "outside the Zionskirche" }),
   samizdat: () => ({ k: "The bag being handed over", w: "the shape of a stack of typed pages through the cloth of the bag", at: "on a bench in the Kollwitzplatz" }),
   vrede: () => ym() >= 198111 && ({ k: "The sleeve of the jacket", w: "a round patch on the sleeve: a man beating a sword into a ploughshare", at: "on the steps of the school" }),
@@ -68,8 +68,8 @@ function finish(F, res, timeUp) {
   const lines = [
     timeUp ? "Somebody knocks on the door of the darkroom. ‘Are you finished in there? Comrade Kessler wants the prints by ten.’ You switch on the light before you have finished." : "You hang the last print up to dry with a wooden clothes peg. In the red light every face looks guilty.",
     got.length ? `${got.length} print${got.length > 1 ? "s" : ""} for the file: ${got.map(f => esc(f.p.name)).join(", ")}.` : "There is nothing on the prints that a court would call evidence.",
-    half.length ? `${half.map(f => esc(f.p.name)).join(", ")}: the negative was too thin. Kessler writes ‘probably’ under the print, which is enough for the file.` : "",
-    black ? `${black === 1 ? "One negative" : `${black} negatives`} came out black. The observation team will hear about it, and they will not say it to your face.` : "",
+    half.length ? `${half.map(f => esc(f.p.name)).join(", ")}: the print was too thin. Kessler writes ‘probably’ under the print, which is enough for the file.` : "",
+    black ? `${black === 1 ? "One print" : `${black} prints`} came out black. You will need the negative again, and the observation team will hear about it, and they will not say it to your face.` : "",
   ].filter(Boolean);
   modal(`<div class="kicker">The darkroom · ${esc(today() ? today().d.split("-").reverse().join(".") : turn().label)}</div><h1>The prints</h1><div class="result">${lines.join("\n\n")}</div>${chips(e)}<button class="next" id="nx">Back to the office</button>`, m => m.querySelector("#nx").onclick = () => closeModal());
 }
@@ -79,7 +79,7 @@ export function labDesk(done) {
   const SECS = 50, res = F.map(() => null), st = { i: 0, ph: "dev", t: 0, hold: false, over: false, last: Date.now() };
   modal(`<div class="stamp">DUNKELKAMMER</div><div class="kicker">Kreisdienststelle · <b id="dkClk">50 s</b> of developer left in the bottle</div>
     <h1>The film</h1>
-    <div class="result pmsay dksay" id="dkSay">The red lamp is on and the door is locked. Three frames on the film are marked with a cross in grease pencil. The developer is at twenty degrees, which is what the instructions want.</div>
+    <div class="result pmsay dksay" id="dkSay">The red lamp is on and the door is locked. Three frames on the contact sheet are marked with a cross in grease pencil. You print those three. The developer is at twenty degrees, which is what the instructions want.</div>
     <div class="pmenv dkneg" id="dkNeg"></div>
     <div class="shbar"><span>Image</span><i><b id="dkDen" class="g"></b></i></div>
     <div id="dkAct" class="pmact"></div>`, m => {
@@ -89,7 +89,7 @@ export function labDesk(done) {
     act.addEventListener("pointerup", up); act.addEventListener("pointerleave", up); act.addEventListener("pointercancel", up);
     act.onclick = ev => { const b = ev.target.closest("[data-a]"); if (!b || st.over) return; const a = b.dataset.a, f = F[st.i];
       if (a === "fix") { f.q = f.dens >= 1 ? "black" : f.dens >= 0.62 ? "good" : f.dens >= 0.3 ? "thin" : "black"; sfx.paper();
-        say(f.q === "good" ? "Into the fixer. The grey comes up clean, with every detail where it should be." : f.q === "thin" ? "Into the fixer too soon. The image is there, but it is pale, like a memory of a photograph." : f.dens >= 1 ? "Too long in the developer. The negative is almost black, and the bath is the colour of strong tea." : "Hardly anything has come up. A shadow, perhaps, and the edge of a kerb.");
+        say(f.q === "good" ? "Into the fixer. The grey comes up clean, with every detail where it should be." : f.q === "thin" ? "Into the fixer too soon. The picture is there, but it is pale, like a memory of a photograph." : f.dens >= 1 ? "Too long in the developer. The negative is almost black, and the bath is the colour of strong tea." : "Hardly anything has come up. A shadow, perhaps, and the edge of a kerb.");
         st.ph = f.q === "black" ? "skip" : "pick"; }
       else if (a === "opt") { const o = f.opts[+b.dataset.k]; res[st.i] = { ok: !!o.ok, q: f.q }; sfx.type(2); next(); }
       else if (a === "skip") { res[st.i] = { ok: false, q: "black" }; next(); }
@@ -148,10 +148,14 @@ export function disgDue() {
 }
 export function disgRow() {
   if (!disgDue()) return null;
-  return { t: "A course at Abteilung VIII", s: "The Maskenbildnerin has a free morning. Learn to be somebody else for an hour; it costs you the morning.", go: () => { closeSheet(); disgCourse(); } };
+  return { t: "A course at Abteilung VIII", s: "The Maskenbildnerin has a free morning. Learn to be somebody else for a morning.", go: () => { closeSheet(); disgCourse(); } };
 }
 export function disgCourse(done) {
   const L = shuf(LEG), picks = L.map(() => ({})); let i = 0;
+  if (clockOff()) {   // *Simple missions* / bot: zonder aankleden, middelmatig
+    S.disg = { lvl: Math.max(disgK(), 2), ch: S.ch }; const e = { xp: 4 }; applyE(e); spendTime(1); save(); refresh();
+    return modal(`<div class="stamp">ABT. VIII</div><div class="kicker">A course at Abteilung VIII</div><h1>The verdict</h1><div class="result">The Maskenbildnerin dresses you three times: a pensioner, a tourist, a fitter. ‘Don't walk like an officer,’ she says, ‘and you might get away with it.’\n\nYou may sign out a small kit: a cap, a pair of glasses and a grey wig in a shoe box.</div>${chips(e)}<button class="next" id="nx">Back to the office</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); done && done(); });
+  }
   const intro = S.ch === 2 ? "A room at the Bezirksverwaltung with mirrors and bare bulbs, like a theatre dressing room. The Maskenbildnerin used to work at the Volksbühne. ‘Nobody looks at a face,’ she says. ‘They look at a hat, a bag and a walk.’" : "The same room, new bulbs. The Maskenbildnerin has gone grey herself, and she does not hide it. ‘The young ones want moustaches,’ she says. ‘A moustache is the first thing anybody remembers.’";
   const show = () => {
     if (i >= L.length) return fin();

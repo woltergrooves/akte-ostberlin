@@ -29,7 +29,7 @@ if (process.env.CLOCK) { for (let k = 0; k < 60; k++) { await pg.waitForTimeout(
 else await drive(10, 0, { k: 0, n: "dark" });
 log("lab", await res()); await pg.evaluate(() => __akg.closeModal());
 // cursus
-if (CH >= 2) { await pg.evaluate(() => { __akg.S.disg = null; __akg.S.day.part = "morning"; });
+if (CH >= 2 && process.env.CLOCK) { await pg.evaluate(() => { __akg.S.disg = null; __akg.S.day.part = "morning"; });
   log("disgRow", await pg.evaluate(async () => { const r = (await import("./js/opsphoto.js")).disgRow(); return r && r.t; }));
   await pg.evaluate(async () => (await import("./js/opsphoto.js")).disgCourse()); await drive(40, 0, { k: 2, n: "disg" }); log("disg", JSON.stringify(await pg.evaluate(() => __akg.S.disg)), await res()); await pg.evaluate(() => __akg.closeModal()); }
 // Skat
