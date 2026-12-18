@@ -417,7 +417,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Historicus (×2) + redacteur verwerkt; bronnen en modelwaarden in `BRONNEN.md` → W2b/X3b.
 - Nog open: interlude zegt „Married Katrin in 1966“, maar de bruiloft is 3-2-1962 en W2a noemt de huwelijksreis 1962 (interior.js zegt 1974). Gelijktrekken in nazorg.
 
-## X3c + W2c + W2d · fotolab, vermomming, Skat, buiten, thuis botsen (18 dec, branch `fase-W2c`, NIET in `main`, wacht op akkoord Sam)
+## X3c + W2c + W2d · fotolab, vermomming, Skat, buiten, thuis botsen (LIVE 18 dec, `main` aea99e7, Vercel READY, akkoord Sam)
 - Volledig in `W2-X3-OPZET.md` → *Stand X3c + W2c + W2d*. Kort: `js/opsphoto.js` (donkere kamer als bureau-item, `S.lab12`; cursus Abt. VIII in Akte II/III, `S.disg`, effect in schaduwen via `disgK` in `ops.js`), `js/weekend.js` (Skat in de „Gut Holz“, `S.skat`; dag buiten mei–sep, `S.outW`; nieuwe buitenplek `garden` in `interiors.js`; **`leisure.js` is de oude Kino/Kegel-module, niet overschrijven**), `js/clash.js` (avondregel thuis: broken/away/quarrel/ask/school/sleep, `S.clash`, `clashLate` uit Skat en *Stay late*, `awayNow` in `home.js`).
 - Ook (wens Sam 18 dec): kantoorcamera op iPad (krant/knipsel weer in beeld, `resize` in `world.js` met `halfH`); pop-up „New Auftrag“ herhaalde in de eerste maand (`S.popQ` met `in`), pop-up komt na een gesprek alleen terug als je hem nauwelijks zag.
 - Historicus + redacteur (één sonnet-agent) verwerkt; bronnen en spelvrijheid in `BRONNEN.md` → *X3c + W2c + W2d*.
@@ -432,5 +432,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d gebouwd op `fase-W2c` (akkoord Sam nodig). **VOLGENDE: fase 6c · controlechat** (zie `PLAN.md` → *Fase 6c*: mysterietest per schrijver, speeltijdteller, oude saves/overgangen, bruiloftsjaar, fotolab ook voor eigen missiefoto's en de foto's van 1962, Skatspelers terug in de wijk), dan de redactiechat (D2a–d, epiloog eerst), dan 6b · X4e.
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: fase 6c · controlechat** (zie `PLAN.md` → *Fase 6c*: mysterietest per schrijver, speeltijdteller, oude saves/overgangen, bruiloftsjaar, fotolab ook voor eigen missiefoto's en de foto's van 1962, Skatspelers terug in de wijk), dan de redactiechat (D2a–d, epiloog eerst), dan 6b · X4e.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
