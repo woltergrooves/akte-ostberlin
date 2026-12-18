@@ -4,10 +4,18 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#23271f">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Akte: East Berlin 1983–1989</title>
-<link rel="icon" href="data:,">
+<title>Akte: East Berlin 1961–1992</title>
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Akte">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=VT323&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<!-- Q8: oudere Safari (vóór iOS 16.4) kent geen importmap; dan neemt es-module-shims het over -->
+<script>if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("importmap"))) { const s = document.createElement("script"); s.async = true; s.src = "https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"; document.head.appendChild(s); }</script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
@@ -28,6 +36,8 @@
 <div id="title"></div>
 <div id="loader"><div class="lcard"><div class="dymo">Opening file</div><div class="lbar"><i></i></div><div class="lrow"><span>Models · East Berlin</span><span class="lpct">000 %</span></div></div></div>
 <noscript>This game needs JavaScript.</noscript>
+<script>/* Q8: zonder WebGL 2 (iOS ouder dan 15) kan three.js niets tekenen; zeg het liever meteen */
+try { if (!document.createElement("canvas").getContext("webgl2")) { const d = document.querySelector("#loader .dymo"); if (d) d.textContent = "This device is too old for Akte"; const r = document.querySelector("#loader .lrow span"); if (r) r.textContent = "Needs WebGL 2: iOS 15 or later, or a recent browser."; } } catch (e) { }</script>
 <script type="module" src="js/game.js"></script>
 </body>
 </html>

@@ -53,7 +53,10 @@ export function createHands(scene, cam, refs, sfx = {}) {
   const tw = []; let busy = false, speed = 1, held = null;
   const camO = { pos: V(), look: V(), w: 0 }; const cur = { pos: V(), look: V() };
   let baseNow = { pos: V(0, 2, 2.5), look: V(0, 1, 0) };
-  function tween(dur, fn, ez = ease) { return new Promise(res => tw.push({ t: 0, dur, fn, res, ez })); }
+  // nazorg (19 dec): tweens lopen op de frames van het kantoor. Komt er geen frame (ander scherm, tabblad weg, trage iPhone),
+  // dan maakt een klok van de wand hem af; anders bleef busy hangen en reageerde het bureau nergens meer op (openFile)
+  function tween(dur, fn, ez = ease) { return new Promise(res => { const x = { t: 0, dur, fn, res, ez }; tw.push(x);
+    setTimeout(() => { const i = tw.indexOf(x); if (i < 0) return; tw.splice(i, 1); try { x.fn(x.ez(1)); } catch (e) {} x.res(); }, dur * 1000 * 1.5 + 400); }); }
   const wait = d => tween(d, () => { });
 
   // ----- geometrie: schouders volgen de camera -----

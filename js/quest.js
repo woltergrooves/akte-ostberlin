@@ -1055,7 +1055,7 @@ export const SHADOW = {
   kid: { kicker: "Kollwitzplatz · afternoon", title: "Following",
     dyn: S => ({ N: KID[kidOf(S)].N }),
     intro: "{N}, across the square, by the sandpit. Not looking round. People who don't look round have either nothing to hide or a lot to learn.",
-    legs: ["{N} goes up Knaackstraße, past the water tower, without hurrying.", "A stop outside the old house of the caretaker Herta Schulz. A knock. Ten minutes. Out again, with a scrap of paper.", "Along Dimitroffstraße under the elevated railway. {N} stops at a shop window and looks at the reflection. At you?", "Lychener Straße. {N} counts the house numbers under the breath."],
+    legs: ["{N} walks up Knaackstraße towards Dimitroffstraße, without hurrying.", "A stop outside the old house of the caretaker Herta Schulz. A knock. Ten minutes. Out again, with a scrap of paper.", "Along Dimitroffstraße under the elevated railway. {N} stops at a shop window and looks at the reflection. At you?", "Lychener Straße. {N} counts the house numbers under the breath."],
     win: "{N} rings at Lychener Straße 40, second floor. You know the name by the bell. It is your brother's.",
     seen: "Under the elevated railway {N} turns and looks straight at you. Then walks on, faster, to Lychener Straße 40, and rings your brother's bell.",
     lost: "You lose {N} under the elevated railway. An hour later Herta tells you: she gave out an address. Lychener Straße 40. Your brother's." },

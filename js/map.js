@@ -150,8 +150,8 @@ function openPlan() {
     el.querySelector("#p3d").onclick = () => { const c = [planV.cx, planV.cz]; goAerial(c[0], c[1]); };
     el.querySelector("#pPaper").onclick = () => { planPaper = !planPaper; sfx.paper(); drawPlanNow(); };
     el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { planFilter = b.dataset.f; sfx.click(); drawPlanNow(); });
-    el.querySelector("#pIn").onclick = () => { planV.s *= 1.35; drawPlanNow(); };
-    el.querySelector("#pOut").onclick = () => { planV.s /= 1.35; drawPlanNow(); };
+    el.querySelector("#pIn").onclick = () => { planV.s = Math.min(14, planV.s * 1.35); drawPlanNow(); };
+    el.querySelector("#pOut").onclick = () => { planV.s = Math.max(1.5, planV.s / 1.35); drawPlanNow(); };
     const cv = el.querySelector("#pC"); const ptrs = new Map(); let moved = 0, pinch = 0;
     cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
     cv.addEventListener("pointermove", e => { const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.offsetX - p[0], dy = e.offsetY - p[1]; ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);

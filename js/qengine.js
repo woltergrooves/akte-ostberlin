@@ -2,7 +2,7 @@
 import { turnIndex, TURNS } from "./data.js";
 import { sfx, stopRing } from "./audio.js";
 import { eavesdrop } from "./leisure.js";
-import { FORMS, OPSDEF, LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
+import { FORMS, KID, kidOf, OPSDEF, LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
 import { coachStep, helpKey, openDienstbuch } from "./dienstbuch.js";
 import { popup } from "./popup.js";
 import { closePlan, setWayP, walkThere, wayP } from "./map.js";
@@ -282,7 +282,7 @@ function questShadow(id, st) {
   };
   // F5: in 3D, als het kan (anders het kaartje hieronder)
   const op = opsFor("shadow", st.find);
-  if (op) return op.run("shadow", { kicker: D.kicker, title: T(D.title), intro: T(D.intro), legs: D.legs.map(T), route: st.find }, end);
+  if (op) return op.run("shadow", { kicker: D.kicker, title: T(D.title), intro: T(D.intro), legs: D.legs.map(T), route: st.find, fig: st.find === "kid" ? KID[kidOf(S)].fig : undefined }, end);
   const step = k => {
     sfx.click();
     if (k === "far" && R() < 0.3) lost++;

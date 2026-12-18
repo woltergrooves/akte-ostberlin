@@ -3,6 +3,7 @@ import { BUILDINGS, INCIDENTS, RANKS, TURNS, WORKPLACES } from "./data.js";
 import { CODE as MOL_CODE, boardHTML, molState } from "./mole.js";
 import { setSound, sfx, soundOn, stopRing } from "./audio.js";
 import { setSimpleMissions, simpleMissions } from "./ops.js";
+import { LITE, liteSource, setLite } from "./perf.js";
 import { ERRANDS, REP, SKILLS, SK_MAX, XP, XP_PER_POINT, repWord } from "./rpg.js";
 import { showIntro, susCount, updateCoach } from "./dienstbuch.js";
 import { handbook } from "./interior.js";
@@ -180,7 +181,7 @@ function showHelp() {
 <b>Treff</b>: meet informers in the Konspirative Wohnung (Lychener Straße 40). Keep them loyal.
 <b>Kaderakte</b>: tap your rank at the top. XP brings promotion and skill points. Skills raise the chances shown in %.
 <b>Interrogate</b> (2 MP): find the lie in someone's story. <b>Favours</b>: people on the street sometimes ask you for one.</div>
-<button class="next" id="nx">OK</button><button class="next ghost" id="hb">Handbook: allowed or not, and the history</button><button class="next ghost" id="snd">Sound: ${soundOn() ? "on" : "off"}</button><button class="next ghost" id="smp">Missions: ${simpleMissions() ? "simple cards" : "on the street (3D)"}</button><button class="next ghost" id="ri">Tutorial again</button>`, m => { m.querySelector("#nx").onclick = closeModal; m.querySelector("#ri").onclick = showIntro; m.querySelector("#hb").onclick = () => handbook("regels", showHelp); m.querySelector("#snd").onclick = () => { setSound(!soundOn()); showHelp(); }; m.querySelector("#smp").onclick = () => { setSimpleMissions(!simpleMissions()); showHelp(); }; });
+<button class="next" id="nx">OK</button><button class="next ghost" id="hb">Handbook: allowed or not, and the history</button><button class="next ghost" id="snd">Sound: ${soundOn() ? "on" : "off"}</button><button class="next ghost" id="smp">Missions: ${simpleMissions() ? "simple cards" : "on the street (3D)"}</button><button class="next ghost" id="lite">Graphics: ${LITE ? `lighter, for older phones${liteSource() === "auto" ? " (switched on by itself)" : ""}` : "full"}</button><button class="next ghost" id="ri">Tutorial again</button>`, m => { m.querySelector("#nx").onclick = closeModal; m.querySelector("#ri").onclick = showIntro; m.querySelector("#hb").onclick = () => handbook("regels", showHelp); m.querySelector("#snd").onclick = () => { setSound(!soundOn()); showHelp(); }; m.querySelector("#smp").onclick = () => { setSimpleMissions(!simpleMissions()); showHelp(); }; m.querySelector("#lite").onclick = () => { setLite(!LITE); showHelp(); }; });
 }
 
 // ---------- Kaderakte (fase 3F): volwaardig overzichtsscherm met staat van dienst ----------

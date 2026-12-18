@@ -34,6 +34,19 @@ const ROUTES = {
       [2.95, 2.95], [2.95, -6.55, { check: 1 }], [8.6, -6.55, { leg: 2, stop: 6, inside: 1 }], [13.2, -6.55, { leg: 3, check: 1 }], [16.05, -6.55]],
     escort: [["fig_burgeres", 3.0, 0.5], ["fig_burger", 4.6, -0.4]],
   },
+  // nazorg (19 dec): het kind loopt van de zandbak over de Knaackstraße naar de Dimitroffstraße, onder de Hochbahn door,
+  // en terug naar de Lychener Straße 40 (huis op rooster (−3, −2): oostelijke stoep van de Lychener x −31,45). fig per kind (qengine)
+  kid: {
+    fig: "fig_burger", start: [-21.0, -3.1],
+    pts: [[-17.6, -3.1], [-16.05, -3.1, { leg: 0 }], [-16.05, -7.2, { check: 1 }], [-16.05, -9.6, { leg: 1, stop: 6, inside: 1 }], [-16.05, -16.05],
+      [-27.5, -16.05, { check: 1 }], [-38.6, -16.05, { leg: 2, stop: 4, check: 1 }], [-31.45, -16.05, { leg: 3 }], [-31.45, -19.8, { check: 1, stop: 3 }], [-31.45, -21.2]],
+  },
+  // Fuchs komt om twintig over zes de Kreisdienststelle uit (rooster (4, 0), Greifswalder Straße x 35,05) en loopt naar het westen
+  fuchs: {
+    fig: "fig_stasi", start: [41.5, 2.95],
+    pts: [[37.2, 2.95], [35.05, 2.95], [35.05, -6.55, { check: 1 }], [35.05, -12.45, { leg: 0, stop: 3 }], [12.0, -12.45, { check: 1 }], [-12.45, -12.45], [-12.45, -16.05, { check: 1 }],
+      [-38.6, -16.05, { leg: 1, stop: 5 }], [-31.45, -16.05, { leg: 2 }], [-31.45, -18.6, { check: 1 }], [-31.45, -20.6, { leg: 3, stop: 4 }]],
+  },
 };
 // ---------- F5.2: afgeven op het Kollwitzplatz ----------
 // Park: midden (−19, 0), hek ±2,8 met poortjes zuid (x −18,4) en noord (x −20,0). Westbank (−21,45, 1,2) kijkt naar het oosten,
@@ -142,7 +155,7 @@ export function createOps(ctx) {
     const at = s => { if (s < 0) { const a = P[0], b = P[1], L = b.s; return { x: a.x + (b.x - a.x) * s / L, z: a.z + (b.z - a.z) * s / L, dx: b.x - a.x, dz: b.z - a.z }; } s = Math.min(LEN, s); let i = 1; while (i < P.length - 1 && P[i].s < s) i++; const a = P[i - 1], b = P[i], k = (s - a.s) / Math.max(1e-6, b.s - a.s); return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, dx: b.x - a.x, dz: b.z - a.z }; };
     // figuren: doelwit (met tas), eventueel stoet erachter
     const mk = (fig, hang) => { const p = ctx.person(0x3a3e44, 0, fig); if (hang) { const m = wear(p, "HandR", "bag", hang); if (m) m.userData.noCol = true; } D.add(p); return p; };
-    const tgt = mk(R.fig, R.bag), esc = (R.escort || []).map(([f, gap, off]) => ({ p: mk(f), gap, off, s: 0 }));
+    const tgt = mk(def.fig || R.fig, R.bag), esc = (R.escort || []).map(([f, gap, off]) => ({ p: mk(f), gap, off, s: 0 }));
     const marker = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 4), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.9, depthTest: false, fog: false }));
     marker.rotation.x = Math.PI; marker.renderOrder = 998; marker.userData.noCol = true; D.add(marker);
     // dekkingszones (gele rand): 8 m vóór elk omkijkpunt, op het pad

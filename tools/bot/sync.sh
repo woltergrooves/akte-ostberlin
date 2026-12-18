@@ -7,7 +7,7 @@ REPO=$(cd "$(dirname "$0")/../.." && pwd); AKT=${AKT:-/tmp/akt}
 mkdir -p "$AKT"
 if [ ! -f "$AKT/package/build/three.module.js" ]; then (cd "$AKT" && npm pack --silent three@0.160.0 >/dev/null 2>&1 && tar xzf three-0.160.0.tgz); fi
 rm -rf "$AKT/site" && mkdir -p "$AKT/site"
-cp -r "$REPO/index.html" "$REPO/css" "$REPO/js" "$REPO/assets" "$AKT/site/"
+cp -r "$REPO/index.html" "$REPO/css" "$REPO/js" "$REPO/assets" "$AKT/site/"; cp "$REPO/manifest.webmanifest" "$REPO/sw.js" "$AKT/site/" 2>/dev/null || true
 cat >> "$AKT/site/js/game.js" <<'X'
 // --- testhaak (alleen in de testkopie): leest de live exports van de modules ---
 import * as __st from "./state.js"; import * as __tu from "./turn.js"; import * as __ru from "./rules.js";

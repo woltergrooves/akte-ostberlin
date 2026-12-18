@@ -76,6 +76,8 @@ async function boot() {
   else showTitle();
 }
 boot();
+// Q8 · PWA: service worker (niet in de test-bot, en alleen via https of localhost)
+if ("serviceWorker" in navigator && !navigator.webdriver && (location.protocol === "https:" || location.hostname === "localhost")) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { }));
 setTimeout(miniTick, 1500);
 
 export { boot };

@@ -10,7 +10,7 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
 await pg.addInitScript(() => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1 })); sessionStorage.setItem("akte-ops-force", "1"); } catch (e) {} });
-await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 });
+await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 });
 for (let i = 0; i < 30; i++) { const open = await pg.evaluate(() => document.querySelector("#modal").classList.contains("open") || document.querySelector("#sheet").classList.contains("open")); if (!open) break; await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); }); await pg.waitForTimeout(150); }
 const DEFK = /^(photo|measure):/.test(FIND) ? FIND.split(":")[1] : null;   // B5d: photo:castpic speelt OPSDEF.castpic
 const KIND = DEFK ? "lead" : ["spandau", "vol3b", "vol4b"].includes(FIND) ? "drop" : FIND.includes(":") ? FIND.split(":")[0] : ["lead", "measure", "photo"].includes(FIND) ? "lead" : "shadow";
@@ -38,7 +38,7 @@ for (let s = 0; s < 200; s++) {
   if (r.h1) { res = r.h1; break; }
 }
 await pg.screenshot({ path: AKT + "/ops-end.png" });
-console.log(log.filter((_, i) => i % (KIND === "shadow" ? 5 : 2) === 0).join("\n")); if (KIND === "shadow") console.log("max suspicion:", Math.max(...log.map(l => +(l.match(/sus=([\d.]+)/) || [0, 0])[1])));
+console.log(log.filter((_, i) => process.env.ALLLOG || i % (KIND === "shadow" ? 5 : 2) === 0).join("\n")); if (KIND === "shadow") console.log("max suspicion:", Math.max(...log.map(l => +(l.match(/sus=([\d.]+)/) || [0, 0])[1])));
 console.log("RESULT:", res);
 // Give up werkt en sluit netjes af
 await pg.evaluate(() => __akg.closeModal()); await pg.evaluate(() => window.__leadRes = null);

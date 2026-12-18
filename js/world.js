@@ -1,4 +1,5 @@
 // ===================== 3D: kantoor + wijk (Three.js) =====================
+import { LITE, fpsTick, onLite } from "./perf.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { BUILDINGS, SLOGANS, LANDMARKS, STREET_H, vName } from "./data.js";
@@ -83,14 +84,14 @@ function facadePlatte(color, floors, cols, seed) {
 }
 
 export function createWorld(container, H, M = {}) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: !LITE, powerPreference: "high-performance" });   // Q8: het beeld gaat toch door de nabewerking (rt)
   renderer.setPixelRatio(0.5);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   
   // ---- PS2-nabewerking: lage resolutie, 15-bit kleur met ordered dither, lichte vignet ----
-  const rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType, samples: LITE ? 0 : 4 });
   const postScene = new THREE.Scene(); const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const postMat = new THREE.ShaderMaterial({
     uniforms: { tDiffuse: { value: rt.texture }, exposure: { value: 1.1 }, fade: { value: 0 }, fadeCol: { value: new THREE.Color(0xd9d3c3) }, night: { value: 0 }, texel: { value: new THREE.Vector2(1 / 512, 1 / 512) }, glow: { value: 0.35 }, grade: { value: new THREE.Color(1.03, 1.0, 0.94) } },
@@ -499,7 +500,7 @@ export function createWorld(container, H, M = {}) {
   controls.enabled = false; controls.target.set(3, 0, -4); dCam.position.set(58, 60, 51); dCam.lookAt(controls.target);
   const hemi = new THREE.HemisphereLight(0xd8dbe0, 0x6b6250, 1.1); D.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1d6, 1.6); sun.position.set(-30, 50, 20); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
+  sun.shadow.mapSize.set(LITE ? 1024 : 2048, LITE ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
   D.add(sun, sun.target);
   const SUN_OFF = new THREE.Vector3(-30, 50, 20);
   // fase 5: dagdeel en weer per beurt (setSky). envK = factoren voor de lampen, envNight = nachtfilter in de nabewerking
@@ -1509,7 +1510,7 @@ export function createWorld(container, H, M = {}) {
 
   // ======================= RESIZE =======================
   function resize() {
-    const w = container.clientWidth, h = container.clientHeight; const pr = Math.min(window.devicePixelRatio || 1, 760 / h); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); rt.setSize(Math.round(w * pr), Math.round(h * pr)); postMat.uniforms.texel.value.set(1 / Math.round(w * pr), 1 / Math.round(h * pr));
+    const w = container.clientWidth, h = container.clientHeight; const pr = Math.min(window.devicePixelRatio || 1, (LITE ? 520 : 760) / h);   // Q8: LITE = minder pixels renderer.setPixelRatio(pr); renderer.setSize(w, h, false); rt.setSize(Math.round(w * pr), Math.round(h * pr)); postMat.uniforms.texel.value.set(1 / Math.round(w * pr), 1 / Math.round(h * pr));
     const aspect = w / h;
     oCam.aspect = aspect;
     const vfov = aspect < 1 ? 62 : 54; oCam.fov = vfov;
@@ -1637,8 +1638,11 @@ export function createWorld(container, H, M = {}) {
     return u.face;
   }
   function rayClear(ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); return L < 0.5 || rayClip(new THREE.Vector3(ax, 1.6, az), new THREE.Vector3(dx / L, 0, dz / L), L) >= L - 0.9; }
+  // Q8: wordt het spel vanzelf licht, dan meteen minder pixels en een kleinere schaduwkaart
+  onLite(on => { resize(); const m = on ? 1024 : 2048; sun.shadow.mapSize.set(m, m); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } });
   function loop() {
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    fpsTick(mode === "district" && !fly);
     // overgang kantoor -> wijk: camera vliegt door het raam, dan zakt de wijk-camera naar zijn plek
     let flyOffice = false;
     if (fly) {

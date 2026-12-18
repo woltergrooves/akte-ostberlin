@@ -547,9 +547,11 @@ export const CONDITIONAL = [
   },
   {
     id: "trabant", via: "gezin", title: "The Trabant", who: "Letter from the IFA sales office",
-    cond: (S, t) => S.gunst >= 70 && TURNS[t].y >= 1986,
-    text: "After eleven years of waiting, sped up thanks to ‘special merit’: your Trabant 601 is ready. Colour: papyrus white.",
-    choices: [{ t: "Collect it", d: "", e: { fam: 10 }, r: "Jens gets to honk the horn. The neighbours watch. {W} writes something down, but you don't see that." }]
+    // nazorg (19 dec): hangt nu aan de wachtlijst uit W2b (S.short.car): alleen wie op de lijst staat, krijgt hem eerder
+    cond: (S, t) => S.gunst >= 70 && TURNS[t].y >= 1986 && TURNS[t].y <= 1989 && !S.civ && S.short && S.short.car && !S.short.carGot && TURNS[t].y - S.short.car.y >= 4,
+    dyn: S => { const y = TURNS[S.t].y, n = y - S.short.car.y; return { text: `You put your name down in ${S.short.car.y}. After ${n} years of waiting, sped up thanks to ‘special merit’, your Trabant 601 is ready. Colour: papyrus white.` }; },
+    text: "",
+    choices: [{ t: "Collect it", d: "", e: { fam: 10 }, fx: S => { S.short.carGot = TURNS[S.t].y; }, r: "Jens gets to honk the horn. The neighbours watch. {W} writes something down, but you don't see that." }]
   },
   {
     id: "westpakket", via: "dossier", title: "A parcel from the West", who: "Abteilung M (postal control)",

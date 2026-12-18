@@ -331,6 +331,8 @@ function assignRoles(people, r) {
   // de mol: iemand die eruitziet als de kern van de oppositie
   // R5: IM „Rimbaud“ is in 1983 28–35 jaar (geboren 1948–1955): kind in Akte I, geworven in Akte II
   let mc = people.filter(p => ok(p) && p.id !== "pohl" && p.id !== "herta" && p.age >= 28 && p.age <= 35);
+  // nazorg (19 dec): Brandt is één vaste figuur en werd in ±28% van de spellen de mol; nu hoogstens ±8%, anders een gegenereerde bewoner
+  if (mc.length > 1 && mc.some(p => !p.id.startsWith("p")) && r() > 0.1) mc = mc.filter(p => p.id.startsWith("p"));
   if (!mc.length) { mc = people.filter(p => ok(p) && p.id.startsWith("p") && p.age < 60); }
   const m = give(pick(mc), "mole");
   if (m.age < 28 || m.age > 35) m.age = 28 + Math.floor(r() * 8);
