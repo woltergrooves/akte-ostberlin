@@ -1087,3 +1087,10 @@ body.away #viewBtn,body.away #abar{display:none!important}
 .dksay{background:#3a120e;color:#f6d6c8;border-color:#7a2418}
 .dgcat{margin:10px 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
 .lbl3d.nm.unk{background:rgba(242,236,220,.72);color:#4a463e;font-weight:500;font-size:10px}
+/* X4e: tram, S-Bahn; lijnbalk met 2 of 3 haltes, en een station waar de trein niet stopt */
+.ubl.n3::before{left:16.7%;right:16.7%}.ubl.n3 span:nth-child(1) i{left:16.7%}.ubl.n3 span:nth-child(2) i{left:50%}.ubl.n3 span:nth-child(3) i{left:83.3%}
+.ubl.n3 em{left:16.7%;animation-name:ubl3}@keyframes ubl3{0%{left:16.7%}40%,55%{left:50%}100%{left:83.3%}}
+.ubl.n2::before{left:25%;right:25%}.ubl.n2 span:nth-child(1) i{left:25%}.ubl.n2 span:nth-child(2) i{left:75%}.ubl.n2 em{left:25%;animation-name:ubl2}@keyframes ubl2{0%{left:25%}100%{left:75%}}
+.ubl span.x{color:#9a948a;text-decoration:line-through}.ubl span.x i{border-style:dashed;border-color:#8a8a8a;background:#ddd8ca}
+.ubl.tram::before{background:#c87a1e}.ubl.tram span i{border-color:#c87a1e}.ubl.tram em{background:#e8d8a0;border-radius:3px}
+@media (prefers-reduced-motion:reduce){.ubl.n3 em{animation:none;left:83.3%}.ubl.n2 em{animation:none;left:75%}}
