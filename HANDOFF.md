@@ -41,6 +41,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-X4` = in `main` (16 dec, LIVE, `main` 99840cf): X4a + X4b. Bevat U2 (`fase-D2`) niet.
 - `fase-D3` (= `fase-D2` + D3 + fix `v2a`) = in `main` (18 dec, LIVE, `main` 2b1df68, Vercel READY).
 - `fase-X4cd` = in `main` (18 dec, LIVE, akkoord Sam): X4c + X4d + documenten.
+- `fase-W2a` = W2a + X3a (18 dec, gepusht, NIET in `main`, wacht op akkoord Sam).
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -398,6 +399,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Nieuwe plek = bouwfunctie met `kit()` + blok in `FAR` (ubahn.js) + `SIGHTS[dest]` (triplife.js) + id in `AWAY` en in de minikaart-check (`map.js`).
 - README herschreven (18 dec, wens Sam: alle documenten up-to-date).
 
+## W2a + X3a · thuis en Stelle 12 (18 dec, branch `fase-W2a`, wacht op akkoord Sam)
+- Opzet + besluiten: `W2-X3-OPZET.md` (projectkopie `claude/akte-w2-x3-opzet.md`). Besluiten Sam: thuis eerst; **een vakmanschap-klus kost een half dagdeel** (`clock.spendHalf`, `S.day.half`, label „Morning (later)“; elke `spendTime` en `nextDay` zet het terug).
+- **W2a** `js/home.js`: `homeEra()` (m61 moeder · k62 Katrin · k76 Katrin + baby · k83 Katrin + Jens · k92), `tableFor()` (tafel per maand/feestdag, Gezin < 30 = één bord), `homeInfo(key)`, `TOPICS` (19 avondeten-gesprekken, `if` per periode/Gezin), `supper(done)`, `homeEvening()`. *An evening at home* (End the day + dagplan `eve`) gaat nu naar de flat en opent het gesprek; Gezin +2 blijft, plus de keuze. Tafel thuis 's avonds tikken = avondeten. `S.home.used` (lui). `interiors.js`: flat per tijdvak alleen bij de eigen flat (`data.era`, `tableTop`): telefoon vanaf Akte II, wieg in Akte II, tv + Jens' deur vanaf Akte III, foto van je vader in Akte I; flat 3 heeft geen gezin meer.
+- **X3a** `js/opspost.js`: bureau-item *Stelle 12* (één keer per maand, werkdag, vanaf dag 2, als er iemand met een post-eigenschap in je kartotheek staat): drie brieven, 60 s klok, stomen (vasthouden) → lezen (max. 2 regels Abschrift, onthult eigenschap + inbox) → (Akte III Westgeld: Abt. M / laten zitten) → dichtplakken. Schade = Gunst −1 en die persoon schrijft niet meer (`p.wary`). Zonder klok: keuzelijst. `S.post12`.
+- Historicus + redacteur (één sonnet-agent) verwerkt; bronnen en spelvrijheid in `BRONNEN.md`.
+- Test: `CH=1|2|3 [WED=1] node tools/bot/home.mjs` (twee avonden, schermafdrukken /tmp/w2a), `POST=1 [CLOCK=1]` voor Stelle 12; bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1` Akte I (2 beurten) en III (1): geen fouten.
+- **Volgende: W2b (tekorten als spel) + X3b (banden uitwerken)**, eerst opzet-paragraaf in `W2-X3-OPZET.md`.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
@@ -407,5 +416,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **VOLGENDE: W2 + X3** (stap 6 van de volgorde): eerst een opzet (`W2-X3-OPZET.md`) met besluiten van Sam: thuis als 3D-scène, Kneipe/datsja, tekorten als spel; post openstomen, banden uitwerken, fotolab.
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3 loopt**: opzet klaar, W2a + X3a gebouwd (`fase-W2a`). **VOLGENDE: W2b + X3b.**
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

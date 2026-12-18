@@ -9,6 +9,7 @@ import { applyE, openEvent } from "./rules.js";
 import { closeModal, closeSheet, confirmEnd, flash, modal, refresh, toast } from "./ui.js";
 import { sfx } from "./audio.js";
 import { dayCard } from "./daycard.js";
+import { homeEvening } from "./home.js";
 
 const PARTS = ["morning", "day", "evening", "night"];
 const PART_L = { morning: "Morning", day: "Day", evening: "Evening", night: "Night" };
@@ -111,7 +112,7 @@ function clockStart(holT) { S.days = monthDays(S, holT); S.day = startDay(S); }
 const clockOn = () => !!(S && !S.noClock && S.days && S.days.length && S.day);
 const today = () => clockOn() ? S.days[S.day.i] : null;
 function dayLabel(dy, long) { const dt = dateOf(dy.d); return `${WD[dt.getDay()]} ${dt.getDate()} ${long ? MONL[dt.getMonth()] : MON[dt.getMonth()]}`; }
-const clockLabel = () => { const dy = today(); return dy ? `${dayLabel(dy)} ${dy.d.slice(0, 4)} · ${PART_L[S.day.part]}` : turn().label; };
+const clockLabel = () => { const dy = today(); return dy ? `${dayLabel(dy)} ${dy.d.slice(0, 4)} · ${PART_L[S.day.part]}${S.day.half ? " (later)" : ""}` : turn().label; };
 const daysLeft = () => clockOn() ? S.days.length - 1 - S.day.i : 0;
 const lastDay = () => clockOn() && (S.day.i >= S.days.length - 1 || S.day.over);
 // dagdeel als tod voor envFor()/whereNow()
@@ -123,6 +124,7 @@ const clockSeed = () => { const dy = today(); return dy ? +dy.d.replace(/-/g, ""
 // n dagdelen; na de avond is de dag om (de nacht alleen met een reden: spendNight)
 function spendTime(n = 1) {
   if (!clockOn() || S.day.over) return;
+  S.day.half = false;
   for (let k = 0; k < n; k++) {
     if (S.day.part === "night") { nextDay(true); continue; }
     if (S.day.part === "evening") { nextDay(false); continue; }
@@ -130,6 +132,8 @@ function spendTime(n = 1) {
   }
   save();
 }
+// W2/X3: een vakmanschap-klus kost een half dagdeel (besluit Sam 18 dec): de tweede helft maakt het dagdeel vol
+function spendHalf() { if (!clockOn() || S.day.over) return; if (S.day.half) return spendTime(1); S.day.half = true; save(); }
 // een nachtstap: de nacht gaat op, de ochtend erna ook (moe), behalve op een vrije dag
 function spendNight() { if (!clockOn() || S.day.over) return; S.day.part = "night"; nextDay(true); save(); }
 // dienst op een vrije dag (Bereitschaft): Gunst +, Gezin −, één keer per dag
@@ -155,7 +159,7 @@ function showDay(from, to) {
 function nextDay(tired) {
   if (S.day.i >= S.days.length - 1) { S.day.over = true; S.day.part = "night"; return; }
   const was = today();
-  S.day.i++; S.day.act = false; S.day.duty = false;
+  S.day.i++; S.day.act = false; S.day.duty = false; S.day.half = false;
   const dy = today();
   S.day.tired = !!tired && !dy.free;
   S.day.part = S.day.tired ? "day" : "morning";
@@ -190,7 +194,7 @@ function endDay() {
   const ev = S.day.part === "evening";
   modal(`<div class="kicker">${esc(clockLabel())}</div><h1>End the day</h1><div class="result">${ev ? "The evening is still yours." : civ ? "The rest of the day is yours. They all are, now." : "The rest of the day is still yours. Kessler leaves at six; nobody counts after that."}\n\nNext: <b>${esc(dayLabel(S.days[S.day.i + 1]))}</b>${whyOf(S.days[S.day.i + 1]) ? ` · ${esc(whyOf(S.days[S.day.i + 1]))}` : ""}.</div>
    <div class="choices"><button class="ch" id="home"><b>An evening at home</b><span>Supper with ${esc(fam)}. Family +2.</span></button>${civ ? `<button class="ch" id="late"><b>A beer at the corner</b><span>Nobody there asks what you used to do. Family −1.</span></button>` : `<button class="ch" id="late"><b>Stay late at the office</b><span>The light in your window is noticed. Favour +1, family −1.</span></button>`}<button class="ch" id="n"><b>Not yet</b></button></div>`,
-    m => { m.querySelector("#home").onclick = () => go({ fam: 2 }); m.querySelector("#late").onclick = () => go(civ ? { fam: -1 } : { g: 1, fam: -1 }); m.querySelector("#n").onclick = closeModal; });
+    m => { m.querySelector("#home").onclick = () => homeEvening(); /* W2a */ m.querySelector("#late").onclick = () => go(civ ? { fam: -1 } : { g: 1, fam: -1 }); m.querySelector("#n").onclick = closeModal; });
 }
 // met wie je thuis aan tafel zit: tot de bruiloft (3 februari 1962) je moeder, daarna Katrin, vanaf Akte II ook Jens
 const famL = () => S.ch !== 1 ? "Katrin and Jens" : S.quests && S.quests.t4b && S.quests.t4b.done || turn().y === 1962 && monthOf(turn()) > 2 ? "Katrin" : "your mother";
@@ -206,4 +210,4 @@ function agendaHTML() {
 // maandrapport: dagen die je niet gebruikte
 function unusedDays() { if (!clockOn()) return 0; return S.day.over ? 0 : S.days.length - 1 - S.day.i; }
 
-export { subbotDay, PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, onLabel, endDay, navEndHTML, famL, whyOf, agendaHTML, unusedDays };
+export { subbotDay, PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendHalf, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, onLabel, endDay, navEndHTML, famL, whyOf, agendaHTML, unusedDays };

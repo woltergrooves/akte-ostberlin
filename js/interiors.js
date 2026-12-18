@@ -58,6 +58,28 @@ const wallpaper = (base, dot) => tex(64, 64, (g, w, h) => { g.fillStyle = base; 
 const plaster = (base) => tex(64, 64, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(40,30,20,${Math.random() * 0.08})`; g.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 8, 2 + Math.random() * 6); } g.fillStyle = "rgba(30,60,40,.35)"; g.fillRect(0, h * 0.55, w, h * 0.45); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, h * 0.55, w, 2); }, [4, 1]);
 
 
+// W2a: wat er op tafel staat (home.js tableFor). Tafelblad op y 0.77, tafel 1.1 × 0.8.
+function tableTop(T, items) {
+  const add = o => { T.add(o); return o; }, white = mat(0xf0ece0);
+  const plate = (x, z) => { add(cyl(0.12, 0.1, 0.02, white, x, 0.785, z, 14)); };
+  items.forEach(k => {
+    if (k === "plates") [[-0.32, 0], [0.32, 0], [0, 0.26]].forEach(([x, z]) => plate(x, z));
+    else if (k === "plate1") plate(0.1, 0.12);
+    else if (k === "bread") { add(box(0.3, 0.02, 0.18, mat(0x8a6a3a), 0.05, 0.785, -0.22)); add(box(0.18, 0.08, 0.1, mat(0xa87a40), 0.0, 0.83, -0.22)); }
+    else if (k === "sausage") add(cyl(0.035, 0.035, 0.16, mat(0xb85a50), 0.2, 0.81, -0.2, 8)).rotation.z = Math.PI / 2;
+    else if (k === "jar") add(cyl(0.05, 0.05, 0.14, lam({ color: 0x8aa860, transparent: true, opacity: 0.8 }), -0.2, 0.84, -0.24, 10));
+    else if (k === "pot") { add(cyl(0.13, 0.11, 0.12, mat(0x7a7a74), 0, 0.83, -0.05, 12)); add(cyl(0.12, 0.12, 0.01, mat(0x8a5a30), 0, 0.89, -0.05, 12)); }
+    else if (k === "fish") add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), mat(0xa89a6a))).position.set(0, 0.82, -0.04);
+    else if (k === "goose") { const g = add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), mat(0xa86a30))); g.scale.set(1.3, 0.7, 1); g.position.set(0, 0.84, -0.04); }
+    else if (k === "cake") add(cyl(0.12, 0.12, 0.07, mat(0xd8a858), 0.22, 0.81, -0.22, 12));
+    else if (k === "pizza") add(cyl(0.15, 0.15, 0.015, mat(0xc85a30), 0, 0.79, -0.05, 14));
+    else if (k === "coffee") add(cyl(0.05, 0.05, 0.12, mat(0x6a3a1a), 0.22, 0.83, -0.24, 10));
+    else if (k === "bottle" || k === "bottleM") add(cyl(0.035, 0.04, 0.26, lam({ color: k === "bottleM" ? 0xf4f2ea : 0x2a5a2a }), -0.3, 0.9, -0.24, 8));
+    else if (k === "candle") { add(cyl(0.02, 0.02, 0.14, mat(0xf0e8d0), 0.0, 0.84, 0.0, 6)); const f = add(new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffc040 }))); f.position.set(0, 0.92, 0); const L = new THREE.PointLight(0xffa040, 0.8, 2); L.position.set(0, 1.0, 0); T.add(L); }
+    else if (k === "fruitO" || k === "fruitY") for (let i = 0; i < 4; i++) { const f = add(new THREE.Mesh(new THREE.SphereGeometry(k === "fruitO" ? 0.04 : 0.03, 6, 5), mat(k === "fruitO" ? 0x7a9a3a : 0xe8c838))); if (k === "fruitY") f.scale.set(2.6, 0.8, 0.8); f.position.set(0.25 + (i % 2) * 0.06, 0.81 + Math.floor(i / 2) * 0.05, -0.2 + i * 0.02); }
+  });
+}
+
 // ---------- F5.4: missie-ruimtes en verplaatsbare voorwerpen ----------
 // elk voorwerp: { g, part (wat beweegt), move: { p:[dx,dy,dz], r:[rx,ry,rz] } (lokaal, t.o.v. thuis), top (hoogte label) }
 const brick = () => tex(64, 64, (g, w, h) => { g.fillStyle = "#5a554c"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) for (let x = (y / 8) % 2 * 8; x < w; x += 16) { g.fillStyle = `rgb(${104 + Math.random() * 22},${82 + Math.random() * 14},${70 + Math.random() * 12})`; g.fillRect(x + 1, y + 1, 14, 6); } g.fillStyle = "rgba(200,196,180,.28)"; g.fillRect(0, 0, w, h * 0.55); }, [5, 2]);
@@ -256,19 +278,37 @@ export function buildInterior(kind, data = {}, M = {}) {
     const sofa = new THREE.Group(); const sm = mat(0x7a5a3a); sofa.add(box(1.8, 0.42, 0.8, sm, 0, 0.21, 0)); sofa.add(box(1.8, 0.5, 0.18, sm, 0, 0.6, -0.32)); sofa.position.set(0.9, 0, -1.6); S.add(sofa); spot(sofa, "s_sofa", "Sofa", new THREE.Vector3(0.9, 1.0, -1.6));
     const table = new THREE.Group(); table.add(box(1.1, 0.05, 0.8, mat(0x4a3220), 0, 0.74, 0)); [[-0.48, -0.33], [0.48, -0.33], [-0.48, 0.33], [0.48, 0.33]].forEach(([x, z]) => table.add(box(0.05, 0.72, 0.05, mat(0x3a2818), x, 0.36, z)));
     const cloth = box(0.6, 0.006, 0.6, mat(0xd8cfb8), 0, 0.77, 0); cloth.rotation.y = 0.78; table.add(cloth); table.position.set(-0.3, 0, 0.1); S.add(table);
-    spot(table, "table", data.search ? "Kitchen table" : "Katrin & Jens", new THREE.Vector3(-0.3, 1.25, 0.1));
+    const era = data.home ? data.era || "k83" : null;   // W2a: de eigen flat per tijdvak (home.js)
+    if (era && data.table) tableTop(table, data.table);
+    spot(table, "table", data.search ? "Kitchen table" : era ? ({ m61: "Your mother", k62: "Katrin", k76: "Katrin & the baby", k83: "Katrin & Jens", k92: "Katrin & Jens" })[era] : "Kitchen table", new THREE.Vector3(-0.3, 1.25, 0.1));
     [[-0.95, 0.1], [0.35, 0.1]].forEach(([x, z]) => { const ch = new THREE.Group(); ch.add(box(0.4, 0.04, 0.4, mat(0x5a3d24), 0, 0.45, 0)); ch.add(box(0.4, 0.5, 0.04, mat(0x5a3d24), 0, 0.72, x < 0 ? -0.18 : 0.18)); ch.position.set(x, 0, z); ch.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; S.add(ch); });
     // radio op de kast, schilderij, telefoon, stopcontact, lamp
     const shelf = box(1.2, 0.9, 0.4, mat(0x4f3520), 1.6, 0.45, 0.4); S.add(shelf); shelf.rotation.y = -Math.PI / 2;
     const rad = radioModel(); rad.position.set(1.75, 0.9, 0.4); rad.rotation.y = -Math.PI / 2; S.add(rad); spot(rad, "s_radio", "Radio", new THREE.Vector3(1.75, 1.35, 0.4));
-    const pic = new THREE.Group(); pic.add(box(0.6, 0.45, 0.03, mat(0x2a1d12), 0, 0, 0)); pic.add(plane(0.52, 0.37, tm(tex(64, 48, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#8aa0b8"); gr.addColorStop(1, "#c9b98a"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = "#3f5a3a"; g.fillRect(0, h * 0.6, w, h * 0.4); g.fillStyle = "#e9e2cc"; g.fillRect(40, 18, 6, 10); })), 0, 0, 0.02)); pic.position.set(0.9, 1.6, -2.05); S.add(pic); spot(pic, "s_pic", "Picture: the Baltic", new THREE.Vector3(0.9, 2.0, -2.0));
-    const ph = instance(M, "telefoon"); const phone = new THREE.Group(); if (ph) phone.add(ph); else phone.add(box(0.22, 0.1, 0.18, mat(0x6d1f1a), 0, 0.05, 0)); phone.position.set(1.65, 0.9, -0.05); phone.rotation.y = -1.2; S.add(phone); spot(phone, "s_phone", "Telephone", new THREE.Vector3(1.65, 1.3, -0.15));
+    const pic = new THREE.Group(); pic.add(box(0.6, 0.45, 0.03, mat(0x2a1d12), 0, 0, 0)); pic.add(plane(0.52, 0.37, tm(tex(64, 48, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#8aa0b8"); gr.addColorStop(1, "#c9b98a"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = "#3f5a3a"; g.fillRect(0, h * 0.6, w, h * 0.4); g.fillStyle = "#e9e2cc"; g.fillRect(40, 18, 6, 10); if (era === "m61" || era === "k62") { g.fillStyle = "#b8a684"; g.fillRect(0, 0, w, h); g.fillStyle = "#4a3e2e"; g.fillRect(24, 10, 16, 14); g.fillRect(18, 24, 28, 24); g.fillStyle = "#2a2018"; g.fillRect(22, 8, 20, 4); } })), 0, 0, 0.02)); pic.position.set(0.9, 1.6, -2.05); S.add(pic); spot(pic, "s_pic", era === "m61" || era === "k62" ? "Picture: your father" : "Picture: the Baltic", new THREE.Vector3(0.9, 2.0, -2.0));
+    const noPhone = era === "m61" || era === "k62";
+    const ph = noPhone ? null : instance(M, "telefoon"); if (!noPhone) { const phone = new THREE.Group(); if (ph) phone.add(ph); else phone.add(box(0.22, 0.1, 0.18, mat(0x6d1f1a), 0, 0.05, 0)); phone.position.set(1.65, 0.9, -0.05); phone.rotation.y = -1.2; S.add(phone); spot(phone, "s_phone", "Telephone", new THREE.Vector3(1.65, 1.3, -0.15)); }
     const sock = box(0.09, 0.09, 0.02, mat(0xe5e0d2), -1.0, 0.3, -2.06); S.add(sock); spot(sock, "s_socket", "Socket", new THREE.Vector3(-1.0, 0.6, -2.0));
     const lampG = new THREE.Group(); lampG.add(cyl(0.12, 0.3, 0.25, lam({ color: 0xd8b878, side: THREE.DoubleSide, emissive: 0x3a2a10 }), 0, 0, 0, 12)); lampG.position.set(0, 2.55, -0.2); S.add(lampG); spot(lampG, "s_lamp", "Ceiling lamp", new THREE.Vector3(0, 2.3, -0.2));
-    const jdoor = box(0.85, 2.0, 0.05, mat(0xd8d0b8), -1.0, 1.0, -2.1); S.add(jdoor); S.add(plane(0.3, 0.2, tm(tex(64, 40, (g, w, h) => { g.fillStyle = "#e9e2cc"; g.fillRect(0, 0, w, h); g.fillStyle = "#2a4a7a"; g.font = "bold 12px Arial"; g.fillText("JENS", 14, 16); g.fillStyle = "#c42a1f"; g.fillRect(8, 24, 48, 8); })), -1.0, 1.5, -2.07));
-    spot(jdoor, "s_jens", "Jens's room", new THREE.Vector3(-1.0, 2.25, -2.0));
+    if (!era || era === "k83" || era === "k92") { const jdoor = box(0.85, 2.0, 0.05, mat(0xd8d0b8), -1.0, 1.0, -2.1); S.add(jdoor); S.add(plane(0.3, 0.2, tm(tex(64, 40, (g, w, h) => { g.fillStyle = "#e9e2cc"; g.fillRect(0, 0, w, h); g.fillStyle = "#2a4a7a"; g.font = "bold 12px Arial"; g.fillText("JENS", 14, 16); g.fillStyle = "#c42a1f"; g.fillRect(8, 24, 48, 8); })), -1.0, 1.5, -2.07));
+    spot(jdoor, "s_jens", "Jens's room", new THREE.Vector3(-1.0, 2.25, -2.0)); }
+    if (era === "k76") {   // de wieg bij het raam
+      const cot = new THREE.Group(), wd = mat(0xd8c8a0); cot.add(box(0.9, 0.06, 0.5, wd, 0, 0.45, 0)); [[-0.42, -0.22], [0.42, -0.22], [-0.42, 0.22], [0.42, 0.22]].forEach(([x, z]) => cot.add(box(0.04, 0.85, 0.04, wd, x, 0.42, z)));
+      for (let i = -4; i <= 4; i++) { cot.add(box(0.02, 0.35, 0.02, wd, i * 0.1, 0.65, -0.22)); cot.add(box(0.02, 0.35, 0.02, wd, i * 0.1, 0.65, 0.22)); }
+      cot.add(box(0.8, 0.08, 0.42, mat(0xe8e0f0), 0, 0.52, 0)); cot.add(box(0.22, 0.12, 0.18, mat(0xf0d8c0), -0.25, 0.6, 0));
+      cot.position.set(1.7, 0, -1.2); cot.rotation.y = Math.PI / 2; S.add(cot); spot(cot, "s_cot", "The cot", new THREE.Vector3(1.7, 1.2, -1.2));
+    }
+    if (era === "k83" || era === "k92") {   // televisie
+      const tv = new THREE.Group(); tv.add(box(0.62, 0.5, 0.45, mat(era === "k92" ? 0x1a1a1a : 0x5a3a22), 0, 0.25, 0)); tv.add(plane(0.46, 0.34, lam({ color: 0x8a9aa0, emissive: 0x2a3a40 }), 0, 0.27, 0.23));
+      tv.add(box(0.5, 0.45, 0.4, mat(0x3a2a1a), 0, -0.22, 0)); tv.position.set(-1.75, 0.45, 1.1); tv.rotation.y = Math.PI / 2; S.add(tv); spot(tv, "s_tv", "Television", new THREE.Vector3(-1.75, 1.35, 1.1));
+    }
     const win = plane(1.0, 1.1, new THREE.MeshBasicMaterial({ color: data.winter ? 0x9aa4b0 : 0x8aa0b8 }), 2.26, 1.6, -1.2, -Math.PI / 2); S.add(win);
-    if (!data.search && !data.alone) { S.add(figure(M, "fig_burgeres", -0.75, 0.75, 2.6)); S.add(figure(M, "fig_burger", 0.25, 0.75, -2.4, 1.38)); }   // Katrin en Jens
+    if (era && !data.search && !data.alone) {   // W2a: wie er thuis is
+      if (era === "m61") S.add(figure(M, "fig_burgeres", -0.75, 0.75, 2.6, 1.62));   // je moeder
+      else S.add(figure(M, "fig_vrouw", -0.75, 0.75, 2.6));   // Katrin
+      if (era === "k83") S.add(figure(M, "fig_burger", 0.25, 0.75, -2.4, 1.68, { kid: true }));
+      if (era === "k92") S.add(figure(M, "fig_burger", 0.25, 0.75, -2.4, 1.68, { teen: true }));
+    }
     camPos.set(0.1, 1.7, 2.6); look.set(0, 1.0, -1.0); fitW = 4.2;
   }
 

@@ -15,6 +15,7 @@ import { HOL_T, clip, mgUI, newsHTML, overheardLine } from "./turn.js";
 import { back, bar10, bindRows, buildingView, closeModal, closeSheet, flash, modal, refresh, setMode, sheet, toast } from "./ui.js";
 import { gossip } from "./wijk.js";
 import { netBadge, netView } from "./net.js";
+import { homeEra, homeEvening, homeInfo, supperNow, tableFor } from "./home.js";
 
 // ---------- binnenruimtes ----------
 let IX = null; function setIX(v) { IX = v; }   // { kind, bid }
@@ -27,6 +28,7 @@ function enterInterior(kind, bid, extra) {
   const data = { seed: S.seed % 1000 + S.t, winter: !!T.winter, people: res, platte: bid === "greif" || bid === "dimi", home: bid === "kollwitz", kw: bid === "lychener", bugged: !!(bid && S.bugs[bid]),
     search: kind === "flat" && !!S.homeBugs, alone: !!S.flags.alone, queue: S.buck ? 7 : 3, sign: S.buck ? `HEUTE: ${S.buck.toUpperCase()}` : rand(["HEUTE: RONDO-KAFFEE", "OBST: LEIDER NICHT", "HEUTE: KETWURST"]),
     candle: T.key === "1989-feb", posters, note: !!S.case, rec: Object.keys(S.bugs).length > 0, ...(extra || {}) };
+  if (kind === "flat" && bid === "kollwitz") { data.era = homeEra(); data.table = tableFor().items; }   // W2a
   world.enterInterior(kind, data); document.body.dataset.mode = "interior";
   $("#navOffice").classList.remove("on"); $("#navWijk").classList.remove("on");
   $("#leave").innerHTML = `← ${esc({ stairs: bid ? Bd(bid).name : "Stairwell", flat: "Back to the stairwell", kneipe: "Café Mosaik", kaufhalle: "Kaufhalle", kw: "Back to the stairwell", booth: "Phone box", litfass: "Litfaßsäule" }[kind] || "Back to the street")}<small>${kind === "flat" || kind === "kw" ? "leave" : "to the street"}</small>`;
@@ -69,7 +71,9 @@ function onInterior(key) {
   }
   if (k === "flat") {
     if (S.homeBugs && key.startsWith("s_")) return flatSearch(key);
+    if (key === "table" && IX.bid === "kollwitz" && !S.homeBugs && supperNow()) return homeEvening();   // W2a: avondeten
     if (key === "table") return sheet(familyView);
+    const hi = IX.bid === "kollwitz" && homeInfo(key); if (hi) return info({ s_pic: "The picture", s_oven: "Tiled stove", s_lamp: "Ceiling lamp", s_cot: "The cot", s_tv: "Television" }[key] || "At home", esc(hi));
     if (key === "s_radio") return radioTap();
     const FL = { s_oven: "The tiled stove is still warm. Every morning someone has to carry coal up from the cellar. Today it was Jens.", s_sofa: "The sofa where you sleep when you come home after two.", s_pic: "The Baltic at Ahlbeck. Your honeymoon, 1974.", s_phone: "Your own telephone line: a privilege. Most people in the building queue at the phone box.", s_socket: "A socket. Just a socket.", s_lamp: "A ceiling lamp from the Kaufhalle. Katrin hates it.", s_jens: `Jens's room. A poster of a band you don't know, a model of a Soviet MiG, a Bravo magazine under the mattress that somebody brought from the West. You leave it there.` };
     return info({ s_oven: "Tiled stove", s_sofa: "Sofa", s_pic: "The picture", s_phone: "Telephone", s_socket: "Socket", s_lamp: "Ceiling lamp", s_jens: "Jens's room" }[key] || "At home", esc(FL[key] || ""));

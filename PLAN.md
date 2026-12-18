@@ -8,14 +8,14 @@ Wat er nog moet gebeuren tot het spel af is, in de volgorde van de roadmap (besl
 
 ## Fase 6 · W2 + X3 · je eigen leven en vakmanschap (volgende)
 Doel: het leven naast het werk, en het werk zelf als iets wat je met je handen doet.
-- **W2a · Thuis als 3D-scène**: de flat in de Kollwitzstraße per Akte (moeder → Katrin → Katrin en Jens); eten aan tafel als kort gesprek; wat er op tafel staat zegt iets over de maand. *(1 chat)*
+- **W2a · Thuis als 3D-scène** ✓ (18 dec): de flat in de Kollwitzstraße per Akte (moeder → Katrin → Katrin en Jens); eten aan tafel als kort gesprek; wat er op tafel staat zegt iets over de maand.
 - **W2b · Tekorten als spel**: de rij, *Bückware*, ruilen met buren, de Trabant-wachtlijst (jaren) en de telefoonaanvraag als dingen die lopen over de Aktes heen. *(1 chat)*
 - **W2c · Kneipe, datsja, volkstuin**: Skat met vaste spelers (die ook in je kartotheek staan), een weekend buiten. *(1 chat)*
 - **W2d · Werk en thuis botsen**: Gezin en Geweten krijgen gevolgen (ruzie, een kind dat iets doorvertelt, Katrin die vragen stelt). *(1 chat)*
-- **X3a · Post openstomen** (Abteilung M): stoom, lijm, tijd, en wat je overschrijft. *(1 chat)*
+- **X3a · Post openstomen** ✓ (18 dec, Stelle 12): stoom, lijm, tijd, en wat je overschrijft.
 - **X3b · Banden uitwerken**: luisteren, typen, wat je weglaat. *(1 chat)*
 - **X3c · Fotolab en vermomming**: ontwikkelen in de donkere kamer; de cursus met pruik en snor. *(1 chat)*
-- Beslissen (Sam): welke van de drie (thuis / tekorten / Kneipe) eerst; hoeveel tijd een vakmanschap-klus kost (dagdeel of korter).
+- Besloten (Sam, 18 dec): thuis eerst; een vakmanschap-klus kost een half dagdeel. Opzet: `W2-X3-OPZET.md`. **Volgende: W2b + X3b.**
 
 ## Fase 6b · X4e · de rest van de stad
 - **Tram en S-Bahn** als rit (zoals de U-Bahn), Pankow (Majakowskiring, Schloss Schönhausen, van buiten), Weißensee. *(1 chat)*

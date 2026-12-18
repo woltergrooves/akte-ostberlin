@@ -1,5 +1,6 @@
 // ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
 import { streetRow } from "./streetlife.js";
+import { postRow } from "./opspost.js";
 import { tripRow } from "./ubahn.js";
 import { goLook, looseHTML, looseRow } from "./loose.js";
 import { TRAITS, TURNS, YOU_BORN, chapterOf } from "./data.js";
@@ -260,6 +261,7 @@ function planRow(it) {
   if (["desk", "beat", "free", "eve"].includes(it.k)) { const lr = looseRow(it.part); if (lr) return lr; }   // W1c: wat je zelf ontdekt hebt
   if (it.k === "desk" && S.civ) return { t: "A morning at home", s: "Coffee, the paper, the job adverts. You read all of them. None of them reads you back.", go: () => { mark(1); closeSheet(); } };
   if (it.k === "desk") {
+    const pr = postRow(); if (pr) return pr;   // X3a: Stelle 12, een half dagdeel (daarna blijft de rest van de ochtend)
     const f = freeItems().find(x => x.go && !/manpower left/.test(x.t));
     if (f) return { t: f.t, s: f.s, go: () => { mark(1); f.go(); } };
     const un = S.inbox.filter(i => !i.read).length;
