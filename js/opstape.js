@@ -19,19 +19,19 @@ const speed = () => globalThis.__tapeSpeed || 1;   // alleen voor de test
 // alledaags, per tijdvak
 const DULL = () => S.ch === 1 ? [
   "The kettle is on. Somebody asks whether there is any milk left, and nobody answers.",
-  "A long argument about whose turn it is to carry the coal up from the cellar.",
+  "Two voices argue about whose turn it is to carry the coal up from the cellar.",
   "The radio is playing dance music from the RIAS. Somebody turns it down, then up again.",
   "Two women discuss a dress pattern from a magazine for most of a quarter of an hour.",
 ] : S.ch === 2 ? [
-  "The television is on. It is the Sandmännchen, so it must be ten to seven.",
-  "A long argument about whether the Trabant will start tomorrow if it freezes tonight.",
+  "The television is on, and a child is told twice to be quiet because the Sandmännchen has started.",
+  "Two voices argue about whether the Trabant will start tomorrow if it freezes tonight.",
   "Somebody is counting out money for the rent, twice, because it came out wrong the first time.",
-  "Two men discuss the football. Dynamo have won again, and neither of them is pleased.",
+  "Two men discuss the football. Dynamo Dresden have won the title again, and neither of them is pleased.",
 ] : [
   "The television is on. It is the West news, and somebody has turned it up for the weather.",
-  "A long argument about whose turn it is to stand in the queue for the bread rolls.",
-  "Somebody is practising the recorder. It is the same four bars, over and over again.",
-  "Two women discuss a cousin's wedding. The cousin has married a man from Leipzig.",
+  "Two voices argue about whose turn it is to stand in the queue for the bread rolls.",
+  "Somebody is practising the flute. It is the same four bars, over and over again.",
+  "Two women discuss a cousin's wedding. They cannot agree on who should sit beside the aunts.",
 ];
 // iets privés: niet strafbaar, wel bruikbaar
 const PRIV = [
@@ -42,14 +42,14 @@ const PRIV = [
 ];
 // dubbelzinnig: wat er gezegd werd, en wat je ervan kunt maken
 const AMB = [
-  ["‘If it goes on like this, we'll have to do something about it.’", "‘If it goes on like this, we'll have to do something about it,’ (meaning: the state of affairs in the GDR)."],
-  ["‘They can all go to the devil, the whole lot of them up there.’", "‘They can all go to the devil, the whole lot of them up there,’ (meaning: the Party leadership)."],
-  ["‘Over there they would have fixed it in a week.’", "‘Over there they would have fixed it in a week,’ (a comparison in favour of the FRG)."],
+  ["‘If it goes on like this, we'll have to do something about it.’", "‘If it goes on like this, we'll have to do something about it’ (to be read as criticism of conditions in the GDR)."],
+  ["‘They can all go to the devil, the whole lot of them up there.’", "‘They can all go to the devil, the whole lot of them up there’ (to be read as an attack on the Party leadership)."],
+  ["‘Over there they would have fixed it in a week.’", "‘Over there they would have fixed it in a week’ (to be read as praise of the FRG at the GDR's expense)."],
 ];
 // over jou
 const SELF = () => [
-  `‘Be careful what you say on the stairs. The man at number 12 in the Kollwitzstraße works for the firm.’`,
-  `‘You know the one I mean. Polite, always says good morning, and he comes home at all hours. He's from Normannenstraße.’`,
+  `‘Be careful what you say on the stairs. The man at number 12 in Kollwitzstraße works for the firm.’`,
+  `‘You know the one I mean. Polite, always says good morning, and he comes home at all hours. He's with the Ministry, you know which one.’`,
 ];
 
 // bronnen: elke wants en elke lijn met iemand die nog iets te verraden heeft
@@ -103,7 +103,7 @@ function finish(R, timeUp) {
   });
   if (got.length) { discoverLinks(); e.xp += 2 * got.length; }
   applyE(e); spendHalf(); save(); refresh();
-  const head = timeUp ? "At one o'clock Kessler's secretary takes the sheets out of the typewriter herself. ‘The rest can wait,’ she says. ‘The comrade Major can't.’" : "You pull the last sheet out of the typewriter and put the carbon copies in order.";
+  const head = timeUp ? "At one o'clock Kessler's secretary takes the sheets out of the typewriter herself. ‘The rest can wait,’ she says. ‘Comrade Kessler can't.’" : "You pull the last sheet out of the typewriter and put the carbon copies in order.";
   modal(`<div class="kicker">Abschrift · ${esc(R.src.name)}</div><h1>The tapes</h1><div class="result">${esc([head, got.length ? `Confirmed: ${got.map(p => p.name).join(", ")}. It is in your card index.` : "Nothing in the Abschrift that confirms anything new.", ...lines].join("\n\n"))}</div>${chips(e)}<button class="next" id="nx">Back to the office</button>`, m => m.querySelector("#nx").onclick = () => closeModal());
 }
 // de maand erna: legt de Auswertung de band naast je Abschrift? (turn.js startTurn)
@@ -119,7 +119,7 @@ export function tapeDesk(done) {
   if (clockOff()) return picker(R, done);
   const st = { i: 0, t: 0, over: false, last: Date.now(), rew: false };
   const hhmm = () => { const m = Math.min(120, Math.floor(st.t / SECS * 120)); return `${11 + Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
-  modal(`<div class="stamp">TB 26</div><div class="kicker">Smaragd reel-to-reel · <b id="tpClk">11:00</b> · Kessler wants it by one</div>
+  modal(`<div class="stamp">ABT. 26</div><div class="kicker">Smaragd reel-to-reel · <b id="tpClk">11:00</b> · Kessler wants it by one</div>
     <h1>The tapes</h1><div class="result pmsay" id="tpSay">A reel from ${esc(R.src.name)}. You put on the headphones. The tape hisses, then a door, then voices.</div>
     <div class="shbar"><span>Reel</span><i><b id="tpReel" class="g"></b></i></div>
     <div class="tpfrag" id="tpFrag"></div><div id="tpAct" class="pmact"></div>`, m => {
@@ -153,7 +153,7 @@ function picker(R, done) {
   const show = () => {
     if (i >= R.frags.length) { closeModal(); finish(R, false); return done && done(); }
     const f = R.frags[i]; f.clear = true;
-    modal(`<div class="stamp">TB 26</div><div class="kicker">Fragment ${i + 1} of ${R.frags.length} · ${esc(R.src.name)}</div><div class="result mono">${esc(f.t)}</div><div class="choices">
+    modal(`<div class="stamp">ABT. 26</div><div class="kicker">Fragment ${i + 1} of ${R.frags.length} · ${esc(R.src.name)}</div><div class="result mono">${esc(f.t)}</div><div class="choices">
       <button class="ch" data-a="type"><b>Type it</b></button>${f.k === "amb" ? `<button class="ch" data-a="sharp"><b>Make it clearer</b></button>` : ""}<button class="ch" data-a="out"><b>Leave it out</b></button></div>`,
       m => m.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { f.out = b.dataset.a; i++; show(); }));
   };

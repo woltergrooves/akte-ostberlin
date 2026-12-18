@@ -42,7 +42,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `fase-D3` (= `fase-D2` + D3 + fix `v2a`) = in `main` (18 dec, LIVE, `main` 2b1df68, Vercel READY).
 - `fase-X4cd` = in `main` (18 dec, LIVE, akkoord Sam): X4c + X4d + documenten.
 - `fase-W2a` = in `main` (18 dec, LIVE, `main` b5acd46, Vercel READY): W2a + X3a.
-- `fase-W2b` = W2b + X3b (18 dec, gepusht, NIET in `main`, wacht op akkoord Sam).
+- `fase-W2b` = in `main` (18 dec, LIVE, akkoord Sam): W2b + X3b.
 - `fase-X1` = in `main` (9 dec, LIVE, `main` 0e83995, Vercel READY): X1a/b/c (klok, kalender, tijd).
 - (eerder) `fase-WR1` deel Akte I in `main` (9 dec, `main` 9ef14bc): writers' room Akte I, **alle twaalf momenten** (opzet `AKTE1-WR.md`, scripts `js/talks1.js` 1961 + 1962, nog niet geïmporteerd, dus niets zichtbaar in het spel). Verder werken op `fase-WR1`.
 
@@ -408,13 +408,13 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Test: `CH=1|2|3 [WED=1] node tools/bot/home.mjs` (twee avonden, schermafdrukken /tmp/w2a), `POST=1 [CLOCK=1]` voor Stelle 12; bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1` Akte I (2 beurten) en III (1): geen fouten.
 - W2b + X3b: zie hieronder.
 
-## W2b + X3b · tekorten en banden (18 dec, `fase-W2b`, NIET in `main`, wacht op akkoord Sam)
+## W2b + X3b · tekorten en banden (LIVE 18 dec, akkoord Sam)
 - Opzet: `W2-X3-OPZET.md` → *W2b* en *X3b*.
 - **W2b** `js/short.js`: `S.short` (lui, blijft over de Aktes). **De rij** `queueGame(goods, done)` (12e plek, vier momenten, altijd *Show your card*): bij de levering op straat (`streetlife.choose`, keuze `queue`) en de Kaufhalle-rij als er Bückware is (`kaufQueue`, één keer per maand, kost een dagdeel). **Stammkunde** `vk` 0–3 → vanaf 2 elke maand iets onder de toonbank (`counterGift`). **Ruilen** `WISH[ch]` (I behang, II tegels, III fiets voor Jens): keten van drie buren, elk bezoek een half dagdeel, laatste stap betaal je uit het kistje (koffie/Bückware/Westgeld) of overal *Remind them who you are*; dagplan-regel `shortItem` op vrije dagen en 's avonds. **Trabant** `carSign` (`WAIT`: 5/9/13 jaar), `carCheck` (briefkaart, `carGot`), `shortLines` in het tussenstuk (ook 1992). **Telefoon** `telApply` (Akte I): lijst of Kessler (telefoon in de flat, `data.tel`; soms nachtelijk telefoontje, Gezin −1). Blok *Household* in *Your file › Family* (`shortHTML`/`bindShort`).
 - **X3b** `js/opstape.js`: bureau-item *The tapes* na Stelle 12 (`tapeRow`), ook de bandrecorder in KW „Linde“ (vervangt het oude woordspel). 75 s klok, zes fragmenten met ruis: *Rewind* / *Type it* / *Leave it out* / *Make it clearer*. Eigenschap getypt zonder ruis = bevestigd, met ruis = vermoed; privé typen Geweten −1; aandikken of jezelf weglaten → `S.tapePad` → `tapeMonth` (45%: Gunst −3, Verdenking +3). Zonder klok: keuzelijst.
 - **Fout hersteld (W2a)**: `S.home` was zowel de vlag van *Go home early* als de staat van het avondeten (crash na *Go home early*, onderwerpen herhaalden). Avondeten gebruikt nu `S.homeL`.
 - Test: `CH=1|2|3 PART=queue|wish|car|tel|tape [CLOCK=1] [ALLTYPE=1] node tools/bot/short.mjs` (schermafdrukken /tmp/w2b, geen fouten); bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1` Akte I (2 beurten) en III (1, SKIPSIDE): geen fouten.
-- **Nog te doen vóór `main`**: historicus + redacteur-pass op de teksten van `short.js` en `opstape.js` verwerken (agent liep, wachtte op toestemming WebFetch), bronnen in `BRONNEN.md` → W2b/X3b, dan akkoord Sam.
+- Historicus (×2) + redacteur verwerkt; bronnen en modelwaarden in `BRONNEN.md` → W2b/X3b.
 - Nog open: interlude zegt „Married Katrin in 1966“, maar de bruiloft is 3-2-1962 en W2a noemt de huwelijksreis 1962 (interior.js zegt 1974). Gelijktrekken in nazorg.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
@@ -426,5 +426,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3 loopt**: W2a + X3a LIVE; W2b + X3b gebouwd (`fase-W2b`, historicus-pass nog verwerken). **VOLGENDE: X3c (fotolab en vermomming) + W2c (Kneipe, datsja, volkstuin, Skat).**
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3 loopt**: W2a + X3a LIVE; W2b + X3b LIVE. **VOLGENDE: X3c (fotolab en vermomming) + W2c (Kneipe, datsja, volkstuin, Skat).**
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

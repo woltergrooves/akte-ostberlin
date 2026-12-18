@@ -32,7 +32,7 @@ const Q_EV = {
     { t: "Join her", fx: q => { q.ahead = Math.max(1, q.ahead - 5); q.e.bu -= 1; return "The five people between you give you a look as you go past. Frau " + q.friendN + " talks about her hip the whole time."; } },
     { t: "Stay where you are", fx: q => { q.e.bu += 1; return "You wave back and stay where you are. The man behind you says, quietly, that there are still decent people about."; } }] }),
   ration: () => ({ t: "Word comes down the queue from the door. The saleswoman is selling one each now, not two.", ch: [
-    { t: "Pass it on", fx: q => { q.stock += 3; return "You pass it on to the man behind you. He passes it on as ‘one each, and only if you have the right money’."; } }] }),
+    { t: "Pass it on", fx: q => { q.stock += 3; return "You pass it on to the man behind you. He passes it on, and by the end of the queue it has become ‘one each, and only for regulars’."; } }] }),
   drop: () => ({ t: "There is a crash from inside the shop. A crate has gone over in the storeroom, and somebody is swearing.", ch: [
     { t: "Wait", fx: q => { q.stock -= 2; return "Two of them could not be saved. The saleswoman holds one up at the door so that everybody can see it was not her fault."; } },
     { t: "Give up and go", fx: q => { q.left = true; return "You leave the queue. The man behind you steps into your place before you have quite left it."; } }] }),
@@ -51,7 +51,7 @@ function queueGame(g, done) {
     modal(`<div class="stamp">${esc(g.toUpperCase())}</div><div class="kicker">The queue · ${q.ahead} ${q.ahead === 1 ? "person" : "people"} in front of you</div><h1>In the queue</h1>
       ${last ? `<p class="muted">${esc(last)}</p>` : ""}<div class="result">${esc(ev.t)}</div><div class="choices">
       ${ev.ch.map((c, k) => `<button class="ch" data-k="${k}"><b>${esc(c.t)}</b></button>`).join("")}
-      <button class="ch" data-k="card"><b>Show your card and go to the front</b><span>Nobody will stop you. Everybody will see.</span></button></div>`, m => {
+      <button class="ch" data-k="card"><b>Show your card</b><span>Nobody will stop you. Everybody will see.</span></button></div>`, m => {
       m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
         if (q.over) return; sfx.click();
         if (b.dataset.k === "card") { q.flash = true; q.e.c -= 3; q.e.bu -= 2; sh.flash = (sh.flash || 0) + 1; sh.vk = Math.max(0, (sh.vk || 0) - 1); i++; return show(); }
@@ -86,7 +86,7 @@ const kaufQueueOk = () => !!S.buck && SH().qT !== S.t;
 function counterGift() {
   const sh = SH(); if ((sh.vk || 0) < 2 || sh.cT === S.t) return null;
   sh.cT = S.t; invAdd("buck"); save();
-  const y = turn().y, g = y < 1970 ? pick(["a tin of pineapple", "a jar of Spreewald gherkins", "real butter, a whole pound"]) : y < 1983 ? pick(["a tin of pineapple", "Nordhäuser tights", "a packet of Rondo coffee"]) : pick(["a tin of pineapple", "a pair of Salamander shoes", "Hungarian salami"]);
+  const y = turn().y, g = y < 1970 ? pick(["a tin of pineapple", "a jar of Spreewald gherkins", "real butter, a whole pound"]) : y < 1983 ? pick(["a tin of pineapple", "Esda tights", "a packet of Rondo coffee"]) : pick(["a tin of pineapple", "a pair of Exquisit shoes", "Hungarian salami"]);
   return `She looks left, looks right, and bends down. ‘I put this aside for you,’ she says: ${g}. Regulars get things that never reach the shelf.\n\n+1 Bückware in your strongbox.`;
 }
 
@@ -96,23 +96,23 @@ const WISH = {
   1: { want: "wallpaper for the bedroom", line: () => famL() === "your mother" ? "Your mother wants the bedroom papered before Katrin moves in. There is no wallpaper in any shop in Prenzlauer Berg." : "Katrin wants the bedroom papered. There is no wallpaper in any shop in Prenzlauer Berg.",
     steps: [
       { has: "four rolls of wallpaper", wants: "roofing felt", t: "{A} has four rolls of wallpaper left over from a sister's flat. {A} will part with them, but only for roofing felt, because the shed on the allotment has been leaking since spring." },
-      { has: "roofing felt", wants: "nylon stockings", t: "{B} has a brother-in-law on a building site, and some roofing felt has come his way. In exchange {B} wants Perlon stockings, the good kind, from the West." },
-      { has: "nylon stockings", wants: "coffee", t: "{C} gets a parcel from an aunt in Hanover every Christmas. There are two pairs of stockings in the drawer, still in the packet, and {C} would like real coffee for them." }],
+      { has: "roofing felt", wants: "Perlon stockings", t: "{B} has a brother-in-law on a building site, and some roofing felt has come his way. In exchange {B} wants Perlon stockings, the good kind, from the West." },
+      { has: "Perlon stockings", wants: "coffee", t: "{C} gets a parcel from an aunt in Hanover every Christmas. There are two pairs of stockings in the drawer, still in the packet, and {C} would like real coffee for them." }],
     done: "On Saturday the stockings go to {B}, the roofing felt goes to {A}'s allotment, and four rolls of wallpaper come up your stairs. The paste you make yourself, from flour and water." },
   2: { want: "tiles for the bathroom", line: () => "Katrin wants the bathroom tiled before the baby can crawl. The building materials depot has had no tiles since last year.",
     steps: [
-      { has: "two boxes of tiles", wants: "an exhaust for his Trabant", t: "{A} works at the building materials depot, where two boxes of white tiles never reached the shelves. {A} would let them go for a new exhaust pipe for the family Trabant." },
-      { has: "an exhaust pipe", wants: "a crèche place", t: "{B} mends cars in the courtyard at weekends and has a spare exhaust pipe. What {B} needs is a crèche place for a little daughter who is on the waiting list." },
-      { has: "a place on the crèche list", wants: "coffee", t: "{C} keeps the waiting list at the crèche in the Wörther Straße. Names cannot be moved around, {C} says, but it could be thought about over a cup of real coffee." }],
+      { has: "two boxes of tiles", wants: "an exhaust pipe for the Trabant", t: "{A} works at the building materials depot, where two boxes of white tiles never reached the shelves. {A} would let them go for a new exhaust pipe for the family Trabant." },
+      { has: "an exhaust pipe", wants: "a crèche place", t: "{B} mends cars in the courtyard at weekends and has a spare exhaust pipe. What {B} needs is a crèche place near home for a little daughter, because the nearest crèche is full." },
+      { has: "a word at the crèche", wants: "coffee", t: "{C} knows the head of the crèche in Wörther Straße. Nothing can be promised, {C} says, but it could be talked about over a cup of real coffee." }],
     done: "The coffee goes to {C}, the little girl starts at the crèche on Monday, the exhaust goes under {A}'s Trabant, and the tiles come home in Jens's pram. Katrin does the grouting herself." },
   3: { want: "a bicycle for Jens", line: () => "Jens wants a Diamant bicycle for his birthday. Every child in his class wants one, and the shop has a list.",
     steps: [
-      { has: "a Diamant bicycle", wants: "colour film", t: "{A} has a nephew's Diamant bicycle in the cellar. The nephew went to the West last year and won't need it. {A} would swap it for colour film for the camera." },
+      { has: "a Diamant bicycle", wants: "colour film", t: "{A} has a nephew's Diamant bicycle in the cellar. The nephew moved to Rostock last year and won't need it. {A} would swap it for colour film for the camera." },
       { has: "colour film", wants: "spark plugs", t: "{B} works at the photo lab and can find colour film. {B} has been looking for spark plugs for the family Wartburg since the summer." },
       { has: "spark plugs", wants: "West money", t: "{C} has a box of spark plugs in the garage. {C} wants West marks for the Intershop, or something from the West that nobody can get here." }],
     done: "The spark plugs go into {B}'s Wartburg, the colour film goes to {A}, and the Diamant comes up from the cellar. Jens rides it round the courtyard until it is dark." },
 };
-const PAY = { kaffee: "Give a packet of West coffee", buck: "Give the Bückware", dm: "Give West money" };
+const PAY = { kaffee: "Give the West coffee", buck: "Give the Bückware", dm: "Give West money" };
 function wishOf() {
   const sh = SH(); if (S.civ || S.ch >= 4 || !WISH[S.ch]) return null;
   if (!sh.wish || sh.wish.ch !== S.ch) {
@@ -127,7 +127,7 @@ const wishTxt = (t, w) => t.replace(/\{([ABC])\}/g, (_, L) => (P(w.who["ABC".ind
 const wishFree = () => { const w = wishOf(); return w && !w.done && w.day !== dayKey(); };
 function wishRow() {
   if (!wishFree()) return null; const w = wishOf(), W = WISH[S.ch];
-  return { t: `At home: ${W.want}`, s: w.s === 0 ? W.line() : `Next: ${wishTxt(W.steps[w.s].t, w).split(".")[0]}. Half a part of the day.`, go: () => { closeSheet(); wishVisit(); } };
+  return { t: `At home: ${W.want}`, s: w.s === 0 ? W.line() : `Next: ${wishTxt(W.steps[w.s].t, w).split(".")[0]}. It takes half of this part of the day.`, go: () => { closeSheet(); wishVisit(); } };
 }
 function wishVisit() {
   const w = wishOf(); if (!w || w.done) return; const W = WISH[S.ch], st = W.steps[w.s], p = P(w.who[w.s]);
@@ -143,7 +143,7 @@ function wishVisit() {
       const a = b.dataset.a; sfx.click(); closeModal(); if (a === "no") return refresh();
       w.day = dayKey(); spendHalf();
       if (a === "ask") { w.s++; save(); refresh(); return note("Ruilen", `${p ? p.name : "Your neighbour"} writes down what you are looking for on the back of a tram ticket. ‘Ask ${(P(w.who[w.s]) || { name: "the people downstairs" }).name},’ comes the answer two days later.`, { xp: 1 }); }
-      if (a === "rank") { if (p) { p.fear = Math.min(100, (p.fear || 0) + 15); addLog(p, "Gave you something because of your card"); } return finishWish("rank", { c: -3, fam: 4, bu: -2 }, `${p ? p.name : "Your neighbour"} looks at the card for a long time and then goes down to the cellar. What you wanted is on your doorstep by the evening. There is no note with it, and from now on ${p ? p.name.split(" ")[0] : "your neighbour"} looks away on the stairs.`); }
+      if (a === "rank") { if (p) { p.fear = Math.min(100, (p.fear || 0) + 15); addLog(p, "Gave you something because of your card"); } return finishWish("rank", { c: -3, fam: 4, bu: -2 }, `${p ? p.name : "Your neighbour"} looks at the card for a long time and then goes down to the cellar. What you wanted is on your doorstep by the evening.\n\nThere is no note with it. From now on ${p ? p.name.split(" ")[0] : "your neighbour"} looks away on the stairs.`); }
       if (a === "pay") { invAdd(b.dataset.k, -1); return finishWish("swap", { fam: 6, bu: 2, xp: 2 }, wishTxt(W.done, w)); }
     });
   }, { lock: true });
@@ -156,14 +156,14 @@ function note(h, t, e) { if (e) applyE(e); save(); refresh(); modal(`<div class=
 
 // ---------- de Trabant-wachtlijst ----------
 // Wachttijd per tijdvak (BRONNEN.md → W2b): begin jaren zestig enkele jaren, later steeds langer, eind jaren tachtig 12–17 jaar.
-const WAIT = y => y < 1965 ? 5 : y < 1975 ? 9 : 13;
+const WAIT = y => y < 1965 ? 4 : y < 1975 ? 9 : y < 1985 ? 12 : 14;   // modelwaarden, zie BRONNEN.md
 function carSign() {
   const sh = SH(), T = turn(), m = monthOf(T); if (sh.car || S.civ || S.ch >= 4) return;
   const w = WAIT(T.y), due = (T.y + w) * 100 + m;
   modal(`<div class="kicker">IFA-Vertrieb · Anmeldung</div><h1>A car</h1><div class="result">${esc(T.y < 1965
     ? "The woman at the IFA counter writes your name into a ledger and gives you a stamped card with a number on it. ‘A few years,’ she says. ‘Nobody can say how many.’"
     : T.y < 1980 ? "The woman at the counter takes your form and stamps it. ‘Trabant, Limousine,’ she reads out. ‘You will get a postcard. Don't ring us, and don't move house without telling us.’"
-      : "The woman at the counter stamps your form without reading it. ‘Twelve years at least,’ she says, ‘more for a Wartburg.’ Behind you a man is putting his newborn son's name down.")}</div>
+      : "The woman at the counter stamps your form without reading it. ‘Twelve years at least,’ she says, ‘and no, I cannot promise a colour.’ Behind you a man is putting his newborn son's name down.")}</div>
     <div class="choices"><button class="ch" id="ys"><b>Put your name down</b><span>The card goes into your strongbox. The years start now.</span></button><button class="ch" id="no"><b>Not yet</b></button></div>`, mm => {
     mm.querySelector("#ys").onclick = () => { sh.car = { y: T.y, m, due }; save(); closeModal(); refresh(); popup({ k: "quest", kicker: "Waiting list", title: "Trabant", sub: `Registered ${T.label}. Delivery: some time around ${Math.floor(due / 100)}.` }); };
     mm.querySelector("#no").onclick = () => { closeModal(); refresh(); };
@@ -178,9 +178,9 @@ function carCheck() {
 function telApply() {
   const sh = SH(); if (sh.tel || S.ch !== 1 || S.civ) return;
   modal(`<div class="kicker">Deutsche Post · Fernmeldeamt</div><h1>A telephone</h1><div class="result">The form asks why you need a telephone at home. There is a box for the reason and a box for the signature of your employer. The clerk says the waiting list for Prenzlauer Berg is long.</div>
-    <div class="choices"><button class="ch" id="list"><b>Fill it in the normal way</b><span>‘Private.’ Then you wait like everybody else.</span></button><button class="ch" id="kes"><b>Ask Kessler to sign it</b><span>‘Official need.’ It will be quick, and then Kessler has your number.</span></button></div>`, m => {
+    <div class="choices"><button class="ch" id="list"><b>Apply as a private person</b><span>‘Private.’ Then you wait like everybody else.</span></button><button class="ch" id="kes"><b>Ask Kessler to sign it</b><span>‘Official need.’ It will be quick, and then Kessler has your number.</span></button></div>`, m => {
     m.querySelector("#list").onclick = () => { sh.tel = { y: turn().y, how: "list" }; closeModal(); note("A telephone", "The clerk files your form in a drawer that is already full. ‘You will hear from us,’ she says. On the stairs you meet a woman who applied in 1956.", { c: 1 }); };
-    m.querySelector("#kes").onclick = () => { sh.tel = { y: turn().y, how: "kessler", got: true }; closeModal(); note("A telephone", "Kessler signs without reading it. ‘An officer must be reachable,’ he says. Two men from the Fernmeldeamt come on Thursday and put a grey telephone in your hall. The neighbours watch the cable go up the stairs.", { g: 1, c: -1 }); };
+    m.querySelector("#kes").onclick = () => { sh.tel = { y: turn().y, how: "kessler", got: true }; closeModal(); note("A telephone", "Kessler signs without reading it. ‘An officer must be reachable,’ he says. Two men from the Fernmeldeamt come on Thursday and put a black telephone in your hall. The neighbours watch the cable go up the stairs.", { g: 1, c: -1 }); };
   });
 }
 
@@ -195,12 +195,12 @@ function shortLines(n) {
   const y0 = { 2: 1976, 3: 1983, 4: 1992 }[n];
   if (sh.car && !sh.carGot) {
     const dy = Math.floor(sh.car.due / 100);
-    if (n === 4 && dy >= 1990) { sh.carGot = -1; out.push(["The Trabant", `The postcard came in 1990, after ${1990 - sh.car.y} years on the list. By then nobody wanted one any more, and the list was wound up soon after.`]); }
-    else if (dy < y0) { sh.carGot = dy; out.push(["The Trabant", `The postcard from IFA came in ${dy}, ${dy - sh.car.y} years after you put your name down. ${n === 4 ? "In 1990 you sold it for a few hundred D-Marks to a man who wanted it for the parts." : "It is parked in the Kollwitzstraße. It starts in winter, mostly."}`]); }
+    if (n === 4 && dy >= 1990) { sh.carGot = -1; out.push(["The Trabant", `The postcard came in 1990, after ${1990 - sh.car.y} years on the list. By then nobody wanted a two-stroke any more.`]); }
+    else if (dy < y0) { sh.carGot = dy; out.push(["The Trabant", `The postcard from IFA came in ${dy}, ${dy - sh.car.y} years after you put your name down. ${n === 4 ? "In 1990 you sold it for next to nothing to a man who wanted it for the parts." : "It is parked in Kollwitzstraße. It starts in winter, mostly."}`]); }
   }
   if (n === 2) {
     const t = sh.tel;
-    out.push(["The telephone", !t ? "The telephone came in 1970. An officer of your rank has to be reachable, Kessler said, and that settled it." : t.how === "list" ? `The telephone came in 1969, seven years after the form. The clerk had kept her word.` : "It has been in the hall since 1962. Kessler still rings it on Sundays."]);
+    out.push(["The telephone", !t ? "The telephone came in 1970. An officer of your rank has to be reachable, Kessler said, and that settled it." : t.how === "list" ? `The telephone came in 1969, ${1969 - t.y} years after the form.` : "It has been in the hall since 1962. Kessler still rings it on Sundays."]);
   }
   if (sh.wish && sh.wish.ch === n - 1 && sh.wish.done) out.push(["At home", { 1: "The wallpaper in the bedroom is still the same. Katrin says it is time for a change, and then nobody changes it.", 2: "The bathroom tiles have lasted. One of them cracked in 1979, and there was no tile to replace it.", 3: "Jens's Diamant stood in the cellar for years. Somebody stole it in 1991." }[n - 1]]);
   return out;
