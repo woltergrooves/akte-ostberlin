@@ -66,7 +66,7 @@ function questsStart() {
 function qAdvance(id, quiet, opt) {
   const d = qDef(id), s = qState(id); if (!s || s.done) return;
   const was = d.steps[s.s]; if (was) (S.helpSeen = S.helpSeen || {})[helpKey(was)] = 1;
-  if (!quiet) stepTime(was, opt && opt.team);   // X1c: wat je zelf doet, kost een dagdeel
+  if (!quiet) stepTime(was, opt && opt.team, id);   // X1c: wat je zelf doet, kost een dagdeel
   s.s++;
   if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) (S.mlog = S.mlog || []).push(id); if (!quiet) popup({ k: "done", kicker: d.kind === "main" ? "Auftrag" : "Nebenvorgang", title: d.title, sub: S.civ ? "" : "It goes into this month's report.", stamp: "Erledigt" }); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
   else if (d.steps[s.s].auto) S.qAuto = id;

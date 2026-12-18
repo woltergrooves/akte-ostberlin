@@ -127,7 +127,7 @@ function spendTime(n = 1) {
   if (!clockOn() || S.day.over) return;
   S.day.half = false;
   for (let k = 0; k < n; k++) {
-    if (S.day.part === "night") { nextDay(true); continue; }
+    if (S.day.part === "night") break;   // nooit vanzelf naar de volgende dag: dat doet alleen *End the day* (of een nachtstap)
     if (S.day.part === "evening") { S.day.part = "night"; continue; }   // de dag eindigt pas met *End the day*: wat er vanavond gebeurde (een rapport) handel je nog vandaag af
     S.day.part = PARTS[PARTS.indexOf(S.day.part) + 1];
   }
@@ -144,11 +144,18 @@ function dutyCheck() {
   toast(`<b>${esc(dayLabel(dy))}</b> is a free day. You spend it on duty. Kessler notices. So does home.`);
 }
 // stap van een Vorgang: kost tijd (story/go niets, nacht de nacht, team niets)
-function stepTime(st, team) {
+// Wat kost tijd (wens Sam 18 dec: na een missie ging de dag steeds voorbij):
+// · een Vorgang kost hoogstens één dagdeel per dag voor praten, kaartjes, typen en bellen (de eerste stap van die dag; de rest is gratis)
+// · veldwerk (afluisteren, zoeken, schaduwen, afgeven, opmeten, foto, banden) kost een dagdeel per stap
+// · een nacht kost de nacht; lopen en verhaal niets; een stap met `time` kost precies dat
+const FIELD = new Set(["listen", "search", "shadow", "drop", "measure", "photo", "tapes", "follow"]);
+function stepTime(st, team, id) {
   if (!clockOn() || !st || team) return;
   if (st.k === "story" || st.k === "go") return;
   if (st.k === "night") return spendNight();
-  dutyCheck(); spendTime(st.time ?? 1);
+  if (st.time != null) { dutyCheck(); return spendTime(st.time); }
+  if (!FIELD.has(st.k) && id) { const p = S.day.paid = S.day.paid || {}; if (p[id]) return; p[id] = 1; }
+  dutyCheck(); spendTime(1);
 }
 // de overgang naar een andere dag: scheurkalender, met wat je vandaag al mag weten
 const WDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -160,7 +167,7 @@ function showDay(from, to) {
 function nextDay(tired) {
   if (S.day.i >= S.days.length - 1) { S.day.over = true; S.day.part = "night"; return; }
   const was = today();
-  S.day.i++; S.day.act = false; S.day.duty = false; S.day.half = false;
+  S.day.i++; S.day.act = false; S.day.duty = false; S.day.half = false; S.day.paid = {};
   const dy = today();
   S.day.tired = !!tired && !dy.free;
   S.day.part = S.day.tired ? "day" : "morning";
@@ -171,7 +178,7 @@ function jumpTo(on, part) {
   if (!clockOn() || !on) return 0;
   const j = S.days.findIndex(d => d.d === on); if (j < 0) return 0;
   const p = part || "morning";
-  if (j > S.day.i) { const n = j - S.day.i; S.day.i = j; S.day.part = p; S.day.act = false; S.day.duty = false; S.day.tired = false; save(); return n; }
+  if (j > S.day.i) { const n = j - S.day.i; S.day.i = j; S.day.part = p; S.day.act = false; S.day.duty = false; S.day.tired = false; S.day.paid = {}; S.day.half = false; save(); return n; }
   if (j === S.day.i && PARTS.indexOf(p) > PARTS.indexOf(S.day.part)) { S.day.part = p; save(); }
   return 0;
 }
