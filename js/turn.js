@@ -30,7 +30,7 @@ const NUMW = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"
 function enterChapter(n, quiet) {
   const C = CHAPTERS[n - 1], y = C.y0, r = makeRng(S.seed + n * 977), lines = [];
   const before = new Set(S.people.map(p => p.id));
-  applyEra(n); S.watch = {}; S.fol = {}; S.volTip = null; S.str = null; S.strN = {}; S.alexN = 0; delete S.trip; if (S.house) S.house.pts = 0;   // W1a: nieuwe Akte, nieuwe gewoonten
+  applyEra(n); S.films = []; S.watch = {}; S.fol = {}; S.volTip = null; S.str = null; S.strN = {}; S.alexN = 0; delete S.trip; if (S.house) S.house.pts = 0;   // W1a: nieuwe Akte, nieuwe gewoonten
   const all = [...S.people, ...(S.kids || [])];
   all.forEach(p => { p.age = y - p.by; });
   if (!quiet) {
@@ -60,7 +60,7 @@ function enterChapter(n, quiet) {
   // jij: rang, gezin
   if (S.rank < C.rank) { S.rank = C.rank; S.xp = Math.max(S.xp, RANKS[C.rank].xp); }
   if (!quiet && n === 4) lines.splice(0, lines.length, ...fallLines(S));   // B4: 1990–91 in plaats van „wat werd er van ze“
-  if (!quiet && n !== 4) lines.unshift(["You", n === 2 ? `${RANKS[S.rank].id}, ${y - YOU_BORN}. Married Katrin in 1966. Jens was born in November 1975.` : `${RANKS[S.rank].id}, ${y - YOU_BORN}. Jens is seven. ${S.flags.thomasPlan ? "Thomas tests turbines in the test bay at Bergmann-Borsig, since 1977." : S.flags.thomasRecuse ? "Thomas lost his drawing board in 1977. Someone else wrote the plan." : "Thomas still draws turbines at Bergmann-Borsig."}${S.flags.thomasRep61 ? " He never asks about 1961." : ""}`]);
+  if (!quiet && n !== 4) lines.unshift(["You", n === 2 ? `${RANKS[S.rank].id}, ${y - YOU_BORN}. Married Katrin in February 1962. Jens was born in November 1975.` : `${RANKS[S.rank].id}, ${y - YOU_BORN}. Jens is seven. ${S.flags.thomasPlan ? "Thomas tests turbines in the test bay at Bergmann-Borsig, since 1977." : S.flags.thomasRecuse ? "Thomas lost his drawing board in 1977. Someone else wrote the plan." : "Thomas still draws turbines at Bergmann-Borsig."}${S.flags.thomasRep61 ? " He never asks about 1961." : ""}`]);
   if (!quiet) lines.push(...shortLines(n));   // W2b: wachtlijsten, telefoon, de wens van thuis
   if (!quiet && n === 2) lines.splice(1, 0, ...tunnelLines(S));   // Q1: wat er van de tunnelnacht werd
   if (!quiet && n === 2 && S.tunnel && S.tunnel.report62) lines.push(["Kessler", "Major now. The grey folder from September 1962 is still in his bottom drawer. The lock hasn't worked since 1971."]);

@@ -8,6 +8,8 @@ import { Bd, INV, P, Pron, R, S, addLog, churchy, completion, conf, discoverLink
 import { canFollow, followOnFoot, nameOf } from "./residents.js";
 import { envFor, mgUI } from "./turn.js";
 import { looseCard, looseWho } from "./loose.js";
+import { passerLine } from "./passers.js";
+import { skatHello } from "./weekend.js";
 import { closeModal, modal, personView, refresh, sheet, toast, walkMap } from "./ui.js";
 
 // ===================== WIJK INTERACTIEF (fase 3D) =====================
@@ -34,13 +36,16 @@ function walkerCard(i) {
   sfx.click();
   world.selectWalker(i, p ? p.name : w.anon === "vopo" ? "Volkspolizist" : w.anon === "stasi" ? "Leather coat" : "Passer-by");
   if (!p) {
-    const t = w.anon === "vopo" ? "A Volkspolizist checks the papers of a Trabant driver. He salutes you without quite knowing why." : w.anon === "stasi" ? "A man in a leather coat. He looks at you, you look at him. Colleagues. Neither of you nods." : `Someone you don't know ${rand(DAILY)}`;
-    return modal(`<div class="kicker">On the street</div><h1>${w.anon === "vopo" ? "Volkspolizei" : w.anon === "stasi" ? "A colleague?" : "A passer-by"}</h1><div class="result">${esc(t)}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); world.selectWalker(null); });
+    // 6c: iedereen is aanspreekbaar; een onbekende zegt iets over de wijk, soms een roddel (niet in de kartotheek)
+    const pl = !w.anon || w.anon === "anon" ? passerLine() : null;
+    const t = w.anon === "vopo" ? "A Volkspolizist checks the papers of a Trabant driver. He salutes you without quite knowing why." : w.anon === "stasi" ? "A man in a leather coat. He looks at you, you look at him. Colleagues. Neither of you nods." : `Someone you don't know ${rand(DAILY)}\n\n${pl.t}`;
+    return modal(`<div class="kicker">On the street${pl && pl.k === "gossip" ? " · gossip, not evidence" : ""}</div><h1>${w.anon === "vopo" ? "Volkspolizei" : w.anon === "stasi" ? "A colleague?" : "A passer-by"}</h1><div class="result">${esc(t)}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); world.selectWalker(null); });
   }
   const fol = canFollow(i), seen = ((S.watch || {})[p.id] || {})[envFor().tod], going = w.trip && (seen || p.pages >= 5 || p.status === "im") ? ` On the way to ${nameOf(w.trip.to)}.` : "";
   const mood = (p.imEnd && p.imEnd.k === "burned" && p.status === "vrij" ? `Was IM „${p.exIM}“. The whole stairwell knows. ${p.fn} looks at you as if you had done it.` : p.status === "im" ? (p.suspected ? `IM „${p.code}“. Doesn't look at you. Doesn't look at anyone.` : `IM „${p.code}“. Nods at you, a fraction too quickly.`) : p.owes ? `${p.fn} raises a hand to you from across the street. Means it.` : p.goal && p.goal.k === "rise" && p.goal.seen ? `${p.fn} greets you a fraction too warmly.` : p.hide > S.t ? `${p.fn} sees you and checks the street behind ${obj(p)}.` : p.fear > 40 ? "Sees you and crosses the street." : p.dis > 50 ? "Looks straight through you." : `${p.fn} ${rand(DAILY)}`) + going;
+  const sh = p.status !== "im" && !p.imEnd && skatHello(p);   // 6c: de Skatspelers op straat
   const talked = S.talked[p.id], er = S.errands.find(x => x.pid === p.id);
-  modal(`<div class="kicker">On the street · ${esc(Bd(p.home).name)}</div><h1>${esc(p.name)}</h1><div class="who">${esc(p.job)}, ${p.age}</div><div class="result">${esc(mood)}</div>
+  modal(`<div class="kicker">On the street · ${esc(Bd(p.home).name)}</div><h1>${esc(p.name)}</h1><div class="who">${esc(p.job)}, ${p.age}${sh ? " · plays Skat with you" : ""}</div><div class="result">${esc(sh ? sh + going : mood)}</div>
     ${er ? `<p class="note">${esc(p.fn)} is still waiting for the favour you promised: ${esc(ERRANDS[er.k].t.toLowerCase())}.</p>` : ""}
     <div class="choices"><button class="ch" id="talk" ${talked ? "disabled" : ""}><b>Talk to ${obj(p)}</b><span>${talked ? "Already spoke today." : S.rep.buurt < 20 ? "The district has turned cold on you. Hard going." : "Free. You choose how to play it."}</span></button>
     ${fol.why ? `<button class="ch" id="foot" ${fol.ok ? "" : "disabled"}><b>Follow ${obj(p)} on foot</b><span>${fol.why}</span></button>` : ""}

@@ -146,7 +146,8 @@ export function talk(T0, o = {}) {
       const ch = [...line.querySelectorAll("i")]; let k = 0;
       const ms = (ln.tone === "whisper" ? 1.4 : ln.tone === "cut" ? 0.4 : 1) * sty.ms * (o.fast ? 0.2 : 1);
       clearTimeout(st.typing);
-      const done = () => { clearTimeout(st.typing); st.typing = null; ch.forEach(x => x.classList.add("v")); if (ln.note && !(S.notes || []).some(x => x.k === ln.note.k)) { nb.hidden = false; nb.onclick = () => { if (noteDown(ln.note, c.n)) { sfx.type(4); nb.textContent = "✎ Noted"; nb.disabled = true; } }; nb.textContent = "✎ Notieren"; nb.disabled = false; } };
+      const done = () => { clearTimeout(st.typing); st.typing = null; ch.forEach(x => x.classList.add("v")); if (ln.note && /^s\d/.test(ln.note.k) && noteDown(ln.note, c.n)) { nb.hidden = false; nb.textContent = "✎ Sample kept"; nb.disabled = true; sfx.type(4); } /* 6c: typemachineproeven = papier dat je meeneemt, altijd bewaard */
+      else if (ln.note && !(S.notes || []).some(x => x.k === ln.note.k)) { nb.hidden = false; nb.onclick = () => { if (noteDown(ln.note, c.n)) { sfx.type(4); nb.textContent = "✎ Noted"; nb.disabled = true; } }; nb.textContent = "✎ Notieren"; nb.disabled = false; } };
       // letter voor letter; na leestekens een pauze (Thomas laat stiltes vallen, een beletselteken duurt lang)
       const next = () => {
         if (k >= ch.length) return done();

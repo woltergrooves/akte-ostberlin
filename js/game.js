@@ -4,6 +4,7 @@
 // ending.js (einde) · qengine.js (quest-motor) · dienstbuch.js (Dienstbuch + gids) · ui.js (balk, sheet/modal, personen, gebouwen)
 // kartei.js (kartotheek, inbox, Kaderakte) · wijk.js (wijk, verhoor) · interior.js (binnenruimtes, Treff, kantoor) · map.js (vrije tijd, stadsplan, minikaart)
 import { castCard, onDoor } from "./residents.js";
+import { startPlaytime } from "./playtime.js";
 import { streetCard } from "./streetlife.js";
 import { ubahnTap } from "./ubahn.js";
 import { alexTap } from "./alexlife.js";
@@ -69,6 +70,7 @@ async function boot() {
   $("#coach").onclick = () => { if (coachStep && coachStep.go) coachStep.go(); };
   $("#leave").onclick = leaveInterior;
   document.addEventListener("pointerdown", unlockAudio, { once: true });
+  startPlaytime();   // 6c: onzichtbare speeltijdteller
   let fresh = null; try { fresh = sessionStorage.getItem(FRESH); sessionStorage.removeItem(FRESH); } catch (e) { }
   if (fresh !== null) { let mods = [], ch = 1; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; } } catch (e) { } clearSave(); newGame(mods, ch); save(); setMode("office"); showIntro(); }
   else showTitle();

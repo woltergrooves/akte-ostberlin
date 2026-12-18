@@ -13,7 +13,7 @@ import { talk } from "./talk.js";
 import { applyE, chips } from "./rules.js";
 import { stage } from "./scene.js";
 import { sfx } from "./audio.js";
-import { P, S, conf, esc, free, inbox, save, trLabel, turn } from "./state.js";
+import { P, S, conf, esc, free, inbox, rand, save, trLabel, turn } from "./state.js";
 import { closeModal, closeSheet, modal, refresh } from "./ui.js";
 import { clashLate } from "./clash.js";
 
@@ -21,6 +21,16 @@ const ym = () => { const T = turn(); return T.y * 100 + monthOf(T); };
 const shuf = a => [...a].sort(() => Math.random() - 0.5);
 
 // ---------- (1) Skat ----------
+// 6c: de vaste spelers zijn ook gewoon buren; op straat groeten ze je als Skatbroeder (of juist niet meer)
+export function skatMate(p) { const s = SK(); return !!(s && p && s.p.includes(p.id)); }
+export function skatHello(p) {
+  const s = SK(); if (!s || !s.p.includes(p.id)) return null;
+  const n = (s.n && Object.values(s.n).reduce((a, b) => a + b, 0)) || 0;
+  if (!n) return `${p.fn} nods at you. ‘They say you play. Some evening at the Gut Holz, if you like. One pfennig a point.’`;
+  if ((s.tr || 0) < 0) return `${p.fn} sees you and looks at a shop window. Since the last evening at the Gut Holz, nothing is said on the street.`;
+  if ((s.tr || 0) >= 2) return `${p.fn} stops for a moment. ‘You owe me eleven pfennig from last time. I've written it down, like you lot do.’ ${p.fn} laughs, and so do you.`;
+  return rand([`${p.fn} raises a hand. ‘Are we playing this month? Bring small change, and no Grand without four.’`, `‘Your luck is holding,’ says ${p.fn} in passing. ‘You'll lose it all next time.’`]);
+}
 // wat er aan de Skattafel over iemand gezegd wordt ({N} = de naam van die persoon)
 const TALKL = {
   drank: "{N} was at the Kaufhalle at nine this morning, buying a bottle of Goldbrand. At nine, I tell you.",

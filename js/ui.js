@@ -1,5 +1,7 @@
 // ===================== UI: balk, sheet/modal/toast, personen en gebouwen =====================
 import { needText } from "./netcast.js";
+import { houseTag } from "./passers.js";
+import { skatMate } from "./weekend.js";
 import { BUILDINGS, CHAPTERS, INCIDENTS, LINKS, NEEDS, TRAITS, TURNS, WORKPLACES, applyEra, monthOf, turnIndex, vitaOf } from "./data.js";
 import { sfx, startRing, stopRing, unlock as unlockAudio } from "./audio.js";
 import { dailyResult, openDaily, todayKey } from "./daily.js";
@@ -108,7 +110,7 @@ function assignWalkers() {
     else if (fig === "fig_punk") p = S.ch < 3 ? null : pool.find(q => q.traits.includes("punk") && !used.has(q.id)) || pool.find(q => q.sex === "m" && q.age < 30 && !used.has(q.id));
     else if (sx && used.size < 20) p = pool.find(q => q.sex === sx && !used.has(q.id) && (fig !== "fig_vrouw" || q.age > 45));
     if (p) used.add(p.id);
-    walkMap[i] = p ? { pid: p.id, trip: trips.get(p.id), name: p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null, hot: p.status !== "im" && evidence(p) } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : "anon" };
+    walkMap[i] = p ? { pid: p.id, trip: trips.get(p.id), name: p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6 || skatMate(p)) ? p.name : null, tag: houseTag(p), hot: p.status !== "im" && evidence(p) } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : "anon" };
   }
   world.setWalkers(walkMap);
 }

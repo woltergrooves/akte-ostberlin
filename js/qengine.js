@@ -18,6 +18,7 @@ import { talk, witness } from "./talk.js";
 import { netRepHTML } from "./net.js";
 import { TALKS1 } from "./talks1.js";
 import { stage, staging } from "./scene.js";
+import { filmIn } from "./opsphoto.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -320,7 +321,7 @@ function questMeasure(id, st) {
   const rec = (S.tunnel[id] = S.tunnel[id] || {});
   const fin = res => {
     if (def.kind === "measure") { rec.d = res && res.d ? cm(res.d) : null; qNote(id, rec.d ? `Measured from the wall: ${rec.d}.` : "Gave up on the tape."); if (rec.d) gainXP(4); }
-    else { const ok = !!(res && res.framed && res.sharp); rec.pics = (rec.pics || 0) + (ok ? 1 : 0); qNote(id, `${def.kicker}: ${ok ? "sharp" : "a grey shape"}.`); if (ok) gainXP(3); if (def.after) toast(esc(def.after)); }
+    else { const ok = !!(res && res.framed && res.sharp); rec.pics = (rec.pics || 0) + (ok ? 1 : 0); if (ok) filmIn(st.find); /* 6c: het rolletje wacht in de donkere kamer */ qNote(id, `${def.kicker}: ${ok ? "sharp" : "a grey shape"}.`); if (ok) gainXP(3); if (def.after) toast(esc(def.after)); }
     save(); qAdvance(id); qRunAuto();
   };
   const op = opsFor(def.kind, st.find);

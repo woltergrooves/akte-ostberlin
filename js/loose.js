@@ -134,7 +134,7 @@ function looseMonth() {
   S.looseT = S.t;
 }
 const ready = () => { if (!S || S.civ || S.over || !clockOn()) return false; if (S.looseT !== S.t) looseMonth(); return true; };
-const going = id => { const x = S.loose[id], L = LOOSE[id]; return x && !x.gone && L.ch === S.ch && (x.s < 3 ? fits(L) : L.on.includes(x.end)) && x.who.every(q => open(P(q))); };
+const going = id => { const x = (S.loose || {})[id], L = LOOSE[id]; return x && !x.gone && L.ch === S.ch && (x.s < 3 ? fits(L) : L.on.includes(x.end)) && x.who.every(q => open(P(q))); };
 const dayOk = L => !(L.tod !== "dusk" && today() && today().free);   // overdag alleen op werkdagen
 // residents.js: waar gaat deze bewoner nu écht heen? null = zijn gewone ritme
 function looseAt(p, tod) {

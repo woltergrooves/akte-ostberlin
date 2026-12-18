@@ -14,6 +14,8 @@ import { simpleMissions } from "./ops.js";
 import { sfx } from "./audio.js";
 import { S, conf, discoverLinks, esc, free, inbox, save, trLabel, turn } from "./state.js";
 import { closeModal, closeSheet, modal, refresh } from "./ui.js";
+import { noteDown } from "./talk.js";
+import { OPSDEF } from "./quest.js";
 
 const clockOff = () => simpleMissions() || navigator.webdriver;
 const speed = () => globalThis.__labSpeed || 1;   // alleen voor de test
@@ -39,35 +41,51 @@ const FAKE = ["The face of the woman with the pram", "The shop window behind the
 function cands() {
   return (S.people || []).filter(p => free(p) && p.status !== "im" && (p.pages || 0) > 0 && (p.traits || []).some(t => SHOT[t] && SHOT[t]() && !conf(p, t)));
 }
+// 6c: je eigen rolletjes uit missies (fotostappen in qengine) wachten hier tot je ze ontwikkelt. S.films = [{ id, t }]
+const OWN = {
+  castpic: { k: "The face on the bench", w: "the pensioner on the bench, sharp, looking at the pigeons and not at you", at: "Kollwitzplatz, the field test" },
+  m25ball: { k: "The ball and the foot of the wall", w: "the ball and the foot of the wall in one frame, with the tape still lying between them", at: "the border strip, Lichtbild 1" },
+  m25back: { k: "The ball in the Unteroffizier's hands", w: "the ball held out at arm's length, and nothing else in the frame, as instructed", at: "the border strip, Lichtbild 2" },
+};
+const ownShot = id => OWN[id] || { k: `The ${(OPSDEF[id] || {}).label || "subject"}`, w: `${(OPSDEF[id] || {}).label || "the subject"}, sharp`, at: (OPSDEF[id] || {}).kicker || "a field photograph" };
+export function filmIn(id) { if (!S || S.ch >= 4) return; (S.films ||= []).push({ id, t: S.t }); }
+const films = () => (S.films || []).filter(f => !f.done);
 export function labDue() {
   if (!S || S.civ || S.ch >= 4 || !clockOn() || S.lab12 === S.t) return false;
   const dy = today(); if (!dy || dy.free || S.day.i < 2) return false;
-  return cands().length > 0;
+  return films().length > 0 || cands().length > 0;
 }
 export function labRow() {
+  const r62 = print62Row(); if (r62) return r62;
   if (!labDue()) return null;
+  if (films().length) return { t: "The darkroom", s: "Your own film from the field is still in the cassette. Develop it before it goes to the lab with everybody else's; it costs you half a morning.", go: () => { closeSheet(); labDesk(); } };
   return { t: "The darkroom", s: "A film from the observation team has come in. Develop it yourself before anybody else sees it; it costs you half a morning.", go: () => { closeSheet(); labDesk(); } };
 }
 function frames() {
-  return shuf(cands()).slice(0, 3).map(p => {
+  const own = films().slice(0, 3).map(fl => { const sh = ownShot(fl.id); return { own: fl, p: { name: "Your own film" }, sh, opts: shuf([{ k: sh.k, ok: true }, ...shuf(FAKE).slice(0, 2).map(k => ({ k }))]), dens: 0 }; });
+  return [...own, ...shuf(cands()).slice(0, 3 - own.length).map(p => {
     const ts = p.traits.filter(t => SHOT[t] && SHOT[t]() && !conf(p, t)), t = ts[Math.floor(Math.random() * ts.length)], sh = SHOT[t]();
     return { p, t, sh, opts: shuf([{ k: sh.k, ok: true }, ...shuf(FAKE).slice(0, 2).map(k => ({ k }))]), dens: 0 };
-  });
+  })];
 }
 function finish(F, res, timeUp) {
   S.lab12 = S.t;
   const got = [], half = [];
-  F.forEach((f, i) => { const r = res[i]; if (!r || !r.ok || r.q === "black") return; const p = f.p;
+  const mine = [];
+  F.forEach((f, i) => { if (!f.own) return; f.own.done = true; const r = res[i];   // 6c: eigen rolletje; zwart = weg
+    if (r && r.ok && r.q !== "black") { mine.push(f); inbox("obs", `Lichtbild: ${f.sh.at}`, `Developed and enlarged by you, 13 × 18:\n${f.sh.w}.${r.q === "good" ? "" : "\n\nA little thin, but it will do for the file."}`); } });
+  F.forEach((f, i) => { const r = res[i]; if (f.own || !r || !r.ok || r.q === "black") return; const p = f.p;
     if (r.q === "good") { p.known[f.t] = { s: "zeker" }; p.pages = (p.pages || 0) + 2; got.push(f); inbox("obs", `Photograph: ${p.name}`, `Enlarged in the darkroom, 13 × 18:\n${f.sh.at}: ${f.sh.w}.\n\n✓ ${trLabel(f.t)}`, p.id); }
     else { p.known[f.t] = p.known[f.t] || { s: "vermoed" }; p.pages = (p.pages || 0) + 1; half.push(f); } });
   if (got.length) discoverLinks();
   const black = res.filter(r => r && r.q === "black").length;
-  const e = { xp: 2 + got.length * 2, g: got.length ? 1 : 0 };
+  const e = { xp: 2 + got.length * 2 + mine.length * 2, g: got.length || mine.length ? 1 : 0 };
   if (black >= 2) e.g -= 1;
   applyE(e); spendHalf(); save(); refresh();
   const lines = [
     timeUp ? "Somebody knocks on the door of the darkroom. ‘Are you finished in there? Comrade Kessler wants the prints by ten.’ You switch on the light before you have finished." : "You hang the last print up to dry with a wooden clothes peg. In the red light every face looks guilty.",
-    got.length ? `${got.length} print${got.length > 1 ? "s" : ""} for the file: ${got.map(f => esc(f.p.name)).join(", ")}.` : "There is nothing on the prints that a court would call evidence.",
+    mine.length ? `Your own film: ${mine.map(f => esc(f.sh.at)).join("; ")}. The print goes into the file with your initials on the back, and nobody at the lab has seen it first.` : "",
+    got.length ? `${got.length} print${got.length > 1 ? "s" : ""} for the file: ${got.map(f => esc(f.p.name)).join(", ")}.` : F.some(f => !f.own) ? "There is nothing on the prints that a court would call evidence." : "",
     half.length ? `${half.map(f => esc(f.p.name)).join(", ")}: the print was too thin. Kessler writes ‘probably’ under the print, which is enough for the file.` : "",
     black ? `${black === 1 ? "One print" : `${black} prints`} came out black. You will need the negative again, and the observation team will hear about it, and they will not say it to your face.` : "",
   ].filter(Boolean);
@@ -125,6 +143,47 @@ function labPicker(F, done) {
     modal(`<div class="stamp">DUNKELKAMMER</div><div class="kicker">Frame ${i + 1} of ${F.length} · ${esc(f.sh.at)}</div><h1>${esc(f.p.name)}</h1><div class="result">Under the enlarger, one detail at 13 × 18. Which one?</div>
       <div class="choices">${f.opts.map((o, k) => `<button class="ch" data-k="${k}"><b>${esc(o.k)}</b></button>`).join("")}</div>`,
       m => m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { res[i] = { ok: !!f.opts[+b.dataset.k].ok, q: "good" }; i++; show(); }));
+  };
+  show();
+}
+
+// ---------- (1b) 6c: de afdruk van 1962 (wie `photoKept` heeft, drawer76) ----------
+// Regel van AKTE2-WR: elk zaadje in elke save, de bevestiging alleen bij de echte schrijver. Geen spoor liegt.
+// Vier details, je vergroot er twee. Eén keer per spel, Akte II of III, werkdag, half dagdeel. S.lab62 = { picks, t }.
+const D62 = [
+  { k: "light", t: "The light behind you", seed: "There was no flash, and yet there was enough light. It falls on you from behind, from the hall of flat 3.",
+    yes: "gerd", conf: "In all four prints the stairwell light is on behind you. On a timer it goes out after two minutes. Somebody kept pressing the switch, for as long as the photographs took.",
+    note: "Print 1962, enlarged: the stairwell light behind you is on in all four frames. Somebody kept the timer going." },
+  { k: "corner", t: "The corner of the print", seed: "One corner has a small dent from a drying peg, the old wooden kind that every darkroom in the district still uses.",
+    yes: "kessler", conf: "The dent has a notch in it. On the line above your head hangs a peg with a chipped jaw. You hold the two together, and they fit. This print was dried in this room.",
+    note: "Print 1962, enlarged: the dent in the corner fits the chipped peg in the Kreisdienststelle darkroom." },
+  { k: "glass", t: "The reflection in the window", seed: "In the pane beside you there is a long smear of light from the street.",
+    yes: "pohl", conf: "Enlarged, the smear is the lit side of a tram standing at the stop below, long after the timetable says it should have gone. Somebody who counts trams would know which one it was.",
+    note: "Print 1962, enlarged: a late tram reflected in the window of flat 3, standing at the stop." },
+  { k: "back", t: "The back of the print", seed: "On the back, faint and the wrong way round, there are a few typed lines. The print once lay against a fresh carbon copy.",
+    conf: S => S.own && S.own.keeper === "gerd" ? "You hold it up to the mirror. Every letter in the ghost of the carbon sits level on the line." : "You hold it up to the mirror. Every ‘e’ in the ghost of the carbon sits a hair above the line.",
+    note: S => S.own && S.own.keeper === "gerd" ? "Print 1962, back: the ghost of a carbon. Every letter level." : "Print 1962, back: the ghost of a carbon. Every ‘e’ a hair above the line." },
+];
+const v = (x, S) => typeof x === "function" ? x(S) : x;
+export function print62Due() {
+  if (!S || S.civ || S.ch < 2 || S.ch >= 4 || !clockOn() || S.lab62 || !(S.flags || {}).photoKept) return false;
+  const dy = today(); return !!dy && !dy.free && S.day.i >= 1;
+}
+function print62Row() {
+  if (!print62Due()) return null;
+  return { t: "The print from 1962", s: "The photograph from Kessler's drawer is still behind your Party card. Nobody uses the darkroom before nine. It costs you half a morning.", go: () => { closeSheet(); print62(); } };
+}
+export function print62(done) {
+  const picks = [];
+  const show = () => {
+    modal(`<div class="stamp">DUNKELKAMMER</div><div class="kicker">Kreisdienststelle · before nine · ${picks.length} of 2 enlarged</div><h1>The print from 1962</h1>
+      <div class="result">You copy the print onto a new negative and put it under the enlarger. You have paper for two enlargements at 18 × 24. A third would be noticed in the stock book.</div>
+      ${picks.map(k => { const d = D62.find(x => x.k === k), yes = d.yes ? S.own && S.own.keeper === d.yes : true; return `<p class="report"><b>${esc(d.t)}.</b> ${esc(d.seed)}${yes ? " " + esc(v(d.conf, S)) : ""}</p>`; }).join("")}
+      ${picks.length < 2 ? `<div class="choices">${D62.filter(d => !picks.includes(d.k)).map(d => `<button class="ch" data-k="${d.k}"><b>${esc(d.t)}</b><span>Enlarge it.</span></button>`).join("")}</div>` : `<button class="next" id="nx">Put the print back behind your Party card</button>`}`,
+      m => { m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const d = D62.find(x => x.k === b.dataset.k); picks.push(d.k); sfx.paper();
+          if (!d.yes || (S.own && S.own.keeper === d.yes)) noteDown({ k: "n62p_" + d.k, txt: v(d.note, S) }, "");
+          show(); });
+        const nx = m.querySelector("#nx"); if (nx) nx.onclick = () => { closeModal(); S.lab62 = { picks, t: S.t }; spendHalf(); save(); refresh(); done && done(); }; }, { lock: true });
   };
   show();
 }
