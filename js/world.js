@@ -226,8 +226,7 @@ export function createWorld(container, H, M = {}) {
   const woodTex = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#5a3d24"; g.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { g.strokeStyle = `rgba(30,18,8,${0.1 + Math.random() * 0.2})`; g.beginPath(); const y = Math.random() * h; g.moveTo(0, y); g.bezierCurveTo(w / 3, y + Math.random() * 10 - 5, w * 2 / 3, y + Math.random() * 10 - 5, w, y); g.stroke(); } });
   const deskMat = mat(0xffffff, { map: woodTex, roughness: 0.55 });
   const desk = new THREE.Group();
-  desk.add(box(2.3, 0.06, 2.05, deskMat, 0, DESK_Y - 0.03, 0.175));   // blad tot net voorbij de krant (was 2,5 m diep: liep door tot onder in beeld)
-  desk.add(box(2.3, 0.1, 0.04, deskMat, 0, DESK_Y - 0.09, 1.18));   // voorrand
+  desk.add(box(2.3, 0.06, 2.5, deskMat, 0, DESK_Y - 0.03, 0.4));
   // voorgrond: krant, notitieblok, stempel
   let newsLine = "";
   const newsTex = canvasTex(256, 320, (g, w, h) => { }, 1);
@@ -1482,7 +1481,7 @@ export function createWorld(container, H, M = {}) {
   let down = null;
   renderer.domElement.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY, t: performance.now(), lx: e.clientX, ly: e.clientY }; idleT = Math.min(idleT, 0); if (hands.busy()) hands.skip(); if (film) film.skip = true; });
   // kantoor: slepen = rondkijken (naar het raam, de deur, de kast); veert na een paar seconden terug
-  renderer.domElement.addEventListener("pointermove", e => { if (!down || mode !== "office" || fly) return; const dx = e.clientX - down.lx, dy = e.clientY - down.ly; down.lx = e.clientX; down.ly = e.clientY; if (Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) < 8) return; look.yaw = Math.max(-1.1, Math.min(1.1, look.yaw + dx * 0.005)); look.pitch = Math.max(-0.35, Math.min(0.45, look.pitch - dy * 0.004)); look.hold = 3.5; });
+  renderer.domElement.addEventListener("pointermove", e => { if (!down || mode !== "office" || fly) return; const dx = e.clientX - down.lx, dy = e.clientY - down.ly; down.lx = e.clientX; down.ly = e.clientY; if (Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) < 8) return; look.yaw = Math.max(-1.1, Math.min(1.1, look.yaw + dx * 0.005)); look.pitch = Math.max(-0.85, Math.min(0.45, look.pitch - dy * 0.004)); /* verder omlaag kijken: krant, knipsel (wens Sam 18 dec) */ look.hold = 8; });
   renderer.domElement.addEventListener("pointerup", e => {
     if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; const dt = performance.now() - down.t; down = null;
     if (dx * dx + dy * dy > 80 || dt > 500 || fly || film) return;
@@ -1515,12 +1514,9 @@ export function createWorld(container, H, M = {}) {
     oCam.aspect = aspect;
     const vfov = aspect < 1 ? 62 : 54; oCam.fov = vfov;
     const halfW = aspect < 1 ? 0.92 : 1.45; // hoeveel bureau in beeld
-    const tv = Math.tan(THREE.MathUtils.degToRad(vfov / 2));
-    // ook genoeg hoogte: op een iPad (breder dan een telefoon) viel de voorkant van het bureau (krant, knipsel) weg
-    const halfH = aspect < 1 ? 1.45 : 1.35;
-    const d = Math.max(1.5, halfW / (tv * aspect), halfH / tv);
-    const dir = new THREE.Vector3(0, aspect < 1 ? 0.32 : 0.44, 1).normalize();   // breed scherm: steiler omlaag, zo blijft de voorkant van het bureau in beeld zonder ver weg te staan
-    oTarget.set(0, aspect < 1 ? 1.04 : 0.92, aspect < 1 ? -0.2 : 0.15);
+    const d = Math.max(1.5, halfW / (Math.tan(THREE.MathUtils.degToRad(vfov / 2)) * aspect));
+    const dir = new THREE.Vector3(0, aspect < 1 ? 0.36 : 0.42, 1).normalize();
+    oTarget.set(0, aspect < 1 ? 1.12 : 1.1, -0.45);
     oCam.position.copy(oTarget).addScaledVector(dir, d);
     oCam.lookAt(oTarget); oCam.updateProjectionMatrix(); oBase.copy(oCam.position);
     wCam.aspect = aspect; wCam.fov = aspect < 1 ? 72 : 60; wCam.updateProjectionMatrix();
