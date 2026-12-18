@@ -1518,8 +1518,8 @@ export function createWorld(container, H, M = {}) {
     // ook genoeg hoogte: op een iPad (breder dan een telefoon) viel de voorkant van het bureau (krant, knipsel) weg
     const halfH = aspect < 1 ? 1.45 : 1.35;
     const d = Math.max(1.5, halfW / (tv * aspect), halfH / tv);
-    const dir = new THREE.Vector3(0, aspect < 1 ? 0.36 : 0.62, 1).normalize();   // breed scherm: steiler omlaag, zo blijft de voorkant van het bureau in beeld zonder ver weg te staan
-    oTarget.set(0, aspect < 1 ? 1.08 : 0.9, aspect < 1 ? -0.3 : 0.05);
+    const dir = new THREE.Vector3(0, aspect < 1 ? 0.32 : 0.44, 1).normalize();   // breed scherm: steiler omlaag, zo blijft de voorkant van het bureau in beeld zonder ver weg te staan
+    oTarget.set(0, aspect < 1 ? 1.04 : 0.92, aspect < 1 ? -0.2 : 0.15);
     oCam.position.copy(oTarget).addScaledVector(dir, d);
     oCam.lookAt(oTarget); oCam.updateProjectionMatrix(); oBase.copy(oCam.position);
     wCam.aspect = aspect; wCam.fov = aspect < 1 ? 72 : 60; wCam.updateProjectionMatrix();
