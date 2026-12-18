@@ -120,6 +120,7 @@ function mapBar() {
 // --- route: ‘Walk there’ zet een baken en een pijl op de minikaart ---
 let wayP = null; function setWayP(v) { wayP = v; }
 function walkThere(x, z, label) {
+  if (world.place && world.place()) world.setPlace(null);   // X4
   wayP = { x, z, label }; world.beacon({ x, z }); world.pointer({ x, z }, label); closeModal(); closeSheet(); closePlan();
   setMode("district"); world.setWalking(true); try { localStorage.setItem(VIEW_KEY, "walk"); } catch (e) {}
   toast(`Route set: <b>${esc(label)}</b>. Follow the beacon, or the arrow on the small map.`);
@@ -204,7 +205,7 @@ function miniEl() {
   return w;
 }
 function miniTick() {
-  const show = S && !S.over && world && world.walking() && world.getMode() === "district" && !document.body.classList.contains("plan-open") && !world.inFilm();
+  const show = S && !S.over && world && world.walking() && world.getMode() === "district" && !document.body.classList.contains("plan-open") && !world.inFilm() && !(world.place && world.place() === "alex");
   const w = miniEl(), el = w.querySelector("#mini");
   w.style.display = show ? "block" : "none";
   if (show) {

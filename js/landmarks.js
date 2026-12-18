@@ -67,22 +67,40 @@ export function buildLandmark(g, kind, K) {
 }
 
 // de U-Bahn-viaduct boven de middenberm van de Schönhauser Allee (lijn A, ‘Magistratsschirm’)
+// X4a: station met een eilandperron (zoals echt): de sporen wijken uit (trackX), de trap komt midden op het perron uit.
+export const HB = { H: 4.0, PF: 4.42, R: 11, pz: [-5.2, 1.35], pw: 0.8 };   // dek, perronhoogte, halve lengte van het brede deel, perron (z t.o.v. het station), halve breedte
+export function trackX(dz) { const a = Math.abs(dz), k = a <= 6 ? 1 : a >= 10.6 ? 0 : 1 - (a - 6) / 4.6, e = k * k * (3 - 2 * k); return 0.47 + (1.28 - 0.47) * e; }
 export function buildHochbahn(D, K, x, z0, z1, stationZ) {
-  const { mat, box, canvasTex } = K; const steel = mat(0x46604e), g = new THREE.Group();
-  const len = z1 - z0, H = 4.0;
-  g.add(box(1.9, 0.35, len, steel, x, H, (z0 + z1) / 2));                 // dek
-  g.add(box(0.12, 0.5, len, steel, x - 0.95, H + 0.4, (z0 + z1) / 2)); g.add(box(0.12, 0.5, len, steel, x + 0.95, H + 0.4, (z0 + z1) / 2));
-  for (let z = z0 + 1; z < z1; z += 4.2) { g.add(box(0.22, H, 0.22, steel, x - 0.7, H / 2, z)); g.add(box(0.22, H, 0.22, steel, x + 0.7, H / 2, z)); g.add(box(1.6, 0.25, 0.25, steel, x, H - 0.25, z)); }
-  // station Dimitroffstraße: overkapping en bord
-  g.add(box(2.6, 0.2, 7, mat(0x6d7f72), x, H + 2.0, stationZ)); for (let k = -1; k <= 1; k++) g.add(box(0.12, 1.8, 0.12, steel, x, H + 1.1, stationZ + k * 3));
-  const st = canvasTex(160, 24, (c, w, h) => { c.fillStyle = "#f1eee2"; c.fillRect(0, 0, w, h); c.fillStyle = "#1f4f86"; c.fillRect(0, 0, 22, h); c.fillStyle = "#fff"; c.font = "bold 16px Arial"; c.fillText("U", 6, 18); c.fillStyle = "#1d1d1d"; c.font = "600 13px Arial"; c.fillText("Dimitroffstraße", 28, 17); });
-  [-1, 1].forEach(sd => { const s = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.36), new THREE.MeshLambertMaterial({ map: st, side: THREE.DoubleSide })); s.position.set(x + sd * 1.02, H + 0.9, stationZ); s.rotation.y = sd * Math.PI / 2; g.add(s); });
+  const { mat, box, canvasTex } = K; const steel = mat(0x46604e), g = new THREE.Group(), conc = mat(0x7d7a70), rail = mat(0x3a3833);
+  const { H, PF, R, pz, pw } = HB, zA = stationZ - R, zB = stationZ + R, oA = stationZ + pz[1], oB = stationZ + 5.4;   // oA–oB: het gat voor de trap
+  const deck = (w, za, zb, cx = x) => g.add(box(w, 0.35, zb - za, steel, cx, H, (za + zb) / 2));
+  deck(1.9, z0, zA); deck(1.9, zB, z1);
+  deck(3.7, zA, oA); deck(3.7, oB, zB); [-1, 1].forEach(sd => deck(1.2, oA, oB, x + sd * 1.25));
+  const side = (o, za, zb) => [-1, 1].forEach(sd => g.add(box(0.12, 0.5, zb - za, steel, x + sd * o, H + 0.4, (za + zb) / 2)));
+  side(0.95, z0, zA); side(0.95, zB, z1); side(1.85, zA, zB);
+  [zA, zB].forEach(z => [-1, 1].forEach(sd => g.add(box(0.9, 0.5, 0.12, steel, x + sd * 1.4, H + 0.4, z))));
+  for (let z = z0 + 1; z < z1; z += 4.2) { const wide = z > zA && z < zB; g.add(box(0.22, H, 0.22, steel, x - 0.7, H / 2, z)); g.add(box(0.22, H, 0.22, steel, x + 0.7, H / 2, z)); if (!(z > oA && z < oB)) g.add(box(wide ? 3.5 : 1.6, 0.25, 0.25, steel, x, H - 0.25, z)); }
+  // sporen: korte stukken die trackX volgen
+  for (let z = z0; z < z1; z += 1.5) { const za = z, zb = Math.min(z1, z + 1.5); [-1, 1].forEach(sd => { const xa = sd * trackX(za - stationZ), xb = sd * trackX(zb - stationZ), L = Math.hypot(xb - xa, zb - za); [-0.28, 0.28].forEach(o => { const r = box(0.05, 0.06, L, rail, x + (xa + xb) / 2 + o, H + 0.2, (za + zb) / 2, false); r.rotation.y = Math.atan2(xb - xa, zb - za); g.add(r); }); }); }
+  // eilandperron, trapgat met hek, overkapping op twee middenkolommen
+  const pA = stationZ + pz[0], pB = stationZ + pz[1];
+  g.add(box(pw * 2, PF - H - 0.1, pB - pA, conc, x, (H + PF) / 2 + 0.05, (pA + pB) / 2)); [-1, 1].forEach(sd => g.add(box(0.08, 0.02, pB - pA, mat(0xd8d4c4), x + sd * (pw - 0.1), PF + 0.01, (pA + pB) / 2, false)));
+  [pA + 1.1, pA + 4.3].forEach(z => { g.add(box(0.13, 2.6, 0.13, steel, x, PF + 1.3, z)); g.add(box(2.6, 0.12, 0.12, steel, x, PF + 2.55, z)); });
+  const roof = box(3.5, 0.12, 8.6, mat(0x6d7f72), x, PF + 2.7, stationZ - 1.6); roof.material.side = THREE.DoubleSide; g.add(roof); g.add(box(1.2, 0.4, 7.4, mat(0x8fa39a), x, PF + 2.95, stationZ - 1.6));
+  g.add(box(1.1, 0.06, 0.34, mat(0x6a4a30), x, PF + 0.42, pA + 2.7)); [-0.45, 0.45].forEach(o => g.add(box(0.06, 0.42, 0.3, steel, x + o, PF + 0.21, pA + 2.7)));   // bank
+  // stationsnaam: bord op de zijkant en boven het perron; verandert in 1991
+  const st = canvasTex(192, 24, () => {}), setName = n => { const c = st.userData.ctx, w = 192, h = 24; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#f1eee2"; c.fillRect(0, 0, w, h); c.fillStyle = "#1f4f86"; c.fillRect(0, 0, 22, h); c.fillStyle = "#fff"; c.font = "bold 16px Arial"; c.fillText("U", 6, 18); c.fillStyle = "#1d1d1d"; let fs = 15; do { c.font = `600 ${fs}px Arial`; } while (c.measureText(n).width > w - 34 && --fs > 9); c.fillText(n, 30, 17); st.needsUpdate = true; };
+  setName("Dimitroffstraße");
+  const sm = new THREE.MeshLambertMaterial({ map: st, side: THREE.DoubleSide });
+  const sign = (w, h, sx, sy, sz, ry) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(w, h), sm); s.position.set(sx, sy, sz); s.rotation.y = ry; g.add(s); };
+  [-1, 1].forEach(sd => sign(2.9, 0.38, x + sd * 1.93, H + 0.42, stationZ, sd * Math.PI / 2));
+  sign(1.7, 0.24, x, PF + 2.2, pB - 0.5, 0); sign(1.7, 0.24, x, H - 0.02, oB + 0.02, 0);
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.userData.noCol = true; } });
-  // W1b: de trap naar het perron (zuidkant van het station), met leuningen. Je kunt er nog niet op: de trein komt in X4a.
-  { const st2 = mat(0x8a8a80), n = 14, z2 = stationZ + 3.6 + 1.6; for (let k = 0; k < n; k++) { const s = box(1.0, H / n, 0.28, st2, x, H / n * (k + 0.5), z2 - k * 0.28 + 0.0); s.castShadow = s.receiveShadow = true; s.userData.noCol = true; g.add(s); }
-    [-0.55, 0.55].forEach(o => { const L2 = Math.hypot(n * 0.28, H), r = box(0.05, 0.5, L2, steel, x + o, H / 2 + 0.45, z2 - (n - 1) * 0.14); r.rotation.x = Math.atan2(H, n * 0.28); r.userData.noCol = true; g.add(r); });
+  // W1b: de trap naar het perron (zuidkant van het station), met leuningen
+  { const st2 = mat(0x8a8a80), n = 14, z2 = stationZ + 3.6 + 1.6; for (let k = 0; k < n; k++) { const s = box(1.0, PF / n, 0.28, st2, x, PF / n * (k + 0.5), z2 - k * 0.28 + 0.0); s.castShadow = s.receiveShadow = true; s.userData.noCol = true; s.userData.bld = "c:ubahn"; g.add(s); }
+    [-0.55, 0.55].forEach(o => { const L2 = Math.hypot(n * 0.28, PF), r = box(0.05, 0.5, L2, steel, x + o, PF / 2 + 0.45, z2 - (n - 1) * 0.14); r.rotation.x = Math.atan2(PF, n * 0.28); r.userData.noCol = true; g.add(r); });
     const body = box(1.1, 1.6, n * 0.28 - 1.2, new THREE.MeshBasicMaterial({ visible: false }), x, 0.8, z2 - (n - 1) * 0.14 - 0.7); g.add(body); }
-  D.add(g); return g;
+  D.add(g); return { g, setName, x, stationZ, z0, z1 };
 }
 
 // gevelbord/kraampje per vrijetijdsplek. Geeft per plek { id, label, anchor } terug voor de labels.

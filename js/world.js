@@ -927,7 +927,7 @@ export function createWorld(container, H, M = {}) {
   // R3: herkenningspunten op het raster en de Hochbahn over de Schönhauser Allee
   const LMK = { canvasTex, mat, lam, box, cyl, CELL, SIDE }, lGroups = {};
   LANDMARKS.forEach(l => { const g = new THREE.Group(); g.position.set(l.x * CELL, 0, l.z * CELL); buildLandmark(g, l.kind, LMK); g.traverse(m => { if (!m.userData.bld) m.userData.bld = "l:" + l.id; }); D.add(g); lGroups[l.id] = g; dTappables.push(g); });
-  buildHochbahn(D, LMK, -4.5 * CELL, VZ0, VZ1, -1.5 * CELL);
+  const HBAHN = buildHochbahn(D, LMK, -4.5 * CELL, VZ0, VZ1, -1.5 * CELL); dTappables.push(HBAHN.g);
   const winterChims = [];
   // opvulling: gesloten Altbau-blokken zoals in Prenzlauer Berg
   const OLDCOLS = [0x8c8577, 0x7d776c, 0x9a9182, 0x857a68, 0x6f6a62, 0xa0957f, 0x7a7266];
@@ -1008,6 +1008,7 @@ export function createWorld(container, H, M = {}) {
   posterTex.wrapS = THREE.RepeatWrapping;
   const SPECIAL = [];
   // R3: vrijetijdsplekken (Konnopke, Colosseum, Kegelbahn, Eisdiele, BFC, planetarium)
+  SPECIAL.push({ id: "c:ubahn", get label() { return "U " + HBAHN.name; }, anchor: new THREE.Vector3(HBAHN.x, 8.1, HBAHN.stationZ) }); HBAHN.name = "Dimitroffstraße";   // X4a
   const spotLbl = buildSpots(D, { canvasTex, mat, lam, box, CELL }, dTappables); spotLbl.forEach(x => SPECIAL.push(x));
   LANDMARKS.forEach(l => SPECIAL.push({ id: "l:" + l.id, get label() { return l.name; }, anchor: lGroups[l.id].position.clone().add(new THREE.Vector3(0, l.kind === "stadium" ? 9 : l.kind === "tower" ? 12.5 : 4, 0)) }));
   [[-1, 0.5], [2, -0.5], [-3, 1.5], [0, -1.5], [3, 1.5]].forEach(([i, j], k) => { const c = new THREE.Group(); c.add(cyl(0.38, 0.38, 2.2, lam({ map: posterTex }), 0, 1.1, 0, 10)); c.add(cyl(0.46, 0.42, 0.25, mat(0x2f4a3a), 0, 2.3, 0, 10)); c.position.set((i + 0.5) * CELL - SIDE - 0.65, 0, j * CELL + 1.3); D.add(c);
@@ -1278,9 +1279,10 @@ export function createWorld(container, H, M = {}) {
     for (let bx = -6; bx <= 6; bx++) addBox(bx * CELL - 1.9, bx * CELL + 1.9, -3 * CELL - 1.9, -3 * CELL + 1.9);
   }
   const PR = 0.26, XMAX = 45.2;   // W1b: loopgrens op de overkant van de Schönhauser Allee en de Storkower Straße (was 37)
+  let PLACE = null;               // X4: een andere plek dan de wijk (perron, Alexanderplatz): { id, b: [x0, x1, z0, z1], y, camY, boxes, pts, env, tick }
   let dynBlocks = [];             // W1b: spullen van straatgebeurtenissen (streetlife.js)
   function pushOut(x, z) {
-    for (let it = 0; it < 2; it++) [...near(x, z, 1), ...dynBlocks].forEach(c => {
+    for (let it = 0; it < 2; it++) [...near(x, z, 1), ...dynBlocks, ...(PLACE && PLACE.boxes || [])].forEach(c => {
       if (c.eraMin && curEra && curEra < c.eraMin) return;   // R4: auto's die er in 1961 niet stonden
       const cx = Math.max(c.x0, Math.min(c.x1, x)), cz = Math.max(c.z0, Math.min(c.z1, z)); const dx = x - cx, dz = z - cz; const d2 = dx * dx + dz * dz;
       if (d2 >= PR * PR) return;
@@ -1294,7 +1296,7 @@ export function createWorld(container, H, M = {}) {
   // straal van het hoofd naar de camera: korter als er een muur tussen zit
   function rayClip(o, d, maxT) {
     let best = maxT; const mx = o.x + d.x * maxT, mz = o.z + d.z * maxT;
-    near((o.x + mx) / 2, (o.z + mz) / 2, maxT / 2 + 1).forEach(c => {
+    [...near((o.x + mx) / 2, (o.z + mz) / 2, maxT / 2 + 1), ...(PLACE && PLACE.boxes || [])].forEach(c => {
       let t0 = 0, t1 = best; const ax = [[o.x, d.x, c.x0, c.x1], [o.y, d.y, c.y0, c.y1], [o.z, d.z, c.z0, c.z1]];
       for (const [p, v, lo, hi] of ax) { if (Math.abs(v) < 1e-6) { if (p < lo || p > hi) return; continue; } let a = (lo - p) / v, b = (hi - p) / v; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return; }
       if (t0 > 0 && t0 < best) best = t0;
@@ -1333,7 +1335,7 @@ export function createWorld(container, H, M = {}) {
     IN.cam.position.x = x; IN.cam.position.z = z; IN.cam.position.y = 1.55 + (moving ? Math.sin(performance.now() / 160) * 0.012 : 0);
     const L = new THREE.Vector3(x + fx * Math.cos(FP.pitch), IN.cam.position.y + Math.sin(FP.pitch), z + fz * Math.cos(FP.pitch)); IN.cam.lookAt(L);
   }
-  function setWalking(b) { walking = b; if (!b) treeG.children.forEach(tr => { if (tr.userData.hid) { tr.userData.hid = false; tr.userData.top[1].visible = true; tr.userData.top[0].visible = !winter; } }); syncInput(); viewBtn.innerHTML = b ? "Map<small>overview</small>" : "Walk<small>street level</small>"; document.body.classList.toggle("walking", b && mode === "district"); controls.enabled = !b && mode === "district"; sky.visible = b; D.fog.near = b ? 38 : 100; D.fog.far = b ? 170 : 185; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); }
+  function setWalking(b) { if (!b && PLACE) setPlace(null); walking = b; if (!b) treeG.children.forEach(tr => { if (tr.userData.hid) { tr.userData.hid = false; tr.userData.top[1].visible = true; tr.userData.top[0].visible = !winter; } }); syncInput(); viewBtn.innerHTML = b ? "Map<small>overview</small>" : "Walk<small>street level</small>"; document.body.classList.toggle("walking", b && mode === "district"); controls.enabled = !b && mode === "district"; sky.visible = b; D.fog.near = b ? 38 : 100; D.fog.far = b ? 170 : 185; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); }
   viewBtn.addEventListener("click", e => { e.stopPropagation(); sfx.click(); if (walking && H.onMapBtn) { H.onMapBtn(); return; } setWalking(!walking); try { localStorage.setItem("akte-view", walking ? "walk" : "map"); } catch (er) {} if (!walking) camTo(PL.x, PL.z, Math.max(1.3, dCam.zoom), 0.5); });
   function uiBlocked() { return document.body.classList.contains("sheet-open") || document.body.classList.contains("kader-open") || !!document.querySelector("#modal.open") || !!document.querySelector("#title.open"); }
   const _v2 = new THREE.Vector3();
@@ -1352,10 +1354,11 @@ export function createWorld(container, H, M = {}) {
     if (PL.speed > 0.01) {
       let nx = PL.x + Math.sin(PL.rot) * PL.speed * dt, nz = PL.z + Math.cos(PL.rot) * PL.speed * dt;
       // voetgangers en auto's
-      walkers.forEach(p => { const dx = nx - p.position.x, dz = nz - p.position.z, d2 = dx * dx + dz * dz; if (d2 < 0.36 && d2 > 1e-6) { const d = Math.sqrt(d2); nx = p.position.x + dx / d * 0.6; nz = p.position.z + dz / d * 0.6; } });
+      if (!PLACE || !PLACE.y) { walkers.forEach(p => { const dx = nx - p.position.x, dz = nz - p.position.z, d2 = dx * dx + dz * dz; if (d2 < 0.36 && d2 > 1e-6) { const d = Math.sqrt(d2); nx = p.position.x + dx / d * 0.6; nz = p.position.z + dz / d * 0.6; } });
       cars.forEach(c => { const dx = nx - c.position.x, dz = nz - c.position.z; if (dx * dx + dz * dz < 0.7) { const d = Math.hypot(dx, dz) || 1; nx = c.position.x + dx / d * 0.84; nz = c.position.z + dz / d * 0.84; } });
-      [nx, nz] = pushOut(nx, nz);
-      if (Math.abs(nx) > XMAX && Math.abs(PL.x) <= XMAX && H.onEdge) H.onEdge(); nx = Math.max(-XMAX, Math.min(XMAX, nx)); nz = Math.max(-17.4, Math.min(zMax(), nz));
+      [nx, nz] = pushOut(nx, nz); }
+      if (PLACE) { const [x0, x1, z0, z1] = PLACE.b; nx = Math.max(x0, Math.min(x1, nx)); nz = Math.max(z0, Math.min(z1, nz)); }
+      else { if (Math.abs(nx) > XMAX && Math.abs(PL.x) <= XMAX && H.onEdge) H.onEdge(); nx = Math.max(-XMAX, Math.min(XMAX, nx)); nz = Math.max(-17.4, Math.min(zMax(), nz)); }
       if (curEra >= 4 && Math.abs(nz - SUR.Z.wall) < 0.6 && nx > SUR.rest[0] && nx < SUR.rest[1]) nz = PL.z;   // 1992: de laatste segmenten
       if (finale && Math.abs(nz - SUR.Z.wall) < 0.45 && Math.abs(nx) > 4.1 && wallSegs[0] && wallSegs[0].visible) nz = PL.z;
       PL.x = nx; PL.z = nz;
@@ -1368,11 +1371,12 @@ export function createWorld(container, H, M = {}) {
     if (A) { const an = PL.pose || (PL.speed > 2.4 ? "run" : PL.speed > 0.15 ? "walk" : "idle"); A.play(an, 0.2, an === "run" ? PL.speed / 3.6 : an === "walk" ? PL.speed / 0.95 : 1); A.update(dt); }
     else posePerson(player, PL.speed > 0.15 ? Math.sin(t * 8) * 0.6 : 0, false);
     // camera
-    head.set(PL.x, 1.35, PL.z);
+    const py = PLACE ? PL.y || 0 : 0;
+    head.set(PL.x, 1.35 + py, PL.z);
     camDir.set(Math.sin(PL.yaw) * Math.cos(PL.pitch), Math.sin(PL.pitch), Math.cos(PL.yaw) * Math.cos(PL.pitch));
     const want = PL.dist + PL.speed * 0.25; const tt = Math.max(0.5, rayClip(head, camDir, want) - 0.2);
-    camGoal.copy(head).addScaledVector(camDir, tt); camGoal.y = Math.max(0.35, camGoal.y);
-    wCam.position.lerp(camGoal, Math.min(1, dt * 12)); _v2.set(PL.x - camDir.x * 0.0, 1.45 + PL.pitch * 0.3, PL.z); wCam.lookAt(_v2);
+    camGoal.copy(head).addScaledVector(camDir, tt); camGoal.y = Math.max(0.35 + py, PLACE && PLACE.camY ? Math.min(PLACE.camY, camGoal.y) : camGoal.y);
+    wCam.position.lerp(camGoal, Math.min(1, dt * 12)); _v2.set(PL.x - camDir.x * 0.0, 1.45 + py + PL.pitch * 0.3, PL.z); wCam.lookAt(_v2);
     sky.position.copy(wCam.position); skyMat.uniforms.t.value = t;
     // W1b: een boomkruin waar de camera in of vlak achter zit, verdwijnt even (de stam blijft)
     { const cx = wCam.position.x, cz = wCam.position.z, ex = PL.x - cx, ez = PL.z - cz, e2 = Math.max(0.01, ex * ex + ez * ez);
@@ -1381,9 +1385,10 @@ export function createWorld(container, H, M = {}) {
     sun.target.position.set(PL.x, 0, PL.z); sun.position.copy(sun.target.position).add(SUN_OFF);
     // wat is er dichtbij om mee te doen?
     interact = null; let bd = 1e9;
-    walkers.forEach((p, i) => { if (!walkInfo[i] || !p.visible) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d < 1.7 && d < bd) { bd = d; interact = { kind: "w", i, label: "Talk" }; } });
-    if (!interact) castPts.forEach(c => { const d = Math.hypot(c.x - PL.x, c.z - PL.z); if (d < c.r && d < bd) { bd = d; interact = { kind: "c", id: "c:" + c.id, label: c.label }; } });   // W1a: de bank, Pohl aan het raam
-    if (!interact) {
+    if (PLACE) (typeof PLACE.pts === "function" ? PLACE.pts() : PLACE.pts || []).forEach(c => { const d = Math.hypot(c.x - PL.x, c.z - PL.z); if (d < c.r && d - (c.pri || 0) < bd) { bd = d - (c.pri || 0); interact = { kind: "c", id: "c:" + c.id, label: c.label }; } });
+    else walkers.forEach((p, i) => { if (!walkInfo[i] || !p.visible) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d < 1.7 && d < bd) { bd = d; interact = { kind: "w", i, label: "Talk" }; } });
+    if (!interact && !PLACE) castPts.forEach(c => { const d = Math.hypot(c.x - PL.x, c.z - PL.z); if (d < c.r && d < bd) { bd = d; interact = { kind: "c", id: "c:" + c.id, label: c.label }; } });   // W1a: de bank, Pohl aan het raam
+    if (!interact && !PLACE) {
       [...BUILDINGS.map(b => b.id), "booth", "litfass", ...SPOTS.map(s => "s:" + s.id)].forEach(id => { const f = FOOT[id]; if (!f) return; const cx = Math.max(f.x0, Math.min(f.x1, PL.x)), cz = Math.max(f.z0, Math.min(f.z1, PL.z)); const d = Math.hypot(PL.x - cx, PL.z - cz); if (d < 1.0 && d < bd) { bd = d; interact = { kind: "b", id, label: id.startsWith("s:") ? (SPOTS.find(s => "s:" + s.id === id) || {}).short : id === "booth" ? "Use phone box" : id === "litfass" ? "Read the posters" : id === "mfs" ? "MfS · Kreisdienststelle" : "Enter " + SHORT[id] }; } });
     }
     const show = !!interact && !blocked && mode === "district";
@@ -1704,8 +1709,8 @@ export function createWorld(container, H, M = {}) {
         fireworks.forEach(f => { const u = f.userData; u.t += dt; const k = u.t % 3; const a = f.geometry.attributes.position; for (let i = 0; i < u.n; i++) { const d = u.dirs[i]; a.array[i * 3] = u.origin.x + d.x * k * 4; a.array[i * 3 + 1] = u.origin.y + d.y * k * 4 - k * k * 0.6; a.array[i * 3 + 2] = u.origin.z + d.z * k * 4; } a.needsUpdate = true; f.material.opacity = Math.max(0, 1 - k / 2.2); });
       }
       { const booms = WEST.update(dt, t); let lv = 0;
-        if (!film) { const z = walking ? PL.z : controls.target.z; lv = Math.max(0, Math.min(1, (z + 8) / 26)); lv *= lv; if (!walking) lv *= 0.5; if (finale && z > SUR.Z.wall - 1) lv = 1; }
-        westMusic(lv * 0.6); rainSound(rain.visible ? (mode === "district" ? (walking ? 0.6 : 0.35) : 0.15) : 0); if (booms) boom(lv * 0.8); }
+        if (!film) { const z = walking ? PL.z : controls.target.z; lv = Math.max(0, Math.min(1, (z + 8) / 26)); lv *= lv; if (!walking) lv *= 0.5; if (finale && z > SUR.Z.wall - 1) lv = 1; if (PLACE) lv = 0; }
+        westMusic(lv * 0.6); rainSound(rain.visible && !(PLACE && PLACE.dry) ? (mode === "district" ? (walking ? 0.6 : 0.35) : 0.15) : 0); if (booms) boom(lv * 0.8); }
       winLit.update(dt, t, env.tod === "night" || env.tod === "dusk");
       { const wv = walking && !film && mode === "district";
         doors.forEach(d => { if (d.hold > 0) d.hold -= dt; const near = wv && Math.abs(PL.x - d.wx) < 1.5 && Math.abs(PL.z - d.wz) < 1.5 && Math.hypot(PL.x - d.wx, PL.z - d.wz) < 1.3, o = near || d.hold > 0;
@@ -1715,6 +1720,8 @@ export function createWorld(container, H, M = {}) {
       const walkView = walking && !film;
       if (walkView) walkTick(dt, t); else if (interact) { interact = null; actBtn.classList.remove("on"); }
       if (opsTicks.size) opsTicks.forEach(f => f(dt, t));
+      if (PLACE && PLACE.tick) PLACE.tick(dt, t);
+      snow.position.x = PLACE ? PL.x : 0;
       if (walkView !== lastWalkView) { lastWalkView = walkView; syncShadowCam(walkView); sky.visible = walkView; player.visible = walkView || !film; if (!film) { hemi.intensity = (walkView ? 1.6 : 1.1) * envK.hemi; sun.intensity = (walkView ? 1.9 : 1.6) * envK.sun; applyFog(walkView); hemi.groundColor.setHex(walkView ? 0x93897a : 0x6b6250); } }
       coronas.forEach(c => c.material.opacity = film ? 0.9 : Math.max(envCor, winter ? 0.55 : 0.3));
       if (!film) postMat.uniforms.night.value = envNight;
@@ -1752,6 +1759,7 @@ export function createWorld(container, H, M = {}) {
     envK = { hemi: T.hk * W.hk, sun: T.sk * W.sk }; envNight = T.night + (env.weather === "rain" ? 0.08 : 0); envCor = T.cor;
     if (!film) { const wv = walking && mode === "district"; hemi.intensity = (wv ? 1.6 : 1.1) * envK.hemi; sun.intensity = (wv ? 1.9 : 1.6) * envK.sun; postMat.uniforms.night.value = envNight; applyFog(wv); if (!wv) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
     lampHead.emissive.setHex(T.lamp); win.material.color.setHex(T.win);
+    if (PLACE && PLACE.env) PLACE.env(env.tod, env.weather, winter);
     winLit.env(env.tod, env.weather); if (env.tod === "day" || env.tod === "morning") winLit.resetTv(); hallMat.color.setHex(env.tod === "night" || env.tod === "dusk" ? 0x6b5432 : 0x15110d);
     rain.visible = env.weather === "rain"; snow.visible = winter && env.weather === "snow";
     // bij regen en 's nachts zijn er minder mensen op straat
@@ -1759,12 +1767,18 @@ export function createWorld(container, H, M = {}) {
     walkers.forEach((p, i) => { if (p.userData.trip) return; p.visible = !(few && i % 2 === 1) && !(p.userData.fig === "fig_punk" && curEra && curEra < 3); });   // R4: geen punks vóór de jaren 80
   }
 
+  // X4: naar een andere plek in dezelfde scène, of terug (null) naar de voet van de trap bij station Dimitroffstraße
+  function setPlace(p, at) {
+    const was = PLACE; if (was && was.leave) was.leave(); PLACE = p || null; PL.speed = 0; PL.pose = null; PL.y = p ? p.y || 0 : 0; interact = null; actBtn.classList.remove("on");
+    const a = at || (p ? p.at : was ? [HBAHN.x, HBAHN.stationZ + 6.4, 0] : null); if (a) { PL.x = a[0]; PL.z = a[1]; PL.rot = a[2] || 0; PL.yaw = PL.rot + Math.PI; PL.pitch = p ? p.pitch ?? 0.16 : 0.25; PL.lookT = 2; wCam.position.set(PL.x - Math.sin(PL.rot) * 3.5, 2.2 + PL.y, PL.z - Math.cos(PL.rot) * 3.5); }
+    document.body.classList.toggle("away", !!p); if (p) applyEnv();
+  }
   let sealKey = "", topV = null, topPrev = null;
   // ======================= API =======================
   let opsSaved = null;   // F5.3/F5.4: ruimte vóór een missie-actie binnen
   const out = {
-    setMode(m, instant) { if (mode === "office" && m === "district" && !instant && !film) { fly = { t: 0, p0: oCam.position.clone(), z0: dCam.zoom, z1: Math.min(3.2, dCam.zoom * 2.6) }; labelsEl.style.opacity = "0"; if (hands.holding()) hands.phoneDown(); } mode = m; controls.enabled = m === "district"; labelsEl.dataset.mode = m; if (m !== "interior") { IN = null; } if (m !== "district") walkSel = null; setWalking(walking); if (m !== "district") actBtn.classList.remove("on"); },
-    enterInterior(kind, data) { IN = buildInterior(kind, data, M); interiorBadges = data.badges || {}; IN.resize(container.clientWidth / Math.max(1, container.clientHeight)); mode = "interior"; interiorSetup(); syncInput(); actBtn.classList.remove("on"); document.body.classList.remove("walking"); controls.enabled = false; labelsEl.dataset.mode = "interior"; labelMap.forEach((el, id) => { if (id.startsWith("i:")) { el.remove(); labelMap.delete(id); } }); },
+    setMode(m, instant) { if (m !== "district" && PLACE) setPlace(null); if (mode === "office" && m === "district" && !instant && !film) { fly = { t: 0, p0: oCam.position.clone(), z0: dCam.zoom, z1: Math.min(3.2, dCam.zoom * 2.6) }; labelsEl.style.opacity = "0"; if (hands.holding()) hands.phoneDown(); } mode = m; controls.enabled = m === "district"; labelsEl.dataset.mode = m; if (m !== "interior") { IN = null; } if (m !== "district") walkSel = null; setWalking(walking); if (m !== "district") actBtn.classList.remove("on"); },
+    enterInterior(kind, data) { if (PLACE) setPlace(null); IN = buildInterior(kind, data, M); interiorBadges = data.badges || {}; IN.resize(container.clientWidth / Math.max(1, container.clientHeight)); mode = "interior"; interiorSetup(); syncInput(); actBtn.classList.remove("on"); document.body.classList.remove("walking"); controls.enabled = false; labelsEl.dataset.mode = "interior"; labelMap.forEach((el, id) => { if (id.startsWith("i:")) { el.remove(); labelMap.delete(id); } }); },
     setInteriorBadges(b) { interiorBadges = b || {}; },
     setNews(line) { if (line !== newsLine) { newsLine = line; drawNews(); } },
     setRadio(b) { radioOn = b; },
@@ -1780,6 +1794,7 @@ export function createWorld(container, H, M = {}) {
     },
     walkerTrip: i => { const T = walkers[i] && walkers[i].userData.trip; return T && T.st === "go" && !T.off ? { pts: T.pts, s: T.dir > 0 ? T.s : T.len - T.s, dir: T.dir, len: T.len } : null; },
     walkerDone: i => { const T = walkers[i] && walkers[i].userData.trip; if (T) T.off = true; },   // te voet gevolgd: die is er vandaag geweest
+    setPlace, place: () => PLACE ? PLACE.id : null, fade(v) { postMat.uniforms.fade.value = v; },
     setCast(list) { castPts = list || []; },
     setBlocks(list) { dynBlocks = list || []; },   // W1b: [{ x0, x1, z0, z1 }]
     addTappables(list) { list.forEach(o => dTappables.push(o)); },
@@ -1799,7 +1814,7 @@ export function createWorld(container, H, M = {}) {
       if (calText[0] !== date || calText[1] !== month) { calText = [date, month]; drawCal(); }
     },
     setDistrict({ era, key: turnKey, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
-      if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); }
+      if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); HBAHN.name = year >= 1992 ? "Eberswalder Straße" : "Dimitroffstraße"; HBAHN.setName(HBAHN.name); }   // X4a: omgedoopt op 3 oktober 1991
       if (era && SUR.setEra && turnKey !== curWall) { curWall = turnKey; SUR.setEra(era, turnKey); }   // de Muur hoort bij de maand, niet alleen bij de Akte
       if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; if (!winOn) { win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; } walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
@@ -1852,7 +1867,7 @@ export function createWorld(container, H, M = {}) {
     setWalking: b => setWalking(!!b),
     _pl: () => PL, _cam: () => ({ cam: dCam, ctl: controls }),
     // F5: klein haakje voor ops.js (geen splitsing van world.js)
-    opsCtx: () => ({ THREE, D, cam: wCam, M, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
+    opsCtx: () => ({ HBAHN, canvasTex, mat, lam, box, cyl, facadeOld, facadeWBS, clipOn: () => { renderer.localClippingEnabled = true; }, THREE, D, cam: wCam, M, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
       onTick: f => opsTicks.add(f), offTick: f => opsTicks.delete(f),
       strip: on => { stripOpen = !!on; }, borderZ: () => SUR.Z,
       live: () => walking && mode === "district" && !film && !fly && !uiBlocked(),

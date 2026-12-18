@@ -14,6 +14,7 @@ import { opsFor, questMarks } from "./qengine.js";
 import { dogPose, makeDog } from "./ops.js";
 import { sfx } from "./audio.js";
 import { syncStreet } from "./streetlife.js";
+import { syncUbahn } from "./ubahn.js";
 import { looseAt, looseCard, loosePohl, looseSeen, looseText, syncLoose } from "./loose.js";
 
 const CELL = 9.5, WALK = 1.8, LOOP = 230, EDGE = 44.8;   // EDGE: zover kan de speler naar het westen en oosten
@@ -58,7 +59,7 @@ const sunday = () => clockOn() && today() && new Date(today().d + "T12:00").getD
 function leisure(p, tod) {
   if (sunday() && tod === "morning" && (p.traits.includes("kerk") || p.work === "kerk")) return "kerk";
   const eis = spotOpen(spotById("eis"), S, turn()) && monthOf(turn()) >= 5 && monthOf(turn()) <= 9;
-  const o = [p.home, "kplatz", eis && tod === "day" ? "eis" : "kplatz", p.home];
+  const o = [p.home, "kplatz", eis && tod === "day" ? "eis" : "kplatz", p.home, "ubahn"];   // X4: op een vrije dag ook naar de Alexanderplatz
   return o[Math.floor(roll(p.id, tod, "free") * o.length)];
 }
 function placeAt(p, tod) {
@@ -202,7 +203,7 @@ const PLAIN = {
   home: ["{P} goes home. Light on, curtain shut. A whole life, and you have followed it to the door.", "{P} goes home and checks the letter box. Empty. {P} looks relieved."],
   konsum: ["{P} joins the queue without asking what it is for."], kplatz: ["{P} sits on a wall and looks at the trees. Nothing happens. You note the time at which it happens."],
   kerk: ["{P} goes in. An hour of organ practice. You learn that you don't like organ practice."], cafe: ["{P} orders a coffee and reads the paper from the back."],
-  ubahn: ["{P} goes up the steps to the platform. A train comes. That is what they are for."], west: ["{P} crosses under the Hochbahn and is gone among the people who have somewhere to be."], any: ["{P} goes in. You wait. {P} comes out. You have seen a person have an evening."],
+  ubahn: ["{P} goes up the steps and takes the train towards Alexanderplatz. You could take the next one."], west: ["{P} crosses under the Hochbahn and is gone among the people who have somewhere to be."], any: ["{P} goes in. You wait. {P} comes out. You have seen a person have an evening."],
 };
 function followEnd(p, tod, to, back, how) {
   stepTime({ k: "follow", time: 1 });
@@ -254,7 +255,7 @@ function syncCast() {
   C.volOn = !S.civ && light && dry && !questMarks().some(m => /^vol/.test(m.id)) && turn().key !== "1989-nov";
   C.pohlOn = !S.civ && !!po && (free(po) || po.status === "im") && dry && (light || (env.tod === "dusk" && !turn().winter)) && placeAt(po, env.tod) === "kollwitz";
   C.dogs.forEach((d, i) => d.visible = i === Math.min(3, S.ch) - 1); C.hair.color.setHex(S.ch === 1 ? 0x5a4a38 : S.ch === 2 ? 0x8a8478 : 0xc4c0b6);
-  world.setCast([...syncLoose(), ...syncStreet(), ...(C.volOn ? [{ id: "vol", x: -16.9, z: -0.6, r: 1.9, label: volKnown() ? "Frau Grabowski and Herr Mundt" : "The bench" }] : []), ...(C.pohlOn ? [{ id: "pohl", x: -29.26, z: 2.95, r: 1.5, label: "Herr Pohl, at his window" }] : [])]);
+  world.setCast([...syncUbahn(), ...syncLoose(), ...syncStreet(), ...(C.volOn ? [{ id: "vol", x: -16.9, z: -0.6, r: 1.9, label: volKnown() ? "Frau Grabowski and Herr Mundt" : "The bench" }] : []), ...(C.pohlOn ? [{ id: "pohl", x: -29.26, z: 2.95, r: 1.5, label: "Herr Pohl, at his window" }] : [])]);
 }
 // één waarneming per dag van de bank: iemand van wie je de gewoonte nog niet kent
 function volTip() {
@@ -282,4 +283,4 @@ function castCard(id) {
   modal(`<div class="kicker">Kollwitzplatz · the bench by the sandpit</div><h1>Frau Grabowski, Herr Mundt and ${dogName()}</h1><div class="result">${esc(txt)}</div>${x ? `<p class="note">Noted in ${esc(p.name)}'s file: seen once. See it yourself on another day and it is a habit.</p>` : ""}<button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); refresh(); });
 }
 
-export { route, spot, placeAt, tripOf, walkersNow, onDoor, watchRows, canFollow, restOf, followPath, followOnFoot, followEnd, syncCast, castCard, nameOf };
+export { note, who, known, dkey, hash, route, spot, placeAt, tripOf, walkersNow, onDoor, watchRows, canFollow, restOf, followPath, followOnFoot, followEnd, syncCast, castCard, nameOf };

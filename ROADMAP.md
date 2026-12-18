@@ -103,7 +103,9 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 - [ ] Post openstomen (Abt. M), banden uitwerken en Abteilung 26 aansturen (zelf plaatsen blijft geparkeerd), foto's ontwikkelen, vermommingscursus.
 
 ### X4 · Meer stad
-- [ ] Opzet in `X4-W1-OPZET.md`: X4a U-Bahn (lijn A, station Dimitroffstraße), X4b Alexanderplatz, X4c/d daarna.
+- [x] **X4a · U-Bahn (16 dec, `fase-X4`)**: rijdende treinen, perron, rit voor één dagdeel (`js/ubahn.js`).
+- [x] **X4b · Alexanderplatz (16 dec, `fase-X4`)**: eigen 3D-plek in vijf versies, 20 plekken met keuzes, bewoners die er werken (`js/alex.js`, `js/alexlife.js`).
+- [ ] X4c Friedrichshain, X4d Pankow tot Bornholmer Straße (opzet `X4-W1-OPZET.md`).
 - [ ] Mitte/Alex, Friedrichshain, Pankow tot Bornholmer Straße; tram en S-Bahn, later je eigen Trabant. De stad verandert per Akte. Eerst één wijk (Mitte), dan de rest.
 
 ### X5 · Langere hoofdlijn

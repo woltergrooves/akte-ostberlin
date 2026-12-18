@@ -1,5 +1,6 @@
 // ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
 import { streetRow } from "./streetlife.js";
+import { tripRow } from "./ubahn.js";
 import { goLook, looseHTML, looseRow } from "./loose.js";
 import { TRAITS, TURNS, YOU_BORN, chapterOf } from "./data.js";
 import { CODE as MOL_CODE, blockNote } from "./mole.js";
@@ -268,6 +269,7 @@ function planRow(it) {
   if (it.k === "beat") return S.mk > 0
     ? { t: "Out in the district", s: `${S.mk} manpower. Observe someone you don't know yet, or listen to the street.`, go: () => { mark(1); closeSheet(); setMode("district"); } }
     : { t: "Walk the district", s: "Talk to people in the street. Gossip is free.", go: () => { mark(1); closeSheet(); setMode("district"); } };
+  if (it.k === "free") { const tr = tripRow(); if (tr) return { ...tr, go: () => { it.done = true; save(); tr.go(); } }; }   // X4: met de U-Bahn naar de Alexanderplatz
   if (it.k === "free") return { t: "A free day", s: "Nobody counts your hours today. Walk, look around, or go home.", go: () => { mark(1); closeSheet(); setMode("district"); } };
   if (it.k === "eve") {
     const sp = !S.day.act && spotFor();

@@ -1056,3 +1056,13 @@ body.sheet-open #coach{top:calc(var(--hudH,130px) + 4px)}
 @keyframes ptBump{0%{background:var(--amber);color:#14170f}60%{background:var(--amber);color:#14170f}}
 @media (prefers-reduced-motion:reduce){#daycard .old{animation:dcGone .01s .5s forwards}#daycard h2,#daycard p,#hud .date i.bump{animation:none}}
 @keyframes dcGone{to{opacity:0}}
+/* X4: perron en Alexanderplatz */
+body.away #viewBtn,body.away #abar{display:none!important}
+.ubl{position:relative;display:flex;justify-content:space-between;margin:14px 4px 16px;padding-top:18px}
+.ubl::before{content:"";position:absolute;left:12.5%;right:12.5%;top:6px;height:4px;background:#1f4f86}
+.ubl span{flex:1;text-align:center;font:500 11px/1.2 var(--head);color:var(--ink2);padding:0 2px;overflow-wrap:anywhere}
+.ubl span i{position:absolute;top:2px;width:8px;height:8px;margin-left:-6px;border-radius:50%;background:#f3eedd;border:2px solid #1f4f86}
+.ubl span{position:static}.ubl span:nth-child(1) i{left:12.5%}.ubl span:nth-child(2) i{left:37.5%}.ubl span:nth-child(3) i{left:62.5%}.ubl span:nth-child(4) i{left:87.5%}
+.ubl em{position:absolute;top:1px;left:12.5%;width:20px;height:13px;margin-left:-10px;background:#d9a82c;border:1px solid #2a2620;animation:ubl 5s ease-in-out forwards}
+@keyframes ubl{0%{left:12.5%}28%,36%{left:37.5%}61%,69%{left:62.5%}100%{left:87.5%}}
+@media (prefers-reduced-motion:reduce){.ubl em{animation:none;left:87.5%}}
