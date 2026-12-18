@@ -1585,6 +1585,7 @@ export function createWorld(container, H, M = {}) {
   // ======================= LOOP =======================
   let beaconM = null, ptrM = null, ptrEl = null, wayT = null;
   let stripOpen = false, ringing = false, selected = null, finale = false, winter = false, film = null, camTw = null, fly = null, lastWalkView = null, tramX = -40;
+  const TS = { x: null, wait: 9, hold: 0 };   // X4e: halte (tram.js zet x); de tram staat er `wait` seconden
   function carBlocked(c, u) { const fx = u.horiz ? u.dir : 0, fz = u.horiz ? 0 : u.dir; const dx = PL.x - c.position.x, dz = PL.z - c.position.z; const al = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); return al > 0 && al < 2.4 && lat < 0.7; }
   function camTo(x, z, zoom, dur = 0.8, done) { camTw = { a: controls.target.clone(), b: new THREE.Vector3(x, 0, z), za: dCam.zoom, zb: zoom == null ? dCam.zoom : zoom, t: 0, dur, done }; }
   const basePhone = phone.position.clone();
@@ -1701,7 +1702,7 @@ export function createWorld(container, H, M = {}) {
       if (winter) smokeW.forEach(s => { const u = s.userData; u.t = (u.t + dt * 0.1) % 1; s.position.set(u.c.x + u.t * 3, u.c.y + u.t * 4.5, u.c.z - u.t * 1.2 + Math.sin(u.t * 9) * 0.3); s.scale.setScalar(0.5 + u.t * 2.4); s.material.opacity = 0.28 * (1 - u.t); });
       smokeD.forEach(s => { const u = s.userData; u.t = (u.t + dt * 0.08) % 1; const k = u.big ? 1 : 0.5; s.position.set(u.c.x + u.t * 6 * k, u.c.y + u.t * 7 * k, u.c.z - u.t * 2 * k + Math.sin(u.t * 10) * 0.4); s.scale.setScalar((0.6 + u.t * 3) * k); s.material.opacity = 0.3 * (1 - u.t); });
       BUILDINGS.forEach(b => { const g = bGroups[b.id]; if (g.userData.bug.visible) { g.userData.bug.rotation.y += dt * 2; g.userData.bug.scale.setScalar(1 + Math.sin(t * 5) * 0.15); } if (g.userData.ring.visible) g.userData.ring.material.opacity = 0.55 + Math.sin(t * 4) * 0.3; });
-      if (!(walking && Math.abs(PL.z - TRAM_Z) < 1.3 && PL.x - tramX > 0 && PL.x - tramX < 4.8)) tramX += dt * 2.2; if (tramX > 92) tramX = -92; tram.position.x = tramX; flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 2 + i) * 0.25; });
+      if (TS.hold > 0) TS.hold -= dt; else if (!(walking && Math.abs(PL.z - TRAM_Z) < 1.3 && PL.x - tramX > 0 && PL.x - tramX < 4.8)) { const nx = tramX + dt * 2.2; if (TS.x != null && tramX < TS.x && nx >= TS.x) { tramX = TS.x; TS.hold = TS.wait; } else tramX = nx; } if (tramX > 92) tramX = -92; tram.position.x = tramX; flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 2 + i) * 0.25; });
       if (rain.visible) { const a = rainGeo.attributes.position.array; for (let i = 0; i < rainN; i++) { const k = i * 6, dy = rainV[i] * dt; a[k + 1] -= dy; a[k + 4] -= dy; if (a[k + 1] < 0) { a[k + 1] += 20; a[k + 4] += 20; } } rainGeo.attributes.position.needsUpdate = true; const c = walking ? PL : controls.target; rain.position.set(c.x, 0, c.z); const k = walking ? 1 : 2.6; rain.scale.set(k, walking ? 1 : 2, k); rain.material.opacity = walking ? 0.6 : 0.22; }
       if (snow.visible) { const a = snow.geometry.attributes.position; for (let i = 0; i < snowN; i++) { a.array[i * 3 + 1] -= dt * 3; a.array[i * 3] += Math.sin(t + i) * dt * 0.3; if (a.array[i * 3 + 1] < 0) a.array[i * 3 + 1] = 40; } a.needsUpdate = true; }
       if (finale) {
@@ -1870,6 +1871,8 @@ export function createWorld(container, H, M = {}) {
     opsCtx: () => ({ HBAHN, canvasTex, mat, lam, box, cyl, facadeOld, facadeWBS, clipOn: () => { renderer.localClippingEnabled = true; }, THREE, D, cam: wCam, M, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
       onTick: f => opsTicks.add(f), offTick: f => opsTicks.delete(f),
       strip: on => { stripOpen = !!on; }, borderZ: () => SUR.Z,
+      // X4e: de tram en zijn halte (tram.js)
+      tram: { Z: TRAM_Z, stop(x, wait = 9) { TS.x = x; TS.wait = wait; }, x: () => tramX, hold: () => TS.hold, call() { if (TS.x == null || (tramX > TS.x - 34 && tramX <= TS.x)) return; TS.hold = 0; tramX = TS.x - 30; }, keep(on) { if (on) TS.hold = Math.max(TS.hold, 1); } },
       live: () => walking && mode === "district" && !film && !fly && !uiBlocked(),
       // zichtlijn op ooghoogte (boven auto's uit): true als niets ertussen staat
       sight(ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.5) return true; const o = new THREE.Vector3(ax, 1.6, az), d = new THREE.Vector3(dx / L, 0, dz / L); return rayClip(o, d, L) >= L - 0.35; },

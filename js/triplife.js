@@ -4,6 +4,8 @@
 // Feiten: BRONNEN.md → X4c en X4d.
 import { FX } from "./fhain.js";
 import { BX } from "./bornholm.js";
+import { PX } from "./pankow.js";
+import { WX } from "./weissensee.js";
 import { famL } from "./clock.js";
 import { SH } from "./map.js";
 import { applyE, chips } from "./rules.js";
@@ -142,12 +144,95 @@ const STRIP = {
     { t: "Look for something left", d: "There is always something.", e: { c: 1 }, r: () => "In the sand you find a rusty bolt and a piece of striped paint the size of a stamp. You keep the paint. At home you put it in the drawer with the things you don't know what to do with." },
   ],
 };
+// ---------- X4e: Pankow ----------
+const RING = {
+  label: "The villas", title: "The Majakowskiring",
+  text: () => S.ch === 1 ? "An oval street of villas in big gardens, with a barrier and a guard hut at the entrance. Until 1960 the men who run the country lived here, and the West still calls the whole government ‘Pankow’ because of it. Most of them have moved out to a new estate in the woods, but the barrier has stayed."
+    : S.ch === 2 ? "The villas are still here, behind their fences. Some of them are guest houses of the government now, and one is the residence of an ambassador, with his car outside. The gardens are tidier than any garden in your district, and nobody is ever in them."
+    : S.ch === 3 ? "Villas behind fences, embassy plates on the cars, and a quiet that is maintained by somebody. The people from the flats round the corner walk their dogs here because it is the only street where the dogs are not allowed to bark."
+    : "The fences are still there, but the gates are open. On two of the villas there are handwritten notices from people who say the house belonged to their grandparents. On a third there is a notice from the people who live in it now, saying that it doesn't.",
+  ch: [
+    { t: "Walk slowly past the gardens", d: () => S.ch >= 4 ? "Conscience +2." : "Conscience +1.", e: () => ({ c: S.ch >= 4 ? 2 : 1 }), r: () => S.ch === 1 ? "A sentry at the barrier watches you all the way to the corner and back. You walk as if you were thinking about something else, which is the hardest way to walk." : S.ch >= 4 ? "A woman is measuring the front of a villa with a tape measure. A man inside the villa is watching her through the curtain. Neither of them looks at you, and for once you are the only one in the street who has nothing to do with it." : "In one garden an old gardener is raking leaves that have not fallen yet. He nods to you in the way that people nod to anyone who might be from the Ministry." },
+    { t: "Note the cars", d: "Plates, makes, how long they stay.", e: { xp: 3, g: 1 }, r: () => S.ch === 1 ? "A black car, a driver, a man in a coat who comes out of a villa with a briefcase and gets in without looking round. You write down the number. Later you find out that it is a number that you are not supposed to have written down." : S.ch >= 4 ? "There are new cars with Western plates outside two of the houses, and a removal van outside a third. You write down the numbers out of habit, and then you realise there is nobody left to give them to." : "Two cars with diplomatic plates and one with no plates at all. You write all three down. The one with no plates is the only one that is interesting, and it is also the one that would cost you most to ask about." },
+  ],
+};
+const CASTLE = {
+  label: "Schloss Schönhausen", title: "The palace in the park",
+  text: () => S.ch === 1 ? "Behind the railings, at the end of a gravel drive, stands a small baroque palace, white and quiet. The first President lived and worked here until he died in 1960. Now the Council of State meets here, and two Volkspolizisten stand at the gate as if they were part of the railings."
+    : S.ch <= 3 ? "Behind the railings is the palace where the government puts its guests: presidents, prime ministers, men from countries you have to look up. There is a flag on the pole and two black cars on the drive. The policemen at the gate look at you without moving their heads."
+    : "The palace stands empty. In the winter of 1989–90 the Round Table met in a building in the park, and in June 1990 the foreign ministers sat here to settle what Germany was going to be. Now the gate is open, and there is nobody to tell you where you may not go.",
+  ch: () => S.ch <= 3 ? [
+    { t: "Look through the railings", d: "Conscience +1.", e: { c: 1 }, r: () => S.ch === 1 ? "A man in a grey suit comes out onto the steps, looks at the sky, and goes back in. That is all. You have seen a member of the Council of State checking the weather, and you can't tell anyone." : "A car comes up the drive and a man with a moustache gets out, and a woman with flowers walks towards him and then stops, because somebody has told her to wait. You watch the whole thing from the railings, like a child at a wedding." },
+    { t: "Show your card to the guards", d: "Favour +1, Conscience −1.", e: { g: 1, c: -1, xp: 2 }, r: () => "The older policeman reads your card twice and then tells you, very politely, that your card is valid everywhere except here. He says it as if he had said it before, to people with better cards than yours." },
+  ] : [
+    { t: "Walk up the drive", d: "Conscience +3.", e: { c: 3 }, r: () => "The gravel is loud under your feet. The windows are shuttered, and there is a notice about opening hours that nobody has decided yet. You stand on the steps where the guests used to be photographed, and nobody photographs you." },
+    { t: "Ask the gardener about the Round Table", d: "He was here.", e: { c: 2 }, r: () => "He tells you that they sat in the building at the back, not in the palace, and that they argued until late every time. ‘Every one of them thought he was the one making history,’ he says. ‘Most of them were right, for about a week.’" },
+  ],
+};
+const PANKE = {
+  label: "The Panke", title: "The little river",
+  text: () => "Behind the trees at the end of the street a narrow river runs past, brown and slow, between banks of nettles. Children have built a dam of stones across it, and the river goes round the dam without complaint.",
+  ch: [
+    { t: "Sit on the bank", d: "Conscience +2.", e: { c: 2 }, r: () => "You sit for a quarter of an hour and watch a leaf go round the same stone four times. Nobody from your district would believe that you have ever sat anywhere doing nothing, and you don't intend to tell them." },
+    { t: "Talk to the people walking their dogs", d: "Pankow knows things about itself.", go: () => talk("pankow")() },
+  ],
+};
+// ---------- X4e: Weißensee ----------
+const LAKE = {
+  label: "The lake", title: "The Weißer See",
+  text: () => turn().winter ? "The lake is grey and still, and near the edge there is a skin of ice that the ducks walk on carefully, as if it might be reported. A few people are walking the path round the water with their collars up."
+    : "The round lake lies in the middle of the park, with willows hanging into the water and a path all the way round. Old men sit on the benches with their faces turned to the sun, and they all have the same newspaper folded on their knees.",
+  ch: [
+    { t: "Walk once round the lake", d: "Conscience +2.", e: { c: 2 }, r: () => "It takes twenty minutes. On the far side a boy is fishing with a bent pin and a piece of bread, and he tells you that he caught a carp here last year, as big as his arm. By the time you have walked round to your side again, the carp has grown." },
+    { t: "Sit on the bench and listen", d: "Who talks to whom.", go: () => talk("lake")() },
+  ],
+};
+const BATH = {
+  label: "The Strandbad", title: "The lido",
+  text: () => turn().winter ? "The lido is closed for the winter. The wooden changing huts are locked, the sand has been raked smooth, and somebody has written the date of the opening in May on a piece of card in the window."
+    : "Wooden changing huts, a strip of sand, a jetty, and the whole of Weißensee lying on towels. A lifeguard in a white cap sits on a high chair and blows his whistle at anybody who swims further than he would.",
+  ch: [
+    { t: () => turn().winter ? "Read the notices" : "Pay and go in", d: () => turn().winter ? "Conscience +1." : `Family +2. Take ${famL() === "your mother" ? "an afternoon off" : "the family next time"}.`, e: () => turn().winter ? { c: 1 } : { fam: 2, c: 1 }, r: () => turn().winter ? "The notices tell you what is forbidden at the lido: dogs, ball games outside the marked area, glass, and ‘conduct that disturbs other bathers’. It is the most complete list of forbidden things you have ever read that doesn't come from your own office." : `You sit on the sand in your trousers and watch the children jump off the end of the jetty, one after another. At home you tell ${fam()} that you were at the lake. Next Sunday you all go together, and it is the first plan in months that nobody has to change.` },
+    { t: "Watch who meets whom", d: "A lido is a crowded place with no pockets.", go: couple },
+  ],
+};
+const KIOSK = {
+  label: "The kiosk", title: () => S.ch >= 4 ? "The snack bar" : "Refreshments",
+  text: () => S.ch >= 4 ? "The kiosk sells Coca-Cola now, and a sausage that costs three times what it used to. The woman behind the counter is the same woman, and she gives you the same look."
+    : "A green kiosk at the gate of the park sells lemonade, sausages and ice cream when there is any. There is a queue, of course. The people in it talk to each other in the friendly way of people who will never see each other again.",
+  ch: [
+    { t: "Buy something and stand in the sun", d: "Conscience +1, Family +1.", e: { c: 1, fam: 1 }, r: () => S.ch >= 4 ? "You buy a sausage and a Coca-Cola and eat them standing up, looking at the lake. The Coca-Cola is too sweet and the sausage is the same as always, and it is the sausage you will remember." : "You buy a lemonade with a straw and drink it standing up. It tastes of woodruff and of every Sunday of your childhood, and you are surprised by how much you don't mind that." },
+    { t: "Listen to the queue", d: "Everybody in it has an opinion.", go: () => talk("kiosk")() },
+  ],
+};
+const GRAVES = {
+  label: "The Jewish cemetery", title: "Behind the yellow gate",
+  text: () => S.ch >= 4 ? "The gate is open, and there is a man at a table who hands out skullcaps to visitors who have not brought their own. Inside, the paths have been cleared a little further than last year, and a few gravestones have been set upright again."
+    : "Behind a long brick wall lies the biggest Jewish cemetery in Europe. Most of it has become a forest, with ivy over the gravestones and trees growing out of the family plots. The community that looks after it is small and old, and it can only keep a few of the paths open.",
+  ch: [
+    { t: "Go in and walk for a while", d: "Conscience +3.", e: { c: 3 }, r: () => "You walk along a path until the noise of the tram is gone. The names on the stones are the names of the people who lived in your district before the war: the same streets, the same trades, the same years of birth as your grandparents. You stay longer than you meant to, and you don't write anything down." },
+    { t: "Note who goes in", d: () => S.ch >= 4 ? "Nobody asks you to any more." : "Favour +1, Conscience −2.", e: () => S.ch >= 4 ? { c: -1 } : { g: 1, c: -2, xp: 2 }, r: () => S.ch >= 4 ? "You stand by the gate with your notebook for ten minutes before you realise what you are doing. Then you put the notebook away, and the man at the table looks at you as if he had seen people like you before." : "An old man with a watering can, two students with a camera, a woman from the West with flowers. You write them down. It is the easiest list you have ever made, and it is the only one you would like to tear up straight away." },
+  ],
+};
+
 const SIGHTS = {
   fhain: {
     1: { books: BOOKS, cafe: CAFE(() => "The café"), statue: STATUE, west: WEST },
     2: { books: BOOKS, cafe: CAFE(() => "The café"), fountain: FOUNTAIN },
     3: { books: BOOKS, cafe: CAFE(() => "The café"), fountain: FOUNTAIN, tiles: TILES, parade: PARADE },
     5: { books: BOOKS, cafe: CAFE(() => "The café"), fountain: FOUNTAIN, tiles: TILES },
+  },
+  pankow: {
+    1: { villa: RING, castle: CASTLE, park: PANKE },
+    2: { villa: RING, castle: CASTLE, park: PANKE },
+    3: { villa: RING, castle: CASTLE, park: PANKE },
+    5: { villa: RING, castle: CASTLE, park: PANKE },
+  },
+  weissensee: {
+    1: { lake: LAKE, bath: BATH, kiosk: KIOSK, cemetery: GRAVES },
+    2: { lake: LAKE, bath: BATH, kiosk: KIOSK, cemetery: GRAVES },
+    3: { lake: LAKE, bath: BATH, kiosk: KIOSK, cemetery: GRAVES },
+    5: { lake: LAKE, bath: BATH, kiosk: KIOSK, cemetery: GRAVES },
   },
   bornholm: {
     1: { gate: GATE, tower: TOWER, corner: CORNER, below: BELOW },
@@ -156,14 +241,16 @@ const SIGHTS = {
     5: { bridge: BRIDGE, station: STATION92, strip: STRIP, corner: CORNER },
   },
 };
-const NAME = { fhain: "Karl-Marx-Allee", bornholm: "Bornholmer Straße" };
-const OXS = { fhain: FX, bornholm: BX };
+const NAME = { fhain: "Karl-Marx-Allee", bornholm: "Bornholmer Straße", pankow: "Pankow", weissensee: "Weißensee" };
+const OXS = { fhain: FX, bornholm: BX, pankow: PX, weissensee: WX };
+const HOMEL = { bornholm: "Back to Schönhauser Allee", pankow: "The way home", weissensee: "Tram stop · the way home" };
 const nameOf = d => d === "fhain" && y() === 1961 && turn().key !== "1961-nov" && S.ch === 1 && !late61() ? "Stalinallee" : NAME[d];
 const late61 = () => false;   // de Akte I-beurten van 1961 vallen alle drie vóór de hernoeming (13 nov. 1961)
 const lbl = s => typeof s === "function" ? s() : s;
+const chs = s => lbl(s.ch);   // X4e: de keuzes mogen per jaar verschillen
 
 function tripPts(dest, X) {
-  const ox = OXS[dest], out = [{ id: "trip-home", x: ox + X.spot.ubahn[0], z: X.spot.ubahn[1], r: 1.8, label: dest === "bornholm" ? "Back to Schönhauser Allee" : "U-Bahn · the train home" }];
+  const ox = OXS[dest], out = [{ id: "trip-home", x: ox + X.spot.ubahn[0], z: X.spot.ubahn[1], r: 1.8, label: HOMEL[dest] || "U-Bahn · the train home" }];
   Object.entries(SIGHTS[dest][X.v] || {}).forEach(([k, s]) => { const at = X.spot[k]; if (at) out.push({ id: `trip:${dest}:${k}`, x: ox + at[0], z: at[1], r: 2.3, label: lbl(s.label) }); });
   return out;
 }
@@ -174,9 +261,9 @@ function tripTap(id) {
   if (!id.startsWith("trip:")) return false; const [, dest, k] = id.split(":"), s = (SIGHTS[dest][VNOW[dest]] || {})[k]; if (!s) return true;
   sfx.click(); const no = used();
   modal(`<div class="kicker">${esc(nameOf(dest))}</div><h1>${esc(lbl(s.title))}</h1><div class="result">${esc(s.text())}</div>
-    ${no ? `<p class="note">${esc(USED())}</p>` : `<div class="choices">${s.ch.map((c, i) => `<button class="ch" data-c="${i}"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></button>`).join("")}</div>`}<button class="next${no ? "" : " ghost"}" id="nx">Walk on</button>`, m => {
+    ${no ? `<p class="note">${esc(USED())}</p>` : `<div class="choices">${chs(s).map((c, i) => `<button class="ch" data-c="${i}"><b>${esc(lbl(c.t))}</b><span>${esc(lbl(c.d))}</span></button>`).join("")}</div>`}<button class="next${no ? "" : " ghost"}" id="nx">Walk on</button>`, m => {
     m.querySelector("#nx").onclick = closeModal;
-    m.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const c = s.ch[+b.dataset.c], x = c.go ? c.go() : { r: c.r(), e: c.e }; done(nameOf(dest), c.t, x); });
+    m.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const c = chs(s)[+b.dataset.c], x = c.go ? c.go() : { r: c.r(), e: lbl(c.e) }; done(nameOf(dest), lbl(c.t), x); });
   });
   return true;
 }
