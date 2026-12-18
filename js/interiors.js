@@ -86,6 +86,7 @@ const brick = () => tex(64, 64, (g, w, h) => { g.fillStyle = "#5a554c"; g.fillRe
 const OPROOM = {
   church: { out: "church", r: () => ({ w: 4.6, d: 4.4 }) },
   lake: { out: "lake", r: () => ({ w: 4.6, d: 4.2 }) },
+  garden: { out: "garden", r: () => ({ w: 4.6, d: 4.2 }) },   // W2c: de volkstuin
   // B4 (1992): de rij voor de Behörde, de leeszaal, een café in Schöneberg
   authority: { out: "authority", r: () => ({ w: 4.8, d: 4.4 }) },
   reading: { r: () => ({ w: 5.6, d: 5.0, h: 3.4, wallTex: plaster("#d2ccb6"), floorTex: tiles("#8a8070", "#7e7464", 8), bulb: 0xf4efe0, bulbI: 3.2, amb: 0xb4ae9c, ambI: 0.75 }),
@@ -168,6 +169,25 @@ const OUT = {
     const stool = new THREE.Group(); stool.add(box(0.32, 0.03, 0.32, mat(0x3a5a3a), 0, 0.45, 0)); stool.add(box(0.03, 0.45, 0.3, mat(0x8a8a80), 0, 0.22, 0)); stool.position.set(-1.6, 0, -0.3); S.add(stool);
   },
   // Weißer See, een zondag in juli: grind, een bank, water, bomen
+  // W2c: een volkstuin in Pankow: Laube, ligusterhaag, bedden, een kersenboom, een tuinkabouter is er niet
+  garden: (S, R) => {
+    outdoor(S, { w: R.w, d: R.d, sky: 0xaec0c8, ground: 0x7a6e52 });
+    const grass = plane(R.w + 14, R.d + 14, mat(0x5e7238), 0, 0.01, 0); grass.rotation.x = -Math.PI / 2; S.add(grass);
+    const wood = mat(0x7a5a36), roof = mat(0x4a3a34), hedge = mat(0x3e5a2a), soil = mat(0x4a3826);
+    // Laube (tuinhuisje) achter
+    S.add(box(2.4, 2.0, 1.6, wood, -0.6, 1.0, -R.d / 2 - 0.4)); S.add(box(2.7, 0.12, 1.9, roof, -0.6, 2.06, -R.d / 2 - 0.4));
+    S.add(box(0.7, 1.6, 0.04, mat(0x5a3e24), -0.2, 0.8, -R.d / 2 + 0.41)); S.add(box(0.5, 0.4, 0.04, lam({ color: 0xb8c8d0 }), -1.3, 1.3, -R.d / 2 + 0.41));
+    // haag links en rechts
+    [-1, 1].forEach(k => S.add(box(0.5, 1.3, R.d + 4, hedge, k * (R.w / 2 + 0.6), 0.65, 0)));
+    // bedden met bonen
+    for (let i = 0; i < 3; i++) { S.add(box(0.8, 0.08, 2.0, soil, 1.2 + i * 0.95 - 0.9, 0.04, 0.4)); for (let j = 0; j < 4; j++) S.add(cyl(0.015, 0.015, 1.1, mat(0x6a5a3a), 1.2 + i * 0.95 - 0.9, 0.55, -0.4 + j * 0.5, 4)); }
+    // kersenboom
+    S.add(cyl(0.12, 0.17, 2.4, mat(0x4a3428), 1.8, 1.2, -1.5, 7)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, 0), mat(0x4a6a30)); c.position.set(1.8, 2.9, -1.5); S.add(c);
+    // tafel en twee stoelen
+    S.add(box(0.9, 0.05, 0.6, mat(0xd8d4c4), -0.2, 0.72, -1.2)); [[-0.6, -1.2], [0.2, -1.2]].forEach(([x, z]) => S.add(box(0.36, 0.42, 0.36, mat(0xc8c0a8), x, 0.21, z + 0.5)));
+    S.add(new THREE.AmbientLight(0xc8ccc0, 1.1));
+    const sun = new THREE.DirectionalLight(0xfff0d0, 1.6); sun.position.set(-3, 6, 4); S.add(sun);
+  },
   lake: (S, R) => {
     outdoor(S, { w: R.w, d: R.d, sky: 0xa8b8c4, ground: 0x8a8066 });
     const water = plane(R.w + 14, 8, lam({ color: 0x5a7a86, transparent: true, opacity: 0.92 }), 0, 0.02, -R.d / 2 - 4); water.rotation.x = -Math.PI / 2; S.add(water);

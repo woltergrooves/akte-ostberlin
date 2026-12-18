@@ -4,6 +4,7 @@
 // Terugval op het oude kaartje: test-bot (navigator.webdriver), geen WebGL, of de instelling *Simple missions*.
 // Stap 1: schaduwen (shadow). Stap 2: afgeven (drop) + de hond (los of aan de lijn). Stap 3: afluisteren (listen, opsroom.js).
 // Stap 4: zoeken met terugleggen (search, opsroom.js). Stap 5: opmeten en fotograferen (measure/photo, opsmeasure.js). Later: form.
+import { disgK } from "./opsphoto.js";
 import { wear, HELD } from "./wardrobe.js";
 import { sfx } from "./audio.js";
 import { figure } from "./interiors.js";
@@ -167,7 +168,7 @@ export function createOps(ctx) {
     el.classList.add("on");
     el.querySelector(".opgive").onclick = e => { e.stopPropagation(); sfx.click(); finish("lost"); };
     const hatBtn = el.querySelector(".ophat"); hatBtn.disabled = false; hatBtn.textContent = "Change hat";
-    hatBtn.onclick = e => { e.stopPropagation(); if (st.hatUsed) return; sfx.click(); st.hatUsed = true; st.hatT = 20; st.sus = Math.max(0, st.sus - 0.4); if (hat) hat.visible = false; if (cap) cap.visible = true; hatBtn.disabled = true; hatBtn.textContent = "Cap on"; hint("A different hat. A different man, almost."); };
+    hatBtn.onclick = e => { e.stopPropagation(); if (st.hatUsed) return; sfx.click(); st.hatUsed = true; st.hatT = 20 + 5 * disgK(); st.sus = Math.max(0, st.sus - 0.4 - 0.1 * disgK()); if (hat) hat.visible = false; if (cap) cap.visible = true; hatBtn.disabled = true; hatBtn.textContent = "Cap on"; hint("A different hat. A different man, almost."); };
 
     const meterS = el.querySelector(".sight b"), meterV = el.querySelector(".sus b");
     function draw() { meterS.style.width = (st.sight * 100).toFixed(0) + "%"; meterV.style.width = (st.sus * 100).toFixed(0) + "%"; el.querySelector(".sight").classList.toggle("low", st.sight < 0.35); el.querySelector(".sus").classList.toggle("high", st.sus > 0.65); }
@@ -229,6 +230,7 @@ export function createOps(ctx) {
         if (PL.speed > 2.4 && d < 10) rise += 0.12;      // wie rent, valt op
         if (inCover && still) rise = 0;
         if (st.hatT > 0) rise *= 0.4;
+        rise *= 1 - 0.12 * disgK();   // X3c: de cursus bij de Maskenbildnerin
       }
       st.hatT -= dt;
       st.sus = rise > 0 ? Math.min(1, st.sus + rise * dt) : Math.max(0, st.sus - 0.04 * dt);

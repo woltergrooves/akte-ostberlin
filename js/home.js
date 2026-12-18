@@ -5,6 +5,7 @@
 import { monthOf } from "./data.js";
 import { famL, clockOn, nextDay, today } from "./clock.js";
 import { talk } from "./talk.js";
+import { awayNow } from "./clash.js";
 import { applyE, chips } from "./rules.js";
 import { IX, enterInterior } from "./interior.js";
 import { sfx } from "./audio.js";
@@ -23,6 +24,7 @@ const H = () => (S.homeL = (S.homeL && S.homeL.used) ? S.homeL : { used: [] }); 
 // items = wat de 3D-tafel toont (interiors.js `tableTop`), line = de eerste regel van het avondeten
 export function tableFor() {
   const T = turn(), y = T.y, m = monthOf(T), dy = today(), md = dy ? dy.d.slice(5) : "", era = homeEra();
+  if (awayNow()) return { items: ["plate1", "bread"], line: `${famL()} ${S.ch === 1 ? "is" : "are"} at her sister's in Köpenick. You eat standing up, at the window, and the bread is two days old.` };   // W2d
   if (S.gezin < 30) return era === "m61"
     ? { items: ["plate1", "pot"], line: "Your mother has gone to bed early. Your plate is on the stove, under another plate to keep it warm." }
     : { items: ["plate1", "bread"], line: "There is one plate on the table and a note beside it: ‘The bread is in the bread bin. K.’" };
@@ -185,14 +187,14 @@ export function supperScript(tp) {
 
 // het avondeten; done() na het resultaat (de dag gaat dan voorbij)
 export function supper(done) {
-  const tp = pick();
+  const tp = awayNow() ? null : pick();
   const fin = (e, r) => {
     const E = { ...(e || {}) }; E.fam = (E.fam || 0) + 2;
     applyE(E); save(); refresh();
     modal(`<div class="kicker">Supper with ${esc(famL())}</div><h1>An evening at home</h1><div class="result">${esc(r || "Nobody says very much. That is also a kind of evening.")}</div>${chips(E)}<button class="next" id="nx">Good night</button>`,
       m => { let once = false; m.querySelector("#nx").onclick = () => { if (once) return; once = true; closeModal(); done && done(); }; });
   };
-  if (!tp) return fin({}, "");
+  if (!tp) return fin({}, awayNow() ? tableFor().line : "");
   H().used.push(tp.id); save();
   talk(supperScript(tp), { done: (key, eSum) => { const en = tp.ends[key] || {}; fin(eSum && Object.keys(eSum).length ? eSum : en.e, en.r); } });
 }

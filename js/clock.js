@@ -2,6 +2,7 @@
 // Een beurt blijft een maand: briefing → de dagen die ertoe doen → maandrapport. Binnen de maand loopt een kalender
 // (echte datum + dagdeel). MP = wat anderen voor je doen; tijd = wat je zelf doet (missiestappen, avonden).
 // S.days = [{ d: "1961-08-13", free, why: [..], q: [ids] }], S.day = { i, part, act, duty, tired, over }.
+import { clashLate } from "./clash.js";
 import { TURNS, monthOf, makeRng } from "./data.js";
 import { QUESTS } from "./quest.js";
 import { S, esc, save, turn } from "./state.js";
@@ -194,7 +195,7 @@ function endDay() {
   const ev = S.day.part === "evening";
   modal(`<div class="kicker">${esc(clockLabel())}</div><h1>End the day</h1><div class="result">${ev ? "The evening is still yours." : civ ? "The rest of the day is yours. They all are, now." : "The rest of the day is still yours. Kessler leaves at six; nobody counts after that."}\n\nNext: <b>${esc(dayLabel(S.days[S.day.i + 1]))}</b>${whyOf(S.days[S.day.i + 1]) ? ` · ${esc(whyOf(S.days[S.day.i + 1]))}` : ""}.</div>
    <div class="choices"><button class="ch" id="home"><b>An evening at home</b><span>Supper with ${esc(fam)}. Family +2.</span></button>${civ ? `<button class="ch" id="late"><b>A beer at the corner</b><span>Nobody there asks what you used to do. Family −1.</span></button>` : `<button class="ch" id="late"><b>Stay late at the office</b><span>The light in your window is noticed. Favour +1, family −1.</span></button>`}<button class="ch" id="n"><b>Not yet</b></button></div>`,
-    m => { m.querySelector("#home").onclick = () => homeEvening(); /* W2a */ m.querySelector("#late").onclick = () => go(civ ? { fam: -1 } : { g: 1, fam: -1 }); m.querySelector("#n").onclick = closeModal; });
+    m => { m.querySelector("#home").onclick = () => homeEvening(); /* W2a */ m.querySelector("#late").onclick = () => { clashLate(); go(civ ? { fam: -1 } : { g: 1, fam: -1 }); }; m.querySelector("#n").onclick = closeModal; });
 }
 // met wie je thuis aan tafel zit: tot de bruiloft (3 februari 1962) je moeder, daarna Katrin, vanaf Akte II ook Jens
 const famL = () => S.ch !== 1 ? "Katrin and Jens" : S.quests && S.quests.t4b && S.quests.t4b.done || turn().y === 1962 && monthOf(turn()) > 2 ? "Katrin" : "your mother";

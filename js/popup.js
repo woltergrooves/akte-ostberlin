@@ -30,7 +30,7 @@ export function popup(o) {
 }
 function hide() { const e = el(); e.classList.remove("on"); clearTimeout(hideT); hideT = 0; setTimeout(() => { cur = null; }, 260); }
 function show(o) {
-  cur = o; const e = el();
+  cur = o; o.at = Date.now(); const e = el();
   e.className = "pk-" + o.k;
   e.innerHTML = `<button class="pcard"><span class="pic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[o.k] || ICON.quest}</svg></span><span class="ptx"><small>${esc(o.kicker || "")}</small><b>${esc(o.title)}</b>${o.sub ? `<span>${esc(o.sub)}</span>` : ""}</span>${o.stamp ? `<i class="pst">${esc(o.stamp)}</i>` : ""}<u class="pbar"></u></button>`;
   void e.offsetWidth; e.classList.add("on");
@@ -39,7 +39,7 @@ function show(o) {
   hideT = setTimeout(hide, o.ms || 3600);
 }
 setInterval(() => {
-  if (cur) { if (has("modal") || document.body.classList.contains("ops")) { const c = cur; if (hideT) { hide(); q.unshift(c); } } return; }   // opzij voor een gesprek, daarna opnieuw
+  if (cur) { if (has("modal") || document.body.classList.contains("ops")) { const c = cur; if (hideT) { hide(); if (Date.now() - c.at < 1200) q.unshift(c); } } return; }   // opzij voor een gesprek; alleen opnieuw als je hem nauwelijks zag
   while (q.length && S && q[0].run !== S.seed) q.shift();   // van een vorig spel
   if (q.length && !busy()) show(q.shift());
 }, 300);
