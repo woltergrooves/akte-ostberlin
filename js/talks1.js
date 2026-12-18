@@ -437,6 +437,7 @@ export const TALKS1 = {
     cast: {
       thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a },
       gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 },
+      katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
     },
     ends: {
       sign: { e: { fam: 3, d: 5 }, flag: "gerdOwes", r: "Gerd doesn't thank you, and he doesn't send a message. But one morning in March there is a sack of coal briquettes outside your door." },
@@ -448,6 +449,7 @@ export const TALKS1 = {
       table: {
         lines: [
           { who: "nar", t: "It is late January, and you are in your kitchen. For the last four days there has been a new law: every young man now has to serve in the army." },
+          { who: "nar", t: "Katrin is at the other end of the table, typing the guest list for your wedding on the third of February. She types very fast and listens to everything." },
           // Thomas vrij
           { who: "nar", t: "Thomas is sitting at your table with his coat on, because the stove is out. He has drawn a better stove on the oilcloth.", if: S => !S.flags?.thomasRep61 },
           { who: "thomas", t: "They're calling up every man between eighteen and twenty-six, for eighteen months.", if: S => !S.flags?.thomasRep61 },
@@ -491,19 +493,39 @@ export const TALKS1 = {
       },
       ask: {
         lines: [
-          { who: "nar", t: "The form is already on the table. It is called ‘Request for deferment’, and it has a box for somebody who will vouch for him." },
+          { who: "nar", t: "The form is already on the table. It is called ‘Request for deferment’, and it has a box for the person who confirms the hardship." },
           { who: "nar", t: "Box seven asks for the grounds for the request. Box eight asks for the grounds for those grounds." },
-          { who: "nar", t: "Box nine is for the person who vouches for him. It is still empty, and it could be you." },
+          { who: "nar", t: "Box nine is for the person who confirms the hardship. It is still empty, and it could be you." },
           { who: "gerd", t: "If your people want something from me in return, I've got two good hands. They only have to ask.", if: S => S.flags?.thomasRep61 },
           { who: "thomas", t: "If your people want something from him in return, they'll ask him for it. They always do.", if: S => !S.flags?.thomasRep61 },
+          { who: "nar", t: "At the end of the table the typing has stopped. Katrin has her hands in her lap and is looking at the form, not at you." },
+          { who: "katrin", t: "Before you pick up that pen, tell me if it's a favour or a trade. On Saturday I'm marrying the man who picks it up.", tone: "calm" },
         ],
         clock: 14, silent: "lawSilent",
         opts: [
           { t: "Sign the box.", say: "Give me the pen.", bond: { thomas: 1, gerd: 1 },
-            nr9: { p: "you", k: "gerd62", t: "1962. Signed for Gerd's deferment. Your name on his form." }, end: "sign" },
-          { v: "melden", t: "Cite the law.", say: "It's eighteen months, the same as for everybody else.", bond: { thomas: -1 }, end: "law" },
-          { v: "drohen", t: "Offer a trade.", say: "He gets his deferment. In return he helps us now and then.", e: { c: -2 }, bond: { thomas: -2 }, end: "gi" },
+            nr9: { p: "you", k: "gerd62", t: "1962. Signed for Gerd's deferment. Your name on his form." }, go: "signK" },
+          { v: "melden", t: "Cite the law.", say: "It's eighteen months, the same as for everybody else.", bond: { thomas: -1 }, go: "lawK" },
+          { v: "drohen", t: "Offer a trade.", say: "He gets his deferment. In return he helps us now and then.", e: { c: -2 }, bond: { thomas: -2, katrin: -1 }, go: "giK" },
         ],
+      },
+      signK: {
+        lines: [
+          { who: "nar", t: "You write your name in box nine. Forms with an officer's name on them have a way of reaching Kessler's desk on a Monday morning." },
+          { who: "katrin", t: "Then it's a favour, and I'm glad. Gerd is on the guest list already, so he'll have to bring us a proper present." },
+        ], end: "sign",
+      },
+      lawK: {
+        lines: [
+          { who: "nar", t: "Nobody says anything for a while. Then Katrin starts typing again, a little more slowly than before." },
+          { who: "katrin", t: "You're right, it is the law. I just didn't know that you were a man who says so at his own kitchen table." },
+        ], end: "law",
+      },
+      giK: {
+        lines: [
+          { who: "nar", t: "Katrin pulls the sheet out of her typewriter, although the guest list is only half finished." },
+          { who: "katrin", t: "So it's a trade. I'll start the guest list again tomorrow, and I'll ask you which of our guests have a price.", tone: "cut" },
+        ], end: "gi",
       },
       lawSilent: {
         lines: [
@@ -679,11 +701,14 @@ export const TALKS1 = {
   // ── 10 · eind augustus 1962 · jouw flat · Thomas ───────────────────────────────────────
   // Na het doorzoeken. Eindigt op de drie keuzes van t5 (timesTrue / none / timesFalse).
   times62: {
-    cast: { thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a } },
+    cast: {
+      thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a },
+      katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
+    },
     ends: {
-      true:  { e: { c: 6, d: 10 }, flag: "timesTrue", r: "He copies the times onto a cigarette paper, learns them by heart and eats the paper. ‘It's an old habit,’ he says. But he has never had a habit like that." },
-      none:  { e: { fam: -5, g: 2 }, flag: "timesNone", r: "‘Then you were never here tonight,’ he says, although it is your own flat. He leaves the door open when he goes." },
-      false: { e: { g: 8, c: -12, fam: -6 }, flag: "timesFalse", r: "He thanks you, and he really means it. The times are wrong. Kessler now knows on which night he has to be there." },
+      true:  { e: { c: 6, d: 10 }, flag: "timesTrue", r: "Thomas learns the times by heart, and then he eats the cigarette paper with your handwriting on it. ‘It's an old habit,’ he says, though in all the years you have known him he has never had that habit." },
+      none:  { e: { fam: -5, g: 2 }, flag: "timesNone", r: "‘Then you were never here tonight,’ Thomas says, although it is your own flat. He leaves the door open when he goes, and Katrin comes and shuts it." },
+      false: { e: { g: 8, c: -12, fam: -6 }, flag: "timesFalse", r: "Thomas thanks you, and he really means it. The times on the paper are in your handwriting, and they are wrong. On the night he trusts them, Kessler's men will be waiting." },
     },
     start: "calm",
     nodes: {
@@ -696,6 +721,7 @@ export const TALKS1 = {
           { who: "thomas", t: "Nobody went to help him, not from our side and not from theirs. They were all waiting for somebody to give the order." },
           { who: "thomas", t: "Somebody has been in the cellar at number nine. Everything down there has been moved by about an inch.", if: S => S.tunnel?.traces?.cellar },
           { who: "thomas", t: "Whoever it was must have got coal dust on his shoes. Yours are very clean tonight.", tone: "cut", if: S => S.tunnel?.traces?.cellar },
+          { who: "thomas", t: "I came here to ask you for something tonight, and you won't like it." },
         ],
         clock: 10, silent: "need",
         opts: [
@@ -715,14 +741,19 @@ export const TALKS1 = {
           { who: "thomas", t: "We still meet on Thursdays, if you were wondering. Fridays weren't any good for moving the sand.", if: S => S.flags?.kellerWarned },
           { who: "thomas", t: "There are two men with one torch. Do they come past every twenty minutes, or every twenty-five? That's all I need.",
             note: { k: "n62patrol", txt: "Aug 1962: Thomas asked for the patrol times behind nr. 9. ‘Twenty minutes, or twenty-five?’" } },
+          { who: "nar", t: "He puts a cigarette paper and a pencil on the table in front of you, not in front of himself." },
+          { who: "thomas", t: "Write them down for me, in your own hand. A man doesn't write a lie that could put him in prison. That's how I'll know they're true." },
+          { who: "nar", t: "The bedroom door is open a few centimetres. Katrin is standing behind it in her dressing gown. Thomas has seen her too, and he doesn't lower his voice." },
+          { who: "katrin", t: "Don't mind me. I only came out for a glass of water, and I can wait for it as long as I need to.", tone: "calm" },
+          { who: "katrin", t: "If that paper is ever found, it was written at my kitchen table. I'd just like you both to remember that." },
           { who: "thomas", t: "You're allowed to say no. But if you do, then never ask me anything again.", tone: "calm" },
         ],
         clock: 14, silent: "noSilent",
         opts: [
-          { t: "Give the real times.", say: "They come past every twenty-two minutes, and they have one torch. The tall one smokes.", bond: { thomas: 1 },
+          { t: "Write the real times.", say: "They come past every twenty-two minutes, and they have one torch. The tall one smokes.", bond: { thomas: 1 },
             nr9: { p: "thomas", k: "times", t: "1962. You gave him the patrol times. The real ones." }, end: "true" },
           { v: "schweigen", t: "Refuse.", say: "No, Thomas. I can't give you that.", bond: { thomas: -1 }, end: "none" },
-          { v: "luegen", t: "Give false times.", say: "They come past every twenty-five minutes. You can set your watch by them.", bond: { thomas: 1 },
+          { v: "luegen", t: "Write false times.", say: "They come past every twenty-five minutes. You can set your watch by them.",
             nr9: { p: "thomas", k: "times", t: "1962. You gave him patrol times. He wrote them on a cigarette paper." }, end: "false" },
         ],
       },

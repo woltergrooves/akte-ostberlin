@@ -5,7 +5,10 @@
 export const TALKS = {
   // Akte I · september 1961 · story-kaartje thomas61 (keuzes: stay · rep · tried)
   midnight61: {
-    cast: { thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a } },
+    cast: {
+      thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a },
+      pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 },
+    },
     start: "door",
     nodes: {
       door: {
@@ -14,6 +17,7 @@ export const TALKS = {
           { who: "thomas", t: "Don't put the light on. Nobody should see that you're awake.", tone: "whisper" },
           { who: "thomas", t: "I can stay ten minutes. My friend Gerd is waiting for me outside, under the street lamp.", note: { k: "n61gerd", txt: "Thomas, September 1961: ‘Gerd is waiting under the lamp.’ Midnight, outside No. 12." } },
           { who: "nar", t: "He is carrying a rucksack. Through the canvas you can see the corners of his books." },
+          { who: "thomas", t: "Your neighbour on the ground floor opened his door when I came in. He looked at my rucksack for a long time, and he didn't say a word." },
         ],
         clock: 10, silent: "quiet",
         opts: [
@@ -76,18 +80,55 @@ export const TALKS = {
           { who: "thomas", t: "That isn't fair, bringing Mother into it." },
           { who: "thomas", t: "But she would ask you where I was, and then you'd have to lie to her as well." },
           { who: "thomas", t: "All right, you win. I won't go tonight.", tone: "whisper" },
+          { who: "thomas", t: "But when Mother asks me one day why I'm still here, I'll tell her that you kept me." },
         ], end: "stay",
       },
       go: {
         lines: [
           { who: "thomas", t: "If anybody asks you about tonight, say that you were asleep." },
           { who: "thomas", t: "You were always good at being asleep when something happened.", tone: "whisper" },
-          { who: "nar", t: "The door closes behind him. You hear him go down the stairs and across the yard. The telephone is right there in the hall." },
+          { who: "nar", t: "The door closes behind him. You hear him on the stairs, and then the stair light clicks on. Somebody downstairs has pressed the switch." },
+          { who: "nar", t: "A door opens on the ground floor. It is Herr Pohl, your neighbour, in his slippers and his railwayman's jacket." },
+          { who: "pohl", t: "That is a heavy rucksack for midnight, young man. The last tram went at ten to twelve, and the 46 was late again. I like to know who is in the house after ten.",
+            note: { k: "n61pohlstairs", txt: "Sept 1961, midnight: Pohl opened his door when Thomas went down with the rucksack. ‘I like to know who is in the house after ten.’" } },
+          { who: "pohl", t: "Genosse, up there! Is this gentleman a visitor of yours? I only ask because I keep a note of who comes and goes.", tone: "calm" },
+          { who: "nar", t: "On the stairs Thomas has stopped. He doesn't turn round, but he is waiting for your answer. The stair light goes off after three minutes." },
         ],
+        clock: 12, silent: "pohlSilent",
         opts: [
-          { t: "Go back to bed.", end: "tried" },
-          { v: "melden", t: "Pick up the receiver.", end: "rep" },
+          { t: "‘He's my brother.’", say: "He's my brother, Herr Pohl. He was just going home.", e: { d: -2 }, bond: { thomas: -1 }, flag: "pohlSaw61",
+            nr9: { p: "you", k: "pohl61", t: "1961. You told Pohl on the stairs that the man with the rucksack was your brother." }, go: "named" },
+          { v: "luegen", t: "‘I've never seen him.’", say: "I've never seen him before, Herr Pohl. He must have the wrong house.", e: { c: 1, d: 3 }, bond: { thomas: 1 }, flag: "pohlLie61", go: "denied" },
+          { v: "melden", t: "Pick up the receiver.", go: "phone" },
         ],
+      },
+      named: {
+        lines: [
+          { who: "pohl", t: "Your brother, of course. I'll note it in my book: ‘brother, going home, 00.07’. A note should always be precise." },
+          { who: "nar", t: "Thomas goes down the rest of the stairs without hurrying. At the front door he says, loudly enough for you to hear: ‘Thank you, little brother.’", tone: "cut" },
+          { who: "nar", t: "Now Pohl knows that your brother left the house at midnight with all his books. You go back to bed, but you don't sleep." },
+        ], end: "tried",
+      },
+      denied: {
+        lines: [
+          { who: "pohl", t: "The wrong house. That happens more than people think, especially at night. I'll note ‘visitor, unknown’ in my book." },
+          { who: "nar", t: "Pohl looks up the stairwell at you for a long moment. He has seen your brother on these stairs before, and you both know it." },
+          { who: "nar", t: "Thomas goes out of the front door. You go back to bed, and you lie awake listening for shots from the canal." },
+        ], end: "tried",
+      },
+      phone: {
+        lines: [
+          { who: "nar", t: "You go back into the hall. The telephone is on the little table, and Pohl can hear every number that you dial." },
+          { who: "pohl", t: "Goodnight, Genosse. I won't disturb you any longer. You obviously have work to do.", tone: "calm" },
+          { who: "nar", t: "Down in the street your brother is walking away towards the canal, and you begin to dial." },
+        ], end: "rep",
+      },
+      pohlSilent: {
+        lines: [
+          { who: "nar", t: "You say nothing. The stair light goes out, and for a moment the whole house is dark." },
+          { who: "pohl", t: "No answer, Genosse. On the railway we call that a red signal. I'll note ‘visitor, unknown’ in my book." },
+          { who: "nar", t: "You hear the front door close. Then you go back to bed, and you don't sleep." },
+        ], end: "tried",
       },
     },
   },

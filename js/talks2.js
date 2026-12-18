@@ -382,7 +382,10 @@ export const TALKS2 = {
   // ── 6 · november 1976 · Lychener Straße 40 · Thomas ────────────────────────────
   // Aankomen (3D): het kind komt net de voordeur uit, kijkt naar jou, loopt door.
   tenth76: {
-    cast: { thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a } },
+    cast: {
+      thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a },
+      kid: { n: "{N}", fig: S => KID[kidOf(S)].fig, key: 0xe8e0d0 },
+    },
     ends: {
       off:   { e: { fam: -4, g: 2 }, r: "‘You've never helped me, Herr Oberleutnant,’ says Thomas. ‘You've only ever managed me.’ He goes back to his drawing." },
       deal:  { e: { c: -3, d: 6 }, flag: "thomasDeal", r: "‘Then we have a deal,’ says Thomas, and he shakes your hand. He has never in his life shaken your hand before." },
@@ -394,6 +397,7 @@ export const TALKS2 = {
       table: {
         lines: [
           { who: "nar", t: "Your brother lives on the fourth floor of Lychener Straße 40. On the stairs you passed {N}, who was just coming down from his flat." },
+          { who: "nar", t: "{N} wants to know how {D} died at number nine in 1962. Only you and Thomas were close enough that night to know." },
           { who: "nar", t: "Thomas is sitting at the kitchen table. He is drawing a turbine blade, accurate to a tenth of a millimetre." },
           { who: "thomas", t: "{N} was here just now, and told me that you had been ‘very correct’. I laughed at that. I shouldn't have.", if: S => !S.flags?.kidMeet76 },
           { who: "thomas", t: "{N} was here just now, and told me that you want to meet on Thursday. I didn't ask what about.", if: S => S.flags?.kidMeet76 },
@@ -422,12 +426,19 @@ export const TALKS2 = {
           { who: "thomas", t: "And I said that the man at the window is my brother, and that he still borrows money from me.", tone: "calm",
             nr9: { p: "thomas", k: "told76", t: "1976. Thomas told {N}: a man at the window of flat 3. ‘Ask my brother.’" } },
         ],
-        go: "name",
+        go: "back",
       },
       list: {
         lines: [
           { who: "thomas", t: "There I am, fourth from the bottom. I wrote my name very clearly, because I'd hate anybody to misread it." },
           { who: "thomas", t: "Twenty-six of us signed this. The other twenty-five don't have a brother in your office." },
+        ], go: "back",
+      },
+      back: {
+        lines: [
+          { who: "nar", t: "There is a knock at the door. It is {N} again, who has left a pair of gloves behind. Thomas points at the coat hooks in the hall." },
+          { who: "nar", t: "The hall is two metres from the kitchen, and the kitchen door has no glass in it. {N} takes a very long time to find the gloves." },
+          { who: "thomas", t: "Go on, say what you came to say. We have a guest, but I've never kept secrets from my guests.", tone: "calm" },
         ], go: "name",
       },
       name: {
@@ -439,16 +450,35 @@ export const TALKS2 = {
         ],
         clock: 16, silent: "silentEnd",
         opts: [
-          { v: "drohen", t: "Take your name off.", if: S => !S.flags?.thomasCovered, say: "Take your name off that letter, or I can't help you.", bond: { thomas: -2 }, end: "off" },
-          { t: "Keep the child out.", say: "Keep {N} out of this, and I'll keep your name off the list.", if: S => !S.flags?.thomasListed && !S.flags?.thomasCovered, bond: { thomas: -1 }, end: "deal" },
-          { t: "Keep the child out.", say: "Keep {N} away from all this, and I'll keep your file thin.", if: S => S.flags?.thomasListed, bond: { thomas: -1 }, end: "deal" },
-          { t: "Keep the child out.", say: "I've already taken you off the list. In return, keep {N} out of it.", if: S => S.flags?.thomasCovered, bond: { thomas: -1 }, end: "deal" },
+          { v: "drohen", t: "Take your name off.", if: S => !S.flags?.thomasCovered, say: "Take your name off that letter, or I can't help you.", bond: { thomas: -2 }, go: "offK" },
+          { t: "Keep the child out.", say: "Keep {N} out of this, and I'll keep your name off the list.", if: S => !S.flags?.thomasListed && !S.flags?.thomasCovered, bond: { thomas: -1 }, go: "dealK" },
+          { t: "Keep the child out.", say: "Keep {N} away from all this, and I'll keep your file thin.", if: S => S.flags?.thomasListed, bond: { thomas: -1 }, go: "dealK" },
+          { t: "Keep the child out.", say: "I've already taken you off the list. In return, keep {N} out of it.", if: S => S.flags?.thomasCovered, bond: { thomas: -1 }, go: "dealK" },
           { t: "Tell him about the photos.", if: S => S.flags?.folderCopy || S.flags?.photoKept || S.flags?.folderAsk,
-            say: "Somebody photographed me at that window in 1962.", bond: { thomas: 2 }, end: "truth",
+            say: "Somebody photographed me at that window in 1962.", bond: { thomas: 2 }, go: "truthK",
             nr9: { p: "thomas", k: "photos", t: "1976. You told Thomas about the photographs. He didn't draw for a minute." } },
           { t: "Tell him about the drawer.", if: S => !(S.flags?.folderCopy || S.flags?.photoKept || S.flags?.folderAsk),
-            say: "Kessler keeps a secret folder about that night. I've seen it.", bond: { thomas: 2 }, end: "truth" },
+            say: "Kessler keeps a secret folder about that night. I've seen it.", bond: { thomas: 2 }, go: "truthK" },
         ],
+      },
+      offK: {
+        lines: [
+          { who: "nar", t: "In the hall {N} has found the gloves at last. {N} looks at you once, the way people look at a uniform, and goes down the stairs without a word." },
+        ], end: "off",
+      },
+      dealK: {
+        lines: [
+          { who: "nar", t: "{N} found the gloves some time ago, and stood in the hall listening while you traded {N}'s questions for a name on a list." },
+          { who: "kid", t: "Goodbye, Thomas. I'll find my own way down the stairs, thank you.", tone: "cut" },
+        ], end: "deal",
+      },
+      truthK: {
+        lines: [
+          { who: "nar", t: "{N} comes back into the kitchen with the gloves still in one hand, and doesn't pretend any more." },
+          { who: "kid", t: "So somebody else was watching that night, apart from you. Then you aren't the only one who knows what happened." },
+          { who: "nar", t: "Thomas puts his pencil down. Now there are three of you who know it, and only one of you works for the Ministry." },
+          { who: "thomas", t: "Now {N} knows that you were at that window. One day {N} will come and ask you what you saw." },
+        ], end: "truth",
       },
       silentEnd: {
         lines: [

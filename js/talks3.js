@@ -182,9 +182,12 @@ export const TALKS3 = {
   // Uitkomst: thomasGone84 (helpen) / thomasKept84 (tegenhouden) / thomasWait84 (wegkijken).
   // Thomas vertelt (behalve bij tegenhouden) wat hij die nacht zag: iemand met een camera, tegenover jouw raam.
   exit84: {
-    cast: { thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a } },
+    cast: {
+      thomas: { n: "Thomas", fig: "fig_burger", key: 0xffc98a },
+      jens: { n: "Jens", fig: "fig_burger", kid: true, key: 0xc8e6c9 },
+    },
     ends: {
-      help: { e: { c: 4, d: 10, fam: 2 }, flag: "thomasGone84", r: "Eleven days later Thomas is told that he has to leave the country by midnight tomorrow. You carry one of his suitcases as far as the hall at Friedrichstraße station. From there he carries both of them." },
+      help: { e: { c: 4, d: 10, fam: 2 }, flag: "thomasGone84", r: "Some weeks later Thomas is told that he has to leave the country within days. You carry one of his suitcases as far as the hall at Friedrichstraße station. From there he carries both of them." },
       keep: { e: { g: 6, c: -10, fam: -6 }, flag: "thomasKept84", r: "His application is refused, because he is a ‘bearer of state secrets’. In May Thomas loses his job at the test bay as well. He doesn't send you a single word about it." },
       wait: { e: { c: -2 }, flag: "thomasWait84", r: "In the end nobody asks you for your opinion. His application lies in a drawer at the district council, and Thomas waits. He becomes very good at waiting." },
     },
@@ -193,6 +196,7 @@ export const TALKS3 = {
       open: {
         lines: [
           { who: "nar", t: "You are at your brother's flat in Lychener Straße 40. Half of his kitchen is packed in boxes, and he has labelled them in his neat capitals." },
+          { who: "nar", t: "It is Saturday, so you have brought your son Jens. He is eight, and he is sitting on a box marked DRAWINGS, swinging his legs." },
           { who: "thomas", t: "Four families on these stairs have left for the West since February. I counted the empty flats, and then I filled in the form as well." },
           { who: "thomas", t: "I've handed in an application to leave the country. They wanted to know my reason, and I left that line empty." },
           { who: "thomas", t: "The clerk told me that it was the most honest application she had read all week." },
@@ -203,6 +207,8 @@ export const TALKS3 = {
           { who: "nar", t: "He takes half of a torn letter out of the dresser and puts it in front of you. You have the other half at home.", if: F("thomasLeave") },
           { who: "thomas", t: "You told me to go in 1976, and I said no. Since then I've worked it out again, and I get a different answer.", if: F("thomasLeave") },
           { who: "thomas", t: "They're going to ask you what you think about it. They always ask the brother." },
+          { who: "jens", t: "Vati, what does ‘leave the country’ mean? Is Onkel Thomas going on holiday, or is it for always?" },
+          { who: "thomas", t: "Your father knows the answer to that better than I do, Jens. Let him tell you.", tone: "calm" },
         ],
         clock: 16, silent: "sum",
         opts: [
@@ -233,25 +239,30 @@ export const TALKS3 = {
       help: {
         lines: [
           { who: "thomas", t: "So you'll put in a word for me. I suppose that will go into my file as well. But thank you." },
-          { who: "nar", t: "Eleven days later you are standing in the glass hall at Friedrichstraße station, where people say goodbye. You may go with him as far as the doors." },
+          { who: "jens", t: "Then can I have the drawing board, Onkel Thomas? You can't take it with you, can you?" },
+          { who: "nar", t: "Your word for a man who knows state secrets will go into your own file as well. Somebody like Fuchs will read it one day." },
+          { who: "nar", t: "Some weeks later you are standing in the glass hall at Friedrichstraße station, where people say goodbye. You may go with him as far as the doors." },
           { who: "thomas", t: "Now I'll tell you. That night at number nine, somebody was standing in a doorway across the street from your window." },
           { who: "thomas", t: "He or she had a camera and didn't use a flash. For twenty-two years I've thought that it was one of your own people.",
             note: { k: "n84camera", txt: "March 1984: Thomas, at Friedrichstraße: that night someone with a camera stood in a doorway across from your window. No flash." },
             nr9: { p: "thomas", k: "camera", t: "1984. ‘Somebody across from your window, with a camera. I thought it was one of yours.’" } },
-          { who: "thomas", t: "Was it? No, don't answer that. Goodbye, Herr Leutnant." },
+          { who: "thomas", t: "Was it? No, don't answer that. Goodbye, Herr {R}." },
         ], end: "help",
       },
       stop: {
         lines: [
           { who: "thomas", t: "Of course you can't. You'll make sure that I stay here. You've always been good at making sure of things." },
           { who: "nar", t: "He puts the form back in the drawer. While he does it, he doesn't look at you." },
-          { who: "thomas", t: "Go home, Herr Leutnant. There was something I wanted to tell you at the station, but now I'll tell it to somebody else.", tone: "cut",
+          { who: "jens", t: "Why aren't you allowed to go, Onkel Thomas? Did you do something wrong?" },
+          { who: "thomas", t: "No, Jens. Your father has a job that makes him say no to people. Ask him about it when you're older." },
+          { who: "thomas", t: "Go home, Herr {R}. There was something I wanted to tell you at the station, but now I'll tell it to somebody else.", tone: "cut",
             nr9: { p: "thomas", k: "exit", t: "1984. You stopped his application. He kept the station story to himself." } },
         ], end: "keep",
       },
       wait: {
         lines: [
           { who: "thomas", t: "Yes, I'm sure you mean it kindly. You've always been very kind to me, from a distance." },
+          { who: "jens", t: "Vati, why won't you help Onkel Thomas? You always say that your office can sort out anything." },
           { who: "thomas", t: "Then I'll tell you one thing now, because you won't be at the station. It's about that night in 1962." },
           { who: "thomas", t: "Somebody was standing across the street from your window with a camera. The rest of that story is for people who come to the station.",
             note: { k: "n84camera", txt: "March 1984: Thomas: that night someone with a camera stood across from your window. He keeps the rest." },

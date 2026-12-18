@@ -726,7 +726,7 @@ export const QEV = {
       { key: "pin", t: "Give her the pin", d: "The official story, with a photograph.", e: { g: 4, c: -4 }, fx: S => { tw(S).kidEnd = "pin"; }, r: "A pin, and a photograph of the two of you in the district supplement of the paper. She keeps the cutting for thirteen years." },
       { key: "none", t: "Be unavailable", d: "‘The comrade is in a meeting.’", e: { g: -1 }, fx: S => { tw(S).kidEnd = "none"; }, r: "She waits in the corridor for forty minutes in her blue shirt, then goes home with the certificate rolled up very tight." },
     ] },
-  u5b: { id: "u5b", via: "gezin", person: "pohl", talk: "pohl77", title: "Eingaben", who: "Erich Pohl, your neighbour", scene: { ix: "op", op: { room: "flat", figs: [{ fig: "fig_burger", at: [0.5, -1.0], ry: -0.3 }] } }, text: "", choices: [] },
+  u5b: { id: "u5b", via: "gezin", person: "pohl", talk: "pohl77", title: "Eingaben", who: "Erich Pohl, your neighbour", scene: { ix: "op", op: { room: "flat", figs: [{ fig: "fig_burger", at: [0.5, -1.0], ry: -0.3 }, { fig: "fig_burger", kid: true, at: [-0.2, -1.1], ry: 0.3 }] } }, text: "", choices: [] },
   u6box: { id: "u6box", talk: "box77", via: "dossier", title: "Abteilung XII", who: "Major Kessler",
     text: "Kessler is packing the grey folder into an archive box. ‘Fifteen years is enough for a drawer. Abteilung XII can have it.’ In the corridor a young man waiting for an interview holds the door for you, and reads the label upside down.",
     choices: [

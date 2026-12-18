@@ -65,7 +65,7 @@ Details van de oude fases staan in de git-geschiedenis van dit bestand (commit `
 - [x] D2c · Akte III (LIVE 16 dec)
 - [x] U1 · bovenbalk, strook zonder spoilers, pop-ups, de Muur per beurt, `line61` (LIVE 16 dec)
 - [ ] D2d · 1992 en de vaste Treff-teksten
-- [ ] D3 · spanningsronde: elk hoofdgesprek krijgt een inzet en een keuze die pijn doet (begin: `midnight61`, `gerd62`, `times62`, `tenth76`, `exit84`)
+- [x] D3 · spanningsronde (18 dec, `fase-D3`): elk hoofdgesprek krijgt een inzet en een keuze die pijn doet (begin: `midnight61`, `gerd62`, `times62`, `tenth76`, `exit84`)
 
 ## Volgorde (besluit 8 dec, de logische route)
 Regels: (1) eerst afmaken wat half af is, (2) eerst structuur, dan de inhoud die erop rust, (3) uiterlijk en balans pas als er niets meer verschuift. `main` blijft altijd speelbaar.

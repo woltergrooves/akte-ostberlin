@@ -377,6 +377,18 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Redacteur + historicus verwerkt, bronnen in `BRONNEN.md` (repo).
 - Test: `ALL=1 node tools/bot/alex.mjs 1961-sep 1976-jul 1986-sep 1989-nov4 1992-mei` (*ALEX OK*, elke keuze). Ook `res.mjs` CH=2, `guide.mjs 8 1`, bot Akte I (2 beurten) en III (1 beurt): geen fouten. Niet getest: snelheid op een echte iPhone; bot Akte II.
 
+## D3 · spanningsronde gesprekken (18 dec, branch `fase-D3` = `fase-D2` + D3, NIET in `main`, wacht op akkoord Sam)
+- Vijf hoofdgesprekken kregen een derde die meekijkt en eindkeuzes die iets kosten (structuur, eindes en vlaggen gelijk; alleen nieuwe knopen ervóór):
+  - `midnight61`: Pohl doet beneden zijn deur open en vraagt wie de man met de rugzak is; Thomas wacht op de trap op je antwoord. Nieuwe knopen `named` (vlag `pohlSaw61`, nr9 `pohl61`), `denied` (`pohlLie61`), `phone` (Pohl hoort je draaien → `rep`), `pohlSilent`. Notitie `n61pohlstairs`. `stay` kost nu iets („I'll tell her that you kept me“). Pohl noteert in zijn eigen boekje, niet in het Hausbuch (historicus).
+  - `gerd62`: Katrin typt de gastenlijst aan dezelfde tafel: „favour or a trade?“; reactieknopen `signK`/`lawK`/`giK`. Box negen = „the person who confirms the hardship“ (geen borg in de wet).
+  - `times62`: Thomas wil de tijden in jouw handschrift op een vloeitje; Katrin staat in de slaapkamerdeur („it was written at my kitchen table“). Valse tijden geven geen band +1 meer.
+  - `tenth76`: het kind komt terug voor de handschoenen en luistert in de gang (`back`, `offK`, `dealK`, `truthK`); openingsregel zegt wat het kind wil ({D}).
+  - `exit84`: Jens (8) zit op de dozen en vraagt wat „leave the country“ betekent; `Herr {R}` i.p.v. „Herr Leutnant“; „Some weeks later“ i.p.v. elf dagen.
+- Dramaturg + redacteur + historicus (sonnet) verwerkt. Bronnen: Wehrpflichtgesetz 24-1-1962 (chronik-der-mauer.de), DDR Museum over het Hausbuch, bpb over gevolgen Ausreiseantrag.
+- `tools/bot/b1.mjs` kent nu story-kaartjes: `IDS=1961-sepb@0` (beurtsleutel@index).
+- Test: `CH=1 IDS=1961-sepb@0,t4,t5 QID=t4:t4:0,t5:t5:3`, `CH=2 IDS=u3thomas QID=u3thomas:u3:2 PRE='__akg.S.flags.folderCopy=1'`, `CH=3 IDS=v2a QID=v2a:v2a:0`, elk pad 0/1/2: geen fouten.
+- Open: op de schermafdruk van `v2a` is Jens (kind-figuur in `scene.op.figs`) niet te zien; nakijken. Volgende D3-ronde kan `report62`, `turbine76`, `door89` doen.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
@@ -384,5 +396,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 3. B1 + B2 + B3 + B3b + B4 **LIVE** (10 dec): de hoofdlijn is van 1961 tot 1992 speelbaar. B5 · zijmissies als gesprekken: **B5a + B5b LIVE**, **B5c + B5d LIVE**. B5 klaar.
 4. **X2 · IM-netwerk**: opzet + besluiten klaar (`X2-OPZET.md`, projectkopie `claude/akte-x2-opzet.md`). **X2a–c LIVE** (13 dec). **X2d LIVE** (13 dec, `main` 20be32e). X2 klaar.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
-5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a LIVE** (15 dec). **W1b LIVE** (15 dec). **W1c LIVE** (16 dec). **X4a + X4b LIVE** (16 dec). D2a–c + U1 + U2 **LIVE**. D2d klaar op `fase-D2` (wacht op akkoord). **VOLGENDE: D3** (spanningsronde gesprekken), daarna X4c (Friedrichshain) en X4d (Pankow tot Bornholmer Straße).
+5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a LIVE** (15 dec). **W1b LIVE** (15 dec). **W1c LIVE** (16 dec). **X4a + X4b LIVE** (16 dec). D2a–c + U1 + U2 **LIVE**. D2d klaar op `fase-D2`, **D3 klaar op `fase-D3`** (beide wachten op akkoord). **VOLGENDE: D2d + D3 live zetten**, daarna X4c (Friedrichshain) en X4d (Pankow tot Bornholmer Straße).
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
