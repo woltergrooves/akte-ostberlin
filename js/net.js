@@ -23,9 +23,9 @@ import { bindCtl, checkSweep, confrontNodes, ctlRows, exHTML, noteAssign, offNod
 // ---------- plekken ----------
 // KW = konspirative Wohnung. Een bank in het park en een café zijn minder veilig (risico per Treff).
 const PLACE = {
-  linde: { n: "KW „Linde“", at: "Lychener Straße 40, third floor left", risk: 1, nar: "The flat smells of floor polish and nobody. Two cups on the table, one of them clean." },
-  bench: { n: "The bench", at: "Kollwitzplatz, the east side", risk: 3, nar: "A bench, a newspaper, two people who do not know each other. Pigeons. A pram goes past twice. Not the safest place; the Ministry prefers a flat." },
-  cafe: { n: "The café", at: "by the Hochbahn, Schönhauser Allee", risk: 4, nar: "A table at the back. The waitress brings two coffees and does not come again. Above you, a train. Anyone could be at the next table." },
+  linde: { n: "KW „Linde“", at: "Lychener Straße 40, third floor left", risk: 1, nar: "The safe flat smells of floor polish and of nobody living here. On the table stand two cups, and only one of them is clean." },
+  bench: { n: "The bench", at: "Kollwitzplatz, the east side", risk: 3, nar: "A bench on Kollwitzplatz, a newspaper, and two people who pretend not to know each other. A pram goes past twice. The Ministry prefers a flat for this." },
+  cafe: { n: "The café", at: "by the Hochbahn, Schönhauser Allee", risk: 4, nar: "You take a table at the back of the café. The waitress brings two coffees and does not come back. Overhead a train rumbles past, and anyone could be sitting at the next table." },
 };
 const placeOf = k => PLACE[k] || PLACE.linde;
 // X2b: wat een IM wil, per tijdvak (de Intershop bestaat pas vanaf 1962)
@@ -154,16 +154,16 @@ function treffGo(tr) {
 
 // openingszinnen per motief (twee per motief, gekozen per IM); geen tijdvak-gebonden details
 const GREET = {
-  dm: [() => turn().ch === 1 ? "‘My daughter wants real jeans. From over there. You can't buy those with our money.’" : "‘My daughter wants jeans from the Intershop. The real ones. You can't buy those with our money.’", "‘I counted again last night. Still short. In real money, I mean. Not ours.’"],
-  kaffee: ["‘My sister-in-law gets coffee from Hamburg. She makes a point of drinking it when I visit.’", "‘You can smell it on some people. The ones with relatives over there. I never thought I'd envy a smell.’"],
-  flat: ["‘We are four in two rooms. The boy sleeps in the hall. He's fourteen. He's longer than the hall.’", "‘The housing office says eleven years. I said I'd be dead by then. They said then it would go faster.’"],
-  study: ["‘Her marks are good. Her marks for social activity are not. She doesn't sing loudly enough at the flag.’", "‘He wants to study medicine. They told me medicine wants the son of a worker.’"],
-  silence: ["‘You still have it, I suppose. That paper. In a drawer somewhere.’", "‘I've done everything you asked. I'd like to know when it stops being enough.’"],
+  dm: [() => turn().ch === 1 ? "‘My daughter wants real jeans from over there, in the West. You can't buy those with our money.’" : "‘My daughter wants real jeans from the Intershop. You can't buy those with our money, only with Westgeld.’", "‘I counted my savings again last night, and I'm still short. In real money, I mean, not ours.’"],
+  kaffee: ["‘My sister-in-law gets real coffee sent from Hamburg. She makes a point of drinking it whenever I visit.’", "‘You can smell the coffee on people with relatives in the West. I never thought I'd envy a smell.’"],
+  flat: ["‘There are four of us in two rooms. My son sleeps in the hall, and at fourteen he's longer than the hall is.’", "‘The housing office says the wait is eleven years. I said I'd be dead by then. They said then it would go faster.’"],
+  study: ["‘My daughter's marks are good, but not her marks for social activity. She doesn't sing loudly enough at the flag ceremony.’", "‘My son wants to study medicine. At the school they told me medicine wants the son of a worker.’"],
+  silence: ["‘You still have that paper I signed, I suppose. It's in a drawer somewhere, isn't it.’", "‘I've done everything you asked of me. I'd like to know when it will finally be enough.’"],
 };
 const BYE = {
-  hi: ["‘Same time in a fortnight? Or whenever you say.’", "‘Thank you. I mean it.’"],
-  mid: ["‘I'll go first. Count to a hundred.’", "‘Not the same tram. I know.’"],
-  lo: ["‘Is that all? Then I'll go.’", "‘You'll call me. You always do.’"],
+  hi: ["‘Same time in a fortnight, then? Or whenever you say, of course.’", "‘Thank you for today. I really do mean that.’"],
+  mid: ["‘I'll leave first. You count to a hundred before you follow.’", "‘We don't take the same tram home. I know, I know.’"],
+  lo: ["‘Is that all for today? Then I'll be going.’", "‘You'll call me when you need me. You always do.’"],
 };
 
 function runTreff(tr, im) {
@@ -194,7 +194,7 @@ function runTreff(tr, im) {
   // cross-check: vooraf uitrekenen wat er klopt (het toepassen gebeurt pas bij de keuze)
   const chk = claims.map(([q, t]) => [q, t, q.traits.includes(t)]);
   const chkLines = chk.slice(0, 3).map(([q, t, ok]) => ({ who: "nar", t: ok ? `✓ ${q.name}: ${trLabel(t)}. It holds.` : `✗ ${q.name}: ‘${trLabel(t)}’. Nobody else has heard of it.` }));
-  if (im.doubleAgent) chkLines.push({ who: "nar", t: "And the way the answers come: too quick, too smooth. As if rehearsed for someone else as well." });
+  if (im.doubleAgent) chkLines.push({ who: "nar", t: "And the answers come too quickly and too smoothly, as if they had been rehearsed for someone else as well." });
   const checkFx = () => { chk.forEach(([q, t, ok]) => { if (ok) q.known[t] = { s: "zeker" }; else { delete q.known[t]; im.lies = (im.lies || 0) + 1; } }); if (im.doubleAgent && R() < 0.6) im.known.dubbel = { s: "zeker" }; discoverLinks(); };
 
   // opdracht: op wie? (buren of collega's die je nog niet kent)
@@ -205,20 +205,20 @@ function runTreff(tr, im) {
     cast: { im: { n: `${im.name} · ${label(im)}`, fig: figOf(im) } },
     start: "open",
     nodes: {
-      open: { lines: [{ who: "nar", t: pl.nar }, ...(seen ? [{ who: "nar", t: seen }] : []), ...(worry ? [{ who: "im", t: worry }] : []), ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: castGreet(im) ? `‘${castGreet(im)}’` : (g => typeof g === "function" ? g() : g)((GREET[im.need] || GREET.silence)[ix]) }], go: "rep" },
-      rep: { lines: [rep ? { who: "im", t: rep.line } : { who: "im", t: "‘Nothing. People are careful at the moment. Or they're careful around me.’" }, ...(im.doubleAgent ? [{ who: "nar", t: `${N} answers before you have finished asking.` }] : [])], opts: opts.map(o => ({ t: o.t, v: o.v, go: o.go, e: o.e, fx: o.fx })) },
-      r_pay: n(0, [{ who: "im", t: "‘Thank you.’" }, { who: "nar", t: `${N} puts it away without looking at it. It sounds sincere.` }]),
-      r_promise: n(0, [{ who: "im", t: "‘You can do that? Really?’" }, { who: "nar", t: "Now you will have to. Somebody in the housing section at the Rat des Stadtbezirks owes Kessler a favour. Kessler will want to know why." }]),
-      r_silence: n(0, [{ who: "im", t: "‘Where it is. Yes.’" }, { who: "nar", t: `${N} hears the threat in it as well. That is what it was for.` }]),
-      r_buck: n(0, [{ who: "im", t: "‘My children have never seen one of these.’" }, { who: "nar", t: "Into the string bag, under the newspaper." }]),
-      r_press: n(0, [{ who: "you", t: "‘It would be a pity. For your file, I mean. Files are long. They outlive people.’" }, { who: "im", t: "‘I'll bring more. I promise. Next time, more.’", tone: "shake" }]),
-      r_probe: n(0, [{ who: "you", t: "‘Which day? Which time? Who else was there?’" }, { who: "nar", t: im.doubleAgent && !im.known.dubbel ? "The dates don't fit. You push, and it comes out: they have been talking to the other side as well." : `${N} answers every question. The details hold, or at least they hold together.` }]),
-      r_probe_no: n(0, [{ who: "you", t: "‘Which day? Which time? Who else was there?’" }, { who: "im", t: "‘Do you not trust me? After all this?’" }, { who: "nar", t: `${N} looks at the clock. Loyalty does not like questions.` }]),
-      r_win: n(0, [{ who: "nar", t: `You talk about the children, the Black Sea, the Republic in twenty years. ${N} leaves smiling.` }]),
+      open: { lines: [{ who: "nar", t: pl.nar }, ...(seen ? [{ who: "nar", t: seen }] : []), ...(worry ? [{ who: "im", t: worry }] : []), ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes for you. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: castGreet(im) ? `‘${castGreet(im)}’` : (g => typeof g === "function" ? g() : g)((GREET[im.need] || GREET.silence)[ix]) }], go: "rep" },
+      rep: { lines: [rep ? { who: "im", t: rep.line } : { who: "im", t: "‘I've got nothing for you this time. People are careful at the moment, or they're careful around me.’" }, ...(im.doubleAgent ? [{ who: "nar", t: `${N} answers before you have even finished asking the question.` }] : [])], opts: opts.map(o => ({ t: o.t, v: o.v, go: o.go, e: o.e, fx: o.fx })) },
+      r_pay: n(0, [{ who: "im", t: "‘Thank you. Thank you very much.’" }, { who: "nar", t: `${N} puts it away without looking at it. The thanks sound sincere.` }]),
+      r_promise: n(0, [{ who: "im", t: "‘You can really do that for us? Really?’" }, { who: "nar", t: "Now you will have to keep your word. Somebody in the housing section at the Rat des Stadtbezirks owes Kessler a favour. Kessler will want to know why." }]),
+      r_silence: n(0, [{ who: "im", t: "‘Where it is. Yes, I understand.’" }, { who: "nar", t: `${N} hears the threat in your promise as well. That is what it was there for.` }]),
+      r_buck: n(0, [{ who: "im", t: "‘My children have never seen one of these in their lives.’" }, { who: "nar", t: `${N} puts it into the string bag, under the newspaper.` }]),
+      r_press: n(0, [{ who: "you", t: "‘It would be a pity for your file, I mean. Files are long, and they outlive people.’" }, { who: "im", t: "‘I'll bring you more next time. I promise. Much more.’", tone: "shake" }]),
+      r_probe: n(0, [{ who: "you", t: "‘Which day was that, and what time? Who else was there?’" }, { who: "nar", t: im.doubleAgent && !im.known.dubbel ? "The dates don't fit. You push, and it comes out: they have been talking to the other side as well." : `${N} answers every question. The details hold, or at least they hold together.` }]),
+      r_probe_no: n(0, [{ who: "you", t: "‘Which day was that, and what time? Who else was there?’" }, { who: "im", t: "‘Don't you trust me? After everything I've done for you?’" }, { who: "nar", t: `${N} looks at the clock on the wall. Loyalty does not like being questioned.` }]),
+      r_win: n(0, [{ who: "nar", t: `You talk about the children, a holiday on the Black Sea, and the Republic in twenty years. ${N} leaves smiling.` }]),
       r_win_no: n(0, [{ who: "nar", t: `${N} nods politely at the future. It is obvious that ${im.sex === "f" ? "she" : "he"} doesn't believe a word of it.` }]),
       r_check: n(0, [{ who: "nar", t: "You lay the reports next to what the bugs and the other sources say." }, ...chkLines]),
-      r_rec: n(0, [{ who: "nar", t: "The recorder in the bag hums. The neighbours, money, a cousin in the Party. All on tape now. The signed pledge in the safe should be leverage enough. This is Kessler's habit, not the Ministry's. You have picked it up." }]),
-      task: { lines: [{ who: "nar", t: `Before ${N} goes: who next?` }], opts: [
+      r_rec: n(0, [{ who: "nar", t: "The recorder in your bag hums quietly. The neighbours, the money, a cousin in the Party: it is all on tape now. The signed pledge in the safe should be leverage enough. Taping a source is Kessler's habit, not the Ministry's, and you have picked it up." }]),
+      task: { lines: [{ who: "nar", t: `Before ${N} leaves, you decide who to watch next.` }], opts: [
         ...targets.map(q => ({ t: `Keep an eye on ${q.name}`, v: "melden", go: "bye", fx: () => { im.assign = q.id; noteAssign(im, q); } })),
         { t: "‘Keep your ears open.’", go: "bye" },
         offOpt,

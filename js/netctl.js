@@ -43,8 +43,8 @@ function seenRoll(tr, im) {
 }
 // het IM merkt het zelf (opening van de Treff)
 const WORRY = [
-  "‘Somebody asked me where I go on Thursday evenings. A neighbour. Just asking, she said.’",
-  "‘Frau Kaminski has stopped saying good morning. Twenty years she's said good morning.’",
+  "‘A neighbour asked me where I go on Thursday evenings. She was just asking, she said.’",
+  "‘Frau Kaminski has stopped saying good morning to me. For twenty years she said good morning.’",
 ];
 const riskLine = im => (im.risk || 0) >= 45 ? WORRY[(im.id.charCodeAt(1) || 0) % 2] : null;
 
@@ -205,20 +205,20 @@ function confrontNodes(im) {
   return {
     opt: { t: "‘We know who else you talk to.’", v: "drohen", go: "conf" },
     nodes: {
-      conf: { lines: [{ who: "you", t: "‘We know who else you talk to.’" }, { who: "nar", t: `${N} puts both hands flat on the table, as if it might move.` }, { who: "im", t: "‘It was once. Twice. They found me, not the other way round.’", tone: "shake" }], opts: [
+      conf: { lines: [{ who: "you", t: "‘We know who else you talk to.’" }, { who: "nar", t: `${N} puts both hands flat on the table, as if it might move away.` }, { who: "im", t: "‘It was once, maybe twice. They found me, not the other way round.’", tone: "shake" }], opts: [
         { t: "‘Then you'll tell them what I tell you.’", d: "Turn them", go: "c_turn", fx: () => { im.turned = true; im.doubleAgent = false; im.honesty = Math.max(im.honesty || 50, 55); im.fear = Math.min(100, (im.fear || 0) + 30); im.risk = clamp((im.risk || 0) + 5); addLog(im, "Turned: now carries what you give them"); } },
         { t: "‘We're finished, you and I.’", d: "Switch them off", v: "schweigen", go: "c_off" },
         { t: "‘There are two men waiting downstairs.’", d: "Hand them over", v: "melden", go: "c_hand" },
       ] },
-      c_turn: { lines: [{ who: "nar", t: `From now on, what ${N} carries across is what you write. Kessler likes it. More paper. More meetings. Nobody asks which pocket the paper ends up in.` }], go: "task" },
-      c_off: { lines: [{ who: "im", t: "‘That's all? You'll just… let me go?’" }, { who: "nar", t: "Nobody lets anybody go. The file stays where it is." }], end: "off" },
-      c_hand: { lines: [{ who: "nar", t: `${N} looks at the door, then at you. Does not run. Hardly anybody does.` }], end: "hand" },
+      c_turn: { lines: [{ who: "nar", t: `From now on, what ${N} carries to the other side is what you write. Kessler likes it: more paper, more meetings. Nobody asks which pocket the paper ends up in.` }], go: "task" },
+      c_off: { lines: [{ who: "im", t: "‘Is that all? You'll just… let me go?’" }, { who: "nar", t: "Nobody here ever lets anybody go. The file stays exactly where it is." }], end: "off" },
+      c_hand: { lines: [{ who: "nar", t: `${N} looks at the door, then at you, and does not run. Hardly anybody does.` }], end: "hand" },
     },
   };
 }
 // het gewone afscheid als optie in de opdracht-knoop
 const offOpt = { t: "‘This is our last meeting.’", v: "schweigen", go: "end_off" };
-const offNode = im => ({ lines: [{ who: "you", t: "‘This is our last meeting.’" }, { who: "im", t: (im.loyal || 0) >= 50 ? "‘Was it something I said? Or didn't say?’" : "‘Good.’" }, { who: "nar", t: (im.loyal || 0) >= 50 ? "You tell them nothing. That is the rule." : `${im.fn} stands up before you do, for the first time.` }], end: "off" });
+const offNode = im => ({ lines: [{ who: "you", t: "‘This is our last meeting.’" }, { who: "im", t: (im.loyal || 0) >= 50 ? "‘Was it something I said? Or something I didn't say?’" : "‘Good. I won't miss it.’" }, { who: "nar", t: (im.loyal || 0) >= 50 ? "You don't tell them why. That is the rule." : `${im.fn} stands up before you do, for the first time.` }], end: "off" });
 
 // einde van een Treff-gesprek met een andere uitkomst dan het Treffbericht
 function treffEnd(key, tr, im) {

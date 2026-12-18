@@ -128,18 +128,18 @@ function akResult(v, p, k) {
   const unknown = p.traits.filter(t => TRAITS[t] && !TRAITS[t].tw && !(p.known[t] && p.known[t].s === "zeker"));
   const reveal = list => { const t = list[0]; if (t) { p.known[t] = { s: "zeker" }; addLog(p, "Vorlauf: " + trLabel(t)); } return t; };
   if (k === "xii") {
-    if (p.secretIM || p.role === "mole" || p.haxx) { stop = true; txt = `The card comes back the same afternoon with a red tab. ‘Registered with another service unit. Clear it with them first.’ You ring. Nobody rings back. Someone else got there first.`; }
+    if (p.secretIM || p.role === "mole" || p.haxx) { stop = true; txt = `The index card comes back from Abteilung XII the same afternoon, with a red tab: ‘Registered with another service unit. Clear it with them first.’ You ring them, and nobody rings back. Someone else got there before you.`; }
     else { v.fit = (v.fit || 0) + 1; txt = `The card comes back two days later. Not registered with any service unit. No objection. The card is thin, and clean.`; }
   }
   if (k === "abv") {
     const t = reveal(unknown.filter(t => !TRAITS[t].lev)) || reveal(unknown);
     const he = p.sex === "f" ? "she" : "he";
-    const att = p.dis >= 30 ? `‘Says what ${he} thinks. Too often.’` : p.dis >= 12 ? "‘Grumbles, like everyone. Goes to the May Day march.’" : "‘No trouble. Hangs the flag out on the right days.’";
+    const att = p.dis >= 30 ? `‘Says what ${he} thinks, and says it too often.’` : p.dis >= 12 ? "‘Grumbles like everyone else, but still goes to the May Day march.’" : "‘Never any trouble. Hangs the flag out on all the right days.’";
     txt = `The ABV takes his time over the Hausbuch, licking his thumb. ${att}${t ? `\n\nAnd, lowering his voice: ${lc(trLabel(t))}.` : "\n\nNothing else. He seems disappointed about that himself."}`;
     if (p.dis < 20) v.fit = (v.fit || 0) + 1;
   }
   if (k === "kader") {
-    const hon = p.honesty >= 60 ? "Reliable, punctual, no complaints. One commendation, framed." : p.honesty >= 35 ? "Average. Sick leave slightly above average, also in the file." : `A warning some years back, since withdrawn. ‘Not always where ${p.sex === "f" ? "she says she" : "he says he"} is.’`;
+    const hon = p.honesty >= 60 ? "Reliable and punctual, with no complaints on file. One commendation, which hangs framed at home." : p.honesty >= 35 ? "An average worker. Sick leave slightly above average, and that is in the file as well." : `A warning some years back, since withdrawn. ‘Not always where ${p.sex === "f" ? "she says she" : "he says he"} is.’`;
     v.hon = p.honesty >= 60 ? "hi" : p.honesty >= 35 ? "mid" : "lo";
     txt = `A brown folder, tied with string. Born, schooled, trained, employed. ${hon}\n\nUnder Gesellschaftliche Tätigkeit: ${p.dis >= 20 ? "very little." : "the union, the German-Soviet Friendship Society, the house committee."}`;
     if (p.honesty >= 50) v.fit = (v.fit || 0) + 1;
@@ -178,36 +178,36 @@ function kontakt(v, p) {
   // vooraf gerold: argwaan bij de vraag „waarom eigenlijk?“
   const cLie = pc(55 + sk("verh") * 8 - p.dis / 2 + (v.hon === "lo" ? 10 : 0)), lieOk = R() * 100 < cLie;
   const OPEN = {
-    housing: [{ who: "nar", t: "A borrowed room at the Rat des Stadtbezirks. A rubber plant, a calendar from the Konsum, a form you do not need." }, { who: "c", t: hostile ? "‘If it's about the rent, I've paid it. I have the slips.’" : "‘Is it about the flat? We've been on the list since… well. You'll know.’" }],
-    police: [{ who: "nar", t: "An office with a portrait on the wall and a typewriter nobody uses. You borrowed the room and the manner." }, { who: "c", t: hostile ? "‘I didn't see anything. I never see anything.’" : "‘A break-in? In our building? Nobody tells you anything.’" }],
-    open: [{ who: "nar", t: `${N}'s kitchen. You show the card for a second. It is enough.` }, { who: "c", t: "‘Oh.’", tone: "whisper" }, { who: "c", t: warm0 ? `‘Sit down, then. Coffee? It's only ${era("Muckefuck", "the cheap one", "the cheap one")}.’` : "‘Have I done something?’" }],
+    housing: [{ who: "nar", t: "A borrowed room at the Rat des Stadtbezirks, with a rubber plant, a calendar from the Konsum and a form you will not need." }, { who: "c", t: hostile ? "‘If this is about the rent, I've paid it. I've kept all the slips.’" : "‘Is it about the flat? We've been on the waiting list since… well. You'll know better than I do.’" }],
+    police: [{ who: "nar", t: "A police office with a portrait on the wall and a typewriter nobody uses. You have borrowed the room, and the manner that goes with it." }, { who: "c", t: hostile ? "‘I didn't see anything that night. I never see anything, in fact.’" : "‘A break-in, in our building? Nobody ever tells you anything round here.’" }],
+    open: [{ who: "nar", t: `You sit in ${N}'s kitchen and show your Ministry card for a second. A second is enough.` }, { who: "c", t: "‘Oh.’", tone: "whisper" }, { who: "c", t: warm0 ? `‘Sit down, then. Coffee? It's only ${era("Muckefuck", "the cheap one", "the cheap one")}.’` : "‘Have I done something wrong?’" }],
   };
   const T = {
     cast: { c: { n: p.name, fig: figOf(p) } },
     start: "open",
     nodes: {
       open: { lines: OPEN[lg], go: "q1" },
-      q1: { lines: [{ who: "nar", t: `${N} waits for the question.` }], opts: [
+      q1: { lines: [{ who: "nar", t: `${N} waits for you to ask your question.` }], opts: [
         { t: "‘Tell me about the building. Who lives where.’", v: "nachfragen", go: "house" },
         { t: "Say nothing. Let the silence work.", v: "schweigen", go: "quiet" },
         { t: "‘How are things at work?’", go: "work" },
         { t: `Mention, in passing, what you know`, v: "drohen", if: () => !!lev, go: "hint" },
       ] },
-      house: { lines: [{ who: "c", t: hostile ? "‘Neighbours. Some are nice. Some are not. Like everywhere.’" : "‘Upstairs argue. Ground floor has visitors at all hours. Next door gets parcels.’" }, { who: "nar", t: hostile ? "Nothing you could write down. That is also an answer." : `${N} enjoyed that more than ${she} would admit.` }], go: "why", fx: () => { if (!hostile) v.warm += 1; } },
-      quiet: { lines: [{ who: "nar", t: "You say nothing. The clock on the wall says it for you." }, { who: "c", t: p.fear >= 30 || warm0 ? "‘…I mean, if there's something I can help with. Of course.’" : "‘Is that all? Can I go?’" }], go: "why", fx: () => { v.warm += p.fear >= 30 || warm0 ? 1 : -1; } },
-      work: { lines: [{ who: "c", t: p.work ? "‘Work is work. The norm went up again. The machines didn't.’" : "‘I'm at home. My pension does the work.’" }, { who: "nar", t: "Something human in the voice. A small door, slightly open." }], go: "why", fx: () => { v.warm += 1; } },
-      hint: { lines: [{ who: "you", t: "‘One hears things. About everyone. Not that it matters today.’" }, { who: "c", t: "‘What things?’", tone: "shake" }, { who: "nar", t: `${N} goes pale and then very polite. Fear is a start. It is not trust.` }], go: "why", fx: () => { p.fear = (p.fear || 0) + 15; v.warm -= 1; v.pressed = 1; } },
-      why: { lines: [{ who: "c", t: lg === "open" ? "‘Why me? There are people in this building who'd love to talk to you.’" : lg === "police" ? "‘Forgive me. The police usually come in twos.’" : "‘Forgive me. The Rat usually writes first.’" }], opts: [
+      house: { lines: [{ who: "c", t: hostile ? "‘The neighbours? Some are nice and some are not, like everywhere else.’" : "‘The people upstairs argue. The ground floor has visitors at all hours. Next door gets parcels from the West.’" }, { who: "nar", t: hostile ? "There is nothing in that you could write down. That is also an answer." : `${N} enjoyed that more than ${she} would admit.` }], go: "why", fx: () => { if (!hostile) v.warm += 1; } },
+      quiet: { lines: [{ who: "nar", t: "You say nothing and let the clock on the wall do the talking." }, { who: "c", t: p.fear >= 30 || warm0 ? "‘…I mean, if there's something I can help with. Of course.’" : "‘Is that all? Can I go now?’" }], go: "why", fx: () => { v.warm += p.fear >= 30 || warm0 ? 1 : -1; } },
+      work: { lines: [{ who: "c", t: p.work ? "‘Work is work. The norm went up again, but the machines stayed the same.’" : "‘I'm at home these days. My pension does the work for me.’" }, { who: "nar", t: "There is something human in the voice now, like a small door left slightly open." }], go: "why", fx: () => { v.warm += 1; } },
+      hint: { lines: [{ who: "you", t: "‘One hears things about everyone, of course. Not that it matters today.’" }, { who: "c", t: "‘What things? What have you heard?’", tone: "shake" }, { who: "nar", t: `${N} goes pale, and then very polite. Fear is a start, but it is not trust.` }], go: "why", fx: () => { p.fear = (p.fear || 0) + 15; v.warm -= 1; v.pressed = 1; } },
+      why: { lines: [{ who: "c", t: lg === "open" ? "‘Why me? There are people in this building who'd love to talk to you.’" : lg === "police" ? "‘Forgive me, but the police usually come in twos.’" : "‘Forgive me, but the Rat usually writes to you first.’" }], opts: [
         lg === "open" ? { t: "‘Because you are honest. We need honest people.’", go: "honest", fx: () => { v.warm += p.dis < 20 ? 1 : 0; } }
           : { t: `Stick to the story · ${cLie}%`, v: "luegen", go: lieOk ? "lie_ok" : "lie_no" },
         ...(lg !== "open" ? [{ t: "Tell the truth: who you are", go: "truth" }] : []),
         { t: "‘That's enough for today. Thank you.’", go: "bye" },
       ] },
-      honest: { lines: [{ who: "c", t: "‘Honest. Yes. I suppose I am.’" }, { who: "nar", t: `${N} likes the word.` }], go: "bye" },
-      lie_ok: { lines: [{ who: "c", t: "‘Of course. You'll want to write that down.’" }, { who: "nar", t: "The pretext holds. You will have to drop it later." }], go: "bye" },
-      lie_no: { lines: [{ who: "c", t: lg === "police" ? "‘The police don't ask these questions.’" : "‘The Rat sends a letter. With a stamp.’" }, { who: "nar", t: `${N} has understood. And ${she} knows you know it.` }], go: "bye", fx: () => { v.spook += 1; } },
-      truth: { lines: [{ who: "you", t: "‘I am not from the Rat des Stadtbezirks.’" }, { who: "c", t: "‘No. I thought not.’", tone: "whisper" }, { who: "nar", t: "No pretext to drop later. The silence after it is the longest of the afternoon." }], go: "bye", fx: () => { v.legend = "open"; if (p.dis >= 20) v.spook += 1; } },
-      bye: { lines: [{ who: "c", t: v.spook ? "‘I'll be going, then.’" : "‘I'll see myself out. I know where the stairs are.’" }], end: "done" },
+      honest: { lines: [{ who: "c", t: "‘Honest. Yes, I suppose I am honest.’" }, { who: "nar", t: `${N} likes the sound of that word.` }], go: "bye" },
+      lie_ok: { lines: [{ who: "c", t: "‘Of course. You'll want to write that down.’" }, { who: "nar", t: "The pretext holds for now. Sooner or later you will have to drop it." }], go: "bye" },
+      lie_no: { lines: [{ who: "c", t: lg === "police" ? "‘The police don't ask questions like these.’" : "‘The Rat would have sent a letter, with a stamp on it.’" }, { who: "nar", t: `${N} has understood who you are, and ${she} knows that you know it.` }], go: "bye", fx: () => { v.spook += 1; } },
+      truth: { lines: [{ who: "you", t: "‘I am not from the Rat des Stadtbezirks.’" }, { who: "c", t: "‘No. I didn't think you were.’", tone: "whisper" }, { who: "nar", t: "Now there is no pretext left to drop. The silence afterwards is the longest of the afternoon." }], go: "bye", fx: () => { v.legend = "open"; if (p.dis >= 20) v.spook += 1; } },
+      bye: { lines: [{ who: "c", t: v.spook ? "‘I'll be going, then, if that's all.’" : "‘I'll see myself out. I know where the stairs are.’" }], end: "done" },
     },
   };
   // fx op knopen: toepassen bij het binnengaan via de opties die erheen gaan
@@ -226,9 +226,9 @@ function kontakt(v, p) {
 // ---------- stap 4: Werbung ----------
 // De hefboom kies je hier: een bekend geheim (druk), overtuiging, of wat ze willen (materieel).
 const LEV_OPEN = {
-  press: "‘It's a small thing. It would be a pity if it grew.’",
+  press: "‘It's only a small thing. It would be a pity if it grew.’",
   belief: "‘Someone has to know what is said in this street. Better someone decent.’",
-  need: "‘Things get arranged. It helps to be someone we know.’",
+  need: "‘Things get arranged in this country. It helps to be someone we know.’",
 };
 function werbung(v, p) {
   const N = p.fn, she = p.sex === "f" ? "she" : "he";
@@ -247,37 +247,37 @@ function werbung(v, p) {
   const out = { how: null, lev: null, pledge: "write", code: codes[0] };
   const yes = {
     press: [{ who: "c", t: "‘And if I say no?’", tone: "shake" }, { who: "you", t: "‘Nobody is forcing you. You are free to go. Everything stays as it is.’" }, { who: "nar", t: `${N} hears exactly what ‘as it is’ means. ${she[0].toUpperCase() + she.slice(1)} picks up the pen.` }],
-    belief: [{ who: "c", t: "‘I've always thought somebody ought to keep an eye on things. Somebody sensible.’" }, { who: "nar", t: "It is said as if it had been waiting for years to be said." }],
-    need: [{ who: "c", t: "‘You could really arrange that?’" }, { who: "you", t: "‘We arrange a great deal. Quietly.’" }, { who: "nar", t: `A small calculation behind the eyes.` }],
+    belief: [{ who: "c", t: "‘I've always thought somebody ought to keep an eye on things. Somebody sensible.’" }, { who: "nar", t: "It comes out as if it had been waiting for years to be said." }],
+    need: [{ who: "c", t: "‘You could really arrange that?’" }, { who: "you", t: "‘We arrange a great deal. Quietly.’" }, { who: "nar", t: `You can see a small calculation going on behind ${N}'s eyes.` }],
   };
   const no = {
-    press: [{ who: "c", t: "‘Then tell them. Tell everyone. I'm not signing anything.’", tone: "cut" }, { who: "nar", t: "Some people, pushed against a wall, turn round. You had not expected it of this one." }],
-    belief: [{ who: "c", t: "‘I keep my own eyes on my own things. That's enough for me.’" }, { who: "nar", t: "Polite, final, almost kind. The door is held open for you." }],
-    need: [{ who: "c", t: "‘So that's the price. No. Thank you.’" }, { who: "nar", t: `${N} looks at you as one looks at a man selling brushes at the door.` }],
+    press: [{ who: "c", t: "‘Then tell them. Tell everyone. I'm not signing anything.’", tone: "cut" }, { who: "nar", t: "Some people, pushed against a wall, turn round and push back. You had not expected it of this one." }],
+    belief: [{ who: "c", t: "‘I keep my own eyes on my own things. That's enough for me.’" }, { who: "nar", t: "It is polite, final and almost kind. Then the door is held open for you." }],
+    need: [{ who: "c", t: "‘So that's the price. No. Thank you.’" }, { who: "nar", t: `${N} looks at you the way one looks at a man selling brushes at the door.` }],
   };
   const T = {
     cast: { c: { n: p.name, fig: figOf(p) } },
     start: "open",
     nodes: {
       open: { lines: [
-        { who: "nar", t: "KW „Linde“. Two cups, a plate of biscuits from the Konsum, the curtains half drawn." },
-        { who: "c", t: v.legend === "open" ? "‘So. You again.’" : "‘This isn't the Rat des Stadtbezirks, is it.’" },
-        ...(v.legend !== "open" ? [{ who: "you", t: "‘No. The Ministry for State Security. Sit down. Nobody is in trouble.’" }] : []),
-        { who: "nar", t: v.warm >= 1 ? `${N} sits. Leans forward a little.` : v.spook ? `${N} sits on the edge of the chair, coat still on.` : `${N} sits. Hands in the lap.` },
+        { who: "nar", t: "The safe flat „Linde“. Two cups, a plate of biscuits from the Konsum, and the curtains half drawn." },
+        { who: "c", t: v.legend === "open" ? "‘So. You again.’" : "‘This isn't really the Rat des Stadtbezirks, is it.’" },
+        ...(v.legend !== "open" ? [{ who: "you", t: "‘No. This is the Ministry for State Security. Sit down, please. Nobody is in trouble.’" }] : []),
+        { who: "nar", t: v.warm >= 1 ? `${N} sits down and leans forward a little.` : v.spook ? `${N} sits on the edge of the chair, with the coat still on.` : `${N} sits down, hands folded in the lap.` },
       ], opts: ways.map((w, i) => ({ t: `${w.t} · ${w.c}%`, v: w.v, go: (w.ok ? "y_" : "n_") + w.k, fx: () => { out.how = w.k; out.lev = w.lev; out.ok = w.ok; }, say: LEV_OPEN[w.k] })) },
       ...Object.fromEntries(Object.keys(yes).map(k => ["y_" + k, { lines: yes[k], go: "code" }])),
       ...Object.fromEntries(Object.keys(no).map(k => ["n_" + k, { lines: no[k], end: "refused" }])),
-      code: { lines: [{ who: "you", t: "‘You will need a name. For the reports. Nobody will know it is you.’" }], opts: [
+      code: { lines: [{ who: "you", t: "‘You will need a name for the reports. That way nobody will know it is you.’" }], opts: [
         ...codes.map(c => ({ t: `„${c}“`, go: "pledge", fx: () => { out.code = c; } })),
         { t: "Let them choose", go: "own", fx: () => { out.code = own; } },
       ] },
-      own: { lines: [{ who: "c", t: `‘„${own}“. Can it be „${own}“?’` }, { who: "nar", t: "People choose strange names. A dead aunt. A dog. It goes into the file without comment." }], go: "pledge" },
-      pledge: { lines: [{ who: "nar", t: "A sheet, a pen. Their own hand, from your dictation: I, the undersigned, declare… Signed with the new name." }], opts: [
+      own: { lines: [{ who: "c", t: `‘„${own}“. Can it be „${own}“?’` }, { who: "nar", t: "People choose strange names: a dead aunt, a dog. It goes into the file without comment." }], go: "pledge" },
+      pledge: { lines: [{ who: "nar", t: "A sheet of paper and a pen. You dictate, and they write in their own hand: ‘I, the undersigned, declare…’ It is signed with the new name." }], opts: [
         { t: "Dictate it. Their own hand, the codename underneath.", go: "sign", fx: () => { out.pledge = "write"; } },
         { t: "A handshake will do.", go: "hand", fx: () => { out.pledge = "hand"; } },
       ] },
-      hand: { lines: [{ who: "c", t: "‘No paper?’" }, { who: "you", t: "‘Your word is enough.’" }, { who: "nar", t: "Allowed, rarely. A handshake leaves no page anyone could find. The file says: verbal commitment." }], go: "sign" },
-      sign: { lines: [{ who: "nar", t: "The signature, or the hand. Then the rules: tell nobody, not even your priest." }, { who: "nar", t: "The next meeting. A telephone number that is not a telephone number." }, { who: "c", t: "‘And now?’" }, { who: "you", t: "‘Now you go home. And keep your eyes open.’" }], end: "signed" },
+      hand: { lines: [{ who: "c", t: "‘No paper at all?’" }, { who: "you", t: "‘Your word is enough for us.’" }, { who: "nar", t: "It is allowed, but rarely. A handshake leaves no page that anyone could find. The file will say ‘verbal commitment’." }], go: "sign" },
+      sign: { lines: [{ who: "nar", t: "Then the signature, or the handshake. After that come the rules: tell nobody, not even your priest." }, { who: "nar", t: "You agree the next meeting, and give them a telephone number that is not really a telephone number." }, { who: "c", t: "‘And what happens now?’" }, { who: "you", t: "‘Now you go home, and you keep your eyes open.’" }], end: "signed" },
     },
   };
   let fin = false;
