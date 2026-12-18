@@ -1077,3 +1077,6 @@ body.away #viewBtn,body.away #abar{display:none!important}
 .pmact .ch.pmline span{font-family:"Courier New",monospace;font-size:13px;text-align:left}
 .pmact .ch.pmline.on{background:#2b2b2b;color:#f3ecd7}
 .pmact .ch.pmline.on span{color:#f3ecd7}
+/* X3b: de banden */
+.tpfrag { margin: 8px 0; padding: 8px 10px; background: rgba(0,0,0,.18); border-left: 3px solid var(--red, #a8321f); }
+.tpfrag .mono { font-family: "Courier New", monospace; font-size: 14px; line-height: 1.45; margin: 4px 0 0; }

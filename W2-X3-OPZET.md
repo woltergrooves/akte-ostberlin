@@ -12,10 +12,10 @@ Doel: het leven naast het werk, en het werk zelf als iets wat je met je handen d
 |---|---|---|
 | W2a | Thuis als 3D-scène per Akte, avondeten als kort gesprek, de tafel zegt iets over de maand | deze chat |
 | X3a | Post openstomen (Stelle 12) | deze chat |
-| W2b | Tekorten als spel: rij, Bückware, ruilen, Trabant-wachtlijst, telefoonaanvraag (lopen over de Aktes) | volgende |
-| X3b | Banden uitwerken: luisteren, typen, wat je weglaat | |
-| X3c | Fotolab en vermomming | |
-| W2c | Kneipe, datsja, volkstuin; Skat met vaste spelers | |
+| W2b | Tekorten als spel: rij, Bückware, ruilen, Trabant-wachtlijst, telefoonaanvraag (lopen over de Aktes) | gebouwd (18 dec) |
+| X3b | Banden uitwerken: luisteren, typen, wat je weglaat | gebouwd (18 dec) |
+| X3c | Fotolab en vermomming | volgende |
+| W2c | Kneipe, datsja, volkstuin; Skat met vaste spelers | volgende |
 | W2d | Werk en thuis botsen: Gezin en Geweten krijgen gevolgen | |
 
 ## W2a · thuis (`js/home.js`)
@@ -30,6 +30,19 @@ Doel: het leven naast het werk, en het werk zelf als iets wat je met je handen d
 - **Wanneer**: één keer per maand, vanaf de tweede dag, als bureau-item in de ochtend (*Stelle 12*), zolang er iemand in je kartotheek staat met iets wat per post gaat. Kost een half dagdeel.
 - **Spel** (60 s echte klok, „the post leaves at noon“), drie brieven: (1) **stomen**: knop vasthouden, de klep komt los, het papier wordt nat; te vroeg trekken = scheur, te lang = de inkt loopt; (2) **lezen**: tik hoogstens twee regels voor de Abschrift; een regel met een eigenschap onthult die (zoals een band); (3) **dichtplakken**. Schade = de ontvanger merkt het (Gunst −1, de persoon wordt voorzichtig). Akte III: Westgeld in de brief → *For Abteilung M* of *Leave it in*.
 - Zonder klok (*Simple missions*, bot): keuzelijst per brief.
+
+## W2b · tekorten (`js/short.js`)
+- Staat `S.short = { car, tel, wish, vk, flash }` (lui, geen saveversie); blijft over de Aktes heen (niet leeg in `enterChapter`), behalve `wish` (per Akte).
+- **De rij** (`queueGame`): bij de levering op straat (W1b, keuze *Join the queue*) en bij de rij in de Kaufhalle als er Bückware is. Je staat op plek 12, vijf momenten met een keuze (iemand dringt voor, een plek vasthouden, „twee per persoon“, wat is dit voor rij, het raakt op). Altijd mogelijk: *Show your card* (naar voren, Geweten −3, Buurt −2). Op = op. Kost een dagdeel.
+- **Bückware** (`S.short.vk`, 0–3): wie eerlijk in de rij staat, wordt Stammkunde; vanaf 2 heeft de verkoopster elke maand iets onder de toonbank voor jou, ook als er geen levering is.
+- **Ruilen** (`WISH[ch]`): per Akte één wens voor thuis (I behang voor de slaapkamer, II tegels voor de badkamer, III een fiets voor Jens). Een keten van drie buren (X heeft het, wil Y; Y wil Z; Z wil iets uit je kistje). Elk bezoek kost een half dagdeel; als regel in het dagplan op vrije dagen en 's avonds, en in *Your file › Family › Household*. Overal kan *Remind them who you are* (snel klaar, Geweten −3, die buur is bang). Klaar = Gezin +6, Buurt +2, een regel thuis.
+- **Trabant-wachtlijst** (elke Akte, één keer): je naam bij de IFA-verkoop; levering na jaren (wachttijd per tijdvak, historicus). Valt die in een sprong: regel in het tussenstuk; valt die in een Akte: briefkaart in de inbox (`S.short.carGot`, voor de latere fase *De eigen Trabant*). 1992: wat er van de aanmelding werd.
+- **Telefoon** (alleen Akte I): de gewone weg (wachtlijst; tussenstuk „came in 1969“) of Kessler tekent voor dienstelijk belang (telefoon komt nog in Akte I, zichtbaar in de flat; Kessler belt soms 's avonds: Gezin −1).
+
+## X3b · banden uitwerken (`js/opstape.js`)
+- **Wanneer**: één keer per maand, werkdag, bureau-item *The tapes* (na Stelle 12), zolang er een wants (`S.bugs`) of een getapte lijn (`S.taps`) loopt; ook de bandrecorder in KW „Linde“. Kost een half dagdeel. Vervangt het oude woordspel.
+- **Spel** (75 s echte klok, „Kessler wants it by one“): zes fragmenten van de band, met ruis (▒▒) over woorden. Per fragment: *Rewind* (ruis weg, kost tijd) · *Type it* · *Leave it out*; bij een dubbelzinnige zin ook *Make it clearer* (aandikken). Soorten: ruis/alledaags, één regel met een eigenschap (getypt zonder ruis = bevestigd; met ruis = vermoed), iets privés (typen = kompromat, Geweten −1; weglaten = Geweten +1), één dubbelzinnige zin, en één regel over jou („the man on the third floor works for the firm“).
+- **Gevolg**: aangedikt of jezelf weggelaten → `S.tapePad`; de maand erna kan de Auswertung de band naast je Abschrift leggen (Gunst −3, Verdenking +3). Zonder klok: keuzelijst per fragment.
 
 ## Later in W2/X3
 - W2b–d en X3b–c: eigen opzet-paragraaf bij de start van die fase.

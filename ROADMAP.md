@@ -101,7 +101,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 
 ### X3 · Vakmanschap als 3D-minigames
 - [x] **X3a · Post openstomen (18 dec, `fase-W2a`)**: Stelle 12, één keer per maand, half dagdeel; stomen, lezen (Abschrift), dichtplakken (`js/opspost.js`). Opzet `W2-X3-OPZET.md`.
-- [ ] Banden uitwerken en Abteilung 26 aansturen (zelf plaatsen blijft geparkeerd), foto's ontwikkelen, vermommingscursus.
+- [x] Banden uitwerken (X3b, 18 dec). - [ ] Abteilung 26 aansturen (zelf plaatsen blijft geparkeerd), foto's ontwikkelen, vermommingscursus.
 
 ### X4 · Meer stad
 - [x] **X4a · U-Bahn (16 dec, `fase-X4`)**: rijdende treinen, perron, rit voor één dagdeel (`js/ubahn.js`).
@@ -158,7 +158,7 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 ### W2 · Je eigen leven
 - [x] **W2a · Thuis (18 dec, `fase-W2a`)**: de flat per tijdvak (moeder → Katrin → Katrin en Jens), de tafel per maand, avondeten als kort gesprek (`js/home.js`).
 - [ ] De Kneipe, de datsja, de volkstuin; Skat met vaste spelers.
-- [ ] Tekorten als spel: ruilen, aansluiten in de rij, *Bückware*, de Trabant-wachtlijst (jaren), de telefoonaanvraag.
+- [x] Tekorten als spel: ruilen, aansluiten in de rij, *Bückware*, de Trabant-wachtlijst (jaren), de telefoonaanvraag (W2b, 18 dec).
 - [ ] Werk en thuis drukken op elkaar (geweten, gezin, verdenking).
 
 ### W3 · Echte gevallen, tweede ronde

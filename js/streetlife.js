@@ -15,6 +15,7 @@ import { ops3D } from "./ops.js";
 import { walkThere } from "./map.js";
 import { gossip } from "./wijk.js";
 import { sfx } from "./audio.js";
+import { queueGame } from "./short.js";
 
 const MX = -1.3, MZ = 9.7;   // verhuizing: het Altbau-blok aan de Sredzkistraße (cel 0, −1)
 const houseNeed = 3;
@@ -211,6 +212,7 @@ function choose(x, C, c) {
     applyE(e); if (c.time) spendTime(c.time); syncStreet(); save(); refresh();
     modal(`<div class="kicker">${C.kicker}</div><h1>${esc(h)}</h1><div class="result">${esc(body)}</div>${chips(e)}<button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); refresh(); }, { lock: true });
   };
+  if (x.id === "delivery" && c.k === "queue") return queueGame(goods(x.v), res => { c = { ...c, e: res.e, r: () => res.text, t: res.flash ? "To the front" : res.got ? "Your turn" : "Sold out" }; fin("win"); });   // W2b: de rij speelbaar
   const op = c.chore && opsFor("chore", c.chore);
   if (op) { const d = choreDef(c.chore, x, C); if (d) return op.run("chore", d, fin); }
   fin("win");

@@ -16,6 +16,8 @@ import { back, bar10, bindRows, buildingView, closeModal, closeSheet, flash, mod
 import { gossip } from "./wijk.js";
 import { netBadge, netView } from "./net.js";
 import { homeEra, homeEvening, homeInfo, supperNow, tableFor } from "./home.js";
+import { counterGift, kaufQueue, kaufQueueOk } from "./short.js";
+import { tapeDesk, tapeDue } from "./opstape.js";
 
 // ---------- binnenruimtes ----------
 let IX = null; function setIX(v) { IX = v; }   // { kind, bid }
@@ -28,7 +30,7 @@ function enterInterior(kind, bid, extra) {
   const data = { seed: S.seed % 1000 + S.t, winter: !!T.winter, people: res, platte: bid === "greif" || bid === "dimi", home: bid === "kollwitz", kw: bid === "lychener", bugged: !!(bid && S.bugs[bid]),
     search: kind === "flat" && !!S.homeBugs, alone: !!S.flags.alone, queue: S.buck ? 7 : 3, sign: S.buck ? `HEUTE: ${S.buck.toUpperCase()}` : rand(["HEUTE: RONDO-KAFFEE", "OBST: LEIDER NICHT", "HEUTE: KETWURST"]),
     candle: T.key === "1989-feb", posters, note: !!S.case, rec: Object.keys(S.bugs).length > 0, ...(extra || {}) };
-  if (kind === "flat" && bid === "kollwitz") { data.era = homeEra(); data.table = tableFor().items; }   // W2a
+  if (kind === "flat" && bid === "kollwitz") { data.era = homeEra(); data.table = tableFor().items; data.tel = !!(S.short && S.short.tel && S.short.tel.got); }   // W2a
   world.enterInterior(kind, data); document.body.dataset.mode = "interior";
   $("#navOffice").classList.remove("on"); $("#navWijk").classList.remove("on");
   $("#leave").innerHTML = `← ${esc({ stairs: bid ? Bd(bid).name : "Stairwell", flat: "Back to the stairwell", kneipe: "Café Mosaik", kaufhalle: "Kaufhalle", kw: "Back to the stairwell", booth: "Phone box", litfass: "Litfaßsäule" }[kind] || "Back to the street")}<small>${kind === "flat" || kind === "kw" ? "leave" : "to the street"}</small>`;
@@ -98,8 +100,10 @@ function onInterior(key) {
   }
   if (k === "kaufhalle") {
     if (key === "shelves") return info("Shelves", esc(rand(S.ch === 1 ? ["Spreewald gherkins, Kathreiner malt coffee, three kinds of tinned fish. No oranges.", "Sauerkraut from the barrel, weighed out into your own bowl.", "Vita Cola, Margonwasser, a crate of empties nobody has collected."] : ["Mixed pickles, Spreewald gherkins, Rondo coffee. Three kinds of tinned fish. No oranges.", "A whole shelf of Bulgarian jam. Nothing else on it.", S.ch === 3 ? "Club Cola, Vita Cola, Margonwasser. Bread for 52 Pfennig: the price has not changed in thirty years." : "Club Cola, Vita Cola, Margonwasser. Bread for 52 Pfennig, as always."])), `<p class="note">${S.ch === 1 ? "Basic food was rationed until 1958 and heavily subsidised after. Anything special was ‘Bückware’, or came in a Westpaket." : "Basic food was heavily subsidised and cheap. Anything special was ‘Bückware’ or only available in the Delikat and Intershop shops."}</p>`);
+    if (key === "queue" && kaufQueueOk()) return kaufQueue(S.buck);   // W2b: de rij speelbaar
     if (key === "till" || key === "queue") { if (S.used[key]) return info(key === "till" ? "The cashier" : "The queue", "Nobody wants to talk to you twice in one day."); S.used[key] = 1; const g = gossip(key); save(); refresh(); return info(key === "till" ? "The cashier" : "The queue", `${key === "queue" ? "Nobody knows what the queue is for. Everyone joins it anyway.\n\n" : ""}<span class="mono">${esc(g.line)}</span>${g.q ? `\n\n<i>Gossip, unconfirmed: ${esc(g.q.name)}.</i>` : ""}`); }
     if (key === "counter") {
+      if (!S.buck) { const cg = !S.used.buck && counterGift(); if (cg) { S.used.buck = 1; refresh(); return info("Bückware", esc(cg)); } }   // W2b: Stammkunde
       if (!S.buck) return info("Under the counter", "‘We don't have anything under the counter, comrade.’ She says it as if she has said it a thousand times.");
       if (S.used.buck) return info("Under the counter", "You already got yours. The rest is for her regulars.");
       S.used.buck = 1; invAdd("buck"); save(); refresh(); return info("Bückware", `She looks left, looks right, and bends down. ‘For you: ${esc(S.buck)}.’\n\n+1 Bückware in your strongbox. A gift for an informer, or for home.`);
@@ -110,16 +114,11 @@ function onInterior(key) {
     if (key === "treff") return sheet(kwList);
     if (key === "ledger") return sheet(strongboxView);
     if (key === "window") return info("Window", S.fuchs >= 25 ? "Across the street a grey Wartburg has been parked for two hours, engine off. Fuchs's people? Or yours?" : "Lychener Straße. Children are playing with a ball against the firewall. Nobody looks up.");
-    if (key === "tape") {
-      const bidB = Object.keys(S.bugs)[0];
-      if (!bidB) return info("Tape recorder", "A Smaragd reel-to-reel. No bugs running, so no tapes to listen to.");
-      if (S.used.tape) return info("Tape recorder", "You have already been through this turn's tapes.");
-      S.used.tape = 1;
-      return playMinigame("tape", mgUI, { text: "and then she said the heating is broken again we should ask the caretaker it is cold in the stairwell my sister writes from Cologne", keys: rand([["Hungary", "form", "parcel"], ["Hamburg", "visa", "lake"], ["stencil", "church", "leaflet"]]) }, res => {
-        let txt = "Noise, coughing, a radio. Nothing usable.";
-        if (res.hits) { const c = S.people.filter(p => (p.home === bidB || p.work === bidB) && free(p) && p.traits.some(t => !conf(p, t))); const p = rand(c); if (p) { const t = rand(p.traits.filter(t => !conf(p, t))); p.known[t] = { s: "zeker" }; p.pages += 3; discoverLinks(); txt = `On the tape from ${Bd(bidB).name}: ${p.name}.\n\n✓ ${trLabel(t)}`; } }
-        save(); refresh(); info("The tapes", esc(txt));
-      });
+    if (key === "tape") {   // X3b: de banden uitwerken (opstape.js)
+      if (!Object.keys(S.bugs).length && !Object.keys(S.taps).length) return info("Tape recorder", "A Smaragd reel-to-reel. No bugs and no taps are running, so there are no tapes to listen to.");
+      if (S.tape12 === S.t) return info("Tape recorder", "You have already typed up this month's reel. The next one comes when the month turns.");
+      if (!tapeDue()) return info("Tape recorder", "The reels go to the listening post on working days. Today there is nobody to fetch them.");
+      return tapeDesk();
     }
   }
   if (k === "booth") {

@@ -1,6 +1,8 @@
 // ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
 import { streetRow } from "./streetlife.js";
 import { postRow } from "./opspost.js";
+import { tapeRow } from "./opstape.js";
+import { shortItem } from "./short.js";
 import { tripRow } from "./ubahn.js";
 import { goLook, looseHTML, looseRow } from "./loose.js";
 import { TRAITS, TURNS, YOU_BORN, chapterOf } from "./data.js";
@@ -262,6 +264,7 @@ function planRow(it) {
   if (it.k === "desk" && S.civ) return { t: "A morning at home", s: "Coffee, the paper, the job adverts. You read all of them. None of them reads you back.", go: () => { mark(1); closeSheet(); } };
   if (it.k === "desk") {
     const pr = postRow(); if (pr) return pr;   // X3a: Stelle 12, een half dagdeel (daarna blijft de rest van de ochtend)
+    const tp = tapeRow(); if (tp) return tp;   // X3b: de banden, een half dagdeel
     const f = freeItems().find(x => x.go && !/manpower left/.test(x.t));
     if (f) return { t: f.t, s: f.s, go: () => { mark(1); f.go(); } };
     const un = S.inbox.filter(i => !i.read).length;
@@ -271,6 +274,7 @@ function planRow(it) {
   if (it.k === "beat") return S.mk > 0
     ? { t: "Out in the district", s: `${S.mk} manpower. Observe someone you don't know yet, or listen to the street.`, go: () => { mark(1); closeSheet(); setMode("district"); } }
     : { t: "Walk the district", s: "Talk to people in the street. Gossip is free.", go: () => { mark(1); closeSheet(); setMode("district"); } };
+  if ((it.k === "free" && it.part !== "evening") || it.k === "eve") { const wr = shortItem(); if (wr) return wr; }   // W2b: ruilen voor thuis, een half dagdeel
   if (it.k === "free") { const tr = tripRow(); if (tr) return { ...tr, go: () => { it.done = true; save(); tr.go(); } }; }   // X4: met de U-Bahn naar de Alexanderplatz
   if (it.k === "free") return { t: "A free day", s: "Nobody counts your hours today. Walk, look around, or go home.", go: () => { mark(1); closeSheet(); setMode("district"); } };
   if (it.k === "eve") {

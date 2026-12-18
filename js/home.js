@@ -1,7 +1,7 @@
 // ===================== W2a: THUIS (W2-X3-OPZET.md) =====================
 // De eigen flat in de Kollwitzstraße per tijdvak, wat er op tafel staat, en het avondeten als kort gesprek.
 // Wie aan tafel zit: 1961 tot de bruiloft je moeder · daarna Katrin · Akte II Katrin en Jens (baby, geb. nov. 1975)
-// · Akte III Katrin en Jens · 1992 Katrin en Jens (16). Staat: S.home = { used: [ids] } (lui, geen saveversie).
+// · Akte III Katrin en Jens · 1992 Katrin en Jens (16). Staat: S.homeL = { used: [ids] } (lui, geen saveversie).
 import { monthOf } from "./data.js";
 import { famL, clockOn, nextDay, today } from "./clock.js";
 import { talk } from "./talk.js";
@@ -17,7 +17,7 @@ export function homeEra() {
   if (S.ch === 2) return "k76";
   return famL() === "your mother" ? "m61" : "k62";
 }
-const H = () => (S.home = S.home || { used: [] });
+const H = () => (S.homeL = (S.homeL && S.homeL.used) ? S.homeL : { used: [] });   // niet S.home: dat is de vlag van *Go home early* (rules.js)
 
 // ---------- de tafel ----------
 // items = wat de 3D-tafel toont (interiors.js `tableTop`), line = de eerste regel van het avondeten
