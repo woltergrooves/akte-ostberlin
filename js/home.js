@@ -6,11 +6,11 @@ import { monthOf } from "./data.js";
 import { famL, clockOn, nextDay, today } from "./clock.js";
 import { talk } from "./talk.js";
 import { awayNow } from "./clash.js";
-import { applyE, chips } from "./rules.js";
+import { applyE, chips, openEvent } from "./rules.js";
 import { IX, enterInterior } from "./interior.js";
 import { sfx } from "./audio.js";
 import { S, esc, save, turn } from "./state.js";
-import { closeModal, closeSheet, modal, refresh } from "./ui.js";
+import { closeModal, closeSheet, modal, refresh, toast } from "./ui.js";
 
 export function homeEra() {
   if (S.civ || S.ch >= 4) return "k92";
@@ -202,6 +202,7 @@ export function supper(done) {
 // End the day → „An evening at home“: naar de flat, eten, dan de volgende dag
 export function homeEvening() {
   closeModal(); closeSheet();
+  if (S.queue && S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }   // geen rapport van gisteren
   const end = () => { nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); };
   if (!(IX && IX.kind === "flat" && IX.bid === "kollwitz")) enterInterior("flat", "kollwitz", { supper: true });
   setTimeout(() => supper(end), 500);

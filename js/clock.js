@@ -75,7 +75,7 @@ function monthDays(s, holT) {
   const T = TURNS[s.t]; if (!T) return [];
   const y = T.y, m = T.late ? MONL.findIndex(x => T.label.includes(x)) + 1 : monthOf(T);
   if (T.late) { const d = parseInt(T.label, 10); return [mkDay(y, m, d, ["The day itself"], [])]; }
-  const n = new Date(y, m, 0).getDate(), r = makeRng((s.seed || 1) + s.t * 131 + 7), ym = iso(y, m, 1).slice(0, 8);
+  const n = new Date(y, m, 0).getDate(), r = makeRng(1 + s.t * 131 + 7) /* zelfde kalender in elk spel (wens Sam 18 dec) */, ym = iso(y, m, 1).slice(0, 8);
   const fixed = new Map(), add = (d, why, q) => { const f = fixed.get(d) || { why: [], q: [] }; if (why && !f.why.includes(why)) f.why.push(why); if (q) f.q.push(q); fixed.set(d, f); };
   QUESTS.filter(q => q.on && q.on.startsWith(ym) && s.quests && s.quests[q.id] && !s.quests[q.id].done).forEach(q => add(+q.on.slice(8), q.title, q.id));
   for (let d = 1; d <= n; d++) { const h = holiday(new Date(y, m - 1, d, 12)); if (h) add(d, h); }
@@ -128,7 +128,7 @@ function spendTime(n = 1) {
   S.day.half = false;
   for (let k = 0; k < n; k++) {
     if (S.day.part === "night") { nextDay(true); continue; }
-    if (S.day.part === "evening") { nextDay(false); continue; }
+    if (S.day.part === "evening") { S.day.part = "night"; continue; }   // de dag eindigt pas met *End the day*: wat er vanavond gebeurde (een rapport) handel je nog vandaag af
     S.day.part = PARTS[PARTS.indexOf(S.day.part) + 1];
   }
   save();
