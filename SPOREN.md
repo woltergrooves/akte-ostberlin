@@ -1,6 +1,6 @@
 # AKTE · sporen (parallel werken)
 
-Elk spoor schrijft alleen in zijn eigen blok. Zie `PLAN.md` → *Parallel werken* voor de regels. Projectkopie: `claude/akte-sporen.md`.
+**Werkwijze (wens Sam 19 dec): een spoorchat doet een hele fase in één keer, niet in delen; is de fase klaar en is er ruimte, dan meteen door met de volgende fase van hetzelfde spoor.** Elk spoor schrijft alleen in zijn eigen blok. Zie `PLAN.md` → *Parallel werken* voor de regels. Projectkopie: `claude/akte-sporen.md`.
 
 ## Spoor A · Fundament
 - **6c controlechat LIVE** (19 dec, `main` b8d2dce, Vercel READY, samen met B-6c en C-6b):
@@ -12,15 +12,15 @@ Elk spoor schrijft alleen in zijn eigen blok. Zie `PLAN.md` → *Parallel werken
   - **Skatspelers in de wijk** (`weekend.js` `skatHello`/`skatMate`): op straat met naam, groeten je naar hoe de tafel ging (nog niet gespeeld / vertrouwen / „Write it up“ → kijken weg).
   - **Voorbijgangers** (`js/passers.js`): onbekenden zeggen een regel over de wijk per tijdvak (I, II, III, 1992), soms een roddel over een echte bewoner (Westpakete, kerk, drank, Eingaben, werk; nooit strafbaar), niet in de kartotheek; kicker „gossip, not evidence“. Bewoners die je nog niet kent krijgen binnen 4 m een licht merkje met hun huis (`ui.js` `tag`, `world.js` label `nm unk`).
   - Test: `node tools/mystery.mjs` (MYSTERY OK), `node tools/bot/save6c.mjs` (SAVE6C OK), `node tools/bot/a6c.mjs` (A6C OK).
-- Volgende fase na 6c: **kleine nazorg** (zie `PLAN.md`), daarna Q8 techniek.
+- Volgende fase na 6c: **kleine nazorg + Q8 techniek in één keer** (zie `PLAN.md`).
 
 ## Spoor B · Verhaal
 - Status (18 dec): **6c redactie, deel 1 (epiloog) LIVE** (19 dec, `main` b8d2dce): redacteur + historicus over `talks92.js`, 47 regels vervangen, 3 geschrapt; Behörde → officier van justitie bij Fuchs; zwarte balken, formulier en Kessler = Hauptmann in 1962 rechtgezet. Test `b1.mjs` CH=4 alle drie paden: geen fouten.
-- Volgende fase: **6c redactie, deel 2: Akte I** (`talks.js`, `talks1.js`, `talksS1.js`, `schere*`, `lamp61`/`cross62`), daarna deel 3 Akte II, deel 4 Akte III + D2d (`net.js`, `vorlauf.js`, `netctl.js`). Werkwijze: `node tools/lines.mjs out <bestand>` → agents `ak-redacteur` + `ak-historicus` parallel, vervangregels in `<nr> <t|say|r> tekst`-formaat → `lines.mjs in` → `b1.mjs` alle paden.
+- Volgende fase: **6c redactie, de rest in één keer**: Akte I (`talks.js`, `talks1.js`, `talksS1.js`, `schere*`, `lamp61`/`cross62`), Akte II, Akte III + D2d (`net.js`, `vorlauf.js`, `netctl.js`), plus de teksten van X4e (tram, Pankow, Weißensee in `triplife.js`). Daarna D3 ronde 2. Werkwijze: `node tools/lines.mjs out <bestand>` → agents `ak-redacteur` + `ak-historicus` parallel, vervangregels in `<nr> <t|say|r> tekst`-formaat → `lines.mjs in` → `b1.mjs` alle paden.
 
 ## Spoor C · Stad
 - Status: **6b X4e LIVE** (19 dec, `main` b8d2dce). Tram (halte in de wijk, tram stopt en wacht), S-Bahn via Schönhauser Allee, Pankow (Majakowskiring, Schloss Schönhausen van buiten, Panke), Weißensee (meer, Strandbad, kiosk, joodse begraafplaats). Details: `X4-W1-OPZET.md` → *Stand X4e*; bronnen `BRONNEN.md` → X4e. Nog geen redacteur-agent op de teksten.
-- Volgende fase: **6b · de eigen Trabant** (zodra de wachtlijst uit W2b er een geeft, Akte III; rijden in de wijk en naar de plekken).
+- Volgende fase: **6b · de eigen Trabant** (zodra de wachtlijst uit W2b er een geeft, Akte III; rijden in de wijk en naar de plekken), daarna meteen **W5 dienstreizen naar West-Berlijn**.
 
 ## Spoor D · Media
 - Status: wacht tot A of B rust.

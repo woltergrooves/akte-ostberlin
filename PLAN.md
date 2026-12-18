@@ -18,6 +18,7 @@ Sam heeft Claude Max: meerdere chats tegelijk, elk op een eigen **spoor**. Een s
 | **later, niet parallel** | G graphics (raakt `world.js` en alle 3D: pas als C stilligt), W4/L, Q9 balans als allerlaatste | alles | |
 
 **Regels voor elke chat (ook in `HANDOFF.md`):**
+0. Een hele fase in één chat, niet in delen (wens Sam 19 dec). Is er daarna ruimte, ga door met de volgende fase van hetzelfde spoor.
 1. Werk op een eigen branch `<spoor>-<fase>` (bijv. `A-6c`), vanaf de nieuwste `main`.
 2. Status van een spoor staat in **`SPOREN.md`** (één blok per spoor; schrijf alleen in je eigen blok). `HANDOFF.md` krijgt pas bij live-gaan één korte regel + verwijzing.
 3. Gedeelde bestanden (`rules.js` TALKS-lijst, `dienstbuch.js` dagplan, `sync.sh`, `css/style.css`, `BRONNEN.md`, `ROADMAP.md`): alleen toevoegen aan het eind van een blok, niets herschikken. Conflicten bij het samenvoegen: beide blokken houden.
