@@ -414,6 +414,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **X3b** `js/opstape.js`: bureau-item *The tapes* na Stelle 12 (`tapeRow`), ook de bandrecorder in KW „Linde“ (vervangt het oude woordspel). 75 s klok, zes fragmenten met ruis: *Rewind* / *Type it* / *Leave it out* / *Make it clearer*. Eigenschap getypt zonder ruis = bevestigd, met ruis = vermoed; privé typen Geweten −1; aandikken of jezelf weglaten → `S.tapePad` → `tapeMonth` (45%: Gunst −3, Verdenking +3). Zonder klok: keuzelijst.
 - **Fout hersteld (W2a)**: `S.home` was zowel de vlag van *Go home early* als de staat van het avondeten (crash na *Go home early*, onderwerpen herhaalden). Avondeten gebruikt nu `S.homeL`.
 - Test: `CH=1|2|3 PART=queue|wish|car|tel|tape [CLOCK=1] [ALLTYPE=1] node tools/bot/short.mjs` (schermafdrukken /tmp/w2b, geen fouten); bot `PLAN=1 DAYS=1 KEEP=1 TEAM=1` Akte I (2 beurten) en III (1, SKIPSIDE): geen fouten.
+- **Nog te doen vóór `main`**: historicus + redacteur-pass op de teksten van `short.js` en `opstape.js` verwerken (agent liep, wachtte op toestemming WebFetch), bronnen in `BRONNEN.md` → W2b/X3b, dan akkoord Sam.
 - Nog open: interlude zegt „Married Katrin in 1966“, maar de bruiloft is 3-2-1962 en W2a noemt de huwelijksreis 1962 (interior.js zegt 1974). Gelijktrekken in nazorg.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
@@ -425,5 +426,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3 loopt**: W2a + X3a LIVE; W2b + X3b gebouwd (`fase-W2b`). **VOLGENDE: X3c (fotolab en vermomming) + W2c (Kneipe, datsja, volkstuin, Skat).**
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3 loopt**: W2a + X3a LIVE; W2b + X3b gebouwd (`fase-W2b`, historicus-pass nog verwerken). **VOLGENDE: X3c (fotolab en vermomming) + W2c (Kneipe, datsja, volkstuin, Skat).**
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
