@@ -368,3 +368,12 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - **Spelvrijheid / niet bevestigd**: een FDJ-secretaris die zelf een „Hinweis“ aan het MfS stuurt (waarschijnlijker via de rector of de werver van de KD); een lerares overgeplaatst om Solschenizyn; een muurkrant „Our Chekists“; persoonlijke enveloppen in een kluis (kaderdossiers lagen bij de kaderafdeling).
 - De EOS van Fuchs heet „Heinrich Heine“: de echte Carl-von-Ossietzky-Schule (Pankow) is bekend van de relegaties van 1988. https://www.bundesarchiv.de/themen-entdecken/online-entdecken/themenbeitraege/rausgeschmissen-die-relegation-von-schuelern-der-carl-von-ossietzky-schule/
 - **Open voor X5 Akte III**: JHS-Fernstudium vroeg 25–35 jaar en 3–5 jaar dienst; een Diplomarbeit van Fuchs in 1984 is te vroeg. Voorstel: „Abschlussarbeit“ of hij begint in 1984. https://www.uni-potsdam.de/de/standortgeschichte-golm/mfs-juristische-hochschule/studiengaenge
+
+## Spoor C · X4f Mitte, Unter den Linden (19 dec)
+- Route: U-Bahn Dimitroffstraße → Alexanderplatz → S-Bahn (Stadtbahn) via Marx-Engels-Platz (sinds 1992 Hackescher Markt) → Friedrichstraße. https://en.wikipedia.org/wiki/Berlin_Hackescher_Markt_station
+- Brandenburger Tor 1961–89 in het Sperrgebiet, van beide kanten niet te bereiken; de afzetting een blok ervoor is **plausibel, niet exact bevestigd**. Quadriga 1990–91 weg voor restauratie, in 1992 terug. https://de.wikipedia.org/wiki/Brandenburger_Tor
+- Neue Wache: sinds 1960 „Mahnmal für die Opfer des Faschismus und Militarismus“, eeuwige vlam sinds 1969, wacht van het Wachregiment „Friedrich Engels“; Großer Wachaufzug op woensdag (zaterdag niet bevestigd). In 1992 gesloten (heropend 1993). https://en.wikipedia.org/wiki/Neue_Wache
+- Palast der Republik: geopend 23-4-1976, gesloten 19-9-1990 wegens asbest. https://www.dhm.de/archiv/ausstellungen/pdr/tabelle.htm — bowlingbaan, melkbar: algemene kennis.
+- Lindencorso en Hotel Unter den Linden: gebouwd tot 1966 (dus niet in Akte I). https://de.wikipedia.org/wiki/Lindencorso — Bebelplatz sinds 1947. https://de.wikipedia.org/wiki/Unter_den_Linden
+- Akte I aan de afzetting: Bereitschaftspolizei (canon WRITERS-ROOM), geen NVA.
+- Bewust niet getoond: de Tränenpalast/grenshal op Friedrichstraße; het Staatsratsgebäude.

@@ -8,6 +8,7 @@ import { PX } from "./pankow.js";
 import { WX } from "./weissensee.js";
 import { ZX } from "./zoo.js";
 import { KX } from "./kreuzberg.js";
+import { MX } from "./mitte.js";
 import { famL } from "./clock.js";
 import { SH } from "./map.js";
 import { applyE, chips } from "./rules.js";
@@ -264,6 +265,53 @@ const X_KIOSK = { label: "The Imbiss", title: "The Imbiss",
   text: () => "A döner in flatbread, with salad and sauce, for five marks. Some say it was invented at Bahnhof Zoo, and Kreuzberg says it was invented here.",
   ch: [{ t: "Eat one standing up", d: "Family +1.", e: { fam: 1, c: 1 }, r: () => "It is too big to eat with dignity, and nobody here is trying to. You eat it standing at the counter, and you think that Jens would like it." }] };
 
+// ---------- spoor C · X4f: Mitte, Unter den Linden (historicus vooraf; BRONNEN.md → X4f) ----------
+const M_GATE = { label: "The Brandenburg Gate", title: "The Brandenburg Gate",
+  text: () => S.ch >= 4 ? "The Gate stands open, and people walk through it in both directions without looking up. The Quadriga is back on top after its restoration, a little too clean. In front of it a man sells pieces of the Wall from a folding table."
+    : S.ch === 1 ? "A barrier of rails and wire closes Unter den Linden a block before the Gate, and two policemen of the Bereitschaftspolizei stand in front of it. Behind them the Gate looks smaller than in the photographs. A sign says that the border area begins here."
+    : "Unter den Linden ends at a fence a block before the Gate. A sign marks the border area, and two border soldiers look at your shoes. Behind the columns you can see the top of a white wall. Tourists photograph the Gate from here, and the soldiers photograph the tourists.",
+  ch: [
+    { t: () => S.ch >= 4 ? "Walk through it" : "Show your pass and look closer", d: () => S.ch >= 4 ? "Conscience +2." : "Favour +1, Conscience −1.", e: () => S.ch >= 4 ? { c: 2 } : { g: 1, c: -1 }, r: () => S.ch >= 4 ? "You walk through the middle arch, where only the Kaiser used to drive. On the other side the Tiergarten looks exactly as it did on television. You walk back through it again, just to be sure." : `The ${S.ch === 1 ? "policeman" : "soldier"} reads your service pass, salutes and lets you stand at the fence for five minutes. From here the Gate has no other side. When you turn round, the whole length of the Linden is watching you.` },
+    { t: "Watch who stops here", d: () => S.civ ? "Tourists, pensioners, and a man selling the Wall by the piece." : "The tourists, the soldiers, and the people who pretend to be neither.", go: talk("gate") },
+  ] };
+const M_WACHE = { label: "The Neue Wache", title: "The Neue Wache",
+  text: () => S.ch >= 4 ? "The Neue Wache is closed. There is no guard any more, and the columns stand in front of a locked door. A woman has left a bunch of carnations on the steps, and nobody has taken them away."
+    : S.ch === 1 ? "The old guardhouse is a memorial now, to the victims of fascism and militarism. Two soldiers in steel helmets stand in front of the columns without moving. A school class waits on the pavement for the changing of the guard."
+    : "Two soldiers of the Wachregiment stand in front of the memorial, and inside, behind glass, an eternal flame burns. On Wednesdays the guard changes with a band and goose-steps. The tourists from the West count the steps.",
+  ch: [
+    { t: () => S.ch >= 4 ? "Read the notice on the door" : "Wait for the changing of the guard", d: "Conscience +1.", e: { c: 1 }, r: () => S.ch >= 4 ? "The notice says that the building is closed until further notice and that a new use is being discussed. Someone has written underneath, in pencil, ‘For whom?’" : `You wait with ${S.ch === 1 ? "the school class" : "the tourists"}. The new guard marches in, the old guard marches out, and the boots strike the pavement all at once. ${S.ch === 1 ? "A boy in the class asks his teacher whether the soldiers are allowed to sneeze. She tells him to be quiet, and does not answer." : "A tourist from Hamburg films the whole thing and then asks you, in a whisper, whether filming is allowed."}` },
+    { t: "Look at the faces in the crowd", d: "Visitors from the West, with cameras.", go: talk("wache") },
+  ] };
+const M_UNI = { label: "Humboldt University", title: "Humboldt University",
+  text: () => S.ch >= 4 ? "Students sit on the steps of the university with West German newspapers. A notice on the gate lists the professors who have been dismissed, and a second notice protests against the first."
+    : "Students come out of the gate between the statues of the two Humboldt brothers, with briefcases and serious faces. Second-hand booksellers have set up tables outside the gate, and the books on them are older than the students.",
+  ch: [
+    { t: "Buy a book from the tables", d: "Family +2.", e: { fam: 2 }, r: () => `You buy a book of old Berlin photographs for three ${S.ch === 1 ? "Ostmarks" : S.ch >= 4 ? "Deutschmarks" : "marks"}. ${fam() === "your mother" ? "Your mother" : "Katrin"} finds the street where she was born in it, and that evening you get a long story about a bakery.` },
+    { t: "Listen to the students", d: () => S.civ ? "Everybody talks now, and nobody writes it down." : "Students talk. Some of them talk to us.", go: talk("uni") },
+  ] };
+const M_OPER = { label: "The Staatsoper", title: "The Deutsche Staatsoper",
+  text: () => S.ch >= 4 ? "The Staatsoper has posters for the new season. The Deutschmark prices are four times what they were. A queue of pensioners reads the prices, and most of them walk on."
+    : "The opera house has a queue at the box office for a performance in March. The woman behind the glass knows the regulars by name. Tickets are cheap, but getting one takes patience and a friend.",
+  ch: [
+    { t: "Queue for two tickets", d: "Family +3.", e: { fam: 3 }, r: () => `After forty minutes you have two tickets for the gallery, row four. ${fam() === "your mother" ? "Your mother" : "Katrin"} puts them behind the clock on the kitchen shelf, where everything important in your flat is kept.` },
+    { t: "See who has tickets in the front rows", d: () => S.civ ? "The front rows are the expensive ones now." : "The box office has a list, too.", go: talk("oper") },
+  ] };
+const M_CORSO = { label: "The Lindencorso", title: "The Lindencorso",
+  text: () => S.ch >= 4 ? "The Lindencorso is half empty. The new menu has prices in Deutschmarks and a dish called ‘Toast Hawaii’. The waiter brings it with an apology, as if it were his fault."
+    : "The Lindencorso at the corner of Friedrichstraße has a café downstairs, a restaurant upstairs and a doorman in between. Visitors from the West have tea here before they go back through the station.",
+  ch: [
+    { t: "Have a coffee by the window", d: "Conscience +1.", e: { c: 1 }, r: () => S.ch >= 4 ? "You drink a coffee by the window and watch Friedrichstraße. At the next table two families talk about rents and pensions, and nobody lowers their voice." : "You drink a coffee by the window and watch Friedrichstraße. A family from the West sits at the next table with their relatives from the East. Nobody at that table says anything important, and they all know why." },
+    { t: "Watch the tables", d: "West visitors and the people who meet them.", go: talk("corso") },
+  ] };
+const M_PALAST = { label: () => S.ch === 1 ? "Marx-Engels-Platz" : "The Palast der Republik", title: () => S.ch === 1 ? "Marx-Engels-Platz" : "The Palast der Republik",
+  text: () => S.ch === 1 ? "Across the bridge is an enormous empty square, where the palace of the Kaisers stood until 1950. There is a grandstand for parades and a great deal of wind. Pigeons walk across it as if they were also being reviewed."
+    : S.ch >= 4 ? "The Palast der Republik is closed because of asbestos. The bronze windows are dull, and the doors are chained. Nobody can say what will happen to it, and everybody has an opinion."
+    : "The Palast der Republik shines bronze in the sun. Inside there are restaurants, a bowling alley, a theatre and the Volkskammer, and a thousand lamps in the foyer. People queue for the milk bar and talk about the bowling alley.",
+  ch: [
+    { t: () => S.ch === 1 ? "Walk across the square" : S.ch >= 4 ? "Walk round it" : "Take the family bowling", d: () => S.ch === 2 || S.ch === 3 ? "Family +3." : "Conscience +1.", e: () => S.ch === 2 || S.ch === 3 ? { fam: 3 } : { c: 1 }, r: () => S.ch === 1 ? "It takes you four minutes to cross the square. Halfway across you realise that you are walking in step, although there is nobody to walk in step with." : S.ch >= 4 ? "It takes you ten minutes to walk round it. On the far side a poster says ‘Save the Palast’, and someone has added ‘from whom?’" : `You wait an hour for a lane. ${S.ch === 3 ? "Jens wins, and he tells everybody on the tram home." : "Katrin wins, and she tells everybody on the tram home."}` },
+    { t: "Look at the people", d: "Everybody comes here. That is the point of it.", go: talk("palast") },
+  ] };
+
 const SIGHTS = {
   fhain: {
     1: { books: BOOKS, cafe: CAFE(() => "The café"), statue: STATUE, west: WEST },
@@ -284,6 +332,12 @@ const SIGHTS = {
     5: { lake: LAKE, bath: BATH, kiosk: KIOSK, cemetery: GRAVES },
   },
   zoo92: { 3: { kiosk: Z_KIOSK, cafe: Z_CAFE, fruit: Z_FRUIT, phone: Z_PHONE, center: Z_CENTER, church: Z_CHURCH } },   // spoor C · W5b
+  mitte: {   // spoor C · X4f
+    1: { gate: M_GATE, wache: M_WACHE, uni: M_UNI, oper: M_OPER, palast: M_PALAST },
+    2: { gate: M_GATE, wache: M_WACHE, uni: M_UNI, oper: M_OPER, corso: M_CORSO, palast: M_PALAST },
+    3: { gate: M_GATE, wache: M_WACHE, uni: M_UNI, oper: M_OPER, corso: M_CORSO, palast: M_PALAST },
+    5: { gate: M_GATE, wache: M_WACHE, uni: M_UNI, oper: M_OPER, corso: M_CORSO, palast: M_PALAST },
+  },
   xberg: { 5: { wall: X_WALL, market: X_MARKET, grocer: X_GROCER, pub: X_PUB, kiosk: X_KIOSK } },
   bornholm: {
     1: { gate: GATE, tower: TOWER, corner: CORNER, below: BELOW },
@@ -292,9 +346,9 @@ const SIGHTS = {
     5: { bridge: BRIDGE, station: STATION92, strip: STRIP, corner: CORNER },
   },
 };
-const NAME = { fhain: "Karl-Marx-Allee", bornholm: "Bornholmer Straße", pankow: "Pankow", weissensee: "Weißensee", zoo92: "Bahnhof Zoo", xberg: "Kreuzberg" };
-const OXS = { fhain: FX, bornholm: BX, pankow: PX, weissensee: WX, zoo92: ZX, xberg: KX };
-const HOMEL = { zoo92: "Bahnhof Zoo · the S-Bahn home", xberg: "U-Bahn Kottbusser Tor · the way home", bornholm: "Back to Schönhauser Allee", pankow: "The way home", weissensee: "Tram stop · the way home" };
+const NAME = { fhain: "Karl-Marx-Allee", bornholm: "Bornholmer Straße", pankow: "Pankow", weissensee: "Weißensee", zoo92: "Bahnhof Zoo", xberg: "Kreuzberg", mitte: "Unter den Linden" };
+const OXS = { fhain: FX, bornholm: BX, pankow: PX, weissensee: WX, zoo92: ZX, xberg: KX, mitte: MX };
+const HOMEL = { mitte: "Bahnhof Friedrichstraße · the way home", zoo92: "Bahnhof Zoo · the S-Bahn home", xberg: "U-Bahn Kottbusser Tor · the way home", bornholm: "Back to Schönhauser Allee", pankow: "The way home", weissensee: "Tram stop · the way home" };
 const nameOf = d => d === "fhain" && y() === 1961 && turn().key !== "1961-nov" && S.ch === 1 && !late61() ? "Stalinallee" : NAME[d];
 const late61 = () => false;   // de Akte I-beurten van 1961 vallen alle drie vóór de hernoeming (13 nov. 1961)
 const lbl = s => typeof s === "function" ? s() : s;
