@@ -116,4 +116,96 @@ export const TALKSX5 = {
       },
     },
   },
+
+  // ===================== X5 Akte II (19 dec) =====================
+  // ── 1976-nov · za 13 nov., middag · The timetable (Pohl) ──────────────────────────
+  // Zaadje (in elke save hetzelfde): Pohl ruilde zijn nachtdienst van vrijdag 14 september 1962. Hij was dus thuis.
+  book76: {
+    cast: { pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 }, katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xf0d8e0 } },
+    ends: {
+      back: { e: { c: 1 }, flag: "pohlBook76", bond: { pohl: 1 }, r: "Pohl puts the little book in his inside pocket and pats it twice. ‘Thirty years of the Reichsbahn,’ he says. ‘Mostly nights.’ On Monday there is a jar of his gooseberry jam outside your door." },
+      read: { e: { fam: -1, d: 1 }, flag: "pohlRead76", r: "You close the book and hand it up to him. Pohl takes it without a word. Behind you Katrin carries Jens up the last flight and doesn't wait for you at the door." },
+      asked: { e: { fam: -1, c: -1 }, flag: "pohlAsked76", bond: { pohl: -1 }, r: "Pohl puts the book away and picks up his coal bucket. ‘Ask Lange, if you don't believe me. He's in Erkner now. He still owes me the night.’" },
+    },
+    start: "stairs",
+    nodes: {
+      stairs: {
+        lines: [
+          { who: "nar", t: "Saturday afternoon. Herr Pohl is two steps above you on the stairs, with a full coal bucket in each hand and his cap pushed back." },
+          { who: "nar", t: "Something small and black falls out of his coat pocket and lands by your shoe, open. It is a railwayman's pocket diary, worn soft at the corners." },
+          { who: "pohl", t: "Don't trouble yourself, Nachbar. I'll get it in a moment, when I've put these down." },
+          { who: "nar", t: "Below you the street door bangs. Katrin is coming up the stairs with Jens on her hip, and she can see the book in your hand." },
+          { who: "nar", t: "It has fallen open at September 1962. Every shift is written in pencil, N for night and F for early, page after page.", if: S => !S.flags?.pohlLeft62 },
+          { who: "nar", t: "It has fallen open at September 1962. Every shift is in pencil, and in the margin of August, in ink: ‘Birthday. Chair kept for Nachbar.’", if: S => S.flags?.pohlLeft62 },
+        ],
+        clock: 10, silent: "silent",
+        opts: [
+          { t: "Close it and hand it up to him.", say: "Here you are, Herr Pohl. You dropped your timetable.", end: "back" },
+          { v: "notieren", t: "Read the open page first.", go: "read" },
+        ],
+      },
+      read: {
+        lines: [
+          { who: "nar", t: "Friday the fourteenth of September: an N, crossed out. Beside it, in the same pencil: ‘getauscht, Lange’. Swapped with Lange.",
+            note: { k: "n62pohlswap", txt: "Pohl's pocket diary: Fri 14.9.62, night shift crossed out, ‘getauscht, Lange’. He was not at work that night." } },
+          { who: "pohl", t: "That's my whole working life in there, Nachbar. There's nothing in it but trains." },
+          { who: "katrin", t: "Give the man his book back. Jens wants his lunch.", tone: "whisper" },
+        ],
+        clock: 8, silent: "readEnd",
+        opts: [
+          { t: "Hand it back without a word.", end: "read" },
+          { v: "nachfragen", t: "Ask him about the fourteenth.", say: "You swapped your night shift on the fourteenth of September, Herr Pohl. Why that night?", go: "ask" },
+        ],
+      },
+      ask: {
+        lines: [
+          { who: "pohl", t: "Kollege Lange wanted the overtime, and I had a cold. I was in bed by ten." },
+          { who: "pohl", t: "Fourteen years ago, and you still read my diary like a timetable. You'll make a good railwayman yet." },
+        ],
+        end: "asked",
+      },
+      readEnd: { lines: [{ who: "nar", t: "You close the book and hand it up to him." }], end: "read" },
+      silent: { lines: [{ who: "nar", t: "You hold the little book a moment too long. Then Pohl puts the buckets down and takes it from you, quite gently." }], end: "back" },
+    },
+  },
+
+  // ── 1977-aug · wo 17 aug., avond · What Kessler keeps (Kessler) ───────────────────
+  // Kessler laat zien dat hij bewaart: een rij bruine enveloppen in de kluis, één per officier, ook een met zijn eigen naam.
+  keep77: {
+    cast: { ...K, lue: { n: "Oberleutnant Lüdke", fig: "fig_burger", key: 0xe0c49a } },
+    ends: {
+      asked: { e: { d: 1 }, flag: "kesEnvAsked77", bond: { kessler: -1 }, r: "Kessler puts your envelope back third from the end and locks the safe. ‘Nothing in it would hang you,’ he says at the door. ‘That is why I keep it, and why nobody else does.’" },
+      lue: { e: { c: 2, g: -1 }, flag: "kesEnvLue77", r: "Kessler looks at you for a long moment, then hands Lüdke the thin envelope. Lüdke takes it home unopened. At the Party meeting he never learns what he was spared, and Kessler never tells him." },
+      quiet: { e: { g: 1 }, flag: "kesEnvQuiet77", bond: { kessler: 1 }, r: "You help him put the envelopes back in order. Kessler locks the safe and gives you the key to hold while he puts on his coat. He has never done that before." },
+    },
+    start: "safe",
+    nodes: {
+      safe: {
+        lines: [
+          { who: "nar", t: "Seven in the evening. Kessler's safe is open, and on his desk lies a row of brown envelopes, each with a name written in pencil." },
+          { who: "kessler", t: "Everyone in this building keeps something on everyone else. The only difference is that I keep mine in alphabetical order." },
+          { who: "kessler", t: "You asked me once who lived on the other side. I have an envelope for that as well, and it is very thin.", if: S => S.flags?.kesAsked61 },
+          { who: "kessler", t: "You still carry the notebook, I see. Good. Then you will understand this better than most.", if: S => S.flags?.kesNoted61 },
+          { who: "kessler", t: "You never ask me anything. That is the only reason you are standing here tonight.", if: S => S.flags?.kesQuiet61 },
+          { who: "nar", t: "Lüdke's envelope is on top, thin. Yours is third from the end, and it is not thin. Behind it is one with Kessler's own name on it." },
+          { who: "lue", t: "Comrade Major, about my service pass, before the Party meets. Oh. I can come back.", tone: "cut" },
+          { who: "nar", t: "Lüdke stands in the doorway with his cap in his hands. He has seen the envelopes, and he has seen his own name." },
+        ],
+        clock: 13, silent: "silent",
+        opts: [
+          { v: "nachfragen", t: "Ask what is in yours.", say: "What is in mine, comrade Major?", go: "ask" },
+          { t: "Ask him to give Lüdke his.", say: "Give Lüdke his envelope, comrade Major. He has enough to carry this month.", end: "lue" },
+          { v: "schweigen", t: "Say nothing; help him tidy up.", end: "quiet" },
+        ],
+      },
+      ask: {
+        lines: [
+          { who: "kessler", t: "Things you said in 1962 and 1976, and things you didn't do. And a receipt for a coffee you never drank." },
+          { who: "kessler", t: "Lüdke, wait outside, please. This will not take long." },
+        ],
+        end: "asked",
+      },
+      silent: { lines: [{ who: "nar", t: "You say nothing. Lüdke closes the door very quietly, and Kessler starts putting the envelopes back." }], end: "quiet" },
+    },
+  },
 };

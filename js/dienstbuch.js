@@ -1,4 +1,5 @@
 // ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
+import { fxRow } from "./fuchs.js";
 import { streetRow } from "./streetlife.js";
 import { postRow } from "./opspost.js";
 import { appRow } from "./apparat.js";
@@ -272,6 +273,7 @@ function planRow(it) {
   if (it.k === "desk") {
     const ap = appRow("desk"); if (ap) return ap;   // spoor A · Apparaat: Dienstbesprechung, collega's, Der Bericht (half dagdeel)
     const wr = wijkRow(); if (wr) return wr;   // spoor A · Wijk: een Eingabe over een buur, of een oud rapport (half dagdeel)
+    const fr = fxRow(); if (fr) return fr;   // spoor B · X5: R. F. (Fuchs handelt zelf)
     const pr = postRow(); if (pr) return pr;   // X3a: Stelle 12, een half dagdeel (daarna blijft de rest van de ochtend)
     const tp = tapeRow(); if (tp) return tp;   // X3b: de banden, een half dagdeel
     const lb = labRow(); if (lb) return lb;   // X3c: de donkere kamer, een half dagdeel

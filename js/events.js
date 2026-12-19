@@ -1,4 +1,5 @@
 // ===================== STORY: fixed and conditional events (English) =====================
+import { fxInterview } from "./fuchsplan.js";
 import { listByOthers } from "./list89.js";
 import { TURNS } from "./data.js";
 import { clue } from "./quest.js";
@@ -185,7 +186,7 @@ export const STORY = {
   }],
   // ---------------- 1983 ----------------
   "1977-oktb": [{
-    id: "fuchs77", via: "dossier", title: "A candidate", who: "Rüdiger Fuchs, 18 — FDJ secretary, EOS",
+    id: "fuchs77", via: "dossier", title: "A candidate", more: S => fxInterview(S),   // spoor B · X5: R. F. who: "Rüdiger Fuchs, 18 — FDJ secretary, EOS",
     src: "Cadre department",
     text: "A candidate for the Ministry: Rüdiger Fuchs, eighteen, top marks, father in the Party apparatus. Kessler wants your assessment.\n\nIn the interview Fuchs knew which district you run. And how.",
     choices: [

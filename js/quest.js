@@ -249,6 +249,13 @@ export const QUESTS = [
   { id: "u5b", kind: "main", line: "Akte Tunnel", from: "1977-aug", on: "1977-08-20", part: "evening", title: "Eingaben",
     dienst: "Private. Herr Pohl asks you in. He needs ‘a comrade who can type’.",
     steps: [{ k: "card", at: "home", ev: "u5b", txt: "Knock on Herr Pohl's door, Kollwitzstraße 12." }] },
+  // spoor B · X5 Akte II (19 dec): Pohl en Kessler krijgen elk een eigen moment (X5-OPZET.md, talksX5.js)
+  { id: "x5r", kind: "main", line: "Akte Tunnel", from: "1976-nov", on: "1976-11-13", part: "day", title: "The timetable",
+    dienst: "Private. Saturday. Herr Pohl is carrying up his winter coal.",
+    steps: [{ k: "card", at: "home", ev: "x5r", txt: "Go home. Herr Pohl is on the stairs with the coal." }] },
+  { id: "x5d", kind: "main", line: "Akte Tunnel", from: "1977-aug", on: "1977-08-17", part: "evening", title: "What Kessler keeps",
+    dienst: "Kessler: ‘Stay behind tonight. I want to show you how this office remembers.’",
+    steps: [{ k: "card", office: true, ev: "x5d", txt: "Stay at the office after work. Kessler is waiting." }] },
   { id: "brandt", kind: "side", line: "Housing", from: "1977-aug", title: "Brandt's flat",
     dienst: "Complaint from the KWV: flat 4, Lychener Straße 40, empty since 1975, is ‘lived in’. By whom? Inspect.",
     steps: [
@@ -522,6 +529,8 @@ export const QEV = {
   x5k: { id: "x5k", via: "dossier", person: "kessler", talk: "kes61", title: "The tanks", who: "Hauptmann Kessler", text: "", choices: [] },
   x5b: { id: "x5b", via: "gezin", talk: "bell62", scene: { ix: "op", op: { room: "flat", figs: [{ fig: "fig_arbeider", at: [-0.6, -0.9], ry: 0.3 }, { fig: "fig_burger", at: [0.9, -1.2], ry: -0.4 }, { fig: "fig_vrouw", at: [1.6, -0.2], ry: -1.1 }] } }, title: "The doorbell", who: "Gerd and Thomas", text: "", choices: [] },
   x5p: { id: "x5p", via: "gezin", talk: "pohl62b", scene: "hof12", title: "Forty-six", who: "Herr Pohl, 46", text: "", choices: [] },
+  x5r: { id: "x5r", via: "gezin", talk: "book76", scene: { ix: "stairs" }, title: "The timetable", who: "Herr Pohl, 60", text: "", choices: [] },
+  x5d: { id: "x5d", via: "dossier", talk: "keep77", scene: { ix: "op", op: { room: "office", figs: [{ fig: "fig_stasi", at: [0.6, -1.0], ry: -0.4 }, { fig: "fig_burger", at: [-1.4, 0.6], ry: 1.2 }] } }, title: "What Kessler keeps", who: "Major Kessler", text: "", choices: [] },
   t1b: { id: "t1b", via: "dossier", person: "kessler", talk: "lunch61", title: "Before lunch", who: "Hauptmann Kessler", text: "", choices: [] },
   t2b: { id: "t2b", via: "dossier", talk: "moving61", title: "Moving day", who: "Frau Riedel, Bernauer Straße", text: "", choices: [] },
   t4b: { id: "t4b", via: "gezin", person: "katrin", talk: "wedding62", scene: { ix: "op", op: { room: "office", figs: [{ fig: "fig_vrouw", at: [-0.6, -0.9], ry: 0.3 }, { fig: "fig_burger", at: [0.9, -1.2], ry: -0.4 }, { fig: "fig_stasi", at: [1.6, -0.2], ry: -1.1 }] } }, title: "The witness", who: "Standesamt Prenzlauer Berg", text: "", choices: [] },
@@ -1242,5 +1251,16 @@ export function akte3Lines(S) {
   if (t.hoa2) L.push(["Nguyen Thi Hoa", { home: "Sewed for a co-operative in Haiphong. Sent a photograph to the Wohnheim in 1990, addressed to nobody in particular.", delay: "Stayed until her contract ran out with the state that signed it. Opened a tailor's shop in Lichtenberg in 1993.", church: "From February 1989 the rule let her stay. Lived above the parish hall until 1990. Her daughter went to school in Prenzlauer Berg." }[t.hoa2]]);
   if (t.volLast) L.push(["Frau Grabowski and Herr Mundt", "Applied to read their own files in 1992. There were none. They were very disappointed, and filed a complaint."]);
   if (t.house === "gold") L.push(["Kollwitzstraße 12", "The Golden House Number hung by the door until the house was renovated in 1997. Frau Krautz kept it."]);
+  return L;
+}
+// spoor B · X5 Akte II: wat er van Pohl en Kessler overbleef (tussenstuk 1977 → 1983, turn.js)
+export function x5Lines2(S) {
+  const F = S.flags || {}, L = [];
+  if (F.kesEnvLue77) L.push(["Kessler", "Still keeps the envelopes, in alphabetical order. Lüdke's is no longer among them, and Kessler has never asked for it back."]);
+  else if (F.kesEnvAsked77) L.push(["Kessler", "Still keeps the envelopes. Yours has moved one place nearer the end. You have never asked him why."]);
+  else if (F.kesEnvQuiet77) L.push(["Kessler", "Still keeps the envelopes. Twice a year he gives you the key to hold while he puts on his coat."]);
+  if (F.pohlAsked76) L.push(["Herr Pohl", "Retired from the Reichsbahn in 1981. He no longer carries the pocket diary; he says he has no shifts left to write in it."]);
+  else if (F.pohlRead76) L.push(["Herr Pohl", "Retired from the Reichsbahn in 1981. Katrin still mentions the Saturday you read his diary on the stairs."]);
+  else if (F.pohlBook76) L.push(["Herr Pohl", "Retired from the Reichsbahn in 1981. Every autumn there is a jar of gooseberry jam outside your door."]);
   return L;
 }

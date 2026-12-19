@@ -1,5 +1,7 @@
 // ===================== SPELVERLOOP: hoofdstukken, beurt starten, briefing, maandtikken =====================
 import { remember, denMonth, memLines } from "./geheugen.js";
+import { fxMonth, fxLines } from "./fuchs.js";
+import { x5Lines2 } from "./quest.js";
 import { imContra, researchMonth } from "./onderzoek.js";
 import { CHAPTERS, FAKEABLE, HOLIDAYS, NEWS_SRC, OVERHEARD, RANKS, SLOGANS, TRAITS, TURNS, YOU_BORN, applyEra, chapterStart, eraPerson, generatePeople, makeLinks, makeRng, monthOf } from "./data.js";
 import { LEAK_EVENT, SAT_SRC, makeClip } from "./satire.js";
@@ -67,6 +69,7 @@ function enterChapter(n, quiet) {
   if (!quiet) lines.push(...shortLines(n));   // W2b: wachtlijsten, telefoon, de wens van thuis
   if (!quiet) lines.push(...appLines(n));   // spoor A · Apparaat: wat er van je collega's werd
   if (!quiet) lines.push(...memLines(n));   // spoor A · Wijk: wie nog oversteekt
+  if (!quiet && n === 3) lines.push(...x5Lines2(S), ...fxLines(n));   // spoor B · X5 Akte II: Pohl, Kessler, R. F.
   if (!quiet && n === 2) lines.splice(1, 0, ...tunnelLines(S));   // Q1: wat er van de tunnelnacht werd
   if (!quiet && n === 2 && S.tunnel && S.tunnel.report62) lines.push(["Kessler", "Major now. The grey folder from September 1962 is still in his bottom drawer. The lock hasn't worked since 1971."]);
   else if (!quiet && n === 2 && S.flags.tunnelTip) lines.push(["Kessler", "Major now. He still keeps a report from September 1962 in his bottom drawer."]);
@@ -144,7 +147,7 @@ function startTurn() {
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); denMonth();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); denMonth(); fxMonth();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }

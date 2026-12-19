@@ -2,6 +2,7 @@
 // Concept: nog niet geïmporteerd. Formaat als talks1.js (`ends`, `nr9`, `wit`).
 // Nieuw voor de bouw: cast `n` en `fig` mogen "{N}" / een functie van S zijn (het kind heeft vier varianten);
 // ctx levert {N} (voornaam kind), {D} (de dode), {R} (rang speler).
+import { fxKnew } from "./fuchsplan.js";
 import { KID, kidOf } from "./quest.js";
 const K = (...ks) => S => ks.includes(kidOf(S));
 const keep = k => S => S.own?.keeper === k;
@@ -259,6 +260,9 @@ export const TALKS2 = {
           { who: "nar", t: "She is sitting there now, a woman with grey hair and a camel coat. Her day visa from West Berlin is folded inside her glove." },
           { who: "nar", t: "She has Kessler's eyes, and she looks just as tired as he does. Only her coat is better." },
           { who: "gisela", t: "My brother told me that you wouldn't speak to me. He says that about the people he trusts." },
+          { who: "gisela", t: "He told me you asked him once, at the Friedrichstraße, who lived over here. He liked you for it, and it frightened him.", if: S => S.flags?.kesAsked61 },
+          { who: "gisela", t: "He says you write everything down. He said it the way people say that a dog bites.", if: S => S.flags?.kesNoted61 },
+          { who: "gisela", t: "He says you are the one who never asks him anything. That is why he sent you and not somebody else.", if: S => S.flags?.kesQuiet61 },
         ],
         clock: 12, silent: "walk",
         opts: [
@@ -618,6 +622,8 @@ export const TALKS2 = {
           { who: "gerd", t: "I came to mend the light on the stairs next door again, so I thought I'd come and say hello.", if: S => !keep("gerd")(S),
             note: { k: "n76gerd", txt: "December 1976: Gerd dropped by. Fixing the stair light next door." } },
           { who: "gerd", t: "It's the same fuse as it always was. I put it in myself, back in 1962." },
+          { who: "gerd", t: "And there's my doorbell, two short and one long. I ran that wire the long way round, behind the skirting.", if: S => S.flags?.gerdBell62 || S.flags?.bellAsked62 },
+          { who: "gerd", t: "Somebody took my doorbell apart in 1962, I hear, and put it back together crooked. I can always tell other people's work.", if: S => S.flags?.bellChecked62 },
           { who: "gerd", t: "You signed a form for me that year, and somebody lost five marks on it. I haven't forgotten, and I don't think you have either.", if: S => S.flags?.gerdOwes },
         ],
         clock: 10, silent: "in",
@@ -747,6 +753,9 @@ export const TALKS2 = {
           { who: "nar", t: "There is a grey telephone on his kitchen wall. He gives it a wipe with his sleeve every time he walks past it.", if: keep("pohl"),
             note: { k: "n77phone", txt: "1977: Pohl has had a telephone since 1976. Eight years of Eingaben, then one inside a week." } },
           { who: "pohl", t: "And I still don't have a telephone, after nine years on the waiting list. I've written to them about that as well, with two carbon copies.", if: S => !keep("pohl")(S) },
+          { who: "pohl", t: "You were the only one under forty who toasted me back, in 1962. I haven't forgotten.", if: S => S.flags?.pohlToast62 },
+          { who: "pohl", t: "You asked me about Moscow once, at my birthday. There's a folder for 1937 on that shelf, but it's empty.", if: S => S.flags?.pohlMoscow62 },
+          { who: "pohl", t: "You left my party early in 1962. I kept a chair for you all evening, and your piece of cake until Monday.", if: S => S.flags?.pohlLeft62 },
           { who: "pohl", t: "Your hand is steadier than mine these days. Would you type this letter for me, on my Olympia?" },
         ],
         clock: 12, silent: "type",
@@ -911,6 +920,7 @@ export const TALKS2 = {
           { who: "nar", t: "You carry the box into the corridor. A young man is waiting there for a job interview. He stands up and holds the door open for you." },
           { who: "fuchs", t: "Please, let me get that for you. Archives are always so heavy." },
           { who: "nar", t: "He reads the label on the box upside down, and he takes care that it doesn't look like reading." },
+          { who: "nar", t: "There is an FDJ badge on his lapel. On the folder under his arm two initials are written in very neat handwriting: R. F.", if: S => fxKnew(S) },
           { who: "fuchs", t: "It says 1977/0412. What a good number that is. It's so easy to remember.", tone: "cut",
             nr9: { p: "fuchs", k: "door", t: "1977. A young man held the door and read the label. Fuchs." },
             note: { k: "n77fuchs", txt: "Oct. 1977: a young man waiting for an interview read box 1977/0412 upside down. ‘Easy to remember.’" } },
