@@ -19,6 +19,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Er lopen **sporen** naast elkaar (A Fundament · B Verhaal · C Stad · D Media), hoogstens drie tegelijk. Welke fase per spoor de volgende is: **`SPOREN.md`** (projectkopie `claude/akte-sporen.md`). Regels: `PLAN.md` → *Parallel werken*.
 - Kort: eigen branch `<spoor>-<fase>` vanaf de nieuwste `main`; status alleen in je eigen blok van `SPOREN.md`; gedeelde bestanden alleen aanvullen; vóór live `git fetch` + rebase op `origin/main` + tests, dan `--ff-only` na akkoord Sam, één spoor tegelijk live.
 - Zegt de prompt geen spoor, vraag dan welk spoor.
+- **19 dec nacht LIVE** (alle drie sporen na elkaar in één chat, akkoord Sam): A nazorg + Q8 (PWA, lichte stand), B 6c redactie deel 2 (Akte I–III, netwerk, X4e), C eigen Trabant + W5 West-Berlijn (w76, w87, einde *Bahnhof Zoo*). Details per spoor in `SPOREN.md`. Volgende: A ter keuze (voorstel Q5), B D3 ronde 2, C W5b.
 - **19 dec LIVE** (`main` b8d2dce, regie samengevoegd): A-6c (controlechat), B-6c (redactie epiloog), C-6b (X4e tram/S-Bahn, Pankow, Weißensee). Conflicten alleen in `BRONNEN.md` en `css/style.css` (beide blokken gehouden). Details per spoor in `SPOREN.md`.
 
 ## Branches (7 dec)
@@ -439,5 +440,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: 6c controlechat · B: 6c redactie · C: 6b X4e).
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: ter keuze, voorstel Q5 · B: D3 ronde 2 · C: W5b).
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
