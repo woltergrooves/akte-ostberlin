@@ -15,6 +15,8 @@ import { IX, enterInterior } from "./interior.js";
 import { sfx } from "./audio.js";
 import { S, esc, save, turn } from "./state.js";
 import { closeModal, closeSheet, modal, refresh, toast } from "./ui.js";
+import { holdFor } from "./scene.js";
+import { deskItems } from "./dienstbuch.js";
 
 const C = () => (S.clash = S.clash && S.clash.seen ? S.clash : { t: -1, seen: [], late: 0 });
 export const clashLate = () => { if (S) C().late = (C().late || 0) + 1; };   // Skat, laat op kantoor: telt voor de belofte
@@ -72,12 +74,12 @@ export function clashRow() {
 }
 export function clashPlay(x, done) {
   closeModal(); closeSheet();
-  if (S.queue && S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
+  { const w = deskItems(); if (w.length) { toast("Deal with the waiting matters first."); return openEvent(w[0]); } }
   const c = C(); c.t = S.t; if (!c.seen.includes(x.id)) c.seen.push(x.id); save();
   const end = (e, r) => { applyE(e || {}); save(); refresh();
     modal(`<div class="kicker">${esc(famL())}</div><h1>${esc(x.title)}</h1><div class="result">${esc(r || "")}</div>${chips(e || {})}<button class="next" id="nx">Good night</button>`,
       m => { let once = false; m.querySelector("#nx").onclick = () => { if (once) return; once = true; closeModal(); nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); done && done(); }; }); };
   const script = { cast: x.cast(), ends: x.ends, start: "in", nodes: { in: { lines: x.lines(), opts: x.opts } } };
   const go = () => talk(script, { done: (key, eSum) => { const en = x.ends[key] || {}; closeModal(); end(eSum && Object.keys(eSum).length ? eSum : en.e, en.r); } });
-  if (!(IX && IX.kind === "flat" && IX.bid === "kollwitz")) { enterInterior("flat", "kollwitz", { supper: true }); setTimeout(go, 500); } else go();
+  if (!(IX && IX.kind === "flat" && IX.bid === "kollwitz")) { enterInterior("flat", "kollwitz", { supper: true }); holdFor(500, go); } else go();
 }

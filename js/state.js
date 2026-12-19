@@ -59,7 +59,8 @@ function rep(k, n) { if (k === "gezin") S.gezin = clamp(S.gezin + n); else if (k
 const repV = k => k === "gezin" ? S.gezin : k === "mfs" ? S.gunst : S.rep[k];
 const churchy = p => p.traits.some(t => ["kerk", "vrede", "milieu"].includes(t)) || p.work === "kerk";
 function gainXP(n) {
-  if (!n || !S) return; const before = points(); S.xp += n;
+  if (!n || !S || S.civ) return;   // controleronde: in 1992 is er geen dienst meer: geen XP, geen bevordering, geen punten
+  const before = points(); S.xp += n;
   while (S.rank < RANKS.length - 1 && S.xp >= RANKS[S.rank + 1].xp) { S.rank++; S.promo = (S.promo || 0) + 1; svc("promo", `Promoted to ${RANKS[S.rank].id}.`); }
   if (points() > before) { S.flags._sp = true; popup({ k: "skill", kicker: "Kaderakte", title: "New skill point", sub: "Tap your rank at the top to spend it." }); }
 }

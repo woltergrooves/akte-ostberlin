@@ -104,7 +104,7 @@ function questMarks() {
 function questDo(id) {
   const st = qStepOf(id); if (!st) return;
   closeSheet(); closePlan();
-  if (st.k !== "story") questJump(qDef(id));   // X1c: vaste datum → de dag springt erheen
+  if (st.k !== "story" || notYet(qDef(id))) questJump(qDef(id));   // X1c: vaste datum → de dag springt erheen (controleronde: ook bij een verhaalkaartje dat nog niet aan de beurt is)
   if (st.k === "story") { const q = S.queue.find(q => q.src === "story" && ev(q).id === st.ev); if (q && st.phone && world.getMode() === "office") { stopRing(); return world.act("phoneUp", () => openEvent(q)); } if (q) return openEvent(q); return qAdvance(id); }
   if (st.k === "go") return qAdvance(id);
   if (st.k === "talk" || st.k === "card") return questCard(id, stEv(st));
@@ -482,7 +482,7 @@ function monthReport(done) {
     ${rec.length ? `<div class="kicker dbsec">Already on record</div><ul class="aufb">${rec.map(x => `<li class="muted">${esc(x.txt)}</li>`).join("")}</ul>` : ""}
     ${open.length ? `<div class="kicker dbsec">Still open</div><ul class="aufb">${open.map(d => `<li><b>${esc(d.title)}</b> <span class="muted">${esc(fate(d))}</span></li>`).join("")}</ul>` : ""}
     ${netRepHTML()}${unused ? `<p class="note">Days left unused: <b>${unused}</b>. Nobody asks what you did with them.</p>` : ""}
-    <p class="note">Plan ${turn().y}: <b>${S.res}/${q.res}</b> results so far${mr ? ` · assessment in ${mr} turn${mr > 1 ? "s" : ""}` : ""}.</p>
+    <p class="note">Plan ${turn().y}: <b>${S.res}/${q.res}</b> results so far${mr ? ` · assessment in ${mr} month${mr > 1 ? "s" : ""}` : ""}.</p>
     ${canPad && short() ? `<button class="ch${pad ? " on" : ""}" id="pad"><b>Round up the figures</b><span>Write one evening in the Kneipe up as an operational result. +1 result. Figures that do not add up get noticed.</span></button>` : ""}
     <button class="next" id="nx">Sign and send</button>`, m => {
     // per Vorgang een eigen keuze; in-place bijwerken (geen hertekening: de scrollstand blijft staan)

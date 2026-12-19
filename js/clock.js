@@ -11,6 +11,7 @@ import { closeModal, closeSheet, confirmEnd, flash, modal, refresh, toast } from
 import { sfx } from "./audio.js";
 import { dayCard } from "./daycard.js";
 import { homeEvening } from "./home.js";
+import { deskItems } from "./dienstbuch.js";
 
 const PARTS = ["morning", "day", "evening", "night"];
 const PART_L = { morning: "Morning", day: "Day", evening: "Evening", night: "Night" };
@@ -196,7 +197,9 @@ function onLabel(d) { if (!d || !d.on) return ""; return `${dayLabel({ d: d.on }
 function endDay() {
   if (!S || S.over) return;
   if (!clockOn() || lastDay()) return confirmEnd();
-  if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
+  // controleronde: alleen wat nu op je bureau ligt houdt de dag tegen. Een kaartje dat bij een Vorgang hoort (het telefoontje van
+  // de 27e) wacht op zijn eigen dag; *End the day* maakte het vroeger open, weken te vroeg.
+  { const w = deskItems(); if (w.length) { toast("Deal with the waiting matters first."); return openEvent(w[0]); } }
   const fam = famL(), civ = !!S.civ;
   const go = e => { closeModal(); closeSheet(); if (e) applyE(e); nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); };
   if (S.day.part === "night") return go(null);

@@ -21,7 +21,7 @@ const q = []; let cur = null, hideT = 0;
 
 const el = () => { let e = document.getElementById("popup"); if (!e) { e = document.createElement("div"); e.id = "popup"; e.setAttribute("role", "status"); document.body.appendChild(e); } return e; };
 const has = (id, c = "open") => { const e = document.getElementById(id); return !!e && e.classList.contains(c); };
-const busy = () => !S || dayCardBusy() || has("modal") || has("title") || has("kader") || has("toast", "show") || has("flash", "show") || document.hidden || document.body.classList.contains("ops") || document.body.classList.contains("film") || (world && world.inFilm && world.inFilm());
+const busy = () => !S || dayCardBusy() || has("modal") || has("sheet") || has("plan") || has("title") || has("kader") || has("toast", "show") || has("flash", "show") || document.hidden || document.body.classList.contains("ops") || document.body.classList.contains("film") || (world && world.inFilm && world.inFilm());
 
 export function popup(o) {
   if (!S || !o || !o.title) return;
@@ -39,7 +39,7 @@ function show(o) {
   hideT = setTimeout(hide, o.ms || 3600);
 }
 setInterval(() => {
-  if (cur) { if (has("modal") || document.body.classList.contains("ops")) { const c = cur; if (hideT) { hide(); if (Date.now() - c.at < 1200) q.unshift(c); } } return; }   // opzij voor een gesprek; alleen opnieuw als je hem nauwelijks zag
+  if (cur) { if (has("modal") || has("sheet") || has("plan") || document.body.classList.contains("ops")) { const c = cur; if (hideT) { hide(); if (Date.now() - c.at < 1200) q.unshift(c); } } return; }   // opzij voor een gesprek; alleen opnieuw als je hem nauwelijks zag
   while (q.length && S && q[0].run !== S.seed) q.shift();   // van een vorig spel
   if (q.length && !busy()) show(q.shift());
 }, 300);

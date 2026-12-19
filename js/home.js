@@ -11,6 +11,8 @@ import { IX, enterInterior } from "./interior.js";
 import { sfx } from "./audio.js";
 import { S, esc, save, turn } from "./state.js";
 import { closeModal, closeSheet, modal, refresh, toast } from "./ui.js";
+import { holdFor } from "./scene.js";
+import { deskItems } from "./dienstbuch.js";
 
 export function homeEra() {
   if (S.civ || S.ch >= 4) return "k92";
@@ -202,10 +204,10 @@ export function supper(done) {
 // End the day → „An evening at home“: naar de flat, eten, dan de volgende dag
 export function homeEvening() {
   closeModal(); closeSheet();
-  if (S.queue && S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }   // geen rapport van gisteren
+  { const w = deskItems(); if (w.length) { toast("Deal with the waiting matters first."); return openEvent(w[0]); } }   // geen rapport van gisteren (controleronde: alleen wat nu op je bureau ligt)
   const end = () => { nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); };
   if (!(IX && IX.kind === "flat" && IX.bid === "kollwitz")) enterInterior("flat", "kollwitz", { supper: true });
-  setTimeout(() => supper(end), 500);
+  holdFor(500, () => supper(end));   // controleronde: was een losse timer; een tweede tik in die halve seconde begon een tweede avondeten
 }
 // thuis 's avonds op de tafel tikken = avondeten (eindigt de dag)
 export const supperNow = () => clockOn() && S.day.part === "evening" && !S.day.over;

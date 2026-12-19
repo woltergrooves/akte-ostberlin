@@ -10,7 +10,7 @@ import { canFollow, followOnFoot, nameOf } from "./residents.js";
 import { envFor, mgUI } from "./turn.js";
 import { looseCard, looseWho } from "./loose.js";
 import { passerLine } from "./passers.js";
-import { remember, memSay, memMood } from "./geheugen.js";
+import { avoids, remember, memSay, memMood, warmTo } from "./geheugen.js";
 import { skatHello } from "./weekend.js";
 import { closeModal, modal, personView, refresh, sheet, toast, walkMap } from "./ui.js";
 
@@ -40,11 +40,14 @@ function walkerCard(i) {
   if (!p) {
     // 6c: iedereen is aanspreekbaar; een onbekende zegt iets over de wijk, soms een roddel (niet in de kartotheek)
     const pl = !w.anon || w.anon === "anon" ? passerLine() : null;
-    const t = w.anon === "vopo" ? "A Volkspolizist checks the papers of a Trabant driver. He salutes you without quite knowing why." : w.anon === "stasi" ? "A man in a leather coat. He looks at you, you look at him. Colleagues. Neither of you nods." : `Someone you don't know ${rand(DAILY)}\n\n${pl.t}`;
-    return modal(`<div class="kicker">On the street${pl && pl.k === "gossip" ? " · gossip, not evidence" : ""}</div><h1>${w.anon === "vopo" ? "Volkspolizei" : w.anon === "stasi" ? "A colleague?" : "A passer-by"}</h1><div class="result">${esc(t)}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); world.selectWalker(null); });
+    // controleronde: in 1992 geen Volkspolizei en geen collega's meer op straat
+    const t = S.civ ? (w.anon === "vopo" ? "A policeman writes a ticket for a Trabant parked across the pavement. The uniform is green and new, and the creases from the box are still in it." : w.anon === "stasi" ? "A man in a leather coat. He looks at you a moment too long, and you look back. Then both of you find something to read in a shop window." : `Someone you don't know ${rand(DAILY)}\n\n${pl.t}`)
+      : w.anon === "vopo" ? "A Volkspolizist checks the papers of a Trabant driver. He salutes you without quite knowing why." : w.anon === "stasi" ? "A man in a leather coat. He looks at you, you look at him. Colleagues. Neither of you nods." : `Someone you don't know ${rand(DAILY)}\n\n${pl.t}`;
+    return modal(`<div class="kicker">On the street${pl && pl.k === "gossip" ? " · gossip, not evidence" : ""}</div><h1>${w.anon === "vopo" ? (S.civ ? "Police" : "Volkspolizei") : w.anon === "stasi" ? (S.civ ? "A familiar coat" : "A colleague?") : "A passer-by"}</h1><div class="result">${esc(t)}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); world.selectWalker(null); });
   }
   const fol = canFollow(i), seen = ((S.watch || {})[p.id] || {})[envFor().tod], going = w.trip && (seen || p.pages >= 5 || p.status === "im") ? ` On the way to ${nameOf(w.trip.to)}.` : "";
   const mood = (p.imEnd && p.imEnd.k === "burned" && p.status === "vrij" ? `Was IM „${p.exIM}“. The whole stairwell knows. ${p.fn} looks at you as if you had done it.` : p.status === "im" ? (p.suspected ? `IM „${p.code}“. Doesn't look at you. Doesn't look at anyone.` : `IM „${p.code}“. Nods at you, a fraction too quickly.`) : p.owes ? `${p.fn} raises a hand to you from across the street. Means it.` : p.goal && p.goal.k === "rise" && p.goal.seen ? `${p.fn} greets you a fraction too warmly.` : p.hide > S.t ? `${p.fn} sees you and checks the street behind ${obj(p)}.` : p.fear > 40 ? "Sees you and crosses the street." : p.dis > 50 ? "Looks straight through you." : memMood(p) || `${p.fn} ${rand(DAILY)}`) + going;   // spoor A · Wijk (A5): de wijk onthoudt
+  if (S.civ) return civWalker(p);   // controleronde: 1992, geen dossierwerk op straat
   const sh = p.status !== "im" && !p.imEnd && skatHello(p);   // 6c: de Skatspelers op straat
   const talked = S.talked[p.id], er = S.errands.find(x => x.pid === p.id);
   modal(`<div class="kicker">On the street · ${esc(Bd(p.home).name)}</div><h1>${esc(p.name)}</h1><div class="who">${esc(p.job)}, ${p.age}${sh ? " · plays Skat with you" : ""}</div><div class="result">${esc(sh ? sh + going : mood)}</div>
@@ -58,6 +61,22 @@ function walkerCard(i) {
     const ft = m.querySelector("#foot"); if (ft) ft.onclick = () => { end(); followOnFoot(i); };
     if (m.querySelector("#fol")) m.querySelector("#fol").onclick = () => { closeModal(); end(); sheet(e => personView(e, p)); ACT.observe(p); };
     m.querySelector("#fil").onclick = () => { closeModal(); end(); sheet(e => personView(e, p)); };
+  });
+}
+// 1992: iemand uit je oude wijk. Geen kaart, geen papieren, geen Westgeld: een groet, of geen groet.
+function civWalker(p) {
+  const end = () => { world.selectWalker(null); }, talked = S.talked[p.id];
+  const mood = p.imEnd && p.exIM ? `${p.fn} reported to you once, as „${p.exIM}“. ${p.sex === "f" ? "She" : "He"} sees you first, and decides not to have seen you.`
+    : avoids(p) ? `${p.fn} sees you coming and crosses the street. Nobody needs a reason for that any more, so it must be you.`
+    : warmTo(p) ? `${p.fn} lifts a hand to you from across the street, and means it.`
+    : `${p.fn} nods the way neighbours nod. You know more about ${obj(p)} than ${pron(p)} will ever know about you, unless ${pron(p)} applies to read it.`;
+  modal(`<div class="kicker">On the street · ${esc(Bd(p.home).name)}</div><h1>${esc(p.name)}</h1><div class="who">${esc(p.job)}, ${p.age}</div><div class="result">${esc(mood)}</div>
+    <div class="choices"><button class="ch" id="talk" ${talked || avoids(p) ? "disabled" : ""}><b>Say good morning</b><span>${talked ? "Already spoke today." : avoids(p) ? `${esc(p.fn)} is already on the other pavement.` : "Just that. See what comes back."}</span></button>
+    <button class="ch" id="fil"><b>What you remember</b><span>${p.pages} pages, once. They are in an archive now.</span></button></div><button class="next ghost" id="nx">Walk on</button>`, m => {
+    m.querySelector("#nx").onclick = () => { closeModal(); end(); };
+    m.querySelector("#fil").onclick = () => { closeModal(); end(); sheet(e => personView(e, p)); };
+    m.querySelector("#talk").onclick = () => { S.talked[p.id] = true; save(); const said = memSay(p, "chat"), l = passerLine();
+      modal(`<div class="kicker">${esc(p.name)}</div><h1>Good morning</h1><div class="report">${esc((said ? said + "\n\n" : "") + l.t)}</div><button class="next" id="nx">Walk on</button>`, m2 => m2.querySelector("#nx").onclick = () => { closeModal(); end(); }); };
   });
 }
 // gesprek op straat: één keuze, met vaardigheidscheck in procenten
@@ -87,7 +106,7 @@ function talkMenu(p, end) {
       if (said) body = said + "\n\n" + body;
       applyE(e); save(); refresh();
       modal(`<div class="kicker">${esc(p.name)} talks${note ? " · " + note : ""}</div><h1>${esc(h)}</h1><div class="report">${esc(body)}</div>${chips(e)}
-        ${offer ? `<div class="box"><div class="kicker">Before you go</div><div class="clue">${esc(ERRANDS[offer].ask)}</div></div><div class="choices"><button class="ch" id="yes"><b>‘I'll see what I can do.’</b><span>A favour (3 turns). Do it and ${pron(p)} owes you.</span></button><button class="ch" id="no"><b>‘Not my department.’</b></button></div>` : `<button class="next" id="nx">OK</button>`}
+        ${offer ? `<div class="box"><div class="kicker">Before you go</div><div class="clue">${esc(ERRANDS[offer].ask)}</div></div><div class="choices"><button class="ch" id="yes"><b>‘I'll see what I can do.’</b><span>A favour (three months). Do it and ${pron(p)} owes you.</span></button><button class="ch" id="no"><b>‘Not my department.’</b></button></div>` : `<button class="next" id="nx">OK</button>`}
         ${g && g.q ? `<button class="next ghost" id="op">Open file ${esc(g.q.name)}</button>` : ""}`, m2 => {
         const nx = m2.querySelector("#nx"); if (nx) nx.onclick = () => { closeModal(); end(); };
         const y = m2.querySelector("#yes"); if (y) y.onclick = () => { S.errands.push({ pid: p.id, k: offer, due: S.t + 2 }); addLog(p, `Asked a favour: ${ERRANDS[offer].t.toLowerCase()}`); save(); closeModal(); end(); toast(`Favour noted in ${esc(p.name)}'s file. Open the file to do it.`); };

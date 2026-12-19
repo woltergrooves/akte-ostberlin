@@ -24,6 +24,7 @@ import { clipTap, newGame } from "./turn.js";
 import { back, bar, closeModal, closeSheet, confirmEnd, openBuilding, setMode, sheet, showTitle, toast, viewPref } from "./ui.js";
 import { walkerCard } from "./wijk.js";
 import { endDay } from "./clock.js";
+import { engaged } from "./scene.js";
 
 // R5: de scènes van het mol-mysterie bij de verhaalscènes voegen
 Object.entries(MOLE_STORY).forEach(([k, a]) => (STORY[k] = STORY[k] || []).push(...a));
@@ -62,17 +63,28 @@ async function boot() {
   }, models));
   world.setWalking(viewPref() === "walk");
   $("#sheetClose").onclick = closeSheet; $("#sheetBack").onclick = back;
-  $("#modal").onclick = e => { if (e.target.id === "modal" && !$("#modal").dataset.lock) closeModal(); };
-  $("#navOffice").onclick = () => { closeSheet(); setMode("office"); };
-  $("#navWijk").onclick = () => { closeSheet(); goAerial(); };
-  $("#navDb").onclick = () => openDienstbuch();
-  $("#navEnd").onclick = endDay;
+  // Controleronde: een tik naast het kaartje gooide het kaartje weg zonder dat de knop liep (avondeten zonder dat de dag eindigde,
+  // een Skat-avond of Stelle 12 halverwege afgebroken). Nu: één knop = die knop; anders „Not yet“ als die er is; anders blijft het staan.
+  $("#modal").onclick = e => {
+    const m = $("#modal"); if (e.target.id !== "modal" || m.dataset.lock) return;
+    const bs = [...m.querySelectorAll("button")].filter(b => !b.disabled && !b.hidden && b.offsetParent !== null && !b.classList.contains("more"));
+    if (!bs.length) return closeModal();
+    // meer knoppen: alleen een knop die niets beslist (Not yet, Walk on, OK, Close …); staat die er niet, dan moet je kiezen
+    const neutral = b => /^(ok|walk on|close|close the file|close the folder|not now|not yet|good night|back|hang up|leave it parked)$/i.test((b.textContent || "").trim());
+    const pick = bs.length === 1 ? bs[0] : bs.find(b => b.id === "n" || b.id === "no") || bs.find(b => b.id === "nx" && neutral(b)) || null;
+    if (pick) pick.click();
+  };
+  // controleronde: de onderbalk doet niets terwijl het scherm bezet is (overgang naar een plek, gesprek)
+  $("#navOffice").onclick = () => { if (engaged()) return; closeSheet(); setMode("office"); };
+  $("#navWijk").onclick = () => { if (engaged()) return; closeSheet(); goAerial(); };
+  $("#navDb").onclick = () => { if (!engaged()) openDienstbuch(); };
+  $("#navEnd").onclick = () => { if (!engaged()) endDay(); };
   $("#coach").onclick = () => { if (coachStep && coachStep.go) coachStep.go(); };
   $("#leave").onclick = leaveInterior;
   document.addEventListener("pointerdown", unlockAudio, { once: true });
   startPlaytime();   // 6c: onzichtbare speeltijdteller
   let fresh = null; try { fresh = sessionStorage.getItem(FRESH); sessionStorage.removeItem(FRESH); } catch (e) { }
-  if (fresh !== null) { let mods = [], ch = 1; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; } } catch (e) { } clearSave(); newGame(mods, ch); save(); setMode("office"); showIntro(); }
+  if (fresh !== null) { let mods = [], ch = 1; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; } } catch (e) { } clearSave(); newGame(mods, ch); save(); setMode(S.civ ? "district" : "office"); showIntro(); }
   else showTitle();
 }
 boot();

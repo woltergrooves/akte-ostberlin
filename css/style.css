@@ -1141,3 +1141,20 @@ body.ops #carPark, body.plan-open #carPark { display: none; }
 /* spoor A · Wijk: wie je mijdt (grijs, cursief) en wie je groet (groene rand) */
 .lbl3d.nm.cold{background:rgba(220,216,206,.8);color:#6a655c;font-style:italic}
 .lbl3d.nm.warm{box-shadow:inset 0 0 0 2px #5a7a3a}
+
+/* ===== Controleronde (19 dec): samenhang van schermen en menu's ===== */
+/* titelscherm: het kantoor erachter is decor; labels, balk en strook horen er niet doorheen te staan */
+body.title-open #labels,body.title-open #nav,body.title-open #hud,body.title-open #coach,body.title-open #miniw,body.title-open #viewBtn,body.title-open #joy,body.title-open #leave{visibility:hidden!important}
+#title{background:linear-gradient(180deg,rgba(20,22,17,.15) 0%,rgba(20,22,17,.72) 34%,rgba(20,22,17,.97) 62%)}
+/* Dienstbuch: tabs op één rij; past het niet (zeven tabs op een telefoon), dan schuift de rij */
+.dbtabs{flex-wrap:nowrap;gap:3px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dbtabs::-webkit-scrollbar{display:none}
+.dbtabs button{flex:none;padding:6px 6px;letter-spacing:.6px;white-space:nowrap}
+/* Kaderakte: de kop loopt niet meer onder het stempel door */
+.kmin{padding-right:168px}
+/* Network: een lange waarde blijft naast zijn label */
+.imrow>b{flex:1 1 0;min-width:0}
+.kxp[hidden]{display:none}
+/* Kaderakte: stempel boven de kopregel, niet eroverheen */
+.kstamp{top:-6px;right:-6px;font-size:9px;padding:2px 5px}
+.kmin{padding-right:132px}

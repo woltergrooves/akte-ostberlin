@@ -18,6 +18,7 @@ import { netBadge, netView } from "./net.js";
 import { homeEra, homeEvening, homeInfo, supperNow, tableFor } from "./home.js";
 import { counterGift, kaufQueue, kaufQueueOk } from "./short.js";
 import { tapeDesk, tapeDue } from "./opstape.js";
+import { famL } from "./clock.js";
 
 // ---------- binnenruimtes ----------
 let IX = null; function setIX(v) { IX = v; }   // { kind, bid }
@@ -28,7 +29,7 @@ function enterInterior(kind, bid, extra) {
   const T = turn(), res = bid ? S.people.filter(p => p.home === bid) : [];
   const posters = postersFor(T);
   const data = { seed: S.seed % 1000 + S.t, winter: !!T.winter, people: res, platte: bid === "greif" || bid === "dimi", home: bid === "kollwitz", kw: bid === "lychener", bugged: !!(bid && S.bugs[bid]),
-    search: kind === "flat" && !!S.homeBugs, alone: !!S.flags.alone, queue: S.buck ? 7 : 3, sign: S.buck ? `HEUTE: ${S.buck.toUpperCase()}` : rand(["HEUTE: RONDO-KAFFEE", "OBST: LEIDER NICHT", "HEUTE: KETWURST"]),
+    search: kind === "flat" && !!S.homeBugs, alone: !!S.flags.alone, queue: S.civ ? 2 : S.buck ? 7 : 3, sign: S.civ ? "SONDERANGEBOT" : S.buck ? `HEUTE: ${S.buck.toUpperCase()}` : rand(["HEUTE: RONDO-KAFFEE", "OBST: LEIDER NICHT", "HEUTE: KETWURST"]),
     candle: T.key === "1989-feb", posters, note: !!S.case, rec: Object.keys(S.bugs).length > 0, ...(extra || {}) };
   if (kind === "flat" && bid === "kollwitz") { data.era = homeEra(); data.table = tableFor().items; data.tel = !!(S.short && S.short.tel && S.short.tel.got); }   // W2a
   world.enterInterior(kind, data); document.body.dataset.mode = "interior";
@@ -48,6 +49,7 @@ function postersFor(T) {
   const y = T.y, P2 = [];
   const yearP = { 1961: ["FÜR FRIEDEN\nUND SOZIALISMUS", "In the weeks after 13 August every wall carried the same message: the border protects the peace. Posters went up faster than the Wall itself."], 1962: ["DIENT DER\nREPUBLIK", "From January 1962 every young man served eighteen months in the Nationale Volksarmee. Posters made it look like an adventure."], 1976: ["IX. PARTEITAG\nDER SED", "The Party congress of May 1976 was the first in the new Palast der Republik. Honecker promised more flats and more consumer goods."], 1977: ["60 JAHRE\nROTER OKTOBER", "1977 was the 60th anniversary of the October Revolution. Every factory had a banner, every school a project."], 1983: ["KARL-MARX-\nJAHR 1983", "The state's big anniversary of the year: 100 years since Marx's death. Every school did a project on it."], 1984: ["35 JAHRE\nDDR", "The GDR was founded on 7 October 1949. Round anniversaries came with parades and new buildings."], 1985: ["40. JAHRESTAG\nDER BEFREIUNG", "8 May 1945, the end of the war in Europe, was celebrated in the GDR as the Day of Liberation by the Soviet Army."], 1986: ["XI. PARTEITAG\nDER SED", "Party congresses set the line for the next five years. Factories made pledges to ‘honour’ them with extra output."], 1987: ["750 JAHRE\nBERLIN", "In 1987 East and West Berlin both celebrated the city's 750th anniversary, each with their own programme. East Berlin restored the Nikolaiviertel for it."], 1988: ["SPRINGSTEEN\nWEISSENSEE\n19. JULI", "The FDJ brought Bruce Springsteen to East Berlin in July 1988. Officially a concert ‘for Nicaragua’."], 1989: T.key === "1989-mei" ? ["7. MAI\nKOMMUNAL-\nWAHLEN", "Elections in the GDR were a vote for one joint list. ‘Folding’ the ballot and dropping it in the box counted as a yes. Using the booth was suspicious."] : ["40 JAHRE\nDDR", "The 40th anniversary on 7 October 1989 was the last big state celebration. Gorbachev was the guest of honour."] };
   const yp = yearP[y] || (y >= 1990 ? ["KEINE\nGEWALT", "The slogan of the autumn of 1989. In 1992 it is still on walls and in windows, half torn off, like most things from that autumn."] : yearP[1989]); P2.push({ t: yp[0], s: "", bg: "#c42a1f", fg: "#f3ecd7", lab: "Poster: " + yp[0].split("\n")[0], info: yp[1] });
+  if (y >= 1990) { P2.push({ t: "KINO\nCOLOSSEUM", s: "Schönhauser Allee\ntäglich", bg: "#2a4a7a", fg: "#efe9d8", lab: "Cinema", info: "The Colosseum on Schönhauser Allee still shows films. Most of them are American now, and the queue is shorter than it was for the DEFA premieres." }, { t: "SUCHE", s: "Arbeit, jede Art\nTel. abends", bg: "#efe9d8", fg: "#222", torn: true, lab: "Small ads", info: "Within two years of unification about a third of the jobs in the East were gone. The small ads changed from ‘swap’ to ‘wanted’." }); return P2; }   // controleronde: geen Dynamo-affiche en geen woningruil in 1992
   P2.push(rand([y < 1966 ? { t: "SC DYNAMO\nBERLIN", s: "Oberliga\nSonntag 14 Uhr", bg: "#e6dcc0", fg: "#7a1a2a", lab: "Football", info: "The sports club of the security organs. In 1966 its football section became BFC Dynamo, with Mielke as its patron." } : { t: "BFC DYNAMO\n–\nUNION", s: "Sportforum\nSonntag 14 Uhr", bg: "#e6dcc0", fg: "#1f4f86", lab: "Football", info: "BFC Dynamo was the club of the Ministry; Mielke was its patron. It won ten league titles in a row from 1979. Union fans in Köpenick sang against them." },
     { t: "ZIRKUS\nAEROS", s: "Am Plänterwald\nab Freitag", bg: "#d8b23e", fg: "#2a1d12", lab: "Circus", info: "State circuses toured the country. Tickets were cheap; the queue was long. Like everything." },
     { t: "KINO\nCOLOSSEUM", s: "Schönhauser Allee\nDEFA-Premiere", bg: "#2a4a7a", fg: "#efe9d8", lab: "Cinema", info: "The Colosseum on Schönhauser Allee was the big cinema of Prenzlauer Berg. DEFA, the state film studio, made around fifteen feature films a year." }]));
@@ -57,13 +59,14 @@ function postersFor(T) {
 function onInterior(key) {
   if (!IX || !S || S.over) return; sfx.click(); const k = IX.kind, b = IX.bid ? Bd(IX.bid) : null;
   const info = (h, t, extra = "") => modal(`<h1>${esc(h)}</h1><div class="result">${t}</div>${extra}<button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); interiorBadges(); });
+  if (S.civ) { const c = civInside(k, key); if (c) return info(c[0], esc(c[1]), c[2] ? `<p class="note">${esc(c[2])}</p>` : ""); }   // controleronde: 1992
   if (k === "stairs") {
     if (key === "letterboxes" || key === "doors") return sheet(el => buildingView(el, IX.bid));
     if (key === "junction") return ACT.bug(IX.bid);
     if (key === "home") return enterInterior("flat", "kollwitz");
     if (key === "kw") return enterInterior("kw", "lychener");
     if (key === "hausbuch") {
-      if (S.used["hb" + IX.bid]) return info("Hausbuch", "You already read this turn's entries.");
+      if (S.used["hb" + IX.bid]) return info("Hausbuch", "You have already read this month's entries.");
       S.used["hb" + IX.bid] = 1;
       const c = S.people.filter(p => p.home === IX.bid && free(p) && p.traits.includes("westfam") && !conf(p, "westfam"));
       const p = rand(c);
@@ -101,7 +104,7 @@ function onInterior(key) {
   if (k === "kaufhalle") {
     if (key === "shelves") return info("Shelves", esc(rand(S.ch === 1 ? ["Spreewald gherkins, Kathreiner malt coffee, three kinds of tinned fish. No oranges.", "Sauerkraut from the barrel, weighed out into your own bowl.", "Vita Cola, Margonwasser, a crate of empties nobody has collected."] : ["Mixed pickles, Spreewald gherkins, Rondo coffee. Three kinds of tinned fish. No oranges.", "A whole shelf of Bulgarian jam. Nothing else on it.", S.ch === 3 ? "Club Cola, Vita Cola, Margonwasser. Bread for 52 Pfennig: the price has not changed in thirty years." : "Club Cola, Vita Cola, Margonwasser. Bread for 52 Pfennig, as always."])), `<p class="note">${S.ch === 1 ? "Basic food was rationed until 1958 and heavily subsidised after. Anything special was ‘Bückware’, or came in a Westpaket." : "Basic food was heavily subsidised and cheap. Anything special was ‘Bückware’ or only available in the Delikat and Intershop shops."}</p>`);
     if (key === "queue" && kaufQueueOk()) return kaufQueue(S.buck);   // W2b: de rij speelbaar
-    if (key === "till" || key === "queue") { if (S.used[key]) return info(key === "till" ? "The cashier" : "The queue", "Nobody wants to talk to you twice in one day."); S.used[key] = 1; const g = gossip(key); save(); refresh(); return info(key === "till" ? "The cashier" : "The queue", `${key === "queue" ? "Nobody knows what the queue is for. Everyone joins it anyway.\n\n" : ""}<span class="mono">${esc(g.line)}</span>${g.q ? `\n\n<i>Gossip, unconfirmed: ${esc(g.q.name)}.</i>` : ""}`); }
+    if (key === "till" || key === "queue") { if (S.used[key]) return info(key === "till" ? "The cashier" : "The queue", "Nobody wants to talk to you twice so soon."); S.used[key] = 1; const g = gossip(key); save(); refresh(); return info(key === "till" ? "The cashier" : "The queue", `${key === "queue" ? "Nobody knows what the queue is for. Everyone joins it anyway.\n\n" : ""}<span class="mono">${esc(g.line)}</span>${g.q ? `\n\n<i>Gossip, unconfirmed: ${esc(g.q.name)}.</i>` : ""}`); }
     if (key === "counter") {
       if (!S.buck) { const cg = !S.used.buck && counterGift(); if (cg) { S.used.buck = 1; refresh(); return info("Bückware", esc(cg)); } }   // W2b: Stammkunde
       if (!S.buck) return info("Under the counter", "‘We don't have anything under the counter, comrade.’ She says it as if she has said it a thousand times.");
@@ -138,6 +141,30 @@ function onInterior(key) {
     }
   }
 }
+// Controleronde: binnen in 1992. Geen afluisteren, geen Hausbuch, geen Bückware, geen KW: wat er staat, en wat er veranderd is.
+// [kop, tekst, noot] of null (dan geldt wat er altijd gold: de eigen flat, de brievenbussen, de telefooncel).
+function civInside(k, key) {
+  if (k === "stairs") {
+    if (key === "junction") return ["Junction box", "The lid has been screwed back on with four new screws. Somebody was thorough, or somebody wanted to be sure."];
+    if (key === "hausbuch") return ["Hausbuch", "The hook where the Hausbuch hung is empty. Nobody has asked where the book went."];
+    if (key === "kw") return ["Third floor, left", "There is a doormat now, and a name by the bell that you don't know. The flat smells of somebody's supper. You stand on the landing a little longer than a stranger would."];
+  }
+  if (k === "kneipe") {
+    if (key === "barman") return ["The barman", "He polishes a glass that is already clean. ‘What'll it be?’ He doesn't call anybody comrade any more, and he doesn't tell you anything either."];
+    if (key === "table1" || key === "table2") return ["At the table", "They are talking about the rent, about the Treuhand, and about a cousin who has already been to Majorca. Nobody lowers their voice. You notice that you are still listening for the moment when they do."];
+    if (key === "note") return ["Notice", "‘Room to let, 480 DM without heating.’ ‘Wanted: work, anything.’ ‘For sale: Trabant 601, runs. 300 DM or best offer.’"];
+    if (key === "wc") return ["The toilet", "The cistern is empty and the lock has been mended. You checked anyway."];
+  }
+  if (k === "kaufhalle") {
+    if (key === "shelves") return ["Shelves", rand(["Six kinds of yoghurt, four kinds of coffee, bananas by the crate. The Spreewald gherkins are back on the bottom shelf, after a year away.", "Everything is there, and everything has a price in D-Mark. An old woman is reading the price on a jar for the third time."]), "With the D-Mark, on 1 July 1990, Western goods filled the shelves almost overnight and most Eastern brands disappeared. Some of them came back."];
+    if (key === "queue") return ["The queue", "The queue is four people long, and all four of them know what it is for."];
+    if (key === "till") return ["The cashier", "She says the total, takes the note and counts the change into your hand. Nobody says anything under their breath."];
+    if (key === "counter") return ["The counter", "There is nothing under the counter any more. It is all on top, with a price on it."];
+    if (key === "sign") return ["Sign", "The sign says SONDERANGEBOT, special offer. It has said so every week this year."];
+  }
+  if (k === "booth" && key === "phonebook") return ["Phone book", "Still thin. Most households here are still waiting for a telephone, and the queue outside this box is the same queue."];
+  return null;
+}
 function flatSearch(key) {
   const hb = S.homeBugs, L = { s_radio: "the radio", s_phone: "the telephone", s_socket: "the socket", s_lamp: "the ceiling lamp", s_pic: "the picture", s_oven: "the tiled stove", s_sofa: "the sofa" }[key];
   if (hb.found.includes(key)) return toast(`Already found: behind ${L}.`);
@@ -151,12 +178,12 @@ function flatSearch(key) {
   }, { lock: true });
 }
 function boothCall() {
-  const cand = S.people.filter(p => p.status === "vrij" && !p.secretIM && (evidence(p) || p.pages >= 15)).slice(0, 6);
-  modal(`<div class="kicker">20 Pfennig</div><h1>A call from the phone box</h1><div class="result">Nobody can trace a call from here. Probably.</div>
+  const cand = S.civ ? [] : S.people.filter(p => p.status === "vrij" && !p.secretIM && (evidence(p) || p.pages >= 15)).slice(0, 6);
+  modal(`<div class="kicker">${S.civ ? "Phone box" : "20 Pfennig"}</div><h1>A call from the phone box</h1><div class="result">${S.civ ? "The line crackles the way it always did. Nobody is listening now, or nobody you would know." : "Nobody can trace a call from here. Probably."}</div>
     <div class="choices"><button class="ch" id="home" ${S.used.callHome ? "disabled" : ""}><b>Call home</b><span>‘I'll be late.’ Family +2.</span></button>
     ${cand.map(p => `<button class="ch" data-w="${p.id}" ${p.warned === S.t ? "disabled" : ""}><b>Warn ${esc(p.name)}, anonymously</b><span>‘Be careful. They are watching you.’ They become less defiant and harder to catch. Conscience +5, but it is a risk.</span></button>`).join("")}
     <button class="ch" id="no"><b>Hang up</b></button></div>`, m => {
-    m.querySelector("#home").onclick = () => { S.used.callHome = 1; closeModal(); after(null, { fam: 2 }); toast("Katrin: ‘Again? Fine.’"); };
+    m.querySelector("#home").onclick = () => { S.used.callHome = 1; closeModal(); after(null, { fam: 2 }); toast(famL() === "your mother" ? "Your mother: ‘Again? I'll keep it warm.’" : "Katrin: ‘Again? Fine.’"); };
     m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const p = P(b.dataset.w); p.warned = S.t; p.fear += 15; p.dis = Math.max(0, p.dis - 10); Object.keys(p.known).forEach(t => { if (p.known[t].s !== "zeker") delete p.known[t]; }); S.warned.push({ id: p.id, t: S.t }); addLog(p, "Received an anonymous warning call"); closeModal(); setEvCtx("an anonymous call from a phone box"); after(`<h1>Click</h1><div class="result">A short silence on the line. Then: ‘Who is this?’ You hang up.</div>`, { c: 5, d: R() < 0.5 - sk("geh") * 0.08 ? 4 : 0, ki: churchy(p) ? 3 : 0 }); setEvCtx(""); });
     m.querySelector("#no").onclick = closeModal;
   });
@@ -192,8 +219,8 @@ function strongboxView(el) {
   el.innerHTML = `<div class="kicker">Strongbox · key on your keyring</div><h2>Strongbox</h2>
     <div class="kicker">Contents</div><ul class="traits">${Object.entries(INV).map(([k, [n, d]]) => `<li><b>${S.inv[k] || 0}×</b> ${esc(n)} <span class="muted small">· ${esc(d)}</span></li>`).join("")}</ul>
     <p class="muted small">Westgeld and coffee pay informers at a Treff (Konspirative Wohnung „Linde“, Lychener Straße 40), or buy a story on the street. New operative funds every January.</p>
-    <div class="kicker">Requisition · Abteilung 26 <small class="muted">· once per turn, costs Favour</small></div>
-    <div class="acts one">${REQ.map(q => { const ok = !S.used.req && q.ok(); return `<button class="act" data-rq="${q.k}" ${ok ? "" : "disabled"}><b>${esc(INV[q.k][0])} <em>Favour −${q.g}</em></b><span>${S.used.req ? "Already requisitioned this turn." : esc(q.why())}</span></button>`; }).join("")}</div>
+    <div class="kicker">Requisition · Abteilung 26 <small class="muted">· once a month, costs Favour</small></div>
+    <div class="acts one">${REQ.map(q => { const ok = !S.used.req && q.ok(); return `<button class="act" data-rq="${q.k}" ${ok ? "" : "disabled"}><b>${esc(INV[q.k][0])} <em>Favour −${q.g}</em></b><span>${S.used.req ? "Already requisitioned this month." : esc(q.why())}</span></button>`; }).join("")}</div>
     <div class="kicker">What they may have on you</div><p class="who">Suspicion ${S.dossier}. ${S.dossier >= 60 ? "Personnel are asking questions." : S.dossier >= 35 ? "Somebody is keeping notes." : "Nothing you need to worry about. Yet."}${S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length ? " Something is wrong at home." : ""}</p>
     <ul class="log">${S.ownLog.slice(-8).reverse().map(l => `<li>${esc(l)}</li>`).join("") || "<li>(nothing yet)</li>"}</ul>
     <div class="kicker">Decorations <small class="muted">· ${ms.length} of ${Object.keys(MEDALS).length}, over all games</small></div>
@@ -209,6 +236,7 @@ const REQ = [
 function radioTap() {
   const on = !world.__radio; world.__radio = on; world.setRadio(on); radioSound(on);
   if (!on) return toast("Radio off.");
+  if (S.civ) return flash(`<h1>Radio</h1><div class="result">${turn().news && turn().news[0] ? esc(turn().news[0][1]) : "Music, then the traffic report. There is traffic now."}</div><p class="note">Tap the radio again to switch it off.</p>`);   // controleronde: 1992, geen verboden zender meer
   const T = turn(), w = T.news.find(n => n[0] === "RIAS" || n[0] === "ARD"), o = T.news.find(n => n[0] === "AK" || n[0] === "ND");
   const c = clip();
   if (c && !T.late) {

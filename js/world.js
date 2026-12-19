@@ -321,7 +321,7 @@ export function createWorld(container, H, M = {}) {
     folders.traverse(m => m.userData.tap = "dossiers");
   }
   setFolders(0);
-  tappables.push({ obj: folders, key: "dossiers", label: "Files", anchor: new THREE.Vector3(0.05, DESK_Y + 0.33, 0.02) });
+  tappables.push({ obj: folders, key: "dossiers", label: "Post", anchor: new THREE.Vector3(0.05, DESK_Y + 0.33, 0.02) });
 
   // rode onderzoeksmap
   const caseF = new THREE.Group(); caseF.add(box(0.3, 0.025, 0.4, mat(0x8e2a20), 0, 0, 0)); caseF.add(box(0.12, 0.002, 0.08, mat(0xefe7d2), 0, 0.014, 0.05));
@@ -824,7 +824,8 @@ export function createWorld(container, H, M = {}) {
   const groundMat = SUR.groundMat;
 
   // DDR-vlag
-  const flags = [];
+  const flags = [], poleFlags = [];   // controleronde: de vlaggen aan de mast wisselen in 1990 (zonder staatswapen)
+  const flagBRD = (() => { const t = canvasTex(96, 64, (g, w, h) => { g.fillStyle = "#141414"; g.fillRect(0, 0, w, h / 3); g.fillStyle = "#c42a1f"; g.fillRect(0, h / 3, w, h / 3); g.fillStyle = "#e0b62a"; g.fillRect(0, 2 * h / 3, w, h / 3); }, 1); return lam({ map: t, side: THREE.DoubleSide }); })();
   const flagMat = (() => { const t = canvasTex(96, 64, (g, w, h) => { g.fillStyle = "#141414"; g.fillRect(0, 0, w, h / 3); g.fillStyle = "#c42a1f"; g.fillRect(0, h / 3, w, h / 3); g.fillStyle = "#e0b62a"; g.fillRect(0, 2 * h / 3, w, h / 3); g.fillStyle = "#c42a1f"; g.beginPath(); g.arc(w / 2, h / 2, 13, 0, 7); g.fill(); g.strokeStyle = "#e0b62a"; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, 10, 0, 7); g.stroke(); }, 1); return lam({ map: t, side: THREE.DoubleSide }); })();
 
 
@@ -911,7 +912,7 @@ export function createWorld(container, H, M = {}) {
       g.userData.flag = [-2.2, 0, 2.6];
     }
     if (g.userData.chim) { const c = g.userData.chim; allChimneys.push(new THREE.Vector3(x + c[0] * 0.86, c[1], z + c[2] * 0.86)); }
-    if (g.userData.flag) { const [fx, , fz] = g.userData.flag; g.add(cyl(0.05, 0.05, 5, mat(0xbbbbbb), fx, 2.5, fz, 6)); const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.9), flagMat); fl.position.set(fx + 0.76, 4.5, fz); g.add(fl); flags.push(fl); }
+    if (g.userData.flag) { const [fx, , fz] = g.userData.flag; g.add(cyl(0.05, 0.05, 5, mat(0xbbbbbb), fx, 2.5, fz, 6)); const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.9), flagMat); fl.position.set(fx + 0.76, 4.5, fz); g.add(fl); flags.push(fl); poleFlags.push(fl); }
     g.scale.set(0.86, 1, 0.86);
     g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } m.userData.bld = b.id; });
     const ring = new THREE.Mesh(new THREE.RingGeometry(3.6, 4.0, 4), new THREE.MeshBasicMaterial({ color: 0xd8b23e, transparent: true, opacity: 0.85 }));
@@ -1826,6 +1827,7 @@ export function createWorld(container, H, M = {}) {
       if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); HBAHN.name = year >= 1992 ? "Eberswalder Straße" : "Dimitroffstraße"; HBAHN.setName(HBAHN.name); }   // X4a: omgedoopt op 3 oktober 1991
       if (era && SUR.setEra && turnKey !== curWall) { curWall = turnKey; SUR.setEra(era, turnKey); }   // de Muur hoort bij de maand, niet alleen bij de Akte
       if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; if (!winOn) { win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; } walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
+      poleFlags.forEach(f => { f.material = year >= 1990 ? flagBRD : flagMat; });
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
       if (lGroups.thaelmann) { const open = !!planet; lGroups.thaelmann.userData.dome.visible = open; lGroups.thaelmann.userData.site.visible = !open; }

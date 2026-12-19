@@ -39,7 +39,7 @@ export function openBook(o) {
            ${(T.news || []).map(([s, t]) => `<div class="bk-clip"><span class="src">${esc(o.NEWS_SRC[s] || s)}</span>${esc(t)}</div>`).join("")}
            ${CL[T.key] ? `<div class="bk-clip west"><span class="src">${esc((o.SAT_SRC || {})[CL[T.key].src] || "West Berlin")}</span>${esc(CL[T.key].head)}${CL[T.key].leak ? ` <b class="bk-leak">your operation</b>` : ""}<small>${esc(CL[T.key].sub)}</small></div>` : ""}</section>`; }).join("")}` });
   });
-  if (!years.length) pages.push({ head: "Part Two · Chronicle", part: "chron", html: `<div class="bk-year">—</div><p class="bk-lead">Nothing has happened yet. The chronicle fills up turn by turn.</p>` });
+  if (!years.length) pages.push({ head: "Part Two · Chronicle", part: "chron", html: `<div class="bk-year">—</div><p class="bk-lead">Nothing has happened yet. The chronicle fills up month by month.</p>` });
   pages[0].html = `<div class="bk-chap">Contents</div><h2 class="bk-h">Handbook</h2>
     <p class="bk-lead">For the new Leutnant at the Prenzlauer Berg office of the Ministry. Read, learn, return to the Abteilung when transferred.</p>
     <div class="bk-part">Part One — Allowed or not?</div>

@@ -12,7 +12,7 @@ import { PARTS, PART_L, clockOn, dayLabel, spendTime, today } from "./clock.js";
 import { XP } from "./rpg.js";
 import { applyE, chips, recruitChance } from "./rules.js";
 import { talk } from "./talk.js";
-import { stage } from "./scene.js";
+import { engaged, stage } from "./scene.js";
 import { closeModal, closeSheet, modal, refresh, rerender, toast } from "./ui.js";
 import { sfx } from "./audio.js";
 import { catFor, figOf, needL, netEnsure } from "./net.js";
@@ -96,7 +96,7 @@ function vlRow(it) {
   return { t: `${VLN()} · ${ST_L[v.st]}`, s, go: () => vlGo(v) };
 }
 function vlGo(v) {
-  const p = P(v.pid); if (!p) return;
+  const p = P(v.pid); if (!p || engaged()) return;
   if (clockOn() && v.next && PARTS.indexOf(S.day.part) < PARTS.indexOf(v.next.part)) S.day.part = v.next.part;
   closeSheet(); closeModal();
   if (v.st === "auf") return enquire(v, p);

@@ -1,5 +1,6 @@
 // ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
 import { fxRow } from "./fuchs.js";
+import { engaged } from "./scene.js";
 import { streetRow } from "./streetlife.js";
 import { postRow } from "./opspost.js";
 import { appRow } from "./apparat.js";
@@ -26,7 +27,7 @@ import { follow, mainPending, notYet, qActive, qState, qStepOf, questDo, questTe
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
 import { NR9_P, nr9 } from "./talk.js";
 import { $, S, imCap, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
-import { closeModal, closeSheet, confirmEnd, modal, personView, refresh, rerender, setMode, sheet, sheetTop } from "./ui.js";
+import { closeModal, closeSheet, confirmEnd, modal, personView, refresh, rerender, setMode, sheet, sheetTop, toast } from "./ui.js";
 
 // X2a: tab Network zodra er een IM is (niet in 1992)
 const netOpen = () => S.civ ? !!(S.people.some(p => p.exIM || p.imEnd) || (S.net && (S.net.ever || []).length)) : (S.people.some(p => p.status === "im" || p.imEnd) || (S.net && (S.net.treffs.length || (S.net.vl || []).length)));
@@ -57,23 +58,24 @@ const dbBadges = () => {
     neben: act.filter(d => d.kind === "side").length,
     akten: S.case ? 1 : 0,
     post: S.inbox.filter(i => !i.read).length + S.queue.filter(q => ev(q).via === "dossier" && !questScene(q)).length,
-    akte: points(),
+    akte: S.civ ? 0 : points(),
     net: netBadge(),
   };
 };
 function ownFileHTML() {
   const own = S.own || { clues: [] };
   const known = CAND.filter(k => k !== "gerd" || (S.tunnel && (S.tunnel.gerdMet || S.tunnel.gerd)) || own.clues.some(c => c.who === "gerd"));
-  return `<p class="who">Every officer has a Kaderakte. Kessler said so on your first day, smiling: ‘Even you, Genosse. Even me.’ Someone adds to yours that isn't Kessler's secretary. Pin what you notice here.</p>
+  return `<p class="who">${S.civ ? "Every officer had a Kaderakte. Kessler said so on your first day, smiling: ‘Even you, Genosse. Even me.’ Someone added to yours who wasn't Kessler's secretary. What you noticed over the years is pinned here." : "Every officer has a Kaderakte. Kessler said so on your first day, smiling: ‘Even you, Genosse. Even me.’ Someone adds to yours that isn't Kessler's secretary. Pin what you notice here."}</p>
       ${known.map(k => { const cs = own.clues.filter(c => c.who === k); return `<div class="ownpin"><b>${esc(KEEPERS[k])}</b>${cs.length ? cs.map(c => `<p>${esc(c.txt)}<small> · ${esc(TURNS[c.t].label)}</small></p>`).join("") : `<p class="muted">Nothing noted.</p>`}</div>`; }).join("")}
-      <div class="kicker" style="margin-top:10px">Who writes about you?</div>
+      <div class="kicker" style="margin-top:10px">${S.civ ? "Who wrote about you?" : "Who writes about you?"}</div>
       <div class="choices row">${known.map(k => `<button class="ch${own.guess === k ? " on" : ""}" data-g="${k}"><b>${esc(KEEPERS[k].split(" ").pop())}</b></button>`).join("")}</div>
-      <p class="muted small">${own.guess ? `Your guess: ${esc(KEEPERS[own.guess])}. ` : ""}Optional. You can change your mind until 1992.</p>`;
+      <p class="muted small">${own.guess ? `Your guess: ${esc(KEEPERS[own.guess])}. ` : ""}Optional. ${S.civ ? "You can change your mind until you have read it yourself." : "You can change your mind until 1992."}</p>`;
 }
 function subChips(list, cur, key) { return `<div class="dbsub">${list.map(([k, l, n]) => `<button data-${key}="${k}" class="${k === cur ? "on" : ""}">${l}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div>`; }
 function dienstbuch(el) {
   const act = qActive(), bd = dbBadges();
-  const tabs = [["auftrag", "Auftrag"], ["neben", "Neben"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"], ...(netOpen() ? [["net", S.civ ? "Informers" : "Network"]] : []), ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])];
+  // controleronde: in 1992 is het geen Dienstbuch meer maar je eigen notitieboek, met gewone woorden
+  const tabs = S.civ ? [["auftrag", "To do"], ["neben", "Aside"], ["akten", "People"], ["post", "Post"], ["akte", "You"], ...(netOpen() ? [["net", "Informers"]] : []), ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])] : [["auftrag", "Auftrag"], ["neben", "Neben"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"], ...(netOpen() ? [["net", S.civ ? "Informers" : "Network"]] : []), ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])];
   if (dbTab === "nr9" && !nr9Open()) dbTab = "auftrag";
   if (dbTab === "net" && !netOpen()) dbTab = "auftrag";
   if (dbTab === "akten" && akSub === "case" && !S.case) akSub = "people";
@@ -81,9 +83,11 @@ function dienstbuch(el) {
   let sub = "";
   if (dbTab === "akten") sub = subChips([["people", "Card index"], ...(S.case ? [["case", "Case", 1]] : []), ...(S.mol && S.mol.notes.length ? [["mol", `IM „${MOL_CODE}“`]] : [])], akSub, "ak");
   if (dbTab === "nr9") sub = subChips(NR9_P.map(p => [p, NR9_L[p], (S.nr9[p] || []).length]), nrSub, "nr");
-  if (dbTab === "akte") sub = subChips([["own", "Who writes"], ...((S.notes || []).length ? [["notes", "Notebook"]] : []), ["targets", "Targets"], ["family", "Family"], ["kader", "Kaderakte", points()]], fileSub, "fs");
-  el.innerHTML = `<div class="dbhead"><div class="kicker">${esc(turn().label)} · Dienstbuch</div><div class="dbtabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === dbTab ? "on" : ""}">${l}${bd[k] ? ` <b>${bd[k]}</b>` : ""}</button>`).join("")}</div>${sub}</div><div class="dbbody"></div>`;
+  if (S.civ && fileSub === "targets") fileSub = "own";   // 1992: geen jaardoel meer
+  if (dbTab === "akte") sub = subChips([["own", "Who writes"], ...((S.notes || []).length ? [["notes", S.civ ? "Notes" : "Notebook"]] : []), ...(S.civ ? [] : [["targets", "Targets"]]), ["family", "Family"], ["kader", S.civ ? "Old Kaderakte" : "Kaderakte", S.civ ? 0 : points()]], fileSub, "fs");
+  el.innerHTML = `<div class="dbhead"><div class="kicker">${esc(turn().label)} · ${S.civ ? "Notebook" : "Dienstbuch"}</div><div class="dbtabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === dbTab ? "on" : ""}">${l}${bd[k] ? ` <b>${bd[k]}</b>` : ""}</button>`).join("")}</div>${sub}</div><div class="dbbody"></div>`;
   const hd = el.querySelector(".dbhead"), body = el.querySelector(".dbbody");
+  { const on = hd.querySelector(".dbtabs .on"), row = hd.querySelector(".dbtabs"); if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 40); }   // controleronde: de gekozen tab in beeld
   hd.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.click(); rerender(); });
   hd.querySelectorAll("[data-ak]").forEach(b => b.onclick = () => { akSub = b.dataset.ak; sfx.click(); rerender(); });
   hd.querySelectorAll("[data-nr]").forEach(b => b.onclick = () => { nrSub = b.dataset.nr; sfx.paper(); rerender(); });
@@ -95,11 +99,11 @@ function dienstbuch(el) {
   };
   if (dbTab === "auftrag") {
     const gs = guideSections();
-    body.innerHTML = (act.filter(d => d.kind === "main").map(d => qCard(d, true)).join("") || `<p class="muted">No open orders this month. Kessler is pleased, or busy.</p>`) + gs.h;
+    body.innerHTML = (act.filter(d => d.kind === "main").map(d => qCard(d, true)).join("") || `<p class="muted">${S.civ ? "Nothing you have to do this month. That still takes getting used to." : "No open orders this month. Kessler is pleased, or busy."}</p>`) + gs.h;
     bindQ();
     body.querySelectorAll("[data-desk]").forEach(b => b.onclick = () => { closeSheet(); openEvent(gs.desk[+b.dataset.desk]); });
     body.querySelectorAll("[data-free]").forEach(b => b.onclick = () => { const f = gs.free[+b.dataset.free]; if (f && f.go) f.go(); });
-    body.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => { const x = (guideSections.plan || [])[+b.dataset.plan]; if (x && x.r.go) { closeSheet(); x.r.go(); } });
+    body.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => { const x = (guideSections.plan || [])[+b.dataset.plan]; if (!x || !x.r.go) return; const w = deskItems(); if (w.length) { toast("Deal with the waiting matters first."); closeSheet(); return openEvent(w[0]); } closeSheet(); x.r.go(); });
     body.querySelectorAll("[data-loose]").forEach(b => b.onclick = () => goLook(b.dataset.loose));
     body.querySelectorAll("[data-end]").forEach(b => b.onclick = () => confirmEnd());
   } else if (dbTab === "neben") {
@@ -193,8 +197,8 @@ function freeItems() {
   const unread = S.inbox.filter(i => !i.read).length;
   if (unread) o.push({ t: `${unread} new report${unread > 1 ? "s" : ""}`, s: "Read what you found out.", go: () => openDienstbuch("post") });
   if (S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length) o.push(IX && IX.kind === "flat" ? { t: "Search your flat", s: "Tap the objects in your flat to look for bugs." } : { t: "Something is wrong at home", s: "Search your flat: Kollwitzstraße 12, stairwell, your flat.", go: () => enterInterior("flat", "kollwitz") });
-  if (points() > 0) o.push({ t: `${points()} skill point${points() > 1 ? "s" : ""}`, s: "Spend them in your Kaderakte.", go: () => openKader() });
-  if (S.case && S.mk > 0) o.push({ t: "Case: find the culprit", s: `${S.case.turns} turn${S.case.turns > 1 ? "s" : ""} left.`, go: () => openDienstbuch("akten", "case") });
+  if (points() > 0 && !S.civ) o.push({ t: `${points()} skill point${points() > 1 ? "s" : ""}`, s: "Spend them in your Kaderakte.", go: () => openKader() });
+  if (S.case && S.mk > 0) o.push({ t: "Case: find the culprit", s: `${S.case.turns} month${S.case.turns > 1 ? "s" : ""} left.`, go: () => openDienstbuch("akten", "case") });
   if (S.mk > 0) {
     const lev = S.people.find(p => p.status === "vrij" && !p.family && !p.secretIM && Object.keys(p.known).some(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker"));
     if (lev && !vlOf(lev) && imCount() < Math.min(imCap(), S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: clockOn() ? `A candidate. Open a Vorlauf (${imCount()}/${S.quota.ims} IMs).` : `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
@@ -325,7 +329,9 @@ function questStep(id) {
   return { kind: "quest", id, text: strip(d.kind === "main" ? "Auftrag" : "Nebenvorgang", s.s || d.kind !== "main" ? d.title : "", esc(qVal(st.txt)), helpFor(st)), go: () => follow(id),
     target: world.getMode() !== "office" ? null : st.office ? '#labels [data-id="o:typemachine"]' : st.phone ? '#labels [data-id="o:telefoon"]' : null };
 }
-function guideTop() {
+// Controleronde: wat de strook start, start niet terwijl het scherm bezet is (zie scene.engaged)
+function guideTop() { const g = guideRaw(); if (g && g.go) { const go = g.go; g.go = () => { if (!engaged()) go(); }; } return g; }
+function guideRaw() {
   if (!S || S.over) return null;
   if (S.queue) { const q = deskItems()[0]; if (q && clockOn()) return deskStep(q); }
   if (clockOn()) {
@@ -416,11 +422,13 @@ function showIntro() {
 }
 
 function explainMeters() {
+  if (S.civ) return modal(`<h1>The meters</h1><div class="result"><b class="cc">Conscience</b>: what you can live with. It decides how this year ends.
+<b class="cg">Family</b>: Katrin and Jens. What you tell them, and when, moves it.</div><button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = closeModal);
   modal(`<h1>The meters</h1><div class="result"><b class="cg">Favour</b>: how pleased Kessler is. At 0 you are dismissed.
 <b class="cc">Conscience</b>: drops when you harm people. Decides your ending.
 <b class="cd">Suspicion</b>: how suspect you yourself are. At 100 you are arrested.
-<b class="cm">Manpower</b> (MP): actions per turn. What you don't use is lost.
-<b>Annual target</b>: what Kessler wants to see by the end of the year. Meet it and you are promoted.</div><button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = closeModal);
+<b class="cm">Manpower</b> (MP): what others do for you, per month. What you don't use is lost.
+<b>Annual target</b>: the results and informers Kessler wants to see at the annual assessment. Promotion comes with experience.</div><button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = closeModal);
 }
 
 // R5: HA XX beschermt de mol, maar ook een lokvogel. Het telefoontje zegt niet waarom.
@@ -434,7 +442,7 @@ function personAdvice(p) {
   if (p.secretIM) return "Someone above you protects this person.";
   if (p.known.mol) return "IM „" + MOL_CODE + "“ of HA XX. Untouchable.";
   if (p.haxxSeen) return "HA XX has an interest. Untouchable.";
-  if (p.status === "im") return p.known.dubbel ? "Double agent. Drop them." : p.lies ? "Has lied to you. Distrust the reports." : "Reports every turn. You can give an assignment.";
+  if (p.status === "im") return p.known.dubbel ? "Double agent. Drop them." : p.lies ? "Has lied to you. Distrust the reports." : "Reports at every Treff. You can give an assignment.";
   if (!free(p)) return "Beyond your reach.";
   const levs = Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker");
   const unconf = Object.keys(p.known).filter(t => p.known[t].s === "IM").length;

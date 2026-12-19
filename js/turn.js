@@ -140,7 +140,7 @@ function startTurn() {
   else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: q.res + mainsInPlan() + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
   S.mlog = [];
   S.mk = S.civ ? 0 : Math.max(1, rank().mk + S.mkNext - (S.mods.includes("leine") ? 1 : 0)); S.mkNext = 0; S.home = false; S.used = {}; S.talked = {}; S.flags._arrested = null;
-  S.buck = R() < 0.4 ? rand(["bananas", "tinned pineapple", "Spreewald gherkins in a jar", "Nordhäuser tights", "a Westpaket-size bag of coffee"]) : null;
+  S.buck = S.civ ? null : R() < 0.4 ? rand(["bananas", "tinned pineapple", "Spreewald gherkins in a jar", "Nordhäuser tights", "a Westpaket-size bag of coffee"]) : null;
   S.later = S.later.filter(l => { if (l.t <= S.t) { runLater(l.id); return false; } return true; });
   S.errands = S.errands.filter(x => { if (x.due >= S.t) return true; const p = P(x.pid); if (p) { p.dis = Math.min(95, p.dis + 5); remember(p, "forgot"); addLog(p, "Asked you a favour. You never came back to it."); inbox("info", "A favour forgotten", `${p.name} asked you for ${ERRANDS[x.k].t.toLowerCase()}. You never got round to it. The building knows. (District −4)`, p.id); } rep("buurt", -4); return false; });
   const before = { onrust: S.onrust };
@@ -196,12 +196,12 @@ function briefing(before) {
   const T = turn(); const items = S.inbox.filter(i => i.t === S.t);
   const cnt = k => items.filter(i => i.k === k).length;
   const li = [];
-  if (cnt("im")) li.push(`<b>${cnt("im")} report${cnt("im") > 1 ? "s" : ""}</b> from your informers ${cnt("im") > 1 ? "are" : "is"} waiting in <b>Files</b>.`);
-  if (cnt("bug")) li.push(`<b>${cnt("bug")} bugged conversation${cnt("bug") > 1 ? "s" : ""}</b> waiting in <b>Files</b>.`);
-  items.filter(i => i.k === "case").forEach(i => li.push(`<b>New case:</b> ${esc(i.title.replace("Case: ", ""))}. Find the culprit within 2 turns.`));
+  if (cnt("im")) li.push(`<b>${cnt("im")} report${cnt("im") > 1 ? "s" : ""}</b> from your informers ${cnt("im") > 1 ? "are" : "is"} waiting under <b>Post</b>.`);
+  if (cnt("bug")) li.push(`<b>${cnt("bug")} bugged conversation${cnt("bug") > 1 ? "s" : ""}</b> waiting under <b>Post</b>.`);
+  items.filter(i => i.k === "case").forEach(i => li.push(`<b>New case:</b> ${esc(i.title.replace("Case: ", ""))}. Find the culprit within two months.`));
   items.filter(i => i.k === "warn" || i.k === "info").forEach(i => li.push(`<b>${esc(i.title)}</b>`));
-  if (S.life && S.life.buzz.length) li.unshift(`<b>In the district:</b> ${esc(S.life.buzz[0])}${S.life.buzz.length > 1 ? ` <span class="muted">(+${S.life.buzz.length - 1} more in Files)</span>` : ""}`);
-  if (cnt("life")) li.push(`<b>${cnt("life")} item${cnt("life") > 1 ? "s" : ""} from the district</b> in <b>Files</b>.`);
+  if (S.life && S.life.buzz.length) li.unshift(`<b>In the district:</b> ${esc(S.life.buzz[0])}${S.life.buzz.length > 1 ? ` <span class="muted">(+${S.life.buzz.length - 1} more under Post)</span>` : ""}`);
+  if (cnt("life")) li.push(`<b>${cnt("life")} item${cnt("life") > 1 ? "s" : ""} from the district</b> under <b>Post</b>.`);
   if (!cnt("im") && !cnt("bug") && !cnt("life")) li.push(`<span class="muted">No new information. Recruit informers or order bugs.</span>`);
   
   if (S.flags._sp && points() > 0) { delete S.flags._sp; li.unshift(`<b>${points()} skill point${points() > 1 ? "s" : ""}</b> to spend. Tap your rank at the top.`); }
@@ -210,9 +210,9 @@ function briefing(before) {
   const hol = HOL_T[T.key] || HOLIDAYS[monthOf(T)], ov = overtimeKind();
   const auf = briefOrders();
   sfx.telex(12);
-  modal(`<div class="kicker">New turn</div><h1>${esc(T.label)}</h1>${auf.h}${agendaHTML()}${netBriefHTML()}
+  modal(`<div class="kicker">New month</div><h1>${esc(T.label)}</h1>${auf.h}${agendaHTML()}${netBriefHTML()}
    ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}<div class="holi"><b>Outside</b> ${esc(envLabel())}${hol ? ` · ${esc(hol)}` : ""}</div>
-   <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} turn${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> this turn</li></ul>
+   <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} month${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> this month</li></ul>
    ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional. Success: +1 manpower.</span></button>` : ""}
    <button class="next" id="nx">${auf.n ? "Open the Dienstbuch" : "Get to work"}</button>${CHRONICLE[T.key] ? `<button class="next ghost" id="hb">What happened? (Handbook)</button>` : ""}`, m => {
     m.querySelector("#nx").onclick = () => { closeModal(); S.lapsedNow = null; save(); setMode("office"); if (auf.n) openDienstbuch("auftrag"); };
@@ -357,7 +357,7 @@ const ESCAPES = [
 function roleFlight() {
   S.people.filter(p => p.role === "flight" && p.status === "vrij").forEach(p => {
     const at = p.flightAt ?? 999;
-    if (S.t === at - 1 && (S.taps[p.id] || S.bugs[p.home] || S.people.some(q => q.status === "im" && q.home === p.home))) inbox("bug", `Overheard: ${p.name}`, `‘Saturday, then. Bring nothing that rattles. And don't tell your mother.’\n→ ${p.fn} is about to go. You have one turn.`, p.id);
+    if (S.t === at - 1 && (S.taps[p.id] || S.bugs[p.home] || S.people.some(q => q.status === "im" && q.home === p.home))) inbox("bug", `Overheard: ${p.name}`, `‘Saturday, then. Bring nothing that rattles. And don't tell your mother.’\n→ ${p.fn} is about to go. You have one month.`, p.id);
     if (S.t < at) return;
     if (p.fear >= 50 && !p.flightDelay) { p.flightDelay = 1; p.flightAt = S.t + 3; addLog(p, "Postponed an escape: too scared"); return; }
     p.flightAt = 999;

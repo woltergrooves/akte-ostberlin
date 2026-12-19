@@ -13,6 +13,7 @@ import { ACT, accuse, clueText, ev, matchesShown, openEvent, sub } from "./rules
 import { $, Bd, P, S, bugCap, completion, esc, free, imCount, obj, points, pool, rand, rank, repV, save, sk, turn, twOf, world } from "./state.js";
 import { bar, bar10, bindRows, closeModal, closeSheet, hostility, modal, personView, refresh, sheet, toast } from "./ui.js";
 import { appKaderHTML } from "./apparat.js";
+import { famL } from "./clock.js";
 import { repsKaderHTML } from "./geheugen.js";
 
 // ---------- kartotheek: zoeken, filters met tellers, laden per adres ----------
@@ -87,11 +88,11 @@ function inboxView(el) {
   const nw = S.inbox.filter(i => !i.read), old = S.inbox.filter(i => i.read);
   const turnsOld = [...new Set(old.map(i => i.t))].sort((a, b) => b - a);
   const todo = pend.length + (S.case ? 1 : 0);
-  el.innerHTML = `<div class="kicker">In-tray</div><h2>Files</h2>
+  el.innerHTML = `<div class="kicker">In-tray</div><h2>Post</h2>
    ${todo ? `<div class="ibh red">Waiting for you · ${todo}</div>` : ""}
    ${pend.map((q, i) => `<button class="row hot" data-q="${i}"><span class="rn"><b>Order: ${esc(ev(q).title)}</b><small>Awaiting your decision</small></span><span class="rp">!</span></button>`).join("")}
    ${S.mol && S.mol.notes.length ? `<button class="row" id="molRow"><span class="rn"><b>Who is IM „${MOL_CODE}“?</b><small>${S.mol.notes.length} note${S.mol.notes.length > 1 ? "s" : ""}${S.mol.guess && P(S.mol.guess) ? " · your guess: " + esc(P(S.mol.guess).name) : ""}</small></span><span class="rp">→</span></button>` : ""}
-   ${S.case ? `<button class="row red" id="caseRow"><span class="rn"><b>Case: ${esc(INCIDENTS[S.case.tmpl].t)}</b><small>${S.case.turns} turn(s) left to find the culprit</small></span><span class="rp">→</span></button>` : ""}
+   ${S.case ? `<button class="row red" id="caseRow"><span class="rn"><b>Case: ${esc(INCIDENTS[S.case.tmpl].t)}</b><small>${S.case.turns} month${S.case.turns > 1 ? "s" : ""} left to find the culprit</small></span><span class="rp">→</span></button>` : ""}
    ${nw.length ? `<div class="ibh">New · ${nw.length}</div>${nw.map(msgHTML).join("")}` : ""}
    ${turnsOld.slice(0, 3).map(t => { const its = old.filter(i => i.t === t); const cur = t === S.t;
      return `<details class="ibt"${cur ? " open" : ""}><summary><span>${esc(TURNS[t].label)}</span><small>${its.length}</small></summary>${its.map(msgHTML).join("")}</details>`; }).join("")}
@@ -114,7 +115,7 @@ function caseView(el) {
   const sus = S.people.filter(p => free(p) && matchesShown(p, c));
   const mark = (p, k) => { if (k === "tw") { const tw = twOf(p); const tk = tw && p.known[tw] && p.known[tw].s === "zeker"; const noneKnown = !tw && p.twChecked; return tk ? (tw === c.tw ? ["ok", "✓ same machine"] : ["no", "✗ different machine"]) : noneKnown ? ["no", "✗ no machine found"] : ["", "? machine unknown"]; } if (k === "paper") return p.work === c.work ? ["ok", "✓ workplace matches"] : ["no", "✗ workplace"]; return p.home === c.home ? ["ok", "✓ lives there"] : ["no", "✗ lives elsewhere"]; };
   const steps = c.shown.includes("tw") ? `<ol class="howto"><li>The list below only shows people whose ${c.shown.includes("paper") ? "<b>workplace</b>" : "<b>address</b>"} matches.</li><li>Now you need to know <b>who has the right typewriter</b>. Tap <b>Observe</b> on a suspect (1 manpower). Bugs in the building help too.</li><li>Once you have a sample, tap <b>Compare</b> and check it against the leaflet yourself${scentOK() ? ". The <b>dog</b> can help, but dogs make mistakes" : ""}.</li><li>Tap <b>File it</b>: put the strongest sheet on top. Kessler reads the file before the case is closed.</li></ol>` : `<ol class="howto"><li>Workplace and address together usually point to one person. They are listed below.</li><li>Tap <b>File it</b> and put your evidence in order. Kessler reads it before the case is closed.</li></ol>`;
-  el.innerHTML = `<div class="stampS">ERMITTLUNG</div><div class="kicker">Case no. ${c.n} · ${c.turns} turn${c.turns > 1 ? "s" : ""} left</div><h2>${esc(INCIDENTS[c.tmpl].t)}</h2>
+  el.innerHTML = `<div class="stampS">ERMITTLUNG</div><div class="kicker">Case no. ${c.n} · ${c.turns} month${c.turns > 1 ? "s" : ""} left</div><h2>${esc(INCIDENTS[c.tmpl].t)}</h2>
    <div class="report">${esc(INCIDENTS[c.tmpl].d + (c.note || ""))}</div>
    <div class="kicker">Clues</div>${c.shown.map(k => `<div class="clue">• ${esc(clueText(c, k))}</div>`).join("")}
    <div class="kicker">How do you solve it?</div>${steps}
@@ -168,25 +169,33 @@ function calendarView(el) {
 function phoneTap() {
   const q = S.queue.find(q => ev(q).via === "telefoon");
   if (q) { stopRing(); return world.act("phoneUp", () => openEvent(q)); }
-  const lines = [["Kessler", "‘I hope you will have something to report at the annual assessment.’"], ["Switchboard", "‘Wrong number.’ Click. Still, a moment of static on the line."], ["Katrin", "‘Will you be home on time today? Jens has a football match.’"]];
+  const home = S.ch === 1 ? [famL() === "your mother" ? "Your mother" : "Katrin", "‘Will you be home for supper? There is soup, and it does not keep.’"] : S.ch === 2 ? ["Katrin", "‘Will you be home on time today? Jens has not slept since four, and neither have I.’"] : ["Katrin", "‘Will you be home on time today? Jens has a football match.’"];   // controleronde: Katrin en Jens pas als ze er zijn
+  const lines = [["Kessler", "‘I hope you will have something to report at the annual assessment.’"], ["Switchboard", "‘Wrong number.’ Click. Still, a moment of static on the line."], home];
   const [w, t] = rand(lines); toast(`<b>${w}:</b> ${t}`);
 }
 
 function showHelp() {
-  modal(`<h1>Help</h1><div class="result"><b>Dienstbuch</b>: everything in one place. Auftrag (orders), Neben (side matters), Akten (card index, case), Post (reports), Your file (targets, family, Kaderakte).
-<b>Office</b>: tap objects; each opens the right page of the Dienstbuch. Telephone = orders, folder = reports, red folder = case, cabinet = everyone, photo = family, map = district.
-<b>District</b>: drag to look around, tap a building.
-<b>Observe</b> (1 MP): discover someone's traits.
-<b>Recruit</b> (1 MP): make someone an informer (IM). They inform on a neighbour every turn. Leverage makes it more likely. IMs sometimes lie.
-<b>Arrest</b> (2 MP): needs evidence of weight 3. Grave offences (banned literature, escape plans) count 3, serious ones 2, minor ones 1. Church or West radio is not a crime.
-<b>Bugs</b> (2 MP): you sign, Abteilung 26 installs them. Transcripts from a building every turn.
-<b>Case</b>: compare typewriter, paper and address. Name the culprit.
-<b>Street</b>: tap a passer-by to talk. Tap the phone box or the Litfaßsäule.
-<b>Inside</b>: residential buildings, Café Mosaik and the Kaufhalle have a <b>Go inside</b> button.
-<b>Pinboard</b>: threads between residents, grouped into networks. Pull a thread (1 MP) to confirm what ties them; an arrested person names everyone on their threads; an affair or debt thread is kompromat (+12% recruiting). A complete file is stamped VOLLSTÄNDIG.
-<b>Treff</b>: meet informers in the Konspirative Wohnung (Lychener Straße 40). Keep them loyal.
-<b>Kaderakte</b>: tap your rank at the top. XP brings promotion and skill points. Skills raise the chances shown in %.
-<b>Interrogate</b> (2 MP): find the lie in someone's story. <b>Favours</b>: people on the street sometimes ask you for one.</div>
+  // controleronde: de hulp volgt het spel zoals het nu is (strook, dagen, Vorlauf, Treff op de kalender), kort bovenaan, de rest uitklapbaar
+  const sec = (t, d) => `<details class="rule"><summary>${t}</summary><p>${d}</p></details>`;
+  const top = S && S.civ
+    ? `<b>The strip</b> at the bottom always shows what comes next. Tap it.\n<b>Days</b>: each month has a few days that matter. <b>End the day</b> moves on to the next one.\n<b>Notebook</b> (bottom bar): what is open, your post, your file, and the people who once reported to you.`
+    : `<b>The strip</b> at the bottom always shows your next step. Tap it.\n<b>Days</b>: a month is six to eight days that matter, each with a morning, an afternoon and an evening. What you do yourself costs time. <b>End the day</b> moves on; on the last day you type the monthly report.\n<b>Manpower</b> (MP) is what others do for you: observation, post checks, bugs, arrests. It is topped up every month.`;
+  const more = S && S.civ ? [
+    ["Walking", "Thumb on the left half of the screen to walk, drag on the right to look around. People and places with a label can be tapped. The U-Bahn stairs take you further."],
+    ["Meters", "<b>Conscience</b> and <b>Family</b>. Nobody dismisses or arrests you any more. What you say this year decides how it ends."],
+  ] : [
+    ["Dienstbuch", "Everything in one place. <b>Auftrag</b>: your orders and today's plan. <b>Neben</b>: side matters, no deadline unless it says so. <b>Akten</b>: card index and the open case. <b>Post</b>: reports and letters. <b>Your file</b>: who writes about you, your notebook, targets, family, Kaderakte. <b>Network</b>: your informers and their Treffs."],
+    ["Office", "Tap the objects on and around your desk; each opens the right page. The ringing telephone and the typewriter are orders. The handbook explains what is allowed, and the history."],
+    ["District", "Drag to look around and tap a building, or walk: thumb on the left half of the screen, drag on the right. Tap a passer-by to talk, a door to go in, the map (top right) for the Stadtplan. Trams, the U-Bahn and later your own car take you further."],
+    ["People", "<b>Observe</b> (1 MP) shows what someone hides. <b>Check post</b> (1 MP), <b>Warn</b> (1 MP), <b>Interrogate</b> (2 MP, find the lie in their story). <b>Arrest</b> (2 MP) needs evidence of weight 3: grave offences count 3, serious ones 2, minor ones 1. Church or West radio is not a crime."],
+    ["Informers", "Open a <b>Vorlauf</b> on someone's card: find out who they are, talk to them under a pretext, then ask. Each informer has a <b>Treff</b> on a set day in your plan. Go, listen, and write the Treffbericht. One you do not meet stops talking; one you meet too often in the same place gets seen."],
+    ["Bugs and taps", "<b>Bugs</b> (2 MP): you sign, Abteilung 26 installs them, and transcripts from that building come every month. A <b>phone tap</b> (1 MP) does the same for one person. Equipment is limited by rank."],
+    ["Case", "Leaflets or slogans in the district. Compare typewriter, paper and address in <b>Akten › Case</b>, then <b>File it</b> on the suspect's card. Kessler reads the file. What becomes of the person comes back to you."],
+    ["Pinboard", "Threads between residents. Pull a thread (1 MP) to confirm what ties them. An arrested person names everyone on their threads. A complete file is stamped VOLLSTÄNDIG."],
+    ["Kaderakte", "Tap your rank at the top. Experience brings promotion and skill points; skills raise the chances shown in %. Your assessments and old reports are kept there too."],
+    ["Meters", "<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested. <b>Conscience</b> decides how it ends. The <b>annual target</b> is what Kessler wants to see by the assessment."],
+  ];
+  modal(`<h1>Help</h1><div class="result">${top}</div>${more.map(([t, d]) => sec(t, d)).join("")}
 <button class="next" id="nx">OK</button><button class="next ghost" id="hb">Handbook: allowed or not, and the history</button><button class="next ghost" id="snd">Sound: ${soundOn() ? "on" : "off"}</button><button class="next ghost" id="smp">Missions: ${simpleMissions() ? "simple cards" : "on the street (3D)"}</button><button class="next ghost" id="lite">Graphics: ${LITE ? `lighter, for older phones${liteSource() === "auto" ? " (switched on by itself)" : ""}` : "full"}</button><button class="next ghost" id="ri">Tutorial again</button>`, m => { m.querySelector("#nx").onclick = closeModal; m.querySelector("#ri").onclick = showIntro; m.querySelector("#hb").onclick = () => handbook("regels", showHelp); m.querySelector("#snd").onclick = () => { setSound(!soundOn()); showHelp(); }; m.querySelector("#smp").onclick = () => { setSimpleMissions(!simpleMissions()); showHelp(); }; m.querySelector("#lite").onclick = () => { setLite(!LITE); showHelp(); }; });
 }
 
@@ -202,37 +211,38 @@ function renderKader() {
   const years = Math.max(0, TURNS[S.t].y - 1961);
   const svcList = (S.service || []).slice().reverse();
   const tile = (n, l) => `<div class="ktile"><b>${n}</b><small>${l}</small></div>`;
-  const tabs = [["overview", "Overview"], ["skills", `Skills${pts ? ` <em>${pts}</em>` : ""}`], ["record", "Service record"], ["kit", "Favours & kit"], ["app", "Assessments"], ["reps", "Reports"]];
+  const civ = !!S.civ;   // controleronde: in 1992 is de Kaderakte een gesloten map (lezen, niets meer bijschrijven)
+  const tabs = [["overview", "Overview"], ["skills", `Skills${pts && !civ ? ` <em>${pts}</em>` : ""}`], ["record", "Service record"], ["kit", "Favours & kit"], ["app", "Assessments"], ["reps", "Reports"]];
   let body = "";
   if (kaderTab === "overview") body = `
     <div class="ktiles">${tile(imCount(), "IMs active")}${tile(st.arrests, "Arrests")}${tile(st.zersetzung, "Zersetzung")}${tile(st.solved, "Cases solved")}${tile(st.complete || 0, "Files complete")}${tile(S.resTotal, "Results")}</div>
     <h3>Reputation</h3>
     <div class="reps">${Object.entries(REP).map(([k, v]) => `<div class="rep"><small>${esc(v.t)}</small>${bar10(repV(k))}<span>${repWord(repV(k))}</span></div>`).join("")}</div>
-    <h3>Kessler's assessment</h3>
+    <h3>${civ ? "Kessler's last assessment" : "Kessler's assessment"}</h3>
     <p class="kquote">${S.gunst >= 70 ? "‘Reliable, ideologically firm. Recommended for further responsibility.’" : S.gunst >= 40 ? "‘Performs adequately. Needs to show more initiative and vigilance.’" : "‘Lacks zeal. His attitude requires observation.’"}${S.dossier >= 40 ? " <span class='kred'>Handwritten in the margin: ‘Check his contacts.’</span>" : ""}</p>`;
   else if (kaderTab === "skills") body = `
-    <p class="kmuted">One point per ${XP_PER_POINT} XP. ${pts ? `<b class="kred">${pts} to spend.</b>` : "None to spend."}</p>
-    <div class="kskills">${Object.entries(SKILLS).map(([k, v]) => `<button class="kskill" data-sk="${k}" ${!pts || sk(k) >= SK_MAX ? "disabled" : ""}><span class="kst"><b>${esc(v.t)}</b>${dots(sk(k))}</span><span class="ksd">${esc(v.d)}</span>${pts && sk(k) < SK_MAX ? `<span class="kplus">+1</span>` : ""}</button>`).join("")}</div>`;
+    <p class="kmuted">${civ ? "What you were good at. The file was closed in 1990, and nothing is added to it now." : `One point per ${XP_PER_POINT} XP. ${pts ? `<b class="kred">${pts} to spend.</b>` : "None to spend."}`}</p>
+    <div class="kskills">${Object.entries(SKILLS).map(([k, v]) => `<button class="kskill" data-sk="${k}" ${civ || !pts || sk(k) >= SK_MAX ? "disabled" : ""}><span class="kst"><b>${esc(v.t)}</b>${dots(sk(k))}</span><span class="ksd">${esc(v.d)}</span>${pts && !civ && sk(k) < SK_MAX ? `<span class="kplus">+1</span>` : ""}</button>`).join("")}</div>`;
   else if (kaderTab === "record") body = `
     <ol class="ksvc">${svcList.slice(0, 10).map(x => `<li class="k-${x.k}"><span class="kd">${esc((TURNS[x.t] || TURNS[0]).label)}</span><span class="kk">${esc(SVC_L[x.k] || x.k)}</span><span class="kt">${esc(x.txt)}</span></li>`).join("") || "<li><span class='kt'>Nothing yet.</span></li>"}</ol>`;
   else if (kaderTab === "app") body = appKaderHTML();   // spoor A · Apparaat
   else if (kaderTab === "reps") body = repsKaderHTML();   // spoor A · Wijk (A1)
   else body = `
     <h3>Favours you promised <small>${S.errands.length}/3</small></h3>
-    ${S.errands.map(x => { const p = P(x.pid); return `<button class="row" data-pid="${p.id}"><span class="rn"><b>${esc(p.name)}</b><small>${esc(ERRANDS[x.k].t)}</small></span><span class="rp">${x.due - S.t + 1}<small> t. left</small></span></button>`; }).join("") || "<p class='kmuted'>None.</p>"}
+    ${S.errands.map(x => { const p = P(x.pid); return `<button class="row" data-pid="${p.id}"><span class="rn"><b>${esc(p.name)}</b><small>${esc(ERRANDS[x.k].t)}</small></span><span class="rp">${x.due - S.t + 1}<small> mo. left</small></span></button>`; }).join("") || "<p class='kmuted'>None.</p>"}
     <h3>Equipment</h3>
     <div class="ktiles">${tile(`${pool()}/${bugCap()}`, "Bugging sets")}${tile(S.inv.kas || 0, "Cassettes")}${tile(S.inv.minox ? "Yes" : "No", "Minox camera")}${tile(S.inv.dm || 0, "Westgeld")}${tile(S.inv.kaffee || 0, "West coffee")}${tile(S.inv.buck || 0, "Bückware")}</div>`;
   $("#kader").innerHTML = `<div class="kpaper">
-    <div class="khead"><div class="kstamp">VERTRAULICHE DIENSTSACHE</div><div class="kmin">Ministerium für Staatssicherheit · ${S.ch === 1 ? "Verwaltung Groß-Berlin · Prenzlauer Berg" : "Kreisdienststelle Prenzlauer Berg"}</div><h1>Kaderakte</h1></div>
+    <div class="khead"><div class="kstamp">${civ ? "GESCHLOSSEN · 1990" : "VERTRAULICHE DIENSTSACHE"}</div><div class="kmin">Ministerium für Staatssicherheit · ${S.ch === 1 ? "Verwaltung Groß-Berlin · Prenzlauer Berg" : "Kreisdienststelle Prenzlauer Berg"}</div><h1>Kaderakte</h1></div>
     <div class="kid"><div class="kphoto"><div class="kface"></div><div class="kepau r${S.rank}"><i></i><i></i></div><small>Lichtbild</small></div>
-      <dl><dt>Name</dt><dd><span class="kblack">████████████</span></dd><dt>Rank</dt><dd><b>${esc(r.id)}</b></dd><dt>Unit</dt><dd>${turn().ch === 1 ? "Abteilung V · Underground and churches" : "Abteilung XX · Kirche, Kultur, Untergrund"}</dd><dt>In service</dt><dd>since 1961 · ${years ? `${years} year${years > 1 ? "s" : ""}` : "first year"}</dd><dt>Conscience</dt><dd>${bar10(S.geweten)}</dd></dl></div>
-    <div class="kxp"><span>${nr ? `To ${esc(nr.id)}` : "Highest rank"}</span><div class="cbar"><i style="width:${prog}%"></i></div><b>${S.xp} XP</b></div>
+      <dl><dt>Name</dt><dd><span class="kblack">████████████</span></dd><dt>Rank</dt><dd><b>${esc(r.id)}</b></dd><dt>Unit</dt><dd>${turn().ch === 1 ? "Abteilung V · Underground and churches" : "Abteilung XX · Kirche, Kultur, Untergrund"}</dd><dt>In service</dt><dd>${civ ? "1961–1990 · dismissed" : `since 1961 · ${years ? `${years} year${years > 1 ? "s" : ""}` : "first year"}`}</dd><dt>Conscience</dt><dd>${bar10(S.geweten)}</dd></dl></div>
+    <div class="kxp"${civ ? " hidden" : ""}><span>${nr ? `To ${esc(nr.id)}` : "Highest rank"}</span><div class="cbar"><i style="width:${prog}%"></i></div><b>${S.xp} XP</b></div>
     <div class="ktabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${kaderTab === k ? "on" : ""}">${l}</button>`).join("")}</div>
     <div class="kbody">${body}</div></div>
-    <div class="kfoot"><button id="kClose">Back to duty</button></div>`;
+    <div class="kfoot"><button id="kClose">${civ ? "Close the file" : "Back to duty"}</button></div>`;
   const K = $("#kader");
   K.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { kaderTab = b.dataset.tab; sfx.paper(); renderKader(); });
-  K.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => { const k = b.dataset.sk; if (points() <= 0 || sk(k) >= SK_MAX) return; S.sk[k]++; S.spent++; sfx.stamp(); save(); refresh(); renderKader(); toast(`<b>${esc(SKILLS[k].t)}</b> ${sk(k)}/${SK_MAX}`); });
+  K.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => { const k = b.dataset.sk; if (S.civ || points() <= 0 || sk(k) >= SK_MAX) return; S.sk[k]++; S.spent++; sfx.stamp(); save(); refresh(); renderKader(); toast(`<b>${esc(SKILLS[k].t)}</b> ${sk(k)}/${SK_MAX}`); });
   K.querySelectorAll("[data-pid]").forEach(b => b.onclick = () => { closeKader(); sheet(e => personView(e, P(b.dataset.pid))); });
   $("#kClose").onclick = closeKader;
 }

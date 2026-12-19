@@ -12,7 +12,7 @@ import { PARTS, PART_L, clockOn, dayLabel, spendTime, today } from "./clock.js";
 import { XP } from "./rpg.js";
 import { applyE, chips } from "./rules.js";
 import { portrait, talk } from "./talk.js";
-import { stage } from "./scene.js";
+import { engaged, stage } from "./scene.js";
 import { bar10, closeModal, closeSheet, modal, refresh, rerender, toast } from "./ui.js";
 import { sfx } from "./audio.js";
 import { imReportOne } from "./turn.js";
@@ -146,7 +146,7 @@ function sceneOf(tr, im) {
   return { ix: "op", op: { room: "flat", figs: [{ fig, at: [0.5, -1.0], ry: -0.3 }] } };
 }
 function treffGo(tr) {
-  const im = P(tr.im); if (!im || im.status !== "im" || tr.st) return;
+  const im = P(tr.im); if (!im || im.status !== "im" || tr.st || engaged()) return;
   if (clockOn() && PARTS.indexOf(S.day.part) < PARTS.indexOf(tr.part)) S.day.part = tr.part;
   closeSheet(); closeModal();
   stage(sceneOf(tr, im), () => runTreff(tr, im));

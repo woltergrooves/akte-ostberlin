@@ -62,7 +62,7 @@ export function passerLine() {
   const ch = S.civ ? 4 : Math.min(3, S.ch || 1), now = ym();
   if (!S.civ && S.rep && S.rep.buurt < 20) return { k: "cold", t: rand(COLD) };
   const y = youGossip(); if (y) return { k: "you", t: y };   // spoor A · Wijk (A5): de wijk weet wat jij deed
-  const g = gossip(); if (g) return { k: "gossip", t: g };
+  const g = !S.civ && gossip(); if (g) return { k: "gossip", t: g };   // 1992: geen roddels over Westpakete meer
   const L = (LINES[ch] || LINES[1]).filter(x => !x[1] || x[1](now));
   return { k: "line", t: `‘${rand(L)[0]}’` };
 }

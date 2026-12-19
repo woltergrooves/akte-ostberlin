@@ -172,13 +172,16 @@ function openEvent(q) {
     chooseEvent(q, { ...c, e: m });
   } }));
   const h = cardHead(e, q);
-  modal(`${h.html}<h1>${esc(e.title)}</h1>
+  // controleronde: ook een gewoon kaartje speelt op zijn plek. De telefoon gaat op je bureau (niet op straat), en wie thuis
+  // met je wil praten, doet dat thuis. Kaartjes van een Vorgang blijven waar de Vorgang je bracht.
+  const sc = q.src === "quest" || S.civ || world.inFilm() ? null : e.via === "telefoon" ? "office" : e.via === "gezin" ? sceneFor(e, q) : null;
+  stage(sc, () => S.queue.includes(q) && modal(`${h.html}<h1>${esc(e.title)}</h1>
     <div class="report">${esc(short)}</div>${short.length < text.trim().length - 2 ? `<button class="more">Full text</button>` : ""}
     <div class="choices row">${choices.map((c, k) => `<button class="ch" data-k="${k}"><b>${esc(c.t)}</b></button>`).join("")}</div>`,
     m => {
       const mb = m.querySelector(".more"); if (mb) mb.onclick = () => { m.querySelector(".report").textContent = text; mb.remove(); sfx.paper(); };
       const bs = m.querySelectorAll("button.ch"); bs.forEach(b => b.onclick = () => { bs.forEach(x => x.disabled = true); chooseEvent(q, choices[+b.dataset.k]); });
-    }, { lock: true, kind: h.k });
+    }, { lock: true, kind: h.k }));
 }
 function chooseEvent(q, c) {
   if (!S.queue.includes(q)) return;   // dubbel tikken of oud scherm: niets doen
@@ -256,7 +259,7 @@ const ACT = {
     if (S.taps[p.id]) { delete S.taps[p.id]; return after(null); }
     if (pool() >= bugCap()) return toast(`All your equipment is in use (${bugCap()}).`);
     if (!spend(1)) return; S.taps[p.id] = S.t; addLog(p, "Phone tapped");
-    after(`<h1>Phone tap installed</h1><div class="result">From next turn you will be listening in on ${esc(p.name)}.</div>`, { c: -1 });
+    after(`<h1>Phone tap installed</h1><div class="result">From next month you will be listening in on ${esc(p.name)}.</div>`, { c: -1 });
   },
   warn(p) {
     if (!spend(1)) return; p.dis = Math.max(0, p.dis - 18 - sk("verh") * 3); p.fear += 25 + sk("verh") * 4; p.pages += 3; addLog(p, "Warning interview"); remember(p, "warn");
@@ -268,7 +271,7 @@ const ACT = {
     const chance = recruitChance(p, how), cost = how === "gunst" ? 2 : 5 + (TRAITS[how].lev || 1) * 2;
     if (R() < chance) {
       makeIM(p); p.pages += 10; sfx.good();
-      after(`<h1>Signed</h1><div class="result">${esc(p.name)} signs the Verpflichtungserklärung, the pledge to cooperate. Codename: <b>„${esc(p.code)}“</b>.\n\nFrom next turn ${pron(p)} reports on neighbours and colleagues.</div>`, { c: -cost, g: 3, xp: XP.recruit });
+      after(`<h1>Signed</h1><div class="result">${esc(p.name)} signs the Verpflichtungserklärung, the pledge to cooperate. Codename: <b>„${esc(p.code)}“</b>.\n\nFrom the next Treff ${pron(p)} reports on neighbours and colleagues.</div>`, { c: -cost, g: 3, xp: XP.recruit });
     } else {
       p.dis = Math.min(95, p.dis + 12); p.fear += 10; p.pages += 5; addLog(p, "Refused to become an IM"); remember(p, "refused"); sfx.bad();
       const told = R() < 0.35;
@@ -289,7 +292,7 @@ const ACT = {
     const late = turn().y >= 1988;
     after(`<h1>Arrest</h1><div class="result">Five in the morning. ${esc(p.name)} is allowed to pack a bag. The neighbours watch through the cracks of their doors.${named.length ? `\n\nIn interrogation ${p.fn} names ${named.length === 1 ? "one person" : named.length + " people"}: ${named.join(", ")}.` : ""}${late ? "\n\nBut by now fear works differently: the following Sunday the church is fuller than ever." : ""}</div>`, { c: hostile ? -8 : -15, g: hostile ? 6 : 2, res: hostile ? 1 : 0, o: late ? 2 : -4, fam: p.family ? -30 : 0, xp: XP.arrest, bu: -5, ki: churchy(p) ? -8 : 0 });
   },
-  assign(im, target) { if (!spend(1)) return; im.assign = target.id; addLog(im, `Assignment: ${target.name}`); after(`<h1>Assignment given</h1><div class="result">Next turn IM „${esc(im.code)}“ will focus on ${esc(target.name)}.</div>`); },
+  assign(im, target) { if (!spend(1)) return; im.assign = target.id; addLog(im, `Assignment: ${target.name}`); after(`<h1>Assignment given</h1><div class="result">At the next Treff IM „${esc(im.code)}“ will report on ${esc(target.name)}.</div>`); },
   drop(im) { im.status = "vrij"; addLog(im, "Dropped as an IM"); after(`<h1>IM dropped</h1><div class="result">„${esc(im.code)}“ never hears from you again. The file disappears into the archive.</div>`); },
   // B3 (spoor A): geurvergelijking met een pot uit de kelder; zonder pot eerst een doek van de stoel (een gesprek op de dienststelle)
   geur(p) { if (!S.case || !spend(1)) return; const fresh = takeJar(p, "case"); const react = dogTest(p);
@@ -298,7 +301,7 @@ const ACT = {
     if (S.bugs[bid]) { delete S.bugs[bid]; return after(null); }
     if (pool() >= bugCap()) return toast(`All your equipment is in use (${bugCap()}).`);
     if (!spend(2)) return; S.bugs[bid] = S.t; deed("bug", bid);
-    after(`<h1>Bugs ordered</h1><div class="result">You sign the form for Abteilung 26. Two days later a ‘plumber’ and a ‘chimney sweep’ visit ${esc(Bd(bid).name)}. From next turn the transcripts land on your desk.</div>`, { c: -1 });
+    after(`<h1>Bugs ordered</h1><div class="result">You sign the form for Abteilung 26. Two days later a ‘plumber’ and a ‘chimney sweep’ visit ${esc(Bd(bid).name)}. From next month the transcripts land on your desk.</div>`, { c: -1 });
   },
   home() { if (S.home) return toast("You already went home early today."); if (clockOn() && !["morning", "day"].includes(S.day.part)) return toast("It is evening already. Go home at the end of the day."); S.home = true; if (clockOn()) { S.day.part = "evening"; save(); } /* jijzelf gaat naar huis: dat kost de rest van de werkdag, geen manpower */ after(`<h1>Home early</h1><div class="result">${rand(S.ch === 1 ? ["Your mother has made potato soup. She doesn't ask why you are home before six, and you don't tell her.", "You carry the coal up from the cellar before it gets dark. Your mother watches from the window and says nothing."] : S.ch === 2 ? ["Katrin hands you the baby and sits down for the first time today. Jens falls asleep on your shoulder.", "You eat at the table with Katrin while it is still light. Nobody asks how your day was."] : ["You eat at the table with Katrin and Jens. Nobody asks how your day was.", "Jens shows you his Russian homework. You help him with the cases.", "Katrin puts a record on. You dance in the kitchen, just for a moment."])}</div>`, { fam: 7, c: 1 }); },
 };
@@ -331,11 +334,10 @@ function accuse(p) {
 }
 
 // ---------- maand afsluiten ----------
-let repDone = -1; // F3: maandrapport al getypt in deze beurt
 function endTurn() {
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
   const mq = mainPending(); if (mq) return auftragOpen(mq);
-  if (repDone !== S.t && !S.civ) return monthReport(() => { repDone = S.t; endTurn(); });
+  if (S.repT !== S.t && !S.civ) return monthReport(() => { S.repT = S.t; endTurn(); });   // controleronde: in de save (was een losse variabele: een nieuw spel in dezelfde sessie sloeg het rapport over)
   const c = S.case;
   if (c) { c.turns--; if (c.turns <= 0) { S.case = null; applyE({ g: -6, o: 4 }); inbox("warn", "Case unsolved", `${INCIDENTS[c.tmpl].t}: the culprit was never found. Kessler makes a note of it. (Favour −6)`); } }
   if (checkOver()) return;
@@ -354,11 +356,11 @@ function teaser(next) {
     const nq = QUESTS.find(d => d.from === N.key && d.tease);
     if (nq) hook = nq.tease;
     else if (e) hook = e.tease || (e.via === "telefoon" ? `The phone rings as you lock your office. ${(e.who || "").split(" — ")[0]}. ‘Tomorrow. Early.’` : e.via === "gezin" ? `At home the kitchen light is still on. ${(e.who || "Katrin").split(",")[0]} wants to talk.` : `A sealed envelope for the morning, stamped TOP SECRET: ‘${e.title}’.`);
-    else if (S.case && S.case.turns === 1) hook = "The case folder is still on your desk. One turn left. Then the culprit is gone for good.";
+    else if (S.case && S.case.turns === 1) hook = "The case folder is still on your desk. One month left. Then the culprit is gone for good.";
     else if (N.news && N.news[0]) hook = `On the late news: ${N.news[0][1]}`;
     else hook = rand([fillW("The door of {W} opens a crack as you climb the stairs. Then it closes."), "Someone has left a carnation on your car. Red. You don't know if it is a joke.", "The tram is late. On the platform, a man reads a newspaper upside down."]);
   }
-  modal(`<div class="kicker">Tonight · next: ${esc(N.label)}</div><h1>${esc(rand(["On the way home", "Before you sleep", "Late"]))}</h1><div class="report">${esc(hook)}</div><button class="next" id="nx">Next turn →</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); next(); }, { lock: true });
+  modal(`<div class="kicker">Tonight · next: ${esc(N.label)}</div><h1>${esc(rand(["On the way home", "Before you sleep", "Late"]))}</h1><div class="report">${esc(hook)}</div><button class="next" id="nx">Next month →</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); next(); }, { lock: true });
 }
 function advance() {
   if (checkOver()) return;
