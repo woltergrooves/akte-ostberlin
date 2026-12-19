@@ -46,6 +46,7 @@ const r5 = await pg.evaluate(id => { const S = __akg.S, im = __akg.P(id), g0 = S
 console.log(JSON.stringify(r5)); ok(r5.st === "vrij" && r5.end === "burned" && r5.dg < 0 && r5.fate, "opgebrand: verlies, Gunst omlaag, huis gewaarschuwd");
 // 6. Treff: confrontatie (dubbelspel) → overgeven
 async function treff(id, pick) {
+  await pg.waitForFunction(() => !(__akg.world.acting && __akg.world.acting()), null, { timeout: 9000 });   // controleronde: een stempel die nog valt houdt het scherm bezet
   await pg.evaluate(id => { const S = __akg.S; __akg.closeModal(); __akg.closeSheet(); let t = S.net.treffs.find(x => x.im === id && !x.st); if (!t) { const im = __akg.P(id); S.net.treffs.push(t = { im: id, d: S.days[S.day.i].d, part: "evening", place: im.place, st: 0 }); } S.day.i = S.days.findIndex(d => d.d === t.d); S.day.part = t.part; S.day.plan = null; S.queue = []; __akg.net.treffGo(t); }, id);
   await pg.waitForFunction(() => document.querySelector("#modal").classList.contains("k-talk"), null, { timeout: 8000 });
   let shot = 0;

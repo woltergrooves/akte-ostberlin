@@ -1783,6 +1783,7 @@ export function createWorld(container, H, M = {}) {
   }
   let sealKey = "", topV = null, topPrev = null;
   // ======================= API =======================
+  let actN = 0;
   let opsSaved = null;   // F5.3/F5.4: ruimte vóór een missie-actie binnen
   const out = {
     setMode(m, instant) { if (m !== "district" && PLACE) setPlace(null); if (mode === "office" && m === "district" && !instant && !film) { fly = { t: 0, p0: oCam.position.clone(), z0: dCam.zoom, z1: Math.min(3.2, dCam.zoom * 2.6) }; labelsEl.style.opacity = "0"; if (hands.holding()) hands.phoneDown(); } mode = m; controls.enabled = m === "district"; labelsEl.dataset.mode = m; if (m !== "interior") { IN = null; } if (m !== "district") walkSel = null; setWalking(walking); if (m !== "district") actBtn.classList.remove("on"); },
@@ -1812,7 +1813,9 @@ export function createWorld(container, H, M = {}) {
     selectWalker(i, label) { walkSel = i == null ? null : { i, label }; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); },
     getMode: () => mode,
     // handelingen met de handen (fase 4). Buiten het kantoor: meteen de callback.
-    act(name, ...args) { const cb = typeof args[args.length - 1] === "function" ? args.pop() : null; if (mode !== "office" || fly) { if (cb) cb(); return; } idleT = 0; if (name === "drawer") { drawerT = 1.4; sfx.drawer(); if (cb) setTimeout(cb, 380); return; } if (!hands[name]) { if (cb) cb(); return; } hands[name](...args, cb); },
+    // controleronde: zolang een handanimatie nog iets moet openen (stempel → resultaat, hoorn → kaartje), telt het scherm als bezet (scene.engaged)
+    acting: () => actN > 0,
+    act(name, ...args) { const cb0 = typeof args[args.length - 1] === "function" ? args.pop() : null; let fired = false, rel = false; const free = () => { if (!rel) { rel = true; actN = Math.max(0, actN - 1); } }; const cb = cb0 ? () => { if (fired) return; fired = true; free(); cb0(); } : null; if (cb) { actN++; setTimeout(free, 6000); } if (mode !== "office" || fly) { if (cb) cb(); return; } idleT = 0; if (name === "drawer") { drawerT = 1.4; sfx.drawer(); if (cb) setTimeout(cb, 380); return; } if (!hands[name]) { if (cb) cb(); return; } hands[name](...args, cb); },
     holding: () => hands.holding(),
     cinematic(kind, data, cb) { if (film) filmEnd(); if (hands.holding()) hands.phoneDown(); filmStart(kind, data || {}, cb); },
     inFilm: () => !!film,

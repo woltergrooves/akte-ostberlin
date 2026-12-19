@@ -289,6 +289,7 @@ function planRow(it) {
   }
   if (it.k === "free" && (it.part === "morning" || it.part === "day")) { const orw = outRow(); if (orw) return { ...orw, go: () => { it.done = true; save(); orw.go(); } }; }   // W2c: een dag buiten
   if ((it.k === "beat" || it.k === "free") && (it.part === "morning" || it.part === "day")) { const sr = streetRow(); if (sr) return sr; }   // W1b: er is iets te doen op straat
+  if (it.k === "beat" && S.civ) return { t: "A walk through the district", s: "Some corners have new street names. The people on them are the same.", go: () => { mark(1); closeSheet(); setMode("district"); } };   // controleronde: 1992
   if (it.k === "beat") return S.mk > 0
     ? { t: "Out in the district", s: `${S.mk} manpower. Observe someone you don't know yet, or listen to the street.`, go: () => { mark(1); closeSheet(); setMode("district"); } }
     : { t: "Walk the district", s: "Talk to people in the street. Gossip is free.", go: () => { mark(1); closeSheet(); setMode("district"); } };
