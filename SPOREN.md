@@ -41,7 +41,15 @@
   - Tussenstuk: wat er van Lüdke, Dörre, Matthes en Kleist werd (`appLines`). Bovenbalk: „Late morning“ i.p.v. „Morning (later)“ (liep over de rang).
   - Redacteur + historicus (sonnet) verwerkt; bronnen `BRONNEN.md` → *Spoor A · fase Apparaat*.
   - Test: `CH=1|2|3 [P=0|1|2] node tools/bot/apparat.mjs` (APPARAT OK, alle paden), `save6c.mjs`, `onderzoek.mjs`, `sharp.mjs`, bot Akte I 3 beurten `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1`: geen fouten.
-- Volgende fase spoor A: **Q5 · vrijheid buiten het boekje**, of eerst de ontwerpronde-punten A1/A5/D2/D3 (rapporten terug, wijk onthoudt, aangifte door bewoners, geheugen per bewoner) als fase „Wijk“ — voorstel: **Wijk**.
+- **Fase Wijk LIVE** (19 dec middag, akkoord Sam vooraf): `js/geheugen.js` + `js/talksG.js`, lui, geen saveversie.
+  - **D3 geheugen per bewoner** `p.mem` (hoogstens 6: soort, beurt, Akte): straatgesprek, verhoor, waarschuwing, betrapt bij volgen, geopende brief, gunst/vergeten gunst, weigering, arrestatie, Eingabe. Dezelfde vraag in een latere maand: „You asked me that in August.“ Persoonskaart: *Between you*.
+  - **A5 de wijk onthoudt**: `coldOf`/`avoids`/`warmTo`; wie je mijdt steekt over (stemming in `walkerCard`), loopt sneller door en stopt niet bij je (`u.hurry` in `world.js`), grijs cursief label; wie je groet krijgt een groene rand. Onbekende voorbijgangers weten wat je deed (`youGossip`). Tussenstuk: hoeveel buren nog oversteken.
+  - **D2 Eingaben over buren**: één per maand (±50%), via de ABV of het Rat des Stadtbezirks, soms anoniem; waar of vals, met een motief (zolder, flat, baan, huwelijk, plicht). Dagplan-regel (half dagdeel): op de kaart zetten (bron „a neighbour's letter“; *Observe* weerlegt een valse), motief/schrijver uitzoeken, de schrijver waarschuwen, ‘no action’. Gevolgen de maand erna in de post.
+  - **A1 het maandrapport komt terug**: `S.reps` bij *Sign and send*; Kaderakte-tab **Reports** (in 1992 „released to you“). Matthes leest in nov. 1976 een rapport uit Akte I voor (`reps76`), Fuchs citeert je in sept. 1984 in voetnoot twaalf (`reps84`); start hangt af van opgehoogd / gat / gemeld.
+  - Redacteur + historicus verwerkt; bronnen `BRONNEN.md` → *Spoor A · fase Wijk* (maandrapporten in de Kaderakte = spelconceit).
+  - Test: `CH=1|2|3 PATH_=0|1|2 node tools/bot/wijk.mjs` (WIJK OK), `apparat.mjs`, `onderzoek.mjs`, `save6c.mjs`, `a6c.mjs`, bot Akte I (2 beurten): geen fouten.
+  - **Open (controleronde)**: de bot `run.mjs` Akte II zonder SKIPSIDE bleef op `main` twee keer hangen (een Treff in juli 1976 met `staging` aan; „5 new reports“ in de flat). Niet te reproduceren met een losse Treff-test. `run.mjs` meldt nu `STUCK-STATE`.
+- Volgende fase spoor A: **controleronde** (wens Sam 19 dec: alle logica, systemen, states, menu's en UI op samenhang en flow, vóór er nieuw werk komt); daarna Q5.
 
 ## Spoor B · Verhaal
 - Status (18 dec): **6c redactie, deel 1 (epiloog) LIVE** (19 dec, `main` b8d2dce): redacteur + historicus over `talks92.js`, 47 regels vervangen, 3 geschrapt; Behörde → officier van justitie bij Fuchs; zwarte balken, formulier en Kessler = Hauptmann in 1962 rechtgezet. Test `b1.mjs` CH=4 alle drie paden: geen fouten.
@@ -62,7 +70,11 @@
   - Akte I gebouwd (`js/talksX5.js`, Vorgänge `x5k`/`x5b`/`x5p` in `quest.js`): ***The tanks*** (za 28-10-1961, Kessler bij de afzetting aan de Friedrichstraße; „somebody I knew lived twenty minutes from here, on that side“; vragen/opschrijven/zwijgen, een Volkspolizist hoort mee), ***The doorbell*** (za 20-1-1962, Gerd legt een bel aan, Thomas kijkt mee; bedanken/vragen naar de draad/laten nakijken door de technische dienst), ***Forty-six*** (za 25-8-1962, Pohls verjaardag op de binnenplaats, nieuwe plek `hof12`; toosten/naar Moskou vragen/weggaan naar flat 3). Tussenstuk: `x5Lines`.
   - Dramaturg (op de opzet), dialoog+redacteur en historicus (sonnet) verwerkt; bronnen `BRONNEN.md` → *Spoor B · X5 Akte I*.
   - Test: `CH=1 IDS=x5k,x5b,x5p QID=x5k:x5k:0,x5b:x5b:0,x5p:x5p:0 node tools/bot/b1.mjs [0|1|2]`, `tools/mystery.mjs` (MYSTERY OK), bot Akte I 6 beurten `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1` (alle hoofdmomenten incl. x5k/x5b/x5p klaar, door tot 1976): geen fouten.
-- Volgende fase spoor B: **X5 Akte II** (Fuchs handelt zelf begint, *The drawer*, Pohls spoorboekje; de vlaggen van Akte I in `spandau76`/`wiring76`/`pohl77`), daarna X5 Akte III, dan W3.
+- **X5 Akte II LIVE** (19 dec middag): **Fuchs handelt zelf** (`js/fuchs.js` motor, `js/fuchsplan.js` plan + pure functies). In 1976–77 is hij alleen „R. F.“ (FDJ-secretaris, EOS „Heinrich Heine“, Abitur 1977): drie zetten met een spoor in de post en een dagplan-regel *Something is not right* — de tip over Frau Kämmerer (1976-apr → jul), de jongen bij de bank die je raam en tijden noteert (nov → dec), de muurkrant „Our Chekists“ via de ABV (1977-aug → okt). Niets doen = de zet loopt. Gevolgen: `fuchs77` weet wat je hem liet weten (`more`), `box77` toont „R. F.“ als je het spoor zag, tussenstuk naar 1983.
+  - Nieuwe hoofdmomenten: `x5r` *The timetable* (za 13-11-1976, Pohls dienstboek, zaadje: nachtdienst 14-9-62 geruild) en `x5d` *What Kessler keeps* (wo 17-8-1977, de enveloppen in de kluis, Lüdke in de deur). Payoffs van Akte I in `spandau76`, `wiring76`, `pohl77`. Tussenstuk 1977 → 1983: `x5Lines2`.
+  - Writers' room (dramaturg + redacteur + historicus, sonnet) verwerkt. **Open voor Akte III**: Fuchs' Diplomarbeit 1984 is te vroeg voor een JHS-Fernstudium (25–35, jaren dienst); voorstel „Abschlussarbeit“ of later beginnen.
+  - Test: `PATH_=0|1|2|3|9 node tools/bot/fuchs.mjs` (FUCHS OK), `b1.mjs` CH=2 `x5r,x5d,spandau,u4gerd,u5b` (alle paden), `mystery.mjs`: geen fouten.
+- Volgende fase spoor B: **X5 Akte III** (Fuchs' zetten elke maand, Kessler en Gisela 1988, Pohls doos 1989, slotmoment vóór de shredder; Diplomarbeit rechtzetten) — na de controleronde.
 
 ## Spoor C · Stad
 - Status: **6b X4e LIVE** (19 dec, `main` b8d2dce). Tram (halte in de wijk, tram stopt en wacht), S-Bahn via Schönhauser Allee, Pankow (Majakowskiring, Schloss Schönhausen van buiten, Panke), Weißensee (meer, Strandbad, kiosk, joodse begraafplaats). Details: `X4-W1-OPZET.md` → *Stand X4e*; bronnen `BRONNEN.md` → X4e. Nog geen redacteur-agent op de teksten.
@@ -86,7 +98,10 @@
   - **1992 vrij naar het Westen**: de U-Bahn-kaart heeft *To Bahnhof Zoo* (A + S-Bahn, `zoo92`) en *To Kreuzberg* (A + U8, `xberg`), als gewone uitstapjes (`FAR`, `AWAY`, één dagdeel, één ding per uitstap); `SIGHTS.zoo92` (kiosk, café, fruit, telefooncel: Thomas bellen als hij in 1984 vertrok, Europa-Center, de kerk) en `SIGHTS.xberg` (waar de Muur stond, vlooienmarkt, groenteman, Kneipe, Imbiss). `arriveFar` zet eerst de wijk.
   - **Akte I**: bewust geen reis (zie `BRONNEN.md`). De redactieronde op Trabant/W5 was al gedaan in 6b; nu redacteur + historicus (sonnet) op alle nieuwe teksten, verwerkt; bronnen `BRONNEN.md` → *Spoor C · W5b*.
   - Test: `node tools/bot/w92.mjs` (W92 OK), `XB=1 node tools/bot/west5.mjs w76|w87 back|stay` (W5 OK), `trip.mjs` (ALL), `trabi.mjs`: geen fouten.
-- Volgende fase spoor C: **X4f · Mitte** (Unter den Linden, Friedrichstraße met de Tränenpalast van de oostkant, het Palast der Republik vanaf 1976) — of, als Sam wil, eerst **G1 + G2** (licht en nabewerking) nu spoor C rustig is.
+- **X4f Mitte LIVE** (19 dec middag): `js/mitte.js` (x = 2700): Unter den Linden met de Friedrichstraße-hoek, Humboldt-Uni, Neue Wache (wacht; vlam vanaf 1969; 1992 dicht), Staatsoper, Lindencorso (vanaf 1966), het Brandenburger Tor achter de afzetting een blok ervoor (1992 open), de Schlossbrücke en de Marx-Engels-Platz (1961 leeg met tribune, 1976–89 het Palast der Republik, 1992 dicht om asbest). Rit vanaf de U-Bahn-kaart: *Change at Alexanderplatz for Friedrichstraße* (S-Bahn via Marx-Engels-Platz, in 1992 Hackescher Markt). Zes plekken in `triplife.js` (`mitte`). Historicus vooraf, redacteur na de bouw; `BRONNEN.md` → *Spoor C · X4f*. Geen Tränenpalast (bewust).
+  - Test: `ALL=1 node tools/bot/mitte.mjs 1961-sep 1976-jul 1987-okt 1992-mei` (TRIP OK), `trip.mjs`.
+  - Nog niet: een vaste figuur voor Mitte (`regulars.js`) en de Trabant naar Mitte.
+- Volgende fase spoor C: na de controleronde **G1 + G2** (licht en nabewerking), of eerst de vaste figuur voor Mitte.
 
 ## Spoor D · Media
 - Status: wacht tot A of B rust.
