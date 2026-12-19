@@ -1118,3 +1118,23 @@ body.ops #carPark, body.plan-open #carPark { display: none; }
 .dpc small { display: block; font-size: 11px; color: #6a604c; text-transform: uppercase; letter-spacing: .05em; }
 .dpc .dn { flex: 0 0 26px; height: 26px; border: 2px solid #8a2a20; color: #8a2a20; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 .dpc.on { background: #fff8e6; border-color: #8a2a20; box-shadow: 2px 2px 0 #8a2a20; }
+
+/* ===== Spoor A · Apparaat: Beurteilung, Der Bericht ===== */
+.beurt { background: #efe8d4; color: #2a2620; border: 1px solid #b8ae94; padding: 10px 12px; margin: 10px 0; font-family: "Courier New", monospace; font-size: 13px; line-height: 1.45; }
+.beurt small { display: block; color: #6a6252; font-size: 11px; margin: 2px 0 6px; }
+.beurt p { margin: 0 0 6px; }
+.beurt p.rec { font-weight: bold; border-top: 1px dashed #9a9078; padding-top: 6px; }
+.beurt.small { font-size: 12px; }
+.berfile { background: #d8cfb6; color: #2a2620; border-left: 3px solid #b0402c; padding: 8px 10px; margin: 8px 0; font-size: 12.5px; line-height: 1.4; }
+.berfile b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a2a1c; margin-bottom: 4px; }
+.berfile p { margin: 0 0 5px; }
+.berrep { margin: 8px 0 10px; padding-left: 20px; }
+.berrep li { margin-bottom: 6px; }
+.berrep .bs { all: unset; display: block; cursor: pointer; background: #efe8d4; color: #2a2620; font-family: "Courier New", monospace; font-size: 13px; line-height: 1.4; padding: 6px 8px; border: 1px solid #b8ae94; }
+.berrep .bs.on { background: #f3d0c4; border-color: #b0402c; box-shadow: inset 3px 0 0 #b0402c; }
+.bfield { margin: 8px 0; }
+.bfield > small { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #8a2a1c; margin-bottom: 4px; }
+.bfield .bopt { all: unset; display: block; cursor: pointer; margin: 3px 0; padding: 6px 8px; border: 1px solid #5a5446; font-size: 13px; line-height: 1.35; }
+.bfield .bopt.on { background: #2a2620; color: #efe8d4; border-color: #2a2620; }
+#hud .hrow .date{overflow:hidden}
+#hud .hrow .date i{min-width:0;overflow:hidden;text-overflow:ellipsis}

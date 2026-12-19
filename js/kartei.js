@@ -12,6 +12,7 @@ import { bindShort, shortHTML } from "./short.js";
 import { ACT, accuse, clueText, ev, matchesShown, openEvent, sub } from "./rules.js";
 import { $, Bd, P, S, bugCap, completion, esc, free, imCount, obj, points, pool, rand, rank, repV, save, sk, turn, twOf, world } from "./state.js";
 import { bar, bar10, bindRows, closeModal, closeSheet, hostility, modal, personView, refresh, sheet, toast } from "./ui.js";
+import { appKaderHTML } from "./apparat.js";
 
 // ---------- kartotheek: zoeken, filters met tellers, laden per adres ----------
 const GONE = ["gevangen", "gevlucht", "uitgereisd", "overgeplaatst"];
@@ -189,7 +190,7 @@ function showHelp() {
 }
 
 // ---------- Kaderakte (fase 3F): volwaardig overzichtsscherm met staat van dienst ----------
-const SVC_L = { start: "Posting", promo: "Promotion", im: "Recruitment", arrest: "Arrest", zers: "Zersetzung", case: "Case solved", wrong: "Case closed", review: "Assessment", medal: "Decoration", favour: "Favour" };
+const SVC_L = { start: "Posting", promo: "Promotion", im: "Recruitment", arrest: "Arrest", zers: "Zersetzung", case: "Case solved", wrong: "Case closed", review: "Assessment", medal: "Decoration", favour: "Favour", party: "Office" };
 let kaderTab = "overview";
 function openKader(tab) { if (!S) return; if (tab) kaderTab = tab; const k = $("#kader"); k.classList.add("open"); document.body.classList.add("kader-open"); renderKader(); sfx.paper(); updateCoach(); }
 function closeKader() { $("#kader").classList.remove("open"); document.body.classList.remove("kader-open"); updateCoach(); }
@@ -200,7 +201,7 @@ function renderKader() {
   const years = Math.max(0, TURNS[S.t].y - 1961);
   const svcList = (S.service || []).slice().reverse();
   const tile = (n, l) => `<div class="ktile"><b>${n}</b><small>${l}</small></div>`;
-  const tabs = [["overview", "Overview"], ["skills", `Skills${pts ? ` <em>${pts}</em>` : ""}`], ["record", "Service record"], ["kit", "Favours & kit"]];
+  const tabs = [["overview", "Overview"], ["skills", `Skills${pts ? ` <em>${pts}</em>` : ""}`], ["record", "Service record"], ["kit", "Favours & kit"], ["app", "Assessments"]];
   let body = "";
   if (kaderTab === "overview") body = `
     <div class="ktiles">${tile(imCount(), "IMs active")}${tile(st.arrests, "Arrests")}${tile(st.zersetzung, "Zersetzung")}${tile(st.solved, "Cases solved")}${tile(st.complete || 0, "Files complete")}${tile(S.resTotal, "Results")}</div>
@@ -213,6 +214,7 @@ function renderKader() {
     <div class="kskills">${Object.entries(SKILLS).map(([k, v]) => `<button class="kskill" data-sk="${k}" ${!pts || sk(k) >= SK_MAX ? "disabled" : ""}><span class="kst"><b>${esc(v.t)}</b>${dots(sk(k))}</span><span class="ksd">${esc(v.d)}</span>${pts && sk(k) < SK_MAX ? `<span class="kplus">+1</span>` : ""}</button>`).join("")}</div>`;
   else if (kaderTab === "record") body = `
     <ol class="ksvc">${svcList.slice(0, 10).map(x => `<li class="k-${x.k}"><span class="kd">${esc((TURNS[x.t] || TURNS[0]).label)}</span><span class="kk">${esc(SVC_L[x.k] || x.k)}</span><span class="kt">${esc(x.txt)}</span></li>`).join("") || "<li><span class='kt'>Nothing yet.</span></li>"}</ol>`;
+  else if (kaderTab === "app") body = appKaderHTML();   // spoor A · Apparaat
   else body = `
     <h3>Favours you promised <small>${S.errands.length}/3</small></h3>
     ${S.errands.map(x => { const p = P(x.pid); return `<button class="row" data-pid="${p.id}"><span class="rn"><b>${esc(p.name)}</b><small>${esc(ERRANDS[x.k].t)}</small></span><span class="rp">${x.due - S.t + 1}<small> t. left</small></span></button>`; }).join("") || "<p class='kmuted'>None.</p>"}

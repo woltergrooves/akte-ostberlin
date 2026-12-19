@@ -14,6 +14,7 @@ import { homeEvening } from "./home.js";
 
 const PARTS = ["morning", "day", "evening", "night"];
 const PART_L = { morning: "Morning", day: "Day", evening: "Evening", night: "Night" };
+const LATE_L = { morning: "Late morning", day: "Late afternoon", evening: "Late evening" };   // spoor A: was „Morning (later)“, liep over de rang in de bovenbalk
 const PART_TOD = { morning: "morning", day: "day", evening: "dusk", night: "night" };
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -113,7 +114,7 @@ function clockStart(holT) { S.days = monthDays(S, holT); S.day = startDay(S); }
 const clockOn = () => !!(S && !S.noClock && S.days && S.days.length && S.day);
 const today = () => clockOn() ? S.days[S.day.i] : null;
 function dayLabel(dy, long) { const dt = dateOf(dy.d); return `${WD[dt.getDay()]} ${dt.getDate()} ${long ? MONL[dt.getMonth()] : MON[dt.getMonth()]}`; }
-const clockLabel = () => { const dy = today(); return dy ? `${dayLabel(dy)} ${dy.d.slice(0, 4)} · ${PART_L[S.day.part]}${S.day.half ? " (later)" : ""}` : turn().label; };
+const clockLabel = () => { const dy = today(); return dy ? `${dayLabel(dy)} ${dy.d.slice(0, 4)} · ${S.day.half ? (LATE_L[S.day.part] || PART_L[S.day.part]) : PART_L[S.day.part]}` : turn().label; };
 const daysLeft = () => clockOn() ? S.days.length - 1 - S.day.i : 0;
 const lastDay = () => clockOn() && (S.day.i >= S.days.length - 1 || S.day.over);
 // dagdeel als tod voor envFor()/whereNow()

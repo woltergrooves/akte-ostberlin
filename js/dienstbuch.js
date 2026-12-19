@@ -1,6 +1,7 @@
 // ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
 import { streetRow } from "./streetlife.js";
 import { postRow } from "./opspost.js";
+import { appRow } from "./apparat.js";
 import { tapeRow } from "./opstape.js";
 import { disgRow, labRow } from "./opsphoto.js";
 import { skatRow, outRow } from "./weekend.js";
@@ -263,10 +264,12 @@ function planRow(it) {
     return { t: s.s ? d.title : d.kind === "main" ? "Auftrag" : d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
   }
   const mark = n => { it.done = true; if (n && PI(S.day.part) < PI(it.part)) S.day.part = it.part; if (n) spendTime(n); save(); };
+  if (it.k === "eve") { const ae = appRow("eve"); if (ae) return { ...ae, go: () => { it.done = true; save(); ae.go(); } }; }   // spoor A · Apparaat: partijvergadering na het werk
   if (it.k === "eve") { const cr = clashRow(); if (cr) return { ...cr, go: () => { it.done = true; save(); cr.go(); } }; }   // W2d: thuis wacht iemand op je
   if (["desk", "beat", "free", "eve"].includes(it.k)) { const lr = looseRow(it.part); if (lr) return lr; }   // W1c: wat je zelf ontdekt hebt
   if (it.k === "desk" && S.civ) return { t: "A morning at home", s: "Coffee, the paper, the job adverts. You read all of them. None of them reads you back.", go: () => { mark(1); closeSheet(); } };
   if (it.k === "desk") {
+    const ap = appRow("desk"); if (ap) return ap;   // spoor A · Apparaat: Dienstbesprechung, collega's, Der Bericht (half dagdeel)
     const pr = postRow(); if (pr) return pr;   // X3a: Stelle 12, een half dagdeel (daarna blijft de rest van de ochtend)
     const tp = tapeRow(); if (tp) return tp;   // X3b: de banden, een half dagdeel
     const lb = labRow(); if (lb) return lb;   // X3c: de donkere kamer, een half dagdeel

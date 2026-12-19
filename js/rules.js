@@ -29,6 +29,7 @@ import { TALKSS1 } from "./talksS1.js";
 import { TALKSS2 } from "./talksS2.js";
 import { TALKSS3 } from "./talksS3.js";
 import { TALKSW } from "./talksW.js";
+import { beurtReview } from "./apparat.js";
 const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2, ...TALKSS3, ...TALKSW, ...TALKSO };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
@@ -379,8 +380,7 @@ function review(next) {
   if (turn().y === 1988 && S.flags.cover) { lines.push("\nKessler puts a copy on the table. The report about your brother. ‘The original went missing. Strange, isn't it?’"); e.d = (e.d || 0) + 8; e.g = (e.g || 0) - 5; }
   svc("review", `Annual assessment ${turn().y}: ${okR && okI ? "excellent" : okR || okI ? "adequate" : "failed"}.`);
   setEvCtx("annual assessment"); applyE(e); setEvCtx(""); save(); refresh();
-  modal(`<div class="stamp">BEURTEILUNG</div><div class="kicker">${esc(turn().label)}</div><h1>Annual assessment ${turn().y}</h1><div class="result">${esc(lines.join("\n"))}</div>${chips(e)}<button class="next" id="nx">Continue →</button>`,
-    m => m.querySelector("#nx").onclick = () => { closeModal(); if (S.promo) return showPromo(next); next(); }, { lock: true });
+  beurtReview({ lines, e, okR, okI }, () => { if (S.promo) return showPromo(next); next(); });   // spoor A · Apparaat: de Beurteilung als tekst
 }
 function checkOver() {
   if (S.over) return true;
