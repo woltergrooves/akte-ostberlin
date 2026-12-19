@@ -27,6 +27,8 @@ export const PLACES = {
   konsum: { x: 9.5, z: -6.1, label: "The shop" },
   // Q3
   wohnheim: { x: 19, z: -15.6, label: "Wohnheim, Dimitroffstraße" },
+  // spoor A · Zwei Wahrheiten
+  cafe: { x: -19, z: -6.1, label: "Café Mosaik" },
 };
 
 const pick2 = S => (S.seed || 0) % 2;
