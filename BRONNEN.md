@@ -330,3 +330,12 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - West-Berlijnse S-Bahn tot 9-1-1984 door de Reichsbahn, daarna BVG; station Bornholmer Straße heropend 22-12-1990 – https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132087/9-januar-1984/
 - Karl-Marx-Buchhandlung en vallende tegels aan de Stalinallee – https://en.wikipedia.org/wiki/Karl-Marx-Allee
 - ◇ Spelvrijheid: de vier vaste figuren en hun levens; volkstuinen in de eerste rij bij de grens; Gerd aan de Majakowskiring; de Volunteers aan de Weißer See.
+
+## Spoor A · fase Apparaat (19 dec 2026)
+- **SED-Parteiorganisation im MfS**: per Diensteinheit, met een secretaris (bundesarchiv.de, MfS-Lexikon „SED-Parteiorganisation im MfS“; Gieseke, *Die Stasi*). In het spel: „the Party organisation of the district office“, secretaris Dörre (fictief).
+- **Parteistrafen**: Rüge, strenge Rüge, Ausschluss (Schumann; Gieseke). Engels: reprimand, severe reprimand, expulsion. Na uitsluiting volgt ontslag uit de dienst: spelkeuze, plausibel (lidmaatschap was voorwaarde).
+- **Hager, Stern, april 1987**: het behangbeeld kwam uit de vraag van de interviewer; Hager nam het over (germanhistorydocs.org, „No New Wallpaper“, 10-4-1987). **Gorbatsjov, plenum januari 1987**: in Neues Deutschland alleen als samenvatting (bundesarchiv.de, themenbeitrag reformplenum KPdSU 1987).
+- **Sputnik**: van de Postzeitungsliste geschrapt, ADN 18-11-1988; het oktobernummer was al niet bezorgd (bundesarchiv.de, „Das Sputnik-Verbot“).
+- **Privé-Westkontakten** waren voor MfS-medewerkers verboden; Westverwandtschaft werd bij kandidaten onderzocht (Gieseke). Een uitdrukkelijke meldplicht voor een tante niet gevonden: spelvrijheid.
+- **Dienstsport en wapentraining** bevestigd (Gieseke); de schietbaan blijft vaag („the service range in Berlin“), geen wapentype.
+- **Niet bevestigd, spelvrijheid**: jaarlijkse Beurteilung met handtekening van de beoordeelde; vakantieoorden van de dienst aan de Oostzee (MfS-Erholungswesen bestond, plaats niet genoemd); de titel in de socialistische wedijver (geen „Kollektiv der sozialistischen Arbeit“ voor het MfS gevonden; tekst zegt nu alleen „socialist competition“); het ruilen van resultaten (satire op de planlogica); alle collega's, IM's en doelwitten zijn fictief.

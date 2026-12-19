@@ -21,8 +21,8 @@ const did = k => app().did[k];
 
 // ---------- de collega's ----------
 export const COLL = {
-  luedke: { ch: [1, 2], n: () => "Oberleutnant Lüdke", d: "Werner Lüdke. Twenty-odd years in the service, a desk by the radiator and a bottle in the bottom drawer. Short of his plan every autumn." },
-  doerre: { ch: [1, 2, 3], n: () => "Genosse Dörre", d: "Kurt Dörre, secretary of the office's Party group. He reads the minutes back to you, every word, and he keeps every set of minutes." },
+  luedke: { ch: [1, 2], n: () => "Oberleutnant Lüdke", d: "Werner Lüdke. A long career, a desk by the radiator and a bottle in the bottom drawer. Short of his plan every autumn." },
+  doerre: { ch: [1, 2, 3], n: () => "Genosse Dörre", d: "Kurt Dörre, secretary of the office's Party organisation. He reads the minutes back to you, every word, and he keeps every set of minutes." },
   matthes: { ch: [2, 3], n: () => S.ch >= 3 ? "Hauptmann Matthes" : "Leutnant Matthes", d: "Matthes came from the college at Potsdam-Eiche in 1976 with a chart in three colours. He has been climbing ever since, one tidy step at a time." },
   kleist: { ch: [3], n: () => "Unterleutnant Kleist", d: "Kleist, twenty-three in 1983, from Köpenick. Kessler gave him to you to learn the district. He asks questions, which is a habit the service will cure or punish." },
 };
@@ -37,24 +37,24 @@ function gone(id) {
 const OFF = figs => ({ ix: "op", op: { room: "office", figs } });
 const F = (fig, x, z, ry) => ({ fig, at: [x, z], ry });
 export const SPECIAL = {
-  "1961-sep": { k: "talk", id: "party61", when: "eve", t: "Party meeting", s: "The Party group meets in the conference room after work. Item three is criticism and self-criticism.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_burger", 0.9, -1.2, -0.4), F("fig_stasi", 1.6, -0.2, -1.1)]) },
+  "1961-sep": { k: "talk", id: "party61", when: "eve", t: "Party meeting", s: "The Party organisation meets in the conference room after work. Item three is criticism and self-criticism.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_burger", 0.9, -1.2, -0.4), F("fig_stasi", 1.6, -0.2, -1.1)]) },
   "1961-okt": { k: "talk", id: "trade61", t: "Lüdke at your door", s: "The annual assessment is on Friday, and Oberleutnant Lüdke is one result short of his plan.", scene: OFF([F("fig_burger", 0.6, -1.0, -0.4)]) },
   "1976-jul": { k: "talk", id: "matthes76", t: "Dienstbesprechung", s: "Monday's meeting in Kessler's office. There is a new face at the end of the table, and a chart.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_stasi", 0.9, -1.2, -0.4), F("fig_burger", 1.6, -0.2, -1.1)]) },
   "1976-nov": { k: "bericht", id: "b76", t: "A colleague's report", s: "Kessler wants a second pair of eyes on one of Lüdke's Treff reports before it goes to Berlin." },
   "1976-dec": { k: "talk", id: "split76", t: "Matthes and your folder", s: "Leutnant Matthes has your case folder open, with little paper tabs in it.", scene: OFF([F("fig_stasi", 0.6, -1.0, -0.4)]) },
-  "1977-aug": { k: "talk", id: "party77", when: "eve", t: "Extraordinary Party meeting", s: "Oberleutnant Lüdke lost his service pass on the S-Bahn. The Party group meets at six to decide what that costs.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_burger", 1.0, -1.3, -0.5), F("fig_stasi", 1.6, -0.2, -1.1)]) },
+  "1977-aug": { k: "talk", id: "party77", when: "eve", t: "Extraordinary Party meeting", s: "Oberleutnant Lüdke lost his service pass on the S-Bahn. The Party organisation meets at six to decide what that costs.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_burger", 1.0, -1.3, -0.5), F("fig_stasi", 1.6, -0.2, -1.1)]) },
   "1983-sep": { k: "talk", id: "kleist83", t: "The new man", s: "Kessler has given you a young officer, Unterleutnant Kleist, to learn the district. He follows you into the canteen.", scene: OFF([F("fig_burger", 0.6, -1.0, -0.4)]) },
   "1985-sep": { k: "bericht", id: "b85", t: "A colleague's report", s: "Hauptmann Matthes wants your signature as second reader on a report. It is the last item he needs for his plan." },
   "1986-dec": { k: "talk", id: "trade86", t: "Matthes has one too many", s: "Hauptmann Matthes is two results over his plan for the year, and that is a problem too.", scene: OFF([F("fig_stasi", 0.6, -1.0, -0.4)]) },
   "1987-jun": { k: "talk", id: "lehr87", when: "eve", t: "Party education year", s: "The last seminar before the summer: the Party's position on developments in the Soviet Union.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_burger", 0.9, -1.2, -0.4)]) },
-  "1989-feb": { k: "talk", id: "party89", when: "eve", t: "Party proceedings", s: "Unterleutnant Kleist said in December that the Sputnik ban was a mistake. Tonight the Party group decides.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_burger", 1.0, -1.3, -0.5), F("fig_stasi", 1.6, -0.2, -1.1)]) },
+  "1989-feb": { k: "talk", id: "party89", when: "eve", t: "Party proceedings", s: "Unterleutnant Kleist said in December that the Sputnik ban was a mistake. Tonight the Party organisation decides.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_burger", 1.0, -1.3, -0.5), F("fig_stasi", 1.6, -0.2, -1.1)]) },
 };
 
 // ---------- gewone Dienstbesprechung (één per maand zonder vaste agenda) ----------
 // opts: { t, r, e, rel, fx }
 export const POOL = [
   // Akte I
-  { id: "pennant", ch: 1, t: "The pennant", txt: "The office is defending its title, Kollektiv der sozialistischen Arbeit, and the pennant on the wall has to stay there. Every officer must write a personal pledge for the year, and Kessler collects them before lunch.",
+  { id: "pennant", ch: 1, t: "The pennant", txt: "The office is defending its title in the socialist competition, and the pennant on the wall has to stay there. Every officer must write a personal pledge for the year, and Kessler collects them before lunch.",
     opts: [
       { t: "Pledge one more informer by the spring.", r: "Kessler pins your pledge to the board, with the drawing pin he keeps for good pledges. Now everyone can see the number you promised.", e: { g: 2 } },
       { t: "Pledge to read Neues Deutschland every morning.", r: "‘Every morning?’ says Lüdke. ‘Brave man. I only manage the sports page.’ Kessler files your pledge without reading it.", e: { g: 1 }, rel: { luedke: 1 } },
@@ -62,7 +62,7 @@ export const POOL = [
     ] },
   { id: "wartburg", ch: 1, t: "The car book", txt: "The office has one Wartburg for all its officers, and a book on Kessler's desk in which you reserve it by the day. This week Friday is still free, and Lüdke is looking at the same page.",
     opts: [
-      { t: "Write your name in for Friday.", r: "Friday is yours: one more pair of wheels for the district this month. Lüdke takes the tram and mentions it more than once.", e: { mk: 1 }, rel: { luedke: -1 } },
+      { t: "Write your name in for Friday.", r: "Friday is yours, and with it the far end of the district, which nobody has visited since spring. Lüdke takes the tram and mentions it more than once.", e: { mk: 1 }, rel: { luedke: -1 } },
       { t: "Let Lüdke have Friday.", r: "Lüdke writes his name in large letters. ‘I owe you a beer,’ he says, and for once he means it.", e: {}, rel: { luedke: 1 } },
     ] },
   { id: "sunday", ch: 1, t: "The Sunday rota", txt: "The National Front wants volunteers from the office for a Sunday clearing rubble and planting trees behind the Wasserturm. Kessler would like two names, and he would like them to volunteer.",
@@ -101,9 +101,9 @@ export const POOL = [
       { t: "Point out that two of yours moved away.", r: "‘Moved away,’ says Matthes. ‘We don't have a column for that.’ He is right. There isn't one.", e: { g: -1, c: 1 } },
     ] },
   // Akte III
-  { id: "westgeld", ch: 3, t: "The envelope", txt: "Kessler counts the operative funds at the start of the meeting. The envelope of West marks for informers is fifty marks short, and he lays the empty space on the table like a card.",
+  { id: "westgeld", ch: 3, t: "The envelope", txt: "Kessler counts the operative funds at the start of the meeting. The envelope of West marks for informers is fifty marks short, and he lays the empty envelope on the table like a losing card.",
     opts: [
-      { t: "Say you signed for all of yours.", r: "You show your receipts. Kessler checks every one and finds nothing. The fifty marks never turn up, and the meeting goes on in a different temperature.", e: { g: 1 } },
+      { t: "Say you signed for all of yours.", r: "You show your receipts. Kessler checks every one and finds nothing. The fifty marks never turn up, and the meeting goes on in a colder silence.", e: { g: 1 } },
       { t: "Suggest the bank miscounted.", r: "Matthes laughs. Kessler doesn't. ‘The Staatsbank does not miscount, comrade. People do.’", e: { d: 1 } },
       { t: "Say nothing.", r: "Nobody says anything. Kessler puts the envelope back in the strongbox and writes ‘−50’ on it in red pencil.", e: {} },
     ] },
@@ -113,7 +113,7 @@ export const POOL = [
       { t: "Give the usual sentence.", r: "‘The population stands behind the policies of Party and government.’ It is the sentence everyone gives. It goes in the report, word for word.", e: { g: 1, c: -1 } },
       { t: "Let Kleist give his.", r: "Kleist gives a figure: three Ausreise applications more than last month. Kessler likes figures and writes them down. Kleist glows.", e: {}, rel: { kleist: 1 } },
     ] },
-  { id: "range", ch: 3, t: "The shooting range", txt: "Quarterly shooting practice with the Makarov at the range in Hohenschönhausen. Kleist is next to you, and he has never fired a pistol outside the college.",
+  { id: "range", ch: 3, t: "The shooting range", txt: "Quarterly shooting practice at the service range in Berlin. Kleist is next to you, and he has never fired a pistol outside the college.",
     opts: [
       { t: "Shoot your best.", r: "Twenty-seven out of thirty. The instructor writes it in your book with a small flourish.", e: { xp: 5 } },
       { t: "Help Kleist with his grip.", r: "Kleist's score goes from nine to nineteen, and he tells half the office. Your own score is nobody's business.", e: {}, rel: { kleist: 2 } },
@@ -181,12 +181,12 @@ function poolCard(it) {
 const BERICHT = {
   b76: { by: "luedke", byN: "Oberleutnant Lüdke", im: "IM „Rabe“", title: "Treff report, 9 November 1976",
     file: [
-      "Treff plan, note from Abteilung VIII: Treff of 9.11.1976 cancelled. IM „Rabe“ on night shift at the BVB tram depot.",
-      "Card index: Brendel, Horst, born 1931, tram driver, BVB. No driving licence. Gethsemanestraße 4, rear building.",
-      "Strongbox, 9.11.1976: 20 Mark expenses to IM „Rabe“, signed „Rabe“.",
+      "Treff plan: Treff with IM „Rabe“ set for 12.11.1976, 18.00. On 9.11.1976 „Rabe“ was on night shift at the BVB tram depot.",
+      "Card index: Brendel, Horst, born 1931, tram driver, BVB. No car, and no licence to drive one. Gethsemanestraße 4, rear building.",
+      "Strongbox, 12.11.1976: 20 Mark expenses to IM „Rabe“, signed „Rabe“.",
     ],
     lines: [
-      "The Treff with IM „Rabe“ took place as planned on 9 November 1976 at 18.00 in KW „Linde“.",
+      "The Treff with IM „Rabe“ took place as planned on 9 November 1976 at 18.00 in the safe flat „Linde“.",
       "The IM arrived twelve minutes late and apologised for the trams.",
       "The IM reports that Brendel listens to RIAS in the depot canteen and turns it up for the football.",
       "According to the IM, Brendel has fitted a West German radio in his car.",
@@ -196,17 +196,17 @@ const BERICHT = {
     good: "Lüdke reads your two question marks and rubs his eyes. ‘The Treff was the week before. I wrote it up in the canteen, from memory.’ He rewrites it by hand, and the car disappears from it.",
     half: "Lüdke corrects the one thing you caught and argues about the other. The report goes to Berlin half right, which in this building counts as right.",
     wrong: "You queried the only sentences in it that were true. Lüdke points this out to Kessler, kindly, at some length.",
-    later: "Horst Brendel, a tram driver, is questioned at the depot about a car radio. He has no car and no licence, and he laughs at the wrong moment. He loses his route and drives the night bus now.",
+    later: "Horst Brendel, a tram driver, is questioned at the depot about a car radio. He has no car and no licence, and the interviewer notes this down as evasive. He loses his route and drives the night bus now.",
   },
   b85: { by: "matthes", byN: "Hauptmann Matthes", im: "IMS „Kurier“", title: "Information, 16 October 1985",
     file: [
       "IM „Orgel“, attendance list, Junge Gemeinde, Gethsemane parish, 14.10.1985: seventeen present. „Kurier“ is not among them.",
-      "Abteilung M, October 1985: one parcel from Wuppertal to Albers, J. Contents: coffee, tights, a hymn book.",
-      "Card index: Albers, Jörg, born 1959, deacon, Gethsemane parish. No previous entries.",
+      "Abteilung M, October 1985: one parcel in total for Albers, J., from Wuppertal. Contents: coffee, tights, a hymn book.",
+      "Card index: Albers, Jörg, born 1959, deacon, Gethsemane parish. Works with the youth of the parish.",
     ],
     lines: [
-      "IMS „Kurier“ has known the target for three years, through the parish.",
-      "At the Junge Gemeinde evening on 14 October, Albers said: ‘The Wall is a wound we should not bandage.’ The IM heard this himself.",
+      "IMS „Kurier“ has known the target for three years, from the same street.",
+      "At the Junge Gemeinde evening on 14 October, Albers said: ‘The Wall is a wound, and calling it protection does not heal it.’ The IM heard this himself.",
       "In October the target received three parcels from West Germany.",
       "The IM describes the target as calm, friendly and very hard to provoke.",
       "The IM asks for a new bicycle tyre as a reward, size 28 inch.",
@@ -253,9 +253,9 @@ export function appMonth() {
 
 // ---------- E1 · Beurteilung: Kesslers beoordeling als tekst (rules.js review) ----------
 const BL = {
-  pol: ["shows a tendency towards sentimentality in political questions.", "is politically reliable. His theoretical knowledge needs deepening.", "stands firmly and without reservation on the side of the workers' and peasants' state."],
-  work: ["has not fulfilled the plan. His operative work lacks drive and system.", "has fulfilled the main points of the plan.", "has fulfilled the plan in full. He works with system and initiative."],
-  life: ["His family circumstances require the attention of his superior.", "His family circumstances are in order.", "Orderly family circumstances. His wife supports him in his service."],
+  pol: ["shows petty-bourgeois views and ideological uncertainty in political questions.", "is politically reliable. His theoretical knowledge needs deepening.", "is a class-conscious, Party-minded officer and stands firmly on the ground of the workers' and peasants' state."],
+  work: ["has not fulfilled the tasks set. Initiative and consistency in his operative work are insufficient.", "has fulfilled the main points of the plan.", "has fulfilled the plan in full. He works with system and initiative."],
+  life: ["His family circumstances require the attention of his superior.", "He lives in orderly family circumstances.", "Orderly family circumstances. His wife supports him in his service."],
   coll: ["He keeps himself apart from the collective.", "He works well with his comrades.", "He is respected in the collective and helps younger comrades."],
 };
 const REC = ["Closer guidance by the superior is recommended.", "Continued employment in his present function.", "Recommended for further responsibility."];
@@ -354,7 +354,7 @@ export function appLines(n) {
   const d = app().did, o = [];
   if (n === 2) {
     if (d.trade61) o.push(["Lüdke", d.trade61 === "give" ? "Still an Oberleutnant. He tells the story of 1961 at every Christmas party: the year you saved his figure." : d.trade61 === "take" ? "Still an Oberleutnant. He has never once forgotten the aerial case, or which way it went." : "Still an Oberleutnant, and still one result short every autumn. He has never asked you again."]);
-    if (d.party61) o.push(["Dörre", `Still secretary of the Party group. The minutes of September 1961 are filed, and ${d.party61 === "self" ? "your self-criticism is on page four" : d.party61 === "own" ? "one sentence of yours is underlined twice" : "your entry is the shortest one"}.`]);
+    if (d.party61) o.push(["Dörre", `Still secretary of the Party organisation. The minutes of September 1961 are filed, and ${d.party61 === "self" ? "your self-criticism is on page four" : d.party61 === "own" ? "one sentence of yours is underlined twice" : "your entry is the shortest one"}.`]);
   }
   if (n === 3) {
     if (d.vote77) o.push(["Lüdke", d.vote77 === "out" ? "Dismissed in 1977, after the Party had finished with him. He drives a taxi in Pankow now, and if he sees you at the rank, he waits for the next fare." : "Retired in 1981 as an Oberleutnant, with a certificate and a carriage clock. He sends a card every New Year, unsigned."]);

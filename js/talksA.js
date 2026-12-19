@@ -15,7 +15,7 @@ export const TALKSA = {
   party61: {
     cast: { ...DOE, ...LUE, ...CK },
     ends: {
-      self: { e: { g: 2, c: -2 }, fx: S => { appSet("party61", "self"); rel("doerre", 1); }, r: "Dörre writes for a long time. Afterwards Kessler holds the door for you and says nothing at all, which is worse than anything he could have said." },
+      self: { e: { g: 2, c: -2 }, fx: S => { appSet("party61", "self"); rel("doerre", 1); }, r: "Dörre writes for a long time. Afterwards Kessler holds the door for you and says nothing. He does not look at you." },
       paper: { e: {}, fx: S => { appSet("party61", "paper"); rel("luedke", 1); }, r: "The minutes record that you criticised your paperwork. Lüdke winks at you across the table as if you had won something together." },
       own: { e: { c: 2, g: -2, d: 2 }, fx: S => { appSet("party61", "own"); rel("doerre", -1); }, r: "Nobody looks at you for the rest of the meeting. Dörre underlines one sentence in the minutes, twice, with a ruler." },
       quiet: { e: { g: -1 }, fx: S => appSet("party61", "quiet"), r: "The minutes say: ‘The comrade had nothing to add.’ It is the shortest entry of the evening, and the only one Kessler reads twice." },
@@ -24,7 +24,8 @@ export const TALKSA = {
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "The Party group of the district office meets in the conference room at five. There are twelve chairs, eleven comrades, and a portrait of Ulbricht that hangs slightly crooked." },
+          { who: "nar", t: "The Party organisation of the district office meets in the conference room at five. Comrade Dörre is its secretary." },
+          { who: "nar", t: "There are twelve chairs, eleven comrades, and a portrait of Ulbricht that hangs slightly crooked." },
           { who: "doe", t: "Item three on the agenda is criticism and self-criticism. The thirteenth of August showed us who stands firm and who merely stands about." },
           { who: "doe", t: "Comrade Lüdke has already criticised his own punctuality, at some length. Now it is your turn, Genosse." },
           { who: "lue", t: "Say something about your paperwork. Nobody in this building has ever been expelled for paperwork.", tone: "whisper" },
@@ -127,7 +128,7 @@ export const TALKSA = {
   split76: {
     cast: MAT("Leutnant Matthes"),
     ends: {
-      yes: { e: { res: 1, d: 1 }, fx: S => { rel("matthes", 2); appSet("split76", "yes"); }, r: "Two file numbers, one folder, and Matthes's name as the second officer on both. ‘Synergy,’ he says. It is a word from the college." },
+      yes: { e: { res: 1, d: 1 }, fx: S => { rel("matthes", 2); appSet("split76", "yes"); }, r: "Two file numbers, one folder, and Matthes's name as the second officer on both. ‘Rationalisation,’ he says. It is a word from the college." },
       no: { e: { c: 1 }, fx: S => { rel("matthes", -1); appSet("split76", "no"); }, r: "Matthes takes it well, or looks as if he does. ‘Of course. A matter of style.’ He leaves the chart on your desk, as a reminder." },
     },
     start: "in",
@@ -136,7 +137,7 @@ export const TALKSA = {
         lines: [
           { who: "nar", t: "Matthes stands at your desk with your own folder in his hands, the one about the open letter and the names. He has put little paper tabs in it." },
           { who: "mat", t: "This is one case on paper, but it is really two. There is the letter, and there are the people who signed it." },
-          { who: "mat", t: "Two operative cases, two numbers, two results for the year. I would only ask to be named as second officer on both." },
+          { who: "mat", t: "I would open two operative cases, with two numbers and two results for the year. I would only ask to be named as second officer on both." },
           { who: "mat", t: "Nothing in it is untrue, comrade. We would simply be counting more precisely than before." },
         ],
         clock: 12, silent: "no2",
@@ -162,29 +163,29 @@ export const TALKSA = {
     cast: { ...DOE, ...LUE, ...CK },
     ends: {
       out: { e: { g: 1, c: -3 }, fx: S => { rel("luedke", -3); rel("doerre", 1); appSet("vote77", "out"); }, r: "Six hands for expulsion, five against. Dörre counts them twice. Lüdke puts his Party book on the table, squares it with the edge, and walks out without his coat." },
-      strict: { e: {}, fx: S => { rel("luedke", -1); appSet("vote77", "strict"); }, r: "A strict reprimand, ten votes to one. Lüdke shakes hands with everybody afterwards, you included, and his hand is wet." },
+      strict: { e: {}, fx: S => { rel("luedke", -1); appSet("vote77", "strict"); }, r: "A severe reprimand, ten votes to one. Lüdke shakes hands with everybody afterwards, you included, and his hand is wet." },
       speak: { e: { c: 2, g: -1 }, fx: S => { rel("luedke", 2); rel("doerre", -1); appSet("vote77", "speak"); }, r: "A reprimand, by six votes to five, the lightest penalty there is. In the corridor Lüdke says nothing at all. The next morning there is a bag of coffee beans in your drawer." },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "An extraordinary meeting of the Party group, in the conference room at six. Lüdke sits at the end of the table, alone, with a glass of water that he does not touch." },
+          { who: "nar", t: "An extraordinary meeting of the Party organisation, in the conference room at six. Lüdke sits at the end of the table, alone, with a glass of water that he does not touch." },
           { who: "doe", t: "On the sixth of August, Comrade Lüdke lost his service pass on the S-Bahn, after a retirement party at the Bezirksverwaltung." },
           { who: "doe", t: "A railwayman found it on the floor of the carriage at Pankow and gave it to the transport police. It was lying open, at the photograph." },
           { who: "lue", t: "I have no excuse, comrades. It was a hot evening and a long party. I criticise myself, without reservation." },
-          { who: "doe", t: "The penalties available are a reprimand, a strict reprimand, or expulsion from the Party. I can tell you that the vote will be close." },
+          { who: "doe", t: "The penalties available are a reprimand, a severe reprimand, or expulsion from the Party. I can tell you that the vote will be close." },
           { who: "kessler", t: "He has given twenty-four years to this service. I would only ask the comrades to remember that before they vote." },
         ],
         clock: 15, silent: "abst",
         opts: [
           { t: "Vote for expulsion.", say: "A service pass on the floor of a train is not a small thing. I vote for expulsion.", end: "out" },
-          { t: "Vote for a strict reprimand.", say: "A strict reprimand. That is serious enough, and it lets him go on working.", end: "strict" },
+          { t: "Vote for a severe reprimand.", say: "A severe reprimand. That is serious enough, and it lets him go on working.", end: "strict" },
           { v: "melden", t: "Speak for him, then vote for a reprimand.", say: "The pass was handed back within the hour, and nothing was copied. I vote for a reprimand.", end: "speak" },
         ],
       },
       abst: {
-        lines: [{ who: "doe", t: "The comrade is not voting? Then I will record a strict reprimand, as the majority wishes, and an abstention." }],
+        lines: [{ who: "doe", t: "The comrade is not voting? Then I will record a severe reprimand, as the majority wishes, and an abstention." }],
         end: "strict",
       },
     },
@@ -266,9 +267,9 @@ export const TALKSA = {
       in: {
         lines: [
           { who: "nar", t: "Party education year, the last seminar before the summer. The subject on the card is ‘The Party's position on developments in the Soviet Union’." },
-          { who: "doe", t: "Comrade Hager explained our position in April. If your neighbour puts up new wallpaper, you are not obliged to put up new wallpaper yourself." },
-          { who: "kle", t: "Comrade secretary, may I ask something? Comrade Gorbachev's speech in January was printed in Neues Deutschland, so we may read it." },
-          { who: "kle", t: "If we may read it, may we also discuss it? Or do we only discuss the wallpaper?" },
+          { who: "doe", t: "Comrade Hager told Stern magazine in April that if your neighbour puts up new wallpaper, you need not do the same." },
+          { who: "kle", t: "Comrade secretary, may I ask something? Comrade Gorbachev's January speech appeared in Neues Deutschland only as a summary. May we read the whole text?" },
+          { who: "kle", t: "And if we may read it, may we also discuss it? Or do we only discuss the wallpaper?" },
           { who: "doe", t: "You are his superior, Genosse. Perhaps you would like to answer Comrade Kleist yourself." },
         ],
         clock: 14, silent: "quiet",
@@ -287,7 +288,7 @@ export const TALKSA = {
     cast: { ...DOE, ...KLE, ...CK },
     ends: {
       out: { e: { g: 1, c: -4 }, fx: S => { rel("kleist", -4); appSet("vote89", "out"); }, r: "Expulsion, seven votes to four. Kleist hands over his Party book and then, after a moment, his service pass as well. He has understood what comes next before anyone has said it." },
-      strict: { e: { c: -1 }, fx: S => { rel("kleist", -1); appSet("vote89", "strict"); }, r: "A strict reprimand and a transfer to the guard detail at the Bezirksverwaltung. Kleist thanks the comrades for their criticism, in a voice that does not belong to him." },
+      strict: { e: { c: -1 }, fx: S => { rel("kleist", -1); appSet("vote89", "strict"); }, r: "A severe reprimand and a transfer to the guard detail at the Bezirksverwaltung. Kleist thanks the comrades for their criticism, in a voice that does not belong to him." },
       speak: { e: { c: 3, g: -2, d: 2 }, fx: S => { rel("kleist", 3); rel("doerre", -2); appSet("vote89", "speak"); }, r: "A reprimand, six votes to five. In the corridor Kessler stops you. ‘That was either very brave or very stupid, and in this building nobody can tell those two apart any more.’" },
     },
     start: "in",
@@ -295,9 +296,9 @@ export const TALKSA = {
       in: {
         lines: [
           { who: "nar", t: "February, and the radiators in the conference room are cold again. Kleist sits at the end of the table, where Lüdke once sat." },
-          { who: "doe", t: "At the December meeting Comrade Kleist said that taking Sputnik off the list of permitted publications was a mistake." },
+          { who: "doe", t: "At the December meeting Comrade Kleist said that removing Sputnik from the postal newspaper list was a mistake." },
           { who: "doe", t: "He also said that he had read the banned issue himself, at his mother's flat. He has repeated both statements in writing." },
-          { who: "doe", t: "The file also contains an assessment of the comrade from 1984. It was written by his superior, who is present this evening.", if: S => S.app && S.app.kleistB },
+          { who: "doe", t: "The file also contains an assessment of the comrade from 1984. It was written by you, Genosse, and you are sitting at this table.", if: S => S.app && S.app.kleistB },
           { who: "doe", t: "That assessment states that he has no contacts in the non-socialist abroad. Abteilung XII has found an aunt in Hanover.", if: S => S.app && S.app.kleistB && S.app.kleistB.lie },
           { who: "kle", t: "I said what I thought because the Party asked us to speak openly. I'm still a Communist, comrades. That hasn't changed." },
           { who: "kessler", t: "The superior officer may speak first, if he wishes. It is his assessment on the table." },
@@ -305,7 +306,7 @@ export const TALKSA = {
         clock: 16, silent: "abst",
         opts: [
           { t: "Vote for expulsion.", say: "An officer who reads banned magazines and says so in writing cannot stay. I vote for expulsion.", end: "out" },
-          { t: "Vote for a strict reprimand.", say: "He has made a serious mistake, and he has admitted it. A strict reprimand.", end: "strict" },
+          { t: "Vote for a severe reprimand.", say: "He has made a serious mistake, and he has admitted it. A severe reprimand.", end: "strict" },
           { v: "melden", t: "Speak for him.", say: "He asked a question in a Party meeting, where questions are supposed to be asked. I vote for a reprimand.", end: "speak" },
         ],
       },
