@@ -320,3 +320,7 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Abteilung XII (centrale registratie, alleen op verzoek) – https://www.bundesarchiv.de/glossar/detail/abteilung-xii-zentrale-auskunft-speicher
 - Geruchskonserven: Volkspolizei eerder, MfS-verzameling vanaf 1979; doek van de stoel, glazen potten, geen bewijs voor de rechter – https://www.deutsches-spionagemuseum.de/en/sammlung/odour-capture
 - ◇ Spelvrijheid: voorlezen en namen verzamelen in een café op 17-11-1976; leraar naar sport/baksteenfabriek; koffieprijs; Kessler die Wenzels IM's overneemt; de ABV als bron; het afdelingsnummer van de typeschriftvergelijking (in het spel: „Typeface section“).
+## Spoor B · D3 ronde 2 (19 dec)
+- MfS-Lexikon, Hauptabteilung IX (Untersuchungsorgan) – https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/
+- Demonstratie Alexanderplatz 4-11-1989, ±500.000 (in het spel in de mond van Ronny's vader) – https://www.bundesregierung.de/breg-de/themen/deutsche-einheit/demo-alexanderplatz-337004
+- ◇ Spelvrijheid: een koerier van HA IX die op zondag 16-9-1962 een rapport ophaalt; een cafélijst van 17-11-1976; Café Mosaik is fictief.

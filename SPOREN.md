@@ -42,7 +42,13 @@
   - Bewust niet overgenomen: Kesslers „my sister“ in `talks2` (veranderde betekenis), „I kept it“ in `door89` (Kessler blijft dubbelzinnig).
   - Bronnen: `BRONNEN.md` → *6c redactie, deel 2*.
   - Test: `b1.mjs` Akte I, II, III (hoofd- en zijmissies, alle drie paden), `cast.mjs` 0/1/2, `net.mjs`, `vl.mjs`, `ctl.mjs`, `loose.mjs`, `trip.mjs` (ALL), `tram.mjs`: geen fouten.
-- Volgende fase spoor B: **D3 ronde 2** (spanning in `report62`, `turbine76`, `door89`), daarna X5-opzet.
+- **D3 ronde 2 LIVE** (19 dec ochtend, akkoord Sam vooraf): nieuwe knopen vóór het bestaande gesprek, eindes en vlaggen gelijk.
+  - `report62`: **Leutnant Brauer** (HA IX, Berlijn) wacht op je rapport en vraagt wie er nog meer in het gebouw was. *Say nobody else* (`brauerLie62`, Kessler +1; Kesslers 00.40 spreekt je daarna tegen) / *Name Kessler* (`brauerKessler62`, Kessler −2, nr9 `brauer`) / *Ask why*.
+  - `turbine76`: **Hauptmann Wenzel** aan het bureau ernaast; zijn IMS „Tresen“ (zie spoor A, *Zwei Wahrheiten*) heeft Thomas op de lijst van het Mosaik (17-11-1976). *Ask him to drop it* (`wenzelOwed76`, Kessler −1, je staat bij Wenzel in het krijt) / *Tell him to keep it* (`wenzelKept76`, Kessler +1, nr9 `mosaik`) / zwijgen = hij laat het staan.
+  - `door89`: **Jens** (bijna 14) wacht in de gang. *Send him to bed* (`jensBed89`) / *Let him stay* (`jensStayed89`; vraagt naar oom Thomas als die vertrok). Beide komen terug in `writer92` (1992). Start mag van de save afhangen: `talk.js` accepteert `start` als functie (Jens niet thuis = W2d `away`).
+  - Dramaturg + redacteur + historicus (sonnet) verwerkt; bronnen `BRONNEN.md` → *Spoor B · D3 ronde 2*.
+  - Test: `b1.mjs` CH=1 `IDS=t6b QID=t6b:t6:3`, CH=2 `IDS=u4 QID=u4:u4:1`, CH=3 `IDS=v7home QID=v7home:v7:3` (alle vier schrijvers), CH=4 `ep8` met `jensBed89`: alle paden, geen fouten.
+- Volgende fase spoor B: **X5-opzet** (langere hoofdlijn, bogen voor Kessler, Fuchs, Pohl, Gerd; met de writers' room), daarna W3.
 
 ## Spoor C · Stad
 - Status: **6b X4e LIVE** (19 dec, `main` b8d2dce). Tram (halte in de wijk, tram stopt en wacht), S-Bahn via Schönhauser Allee, Pankow (Majakowskiring, Schloss Schönhausen van buiten, Panke), Weißensee (meer, Strandbad, kiosk, joodse begraafplaats). Details: `X4-W1-OPZET.md` → *Stand X4e*; bronnen `BRONNEN.md` → X4e. Nog geen redacteur-agent op de teksten.
