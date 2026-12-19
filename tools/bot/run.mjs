@@ -36,6 +36,8 @@ while (steps++ < 2500) {
     await pg.waitForTimeout(60); continue;
   }
   if (st.sheet) await pg.evaluate(() => __akg.closeSheet());
+  // spoor C · W5: in West-Berlijn de opdracht doen en terug (anders blijft de bot op de Breitscheidplatz staan)
+  if (await pg.evaluate(() => __akg.world.place && __akg.world.place() === "zoo" && __akg.S.west && !__akg.S.west.back)) { await pg.evaluate(async () => { const u = await import("./js/ubahn.js"), W = __akg.S.west; if (!W.task) { u.ubahnTap(W.trip === "w76" ? "west:station" : "west:church"); const b = document.querySelector("#modal button.ch:not([disabled])"); if (b) b.click(); } else { u.ubahnTap("west:station"); const g = document.querySelector("#modal #go"); if (g) g.click(); } }); await pg.waitForTimeout(900); continue; }
   if (st.t !== globalThis._lt) { globalThis._lt = st.t; console.log("turn", st.t, "step", steps); }
   if (same > 25) { console.log("STUCK", JSON.stringify(st.top && st.top.text).slice(0, 200)); break; }
   if (process.env.DEBUG && steps % 5 === 0) console.log("dbg", steps, st.t, JSON.stringify(await pg.evaluate(() => __akg.S.day && [__akg.S.day.i, __akg.S.day.part])), st.top && st.top.kind, st.top && st.top.text.replace(/<[^>]+>/g, "").slice(0, 80));
