@@ -25,7 +25,7 @@ const REGS = {
     text: (v, m) => [
       v === 1 ? "A young assistant is putting bookmarks into the crime novels on the bottom shelf, each with a name on it. Her name is Ilse Dorn, and she says that every customer here reads crime novels, because in them the police are always cleverer than everybody else."
       : v === 2 ? "Frau Dorn runs the crime shelf now, and she keeps a drawer under the counter for regular customers. In this shop the drawer is called ‘the reserve’, as if it were an army."
-      : v === 3 ? "Frau Dorn has grey in her hair and a list of waiting customers that is longer than the shelf. When a new title comes in, she rings the first three on her list and tells them it is ‘the weather they wanted’."
+      : v === 3 ? "Frau Dorn has grey in her hair and a list of waiting customers that is longer than the shelf. When a new title comes in, she rings the first three on her list and tells them that the book they have waited for has finally come in."
       : "The shop has a new owner from Munich. Frau Dorn still works here, on probation, and she arranges the West German paperbacks in the window as carefully as she once arranged the classics.",
       m.k === "rec" ? `She remembers you from ${m.y}. ‘You were the one who wanted a book with no murder in it,’ she says. ‘I still haven't found you one.’`
       : m.k === "who" ? `She remembers you from ${m.y}, and she is polite to you in a way that takes a lot of effort. She doesn't ask what you are looking for.` : "",
@@ -40,7 +40,7 @@ const REGS = {
     text: (v, m) => [
       v === 1 ? "An old man is pushing a wheelbarrow full of apples away from the railway. His name is Herr Kaminski, and his allotment is the last one in the row by the new fence. ‘They say the last row is going,’ he says. ‘The apples are coming with me.’"
       : v === 2 ? "Herr Kaminski still has an allotment, three rows further back than he used to. On a clear day he can see his old apple tree on the other side of the fence. It is still producing, he says, but for nobody."
-      : v === 3 ? "Herr Kaminski is over eighty now, and his grandson pushes the wheelbarrow. He grows tomatoes fifty metres from the wall and waves to the soldier in the watchtower every morning. The soldier never waves back, but he is always a different soldier."
+      : v === 3 ? "Herr Kaminski is over eighty now, and his grandson pushes the wheelbarrow. He grows tomatoes behind the inner wall and waves to the soldier in the watchtower every morning. The soldier never waves back, but he is always a different soldier."
       : "Herr Kaminski has walked into the old border strip with a spade. Somewhere under the raked sand there was once an apple tree, and he is trying to find out where.",
       m.k === "help" ? `He knows you from ${m.y}. ‘You carried the apples,’ he says. ‘Nobody else in a good coat ever did.’`
       : m.k === "ask" ? `He knows you from ${m.y}. ‘You were the one asking about the soldiers,’ he says, and he moves the wheelbarrow between you and him.` : "",
@@ -53,10 +53,10 @@ const REGS = {
   pankow: {
     at: [14, -2.4], ry: Math.PI / 2, fig: "fig_burger", name: "Herr Bonk", label: "Herr Bonk, the park keeper",
     text: (v, m) => [
-      v === 1 ? "The park keeper, Herr Bonk, is raking the gravel in front of the Schloss. The President who lived here died last year, and now the Council of State meets in the building. ‘More cars,’ says Herr Bonk, ‘and the same gravel.’"
+      v === 1 ? "The park keeper, Herr Bonk, is raking the gravel in front of the Schloss. The President who lived here has died, and now the Council of State meets in the building. ‘More cars,’ says Herr Bonk, ‘and the same gravel.’"
       : v === 2 ? "Herr Bonk rakes the gravel twice on days when a state guest is staying at the Schloss. He can tell you which country they come from by the cars, and how important they are by the number of times he has to rake."
-      : v === 3 ? "Herr Bonk is near retirement. He says that he has raked for presidents, councils and guests from forty countries, and that every one of them walked on the grass anyway."
-      : "Herr Bonk is retired, but he still comes to the park every morning. In the winter of eighty-nine the Round Table met in the Schloss, and he says that it was the first time anybody had asked him the way to the toilets politely.",
+      : v === 3 ? "Herr Bonk is near retirement. He says that he has raked for presidents and councils, and that every one of them walked on the grass."
+      : "Herr Bonk is retired, but he still comes to the park every morning. In the winter of eighty-nine and ninety the Round Table met in the Schloss, and he says that it was the first time anybody had asked him the way to the toilets politely.",
       m.k === "walk" ? `He remembers you from ${m.y}. ‘You're the one who walked round the pond with me,’ he says. ‘Twice, if I remember.’`
       : m.k === "cars" ? `He remembers you from ${m.y}, and he remembers what you asked him. This time he tells you about the weather.` : "",
     ].filter(Boolean).join("\n\n"),
@@ -70,15 +70,15 @@ const REGS = {
     text: (v, m) => [
       v === 1 ? "An old man in a hat sits on the same bench every Sunday and reads Neues Deutschland from the back. His name is Herr Schimmel, and he used to teach mathematics. ‘The sports page is the only page where you can check the figures,’ he says."
       : v === 2 ? "Herr Schimmel is on his bench with his newspaper, open at the football. He supports Union, which plays in Köpenick, and he is not very polite about the other Berlin club, the one that belongs to the Ministry."
-      : v === 3 && turn().y >= 1989 ? "Herr Schimmel is in a good mood. The Ministry's club won the league ten times in a row, and this year Dresden has finally beaten them. ‘Even the referees needed a holiday,’ he says, not quietly enough."
-      : v === 3 ? "Herr Schimmel's club has not been champion for a long time. The Ministry's club has won the league every year since 1979. ‘The referees must be very tired by now,’ says Herr Schimmel, not quietly enough."
+      : v === 3 && ["1989-aug", "1989-sep", "1989-okt", "1989-nov4", "1989-nov"].includes(turn().key) ? "Herr Schimmel is in a good mood. The Ministry's club won the league ten times in a row, and this year Dresden has finally beaten them. ‘Even the referees needed a holiday,’ he says, not quietly enough."
+      : v === 3 ? "Herr Schimmel's club has never been champion. The Ministry's club has won the league every year since 1979. ‘The referees must be very tired by now,’ says Herr Schimmel, not quietly enough."
       : "Herr Schimmel reads a West Berlin tabloid now, still from the back. The Ministry's club has a new name, and it is losing. ‘I waited ten years for this,’ he says, ‘and it's not as nice as I expected.’",
       m.k === "foot" ? `He remembers you from ${m.y}. ‘You were the one who knew the Union team,’ he says, and he moves up on the bench.`
       : m.k === "ref" ? `He remembers you from ${m.y}. He folds his newspaper so that you cannot see which page he was reading.` : "",
     ].filter(Boolean).join("\n\n"),
     ch: [
-      { k: "foot", t: "Talk football with him", d: "Conscience +1, District +1.", e: { c: 1, bu: 1 }, r: () => "You talk about Union for half an hour. You know less than he does, and you let him tell you everything again. When you leave he says ‘Eisern’, which is what Union people say, and you say it back without thinking." },
-      { k: "ref", t: "Note what he says", d: () => V() === 5 ? "Conscience −1." : "Favour +1, Conscience −2.", e: () => V() === 5 ? { c: -1 } : { g: 1, c: -2, xp: 2 }, r: () => V() === 5 ? "You catch yourself writing it down, out of habit, on the back of a tram ticket. Then you throw the ticket into the lake. A duck looks at it with interest." : "‘A remark about the referees,’ you write, ‘which can be understood as a remark about the Ministry.’ It is the first time you have written something that he would think was funny." },
+      { k: "foot", t: "Talk football with him", d: "Conscience +1, District +1.", e: { c: 1, bu: 1 }, r: () => V() === 1 ? "You talk about the Oberschöneweide team for half an hour. You know less than he does, and you let him tell you everything again. When you leave he shakes your hand as if you had signed something." : "You talk about Union for half an hour. You know less than he does, and you let him tell you everything again. When you leave he says ‘Eisern’, which is what Union people say, and you say it back without thinking." },
+      { k: "ref", t: "Note what he says", d: () => V() === 5 ? "Conscience −1." : "Favour +1, Conscience −2.", e: () => V() === 5 ? { c: -1 } : { g: 1, c: -2, xp: 2 }, r: () => V() === 5 ? "You catch yourself writing it down, out of habit, on the back of a tram ticket. Then you throw the ticket into the lake. A duck looks at it with interest." : V() <= 2 ? "‘A remark about the Ministry's club,’ you write, ‘which can be understood as a remark about the Ministry.’ You are fairly sure that Herr Schimmel would find it funny." : "‘A remark about the referees,’ you write, ‘which can be understood as a remark about the Ministry.’ You are fairly sure that Herr Schimmel would find it funny." },
     ],
   },
 };
@@ -91,7 +91,8 @@ const CAMEO = {
     hi: () => V() === 1 ? "You sit with him for ten minutes. He shows you the drawing and explains why the tiles fall off. You understand half of it, and he lets you pay." : "He folds the paper and asks about Jens. You talk about Jens for a quarter of an hour, and about nothing else, very carefully.", e: { fam: 1 } },
   bornholm: { at: [-52, -3.3], ry: Math.PI / 2, fig: "fig_burger", who: "pohl", label: "Herr Pohl, with a notebook", if: () => V() >= 2,
     text: () => V() === 2 ? "Herr Pohl, your neighbour, is standing at the railing near the bridge with a notebook, counting the West Berlin S-Bahn trains that run through the closed station below. ‘Those are our trains, you know,’ he says. ‘The Reichsbahn runs them, even over there. And they're punctual.’"
-      : V() === 3 ? "Herr Pohl is at the railing with his notebook again, watching the trains below. Since January 1984 the West Berlin S-Bahn has belonged to their own transport company, and Pohl has not forgiven them. ‘Two minutes late,’ he says. ‘That would never have happened under us.’"
+      : V() === 3 && turn().y < 1984 ? "Herr Pohl is at the railing near the bridge with his notebook, counting the West Berlin S-Bahn trains that run through the closed station below. ‘Those are our trains, you know,’ he says. ‘The Reichsbahn runs them, even over there. And they're punctual.’"
+      : V() === 3 ? "Herr Pohl is at the railing with his notebook again, watching the trains below. Since January the West Berlin S-Bahn has belonged to their own transport company, and Pohl has not forgiven them. ‘Two minutes late,’ he says. ‘That would never have happened under us.’"
       : "Herr Pohl is coming out of the reopened station with a ticket in his hand. He has ridden through Bornholmer Straße eleven times today, just because it stops now. ‘It stops,’ he tells you. ‘I've written to them to say thank you.’",
     hi: () => "You stand with him for a while and count trains. He shows you his notebook: years of times, in his small, neat handwriting. You are not sure which of you finds that more interesting.", e: { c: 1 } },
   pankow: { at: [-18, 2.6], ry: 0, fig: "fig_arbeider", who: "gerd", label: "Gerd, up a ladder", if: () => V() === 2 || V() === 3,
