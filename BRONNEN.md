@@ -353,3 +353,12 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - **Döner**: Kadir Nurman bij Zoo (1972) en Hasir in Kreuzberg (1970) claimen allebei de uitvinding (berlin.de). Turkse groentehandels in Kreuzberg in de jaren zeventig: gangbaar, niet per adres bevestigd.
 - **1992**: Stadtbahn Alexanderplatz–Zoo weer doorgaand sinds 2 juli 1990 (entwicklungsstadt.de); U8 met haltes in Mitte sinds 1 juli 1990 (Jannowitzbrücke al 11-11-1989); Moritzplatz lag altijd in het Westen (en.wikipedia U8).
 - **Akte I**: bewust geen reis naar het Westen; een Leutnant van het MfS kwam in 1961–62 niet over de grens, en de Muur van de westkant blijft voor de dienstreizen van 1976 en 1987.
+
+## Spoor A · fase Wijk (19 dec)
+- StUG §16(3): wie bij het MfS werkte, kon de over hem bewaarde stukken inzien; de wet geldt sinds 29-12-1991. https://www.gesetze-im-internet.de/stug/BJNR022720991.html
+- Abschnittsbevollmächtigter (ABV): de MfS las zijn oordelen over bewoners; hij gaf meldingen door. Dat hij buurtbrieven aan de KD doorstuurde is **plausibel, niet bevestigd** (spelvrijheid). https://de.wikipedia.org/wiki/Abschnittsbevollmächtigter
+- Eingaben: Erlass des Staatsrates 1961; Eingabengesetz 19-6-1975 (GBl. I 1975, S. 461). https://www.gvoon.de/art/dokumente/1975/gesetzblatt-gbl-ddr-teil-1-1975/pdf/gesetzblatt-gbl-ddr-teil-1-1975-seite_461.pdf
+- Schwerter zu Pflugscharen: sinds 1980, vervolgd vanaf nov. 1981 (alleen Akte III).
+- JHS-Fernstudium: vier jaar, afstudeerders Leutnant. https://www.uni-potsdam.de/de/standortgeschichte-golm/mfs-juristische-hochschule/studiengaenge
+- **Spelconceit**: maandrapporten van een KD horen in de dienstakten, niet in de Kaderakte. De tab *Reports* in de Kaderakte is een spelkeuze.
+- **Open punt canon**: Fernstudenten aan de JHS waren meestal 25–35 met jaren dienst; Fuchs (±1959) met een Diplomarbeit in 1984 is krap. Bestaande canon (AKTE3-WR) blijft; historicus noemt het „nauwelijks passend“.

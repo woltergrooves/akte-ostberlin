@@ -29,16 +29,16 @@ export const MEM = {
   pressF: ["You asked for the Ausweis in front of the tram stop", 2],
   cof: ["You brought West coffee", -1],
   dm: ["You slipped an envelope with West marks", 0],
-  verhoor: ["Questioned at the office", 3],
-  warn: ["A warning interview", 3],
-  seen: ["Caught you following", 2],
+  verhoor: ["You questioned them at the office", 3],
+  warn: ["You gave them a warning interview", 3],
+  seen: ["They caught you following them", 2],
   post: ["A letter that arrived already opened", 2],
   favour: ["You did a favour", -3],
   forgot: ["You promised a favour and forgot it", 1],
   refused: ["Refused to sign for you", 2],
-  arrest: ["Arrested", 4],
+  arrest: ["They were arrested", 4],
   denW: ["You asked about a letter they wrote", 1],
-  denT: ["Your card says what a neighbour wrote", 2],
+  denT: ["A neighbour's letter about them went on their card", 2],
   denWarn: ["You warned them about their letters", 2],
 };
 export function remember(p, k) {
@@ -61,10 +61,10 @@ export const warmTo = p => !!p && coldOf(p) <= -2;
 const SAY = {
   ask: m => [`‘You asked me that in ${m}. The answer is still the same.’`, `‘In ${m} it was the same question. Do you write the answers down somewhere?’`],
   press: m => [`‘My Ausweis again? You saw it in ${m}. I haven't changed my face.’`],
-  verhoor: m => [`‘The last time we talked, it was across a desk, in ${m}.’`],
+  verhoor: m => [`‘The last time we talked was in ${m}, across a desk.’`],
   warn: m => [`‘I remember ${m}. I remember all two hours of it.’`],
   seen: m => [`‘Are you going to follow me home again, like in ${m}?’`],
-  post: m => [`‘In ${m} my letter came with the envelope rippled. I don't write letters any more.’`],
+  post: m => [`‘In ${m} my letter arrived with the envelope rippled, as if it had been steamed open. I don't write letters any more.’`],
   favour: m => [`‘You sorted that out for me in ${m}. I haven't forgotten.’`],
   forgot: m => [`‘You promised me something in ${m}. I'm still waiting, by the way.’`],
   cof: m => [`‘Is there coffee again? In ${m} there was coffee.’`],
@@ -89,7 +89,7 @@ export function memMood(p) {
   if (warmTo(p)) return `${p.fn} lifts a hand to you from across the street, and means it.`;
   if (!avoids(p)) return "";
   const last = memOf(p).slice().reverse().find(x => MEM[x.k][1] > 0);
-  const why = last ? { verhoor: "the last time you met, it was across a desk", warn: "the last time you met, it took two hours", arrest: `${pron(p)} knows who signed the order`, seen: "the last time, you were walking behind " + obj(p), post: "a letter came opened once, and " + pron(p) + " knows who opens letters", refused: "you once asked " + obj(p) + " to sign something", denT: "somebody told " + obj(p) + " what your card says", denWarn: "you once told " + obj(p) + " what happens to people who write letters", pressF: "the whole tram stop saw you check " + (p.sex === "f" ? "her" : "his") + " papers" }[last.k] : "";
+  const why = last ? { verhoor: "the last time you met, it was across a desk", warn: "you once spent two hours warning " + obj(p), arrest: `${pron(p)} knows who signed the order`, seen: "the last time, you were walking behind " + obj(p), post: "a letter came opened once, and " + pron(p) + " knows who opens letters", refused: pron(p) + " once refused to sign for you", denT: "a letter about " + obj(p) + " went on " + (p.sex === "f" ? "her" : "his") + " card, and " + pron(p) + " can guess who put it there", denWarn: "you once told " + obj(p) + " what happens to people who write letters", pressF: "the whole tram stop saw you check " + (p.sex === "f" ? "her" : "his") + " papers" }[last.k] : "";
   return `${p.fn} sees you and crosses to the other pavement${why ? `. ${why.charAt(0).toUpperCase() + why.slice(1)}.` : "."}`;
 }
 // D3: „Between you“ op de persoonskaart (ui.js personView)
@@ -103,7 +103,7 @@ export function youGossip() {
   const ps = (S.people || []).filter(p => !p.family && memOf(p).some(x => x.ch === S.ch && ["verhoor", "warn", "arrest", "pressF"].includes(x.k)));
   if (!ps.length || R() > 0.3) return null;
   const p = rand(ps), x = memOf(p).filter(x => x.ch === S.ch && ["verhoor", "warn", "arrest", "pressF"].includes(x.k)).pop();
-  return { verhoor: `‘They say it was you who had ${p.name} taken in for questioning. I don't know anything about it, mind.’`, warn: `‘${p.name} came back white as a sheet in ${mon(x.t)}. People say you know why.’`, arrest: `‘${p.name}'s flat is empty now. You'd know more about that than me.’`, pressF: `‘You're the one who checked ${p.name}'s papers at the tram stop. Everybody saw it.’` }[x.k];
+  return { verhoor: `‘They say it was you who had ${p.name} taken in for questioning. I don't know anything about it, mind.’`, warn: `‘${p.name} came back white as a sheet in ${mon(x.t)}. People say you know why.’`, arrest: `‘${p.name} was taken away in ${mon(x.t)}. The flat has been empty since, and you'd know more about that than I do.’`, pressF: `‘You're the one who checked ${p.name}'s papers at the tram stop. Everybody saw it.’` }[x.k];
 }
 // tussenstuk (turn.js enterChapter): wat de wijk onthield
 export function memLines(n) {
@@ -132,7 +132,7 @@ export function repQuote(before) {
 // Kaderakte-tab *Reports* (kartei.js)
 export function repsKaderHTML() {
   const rs = (S.reps || []).slice().reverse();
-  const head = S.civ ? "<p class='kmuted'>Copies from your own Kaderakte, released to you in 1992. Your signature is at the bottom of every page.</p>" : "<p class='kmuted'>Your monthly reports, as Kessler filed them. What you left out is not here, and that is visible too.</p>";
+  const head = S.civ ? "<p class='kmuted'>Copies of the papers held on you, released to you in 1992 at your own request. Your signature is at the bottom of every page.</p>" : "<p class='kmuted'>Your monthly reports, as Kessler filed them. What you left out is not here, and that is visible too.</p>";
   if (!rs.length) return head + "<p class='kmuted'>Nothing signed yet. The first report goes in at the end of this month.</p>";
   return head + rs.map(r => `<div class="beurt small"><small>Monatsbericht · ${esc(r.lab)}</small>${r.items.filter(i => i.rep).map(i => `<p>Vorgang „${esc(i.title)}“: concluded. Details attached.</p>`).join("")}${r.pad ? "<p>One further operative result: a conversation in a public house, recorded from memory.</p>" : ""}${r.items.some(i => !i.rep) ? `<p class="rec">${r.items.filter(i => !i.rep).length === r.items.length ? "Nothing further to report this month." : "Nothing further to report."}</p>` : ""}${!r.items.length && !r.pad ? "<p>Nothing to report this month.</p>" : ""}</div>`).join("");
 }
@@ -164,7 +164,7 @@ const CLAIM = {
   drank: [1, "comes home drunk, and was seen drunk at work on a Monday"],
   schulden: [1, "owes money to half the building and pays nobody back"],
   zwart: [1, "changes West marks on the stairs, four to one"],
-  affaire: [1, "has a visitor in the afternoons when the husband or wife is on shift"],
+  affaire: [1, "has a visitor in the afternoons when the spouse is at work"],
   vlucht: [1, "talks about getting out, and asks people about the border"],
   samizdat: [1, "types at night, page after page, and carries the pages out in a shopping bag"],
   milieu: [3, "goes to meetings about the air and the rivers and brings leaflets home"],
@@ -174,9 +174,9 @@ const CLAIM = {
 };
 const MOTIVE = {
   flat: (w, t) => `${w.fn} has been on the list for a bigger flat since ${turn().y - 4}. ${t.fn}'s flat is on the same landing and has one room more.`,
-  loft: (w, t) => `The key to the drying loft. ${w.fn} and ${t.fn} have been arguing about it since the spring, by notes pinned to the loft door.`,
+  loft: (w, t) => `The quarrel is about the key to the drying loft. ${w.fn} and ${t.fn} have been arguing about it since the spring, by notes pinned to the loft door.`,
   job: (w, t) => `${t.fn} was made brigade leader this year. ${w.fn} had been told that the job would be ${w.sex === "f" ? "hers" : "his"}.`,
-  love: (w, t) => `${w.fn}'s marriage. ${w.fn} has decided that ${t.fn} is the reason it is going wrong, and the whole building has heard it.`,
+  love: (w, t) => `The reason is ${w.fn}'s marriage. ${w.fn} has decided that ${t.fn} is the reason it is going wrong, and the whole building has heard it.`,
   duty: (w, t) => `You find no quarrel at all. ${w.fn} writes letters about everything: the bins, the roof, the trams, and now ${t.fn}.`,
 };
 function denMake() {
@@ -224,8 +224,8 @@ function denText(o) {
   const w = P(o.w), t = P(o.tg), C = CLAIM[o.claim][1];
   const from = o.anon && !o.who ? "an unsigned letter, in capitals" : `a letter from ${w.name}, ${w.job.split(" — ")[0]}`;
   return o.via === "abv"
-    ? `The ABV sends over ${from}, with a note in his own hand: ‘For your information, comrade. I have done nothing further.’\n\nThe letter says that ${t.name} ${C}.`
-    : `The Rat des Stadtbezirks forwards ${from}, ‘for information and further action’.\n\nThe letter says that ${t.name} ${C}.`;
+    ? `The ABV, the local beat policeman, sends over ${from}, with a note in his own hand: ‘For your information, comrade. I have done nothing further.’\n\nThe letter says that ${t.name} ${C}.`
+    : `The Rat des Stadtbezirks, the district council, forwards ${from}, ‘for your information’.\n\nThe letter says that ${t.name} ${C}.`;
 }
 function denCard(o) {
   const w = P(o.w), t = P(o.tg); if (!w || !t) { den().open = null; return; }
@@ -237,7 +237,7 @@ function denCard(o) {
       <button class="ch" data-c="card"><b>Put it on ${esc(t.fn)}'s card</b><span>It goes in the file as a neighbour's statement. Kessler likes a full card.</span></button>
       ${o.mot ? "" : `<button class="ch" data-c="look"><b>${known ? `Find out why ${esc(w.fn)} wrote it` : "Find out who wrote it"}</b><span>Ask around on the landing. ${half ? "The rest of this part of the day." : "Half a part of the day."}</span></button>`}
       ${o.mot ? `<button class="ch" data-c="warn"><b>Have a word with ${esc(w.fn)}</b><span>About what happens to neighbours who write letters. ${esc(w.fn)} will not forget it.</span></button>` : ""}
-      <button class="ch" data-c="file"><b>File it under ‘no action’</b><span>${o.honest ? "Nobody checks a letter like this. Usually." : "Most of these letters are about a drying loft."}</span></button>
+      <button class="ch" data-c="file"><b>File it under ‘no action’</b><span>Nothing is done, and nobody will ask why.</span></button>
     </div>`, m => m.querySelectorAll("[data-c]").forEach(b => b.onclick = () => denPick(o, b.dataset.c)), { lock: true });
 }
 function denPick(o, c) {
@@ -249,11 +249,11 @@ function denPick(o, c) {
   }
   if (c === "card") {
     head = "On the card"; t.known[o.claim] = t.known[o.claim] && conf(t, o.claim) ? t.known[o.claim] : { s: "talk", src: "den", w: `a letter from ${o.anon && !o.who ? "a neighbour" : w.name}` };
-    t.pages += 2; addLog(t, `A neighbour's letter: ${trLabel(o.claim).toLowerCase()}`);
+    t.pages += 2; addLog(t, `A neighbour's letter: ${trLabel(o.claim)}`);
     r = `${t.name}'s card has one more line on it now, with the source in brackets. Kessler initials it without reading the brackets.`;
     if (o.honest) e = { g: 1, xp: 4 };
     else { e = { g: 1, c: -2 };
-      d.later.push({ t: S.t + 1, title: `${t.name}: what came of it`, pid: t.id, text: `${t.name} was called in by the cadre department at work and asked about ${trLabel(o.claim).toLowerCase()}. ${Pron(t)} denied it, and the denial went into the file as well. ${t.fn} has worked out who wrote the letter, and has stopped speaking to ${w.fn} on the stairs.`, e: { c: -1 } });
+      d.later.push({ t: S.t + 1, title: `${t.name}: what came of it`, pid: t.id, text: `${t.name} was called in by the cadre department at work and asked about a neighbour's letter. ${Pron(t)} denied it, and the denial went into the file as well. ${t.fn} has worked out who wrote the letter, and has stopped speaking to ${w.fn} on the stairs.`, e: { c: -1 } });
       remember(t, "denT"); t.dis = Math.min(95, (t.dis || 0) + 4); }
     svc("case", `A neighbour's letter about ${t.name} put on the card.`);
   }
@@ -263,7 +263,7 @@ function denPick(o, c) {
     if (!o.honest) d.did.spared = (d.did.spared || 0) + 1;
   }
   if (c === "file") {
-    head = "No action"; r = o.honest ? `You write ‘no action’ across the top and initial it. ${t.name} will never know that the letter existed.` : `You write ‘no action’ across the top and initial it. You know about the drying loft, and now the file knows about it too.`;
+    head = "No action"; r = o.honest ? `You write ‘no action’ across the top and initial it. ${t.name} will never know that the letter existed.` : `You write ‘no action’ across the top and initial it. The letter stays in the file, and so does the quarrel behind it.`;
     if (o.honest) d.later.push({ t: S.t + 2, title: "The ABV's monthly report", text: `Kessler found the letter about ${t.name} in the ABV's monthly report, with ‘no action’ in your writing. He put it in your tray with a question mark in red pencil.`, e: { g: -1 } });
     if (!o.honest && o.mot) e = { c: 1 };
   }
