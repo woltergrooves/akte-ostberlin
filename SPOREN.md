@@ -63,6 +63,7 @@
   - **Bewoners uit je wijk ver van huis** (zoals op de Alex): kijken of groeten; kan een eigenschap bevestigen.
   - Haakjes: `kit3d` `put/unput`, `ubahn.arriveFar` → `placeTrip`, `triplife.tripPts/tripTap` → `regPts/regTap`.
   - **Bot** `run.mjs`: handelt nu de W5-reis in West-Berlijn af (bleef op de Breitscheidplatz staan zonder SKIPSIDE).
+  - **Fix voor spoor A** (mee live met C): `cafe` (Café Mosaik) ontbrak in `PLACES`, waardoor *volgen* bij *Zwei Wahrheiten* een fout gaf. Bot Akte II 6 beurten zonder SKIPSIDE: `zwei` en `w76` klaar, geen fouten.
   - Redacteur + historicus (sonnet) verwerkt (Union pas 1966: in 1961 Oberschöneweide; Dresden kampioen pas juni 1989; Rondetafel in Schönhausen vanaf begin 1990); bronnen `BRONNEN.md` → *Spoor C · plekken*.
   - Test: `node tools/bot/plekken.mjs 1961-sep 1976-jul 1985-sep 1989-mei 1989-sep 1992-mei` (PLEKKEN OK), `trip.mjs 1976-jul` (TRIP OK), bot Akte II 3 beurten zonder SKIPSIDE (w76 klaar): geen fouten. Schermafdrukken uit de 3D-uitstappen zijn in deze omgeving wazig (ook bij `trip.mjs`); niet aan de code.
 - Volgende fase spoor C: **W5b** (eerst identiteit is nu gedaan): Akte I (1961–62, nog geen reizen) en 1992 (vrij naar het Westen, Ku'damm zonder opdracht), meer plekken in West-Berlijn (Kreuzberg, de Muur van de andere kant), en een redactieronde op de Trabant- en W5-teksten.
