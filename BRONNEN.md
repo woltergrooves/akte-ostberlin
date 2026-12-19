@@ -312,3 +312,11 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Bundesarchiv-glossar, Republikflucht, Bekämpfung der – https://www.bundesarchiv.de/glossar/detail/republikflucht-bekaempfung-der/
 - bpb, Die Mauer muss weg (Eigendorf) – https://www.bpb.de/themen/sport/bundesliga/166321/die-mauer-muss-weg/
 - MfS-Lexikon, Kontaktpolitik – https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/detail/kontaktpolitik/
+
+## Spoor A · fase Onderzoek (19 dec)
+- Biermann uitgebürgert 16-11-1976, open brief 17-11-1976 – https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/131962/16-november-1976/
+- Personenkennzahl (12 cijfers, TTMMJJ + geslacht/eeuw, 4 = man na 1900; vanaf 1-1-1970) – https://de.wikipedia.org/wiki/Personenkennzahl
+- IMS als categorie 1968–1989 – https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/detail/inoffizieller-mitarbeiter-zur-politisch-operativen-durchdringung-und-sicherung-des-verantwortungsber/
+- Abteilung XII (centrale registratie, alleen op verzoek) – https://www.bundesarchiv.de/glossar/detail/abteilung-xii-zentrale-auskunft-speicher
+- Geruchskonserven: Volkspolizei eerder, MfS-verzameling vanaf 1979; doek van de stoel, glazen potten, geen bewijs voor de rechter – https://www.deutsches-spionagemuseum.de/en/sammlung/odour-capture
+- ◇ Spelvrijheid: voorlezen en namen verzamelen in een café op 17-11-1976; leraar naar sport/baksteenfabriek; koffieprijs; Kessler die Wenzels IM's overneemt; de ABV als bron; het afdelingsnummer van de typeschriftvergelijking (in het spel: „Typeface section“).

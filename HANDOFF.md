@@ -19,6 +19,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Er lopen **sporen** naast elkaar (A Fundament · B Verhaal · C Stad · D Media), hoogstens drie tegelijk. Welke fase per spoor de volgende is: **`SPOREN.md`** (projectkopie `claude/akte-sporen.md`). Regels: `PLAN.md` → *Parallel werken*.
 - Kort: eigen branch `<spoor>-<fase>` vanaf de nieuwste `main`; status alleen in je eigen blok van `SPOREN.md`; gedeelde bestanden alleen aanvullen; vóór live `git fetch` + rebase op `origin/main` + tests, dan `--ff-only` na akkoord Sam, één spoor tegelijk live.
 - Zegt de prompt geen spoor, vraag dan welk spoor.
+- **19 dec ochtend LIVE** (alle drie sporen in één chat, akkoord Sam vooraf): A fase Onderzoek (`onderzoek.js`, *Zwei Wahrheiten*), B D3 ronde 2, C plekken met een eigen karakter (`regulars.js`). Details in `SPOREN.md`. Volgende: A Apparaat, B X5-opzet, C W5b.
 - **19 dec nacht LIVE** (alle drie sporen na elkaar in één chat, akkoord Sam): A nazorg + Q8 (PWA, lichte stand), B 6c redactie deel 2 (Akte I–III, netwerk, X4e), C eigen Trabant + W5 West-Berlijn (w76, w87, einde *Bahnhof Zoo*). Details per spoor in `SPOREN.md`. Volgende: A ter keuze (voorstel Q5), B D3 ronde 2, C W5b.
 - **19 dec LIVE** (`main` b8d2dce, regie samengevoegd): A-6c (controlechat), B-6c (redactie epiloog), C-6b (X4e tram/S-Bahn, Pankow, Weißensee). Conflicten alleen in `BRONNEN.md` en `css/style.css` (beide blokken gehouden). Details per spoor in `SPOREN.md`.
 
