@@ -30,7 +30,8 @@ import { TALKSS2 } from "./talksS2.js";
 import { TALKSS3 } from "./talksS3.js";
 import { TALKSW } from "./talksW.js";
 import { beurtReview } from "./apparat.js";
-const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2, ...TALKSS3, ...TALKSW, ...TALKSO };
+import { TALKSX5 } from "./talksX5.js";
+const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2, ...TALKSS3, ...TALKSW, ...TALKSO, ...TALKSX5 };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------

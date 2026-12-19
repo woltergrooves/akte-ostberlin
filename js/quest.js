@@ -15,6 +15,7 @@ export const PLACES = {
   bernauer: { x: -23.75, z: 26.2, label: "Bernauer Straße" },
   lamp: { x: -24.6, z: 6.4, label: "Under the street lamp" },
   home: { x: -28.5, z: 3.4, label: "Kollwitz 12" },
+  hof12: { x: -29.6, z: 1.6, label: "Courtyard, Kollwitz 12" },   // spoor B · X5: Pohls verjaardag
   hufeisen: { x: -19, z: -6.1, label: "Zum Hufeisen" },
   nr9: { x: -33.25, z: 26.2, label: "Number 9" },
   flat3: { x: -33.25, z: 21.6, label: "Flat 3, opposite number 9" },
@@ -144,6 +145,22 @@ export const QUESTS = [
     dienst: "Private. Thomas has rung. He is coming round this evening.",
     steps: [
       { k: "card", at: "home", ev: "t5", txt: "Go home. You have a visitor." },
+    ] },
+  // spoor B · X5 (19 dec): drie nieuwe hoofdmomenten met eigen bogen (X5-OPZET.md, talksX5.js)
+  { id: "x5k", kind: "main", line: "Akte Tunnel", from: "1961-okt", on: "1961-10-28", part: "morning", title: "The tanks",
+    dienst: "Kessler: ‘Saturday, eight o'clock. Bring your coat and your pass. We are going to look at something.’",
+    steps: [
+      { k: "card", office: true, ev: "x5k", txt: "Kessler is waiting downstairs in the Wartburg. Go to the office." },
+    ] },
+  { id: "x5b", kind: "main", line: "Akte Tunnel", from: "1962-jan", on: "1962-01-20", part: "evening", title: "The doorbell",
+    dienst: "Private. Thomas and Gerd are coming round with a wedding present. Thomas says it needs a screwdriver.",
+    steps: [
+      { k: "card", at: "home", ev: "x5b", txt: "Go home. Thomas and Gerd are on the stairs with a parcel." },
+    ] },
+  { id: "x5p", kind: "main", line: "Akte Tunnel", from: "1962-aug", on: "1962-08-25", part: "evening", title: "Forty-six",
+    dienst: "Private. Herr Pohl is forty-six on Saturday. The whole building is invited into the courtyard.",
+    steps: [
+      { k: "card", at: "hof12", ev: "x5p", txt: "The courtyard of Kollwitzstraße 12. Go down to the tables." },
     ] },
   { id: "t5a", kind: "side", once: true, line: "Feierabend", from: "1962-aug", on: "1962-08-26", part: "day", title: "Sunday",
     dienst: "Private. Sunday at the Müggelsee with Katrin and her mother.",
@@ -502,6 +519,9 @@ export const QEV = {
       { t: "Write what Berlin wants to read", d: "‘Mood: disciplined.’", e: { g: 4, c: -3 }, flag: "moodLie61", r: "‘Mood: disciplined. Isolated provocations.’ You will write that sentence for twenty-eight years." },
     ] },
   // B1: nieuwe momenten Akte I (writers' room); gevolgen en tekst in `ends` van talks1.js
+  x5k: { id: "x5k", via: "dossier", person: "kessler", talk: "kes61", title: "The tanks", who: "Hauptmann Kessler", text: "", choices: [] },
+  x5b: { id: "x5b", via: "gezin", talk: "bell62", scene: { ix: "op", op: { room: "flat", figs: [{ fig: "fig_arbeider", at: [-0.6, -0.9], ry: 0.3 }, { fig: "fig_burger", at: [0.9, -1.2], ry: -0.4 }, { fig: "fig_vrouw", at: [1.6, -0.2], ry: -1.1 }] } }, title: "The doorbell", who: "Gerd and Thomas", text: "", choices: [] },
+  x5p: { id: "x5p", via: "gezin", talk: "pohl62b", scene: "hof12", title: "Forty-six", who: "Herr Pohl, 46", text: "", choices: [] },
   t1b: { id: "t1b", via: "dossier", person: "kessler", talk: "lunch61", title: "Before lunch", who: "Hauptmann Kessler", text: "", choices: [] },
   t2b: { id: "t2b", via: "dossier", talk: "moving61", title: "Moving day", who: "Frau Riedel, Bernauer Straße", text: "", choices: [] },
   t4b: { id: "t4b", via: "gezin", person: "katrin", talk: "wedding62", scene: { ix: "op", op: { room: "office", figs: [{ fig: "fig_vrouw", at: [-0.6, -0.9], ry: 0.3 }, { fig: "fig_burger", at: [0.9, -1.2], ry: -0.4 }, { fig: "fig_stasi", at: [1.6, -0.2], ry: -1.1 }] } }, title: "The witness", who: "Standesamt Prenzlauer Berg", text: "", choices: [] },
@@ -1166,6 +1186,20 @@ export function tunnelLines(S) {
   const gk = S.own && S.own.keeper === "gerd";
   L.push(["Gerd Mahlow", (t.gerd === "held" ? (gk ? "Released after two days." : "Released after six weeks.") : gk ? "Picked up a week after the night. Released after two days." : "Never picked up.") + " Married, fixed lifts for the Wohnungsbaukombinat, and never once mentioned the night."]);
   L.push(["Thomas", t.path === "A" ? "Three years. Bonn offered to buy him free in 1964; he refused to go. He finished his degree in 1968 and was not allowed to work on anything with a border in it." : "Finished his degree. He was not allowed to work on anything with a border in it."]);
+  L.push(...x5Lines(S));   // spoor B · X5
+  return L;
+}
+// spoor B · X5: wat er van de drie nieuwe momenten van Akte I overbleef (tussenstuk 1962 → 1976)
+export function x5Lines(S) {
+  const F = S.flags || {}, L = [];
+  if (F.kesAsked61) L.push(["Kessler", "Never mentioned the tanks again. His sister's name is not in his Kaderakte, and you have never looked."]);
+  else if (F.kesNoted61) L.push(["Kessler", "Still keeps his distance from your notebook. He has never again said anything in front of you that could be written down."]);
+  else if (F.kesQuiet61) L.push(["Kessler", "Has never taken you anywhere since October 1961. He has never needed to."]);
+  if (F.bellChecked62) L.push(["The doorbell", "Still rings two short and one long. Thomas has never once used it. He knocks."]);
+  else if (F.gerdBell62 || F.bellAsked62) L.push(["The doorbell", "Still rings two short and one long. The spare metre of wire is behind the skirting board, where Gerd left it."]);
+  if (F.pohlLeft62) L.push(["Herr Pohl", "Invites the whole building every August. Every year he says that there is always a chair for you, even if you have work."]);
+  else if (F.pohlMoscow62) L.push(["Herr Pohl", "Has never mentioned Moscow again. At his sixtieth he made the same toast, word for word, and looked at you while he did."]);
+  else if (F.pohlToast62) L.push(["Herr Pohl", "Invites the whole building every August, and keeps a chair for you on his right."]);
   return L;
 }
 
