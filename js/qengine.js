@@ -137,7 +137,7 @@ function follow(id) {
 setInterval(() => {
   if (!S || S.over || !S.quests || !turn() || $("#modal").classList.contains("open") || $("#title").classList.contains("open")) return;
   const P = S.popQ = S.popQ || {};
-  const nw = qActive().filter(d => !(d.id in P) && !notYet(d) && qStepOf(d.id));   // `in`: in de eerste maand is S.t 0, en dan kwam de melding steeds terug if (!nw.length) return;
+  const nw = qActive().filter(d => !(d.id in P) && !notYet(d) && qStepOf(d.id)); if (!nw.length) return;   // `in`: in de eerste maand is S.t 0, en dan kwam de melding steeds terug
   const old = !Object.keys(P).length && S.t > 0 && !turn().first;   // oude save: wat al liep, niet alsnog melden
   nw.forEach(d => P[d.id] = S.t); save(); if (old) return;
   const m = nw.filter(d => d.kind === "main" && !qState(d.id).s), n = nw.filter(d => d.kind !== "main" && !qState(d.id).s);

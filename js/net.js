@@ -108,7 +108,7 @@ function netJoin(im) { if (!S) return; netEnsure(); everAdd(im); if (!S.days) re
 function missTreff(tr) {
   const im = P(tr.im);
   if (!im || im.status !== "im") { tr.st = -2; return; }
-  tr.st = -1; im.loyal = clamp((im.loyal || 30) - 8); im.risk = clamp((im.risk || 0) + 2);   // X2c: alleen wachten valt op im.hist = im.hist || []; im.hist.push({ t: S.t, d: tr.d, k: "missed" });
+  tr.st = -1; im.loyal = clamp((im.loyal || 30) - 8); im.risk = clamp((im.risk || 0) + 2); im.hist = im.hist || []; im.hist.push({ t: S.t, d: tr.d, k: "missed" });   // X2c: alleen wachten valt op
   S.net.m.missed = (S.net.m.missed || 0) + 1;
   inbox("im", `Treff missed: ${label(im)}`, `${im.fn} waited at ${placeOf(tr.place).n} for forty minutes. Then went home. (Loyalty −8)`, im.id);
 }

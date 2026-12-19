@@ -43,7 +43,7 @@ function enterChapter(n, quiet) {
         if (!story && r() < 0.5) { p.status = "uitgereisd"; addLog(p, `Bought free by Bonn in ${jy}`); lines.push([p.name, `Bought free by Bonn in ${jy}. Lives in Hamburg now.`]); }
         else { p.status = "vrij"; p.fear = 45; p.dis = Math.min(95, p.dis + 10); addLog(p, `Released in ${jy}`); lines.push([p.name, `Released in ${jy}. Came home thinner, and quieter.`]); }
       } else if (was === "zersetzt") { p.status = "vrij"; p.fear = 30; if (story || p.pages >= 10) lines.push([p.name, "Picked up the pieces, slowly. Never found out who broke them."]); }
-      else if (was === "im") { const l = imCarry(p, n, jy, y, r); if (l) lines.push(l); }   // X2d: de geschiedenis van het IM beslist else if (was === "gevlucht" && story) lines.push([p.name, "In the West."]);
+      else if (was === "im") { const l = imCarry(p, n, jy, y, r); if (l) lines.push(l); } else if (was === "gevlucht" && story) lines.push([p.name, "In the West."]);   // X2d: bij een IM beslist de geschiedenis
       p.fear = Math.round((p.fear || 0) * 0.3); p.hide = 0; p.suspected = false; p.betrayed = undefined; p.caught = false;
     });
   }

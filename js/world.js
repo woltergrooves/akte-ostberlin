@@ -1510,8 +1510,8 @@ export function createWorld(container, H, M = {}) {
   });
 
   // ======================= RESIZE =======================
-  function resize() {
-    const w = container.clientWidth, h = container.clientHeight; const pr = Math.min(window.devicePixelRatio || 1, (LITE ? 520 : 760) / h);   // Q8: LITE = minder pixels renderer.setPixelRatio(pr); renderer.setSize(w, h, false); rt.setSize(Math.round(w * pr), Math.round(h * pr)); postMat.uniforms.texel.value.set(1 / Math.round(w * pr), 1 / Math.round(h * pr));
+  function resize() {   // Q8: LITE = minder pixels (520 i.p.v. 760 regels). Fix 19 dec: deze opmerking stond midden in de regel en zette het formaat uit (beeld 4×4, wazig)
+    const w = container.clientWidth, h = container.clientHeight; const pr = Math.min(window.devicePixelRatio || 1, (LITE ? 520 : 760) / h); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); rt.setSize(Math.round(w * pr), Math.round(h * pr)); postMat.uniforms.texel.value.set(1 / Math.round(w * pr), 1 / Math.round(h * pr));
     const aspect = w / h;
     oCam.aspect = aspect;
     const vfov = aspect < 1 ? 62 : 54; oCam.fov = vfov;
