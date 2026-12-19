@@ -324,3 +324,9 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - MfS-Lexikon, Hauptabteilung IX (Untersuchungsorgan) – https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/
 - Demonstratie Alexanderplatz 4-11-1989, ±500.000 (in het spel in de mond van Ronny's vader) – https://www.bundesregierung.de/breg-de/themen/deutsche-einheit/demo-alexanderplatz-337004
 - ◇ Spelvrijheid: een koerier van HA IX die op zondag 16-9-1962 een rapport ophaalt; een cafélijst van 17-11-1976; Café Mosaik is fictief.
+## Spoor C · plekken met een eigen karakter (19 dec)
+- Wilhelm Pieck overleden 7-9-1960; Staatsrat in Schloss Schönhausen 1960–64, daarna gastenhuis; Rondetafel daar begin 1990 (begon 7-12-1989 in het Dietrich-Bonhoeffer-Haus) – https://de.wikipedia.org/wiki/Schloss_Schönhausen
+- 1. FC Union Berlin opgericht 20-1-1966 (daarvoor Motor/TSC Oberschöneweide); BFC Dynamo kampioen 1979–1988, Dynamo Dresden 1989; FC Berlin 1990 – https://de.wikipedia.org/wiki/1._FC_Union_Berlin · https://de.wikipedia.org/wiki/BFC_Dynamo
+- West-Berlijnse S-Bahn tot 9-1-1984 door de Reichsbahn, daarna BVG; station Bornholmer Straße heropend 22-12-1990 – https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132087/9-januar-1984/
+- Karl-Marx-Buchhandlung en vallende tegels aan de Stalinallee – https://en.wikipedia.org/wiki/Karl-Marx-Allee
+- ◇ Spelvrijheid: de vier vaste figuren en hun levens; volkstuinen in de eerste rij bij de grens; Gerd aan de Majakowskiring; de Volunteers aan de Weißer See.
