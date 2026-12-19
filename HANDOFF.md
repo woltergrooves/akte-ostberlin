@@ -447,7 +447,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Redesign**: het pakket staat als laatste blok in `css/style.css`. Nieuwe stijlregels voor koppen op een donker scherm niet als kale `h1`/`.kicker` schrijven maar binnen `#sheet`/`#modalCard`.
 - Open, klein: het stadsplan opent met een lege strook onderaan; de ochtend in de wijk oogt donker (gevels in de schaduw); twee dagdelen kunnen dezelfde ruil-regel tonen (*tiles for the bathroom*).
 
-## Manpower per dag (19 dec avond, tak `A-manpower`, wacht op akkoord Sam voor `main`)
+## Manpower per dag (LIVE 20 dec, akkoord Sam)
 - Wens Sam: manpower moet terugkomen, drie per maand was te weinig; het maandrapport moet mee veranderen. Gekozen: **elke speeldag vol**, **MP-inzet in het maandrapport**, **Plan hoger**, **weekmelding erbij**.
 - `state.js`: `dayMk()` (per rang: 2 · 3 · 3 · 4 · 5; „Kurze Leine“ −1), `mkRefill()` (aan het begin van elke speeldag en van de maand), `mpState()`/`mpNote()` (beschikbaar en ingezet, per week en per maand), `deed()` telt nu ook per week en maand. `spend()` en `applyE` melden de inzet.
 - `js/weekrep.js` (nieuw): `weekTurn(was, dy)` vanuit `nextDay`/`jumpTo` (nieuwe kalenderweek → `S.weekDue`), `weekReport()` (kaartje, opent als het scherm vrij is; ongeveer twee per maand), `mpRepHTML()`/`mpRepE()` voor het maandrapport.
