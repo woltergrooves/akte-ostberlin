@@ -116,6 +116,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 
 ### X5 · Langere hoofdlijn
 - [ ] Meer hoofdstukken per Akte, gevolgen die doorlopen tussen de Aktes, vaste personages met eigen bogen.
+- [x] **X5 opzet + Akte I (19 dec)**: `X5-OPZET.md`; Akte I +3 hoofdmomenten (*The tanks*, *The doorbell*, *Forty-six*, `talksX5.js`). Volgende: Akte II met *Fuchs handelt zelf*.
 
 ## Fase G: graphics (wens Sam, 7 dec), plek: stap 9 van de volgorde
 Besluit: **three.js blijft** (Unity/Unreal/Godot draaien slecht of niet in Safari op iPhone; Babylon/PlayCanvas = alles herbouwen voor weinig winst). Winst halen uit licht, nabewerking en betere `.glb`-modellen. Per stap: screenshots vóór/na op vaste plekken (kantoor, Kollwitzplatz, Bernauer Straße, nacht/regen), bot I/II/III, en meten op 390×844.
@@ -254,3 +255,8 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - 1950-modus (Aufbau 1950–1983): gebouwd en op 4 dec teruggedraaid, commits `736a35a`, `ca4936a`, `7e1674b`.
 - Zelf microfoons plaatsen: past niet bij een bureau-officier; Abteilung 26 aansturen via de telefoon.
 - Multiplayer (7 dec): past niet bij de kern. Eventueel later: einde vergelijken met andere spelers, of je eindsave als dossier in het spel van een ander.
+
+## Sporen 19 dec middag (live)
+- [x] **A · Apparaat**: collega's Lüdke/Dörre/Matthes/Kleist, Dienstbesprechung, partijvergaderingen en Parteiverfahren, ruilen van resultaten, *Der Bericht*, Beurteilungen (`apparat.js`, `talksA.js`).
+- [x] **B · X5 Akte I** (zie X5).
+- [x] **C · W5b**: Kreuzberg en de Muur van de westkant (`kreuzberg.js`), 1992 vrij naar Zoo en Kreuzberg.
