@@ -447,13 +447,14 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Redesign**: het pakket staat als laatste blok in `css/style.css`. Nieuwe stijlregels voor koppen op een donker scherm niet als kale `h1`/`.kicker` schrijven maar binnen `#sheet`/`#modalCard`.
 - Open, klein: het stadsplan opent met een lege strook onderaan; de ochtend in de wijk oogt donker (gevels in de schaduw); twee dagdelen kunnen dezelfde ruil-regel tonen (*tiles for the bathroom*).
 
-## Manpower per dag (19 dec avond, tak `A-manpower`)
+## Manpower per dag (19 dec avond, tak `A-manpower`, wacht op akkoord Sam voor `main`)
 - Wens Sam: manpower moet terugkomen, drie per maand was te weinig; het maandrapport moet mee veranderen. Gekozen: **elke speeldag vol**, **MP-inzet in het maandrapport**, **Plan hoger**, **weekmelding erbij**.
 - `state.js`: `dayMk()` (per rang: 2 · 3 · 3 · 4 · 5; „Kurze Leine“ −1), `mkRefill()` (aan het begin van elke speeldag en van de maand), `mpState()`/`mpNote()` (beschikbaar en ingezet, per week en per maand), `deed()` telt nu ook per week en maand. `spend()` en `applyE` melden de inzet.
 - `js/weekrep.js` (nieuw): `weekTurn(was, dy)` vanuit `nextDay`/`jumpTo` (nieuwe kalenderweek → `S.weekDue`), `weekReport()` (kaartje, opent als het scherm vrij is; ongeveer twee per maand), `mpRepHTML()`/`mpRepE()` voor het maandrapport.
 - Plan: `planRes(n) = ceil(n × 1,5)` op het eigen deel van `QUOTA` (de hoofdmissies tellen er als voorheen bij).
 - Teksten: HUD `x/dag`, briefing, hulp, Kaderakte („manpower a day“), bevordering, overuren („today“), End the day („unused today“).
 - Nog niet gewogen op een echt speelverloop: kosten van acties (observatie 1, verhoor 2) zijn gelijk gebleven. Voelt het nu te ruim, dan eerst `dayMk` omlaag of het Plan omhoog, niet de kosten.
+- Test: `tools/bot/mp.mjs` (ook in `all.sh`); bot `INV=1` Akte I (3), II (3), III (4) en 1992 tot het eindscherm: geen fouten.
 
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
