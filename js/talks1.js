@@ -940,14 +940,54 @@ export const TALKS1 = {
   // Haak: Kessler potlood „00.40“ in jouw rapport, in elke save. Bevestiging alleen als Kessler de schrijver is.
   // Daarna thuis: t6case (Katrins koffer) blijft een kaart.
   report62: {
-    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
+    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 }, brauer: { n: "Leutnant Brauer", fig: "fig_stasi", key: 0xc8d8c0 } },
     ends: {
       true:   { e: { c: 4, d: 8 }, r: "‘Present,’ he reads, and he underlines the word lightly. ‘Now you should forget about it. I won't.’ He puts the report in a grey folder with no name on it." },
       edited: { e: { g: 5, c: -4 }, r: "He initials the report, and then he initials his own initials. ‘Now you should forget about it. I won't.’ He puts it in a grey folder with no name on it." },
       false:  { e: { g: 8, c: -8 }, r: "‘Very good,’ he says without looking up. ‘Now you should forget about it. I won't.’ He puts the report in a grey folder with no name on it." },
     },
-    start: "ribbon",
+    // D3 ronde 2 (19 dec): een derde die meekijkt (de koerier uit Berlijn) en een vraag die pijn doet, vóór het typen.
+    start: "courier",
     nodes: {
+      courier: {
+        lines: [
+          { who: "nar", t: "It is Sunday morning in the Kreisdienststelle. A young lieutenant from Berlin sits on the chair by the door, with his briefcase on his knees." },
+          { who: "kessler", t: "This is Leutnant Brauer from Hauptabteilung IX in Berlin. He will take your report back with him. He will wait while you write it." },
+          { who: "brauer", t: "Just one question before you start, comrade. Was anybody else from this office in the building on Bernauer Straße last night?" },
+          { who: "nar", t: "Kessler is looking out of the window. He does not turn round, and he does not help you. At 00.40 he was in flat 3." },
+        ],
+        clock: 12, silent: "nobody",
+        opts: [
+          { t: "Say nobody else.", say: "No. Only the undersigned was there, from 22.40 until the end.", bond: { kessler: 1 }, flag: "brauerLie62", go: "nobody" },
+          { t: "Name Kessler.", say: "Hauptmann Kessler came up to flat 3 at twenty to one.", bond: { kessler: -2 }, flag: "brauerKessler62",
+            nr9: { p: "kessler", k: "brauer", t: "1962. You told Berlin's courier that Kessler was in flat 3 at 00.40." }, go: "named" },
+          { v: "nachfragen", t: "Ask why he wants to know.", say: "Why does Berlin want to know who was in the building?", go: "why" },
+        ],
+      },
+      nobody: {
+        lines: [
+          { who: "brauer", t: "Only you. Good, that makes it simpler for everybody. Berlin likes a report with one name in it." },
+          { who: "nar", t: "Kessler takes a bite of his Bockwurst. You cannot tell whether he heard you, and you know that he did." },
+        ], go: "ribbon",
+      },
+      named: {
+        lines: [
+          { who: "brauer", t: "Hauptmann Kessler, at twenty to one. Thank you. I'll put that in my own report, not in yours." },
+          { who: "nar", t: "Kessler finishes his Bockwurst slowly. Then he wipes his fingers on a handkerchief, one finger at a time." },
+          { who: "kessler", t: "Leutnant Brauer is very thorough. That is why they send him. Now write your report, comrade." },
+        ], go: "ribbon",
+      },
+      why: {
+        lines: [
+          { who: "brauer", t: "Because somebody shot at somebody, and Berlin likes to know whose report it was before it knows whose bullet." },
+          { who: "kessler", t: "Answer the comrade, please. He has a train to catch at twelve." },
+        ],
+        opts: [
+          { t: "Say nobody else.", say: "Nobody else. Only the undersigned.", bond: { kessler: 1 }, flag: "brauerLie62", go: "nobody" },
+          { t: "Name Kessler.", say: "Hauptmann Kessler was there at twenty to one.", bond: { kessler: -2 }, flag: "brauerKessler62",
+            nr9: { p: "kessler", k: "brauer", t: "1962. You told Berlin's courier that Kessler was in flat 3 at 00.40." }, go: "named" },
+        ],
+      },
       ribbon: {
         lines: [
           { who: "nar", t: "It is Sunday, and you have to write the report about last night. You have put in a new ribbon and three sheets of carbon paper. Kessler stands at the window, eating a Bockwurst." },
@@ -991,6 +1031,7 @@ export const TALKS1 = {
       },
       pencil: {
         lines: [
+          { who: "nar", t: "Leutnant Brauer has gone downstairs to telephone for his car. Kessler waits until the door has closed behind him.", if: S => S.flags?.brauerLie62 || S.flags?.brauerKessler62 },
           { who: "nar", t: "He reads your report twice, which he never does. Then he takes a pencil out of his pocket." },
           { who: "nar", t: "You have kept him out of it. Nowhere in the report does it say that Kessler was in flat 3 last night, just as he asked.", if: S => S.flags?.kesslerTold62 },
           { who: "nar", t: "You have typed ‘The Dienststelle was informed’. Next to that he now writes a time: 00.40.",

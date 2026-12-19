@@ -491,15 +491,45 @@ export const TALKS2 = {
   // ── 7 · december 1976 · Kreisdienststelle · Turbine (midden) ───────────────────
   // Handeling: typemachine, drie doorslagen. Eindes = keuzes van `u4` (bestaat).
   turbine76: {
-    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 } },
+    cast: { kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 }, wenzel: { n: "Hauptmann Wenzel", fig: "fig_stasi", key: 0xd8c8b0 } },
     ends: {
       plan:   { e: { g: 8, c: -10, fam: -8 }, flag: "thomasPlan", r: "In January Thomas is moved from the drawing office to the test bay, as a punishment. He turns out to be the best man they have there, and nobody is allowed to say so." },
       soft:   { e: { c: 4, d: 12 }, flag: "thomasSoft", r: "Your plan depends on three informers who don't exist. On paper they are excellent. Kessler reads it very slowly. ‘It's nearly Christmas,’ he says, ‘so I'll let you have that.’" },
       recuse: { e: { g: -4, c: 2, d: 4 }, flag: "thomasRecuse", r: "Kessler gives the folder to a younger man. The plan he writes against your brother is twice as long as yours would have been, and half as clever." },
       leave:  { e: { fam: 3, d: 16 }, flag: "thomasLeave", r: "‘You're the one who wants me to leave,’ says Thomas. ‘I live here.’ He tears the application in half and gives you one of the halves as a receipt." },
     },
-    start: "folder",
+    // D3 ronde 2 (19 dec): Wenzel aan het bureau ernaast, met een bericht dat je broer óók noemt. Eerst die keuze, dan de map.
+    start: "wenzel",
     nodes: {
+      wenzel: {
+        lines: [
+          { who: "nar", t: "Hauptmann Wenzel is back from his flu and sits at the desk next to yours, sniffing. He reads an informer's report with a red pencil in his hand." },
+          { who: "wenzel", t: "My waitress at the Mosaik has a list of who was there on the seventeenth, the night of the Biermann letter." },
+          { who: "wenzel", t: "One of the names is the same as yours. Thomas, an engineer, sat by the window. Is that a relative of yours?" },
+          { who: "nar", t: "Kessler's door is open. He can hear every word, and he goes on cutting his Stollen as if he can't." },
+        ],
+        clock: 12, silent: "wsilent",
+        opts: [
+          { v: "luegen", t: "Ask him to drop it.", say: "Leave him out of your report, Wenzel. It's my brother, and he was only drinking a beer.", flag: "wenzelOwed76", bond: { kessler: -1 }, go: "wowed" },
+          { t: "Tell him to keep it.", say: "Yes, that's my brother. Put him in your report like everybody else.", flag: "wenzelKept76", go: "wkept" },
+        ],
+      },
+      wsilent: {
+        lines: [
+          { who: "wenzel", t: "You don't have to answer me. I can see the answer on your face. I'll leave it in, then. It's not my job to leave things out." },
+        ], go: "folder",
+      },
+      wowed: {
+        lines: [
+          { who: "wenzel", t: "All right, I'll leave him out. But you'll owe me one, and I always remember who owes me." },
+          { who: "nar", t: "He crosses the name out with his red pencil, neatly, so that it can still be read." },
+        ], go: "folder",
+      },
+      wkept: {
+        lines: [
+          { who: "wenzel", t: "Like everybody else. You're a hard man. I'm not sure if I admire that or if it frightens me." },
+        ], go: "folder",
+      },
       folder: {
         lines: [
           { who: "nar", t: "It is 14 December. There is a Christmas Stollen on Kessler's desk. He has cut it, and numbered the slices on a list." },

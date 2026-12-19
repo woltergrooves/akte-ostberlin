@@ -206,6 +206,6 @@ export function talk(T0, o = {}) {
     }
     nx.onclick = e => { e.stopPropagation(); if (st.typing) return st.finish(); step(); };
     m.querySelector(".tk").onclick = e => { if (e.target.closest("button")) return; if (!nx.hidden) nx.onclick(e); };
-    goto(T.start || Object.keys(T.nodes)[0]);
+    goto((typeof T.start === "function" ? T.start(S) : T.start) || Object.keys(T.nodes)[0]);   // D3 ronde 2: start mag van de save afhangen
   }, { lock: true, kind: "talk" });
 }

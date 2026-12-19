@@ -7,6 +7,8 @@ const K = (...ks) => S => ks.includes(kidOf(S));
 const keep = k => S => S.own?.keeper === k;
 const nkeep = k => S => S.own?.keeper !== k;
 const F = f => S => !!S.flags?.[f];
+// D3 ronde 2: Jens is thuis (niet bij Katrins zus, W2d)
+const jensIn = S => !(S.clash && S.clash.away != null && S.t - S.clash.away < 1);
 const T = (k, v) => S => S.tunnel?.[k] === v;
 
 export const TALKS3 = {
@@ -1008,6 +1010,7 @@ export const TALKS3 = {
       kessler: { n: "Kessler", fig: "fig_stasi", key: 0xf3e6c4 },
       pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 },
       gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 },
+      jens: { n: "Jens", fig: "fig_burger", key: 0xbfe8c0 },
     },
     ends: {
       quiet: { e: { fam: 1 }, fx: S => { (S.tunnel ||= {}).reveal89 = "quiet"; }, r: "You don't ask anything. The light on the landing goes out. You count to eleven before you move." },
@@ -1016,11 +1019,35 @@ export const TALKS3 = {
       named: { e: { c: 2, d: 6 }, flag: "namedWriter89", fx: S => { const k = S.own?.keeper; (S.tunnel ||= {}).reveal89 = "named"; (S.bond ||= {})[k] = (S.bond[k] || 0) + 1; }, r: "You said it first, so nobody else has to say it." },
       wrong: { e: { fam: -2, d: 2 }, flag: "wrongWriter89", fx: S => { const g = S.own?.guess; (S.tunnel ||= {}).reveal89 = "wrong"; if (g) (S.bond ||= {})[g] = (S.bond[g] || 0) - 2; }, r: "You have said the wrong name out loud, on a landing where everybody can hear you. By Monday that person knows about it." },
     },
-    start: "door",
+    // D3 ronde 2 (19 dec): Jens (13) hoort het in de gang. Eerst wat jij hem laat horen, dan de deur.
+    start: S => jensIn(S) ? "jens" : "door",
     nodes: {
+      jens: {
+        lines: [
+          { who: "nar", t: "It is late when you climb the stairs. Your son Jens is waiting up in the hall in his pyjamas. He is nearly fourteen, and he hears everything." },
+          { who: "jens", t: "Where were you all day? Ronny's father was on the Alexanderplatz this morning. He says there were half a million people." },
+          { who: "nar", t: "Whatever is said in this flat tonight, Jens will hear it through the door of his room. The walls in this house are thin." },
+        ],
+        clock: 10, silent: "jstay",
+        opts: [
+          { t: "Send him to bed.", say: "Something from work is going to happen here tonight. Go back to bed, Jens. Please.", flag: "jensBed89", go: "jbed" },
+          { t: "Let him stay.", say: "It's about something from a long time ago. You can stay, if you want to hear it.", flag: "jensStayed89", go: "jstay" },
+        ],
+      },
+      jbed: {
+        lines: [
+          { who: "jens", t: "Something from work. You always say that. All right, I'm going." },
+          { who: "nar", t: "He closes his door, but not all the way. A thin line of light stays on the hall floor." },
+        ], go: "door",
+      },
+      jstay: {
+        lines: [
+          { who: "nar", t: "Jens sits down on the bottom of the coat stand, among the shoes, and pulls his knees up to his chin. He doesn't say anything." },
+        ], go: "door",
+      },
       door: {
         lines: [
-          { who: "nar", t: "You come home with one question left: who was IM „Fenster“? A postcard from the West is lying on the mat. ‘Sand still weighs one point six tonnes. T.’", if: F("thomasGone84") },
+          { who: "nar", t: "You have one question left: who was IM „Fenster“? A postcard from the West is lying on the mat. ‘Sand still weighs one point six tonnes. T.’", if: F("thomasGone84") },
           // Pohl
           { who: "nar", t: "Your neighbour Herr Pohl is standing on the landing. He is holding a shoebox with a string round it.", if: keep("pohl") },
           { who: "pohl", t: "I'd like you to have these. They are the carbon copies of everything I wrote, for twenty-seven years. I don't want your office to have them.", if: keep("pohl") },
