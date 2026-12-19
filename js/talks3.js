@@ -1025,7 +1025,7 @@ export const TALKS3 = {
       jens: {
         lines: [
           { who: "nar", t: "It is late when you climb the stairs. Your son Jens is waiting up in the hall in his pyjamas. He is nearly fourteen, and he hears everything." },
-          { who: "jens", t: "Where were you all day? Ronny's father was on the Alexanderplatz this morning. He says there were half a million people." },
+          { who: "jens", t: "Where were you all day? Ronny's father was on the Alexanderplatz today. He says there were half a million people." },
           { who: "nar", t: "Whatever is said in this flat tonight, Jens will hear it through the door of his room. The walls in this house are thin." },
         ],
         clock: 10, silent: "jstay",
@@ -1042,7 +1042,8 @@ export const TALKS3 = {
       },
       jstay: {
         lines: [
-          { who: "nar", t: "Jens sits down on the bottom of the coat stand, among the shoes, and pulls his knees up to his chin. He doesn't say anything." },
+          { who: "nar", t: "Jens sits down on the shoe rack, among the boots, and pulls his knees up to his chin. He doesn't say anything." },
+          { who: "jens", t: "Is this about Uncle Thomas? Mum never says his name, and you never do.", if: F("thomasGone84") },
         ], go: "door",
       },
       door: {

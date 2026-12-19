@@ -952,7 +952,7 @@ export const TALKS1 = {
       courier: {
         lines: [
           { who: "nar", t: "It is Sunday morning in the Kreisdienststelle. A young lieutenant from Berlin sits on the chair by the door, with his briefcase on his knees." },
-          { who: "kessler", t: "This is Leutnant Brauer from Hauptabteilung IX in Berlin. He will take your report back with him. He will wait while you write it." },
+          { who: "kessler", t: "This is Leutnant Brauer from Hauptabteilung IX, our investigators in Berlin. He will take your report back with him, and he will wait while you write it." },
           { who: "brauer", t: "Just one question before you start, comrade. Was anybody else from this office in the building on Bernauer Straße last night?" },
           { who: "nar", t: "Kessler is looking out of the window. He does not turn round, and he does not help you. At 00.40 he was in flat 3." },
         ],
@@ -979,8 +979,8 @@ export const TALKS1 = {
       },
       why: {
         lines: [
-          { who: "brauer", t: "Because somebody shot at somebody, and Berlin likes to know whose report it was before it knows whose bullet." },
-          { who: "kessler", t: "Answer the comrade, please. He has a train to catch at twelve." },
+          { who: "brauer", t: "Because somebody was shot, and Berlin wants to know whose report it was first." },
+          { who: "kessler", t: "Answer the comrade, please. His car to the station is at twelve." },
         ],
         opts: [
           { t: "Say nobody else.", say: "Nobody else. Only the undersigned.", bond: { kessler: 1 }, flag: "brauerLie62", go: "nobody" },
@@ -990,7 +990,7 @@ export const TALKS1 = {
       },
       ribbon: {
         lines: [
-          { who: "nar", t: "It is Sunday, and you have to write the report about last night. You have put in a new ribbon and three sheets of carbon paper. Kessler stands at the window, eating a Bockwurst." },
+          { who: "nar", t: "Now the report about last night. You have put in a new ribbon and three sheets of carbon paper. Kessler stands at the window, eating a Bockwurst." },
           { who: "kessler", t: "Make it two pages. The people in Berlin are having their Sunday lunch at the office today, because of us." },
           { who: "kessler", t: "Write down who it was, what happened and when. Don't write down why. The Party will see to that, because the Party has the time." },
           { who: "nar", t: "The form is headed: OV „Kellerassel“, incident at number 9. In field seven, ‘Casualties’, you type: one (1)." },
@@ -1031,13 +1031,15 @@ export const TALKS1 = {
       },
       pencil: {
         lines: [
-          { who: "nar", t: "Leutnant Brauer has gone downstairs to telephone for his car. Kessler waits until the door has closed behind him.", if: S => S.flags?.brauerLie62 || S.flags?.brauerKessler62 },
+          { who: "nar", t: "Leutnant Brauer has gone downstairs to ask the duty officer for a car to the station. Kessler waits until the door has closed behind him.", if: S => S.flags?.brauerLie62 || S.flags?.brauerKessler62 },
           { who: "nar", t: "He reads your report twice, which he never does. Then he takes a pencil out of his pocket." },
           { who: "nar", t: "You have kept him out of it. Nowhere in the report does it say that Kessler was in flat 3 last night, just as he asked.", if: S => S.flags?.kesslerTold62 },
           { who: "nar", t: "You have typed ‘The Dienststelle was informed’. Next to that he now writes a time: 00.40.",
             nr9: { p: "kessler", k: "0040", t: "1962. 00.40: his time, in your report. He has not said why." },
             note: { k: "n62time", txt: "16.9.62: Kessler pencilled ‘00.40’ into your report. The minute he let himself into flat 3." } },
           { who: "nar", t: "You never put a time there. And 00.40 was the minute when he let himself into flat 3.", tone: "cut" },
+          { who: "nar", t: "You told Brauer that nobody else was there. Kessler's pencilled time now contradicts you, and he knows it.", if: S => S.flags?.brauerLie62 },
+          { who: "kessler", t: "Twenty to one. The lieutenant told me what you said, so now the report says the same.", if: S => S.flags?.brauerKessler62 },
           { who: "kessler", t: "Berlin likes to see a time in a report. This one is as good as any other. Perhaps it's even better." },
           { who: "nar", t: "In the margin he has also written, very small: ‘Window 23.15 to 23.40?’ You never reported that, and at that hour he wasn't there yet.", if: S => S.own?.keeper === "kessler",
             note: { k: "n62margin", txt: "16.9.62: Kessler's margin note on your report: ‘Window 23.15 to 23.40?’ You never wrote it. He arrived at 00.40." } },

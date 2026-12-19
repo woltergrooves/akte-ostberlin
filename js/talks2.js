@@ -504,14 +504,16 @@ export const TALKS2 = {
       wenzel: {
         lines: [
           { who: "nar", t: "Hauptmann Wenzel is back from his flu and sits at the desk next to yours, sniffing. He reads an informer's report with a red pencil in his hand." },
-          { who: "wenzel", t: "My waitress at the Mosaik has a list of who was there on the seventeenth, the night of the Biermann letter." },
+          { who: "wenzel", t: "My informer „Tresen“ is a waitress at the Café Mosaik." },
+          { who: "wenzel", t: "She has a list of everybody who was there on the seventeenth, the day the artists' letter went to Berlin." },
           { who: "wenzel", t: "One of the names is the same as yours. Thomas, an engineer, sat by the window. Is that a relative of yours?" },
           { who: "nar", t: "Kessler's door is open. He can hear every word, and he goes on cutting his Stollen as if he can't." },
         ],
         clock: 12, silent: "wsilent",
         opts: [
           { v: "luegen", t: "Ask him to drop it.", say: "Leave him out of your report, Wenzel. It's my brother, and he was only drinking a beer.", flag: "wenzelOwed76", bond: { kessler: -1 }, go: "wowed" },
-          { t: "Tell him to keep it.", say: "Yes, that's my brother. Put him in your report like everybody else.", flag: "wenzelKept76", go: "wkept" },
+          { t: "Tell him to keep it.", say: "Yes, that's my brother. Put him in your report like everybody else.", flag: "wenzelKept76", bond: { kessler: 1 },
+            nr9: { p: "thomas", k: "mosaik", t: "1976. You let Wenzel keep your brother's name on his list." }, go: "wkept" },
         ],
       },
       wsilent: {
@@ -527,7 +529,7 @@ export const TALKS2 = {
       },
       wkept: {
         lines: [
-          { who: "wenzel", t: "Like everybody else. You're a hard man. I'm not sure if I admire that or if it frightens me." },
+          { who: "wenzel", t: "Like everybody else. You're a hard man. I can't decide whether I admire that or fear it." },
         ], go: "folder",
       },
       folder: {

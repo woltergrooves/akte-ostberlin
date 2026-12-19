@@ -625,6 +625,8 @@ export const TALKS92 = {
           { who: "nar", t: "Later. Jens sits at the kitchen table with a worksheet from school: ‘The GDR: a dictatorship?’" },
           { who: "jens", t: "You stood next to me at the church on the seventh. That's the one thing I'm sure of.", if: T("jens89", "stood") },
           { who: "jens", t: "Herr Brandes says we should ask at home. The worksheet is due on Friday." },
+          { who: "jens", t: "In November eighty-nine you let me sit in the hall and listen. I didn't understand half of it. I'd like to now.", if: F("jensStayed89") },
+          { who: "jens", t: "In November eighty-nine you sent me to bed. I listened at the door anyway. I always did.", if: F("jensBed89") },
           { who: "jens", t: "In January you told me it was only paperwork. It's quite a lot of paperwork, isn't it.", if: F("liedJens92") },
           { who: "jens", t: "Mutti says you didn't ask anybody anything, the whole autumn. Is that true?", if: S => W(S) === "quiet" },
           { who: "jens", t: "You asked who took the photos. Did you ever ask who was in them?", if: S => W(S) === "ask" },
