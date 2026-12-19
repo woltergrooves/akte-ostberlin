@@ -19,7 +19,7 @@ export const TALKSX2 = {
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "This is Frau Wendland. She has her own hair salon, and she has been an informer for years. She arrives two minutes early, which she regards as being on time." },
+          { who: "nar", t: "This is Frau Wendland. She owns a hair salon and has been a GI, a secret informer, for years. She arrives two minutes early, which she calls punctual." },
           { who: "nar", t: "She puts the salon's appointment book on the table in front of you. It smells of setting lotion." },
           { who: "im", t: "The Leutnant before you was called Grabe. He drank his coffee black, and he came for my reports every Tuesday. Will you be coming on Tuesdays too?" },
           { who: "im", t: "I'll explain how it works. Red ink is a perm and green ink is a haircut. If there's a small cross, it means that the customer talked." },
@@ -51,8 +51,8 @@ export const TALKSX2 = {
     cast: { im: { n: "Gertrud Wendland · GI „Schere“", fig: "fig_vrouw", key: 0xe8c8b0 } },
     ends: {
       name:  { e: { g: 2, c: -3 }, flag: "schereName", fx: S => { lo(S, "wendland", -15); fe(S, "wendland", 10); }, r: "She writes the name on the back of a price list and gives it to you. She is in such a hurry to leave that she forgets her umbrella." },
-      kept:  { e: { c: 2, g: -1 }, flag: "schereKept", fx: S => lo(S, "wendland", 12), r: "Kessler asks you why there is a gap in your copy of the book. ‘It was only two washes,’ you tell him. He writes that down." },
-      melden: { e: { g: 3, c: -4 }, flag: "schereMeld", fx: S => { lo(S, "wendland", -20); fe(S, "wendland", 25); }, r: "Kessler reads your note. ‘She used nail scissors. That's a clever woman,’ he says. It sounds like praise, but he means it as a warning to you." },
+      kept:  { e: { c: 2, g: -1 }, flag: "schereKept", fx: S => lo(S, "wendland", 12), r: "Kessler asks you why the appointment book in your file has a page missing. ‘It was only two washes,’ you tell him. He writes that down." },
+      melden: { e: { g: 3, c: -4 }, flag: "schereMeld", fx: S => { lo(S, "wendland", -20); fe(S, "wendland", 25); }, r: "Kessler reads your note. ‘She used nail scissors. That's a clever woman,’ he says, and then he asks you twice how well you know her." },
     },
     start: "in",
     nodes: {
@@ -134,7 +134,7 @@ export const TALKSX2 = {
       in: {
         lines: [
           { who: "nar", t: "This is Uwe Hanke, the barman from Café Mosaik. He is your informer „Korken“. Before he sits down, he wipes the table of the safe flat with his sleeve." },
-          { who: "im", t: "Kessler told me that you'd be younger than him. You aren't so young. You're only new." },
+          { who: "im", t: "Kessler told me that my new officer would be young. You aren't so young. You're only new." },
           { who: "im", t: "Let me tell you about Thursday. At table four I had two painters and a poet. They drank three Pfeffi, and nobody paid for them." },
           { who: "im", t: "The poet read out something about a lighthouse. Everybody in the room knew that it wasn't really about a lighthouse." },
         ],
@@ -145,7 +145,7 @@ export const TALKSX2 = {
       },
       light: {
         lines: [
-          { who: "im", t: "If you're slow, you think it's the Wall. If you're quick, you think it's the Party. Kessler is quick." },
+          { who: "im", t: "A slow man thinks a poem about a lighthouse means the Wall, and a quick man thinks it means the Party. Kessler is quick." },
           { who: "im", t: "The poem had twelve lines, and nobody clapped at the end. If you clap, somebody might write down that you did." },
         ],
         opts: [
@@ -202,7 +202,7 @@ export const TALKSX2 = {
       in: {
         lines: [
           { who: "nar", t: "Hanke has brought a paper bag. There are used coffee grounds in it, which he has dried on a newspaper." },
-          { who: "im", t: "This is the new Kaffee-Mix. Half of it is coffee, and half of it is anything else. My guests call it ‘Erichs Krönung’, after Honecker." },
+          { who: "im", t: "This is the new Kaffee-Mix. Half of it is coffee, and the other half is chicory, rye and sugar beet. My guests call it ‘Erichs Krönung’, after Honecker." },
           { who: "im", t: "You asked me to report on the mood in the café. Well, that is the mood." },
           { who: "im", if: S => fl(S, "korkenStrike"), t: "Kranz has paid me, by the way. He had forty marks, so I let him off the other twenty. Please don't write that down." },
           { who: "im", t: "In your office you drink real Jacobs coffee from the West. I can smell it on your coat." },

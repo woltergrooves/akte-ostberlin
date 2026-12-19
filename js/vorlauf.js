@@ -82,7 +82,7 @@ function vlStart(p) {
   addLog(p, VLN() + " opened"); p.pages += 2;
   save(); refresh(); rerender();
   modal(`<div class="kicker">${VLN()} · ${esc(p.name)}</div><h1>A candidate</h1>
-    <div class="result">A new folder, a number, a line in the register. Nobody tells ${esc(p.fn)}.\n\nTwo enquiries, a first conversation, then the question.\n\n${v.next ? `First step: <b>${esc(when(v))}</b>.` : "There is no day left this month. It starts next month."}</div>
+    <div class="result">A new folder, a number, a line in the register. Nobody tells ${esc(p.fn)}.\n\nTwo enquiries, a first conversation, and then the question of signing.\n\n${v.next ? `First step: <b>${esc(when(v))}</b>.` : "There is no day left this month. It starts next month."}</div>
     <button class="next" id="nx">Close the folder</button>`, m => { m.querySelector("#nx").onclick = closeModal; });
 }
 const when = v => v.next ? `${dayLabel({ d: v.next.d })} · ${PART_L[v.next.part]}` : "next month";
@@ -141,13 +141,13 @@ function akResult(v, p, k) {
   if (k === "kader") {
     const hon = p.honesty >= 60 ? "Reliable and punctual, with no complaints on file. One commendation, which hangs framed at home." : p.honesty >= 35 ? "An average worker. Sick leave slightly above average, and that is in the file as well." : `A warning some years back, since withdrawn. ‘Not always where ${p.sex === "f" ? "she says she" : "he says he"} is.’`;
     v.hon = p.honesty >= 60 ? "hi" : p.honesty >= 35 ? "mid" : "lo";
-    txt = `A brown folder, tied with string. Born, schooled, trained, employed. ${hon}\n\nUnder Gesellschaftliche Tätigkeit: ${p.dis >= 20 ? "very little." : "the union, the German-Soviet Friendship Society, the house committee."}`;
+    txt = `A brown folder, tied with string. It lists where they were born, schooled, trained and employed. ${hon}\n\nUnder Gesellschaftliche Tätigkeit: ${p.dis >= 20 ? "very little." : "the union, the German-Soviet Friendship Society, the house committee."}`;
     if (p.honesty >= 50) v.fit = (v.fit || 0) + 1;
   }
   if (k === "obs") {
     S.mk = Math.max(0, S.mk - 1);
     const t = reveal(unknown.filter(t => TRAITS[t].lev).sort((a, b) => TRAITS[b].lev - TRAITS[a].lev)) || reveal(unknown);
-    txt = `The report runs to two pages. Left the house at 6.40. Tram. Work. ${era("The HO shop", "Kaufhalle", "Kaufhalle")}. Home at 17.55.${t ? `\n\nOne line is underlined twice: ${lc(trLabel(t))}.` : "\n\nNothing underlined."}`;
+    txt = `The report runs to two pages. The subject left the house at 6.40, took the tram to work, shopped at ${era("the HO shop", "the Kaufhalle", "the Kaufhalle")}, and was home at 17.55.${t ? `\n\nOne line is underlined twice: ${lc(trLabel(t))}.` : "\n\nNothing underlined."}`;
   }
   if (stop) { close(v, "closed"); addLog(p, "Vorlauf closed: registered elsewhere"); gainXP(XP.trait); }
   else if (akN(v) >= 2) { v.st = "kontakt"; schedule(v, true); }
@@ -246,7 +246,7 @@ function werbung(v, p) {
   const own = rand(["Erika", "Lilie", "Specht", "Märchen", "Holunder", "Schwalbe", "Sternchen", "Biber"].filter(c => !S.codes.includes(c))) || codes[0];
   const out = { how: null, lev: null, pledge: "write", code: codes[0] };
   const yes = {
-    press: [{ who: "c", t: "‘And if I say no?’", tone: "shake" }, { who: "you", t: "‘Nobody is forcing you. You are free to go. Everything stays as it is.’" }, { who: "nar", t: `${N} hears exactly what ‘as it is’ means. ${she[0].toUpperCase() + she.slice(1)} picks up the pen.` }],
+    press: [{ who: "c", t: "‘And if I say no?’", tone: "shake" }, { who: "you", t: "‘Nobody is forcing you, and you are free to go. Everything simply stays as it is.’" }, { who: "nar", t: `${N} hears exactly what ‘as it is’ means. ${she[0].toUpperCase() + she.slice(1)} picks up the pen.` }],
     belief: [{ who: "c", t: "‘I've always thought somebody ought to keep an eye on things. Somebody sensible.’" }, { who: "nar", t: "It comes out as if it had been waiting for years to be said." }],
     need: [{ who: "c", t: "‘You could really arrange that?’" }, { who: "you", t: "‘We arrange a great deal. Quietly.’" }, { who: "nar", t: `You can see a small calculation going on behind ${N}'s eyes.` }],
   };
@@ -277,7 +277,7 @@ function werbung(v, p) {
         { t: "A handshake will do.", go: "hand", fx: () => { out.pledge = "hand"; } },
       ] },
       hand: { lines: [{ who: "c", t: "‘No paper at all?’" }, { who: "you", t: "‘Your word is enough for us.’" }, { who: "nar", t: "It is allowed, but rarely. A handshake leaves no page that anyone could find. The file will say ‘verbal commitment’." }], go: "sign" },
-      sign: { lines: [{ who: "nar", t: "Then the signature, or the handshake. After that come the rules: tell nobody, not even your priest." }, { who: "nar", t: "You agree the next meeting, and give them a telephone number that is not really a telephone number." }, { who: "c", t: "‘And what happens now?’" }, { who: "you", t: "‘Now you go home, and you keep your eyes open.’" }], end: "signed" },
+      sign: { lines: [{ who: "nar", t: "Then the signature, or the handshake. After that come the rules: tell nobody, not even your priest." }, { who: "nar", t: "You agree the next meeting, and give them a cover telephone number that rings at a duty desk, not in anyone's flat." }, { who: "c", t: "‘And what happens now?’" }, { who: "you", t: "‘Now you go home, and you keep your eyes open.’" }], end: "signed" },
     },
   };
   let fin = false;

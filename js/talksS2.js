@@ -223,7 +223,7 @@ export const TALKSS2 = {
         lines: [
           { who: "nar", t: "Your Volunteers have left you a note on the bench. It is written on the back of a Kaffee-Mix label, in Herr Mundt's capitals." },
           { who: "nar", t: "‘ALL REPORTS ARE SUSPENDED UNTIL FURTHER NOTICE.’" },
-          { who: "grab", t: "We have been watching this square for you for sixteen years, and nobody ever paid us. We are pensioners, not mercenaries." },
+          { who: "grab", t: "We have been watching this square for you for fifteen years, and nobody ever paid us. We are pensioners, not mercenaries." },
           { who: "mundt", t: "We don't want any money. We want one packet of real coffee. You can leave it under the bench on Sunday." },
         ],
         clock: 12, silent: "mix",

@@ -26,7 +26,7 @@ const BOOKS = {
     : S.ch >= 4 ? "The bookshop is still here. Half the window is now West German paperbacks, and the other half is the old stock at a quarter of the price. The quarter-price half is busier."
     : pick(["The shop is long and quiet, and the assistants know their customers by what they ask for. Whoever asks for a book that has not come in is told, very politely, to try again in a year.", "There is a queue at the counter for a book that has not arrived yet. The people in it are talking about the book as if they had read it."]),
   ch: [
-    { t: "Buy something for home", d: "Family +3.", e: { fam: 3 }, r: () => `You buy a book of fairy tales with coloured plates and carry it home under your coat, as if it were something else. ${fam() === "your mother" ? "Your mother" : "Katrin"} turns the pages and says that the pictures are nicer than the stories. That is true of most books.` },
+    { t: "Buy something for home", d: "Family +3.", e: { fam: 3 }, r: () => `You buy a book of fairy tales with coloured plates and carry it home wrapped in newspaper, like everybody else in the queue. ${fam() === "your mother" ? "Your mother" : "Katrin"} turns the pages and says that the pictures are nicer than the stories. That is true of most books.` },
     { t: "Watch who asks for what", d: "A bookshop is a card index with prices.", go: talk("books") },
   ],
 };
@@ -42,19 +42,19 @@ const CAFE = (name) => ({
 });
 const FOUNTAIN = {
   label: "The fountain", title: "Strausberger Platz",
-  text: () => "In the middle of the square a wide fountain throws its water into a bowl of coloured tiles. The two towers stand on either side of it like the gateposts of a city that has not been built yet.",
+  text: () => "In the middle of the square a wide ring of copper holds a fountain, and its jet rises higher than the lamp posts. The two towers stand on either side of it like the gateposts of a city that has not been built yet.",
   ch: [
-    { t: "Sit on the rim", d: "Conscience +2.", e: { c: 2 }, r: () => "The spray drifts over you when the wind turns. A boy runs round the bowl, faster and faster, until his grandmother calls him back by both of his names. You have nowhere to be for a quarter of an hour, and you sit there for twenty minutes." },
-    { t: "Look up at the windows", d: "Who lives in the towers.", e: { xp: 2, g: 1 }, r: () => "The flats in the towers went to people who were owed something: builders, prizewinners, men with long service. Behind one curtain a man stands quite still and looks down at the square, at you. Then he lets the curtain fall, and you write down which floor it was." },
+    { t: "Sit on the rim", d: "Conscience +2.", e: { c: 2 }, r: () => "The spray drifts over you when the wind turns. A boy runs round the basin, faster and faster, until his grandmother calls him back by both of his names. You have nowhere to be for a quarter of an hour, and you sit there for twenty minutes." },
+    { t: "Look up at the windows", d: "Who lives in the towers.", e: { xp: 2, g: 1 }, r: () => "The flats in the towers went to builders, prizewinners and men with long service. Behind one curtain a man stands quite still and looks down at you. Then he lets the curtain fall, and you write down which floor it was." },
   ],
 };
 const TILES = {
   label: "The timber roof", title: "The tiles",
-  text: () => y() >= 1992 ? "The tiles are still falling, but now there is an argument about who has to pay for the timber roof. Somebody has written ‘Who pays?’ on one of its posts."
-    : "The façade is covered with ceramic tiles, and some of them have come loose. Along the arcade a timber roof has been built over the pavement to catch them. People walk underneath it with their shoulders slightly raised, as if that would help.",
+  text: () => y() >= 1992 ? "The tiles are still falling, but now there is an argument about who has to pay for the shelter. Somebody has written ‘Who pays?’ on one of its posts."
+    : "The façade is covered with ceramic tiles, and some of them have come loose. Along the arcade a shelter has been built over the pavement to catch them. People walk underneath it with their shoulders slightly raised, as if that would help.",
   ch: [
     { t: "Pick up a tile", d: "There is one at your feet.", e: { c: 2 }, r: () => "It is cream-coloured and heavier than it looks, and on the back there is a little grey mortar and a stamp you can't read. You put it in your pocket. At home you put it on the windowsill, and nobody asks you about it, which is how you know that everybody has one." },
-    { t: "Note the state of the building", d: "Somebody ought to report it.", e: { g: 1, xp: 2 }, r: () => "You write it down: the arcade, the net, the bare patches, the date. Then you realise that the report will go to the people who already know, and that they have built a roof. It is the most honest thing in the street." },
+    { t: "Note the state of the building", d: "Somebody ought to report it.", e: { g: 1, xp: 2 }, r: () => "You write it down: the arcade, the shelter, the bare patches, the date. Then you realise that the report will go to the people who already know, and that they have built a shelter. It is the most honest thing in the street." },
   ],
 };
 const STATUE = {
@@ -90,7 +90,7 @@ const GATE = {
   text: () => S.ch === 1 ? "The street goes up towards the bridge and then stops at a barrier, a hut and two soldiers. Beyond them is the bridge, and beyond the bridge is Wedding, which belongs to the French. The soldiers look at you, and you stop where they want you to stop."
     : "Lamps on tall masts, low huts, a striped barrier, a fence in front of all of it. A car comes from the other side, stops, and is looked at for a long time. Then the barrier goes up for it, and down again behind it, and the bridge is empty.",
   ch: [
-    { t: "Watch the cars come through", d: "Who comes, and who meets them.", e: { xp: 3, g: 1 }, r: () => `Three cars in an hour. The second one has Western plates and stops round the corner, and an elderly woman gets in with a cake tin. You write down the number. Then you look at the cake tin for a while, because it is the only thing in your notebook today that has been baked.` },
+    { t: "Watch the cars come through", d: "Who comes, and who meets them.", e: { xp: 3, g: 1 }, r: () => `Three cars in an hour. The second one stops round the corner, and an elderly woman waits beside it with a cake tin. You write down the number. Then you look at the cake tin for a while, because it is the only thing in your notebook today that has been baked.` },
     { t: "Show your card and ask to look", d: "Conscience −1.", e: { g: 1, c: -1 }, r: () => "The lieutenant looks at your card for a long time and then lets you stand inside the hut for five minutes. You see the forms, the stamps, a kettle, and a list of names on the wall. He turns the list round before you can read it. ‘You understand,’ he says, and you do." },
   ],
 };
@@ -98,8 +98,8 @@ const BELOW = {
   label: "The trains below", title: "The station nobody uses",
   text: () => "From the street you can see down into the railway cutting. There is a platform down there, with a roof and a staircase, and the trains from the West go through without stopping. Two border soldiers stand on the empty platform, as if they were waiting for a train that is not allowed to stop.",
   ch: [
-    { t: "Watch the next train", d: "Conscience +2.", e: { c: 2 }, r: () => "It comes slowly, because the line curves, and for a moment you can see the passengers. A man is reading a newspaper. A girl looks out of the window at the empty platform, and at the soldiers, and at you on the bridge above them. Then she is in the other half of the city again." },
-    { t: "Note how often they run", d: "A timetable is information.", e: { xp: 2, g: 1 }, r: () => "Every few minutes, in both directions, and the soldiers on the platform never look up at the passengers. You write down the times. They match the timetable on sale in West Berlin, so you have just spent an hour copying what anyone can buy." },
+    { t: "Watch the next train", d: "Conscience +2.", e: { c: 2 }, r: () => "It comes slowly, because the line curves, and for a moment you can see the passengers. A man is reading a newspaper. A girl looks out of the window at the empty platform, and at the soldiers, and at you on the bridge above them. Then the train is gone, and she is back in her own half of the city." },
+    { t: "Note how often they run", d: "A timetable is information.", e: { xp: 2, g: 1 }, r: () => "Every ten minutes or so, in both directions, and the soldiers on the platform never look up at the passengers. You write down the times. They match the timetable on sale in West Berlin, so you have just spent an hour copying what anyone can buy." },
   ],
 };
 const TOWER = {
@@ -108,7 +108,7 @@ const TOWER = {
     : "The tower stands at the corner of the strip. You can't see the man in it, but you know that he can see you, and that he is noting down a person in a grey coat who is looking at the tower.",
   ch: [
     { t: "Look back at it", d: "Conscience +1.", e: { c: 1 }, r: () => y() >= 1992 ? "You go up to the door and put your hand on it. It is just concrete, cold and a little damp. A boy on a bicycle asks if you were in there. You tell him no, quite truthfully." : "You look up at it for a whole minute. Then you notice that you have straightened your coat, and you go home." },
-    { t: "Walk along the strip", d: "As close as you can.", e: { xp: 2 }, r: () => y() >= 1992 ? "You walk the strip from the bridge to the next street. There are rabbits. There are sand and weeds and the holes where the lamp posts stood. An old man is walking his dog where the dog run used to be, and the dog doesn't know the difference." : "After a hundred metres a man in plain clothes falls into step beside you and asks where you are going. You show him your card. He apologises, and then he walks the hundred metres back beside you anyway." },
+    { t: "Walk along the strip", d: "As close as you can.", e: { xp: 2 }, r: () => y() >= 1992 ? "You walk the strip from the bridge to the next street. You pass rabbits, sand, weeds and the holes where the lamp posts stood. An old man is walking his dog where the dog run used to be, and the dog doesn't know the difference." : "After a hundred metres a man in plain clothes falls into step beside you and asks where you are going. You show him your card. He apologises, and then he walks the hundred metres back beside you anyway." },
   ],
 };
 const CORNER = {
@@ -132,7 +132,7 @@ const STATION92 = {
   text: () => "The trains stop here again. The staircase from the bridge has been opened and swept, and on the platform there are people who have never stood there before, with ordinary shopping bags.",
   ch: [
     { t: "Go down to the platform", d: "Conscience +3.", e: { c: 3 }, r: () => "You stand on the platform where the soldiers walked. A train comes in, stops, and opens its doors, and you get on it for one stop just to see what that is like, and then you take the next one back." },
-    { t: "Talk to the man in the ticket office", d: "He has been here a while.", e: { c: 1 }, r: () => "He tells you that the station opened again two days before Christmas 1990, and that on the first morning people came only to stand on the platform and look at it. Some of them, he says, are still coming." },
+    { t: "Talk to the man in the ticket office", d: "He has been here a while.", e: { c: 1 }, r: () => "He tells you that the station opened again on the twenty-second of December 1990, and that on the first morning people came only to stand on the platform and look at it. Some of them, he says, are still coming." },
   ],
 };
 
@@ -147,7 +147,7 @@ const STRIP = {
 // ---------- X4e: Pankow ----------
 const RING = {
   label: "The villas", title: "The Majakowskiring",
-  text: () => S.ch === 1 ? "An oval street of villas in big gardens, with a barrier and a guard hut at the entrance. Until 1960 the men who run the country lived here, and the West still calls the whole government ‘Pankow’ because of it. Most of them have moved out to a new estate in the woods, but the barrier has stayed."
+  text: () => S.ch === 1 ? "An oval street of villas in big gardens, with a barrier and a guard hut at the entrance. Until 1960 the men who run the country lived here, and the West still calls the whole government ‘Pankow’ because of it. Most have since moved to a new estate in the woods, but the barrier has stayed."
     : S.ch === 2 ? "The villas are still here, behind their fences. Some of them are guest houses of the government now, and one is the residence of an ambassador, with his car outside. The gardens are tidier than any garden in your district, and nobody is ever in them."
     : S.ch === 3 ? "Villas behind fences, embassy plates on the cars, and a quiet that is maintained by somebody. The people from the flats round the corner walk their dogs here because it is the only street where the dogs are not allowed to bark."
     : "The fences are still there, but the gates are open. On two of the villas there are handwritten notices from people who say the house belonged to their grandparents. On a third there is a notice from the people who live in it now, saying that it doesn't.",
@@ -160,13 +160,13 @@ const CASTLE = {
   label: "Schloss Schönhausen", title: "The palace in the park",
   text: () => S.ch === 1 ? "Behind the railings, at the end of a gravel drive, stands a small baroque palace, white and quiet. The first President lived and worked here until he died in 1960. Now the Council of State meets here, and two Volkspolizisten stand at the gate as if they were part of the railings."
     : S.ch <= 3 ? "Behind the railings is the palace where the government puts its guests: presidents, prime ministers, men from countries you have to look up. There is a flag on the pole and two black cars on the drive. The policemen at the gate look at you without moving their heads."
-    : "The palace stands empty. In the winter of 1989–90 the Round Table met in a building in the park, and in June 1990 the foreign ministers sat here to settle what Germany was going to be. Now the gate is open, and there is nobody to tell you where you may not go.",
+    : "The palace stands empty. In early 1990 the Round Table sat here, and in June 1990 the foreign ministers met here to settle what Germany was going to be. Now the gate is open, and there is nobody to tell you where you may not go.",
   ch: () => S.ch <= 3 ? [
     { t: "Look through the railings", d: "Conscience +1.", e: { c: 1 }, r: () => S.ch === 1 ? "A man in a grey suit comes out onto the steps, looks at the sky, and goes back in. That is all. You have seen a member of the Council of State checking the weather, and you can't tell anyone." : "A car comes up the drive and a man with a moustache gets out, and a woman with flowers walks towards him and then stops, because somebody has told her to wait. You watch the whole thing from the railings, like a child at a wedding." },
     { t: "Show your card to the guards", d: "Favour +1, Conscience −1.", e: { g: 1, c: -1, xp: 2 }, r: () => "The older policeman reads your card twice and then tells you, very politely, that your card is valid everywhere except here. He says it as if he had said it before, to people with better cards than yours." },
   ] : [
     { t: "Walk up the drive", d: "Conscience +3.", e: { c: 3 }, r: () => "The gravel is loud under your feet. The windows are shuttered, and there is a notice about opening hours that nobody has decided yet. You stand on the steps where the guests used to be photographed, and nobody photographs you." },
-    { t: "Ask the gardener about the Round Table", d: "He was here.", e: { c: 2 }, r: () => "He tells you that they sat in the building at the back, not in the palace, and that they argued until late every time. ‘Every one of them thought he was the one making history,’ he says. ‘Most of them were right, for about a week.’" },
+    { t: "Ask the gardener about the Round Table", d: "He was here.", e: { c: 2 }, r: () => "He tells you that they argued until late every time, and that the kitchen ran out of coffee twice. ‘Every one of them thought he was the one making history,’ he says. ‘Most of them were right, for about a week.’" },
   ],
 };
 const PANKE = {
@@ -208,7 +208,7 @@ const KIOSK = {
 const GRAVES = {
   label: "The Jewish cemetery", title: "Behind the yellow gate",
   text: () => S.ch >= 4 ? "The gate is open, and there is a man at a table who hands out skullcaps to visitors who have not brought their own. Inside, the paths have been cleared a little further than last year, and a few gravestones have been set upright again."
-    : "Behind a long brick wall lies the biggest Jewish cemetery in Europe. Most of it has become a forest, with ivy over the gravestones and trees growing out of the family plots. The community that looks after it is small and old, and it can only keep a few of the paths open.",
+    : "Behind a long brick wall lies one of the largest Jewish cemeteries in Europe. Most of it has become a forest, with ivy over the gravestones and trees growing out of the family plots. The community that looks after it is small and old, and it can only keep a few of the paths open.",
   ch: [
     { t: "Go in and walk for a while", d: "Conscience +3.", e: { c: 3 }, r: () => "You walk along a path until the noise of the tram is gone. The names on the stones are the names of the people who lived in your district before the war: the same streets, the same trades, the same years of birth as your grandparents. You stay longer than you meant to, and you don't write anything down." },
     { t: "Note who goes in", d: () => S.ch >= 4 ? "Nobody asks you to any more." : "Favour +1, Conscience −2.", e: () => S.ch >= 4 ? { c: -1 } : { g: 1, c: -2, xp: 2 }, r: () => S.ch >= 4 ? "You stand by the gate with your notebook for ten minutes before you realise what you are doing. Then you put the notebook away, and the man at the table looks at you as if he had seen people like you before." : "An old man with a watering can, two students with a camera, a woman from the West with flowers. You write them down. It is the easiest list you have ever made, and it is the only one you would like to tear up straight away." },

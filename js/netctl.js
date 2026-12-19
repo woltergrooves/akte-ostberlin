@@ -141,7 +141,7 @@ function switchOffModal(im, after) {
     m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { sfx.click(); why = b.dataset.w; m.querySelectorAll("[data-w]").forEach(x => x.classList.toggle("on", x === b)); });
     m.querySelector("#nx").onclick = () => {
       const out = switchOff(im, why); closeModal(); refresh(); rerender();
-      modal(`<div class="kicker">Abschlussbericht</div><h1>${esc(lab(im))} · closed</h1><div class="result">${esc(im.name)} Cooperation ended. The file is closed.${out.lines.length ? "\n\n" + esc(out.lines.join("\n\n")) : ""} ${chips(out.e)}</div><button class="next" id="nx">File it</button>`, m2 => { m2.querySelector("#nx").onclick = () => { closeModal(); after && after(); }; });
+      modal(`<div class="kicker">Abschlussbericht</div><h1>${esc(lab(im))} · closed</h1><div class="result">Cooperation with ${esc(im.name)} has ended. The file is closed.${out.lines.length ? "\n\n" + esc(out.lines.join("\n\n")) : ""} ${chips(out.e)}</div><button class="next" id="nx">File it</button>`, m2 => { m2.querySelector("#nx").onclick = () => { closeModal(); after && after(); }; });
     };
   }, { lock: true });
 }
@@ -154,7 +154,7 @@ function handOver(im) {
   S.people.filter(q => q !== im && free(q) && !q.family && q.home === im.home).forEach(q => { q.dis = Math.min(95, (q.dis || 0) + 6); q.fear = Math.min(100, (q.fear || 0) + 10); });
   addLog(im, `Handed over to Hauptabteilung II as ${kind()} „${code}“ with contacts to the other side`);
   svc("im", `${kind()} „${code}“ (${im.name}) handed over to Hauptabteilung II.`);
-  S.fates[im.id] = S.fates[im.id] || (turn().y < 1963 ? "Arrested. Sentenced. Exchanged years later." : "Arrested in the spring. Sentenced, then bought free by Bonn.") + " Never found out which meeting had been the last one.";
+  S.fates[im.id] = S.fates[im.id] || (turn().y < 1963 ? "Arrested, sentenced, and exchanged years later." : "Arrested in the spring and sentenced, then bought free by Bonn.") + " Never found out which meeting had been the last one.";
   const e = { g: 3, c: -6 }; applyE(e);
   return { e };
 }
@@ -250,7 +250,7 @@ function checkModal(im, after) {
   const os = checkers(im);
   modal(`<div class="kicker">Überprüfung · ${esc(lab(im))}</div><h1>Check the source</h1>
     <div class="report">Lay ${esc(im.fn)}'s reports next to something ${esc(pron(im))} cannot see. The answer comes in a few days. It may not flatter you either: your Treffberichte are in the same file.</div>
-    <div class="acts">${os.slice(0, 4).map(o => `<button class="act" data-by="${o.id}"><b>Set ${kind()} „${esc(o.code)}“ on ${esc(im.fn)}</b><span>Free. Only as good as „${esc(o.code)}“. Their risk +3.</span></button>`).join("")}
+    <div class="acts">${os.slice(0, 4).map(o => `<button class="act" data-by="${o.id}"><b>Set ${kind()} „${esc(o.code)}“ on ${esc(im.fn)}</b><span>Costs nothing, but is only as good as „${esc(o.code)}“. Their risk rises by 3.</span></button>`).join("")}
     <button class="act" data-by="viii"${(S.mk || 0) < 1 ? " disabled" : ""}><b>Observation · Bezirk, Abteilung VIII</b><span>1 MP. Requested through the Bezirksverwaltung. Two pages, no adjectives. Also reads your reports.</span></button></div>
     <button class="next ghost" id="nx">Not now</button>`, m => {
     m.querySelectorAll("[data-by]").forEach(b => b.onclick = () => { if (b.disabled) return; sfx.click(); if (checkStart(im, b.dataset.by)) toast(`Überprüfung under way: ${kind()} „${esc(im.code)}“.`); closeModal(); after && after(); });

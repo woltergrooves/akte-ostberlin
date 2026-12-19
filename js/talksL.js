@@ -17,7 +17,7 @@ export const TALKSL = {
     start: "in",
     nodes: {
       in: { lines: [
-        { who: "nar", t: "You are on the third floor of your own house. The flat isn't locked. Inside a lamp is burning, and the table has been laid, but there is nobody there except {A}." },
+        { who: "nar", t: "You are on the third floor of your own house, and the door of one flat stands open. A lamp is burning and the table is laid, but only {A} is there." },
         { who: "a", t: "I'm only here to water the plants." },
         { who: "nar", t: "You look round the room. There is one plant, and it is a cactus." },
       ], clock: 12, silent: "quiet", opts: [
@@ -26,7 +26,7 @@ export const TALKSL = {
       ] },
       quiet: { lines: [
         { who: "nar", t: "You say nothing. You look at the cactus, and {F} looks at the cactus too." },
-        { who: "a", t: "It doesn't need very much water, to be honest." },
+        { who: "a", t: "It doesn't need much water, really." },
       ], go: "who" },
       who: { lines: [
         { who: "a", t: "They belong to the Lehnerts. They've gone to visit an aunt of theirs in Wedding." },
@@ -116,7 +116,7 @@ export const TALKSL = {
         { who: "a", t: "They ask me how my garden is doing, so I bring them radishes. I buy those at the greengrocer's." },
         { who: "you", t: "Do you believe in God, then?" },
         { who: "a", t: "No, I don't. I come for the second page of this piece. You'll hear why in a moment." },
-        { who: "nar", t: "Then they reach the second page, and you understand why a person would go out and buy all those radishes." },
+        { who: "nar", t: "Then they reach the second page, and the whole cellar goes quiet. You understand why a man would buy a sackful of radishes for it." },
       ], opts: [
         { v: "melden", t: "Tell the Party branch.", end: "rep" },
         { v: "drohen", t: "Ask after the allotment.", say: "How are the radishes on your allotment this year?", end: "hold" },
@@ -131,15 +131,15 @@ export const TALKSL = {
     ends: {
       rep: { e: { g: 3, c: -4, bu: -5, xp: 3 }, r: "You report regular meetings, staggered arrivals and shared fuel. The housing administration finds a bath that is on no plan, and it shuts off the water. The bath stays where it is. Zabel keeps his potatoes in it." },
       take: { e: { c: 2, bu: 5, fam: 1, d: 1, xp: 3 }, r: "You bring your own soap and two briquettes. The water is hot and very nearly clean. On the way down you pass six people on the stairs. They look at your wet hair, and for once they nod to you." },
-      form: { e: { g: 2, c: -1, bu: -3, xp: 3 }, r: "They become a registered bathing community, with a statute, a treasurer and a stamp. The inspector likes everything except the boiler, so approval takes eight months. Until then nobody in the house is breaking the law, and nobody is clean." },
+      form: { e: { g: 2, c: -1, bu: -3, xp: 3 }, r: "They become a registered bathing community, with a statute, a treasurer and a stamp. The inspector objects only to the boiler, so approval takes eight months. Until then nobody is breaking the law, and nobody is clean." },
     },
     start: "in",
     nodes: {
       in: { lines: [
         { who: "nar", t: "You are on the third-floor landing of Lychener Straße 40. People from other houses come up one by one, twenty minutes apart, and each of them has a bag." },
-        { who: "nar", t: "When they leave again, they have red ears." },
+        { who: "nar", t: "An hour later they come out again with pink faces and damp hair." },
         { who: "a", t: "I'm only waiting here for a friend." },
-        { who: "nar", t: "Then a door opens. A man with wet hair walks past both of you and doesn't say good evening to anybody." },
+        { who: "nar", t: "Then a door opens. A man with wet hair walks past both of you without saying good evening to anybody." },
       ], opts: [
         { t: "Look in the bag.", go: "bag" },
         { v: "nachfragen", t: "Ask the group's name.", say: "Does this group of yours have a name?", go: "name" },
@@ -170,7 +170,7 @@ export const TALKSL = {
     cast: two,
     ends: {
       tell: { e: { c: 3, bu: 3, xp: 3 }, r: "You speak to the sugar bowl, but loudly enough for two tables. ‘It's a funny thing,’ you say. ‘There's a warm flat, and there is never anybody in it.’ Neither of them turns round. But on Thursday only one of them comes to the café, and on Friday it is the other one." },
-      word: { e: { g: -2, c: -1, bu: 1, xp: 3 }, r: "It takes one telephone call from your office. Three weeks later {B} has a room and a kitchen in Lichtenberg. They had been promised to a nurse with a little boy. She is told that there has been a delay." },
+      word: { e: { g: -2, c: -1, bu: 1, xp: 3 }, r: "It takes one telephone call from your office. Three weeks later {B} has a room and a kitchen in Lichtenberg, which had been promised to a nurse with a little boy. She is told that there has been a delay." },
       none: { e: { c: 1, xp: 4 }, r: "You write that there was ‘no suspicious contact’, and then you change it to ‘no contact’. You finish your coffee. It is warm in here and there is music, and in their flat the stove is burning for nobody." },
     },
     start: "in",
@@ -230,7 +230,7 @@ export const TALKSL = {
       why: { lines: [
         { who: "a", t: "I applied to leave the country in January. In February they told me that my job had been reorganised." },
         { who: "a", t: "I was the only part of it that they reorganised." },
-        { who: "a", t: "My neighbours can set their clocks by me, because I leave at ten to seven. I don't want them to know, so I still leave at ten to seven." },
+        { who: "a", t: "My neighbours set their clocks by me, because I leave at ten to seven. They mustn't find out that I've lost my job, so I still leave at ten to seven." },
         { who: "a", t: "If I don't have a job, the police can charge me. I ask for work everywhere, and they all tell me that there isn't any." },
         { who: "nar", t: "You know how this is done to a person, and you know who thinks of it. It came out of your own building." },
       ], opts: [
@@ -245,7 +245,7 @@ export const TALKSL = {
   watch88: {
     cast: one,
     ends: {
-      dict: { e: { d: -5, c: -2, fu: -2, xp: 4 }, r: "You dictate until ten o'clock: you go to bed early, you read Neues Deutschland, and you had one argument about coal. {F} has a neat handwriting. It is the best report that anybody has ever written about you, and you can judge that." },
+      dict: { e: { d: -5, c: -2, fu: -2, xp: 4 }, r: "You dictate until ten o'clock: you go to bed early, you read Neues Deutschland, and you argued once about coal. {F} has neat handwriting. It is the best report anybody has ever written about you, and you are qualified to judge." },
       light: { e: { c: 4, d: 3, xp: 3 }, r: "You go upstairs and leave the lamp on, so that {he} doesn't have to spoil {his} eyes. At eleven you switch it off and raise your hand at the window. You see {him} look at {his} watch and write that down too." },
       take: { e: { d: 5, c: -2, xp: 3 }, r: "It is only a thin book. On Monday somebody else is sitting on the wall with a new one. On page one it says: the first book was taken away by the subject." },
     },

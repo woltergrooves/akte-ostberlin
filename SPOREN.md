@@ -26,7 +26,14 @@
 
 ## Spoor B · Verhaal
 - Status (18 dec): **6c redactie, deel 1 (epiloog) LIVE** (19 dec, `main` b8d2dce): redacteur + historicus over `talks92.js`, 47 regels vervangen, 3 geschrapt; Behörde → officier van justitie bij Fuchs; zwarte balken, formulier en Kessler = Hauptmann in 1962 rechtgezet. Test `b1.mjs` CH=4 alle drie paden: geen fouten.
-- Volgende fase: **6c redactie, de rest in één keer**: Akte I (`talks.js`, `talks1.js`, `talksS1.js`, `schere*`, `lamp61`/`cross62`), Akte II, Akte III + D2d (`net.js`, `vorlauf.js`, `netctl.js`), plus de teksten van X4e (tram, Pankow, Weißensee in `triplife.js`). Daarna D3 ronde 2. Werkwijze: `node tools/lines.mjs out <bestand>` → agents `ak-redacteur` + `ak-historicus` parallel, vervangregels in `<nr> <t|say|r> tekst`-formaat → `lines.mjs in` → `b1.mjs` alle paden.
+- **6c redactie, deel 2: de rest** (19 dec, branch `B-6c2`, wacht op akkoord Sam): redacteur + historicus (sonnet) over heel Akte I, II en III (`talks.js`, `talks1.js`, `talksS1.js`, `talks2.js`, `talksS2.js`, `talks3.js`, `talksS3.js`), de vaste IM's en losse eindjes (`talksX2.js`, `talksL.js`), het netwerk (`net.js`, `vorlauf.js`, `netctl.js`) en de X4e-teksten (`triplife.js`). ±75 regels vervangen, niets aan knopen, vlaggen of eindes.
+  - Feiten rechtgezet: geen „socialist family“ op de bruiloft van 1962 (Familiengesetzbuch 1965/66); de Volunteers waken in 1977 vijftien jaar; fontein Strausberger Platz = koperen ring (Kühn, 1966); geen Westkenteken bij Bornholmer Straße in Akte I; Ronde Tafel in Schloss Niederschönhausen; station Bornholmer Straße heropend 22-12-1990; „een van de grootste“ joodse begraafplaatsen; „shelter“ i.p.v. houten dak aan de arcade.
+  - Redactie: Duits-als-Engels weg („I put a mark on you“ → „I bet on you“), vage zinnen concreet, lange resultaatteksten ingekort, Volunteers bij naam genoemd, Katrin typt (niet „marks for handwriting“), Kaffee-Mix (cichorei, rogge, suikerbiet).
+  - Doorslag „Fenster“ (`liebig88`): 23.20 staat nu als „Earlier, at 23.20“ (stond ná 00.40 in de tijdsvolgorde).
+  - Bewust niet overgenomen: Kesslers „my sister“ in `talks2` (veranderde betekenis), „I kept it“ in `door89` (Kessler blijft dubbelzinnig).
+  - Bronnen: `BRONNEN.md` → *6c redactie, deel 2*.
+  - Test: `b1.mjs` Akte I, II, III (hoofd- en zijmissies, alle drie paden), `cast.mjs` 0/1/2, `net.mjs`, `vl.mjs`, `ctl.mjs`, `loose.mjs`, `trip.mjs` (ALL), `tram.mjs`: geen fouten.
+- Volgende fase spoor B: **D3 ronde 2** (spanning in `report62`, `turbine76`, `door89`), daarna X5-opzet.
 
 ## Spoor C · Stad
 - Status: **6b X4e LIVE** (19 dec, `main` b8d2dce). Tram (halte in de wijk, tram stopt en wacht), S-Bahn via Schönhauser Allee, Pankow (Majakowskiring, Schloss Schönhausen van buiten, Panke), Weißensee (meer, Strandbad, kiosk, joodse begraafplaats). Details: `X4-W1-OPZET.md` → *Stand X4e*; bronnen `BRONNEN.md` → X4e. Nog geen redacteur-agent op de teksten.

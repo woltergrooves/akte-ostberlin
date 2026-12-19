@@ -23,7 +23,7 @@ export const TALKS = {
         opts: [
           { v: "nachfragen", t: "Where are you going?", say: "Where are you going at this hour, Thomas?", go: "where" },
           { t: "You packed your books.", say: "You've packed your books. You've packed all of them.", bond: { thomas: 1 }, go: "books" },
-          { v: "drohen", t: "One call and they pick you up.", say: "If I make one phone call, they'll pick you up at the corner.", e: { c: -3 }, bond: { thomas: -2 }, go: "threat" },
+          { v: "drohen", t: "Threaten to phone.", say: "If I make one phone call, they'll pick you up at the corner.", e: { c: -3 }, bond: { thomas: -2 }, go: "threat" },
         ],
       },
       quiet: {
@@ -89,7 +89,7 @@ export const TALKS = {
           { who: "thomas", t: "You were always good at being asleep when something happened.", tone: "whisper" },
           { who: "nar", t: "The door closes behind him. You hear him on the stairs, and then the stair light clicks on. Somebody downstairs has pressed the switch." },
           { who: "nar", t: "A door opens on the ground floor. It is Herr Pohl, your neighbour, in his slippers and his railwayman's jacket." },
-          { who: "pohl", t: "That is a heavy rucksack for midnight, young man. The last tram went at ten to twelve, and the 46 was late again. I like to know who is in the house after ten.",
+          { who: "pohl", t: "That is a heavy rucksack for midnight, young man. The 46 was late again, and I like to know who is in the house after ten.",
             note: { k: "n61pohlstairs", txt: "Sept 1961, midnight: Pohl opened his door when Thomas went down with the rucksack. ‘I like to know who is in the house after ten.’" } },
           { who: "pohl", t: "Genosse, up there! Is this gentleman a visitor of yours? I only ask because I keep a note of who comes and goes.", tone: "calm" },
           { who: "nar", t: "On the stairs Thomas has stopped. He doesn't turn round, but he is waiting for your answer. The stair light goes off after three minutes." },
@@ -143,11 +143,11 @@ export const TALKS = {
           { who: "nar", t: "A man in a work jacket is standing under the lamp. He has smoked his cigarette right down to his fingers." },
           { who: "gerd", t: "I'm Gerd Mahlow. I'm a friend of your brother's.", note: { k: "n61mahlow", txt: "Gerd Mahlow, electrician, about 23. Under the lamp outside No. 12, the night Thomas came." } },
           { who: "gerd", t: "Thomas said you would do one of two things. You'd come with us, or you'd ring your office." },
-          { who: "gerd", t: "I put a mark on you coming with us." },
+          { who: "gerd", t: "I bet on you coming with us." },
         ],
         clock: 9, silent: "quiet",
         opts: [
-          { v: "nachfragen", t: "A mark on what?", say: "What do you mean, you put a mark on it?", go: "bet" },
+          { v: "nachfragen", t: "A bet on what?", say: "What do you mean, you bet on me coming with you?", go: "bet" },
           { t: "Take a cigarette", end: "take" },
           { t: "‘I don't smoke.’", say: "I don't smoke.", end: "no" },
         ],

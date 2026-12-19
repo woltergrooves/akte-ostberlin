@@ -14,7 +14,7 @@ export const TALKS2 = {
     ends: {
       lie:  { e: { g: 2, c: -4 }, r: "{N} writes your answer down word for word and says thank you. Nobody has ever thanked you for that version before." },
       file: { e: { g: 4, c: -6 }, flag: "kidFiled76", r: "You open a card on {N} and file it in your cupboard under the code name „Frage“. {N} will never know that it exists. That is what cards are for." },
-      meet: { e: { c: 3, d: 6 }, flag: "kidMeet76", r: "‘Thursday, at Kollwitzplatz, by the sandpit,’ you say. {N} looks at you as if you had spoken Russian, and then nods." },
+      meet: { e: { c: 3, d: 6 }, flag: "kidMeet76", r: "‘Thursday, at Kollwitzplatz, by the sandpit,’ you say. {N} looks at you as if you had said something improper, and then nods." },
     },
     start: "open",
     nodes: {
@@ -331,7 +331,7 @@ export const TALKS2 = {
         lines: [
           { who: "nar", t: "It is 23 November. Kessler stops you on the stairs, with a folder under his arm and a hot Bockwurst in his hand." },
           { who: "kessler", t: "Did you see that songwriter, Biermann, singing in Cologne? Don't answer me. Half the district saw it, and it was on Western television." },
-          { who: "kessler", t: "Now Berlin has taken his citizenship away, so he can't come home. Our writers have protested in an open letter, and nobody in this building has slept since." },
+          { who: "kessler", t: "Berlin has taken his citizenship away while he was abroad, so he cannot come home. Our writers protested in an open letter, and nobody here has slept since." },
           { who: "kessler", t: "And now somebody in the turbine shop at Bergmann-Borsig is copying that letter and collecting signatures for it." },
           { who: "kessler", t: "Our IM in the factory has sent us the list. I want to know who all these people are by Friday, before lunch." },
         ], go: "list",
@@ -396,7 +396,7 @@ export const TALKS2 = {
     nodes: {
       table: {
         lines: [
-          { who: "nar", t: "Your brother lives on the fourth floor of Lychener Straße 40. On the stairs you passed {N}, who was just coming down from his flat." },
+          { who: "nar", t: "Your brother lives on the fourth floor of Lychener Straße 40. On the stairs you passed {N}, who was just coming down from Thomas's flat." },
           { who: "nar", t: "{N} wants to know how {D} died at number nine in 1962. Only you and Thomas were close enough that night to know." },
           { who: "nar", t: "Thomas is sitting at the kitchen table. He is drawing a turbine blade, accurate to a tenth of a millimetre." },
           { who: "thomas", t: "{N} was here just now, and told me that you had been ‘very correct’. I laughed at that. I shouldn't have.", if: S => !S.flags?.kidMeet76 },
@@ -437,7 +437,7 @@ export const TALKS2 = {
       back: {
         lines: [
           { who: "nar", t: "There is a knock at the door. It is {N} again, who has left a pair of gloves behind. Thomas points at the coat hooks in the hall." },
-          { who: "nar", t: "The hall is two metres from the kitchen, and the kitchen door has no glass in it. {N} takes a very long time to find the gloves." },
+          { who: "nar", t: "The kitchen door is thin and the hall is two metres away, so {N} can hear every word. {N} takes a very long time to find the gloves." },
           { who: "thomas", t: "Go on, say what you came to say. We have a guest, but I've never kept secrets from my guests.", tone: "calm" },
         ], go: "name",
       },
@@ -846,7 +846,7 @@ export const TALKS2 = {
     },
     ends: {
       carry: { e: { g: 1 }, flag: "fuchsSaw77", r: "The box goes to the archive with a number on it and no name. An hour later you find out who the young man at the door was. He is called Rüdiger Fuchs." },
-      keep:  { e: { c: 2, d: 8, g: -2 }, flag: "report62Kept", fx: S => { S.flags.fuchsSaw77 = true; }, r: "Now there is one page less in that box, and you can feel it in your coat like a second wallet. Later you find out that the young man at the door is called Rüdiger Fuchs." },
+      keep:  { e: { c: 2, d: 8, g: -2 }, flag: "report62Kept", fx: S => { S.flags.fuchsSaw77 = true; }, r: "Now there is one page missing from that box, and you can feel it in your coat like a second wallet. Later you find out that the young man at the door is called Rüdiger Fuchs." },
     },
     start: "box",
     nodes: {

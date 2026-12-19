@@ -278,3 +278,28 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - **Schloss Schönhausen**: 1949–60 zetel van president Pieck (†1960), daarna Staatsrat tot 1964, daarna gastenverblijf van de regering (Castro, Indira Gandhi, Brezjnev, Gorbatsjov okt. 1989). Zentraler Runder Tisch vanaf de vierde zitting tot 12-3-1990 in het casinogebouw in het park; 2+4-ronde 22-6-1990. 1991 Land Berlin, museum pas 2009 (https://de.wikipedia.org/wiki/Schloss_Schönhausen; https://www.bundesregierung.de/breg-de/schwerpunkte/deutsche-einheit/2-4-verhandlungen-in-ostberlin-476394).
 - **Weißensee**: Strandbad sinds 1912; Antonplatz sinds 1874 (https://www.berlin.de/ba-pankow/politik-und-verwaltung/aemter/strassen-und-gruenflaechenamt/gruenflaechen/ausstellung/artikel.1513051.php). Joodse begraafplaats aan de Herbert-Baum-Straße (sinds 31-5-1951), in de DDR grotendeels verwaarloosd, beheerd door de kleine Oost-Berlijnse gemeente (https://www.bpb.de/themen/zeit-kulturgeschichte/geteilte-geschichte/343115/der-juedische-friedhof-in-weissensee/). In het spel staat de poort ingekort aan het eind van de wandeling langs het meer.
 - **Niet bevestigd / spelvrijheid**: lijnen 1961–62; of het Städtchen na 1973 nog afgesloten was (daarom in Akte II/III geen uitspraak over de slagboom; wachthuisje alleen in Akte I); kleur van het slot; wie het park wanneer in mocht (spel: hek dicht tot 1989, open in 1992); fontein in het meer en Milchhäuschen (niet gebouwd); openingstijden Strandbad; de man met keppeltjes bij de poort in 1992 en andere kleine scènes zijn verzonnen.
+
+
+## 6c redactie, deel 2 (19 dec, spoor B): Akte I–III, vaste IM's, losse eindjes, netwerk, X4e
+- Redacteur + historicus (sonnet) over `talks.js`, `talks1.js`, `talksS1.js`, `talks2.js`, `talksS2.js`, `talks3.js`, `talksS3.js`, `talksX2.js`, `talksL.js`, `net.js`, `vorlauf.js`, `netctl.js`, `triplife.js` (+ `tram.js`, `pankow.js`, `weissensee.js`).
+- Rechtgezet: bruiloft 1962 zonder „socialist family“ (Familiengesetzbuch pas 1965/66); de Volunteers waken in 1977 vijftien jaar (sinds 1962); fontein Strausberger Platz = koperen ring van Fritz Kühn (1966), geen tegelkom; geen auto met Westkenteken bij Bornholmer Straße in Akte I (Passierscheine pas dec. 1963); Ronde Tafel vanaf jan. 1990 in Schloss Niederschönhausen; station Bornholmer Straße heropend 22-12-1990; Weißensee „een van de grootste“ joodse begraafplaatsen van Europa; geen gedocumenteerd houten dak langs de arcade (nu „shelter“).
+- Niet bevestigd, bewust gelaten: Raad van State in Schloss Schönhausen in Akte I (ambtszetel 1960–64 volgens eigen kennis); tramlijn 46 in Prenzlauer Berg; „district council“ voor uitstel van dienstplicht (eigenlijk het Wehrkreiskommando).
+- bpb Deutschland Chronik, 24. Januar 1962 (Wehrpflichtgesetz) – https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/131556/24-januar-1962/
+- DDR Museum, Hausbuch – https://www.ddr-museum.de/en/blog/archive/who-getting-and-out-house-house-book-german-democratic-republic
+- Chronik der Mauer, Günter Litfin – https://www.chronik-der-mauer.de/en/victims/180480/litfin-guenter
+- bpb Deutschlandarchiv, Zwangsräumungen nach dem Mauerbau 1961 – https://www.bpb.de/themen/deutschlandarchiv/53114/zu-den-zwangsraeumungen-in-berlin-nach-dem-mauerbau-1961/
+- Erbsen im Kaffee: Wie die DDR 1977 ihren Bürgern Kaffee-Mix unterjubelte – https://ostdeutscheallgemeine.com/article/erbsen-im-kaffee-wie-die-ddr-1977-ihren-buergern-kaffee-mix-unterjubelte-und-krachend-scheiterte-10548010
+- East German coffee crisis (Wikipedia) – https://en.wikipedia.org/wiki/East_German_coffee_crisis
+- DDR Museum: Coffee mix and coffee crisis – https://www.ddr-museum.de/en/blog/2017/coffee-mix-and-coffee-crisis
+- bpb: Das Konzert Wolf Biermanns am 13. November 1976 in Köln – https://www.bpb.de/mediathek/video/343374/das-konzert-wolf-biermanns-am-13-november-1976-in-koeln-drei-tage-vor-seiner-ausbuergerung-aus-der-ddr
+- Die Stasi im Jahr 1989: November – https://www.bundesarchiv.de/themen-entdecken/online-entdecken/storys/die-stasi-im-jahr-1989/november-1989/
+- 1989 East German local elections – https://en.wikipedia.org/wiki/1989_East_German_local_elections
+- Die Umweltbibliothek – Bundesarchiv – https://www.bundesarchiv.de/themen-entdecken/online-entdecken/themenbeitraege/die-umweltbibliothek/
+- Coffee mix and coffee crisis – DDR Museum – https://www.ddr-museum.de/en/blog/2017/coffee-mix-and-coffee-crisis
+- Berlin Bornholmer Straße station – https://en.wikipedia.org/wiki/Berlin_Bornholmer_Stra%C3%9Fe_station
+- Niederschönhausen (Schloss Schönhausen, Majakowskiring) – https://en.wikipedia.org/wiki/Niedersch%C3%B6nhausen
+- Meeting of the Central Round Table, 22 Jan 1990 (GHDI) – https://germanhistorydocs.org/en/a-new-germany-1990-2023/meeting-of-the-central-round-table-in-east-berlin-january-22-1990
+- 2+4-Verhandlungen in Ostberlin (Bundesregierung) – https://www.bundesregierung.de/breg-de/schwerpunkte/deutsche-einheit/2-4-verhandlungen-in-ostberlin-476394
+- Karl-Marx-Allee: die widersprüchlichste Straße Berlins (fontein 1966, Kino International 15-11-1963) – https://ostdeutscheallgemeine.com/article/karl-marx-allee-die-widerspruechlichste-strasse-berlins-10432796
+- Der jüdische Friedhof in Weißensee (bpb) – https://www.bpb.de/themen/zeit-kulturgeschichte/geteilte-geschichte/343115/der-juedische-friedhof-in-weissensee/
+- Karl-Marx-Allee (Stalin-standbeeld 1961, tegels/schuilgangen) – https://en.wikipedia.org/wiki/Karl-Marx-Allee

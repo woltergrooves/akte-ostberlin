@@ -208,7 +208,7 @@ function runTreff(tr, im) {
       open: { lines: [{ who: "nar", t: pl.nar }, ...(seen ? [{ who: "nar", t: seen }] : []), ...(worry ? [{ who: "im", t: worry }] : []), ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes for you. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: castGreet(im) ? `‘${castGreet(im)}’` : (g => typeof g === "function" ? g() : g)((GREET[im.need] || GREET.silence)[ix]) }], go: "rep" },
       rep: { lines: [rep ? { who: "im", t: rep.line } : { who: "im", t: "‘I've got nothing for you this time. People are careful at the moment, or they're careful around me.’" }, ...(im.doubleAgent ? [{ who: "nar", t: `${N} answers before you have even finished asking the question.` }] : [])], opts: opts.map(o => ({ t: o.t, v: o.v, go: o.go, e: o.e, fx: o.fx })) },
       r_pay: n(0, [{ who: "im", t: "‘Thank you. Thank you very much.’" }, { who: "nar", t: `${N} puts it away without looking at it. The thanks sound sincere.` }]),
-      r_promise: n(0, [{ who: "im", t: "‘You can really do that for us? Really?’" }, { who: "nar", t: "Now you will have to keep your word. Somebody in the housing section at the Rat des Stadtbezirks owes Kessler a favour. Kessler will want to know why." }]),
+      r_promise: n(0, [{ who: "im", t: "‘You can really do that for us? Really?’" }, { who: "nar", t: "Now you must keep your word. Somebody in the housing section at the Rat des Stadtbezirks owes Kessler a favour. Kessler will ask what the favour was spent on." }]),
       r_silence: n(0, [{ who: "im", t: "‘Where it is. Yes, I understand.’" }, { who: "nar", t: `${N} hears the threat in your promise as well. That is what it was there for.` }]),
       r_buck: n(0, [{ who: "im", t: "‘My children have never seen one of these in their lives.’" }, { who: "nar", t: `${N} puts it into the string bag, under the newspaper.` }]),
       r_press: n(0, [{ who: "you", t: "‘It would be a pity for your file, I mean. Files are long, and they outlive people.’" }, { who: "im", t: "‘I'll bring you more next time. I promise. Much more.’", tone: "shake" }]),
@@ -217,7 +217,7 @@ function runTreff(tr, im) {
       r_win: n(0, [{ who: "nar", t: `You talk about the children, a holiday on the Black Sea, and the Republic in twenty years. ${N} leaves smiling.` }]),
       r_win_no: n(0, [{ who: "nar", t: `${N} nods politely at the future. It is obvious that ${im.sex === "f" ? "she" : "he"} doesn't believe a word of it.` }]),
       r_check: n(0, [{ who: "nar", t: "You lay the reports next to what the bugs and the other sources say." }, ...chkLines]),
-      r_rec: n(0, [{ who: "nar", t: "The recorder in your bag hums quietly. The neighbours, the money, a cousin in the Party: it is all on tape now. The signed pledge in the safe should be leverage enough. Taping a source is Kessler's habit, not the Ministry's, and you have picked it up." }]),
+      r_rec: n(0, [{ who: "nar", t: "The recorder in your bag hums quietly. The neighbours, the money, a cousin in the Party: it is all on tape now. You already hold the signed pledge in the safe, so the tape is a second lock on the same door. Taping a source is Kessler's habit, not the Ministry's, and you have picked it up." }]),
       task: { lines: [{ who: "nar", t: `Before ${N} leaves, you decide who to watch next.` }], opts: [
         ...targets.map(q => ({ t: `Keep an eye on ${q.name}`, v: "melden", go: "bye", fx: () => { im.assign = q.id; noteAssign(im, q); } })),
         { t: "‘Keep your ears open.’", go: "bye" },

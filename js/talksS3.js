@@ -64,7 +64,7 @@ export const TALKSS3 = {
       look: {
         lines: [
           { who: "nar", t: "The stairs have been painted. From the ground floor to the third they are railway green, and from there to the top they are very, very white." },
-          { who: "nar", t: "On the top step stands an empty paint tin. It comes from West Germany. Nothing that is printed here ever looks as clean as that label." },
+          { who: "nar", t: "On the top step stands an empty paint tin from West Germany. Its label is cleaner than anything printed in the East." },
           { who: "krautz", t: "Herr Pohl's green paint ran out at the third floor. Then this tin was suddenly standing here, and nobody knows who brought it." },
           { who: "krautz", t: "The jury could come any day now, and the stairs have two colours. What are we going to call that?" },
         ],
@@ -95,7 +95,7 @@ export const TALKSS3 = {
       krautz: { n: "Frau Krautz", fig: "fig_vrouw", key: 0xe8d0a0 },
     },
     ends: {
-      hang: { e: { fam: 2, c: -1 }, r: "The Golden House Number is hung up over the front door. Within a week somebody has scratched the word ‘Stasi’ under it, very small. Frau Krautz polishes carefully round it." },
+      hang: { e: { fam: 2, c: -1 }, r: "The Golden House Number is hung over the front door. Within a week somebody has scratched ‘Stasi’ under it, very small. Frau Krautz polishes carefully round it." },
       back: { e: { c: 3, g: -2 }, r: "There is no form for giving back a Golden House Number, so the district has to invent one. Then they give it to number 14." },
       who:  { e: { d: 2 }, r: "‘Somebody suggested it to us,’ says the chairman. He won't say who it was, but for a moment he looks at the Hausbuch, where every visitor is written down." },
     },
@@ -119,7 +119,7 @@ export const TALKSS3 = {
       cry: {
         lines: [
           { who: "nar", t: "Nobody says anything. Frau Krautz is crying quietly onto her clipboard, because she is so happy." },
-          { who: "krautz", t: "The people at number 14 will die when they see this.", tone: "whisper" },
+          { who: "krautz", t: "The people at number 14 will go green with envy when they see this.", tone: "whisper" },
         ],
         opts: [
           { t: "Hang it up.", say: "You should hang it up, Frau Krautz.", end: "hang" },
@@ -151,7 +151,7 @@ export const TALKSS3 = {
       desk: {
         lines: [
           { who: "nar", t: "A report has come in from the passport control at Bornholmer Straße, and Kessler wants you to type it out. There are photographs clipped to it." },
-          { who: "kes", t: "On the night of the twenty-first a Cocker Spaniel fell off a viewing platform in West Berlin and landed on our side of the border." },
+          { who: "kes", t: "On the night of the twenty-first a cocker spaniel fell off a viewing platform in West Berlin and landed on our side of the border." },
           { who: "kes", t: "The border troops picked it up and called a vet. At 13.29 on the same day they gave it back to the West." },
           { who: "kes", t: "That crossing is in our district, so the paperwork is ours as well. I need a clean copy of the report by three o'clock." },
           { who: "kes", t: "You know that Berlin doesn't read anything after lunch. After three o'clock they don't even open the envelope." },
@@ -184,14 +184,14 @@ export const TALKSS3 = {
     ends: {
       note: { e: { g: 1 }, r: "You write one line about it, without any adjectives. The photographs go into an envelope. The file doesn't say what became of the dog." },
       obst: { e: { g: 3, c: -2 }, r: "Kessler likes the word ‘hinder’ and signs the report. The photographs had been taken in any case." },
-      omit: { e: { g: -1, c: 2 }, r: "Kessler sees that there is nothing about photographs in your report, and he says nothing about it either. The file on the dog is closed." },
+      omit: { e: { g: -1, c: 2 }, r: "Kessler sees that your report leaves out the policeman's request, and he does not mention it. The file on the dog is closed." },
     },
     start: "line",
     nodes: {
       line: {
         lines: [
           { who: "nar", t: "Kessler reads your report about the dog. He follows every line with his pencil." },
-          { who: "kes", t: "There is a problem with this line. The West Berlin policeman asks us not to take any photographs next time." },
+          { who: "kes", t: "There is one line here that I can't sign as it stands. The West Berlin policeman asks us not to take any photographs next time." },
           { who: "kes", t: "He says that he is only ‘a simple police officer’, and that he doesn't speak for the government of West Berlin." },
           { who: "kes", t: "And he said ‘next time’. So he thinks that there will be more dogs." },
           { who: "kes", t: "I'll sign whatever you write about it. But remember that other people are going to read it after me." },
@@ -230,7 +230,7 @@ export const TALKSS3 = {
     nodes: {
       jar: {
         lines: [
-          { who: "nar", t: "Your two Volunteers are on their old bench, and their third dachshund, Lotte III, is asleep under it. Frau Grabowski is holding up a jam jar." },
+          { who: "nar", t: "Frau Grabowski and Herr Mundt, your two old Volunteers, sit on their bench, and their dachshund Lotte III sleeps under it. Frau Grabowski holds up a jam jar." },
           { who: "nar", t: "There is a yellow duster in it. The lid has been closed with a rubber ring and sticking plaster, so that no air can get in." },
           { who: "grab", t: "This is the smell of the postman that we were watching in 1962. He sat on this bench, and we wiped it with a duster after him." },
           { who: "mundt", t: "Your office does the same thing now, for the tracker dogs. My nephew works there. They have a whole shelf of jars with dusters in them." },
@@ -322,7 +322,7 @@ export const TALKSS3 = {
     nodes: {
       back: {
         lines: [
-          { who: "nar", t: "A neighbour complained about noise in this hostel for Vietnamese workers. You let yourself into room 412, and you are standing by a sewing machine when Hoa comes home from the late shift." },
+          { who: "nar", t: "A neighbour complained about noise at this hostel for Vietnamese workers. You let yourself into room 412 and find a sewing machine." },
           { who: "hoa", t: "Are you from the hostel office? No, I don't think so. The people from the hostel office knock." },
           { who: "hoa", t: "For four years I've worked at the clothing factory, and I sew the same seam all day. In the evening I make trousers here." },
           { who: "hoa", t: "I've made two hundred pairs since the spring. Your neighbours buy them from me, because they can't get them in the shops." },
@@ -342,8 +342,8 @@ export const TALKSS3 = {
       },
       why: {
         lines: [
-          { who: "hoa", t: "My brother in Hanoi needs a bicycle, and I want to send him one. But the shops here tell us that they have none for us." },
-          { who: "hoa", t: "When I go home, I may take a crate with me, with five bicycles in it. My crate isn't full yet." },
+          { who: "hoa", t: "My family in Hanoi needs bicycles, and I want to send some home. But the shops here tell us that there are none for us." },
+          { who: "hoa", t: "When I go home, I may take one crate with me, and five bicycles fit in it. My crate isn't full yet." },
         ],
         opts: [
           { t: "Order a pair.", say: "Make me a pair as well. I'll pay a hundred marks in cash.", end: "customer" },
@@ -403,13 +403,13 @@ export const TALKSS3 = {
     },
     ends: {
       luck: { e: { fam: 1 }, r: "‘We'll be very discreet,’ says Frau Grabowski, and she puts on the veil that she wore in 1962. Everybody in the street looks at it." },
-      stay: { e: { c: 1 }, r: "‘You can watch it, with Lotte III,’ says Mundt, and he hands you the lead. So they go, and you stay behind in the square with a dachshund." },
+      stay: { e: { c: 1 }, r: "‘Then you watch the square with Lotte III,’ says Mundt, and he hands you the lead. They leave, and you stay behind with a dachshund." },
     },
     start: "bench",
     nodes: {
       bench: {
         lines: [
-          { who: "nar", t: "Your two Volunteers are on their bench, with a thermos flask and the stopwatch. Today they also have a string bag and two passports with visas for the West." },
+          { who: "nar", t: "Frau Grabowski and Herr Mundt sit on their bench with a thermos flask and the stopwatch. Today they also carry a string bag and passports with visas for the West." },
           { who: "grab", t: "Herr Mundt has a cousin in Spandau. He has invited us every year since 1964, and we have never gone." },
           { who: "mundt", t: "We couldn't go, because somebody had to watch the square." },
           { who: "grab", t: "It's only for one day. We'd like to see what we've been missing, and we'll write you a report about it." },
@@ -513,7 +513,7 @@ export const TALKSS3 = {
           { who: "ots", if: S => (tw(S).cast || {}).hide === "cast", t: "But your plaster cast is too clean. After a week nobody's cast is as clean as that. Please write that down." },
           { who: "ots", if: S => (tw(S).cast || {}).hide === "bag", t: "But you hid the camera in a string bag. I can see it through the string." },
           { who: "ots", if: S => (tw(S).cast || {}).hide === "can", t: "But you were carrying a watering can in September, in a square without any flowers." },
-          { who: "kes", t: "And then there is this. Somebody handed it in at the front desk at eleven o'clock. It's on lined paper, in two different handwritings." },
+          { who: "kes", t: "And then there is this report. Somebody handed it in at the front desk at eleven o'clock. It's on lined paper, in two different handwritings." },
           { who: "nar", t: "You read: ‘One (1) man aged forty to fifty was photographing a bench. His camera was hidden, but he did it clumsily.’ It comes from your own two Volunteers.", note: { k: "n83cast", txt: "Sept. 1983: two pensioners from the bench reported your test photograph within the hour." } },
         ],
         clock: 15, silent: "kes",

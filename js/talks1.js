@@ -9,7 +9,7 @@ export const TALKS1 = {
     ends: {
       rep:   { e: { g: 3, c: -6 }, flag: "thomasNamed61", r: "The man in the light coat writes it down and thanks you. Thomas is too far away to hear it. In your own report it says: ‘Student T., sympathetic to provocateurs.’ You leave out that he is your brother, because the form has no box for brothers." },
       home:  { e: { fam: 2, d: 1 }, r: "Thomas stops halfway to the door and stares at you. Then he goes, and he looks back twice. The suitcase reaches the pavement without him. The man in the light coat has heard the word ‘mother’, and he is smiling." },
-      stand: { e: { c: 4, d: 4 }, flag: "thomasCrowd61", r: "For one minute your brother leans against that front door like somebody who is waiting for a tram. They have to push him out of the way. By then the suitcase is on the pavement, and somebody on the Western side applauds. On the tram home neither of you says a word about it." },
+      stand: { e: { c: 4, d: 4 }, flag: "thomasCrowd61", r: "For one minute your brother leans against that front door like a man waiting for a tram. By the time they push him aside, the suitcase is on the pavement and somebody in the West is applauding. On the tram home neither of you says a word." },
     },
     start: "line",
     nodes: {
@@ -118,7 +118,7 @@ export const TALKS1 = {
       nameSilent: {
         lines: [
           { who: "kessler", t: "You're not answering. Then I'll go on assuming what I assumed. Please don't make me do it twice.", if: S => S.flags?.thomasNamed61 },
-          { who: "kessler", t: "You have nothing to add. Good. Nothing fits very nicely on two pages.", if: S => !S.flags?.thomasNamed61 },
+          { who: "kessler", t: "You have nothing to add. Good. A short report has no room for anybody's explanations.", if: S => !S.flags?.thomasNamed61 },
           { who: "nar", t: "He folds the page in such a way that the line about Student T. disappears into the crease.", if: S => S.flags?.thomasNamed61 },
         ], go: "key",
       },
@@ -322,7 +322,7 @@ export const TALKS1 = {
       },
       forty: {
         lines: [
-          { who: "thomas", t: "Forty is right. You were always quicker than me. So now you also know how often somebody would have to walk.",
+          { who: "thomas", t: "Forty is right. You were always quicker than me. So now you know how many trips one man would need.",
             note: { k: "n61trips", txt: "Thomas's sum, Oct 1961: forty sacks a cubic metre. You worked it out for him." } },
         ], go: "choice",
       },
@@ -556,7 +556,7 @@ export const TALKS1 = {
       after: {
         lines: [
           { who: "nar", t: "It is early February, and you and Katrin have just been married. The registry office has a rubber plant, a plaster bust and eleven chairs." },
-          { who: "nar", t: "The registrar read out the paragraph about the socialist family twice, because he lost his place." },
+          { who: "nar", t: "The registrar read out the official passage about building socialism together twice, because he lost his place." },
           { who: "katrin", t: "He also misspelled my mother's maiden name in the register. I've corrected it for him, and this time I did it in ink." },
           { who: "katrin", t: "I typed the guest list myself, with three carbon copies. One was for us, and one was for the registry office…",
             note: { k: "n62carbon", txt: "Wedding, Feb 1962: Katrin typed the guest list herself, with three carbons." } },
@@ -572,7 +572,7 @@ export const TALKS1 = {
           { who: "pohl", t: "I've brought you an alarm clock, a Ruhla. I thought it might help, because you were late on the eleventh, on the sixteenth, and again today." },
           { who: "nar", t: "He has wrapped it in last summer's railway timetable. The pages about the S-Bahn have been folded down at the corners.",
             note: { k: "n62clock", txt: "Wedding, Feb 1962: Pohl's present, an alarm clock, wrapped in a Reichsbahn timetable. He knew when you'd been late." } },
-          { who: "pohl", t: "Do keep the wrapping paper. A timetable never goes out of date. It's only the trains that do." },
+          { who: "pohl", t: "Do keep the wrapping paper. A timetable never goes out of date. It is only the trains that run late." },
         ], go: "gerd",
       },
       gerd: {
@@ -706,7 +706,7 @@ export const TALKS1 = {
       katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xd6f0ff },
     },
     ends: {
-      true:  { e: { c: 6, d: 10 }, flag: "timesTrue", r: "Thomas learns the times by heart, and then he eats the cigarette paper with your handwriting on it. ‘It's an old habit,’ he says, though in all the years you have known him he has never had that habit." },
+      true:  { e: { c: 6, d: 10 }, flag: "timesTrue", r: "Thomas learns the times by heart, and then he eats the cigarette paper with your handwriting on it. ‘An old habit,’ he says, although you have never seen him do it before." },
       none:  { e: { fam: -5, g: 2 }, flag: "timesNone", r: "‘Then you were never here tonight,’ Thomas says, although it is your own flat. He leaves the door open when he goes, and Katrin comes and shuts it." },
       false: { e: { g: 8, c: -12, fam: -6 }, flag: "timesFalse", r: "Thomas thanks you, and he really means it. The times on the paper are in your handwriting, and they are wrong. On the night he trusts them, Kessler's men will be waiting." },
     },
@@ -744,7 +744,7 @@ export const TALKS1 = {
           { who: "nar", t: "He puts a cigarette paper and a pencil on the table in front of you, not in front of himself." },
           { who: "thomas", t: "Write them down for me, in your own hand. A man doesn't write a lie that could put him in prison. That's how I'll know they're true." },
           { who: "nar", t: "The bedroom door is open a few centimetres. Katrin is standing behind it in her dressing gown. Thomas has seen her too, and he doesn't lower his voice." },
-          { who: "katrin", t: "Don't mind me. I only came out for a glass of water, and I can wait for it as long as I need to.", tone: "calm" },
+          { who: "katrin", t: "Don't mind me. I only came out for a glass of water, and I'm in no hurry.", tone: "calm" },
           { who: "katrin", t: "If that paper is ever found, it was written at my kitchen table. I'd just like you both to remember that." },
           { who: "thomas", t: "You're allowed to say no. But if you do, then never ask me anything again.", tone: "calm" },
         ],
