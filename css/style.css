@@ -1545,3 +1545,92 @@ select:focus, input:focus, textarea:focus {
 #title .logo { font-size: clamp(64px, 18vw, 88px); }
 @media (max-width: 600px) { #title .logo { font-size: clamp(64px, 18vw, 80px); } }
 .kmin { padding-right: 152px; }
+
+/* =====================================================================================================
+   UI-REDESIGN, deel 2 (19 dec, melding Sam: de kaart van bovenaf was niet meegenomen): wijk van bovenaf,
+   stadsplan, minikaart, de knoppen in de wijk en de labels in 3D, in dezelfde taal als de balk en de navigatie
+   (bedieningspaneel, schakelaars, papier). Alleen CSS.
+   ===================================================================================================== */
+/* filterbalk boven de wijk: een strook schakelaars onder de bovenbalk */
+#abar {
+  gap: 5px; padding: 6px 9px 7px;
+  background: linear-gradient(180deg, #2f342d, #23271f);
+  border-bottom: 2px solid #11140f;
+  box-shadow: 0 5px 14px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.08);
+}
+#abar button, #plan .pfil button {
+  box-sizing: border-box; min-height: 34px; display: inline-flex; align-items: center;
+  padding: 6px 10px 5px;
+  background: linear-gradient(180deg, #20241e, #11140f);
+  border: 1px solid #51584b; border-bottom: 3px solid #090b08;
+  color: #d5d0bd; box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+  font: 600 11px var(--ui-display); letter-spacing: .12em; text-transform: uppercase;
+}
+#abar button.on, #plan .pfil button.on {
+  background: linear-gradient(180deg, #e8dfc7, #cfc4a5);
+  border-color: #f3ead4; border-bottom-color: #a79a7b; color: #292920;
+}
+#abar button:active, #plan .pfil button:active { transform: translateY(2px); border-bottom-width: 1px; }
+#abar button.pl { margin-left: auto; background: linear-gradient(180deg, #b63b30, #84231c); border-color: #cf6256; border-bottom-color: #57150f; color: #fff4e5; }
+
+/* knoppen in de wijk: kaart/lopen, terug naar de trap, de handeling */
+#viewBtn, #leave {
+  box-sizing: border-box; min-height: 44px;
+  background: linear-gradient(180deg, #20241e, #11140f);
+  border: 1px solid #51584b; border-bottom: 3px solid #090b08;
+  color: #e3dcc6; box-shadow: 0 4px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.1);
+  font: 600 12px var(--ui-display); letter-spacing: .14em; padding: 8px 12px 6px;
+}
+#viewBtn small, #leave small { font: 400 11px/1.2 var(--ui-mono); color: #a9a692; opacity: 1; margin-top: 2px; }
+#viewBtn { border-left: 3px solid var(--ui-red); }
+#leave { border-left: 3px solid var(--ui-amber); }
+#viewBtn:active, #leave:active { transform: translateY(2px); border-bottom-width: 1px; }
+body[data-mode=district]:not(.walking) #viewBtn { top: calc(var(--hudH,130px) + 58px); }
+#act { border: 1px solid #f0d27a; border-bottom: 3px solid #8a6a1c; box-shadow: 0 5px 14px rgba(0,0,0,.4); font-family: var(--ui-display); letter-spacing: .14em; }
+
+/* stadsplan: een kaart uit de la, met een dienstkop en schakelaars */
+#plan { box-shadow: inset 0 0 0 2px #11140f; }   /* geen achtergrond: het stadsplan ligt over de wijk van bovenaf */
+#plan .ptop {
+  padding: 8px 10px 7px; gap: 10px;
+  background: linear-gradient(180deg, #3a4037, #292e28);
+  border-bottom: 2px solid #11140f; box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+}
+#plan .pcart { color: #e8e1cd; font: 600 15px/1.1 var(--ui-display); letter-spacing: .14em; padding-left: 9px; border-left: 3px solid var(--ui-red); }
+#plan .pcart small { color: #a9a692; font: 400 11px/1.3 var(--ui-mono); letter-spacing: .02em; margin-top: 2px; }
+#plan #pX {
+  box-sizing: border-box; width: 40px; height: 40px; padding: 0; text-align: center; line-height: 36px;
+  background: linear-gradient(180deg, #20241e, #11140f); border: 1px solid #51584b; border-bottom: 3px solid #090b08; color: #e3dcc6; font-size: 24px;
+}
+#plan .pfil { gap: 5px; padding: 6px 9px 7px; background: #23271f; border-bottom: 2px solid #11140f; scrollbar-width: none; }
+#plan .pfil::-webkit-scrollbar { display: none; }
+#plan .pzoom { right: 10px; top: 104px; gap: 6px; }
+#plan .pzoom button, #plan .pbot button {
+  box-sizing: border-box; min-width: 42px; min-height: 42px; padding: 6px 10px 4px;
+  background: linear-gradient(180deg, #20241e, #11140f); border: 1px solid #51584b; border-bottom: 3px solid #090b08;
+  color: #e3dcc6; box-shadow: 0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.1);
+  font-family: var(--ui-display);
+}
+#plan .pbot { left: 10px; bottom: 38px; gap: 6px; }
+#plan .pbot button { font-size: 11px; letter-spacing: .13em; }
+#plan .pbot #pWalk { background: linear-gradient(180deg, #e8dfc7, #cfc4a5); border-color: #f3ead4; border-bottom-color: #a79a7b; color: #292920; }
+#plan .pzoom button:active, #plan .pbot button:active, #plan #pX:active { transform: translateY(2px); border-bottom-width: 1px; }
+#plan .pleg { gap: 6px 12px; padding: 6px 10px 7px; background: #e9e1cb; color: #4a463a; border-top: 2px solid #11140f; font: 400 10.5px var(--ui-mono); letter-spacing: .02em; }
+
+/* minikaart: een instrument in een kast, met de straat als typeplaatje */
+#mini { border-radius: 4px; filter: none; box-shadow: 0 0 0 1px #6a705f, 0 0 0 4px #1a1d18, 0 0 0 5px #51584b, 0 8px 18px rgba(0,0,0,.45); }
+#miniw .mstreet { margin-top: 9px; background: #171a16; color: #e3dcc6; border: 1px solid #51584b; border-left: 3px solid var(--ui-red); box-shadow: 0 3px 10px rgba(0,0,0,.35); font: 600 10.5px var(--ui-display); letter-spacing: .14em; padding: 5px 8px 4px; }
+#miniw .mgoal { margin-top: 5px; border: 1px solid #f0d27a; box-shadow: 0 3px 10px rgba(0,0,0,.35); font-family: var(--ui-display); letter-spacing: .12em; }
+#miniw .mzoom { background: linear-gradient(180deg, #20241e, #11140f); border: 1px solid #51584b; color: #e3dcc6; box-shadow: none; left: 103px; top: 103px; }
+
+/* labels in 3D: dienstplaatjes in plaats van plakband */
+.lbl3d { background: #171a16; color: #e3dcc6; border: 1px solid #51584b; border-left: 3px solid #7a8070; border-radius: 0; text-shadow: none; box-shadow: 0 3px 8px rgba(0,0,0,.4); font-family: var(--ui-display); letter-spacing: .13em; }
+.lbl3d:after { background: #51584b; }
+.lbl3d.red { background: var(--ui-red); border-color: #d15b4e; border-left-color: #fff4e5; color: #fff4e5; }
+.lbl3d.sel { background: #e8dfc7; color: #25251f; border-color: #f3ead4; border-left-color: var(--ui-red); }
+.lbl3d.nm { background: var(--ui-paper); color: var(--ui-ink); border: 1px solid #b9ad90; border-left: 3px solid #555b4b; letter-spacing: .03em; }
+.lbl3d.nm.red { background: #f1d2c8; border-left-color: var(--ui-red); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+.lbl3d.street { border: 0; background: none; box-shadow: none; font: 600 10px var(--ui-mono); letter-spacing: .04em; }
+.lbl3d.pin { border: 1px solid #8a6a1c; border-radius: 12px; }
+
+@media (max-width: 600px) { #abar button, #plan .pfil button { font-size: 10.5px; letter-spacing: .09em; padding-left: 8px; padding-right: 8px; } }
+@media (max-width: 600px) { #abar button.pl { order: -1; margin-left: 0; margin-right: 3px; } }   /* op een telefoon stond Stadtplan buiten beeld */
