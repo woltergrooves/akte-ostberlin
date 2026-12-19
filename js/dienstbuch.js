@@ -321,7 +321,7 @@ function goLater(id) { questJump(qDef(id)); S.track = id; save(); closeSheet(); 
 const strip = (step, head, body, h) => `<div class="chd"><span class="step">${step}</span>${head ? esc(head) : ""}</div><div class="cgo">${body}</div>${h ? `<span class="chelp">${esc(h)}</span>` : ""}`;
 function deskStep(q) {
   const e = ev(q), tel = e.via === "telefoon";
-  return { kind: "desk", q, text: strip("On your desk", DESK_L[e.via] || "Report", tel ? "The telephone is ringing." : e.via === "gezin" ? "Somebody at home wants to talk to you." : esc(e.title)), go: () => openEvent(q), target: tel && world.getMode() === "office" ? '#labels [data-id="o:telefoon"]' : null };
+  return { kind: "desk", q, text: strip(S.civ ? "Waiting for you" : "On your desk", S.civ ? "" : DESK_L[e.via] || "Report", tel ? "The telephone is ringing." : e.via === "gezin" ? "Somebody at home wants to talk to you." : esc(e.title)), go: () => openEvent(q), target: tel && world.getMode() === "office" ? '#labels [data-id="o:telefoon"]' : null };
 }
 // de titel van een Vorgang staat er pas bij als je eraan begonnen bent; nooit hoeveel stappen er nog komen
 function questStep(id) {
@@ -366,7 +366,7 @@ function guideSections() {
     guideSections.plan = rows;
   }
   h += looseHTML();   // W1c
-  if (desk.length) h += `<div class="kicker dbsec">On your desk</div>` + desk.map((q, i) => { const e = ev(q); return `<button class="act dbrow" data-desk="${i}"><b>${esc(e.title)}</b><span>${esc(DESK_L[e.via] || "Report")}</span></button>`; }).join("");
+  if (desk.length) h += `<div class="kicker dbsec">${S.civ ? "Waiting for you" : "On your desk"}</div>` + desk.map((q, i) => { const e = ev(q); return `<button class="act dbrow" data-desk="${i}"><b>${esc(e.title)}</b><span>${esc(DESK_L[e.via] || "Report")}</span></button>`; }).join("");
   if (free.length) h += `<div class="kicker dbsec">${P ? "At any time" : "Free time"}</div>` + free.map((f, i) => `<button class="act dbrow" data-free="${i}"${f.go ? "" : " disabled"}><b>${esc(f.t)}</b><span>${esc(f.s)}</span></button>`).join("");
   h += `<button class="next ghost" data-end="1">End the month</button>`;
   return { h, desk, free };
@@ -407,7 +407,7 @@ function showIntro() {
   const pages = [
     C.civ ? [`${C.label} · ${C.title}`, "", `Berlin, ${T.label}. You are ${T.y - YOU_BORN}, a former ${rank().id} of a ministry that no longer exists. Dismissed in 1990, like everyone else in the building.\n\n${fam}`] :
     [`Akte ${C.roman} · ${C.title}`, "", `East Berlin, ${T.label}. You are a <b>${rank().id}</b> of the Stasi, ${T.y - YOU_BORN}, at the <b>${S.ch === 1 ? "MfS district office, Prenzlauer Berg" : "Kreisdienststelle Prenzlauer Berg"}</b>. Your chief: <b>${C.chief}</b>.\n\n${fam}`],
-    ["How to play", "", "Follow the <b>strip at the bottom</b>. Tap it to go to your next step; the first time something new comes up, it explains it.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested."],
+    ["How to play", "", C.civ ? "Follow the <b>strip at the bottom</b>. Tap it to go to what comes next.\n\nThere is no Plan any more, and no Kessler to please. <b>Conscience</b> and <b>Family</b> are what is left to count." : "Follow the <b>strip at the bottom</b>. Tap it to go to your next step; the first time something new comes up, it explains it.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested."],
   ];
   let i = 0;
   const draw = () => {

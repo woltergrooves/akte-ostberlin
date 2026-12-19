@@ -296,7 +296,7 @@ function showTitle() {
   $("#dly").onclick = () => { unlockAudio(); openDaily({ modal, closeModal, toast, sfx, esc, twLabel: t => TRAITS[t].l }, () => { if (dailyResult(todayKey()) && dailyResult(todayKey()).ok) medal("daily"); showTitle(); }); };
   $("#arc").onclick = archiveView;
   $("#hbk").onclick = () => handbook("regels");
-  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); setS(sv); $("#title").classList.remove("open"); document.body.classList.remove("title-open"); if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode(S.civ ? "district" : "office"); refresh(); toast(`<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
+  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); setS(sv); $("#title").classList.remove("open"); document.body.classList.remove("title-open"); if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode(S.civ ? "district" : "office"); refresh(); toast(S.civ ? `<b>${esc(turn().label)}</b>` : `<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
 }
 
 
