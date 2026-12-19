@@ -23,6 +23,8 @@ import { sfx } from "./audio.js";
 import { tramPts, tramTap } from "./tram.js";
 import { DRIVE_HOME, carPts, carTap, driveRide } from "./trabant.js";
 import { westTap } from "./westreise.js";
+import { ZX, buildZoo } from "./zoo.js";
+import { KX, buildKreuzberg } from "./kreuzberg.js";
 
 const ch = () => Math.max(1, Math.min(4, S.ch));
 // namen per jaar: Luxemburgplatz heette vanaf 1978 Rosa-Luxemburg-Platz; Thälmannplatz 1986 Otto-Grotewohl-Straße, 1991 Mohrenstraße
@@ -90,9 +92,11 @@ function station() {
     <button class="ch" id="rideE" ${no ? "disabled" : ""}><b>Change at Alexanderplatz for Strausberger Platz</b><span>${no ? esc(no) : `Line E to the ${y61() ? "Stalinallee" : "Karl-Marx-Allee"}. The trip takes the ${partW()}.`}</span></button>
     <button class="ch" id="rideN" ${no ? "disabled" : ""}><b>One stop north, to Schönhauser Allee</b><span>${no ? esc(no) : `Then ten minutes on foot up Bornholmer Straße, as far as you are allowed. The trip takes the ${partW()}.`}</span></button>
     <button class="ch" id="rideS" ${no ? "disabled" : ""}><b>One stop north, then the S-Bahn to Pankow</b><span>${no ? esc(no) : `Change at Schönhauser Allee. The trip takes the ${partW()}.`}</span></button>
+    ${S.ch >= 4 ? `<button class="ch" id="rideZ" ${no ? "disabled" : ""}><b>To Bahnhof Zoo, in the West</b><span>${no ? esc(no) : `Alexanderplatz, then the S-Bahn straight through. Nobody checks anything. The trip takes the ${partW()}.`}</span></button>
+    <button class="ch" id="rideK" ${no ? "disabled" : ""}><b>To Kreuzberg, in the West</b><span>${no ? esc(no) : `Alexanderplatz, then the U8 under the old border. The trip takes the ${partW()}.`}</span></button>` : ""}
     <button class="ch" id="up"><b>Go up to the platform</b><span>It costs nothing to look. You can see the whole street from there.</span></button></div>
     <button class="next" id="nx">Walk on</button>${world.walking() ? "" : `<button class="next ghost" id="wy">Walk there</button>`}`, m => {
-    m.querySelector("#ride").onclick = () => { closeModal(); VIA = "u"; DEST = "alex"; platform(true); }; m.querySelector("#rideE").onclick = () => { closeModal(); VIA = "u"; DEST = "fhain"; platform(true); }; m.querySelector("#rideN").onclick = () => { closeModal(); VIA = "u"; DEST = "bornholm"; ride(); }; m.querySelector("#rideS").onclick = () => { closeModal(); farGo("pankow", "s"); }; m.querySelector("#up").onclick = () => { closeModal(); DEST = "alex"; platform(false); };
+    m.querySelector("#ride").onclick = () => { closeModal(); VIA = "u"; DEST = "alex"; platform(true); }; m.querySelector("#rideE").onclick = () => { closeModal(); VIA = "u"; DEST = "fhain"; platform(true); }; m.querySelector("#rideN").onclick = () => { closeModal(); VIA = "u"; DEST = "bornholm"; ride(); }; m.querySelector("#rideS").onclick = () => { closeModal(); farGo("pankow", "s"); }; const rz = m.querySelector("#rideZ"); if (rz) rz.onclick = () => { closeModal(); farGo("zoo92", "u"); }; const rk = m.querySelector("#rideK"); if (rk) rk.onclick = () => { closeModal(); farGo("xberg", "u"); }; m.querySelector("#up").onclick = () => { closeModal(); DEST = "alex"; platform(false); };
     m.querySelector("#nx").onclick = closeModal; const w = m.querySelector("#wy"); if (w) w.onclick = () => { const H = world.opsCtx().HBAHN; walkThere(H.x, H.stationZ + 6.6, "U " + here()); };
   });
 }
@@ -134,6 +138,9 @@ const RIDE_FAR = {
   pankow_s92: ["One stop north, and then the S-Bahn. The train stops at Bornholmer Straße now, like any other train at any other station. A man gets off with a bicycle, and nobody in the carriage looks up."],
   pankow_t: ["The tram goes up Schönhauser Allee and under the railway bridge, past the shops and the cinema, and the houses get lower and the gardens get bigger. At the church in Pankow you get off and walk for ten minutes, until the street goes quiet.", "The tram is full as far as Schönhauser Allee station and almost empty after it. An old woman with a bunch of dahlias gets off with you at the church in Pankow. She walks ahead of you for a long time, and she doesn't look back once."],
   weissensee_t: ["The tram leaves from the loop by the U-Bahn and winds east through the back streets, past the railway and the allotments, to Antonplatz. From there it is a short walk along the Allee to the lake.", "The tram to Weißensee takes the back streets, and everybody on it seems to have time. A man reads the whole of a newspaper between Dimitroffstraße and Antonplatz, and then he reads the sports page again."],
+  // spoor C · W5b (1992): S-Bahn Alexanderplatz–Zoo weer door sinds juli 1990; U8 weer met haltes sinds 1 juli 1990
+  zoo92: ["At Alexanderplatz you change to the S-Bahn, and the train simply keeps going: Friedrichstraße, where the hall is empty, then the Reichstag on the left, the Tiergarten, and Zoo. Nobody stands up at Friedrichstraße. You do, nearly, out of habit.", "The S-Bahn rattles west over the old line. At Friedrichstraße two old women get on with shopping bags from the East and get off at Zoo with shopping bags from the West, and they talk about their grandchildren the whole way."],
+  xberg: ["At Alexanderplatz you change to the U8. For twenty-nine years its trains ran through here without stopping, under your feet. Now it stops at Jannowitzbrücke and Heinrich-Heine-Straße like any other line, and at Moritzplatz you are in the West.", "The U8 is full of people who look as if they still can't quite believe it, and some who have stopped noticing. At Heinrich-Heine-Straße a man opposite you says, to nobody, ‘Here was the border.’ Nobody answers him."],
   bornholm92: ["One stop north, and then the walk up Bornholmer Straße. Nobody looks at you any more. At the top of the street the bridge is simply a bridge, with traffic on it going both ways."],
 };
 const FAR = {
@@ -144,6 +151,11 @@ const FAR = {
   pankow: { ox: PX, build: buildPankow, start: [-80, 0.6, Math.PI / 2], b: () => farV() === 5 ? [-84, 44, -16, 16] : [-84, 25.6, -3.5, 3.5], o: () => pankowO(),
     stops: () => VIA === "s" ? [here(), "Schönhauser Allee", "Bornholmer Straße", "Pankow"] : TRAM_STOPS.pankow(), skip: () => VIA === "s" && turn().y < 1991 ? 2 : -1,
     kick: () => VIA === "s" ? "Linie A, then the S-Bahn" : "Tram · direction Pankow", title: () => VIA === "s" ? "Two trains to Pankow" : "The tram to Pankow", get: "Walk to the Majakowskiring" },
+  // spoor C · W5b: 1992, vrij naar het Westen
+  zoo92: { ox: ZX, build: buildZoo, start: [-8, -27.8, 0], b: () => [-64, 44, -29.8, 12], o: () => ({ v: 3 }),
+    stops: () => [here(), "Alexanderplatz", "Friedrichstraße", "Zoologischer Garten"], skip: () => -1, kick: () => "Linie A, then the S-Bahn", title: () => "To Bahnhof Zoo", get: "Out into the Breitscheidplatz" },
+  xberg: { ox: KX, build: buildKreuzberg, start: [-44, -2.6, Math.PI / 2], b: () => [-50, 48, -3.8, 30], o: () => ({ v: 5 }),
+    stops: () => [here(), "Alexanderplatz", "Heinrich-Heine-Straße", "Kottbusser Tor"], skip: () => -1, kick: () => "Linie A, then the U8", title: () => "To Kottbusser Tor", get: "Up into Kreuzberg" },
   weissensee: { ox: WX, build: buildWeissensee, start: [-50, -3.4, Math.PI / 2], b: () => [-56, 52.4, -4.2, 17.6], o: () => ({ v: farV(), fountain: FOUNTAIN(), ice: turn().winter && monthOf(turn()) <= 2 }),
     stops: () => TRAM_STOPS.weissensee(), skip: () => -1, kick: () => "Tram · direction Weißensee", title: () => "The tram to Weißensee", get: "Walk to the lake" },
 };
@@ -187,12 +199,14 @@ function homeFar() {
     m.querySelector("#nx").onclick = () => { closeModal(); if (VIA !== "car") sfx.train(0.6, 3); world.setPlace(null); refresh(); }; m.querySelector("#st").onclick = closeModal; });
 }
 const HOME_T = {
+  zoo92: () => "The S-Bahn east, over the Spree and through Friedrichstraße, where nobody looks at anybody's passport any more. You change at Alexanderplatz and come up the stairs at Eberswalder Straße with Western carrier bags, like half the carriage.",
+  xberg: () => "The U8 back under the old border, then line A north. At Moritzplatz a boy asks you which side you are from. You tell him, and he says ‘Doesn't matter now’, and gets off.",
   bornholm: () => "Ten minutes back down to Schönhauser Allee, and one stop south. Nobody follows you, as far as you can tell, and you can tell quite far.",
   fhain: () => "Two stops back to Alexanderplatz, a change of trains, and three stops north. It will be later than you think when you come up the stairs.",
   pankow: () => VIA === "s" && turn().y < 1991 ? "Back to the station, two trains, and past Bornholmer Straße again with the lights off. It will be later than you think when you come up the stairs." : "Ten minutes to the church and then the tram down Schönhauser Allee. It will be later than you think when you get off.",
   weissensee: () => "Back along the Allee to Antonplatz, and the tram home through the back streets. It will be later than you think when you get off.",
 };
-const AWAY = ["alex", "fhain", "bornholm", "pankow", "weissensee"];
+const AWAY = ["alex", "fhain", "bornholm", "pankow", "weissensee", "zoo92", "xberg"];
 
 let AX = null;
 const alexV = () => turn().key === "1989-nov4" ? 4 : S.ch >= 4 ? 5 : S.ch;

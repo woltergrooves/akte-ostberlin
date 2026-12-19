@@ -6,6 +6,8 @@ import { FX } from "./fhain.js";
 import { BX } from "./bornholm.js";
 import { PX } from "./pankow.js";
 import { WX } from "./weissensee.js";
+import { ZX } from "./zoo.js";
+import { KX } from "./kreuzberg.js";
 import { famL } from "./clock.js";
 import { SH } from "./map.js";
 import { applyE, chips } from "./rules.js";
@@ -216,6 +218,52 @@ const GRAVES = {
   ],
 };
 
+// ---------- spoor C · W5b: 1992 vrij naar het Westen (Bahnhof Zoo en Kreuzberg) ----------
+const thomasW = () => S.flags && S.flags.thomasGone84;
+const Z_KIOSK = { label: "The newspaper kiosk", title: "The kiosk",
+  text: () => "Forty newspapers on pegs, and now two of them are from your side of the city. The kiosk man sells you the Berliner Zeitung without looking up, as if you were anybody.",
+  ch: [
+    { t: "Buy a West paper and read it on a bench", d: "Conscience +2.", e: { c: 2 }, r: () => "You read it from the front page to the weather. On page eleven there is a short report about the files in the Normannenstraße. You read that twice, and then you fold the paper very small, out of habit." },
+    { t: "Read the headlines for free", d: "Some habits stay.", e: { c: 1 }, r: () => "You read the headlines from the pavement, the way you used to read files upside down on other people's desks. Nobody minds now. That is the strange part." },
+  ] };
+const Z_CAFE = { label: "The café on the corner", title: "Coffee on the Kurfürstendamm",
+  text: () => `The same café as before, with the same waiter in the same white jacket, or his son. You have Deutschmarks in your wallet now, earned and not counted out by anyone. ${famL() === "your mother" ? "" : famL() + " would like it here."}`,
+  ch: [
+    { t: "Sit down with a coffee and cake", d: "Family +2. Six marks.", e: { fam: 2, c: 1 }, r: () => "The coffee comes in a pot with a jug of cream. Nobody at the next table looks at you twice, and after a while you stop checking whether they do." },
+    { t: "Take a cake home in a box", d: "Family +3.", e: { fam: 3 }, r: () => "A cake in a white box with a ribbon, carried home on the S-Bahn like a parcel from the Ministry. At home it is gone in ten minutes." },
+  ] };
+const Z_FRUIT = { label: "The fruit stall", title: "The fruit stall",
+  text: () => "Bananas, oranges, and the green hairy ones that the sign still calls kiwis. The stall man says ‘bitte schön’ to everybody, and nobody queues any more.",
+  ch: [{ t: "Buy bananas, out of principle", d: "Family +1.", e: { fam: 1, c: 1 }, r: () => "Two marks. The bananas are brown by Thursday, like everyone else's. It turns out that was all there was to it." }] };
+const Z_PHONE = { label: "A telephone box", title: "A telephone box",
+  text: () => thomasW() ? "A yellow box with a telephone book on a chain. Thomas is in it now, under his own name, in Charlottenburg." : "A yellow box with a telephone book on a chain. You look up the old names from your district, the ones who left before 1961. Three of them are still listed.",
+  ch: () => [thomasW()
+    ? { t: "Ring Thomas", d: "Coins, and nobody to write it down.", e: { c: 3, fam: 2 }, r: () => "He answers on the second ring. You talk about nothing for four minutes: the weather, his knee, Jens. Neither of you says the word ‘file’. Then the money runs out, and for once you are glad." }
+    : { t: "Write down a number", d: "Conscience +1.", e: { c: 1 }, r: () => "You write down one number in your notebook, then cross it out. You know the number already. You have known it since 1959." }] };
+const Z_CENTER = { label: "The Europa-Center", title: "The Europa-Center",
+  text: () => "Twenty storeys of glass and the star on top, turning as it always did. Inside there are shops on three floors, an ice rink and a fountain. Half the people in it today came from the East, and they are easy to spot: they look at the prices first.",
+  ch: [{ t: "Walk through it once", d: "Free.", e: { c: 1 }, r: () => "Forty minutes in at one end and out at the other. You buy nothing. In 1976 that was discipline. Now it is just money." }] };
+const Z_CHURCH = { label: "The church", title: "The Gedächtniskirche",
+  text: () => "The broken tower stands between the new church and the bell tower, as before. In 1987 a choir from your district sang Bach in there, and one of the sopranos did not go home. You remember her name. You wrote it down at the time.",
+  ch: [{ t: "Go in and sit for a while", d: "Conscience +3.", e: { c: 3 }, r: () => "The blue light is the same. You sit at the back for twenty minutes and nobody counts you. On the way out you put a mark in the box, and you do not know who it is for." }] };
+const X_WALL = { label: () => S.ch >= 4 ? "Where the Wall stood" : "The Wall", title: () => S.ch >= 4 ? "Where the Wall stood" : "The Wall",
+  text: () => S.ch >= 4 ? "Three slabs are left, standing in the sand at odd angles like teeth. Somebody has written a telephone number on one of them. On the other side of the strip there is a building site, and behind it, the roofs of Mitte." : "",
+  ch: [{ t: "Touch one of the slabs", d: "Conscience +2.", e: { c: 2 }, r: () => "Concrete, cold, with paint on it that came from the West. You have stood on the other side of this a hundred times. It was never this thin." },
+       { t: "Look east, towards home", d: "Free.", e: { c: 1 }, r: () => "From here you can see the television tower, and somewhere to the left of it, Prenzlauer Berg. It is three stops and a change of trains away. It always was." }] };
+const X_MARKET = { label: "The flea market", title: "The flea market",
+  text: () => "Six tables on the strip: lamps, records, uniforms. A Volksarmee cap costs ten marks, and a Stasi badge costs forty, ‘because they are rarer’. The man selling them was never in either.",
+  ch: [{ t: "Ask where the badge came from", d: "Conscience +1.", e: { c: 1 }, r: () => "‘A man from Lichtenberg,’ he says. ‘He needed the money. You know how it is.’ You do know how it is. You don't buy the badge." },
+       { t: "Buy a record for Jens", d: "Family +2.", e: { fam: 2 }, r: () => "A record from a West band that Jens listened to in secret in 1988, with the sound turned down. Now it costs three marks on a table where the Wall was." }] };
+const X_GROCER = { label: "The greengrocer", title: "The greengrocer",
+  text: () => S.ch >= 4 ? "A Turkish greengrocer with crates on the pavement: peppers, aubergines, lemons, and things you have no word for yet. The owner talks to you in a Berlin accent that is better than yours." : "",
+  ch: [{ t: "Buy something you can't name", d: "Family +2.", e: { fam: 2, c: 1 }, r: () => "He tells you what it is, how to cook it, and that his father opened the shop in 1971. You carry it home in a paper bag and nobody in your kitchen knows what to do with it." }] };
+const X_PUB = { label: "The pub", title: "Zum Goldenen Hahn",
+  text: () => S.ch >= 4 ? "A long bar, a jukebox, a dog under a table, and men who have been drinking here since before the Wall went up. Someone says ‘Ossi’ when you come in. It is not quite unfriendly." : "",
+  ch: [{ t: "Have one beer at the bar", d: "Conscience +1.", e: { c: 1 }, r: () => "One beer, and a conversation about football with a man who supports Hertha and pities you for supporting nobody. He asks what you did, before. You say ‘civil service’, and he nods as if that explained everything." }] };
+const X_KIOSK = { label: "The Imbiss", title: "The Imbiss",
+  text: () => "A döner in flatbread, with salad and sauce, for five marks. It was invented somewhere near here, they say, by somebody whose name everyone claims to know.",
+  ch: [{ t: "Eat one standing up", d: "Family +1.", e: { fam: 1, c: 1 }, r: () => "It is too big to eat with dignity, and nobody here is trying to. You eat it standing at the counter, and you think that Jens would like it." }] };
+
 const SIGHTS = {
   fhain: {
     1: { books: BOOKS, cafe: CAFE(() => "The café"), statue: STATUE, west: WEST },
@@ -235,6 +283,8 @@ const SIGHTS = {
     3: { lake: LAKE, bath: BATH, kiosk: KIOSK, cemetery: GRAVES },
     5: { lake: LAKE, bath: BATH, kiosk: KIOSK, cemetery: GRAVES },
   },
+  zoo92: { 3: { kiosk: Z_KIOSK, cafe: Z_CAFE, fruit: Z_FRUIT, phone: Z_PHONE, center: Z_CENTER, church: Z_CHURCH } },   // spoor C · W5b
+  xberg: { 5: { wall: X_WALL, market: X_MARKET, grocer: X_GROCER, pub: X_PUB, kiosk: X_KIOSK } },
   bornholm: {
     1: { gate: GATE, tower: TOWER, corner: CORNER, below: BELOW },
     2: { gate: GATE, tower: TOWER, corner: CORNER, below: BELOW },
@@ -242,9 +292,9 @@ const SIGHTS = {
     5: { bridge: BRIDGE, station: STATION92, strip: STRIP, corner: CORNER },
   },
 };
-const NAME = { fhain: "Karl-Marx-Allee", bornholm: "Bornholmer Straße", pankow: "Pankow", weissensee: "Weißensee" };
-const OXS = { fhain: FX, bornholm: BX, pankow: PX, weissensee: WX };
-const HOMEL = { bornholm: "Back to Schönhauser Allee", pankow: "The way home", weissensee: "Tram stop · the way home" };
+const NAME = { fhain: "Karl-Marx-Allee", bornholm: "Bornholmer Straße", pankow: "Pankow", weissensee: "Weißensee", zoo92: "Bahnhof Zoo", xberg: "Kreuzberg" };
+const OXS = { fhain: FX, bornholm: BX, pankow: PX, weissensee: WX, zoo92: ZX, xberg: KX };
+const HOMEL = { zoo92: "Bahnhof Zoo · the S-Bahn home", xberg: "U-Bahn Kottbusser Tor · the way home", bornholm: "Back to Schönhauser Allee", pankow: "The way home", weissensee: "Tram stop · the way home" };
 const nameOf = d => d === "fhain" && y() === 1961 && turn().key !== "1961-nov" && S.ch === 1 && !late61() ? "Stalinallee" : NAME[d];
 const late61 = () => false;   // de Akte I-beurten van 1961 vallen alle drie vóór de hernoeming (13 nov. 1961)
 const lbl = s => typeof s === "function" ? s() : s;

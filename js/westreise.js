@@ -5,6 +5,7 @@
 // Blijven = einde „westen“ (ending.js). De reis kost de rest van de dag (stap-veld time: 2). Saves: S.west, lui.
 // Feiten en spelvrijheid: BRONNEN.md → *Spoor C · W5*.
 import { ZX, buildZoo } from "./zoo.js";
+import { KX, buildKreuzberg } from "./kreuzberg.js";
 import { instance } from "./assets.js";
 import { applyE, chips } from "./rules.js";
 import { S, esc, save, turn, world } from "./state.js";
@@ -36,15 +37,19 @@ export function westStep(id, st) {
   modal(`<div class="kicker">Friedrichstraße · ${esc(st.trip === "w76" ? "Dienstreise" : "Reisekader")}</div><h1>Over the border</h1><div class="result">${esc(T.gate)}</div>
     <button class="next" id="nx">${st.trip === "w76" ? "Get on the train to Zoo" : "Through the control"}</button>`, m => { m.querySelector("#nx").onclick = () => { closeModal(); arrive(); }; }, { lock: true });
 }
-function arrive() {
+function arrive() { placeZoo(); arriveCard(); }
+function arriveCard() {
+  modal(`<div class="kicker">West Berlin · ${esc(String(y()))}</div><h1>Bahnhof Zoo</h1><div class="result">${esc(TRIP[W().trip].arrive)}</div><button class="next" id="nx">Go out into the street</button>`, m => m.querySelector("#nx").onclick = closeModal, { lock: true });
+}
+const OUT_OK = () => ["zoo", "xwest"].includes(world.place());   // spoor C · W5b: Kreuzberg hoort bij dezelfde reis
+function placeZoo() {
   const ctx = world.opsCtx(), v = S.ch >= 3 ? 3 : 2, key = "z" + v;
   if (!X || X.key !== JSON.stringify({ v })) { if (X) X.dispose(); X = buildZoo({ ...ctx, car: n => { const c = instance(ctx.M, n); if (!c) return null; c.scale.setScalar(0.5); return c; } }, { v }); }
   if (world.getMode() !== "district") setMode("district"); X.g.visible = true; world.setWalking(true);
   const [sx, sz] = X.spot.ubahn;
   world.setPlace({ id: "zoo", b: [ZX - 64, ZX + 44, -29.8, 12], boxes: X.boxes, at: [ZX + sx, sz + 1.2, 0], pitch: 0.12, pts: pts, tick: X.tick, env: X.env,
-    leave: () => { X.g.visible = false; setTimeout(() => { if (S && S.west && !S.west.back && !S.west.stay && !S.over && world.place() !== "zoo") back(true); }, 60); } });
+    leave: () => { X.g.visible = false; setTimeout(() => { if (S && S.west && !S.west.back && !S.west.stay && !S.over && !OUT_OK()) back(true); }, 60); } });
   world.fade(0); refresh();
-  modal(`<div class="kicker">West Berlin · ${esc(String(y()))}</div><h1>Bahnhof Zoo</h1><div class="result">${esc(TRIP[W().trip].arrive)}</div><button class="next" id="nx">Go out into the street</button>`, m => m.querySelector("#nx").onclick = closeModal);
 }
 function pts() {
   if (!X || !S.west) return []; const T = TRIP[W().trip], sp = X.spot, o = [];
@@ -52,6 +57,7 @@ function pts() {
   at("station", W().task ? "Bahnhof Zoo · the train back" : T.task === "station" ? T.taskL : "Bahnhof Zoo");
   if (T.task === "church") at("church", T.taskL); else at("church", "The church");
   at("kiosk", "The newspaper kiosk"); at("cafe", "The café on the corner"); at("fruit", "The fruit stall"); at("phone", "A telephone box"); at("center", "The Europa-Center");
+  if (sp.ubahn) o.push({ id: "west:xgo", x: ZX + sp.ubahn[0] + 5, z: sp.ubahn[1] + 1.2, r: 2, label: "U-Bahn · to Kottbusser Tor" });   // spoor C · W5b
   return o;
 }
 
@@ -68,6 +74,7 @@ function card(kicker, title, text, opts) {
 const DM = () => `You have ${W().dm} Deutschmarks left of the twenty.`;
 export function westTap(id) {
   if (!id.startsWith("west:")) return false; if (!S.west) return true; const k = id.slice(5), w = W(), T = TRIP[w.trip], v76 = w.trip === "w76";
+  if (k.startsWith("x")) return xTap(k);   // spoor C · W5b: Kreuzberg
   if (k === "station") { if (T.task === "station" && !w.task) return task76(); return goBack(); }
   if (k === "church") { if (T.task === "church" && !w.task) return concert87(); return card("Breitscheidplatz", "The church", v76 ? "The broken tower stands between the new church and the new bell tower like an old man between two policemen. People sit on the steps and eat ice cream in its shadow." : "The concert is over and the church is empty again. A woman in an apron sweeps up the programmes, and one of them has your name on it, in capitals.", []); }
   if (k === "kiosk") return card("Breitscheidplatz", "The kiosk", v76 ? "Forty newspapers hang on pegs like washing. Three of them have your country on the front page, and none of them would recognise it." : "The papers hang on pegs, and half of them have Gorbachev on the front. One headline asks whether the Wall will still be there in the year 2000.", [
@@ -92,6 +99,51 @@ export function westTap(id) {
   ]);
   return true;
 }
+// ---------- spoor C · W5b: met de U-Bahn naar Kreuzberg, de Muur van de andere kant ----------
+let KB = null;
+function goX() {
+  const ctx = world.opsCtx(), v = S.ch >= 3 ? 3 : 2;
+  if (!KB || KB.v !== v) { if (KB) KB.dispose(); KB = buildKreuzberg({ ...ctx, car: () => null }, { v }); }
+  W().risk += 2; W().did.xberg = true; save(); world.fade(0.75);
+  KB.g.visible = true;
+  world.setPlace({ id: "xwest", b: [KX - 50, KX + 48, -3.8, 7.2], boxes: KB.boxes, at: [KX - 44, -2.6, Math.PI / 2], pitch: 0.12, pts: xpts, tick: KB.tick, env: KB.env,
+    leave: () => { KB.g.visible = false; setTimeout(() => { if (S && S.west && !S.west.back && !S.west.stay && !S.over && !OUT_OK()) back(true); }, 60); } });
+  world.fade(0); refresh();
+  toast(`<b>Kottbusser Tor.</b> ${esc(W().trip === "w76" ? "Zander did not see you go down the stairs. You think." : "Herr Böttcher was counting the altos. You think.")}`, 4200);
+}
+function xpts() {
+  if (!KB || !S.west) return []; const sp = KB.spot, o = [];
+  const at = (k, label) => sp[k] && o.push({ id: "west:x" + k, x: KX + sp[k][0], z: sp[k][1], r: 2.3, label });
+  at("wall", "The Wall, from this side"); at("platform", "The viewing platform"); at("grocer", "The greengrocer"); at("pub", "The pub"); at("kiosk", "The Imbiss");
+  o.push({ id: "west:xback", x: KX + sp.ubahn[0], z: sp.ubahn[1], r: 2, label: "U-Bahn · back to Zoo" });
+  return o;
+}
+function xTap(k) {
+  const w = W(), v76 = w.trip === "w76";
+  if (k === "xgo") return card("Bahnhof Zoo", "The U-Bahn to Kreuzberg", `A few stops on the U-Bahn to Kottbusser Tor, where the Wall is at the end of the street. ${v76 ? "Zander" : "Herr Böttcher"} will notice that you were gone. He notices everything; it is his job.`, [
+    { t: "Go to Kreuzberg", d: "The second man will write it down.", go: () => { closeModal(); goX(); return null; } }]);
+  if (k === "xback") { world.fade(0.75); placeZoo(); toast("<b>Bahnhof Zoo.</b> Back where you are supposed to be.", 3200); return true; }
+  if (k === "xwall") return card("Kreuzberg · Bethaniendamm", "The Wall, from this side", v76
+    ? "From this side the Wall is just a wall: grey slabs, a pipe along the top, and a few words in paint. A sign tells you that you are leaving the American sector. You left it this morning, the other way."
+    : "From this side the Wall is painted from top to bottom: colours, names, slogans, a joke you understand and several you don't. Children play football against it. A sign tells you that you are leaving the American sector.", [
+    { t: "Stand and look at it", d: "Free.", go: () => { w.did.xwall = true; save(); return { e: { c: 2 }, r: "On your side the Wall is a frontier, with a strip and a tower and an order to shoot. On this side it is the end of the street, and a ball bounces off it every few seconds." }; } },
+    { t: "Copy what is written on it", d: "For the file. The second man may see.", dis: w.did.xcopy, go: () => { spend("xcopy", 0, 1); return { e: { xp: 2, c: -1 }, r: "You copy six slogans into your notebook, with the place and the time. Somebody in Berlin will be pleased with it. It is the most useless thing you have ever written down." }; } },
+  ]);
+  if (k === "xplatform") return card("Kreuzberg · Bethaniendamm", "The viewing platform", "Wooden steps up to a small platform at the height of the Wall. Tourists climb it to look into the East. A man with a camera comes down and says ‘Nothing to see’, in English.", [
+    { t: "Climb up and look", d: "The second man may see. Conscience +3.", dis: w.did.xplat, go: () => { spend("xplat", 0, 2); return { e: { c: 3, d: 1 }, r: "You look over the Wall into your own country: the sand, the lamps, the tower, a soldier with binoculars. He is looking at the platform, and for a moment he is looking at you. You come down before he can write anything." }; } },
+  ]);
+  if (k === "xgrocer") return card("Kreuzberg", "The greengrocer", `A Turkish greengrocer with his crates out on the pavement: peppers, aubergines, lemons, and things you have no word for. ${v76 ? "His Berlin accent is better than yours." : "His son weighs the lemons, and his father does the sums in his head."}`, [
+    { t: "Buy something for home", d: "Two marks. " + DM(), dis: w.did.xgrocer || w.dm < 2, go: () => { spend("xgrocer", 2, 1); return { e: { fam: 2 }, r: "Three lemons in a paper bag. At the control in Friedrichstraße the guard looks at them for a long time, and then lets them through." }; } },
+  ]);
+  if (k === "xpub") return card("Kreuzberg", "Zum Goldenen Hahn", "A long bar, a jukebox, a dog under a table, and men who have been drinking here since before the Wall. Someone says ‘from over there’ when you come in, not quite unkindly.", [
+    { t: "One beer at the bar", d: "Two marks. " + DM(), dis: w.did.xpub || w.dm < 2, go: () => { spend("xpub", 2, 2); return { e: { c: 1 }, r: "One beer, and a conversation about football with a man who wants to know what you do over there. You say ‘railway’. He nods, as if that explained something." }; } },
+  ]);
+  if (k === "xkiosk") return card("Kreuzberg", "The Imbiss", "A Turkish snack bar selling meat sliced from a turning spit, in flatbread with salad, for four marks.", [
+    { t: "Eat one standing up", d: "Four marks. " + DM(), dis: w.did.xkiosk || w.dm < 4, go: () => { spend("xkiosk", 4, 1); return { e: { c: 1 }, r: "It is too big to eat with dignity, and nobody here is trying to. You eat it at the counter, and you think that Jens would like it." }; } },
+  ]);
+  return true;
+}
+
 // de opdracht 1976: de envelop
 function task76() {
   const w = W();

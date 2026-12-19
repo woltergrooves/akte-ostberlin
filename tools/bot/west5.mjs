@@ -36,6 +36,15 @@ const tap = id => pg.evaluate(async id => { const u = await import("./js/ubahn.j
 // verleidingen
 for (const k of ["kiosk", "fruit", "phone", "cafe", "center"]) { await tap("west:" + k); await pg.waitForTimeout(300); const tt = await txt(); await pg.evaluate(() => { const b = document.querySelector("#modal button.ch:not([disabled])"); if (b) b.click(); else document.querySelector("#modal #nx").click(); }); await pg.waitForTimeout(300); const t2 = await txt(); console.log(`     ${k}: ${t2.slice(0, 130)}`); await clickAll(3); }
 r = await pg.evaluate(() => __akg.S.west); ok(r.risk >= 3 && r.dm < 20, `risico ${r.risk}, DM ${r.dm}, gedaan ${Object.keys(r.did).join(",")}`);
+// spoor C · W5b: XB=1 → met de U-Bahn naar Kreuzberg en terug
+if (process.env.XB) {
+  await tap("west:xgo"); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelector("#modal button.ch:not([disabled])").click()); await pg.waitForTimeout(2500);
+  ok(await pg.evaluate(() => __akg.world.place()) === "xwest", "in Kreuzberg");
+  await pg.evaluate(() => { const p = __akg.world._pl(); Object.assign(p, { x: 2400 + 10, z: 2, yaw: Math.PI, pitch: 0.05, rot: 0, lookT: 99, speed: 0 }); }); await pg.waitForTimeout(1500); await pg.screenshot({ path: `${OUT}/${ID}-xberg.png` });
+  for (const k of ["xwall", "xplatform", "xgrocer", "xpub", "xkiosk"]) { await tap("west:" + k); await pg.waitForTimeout(300); await pg.evaluate(() => { const b = document.querySelector("#modal button.ch:not([disabled])"); if (b) b.click(); else { const n = document.querySelector("#modal #nx"); if (n) n.click(); } }); await pg.waitForTimeout(300); await clickAll(3); }
+  await tap("west:xback"); await pg.waitForTimeout(1500);
+  r = await pg.evaluate(() => ({ place: __akg.world.place(), w: __akg.S.west })); ok(r.place === "zoo" && !r.w.back && r.w.did.xberg, `terug op Zoo, risico ${r.w.risk}, ${Object.keys(r.w.did).join(",")}`);
+}
 // opdracht
 await tap(ID === "w76" ? "west:station" : "west:church"); await pg.waitForTimeout(300); t = await txt(); ok(/colleague|concert/i.test(t), "opdracht: " + t.slice(0, 120));
 await pg.evaluate(p => document.querySelectorAll("#modal button.ch")[p].click(), PATH === 2 ? 1 : 0); await pg.waitForTimeout(300); await clickAll(3);
