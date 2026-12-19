@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 8765, AKT = process.env.AKT || "/tmp/akt", OUT 
 const CHS = (process.argv[2] || "1,2,3,4").split(",").map(Number), SHOTS = process.env.SHOTS !== "0";
 const fs = await import("fs"); fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"] });
-const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+const ctx = await b.newContext({ viewport: { width: +process.env.VW || 390, height: +process.env.VH || 844 }, deviceScaleFactor: 1 });   // VW/VH: bv. 820×1180 voor iPad
 await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ path: `${AKT}/package/${m[1]}` }); });
 const pg = await ctx.newPage(); const errs = []; let where = "";
 pg.on("pageerror", e => errs.push(`PAGEERR [${where}] ${e.message}`)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push(`CONSOLE [${where}] ${m.text()}`); });

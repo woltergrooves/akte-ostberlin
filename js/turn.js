@@ -3,7 +3,7 @@ import { remember, denMonth, memLines } from "./geheugen.js";
 import { fxMonth, fxLines } from "./fuchs.js";
 import { x5Lines2 } from "./quest.js";
 import { imContra, researchMonth } from "./onderzoek.js";
-import { CHAPTERS, FAKEABLE, HOLIDAYS, NEWS_SRC, OVERHEARD, RANKS, SLOGANS, TRAITS, TURNS, YOU_BORN, applyEra, chapterStart, eraPerson, generatePeople, makeLinks, makeRng, monthOf } from "./data.js";
+import { CHAPTERS, FAKEABLE, fakeable, HOLIDAYS, NEWS_SRC, OVERHEARD, RANKS, SLOGANS, TRAITS, TURNS, YOU_BORN, applyEra, chapterStart, eraPerson, generatePeople, makeLinks, makeRng, monthOf } from "./data.js";
 import { LEAK_EVENT, SAT_SRC, makeClip } from "./satire.js";
 import { sfx } from "./audio.js";
 import { MINI, playMinigame } from "./minigames.js";
@@ -295,7 +295,7 @@ function imReportOne(im) {
     if (im.extra) { im.extra = 0; const t2 = rand(target.traits.filter(x => !target.known[x])); if (t2) { target.known[t2] = { s: "IM", im: im.id }; inbox("im", head + " (under pressure)", `Also reports: ${trLabel(t2)}.`, target.id); r.line += ` ‘And: ${trLabel(t2).toLowerCase()}.’`; } }
     return r;
   }
-  const opts = FAKEABLE.filter(t => !target.traits.includes(t) && !target.known[t]);
+  const opts = fakeable(S.ch).filter(t => !target.traits.includes(t) && !target.known[t]);
   const t = rand(opts); if (!t) return null;
   target.known[t] = { s: "IM", im: im.id };
   return out(`Reports: ${trLabel(t)}.`, `‘${target.fn}. ${trLabel(t)}. I'm sure of it.’`);

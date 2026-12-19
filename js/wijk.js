@@ -1,6 +1,6 @@
 // ===================== WIJK INTERACTIEF + VERHOOR =====================
 import { scentOK, takeJar } from "./onderzoek.js";
-import { FAKEABLE, TRAITS } from "./data.js";
+import { FAKEABLE, TRAITS, fakeable } from "./data.js";
 import { sfx } from "./audio.js";
 import { playMinigame } from "./minigames.js";
 import { ERRANDS, XP, buildStory, errandFor, repWord } from "./rpg.js";
@@ -27,7 +27,7 @@ function gossip(srcName, sure) {
   const c = S.people.filter(q => free(q) && !q.secretIM && q.traits.some(t => !q.known[t] && GOSSIP[t]));
   const q = rand(c); if (!q) return { line: "‘Nothing happens here, comrade. Nothing at all.’" };
   const truth = sure || R() < 0.7 + sk("obs") * 0.05 + (S.rep.buurt - 50) / 500;
-  let t = truth ? rand(q.traits.filter(t => !q.known[t] && GOSSIP[t])) : rand(FAKEABLE.filter(t => !q.traits.includes(t) && !q.known[t] && GOSSIP[t]));
+  let t = truth ? rand(q.traits.filter(t => !q.known[t] && GOSSIP[t])) : rand(fakeable(S.ch).filter(t => !q.traits.includes(t) && !q.known[t] && GOSSIP[t]));
   if (!t) t = rand(q.traits.filter(t => !q.known[t] && GOSSIP[t]));
   q.known[t] = { s: sure ? "zeker" : "talk" }; q.pages += 1; if (sure) discoverLinks();
   return { line: `‘${q.name}? ${GOSSIP[t].charAt(0).toUpperCase() + GOSSIP[t].slice(1)}.’`, q, t, sure };

@@ -1158,3 +1158,390 @@ body.title-open #labels,body.title-open #nav,body.title-open #hud,body.title-ope
 /* Kaderakte: stempel boven de kopregel, niet eroverheen */
 .kstamp{top:-6px;right:-6px;font-size:9px;padding:2px 5px}
 .kmin{padding-right:132px}
+
+/* =====================================================================================================
+   UI-REDESIGN (19 dec, pakket van Sam: akte-ostberlin-ui-redesign.css), geïntegreerd in de controleronde.
+   Het pakket staat hieronder, met deze aanpassingen aan de echte selectors en schermen van het spel:
+   · koppen en kickers alleen op papier (#sheet, #modalCard, #flash): de losse h1/h2/.kicker-regels maakten de
+     dagovergang, het gesprek en andere donkere schermen onleesbaar;
+   · het gesprek (.modal.k-talk) houdt zijn eigen donkere scherm, zonder papier en zonder randen;
+   · titelscherm: het kantoor blijft erachter zichtbaar, „Ministerium für Staatssicherheit“ (niet des Innern),
+     alleen de hoofdknop is rood, de tweede rij is omlijnd;
+   · de strook houdt zijn soorten, uitgeschakelde knoppen blijven duidelijk uitgeschakeld, gekozen knoppen zichtbaar;
+   · telefoon-, rapport- en thuiskaartjes houden hun eigen maat.
+   ===================================================================================================== */
+
+
+/* 01 — Kleur, typografie en oppervlak */
+:root {
+  --ui-bg: #171a16;
+  --ui-panel: #292e28;
+  --ui-panel-2: #343a32;
+  --ui-panel-edge: #596052;
+  --ui-paper: #e9e1cb;
+  --ui-paper-dark: #d7cdb2;
+  --ui-ink: #25251f;
+  --ui-muted: #716b5c;
+  --ui-red: #a92c23;
+  --ui-red-dark: #762019;
+  --ui-olive: #73764c;
+  --ui-amber: #d6a64a;
+  --ui-green: #9ab66e;
+  --ui-blue: #536d83;
+  --ui-mono: "IBM Plex Mono", "Courier New", monospace;
+  --ui-display: "Oswald", "Arial Narrow", sans-serif;
+}
+
+/* 02 — Achtergrond en algemene interactie */
+html, body {
+  background: var(--ui-bg);
+  color: var(--ui-paper);
+  font-synthesis: none;
+}
+button, input, select { font-family: var(--body, Arial, sans-serif); }
+button { touch-action: manipulation; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--ui-amber);
+  outline-offset: 3px;
+}
+
+/* 03 — Titel/menu: start als een officieel dossier */
+#title {
+  align-items: center;
+  background:
+    linear-gradient(180deg, rgba(12,14,11,.55), rgba(14,16,12,.86) 55%, rgba(12,14,11,.96)),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.018) 3px 4px);
+}
+#title .tcard {
+  width: min( min(88vw, 560px), calc(100vw - 32px) );
+  padding: clamp(22px, 5vw, 38px);
+  color: var(--ui-paper);
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.045), transparent 42%),
+    #292d26;
+  border: 1px solid #68705d;
+  border-top: 5px solid var(--ui-red);
+  box-shadow: 0 18px 55px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.08);
+  position: relative;
+}
+#title .tcard::before {
+  content: "MINISTERIUM FÜR STAATSSICHERHEIT  /  VERTRAULICH";
+  display: block;
+  margin: 0 0 22px;
+  padding: 0 0 8px;
+  color: #b6b39e;
+  border-bottom: 1px solid rgba(233,225,203,.2);
+  font: 11px var(--ui-mono);
+  letter-spacing: .13em;
+}
+#title .kicker {
+  color: #d4b36b;
+  font: 600 11px var(--ui-display);
+  letter-spacing: .24em;
+}
+#title .logo {
+  color: #f0e8d4;
+  font: 700 clamp(46px, 12vw, 76px)/.88 var(--ui-display);
+  letter-spacing: -.025em;
+  text-shadow: 2px 3px 0 rgba(0,0,0,.42);
+}
+#title .sub {
+  display: block;
+  max-width: 34em;
+  margin: 10px 0 12px;
+  padding: 0;
+  background: none;
+  color: #c1bba8;
+  font: 14px/1.55 var(--ui-mono);
+  letter-spacing: .12em;
+  text-shadow: none;
+}
+#title .tcard p { color: #d2ccb8; font-size: 15px; line-height: 1.5; }
+#title .tcard .muted { color: #97937f; font: 12px/1.5 var(--ui-mono); margin-top: 14px; }
+#title .next {
+  min-height: 48px;
+  margin-top: 22px;
+  background: var(--ui-red);
+  color: #fff4e5;
+  border: 1px solid #d15b4e;
+  box-shadow: 0 4px 0 var(--ui-red-dark);
+  font: 600 15px var(--ui-display);
+  letter-spacing: .2em;
+}
+#title .next:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ui-red-dark); }
+/* tweede rij (New game naast Continue, Daily · Archive · Handbook): geen rode knoppen, anders is er geen hoofdknop meer */
+#title .next.ghost {
+  margin-top: 10px;
+  background: transparent;
+  color: #e3dcc6;
+  border: 1px solid #7a8070;
+  box-shadow: none;
+  letter-spacing: .14em;
+}
+#title .trow .next.ghost { min-height: 42px; font-size: 12px; letter-spacing: .1em; padding-left: 4px; padding-right: 4px; }
+
+/* 04 — HUD: minder speelgoed-LCD, meer meet- en registratiesysteem */
+#hud {
+  background: linear-gradient(180deg, #3a4037 0%, #292e28 100%);
+  border-bottom: 2px solid #11140f;
+  box-shadow: 0 5px 16px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12);
+}
+#hud .hrow .date {
+  background: #171a16;
+  border-left: 3px solid var(--ui-red);
+  color: #e8e1cd;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  font: 600 14px var(--ui-display);
+  letter-spacing: .12em;
+}
+#hud .hrow .date i { color: #d7b76b; }
+#hud .hrow .rk {
+  color: #d7c18d;
+  font: 600 11px var(--ui-display);
+  letter-spacing: .13em;
+}
+#hud .stat .sl {
+  color: #b6b8a8;
+  font: 600 10px var(--ui-display);
+  letter-spacing: .12em;
+}
+#hud .stat .sl b {
+  color: #d6d8b8;
+  font: 400 17px var(--ui-mono);
+  text-shadow: none;
+}
+#hud .stat.sg .sl b { color: #e2b45c; text-shadow: none; }
+#hud .stat.sd .sl b { color: #d77b6c; text-shadow: none; }
+#hud .bar {
+  height: 9px;
+  padding: 1px;
+  gap: 2px;
+  background: #11140f;
+  border: 1px solid #555b4e;
+  box-shadow: none;
+}
+#hud .bar i { height: 5px; background: #343a31; }
+#hud .stat.sg .bar i.on { background: #c49343; box-shadow: none; }
+#hud .stat.sc .bar i.on { background: #9eaf72; box-shadow: none; }
+#hud .stat.sd .bar i.on { background: #b94a3d; box-shadow: none; }
+#hud .mk > span {
+  border: 1px solid #343a31;
+  background: #171a16;
+  color: #b9b8a7;
+}
+#hud .mk b { color: #d5b66e; }
+
+/* 05 — Navigatie: fysieke schakelaars / bedieningspaneel */
+#nav {
+  background: linear-gradient(180deg, #3a4037, #252a24);
+  border-top: 2px solid #11140f;
+  box-shadow: 0 -7px 20px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.1);
+  gap: 7px;
+  padding-left: 9px;
+  padding-right: 9px;
+}
+#nav button {
+  min-height: 43px;
+  padding: 8px 4px 6px;
+  background: linear-gradient(180deg, #20241e, #11140f);
+  border: 1px solid #51584b;
+  border-bottom: 3px solid #090b08;
+  color: #d5d0bd;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+  font: 600 12px var(--ui-display);
+  letter-spacing: .12em;
+}
+#nav button.on {
+  background: linear-gradient(180deg, #e8dfc7, #cfc4a5);
+  border-color: #f3ead4;
+  border-bottom-color: #a79a7b;
+  color: #292920;
+  text-shadow: none;
+}
+#nav button:active { transform: translateY(2px); border-bottom-width: 1px; }
+#nav #navEnd {
+  background: linear-gradient(180deg, #b63b30, #84231c);
+  border-color: #cf6256;
+  border-bottom-color: #57150f;
+  color: #fff4e5;
+}
+#nav #navDb { color: #e6c66e; }
+#nav button { box-sizing: border-box; }
+
+/* 06 — Dossierpaneel en modal: echt papier, heldere hiërarchie */
+#sheet, #modalCard {
+  background-color: var(--ui-paper);
+  color: var(--ui-ink);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(40,34,20,.022) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 100% 0%, rgba(120,90,30,.10), transparent 58%);
+}
+#sheet {
+  border-top: 24px solid #c9bea0;
+  box-shadow: 0 10px 28px rgba(0,0,0,.45);
+}
+#sheet:before {
+  content: "MfS  /  DIENSTAKTE";
+  font: 600 10px/24px var(--ui-display);
+  letter-spacing: .19em;
+  color: #665f50;
+}
+#sheetBody { padding: 4px 17px 26px; }
+#modalCard {
+  border-top: 5px solid var(--ui-red);
+  box-shadow: 0 18px 50px rgba(0,0,0,.5);
+}
+#sheet h1, #sheet h2, #modalCard h1, #modalCard h2, #flash h1 {
+  color: #25251f;
+  font-family: var(--ui-display);
+  letter-spacing: .025em;
+}
+#modalCard h1 { font-size: clamp(24px, 6.6vw, 31px); }
+#sheet h2, #modalCard h2 { font-size: clamp(21px, 6vw, 27px); }
+#sheet .kicker, #modalCard .kicker {
+  color: #8d2b22;
+  font: 600 10.5px var(--ui-display);
+  letter-spacing: .19em;
+}
+/* het gesprek is een donker scherm in dezelfde modal: daar gelden de eigen kleuren van de spreker */
+.modal.k-talk #modalCard { background: none; background-image: none; border-top: 0; box-shadow: none; color: var(--paper); }
+.modal.k-talk #modalCard h1 { font-family: var(--head); letter-spacing: 0; color: inherit; }
+#modalCard h1.clock { font: 400 40px var(--mono); letter-spacing: 4px; }
+#modalCard .chap h1 { font-size: clamp(28px, 8vw, 34px); }
+#flash h1 { font-size: 19px; }
+.stamp, .stampS { color: var(--ui-red); border-color: var(--ui-red); }
+
+/* 07 — Keuzes en acties: dossierkaarten in plaats van standaardknoppen */
+button.ch, button.act {
+  background: #f4eedc;
+  color: #28271f;
+  border: 1px solid #c7bda2;
+  border-left: 4px solid #555b4b;
+  border-radius: 0;
+  box-shadow: 0 2px 0 rgba(43,38,26,.14);
+  transition: background .12s ease, border-color .12s ease, transform .12s ease;
+}
+button.ch { padding: 12px 13px; }
+button.ch b, button.act b { color: #25251f; font-family: var(--body, Arial, sans-serif); }
+button.ch span, button.act span { color: #6b6557; }
+button.ch:hover, button.act:hover {
+  background: #fff9e9;
+  border-left-color: var(--ui-red);
+}
+button.ch:active, button.act:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+button.ch[disabled], button.act[disabled] { filter: grayscale(.5); opacity: .42; }
+button.act.danger { border-left-color: var(--ui-red); border-color: var(--ui-red); }
+button.act.in { border-left-color: var(--gold); }
+button.ch.pick.on, button.ch.on { border-left-color: var(--ui-red); background: #fff0e0; }
+button.ch.ot { border-left-color: var(--gold); background: #fbf1d3; }
+/* gesprekskeuzes staan op het donkere gespreksscherm en houden hun eigen vorm */
+.modal.k-talk .tkopts .tko { border: 0; border-left: 7px solid var(--red); }
+/* controleronde: bij veel keuzes (een Treff heeft er tot acht) vielen de bovenste buiten beeld en waren ze niet aan te tikken.
+   Het vak is nu nooit hoger dan het scherm en de keuzes schuiven; vanaf zes keuzes worden ze compacter. */
+.tkbox { max-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+.tkbox > * { flex: none; }
+.tkbox > .tkopts { flex: 0 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 6px 6px 0; }
+.tkopts:has(.tko:nth-child(6)) .tko { min-height: 42px; padding: 7px 12px; font-size: 16px; }
+
+/* 08 — Lijsten, berichten en archiefkaarten */
+.row {
+  padding: 10px 7px;
+  border-bottom: 1px solid rgba(37,37,31,.17);
+}
+.row:active, .row:hover { background: rgba(91,79,51,.07); }
+.row .rn b { color: #28271f; }
+.row .rn small, .row .rp { color: #77705f; }
+.msg { padding: 11px 3px; border-bottom: 1px solid rgba(37,37,31,.17); }
+.msg .mh b { color: #28271f; }
+.msg .mt {
+  color: #373329;
+  font: 400 15px/1.45 var(--ui-mono);
+}
+.mlab {
+  border-radius: 0;
+  padding: 3px 7px 2px;
+  letter-spacing: .12em;
+}
+.ibh {
+  color: #665f50;
+  border-bottom-color: #39372e;
+  font: 600 11px var(--ui-display);
+  letter-spacing: .16em;
+}
+.tag {
+  font: 600 9px var(--ui-display);
+  letter-spacing: .1em;
+}
+
+/* 09 — Formulieren en invoervelden */
+select, input, textarea {
+  border: 1px solid #b9ad90;
+  border-radius: 0;
+  background: #f7f1df;
+  color: #28271f;
+  box-shadow: inset 0 1px 2px rgba(40,34,20,.08);
+}
+select:focus, input:focus, textarea:focus {
+  border-color: #8d2b22;
+  outline: 1px solid #8d2b22;
+}
+
+/* 10 — Meldingen: officiële interne communicatie */
+#toast, #coach {
+  background-color: #eee5c9;
+  color: #302d23;
+  border: 1px solid #b9ad90;
+  box-shadow: 4px 5px 0 rgba(0,0,0,.3);
+}
+#coach { border-left: 4px solid var(--ui-red); }
+#coach.free, #coach.end { border-left-color: #555b4b; }
+#coach.wait { border-left-color: var(--ui-blue); }
+#flash {
+  border-left-color: var(--ui-red);
+  box-shadow: 4px 5px 0 rgba(0,0,0,.32);
+}
+#popup .pcard {
+  border-left-width: 5px;
+  box-shadow: 4px 5px 0 rgba(0,0,0,.32);
+}
+
+/* 11 — Mobiel: veilige marges, grotere tikvlakken, geen horizontale overflow */
+@media (max-width: 600px) {
+  #title .tcard { width: calc(100vw - 30px); padding: 24px 21px; }
+  #title .logo { font-size: clamp(45px, 13vw, 66px); }
+  #nav { gap: 5px; padding-top: 7px; }
+  #nav button { min-height: 46px; font-size: 11px; letter-spacing: .08em; }
+  #nav button small { font-size: 12px; }
+  #sheet { left: 5px; right: 5px; }
+  #sheetBody { padding-left: 14px; padding-right: 14px; }
+  #modalCard { padding: 20px 15px 16px; }
+  .modal.k-talk #modalCard { padding: 0; }
+  .modal.k-call #modalCard, .modal.k-slip #modalCard, .modal.k-note #modalCard { padding: 12px 14px 14px; }
+  button.ch, button.act { min-height: 44px; box-sizing: border-box; }
+}
+
+/* 12 — Tablet / landschap */
+@media (min-width: 700px) {
+  #title .tcard { max-width: 600px; }
+  #sheet { max-width: 720px; }
+  #modalCard { max-width: 560px; }
+  .modal.k-talk #modalCard { max-width: none; }
+}
+
+/* 13 — Beweging met terughoudendheid */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* integratie, nazorg: het logo blijft het grootste op het titelscherm; de kop van de Kaderakte loopt niet onder het stempel */
+#title .logo { font-size: clamp(64px, 18vw, 88px); }
+@media (max-width: 600px) { #title .logo { font-size: clamp(64px, 18vw, 80px); } }
+.kmin { padding-right: 152px; }

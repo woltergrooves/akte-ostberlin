@@ -522,6 +522,8 @@ const ERA_JOBS = {
   thomas: { 1: "engineering student — your brother" },
   herta: { 1: "caretaker" },
 };
+// controleronde: ook wat een bron verzint of wat de straat roddelt, moet in het tijdvak bestaan (geen „Schwerter zu Pflugscharen“ in 1976)
+export const fakeable = ch => FAKEABLE.filter(t => !(ERA_DROP[ch] || []).includes(t));
 const ERA_DROP = { 1: ["punk", "vrede", "milieu", "ausreise", "kindstudie"], 2: ["punk", "vrede", "milieu", "kindstudie"] };
 // kenmerken die bij het hoofdstuk passen: punk en Schwerter zu Pflugscharen bestaan in 1961 nog niet, Grenzgänger wel
 export function eraPerson(p, n, r) {
