@@ -20,6 +20,7 @@ import { closeModal, closeSheet, modal, refresh, toast } from "./ui.js";
 import { walkThere } from "./map.js";
 import { sfx } from "./audio.js";
 import { tramPts, tramTap } from "./tram.js";
+import { DRIVE_HOME, carPts, carTap, driveRide } from "./trabant.js";
 
 const ch = () => Math.max(1, Math.min(4, S.ch));
 // namen per jaar: Luxemburgplatz heette vanaf 1978 Rosa-Luxemburg-Platz; Thälmannplatz 1986 Otto-Grotewohl-Straße, 1991 Mohrenstraße
@@ -155,8 +156,14 @@ const pankowO = () => { const v = farV(); return { v, guards: v < 5, cars: v ===
 let VIA = "u";
 function farGo(dest, via) { if (late()) return toast(esc(late())); DEST = dest; VIA = via; rideFar(); }
 const FARX = {};
+// spoor C: met de eigen Trabant (trabant.js); zelfde plekken, eigen teksten
+const CAR_TO = { fhain: "Strausberger Platz", bornholm: "Bornholmer Straße", pankow: "Pankow", weissensee: "the Weißer See" };
+function driveTo(dest) { if (late()) return toast(esc(late())); DEST = dest; VIA = "car"; rideFar(); }
 function rideFar() {
-  const F = FAR[DEST], s = F.stops(); U && (U.hold = true); sfx.door(); world.fade(0.75);
+  const F = FAR[DEST], car = VIA === "car", s = car ? ["Kollwitzstraße", CAR_TO[DEST]] : F.stops(); U && (U.hold = true); sfx.door(); world.fade(0.75);
+  if (car) { modal(`<div class="kicker">Trabant 601 · your own car</div><h1>By car to ${esc(CAR_TO[DEST])}</h1>
+    <div class="ubl n2"><span class="a"><i></i>${esc(s[0])}</span><span class="z"><i></i>${esc(s[1])}</span><em></em></div>
+    <div class="result">${esc(driveRide(DEST))}</div><button class="next" id="nx">Park and get out</button>`, m => { m.querySelector("#nx").onclick = () => { closeModal(); arriveFar(DEST); }; }, { lock: true }); return; }
   modal(`<div class="kicker">${esc(F.kick())}</div><h1>${esc(F.title())}</h1>
     <div class="ubl n${s.length}${VIA === "t" && DEST !== "fhain" && DEST !== "bornholm" ? " tram" : ""}">${s.map((n, i) => `<span class="${i === 0 ? "a" : i === s.length - 1 ? "z" : i === (F.skip ? F.skip() : -1) ? "x" : ""}"><i></i>${esc(n)}</span>`).join("")}<em></em></div>
     <div class="result">${esc(pick(RIDE_FAR[rideKey()]))}</div><button class="next" id="nx">${esc(F.get)}</button>`, m => { m.querySelector("#nx").onclick = () => { closeModal(); arriveFar(DEST); }; }, { lock: true });
@@ -174,8 +181,8 @@ function arriveFar(dest) {
 }
 function homeFar() {
   const dest = world.place(); sfx.click();
-  modal(`<div class="kicker">${esc(nameOf(dest))}</div><h1>The way home</h1><div class="result">${esc(HOME_T[dest] ? HOME_T[dest]() : "")}</div><button class="next" id="nx">Go home</button><button class="next ghost" id="st">Stay a little longer</button>`, m => {
-    m.querySelector("#nx").onclick = () => { closeModal(); sfx.train(0.6, 3); world.setPlace(null); refresh(); }; m.querySelector("#st").onclick = closeModal; });
+  modal(`<div class="kicker">${esc(nameOf(dest))}</div><h1>The way home</h1><div class="result">${esc(VIA === "car" ? DRIVE_HOME : HOME_T[dest] ? HOME_T[dest]() : "")}</div><button class="next" id="nx">Go home</button><button class="next ghost" id="st">Stay a little longer</button>`, m => {
+    m.querySelector("#nx").onclick = () => { closeModal(); if (VIA !== "car") sfx.train(0.6, 3); world.setPlace(null); refresh(); }; m.querySelector("#st").onclick = closeModal; });
 }
 const HOME_T = {
   bornholm: () => "Ten minutes back down to Schönhauser Allee, and one stop south. Nobody follows you, as far as you can tell, and you can tell quite far.",
@@ -212,14 +219,14 @@ function syncUbahn() {
     if (AWAY.includes(at) && !same) { delete S.trip; world.setPlace(null); save(); }          // de dag is doorgegaan terwijl je er stond
     else if (!AWAY.includes(at)) { delete S.trip; save(); if (same && clockOn() && !S.day.over) { spendTime(1); setTimeout(() => refresh(), 0); } }
   } else if (AWAY.includes(at)) world.setPlace(null);
-  const H = U.ctx.HBAHN; return [{ id: "ubahn", x: H.x, z: H.stationZ + 5.9, r: 1.35, label: `U-Bahn · ${here()}` }, ...tramPts()];
+  const H = U.ctx.HBAHN; return [{ id: "ubahn", x: H.x, z: H.stationZ + 5.9, r: 1.35, label: `U-Bahn · ${here()}` }, ...tramPts(), ...carPts()];
 }
 // tikken op een punt (game.js onBuilding „c:…“); geeft true als het hier hoort
-function ubahnTap(id) { if (tramTap(id)) return true; if (id === "ubahn") { station(); return true; } if (id === "ubahn-in") { ride(); return true; } if (id === "ubahn-down") { down(); return true; } if (id === "alex-home") { home(); return true; } if (id === "trip-home") { homeFar(); return true; } return false; }
+function ubahnTap(id) { if (tramTap(id) || carTap(id)) return true; if (id === "ubahn") { station(); return true; } if (id === "ubahn-in") { ride(); return true; } if (id === "ubahn-down") { down(); return true; } if (id === "alex-home") { home(); return true; } if (id === "trip-home") { homeFar(); return true; } return false; }
 // dagplan: op een vrije dag een uitstap, zolang je er deze Akte nog niet was (daarna om de andere dag)
 function tripRow() {
   if (!clockOn() || late() || !S.day || S.day.part === "evening" || ((S.alexN || 0) > 0 && S.day.i % 2)) return null;
   return { t: "A trip into town", s: `The U-Bahn from ${here()} to Alexanderplatz. Three stops, and nobody there knows you.`, go: () => { closeSheet(); const H = world.opsCtx().HBAHN; walkThere(H.x, H.stationZ + 6.6, "U " + here()); } };
 }
 
-export { AWAY, farGo, here as stationName, late as tooLate, station, platform, ride, arrive, syncUbahn, ubahnTap, tripRow, stops, terminus };
+export { AWAY, driveTo, farGo, here as stationName, late as tooLate, station, platform, ride, arrive, syncUbahn, ubahnTap, tripRow, stops, terminus };
