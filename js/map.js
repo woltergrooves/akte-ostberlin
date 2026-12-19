@@ -205,7 +205,7 @@ function miniEl() {
   return w;
 }
 function miniTick() {
-  const show = S && !S.over && world && world.walking() && world.getMode() === "district" && !document.body.classList.contains("plan-open") && !world.inFilm() && !(world.place && ["alex", "fhain", "bornholm", "pankow", "weissensee"].includes(world.place()));
+  const show = S && !S.over && world && world.walking() && world.getMode() === "district" && !document.body.classList.contains("plan-open") && !world.inFilm() && !(world.place && ["alex", "fhain", "bornholm", "pankow", "weissensee", "zoo"].includes(world.place()));
   const w = miniEl(), el = w.querySelector("#mini");
   w.style.display = show ? "block" : "none";
   if (show) {

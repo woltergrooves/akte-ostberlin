@@ -70,6 +70,10 @@ function finish(cause) {
     major: ["Genosse Major", "You made it: Major, your own department, your own driver. For one year. In 1990 you are out on the street with two thousand other officers. You fight a court case over your pension until 1999. You win."],
     kantoor: ["A small job", "After reunification you are dismissed, like everyone from the Ministry. For years you work as an attendant in a car park. Sometimes someone recognises you. Usually they just nod."],
     werk: ["‘I was doing my job’", "You say it often, after 1990. At birthday parties, to your children, to yourself. The more often you say it, the less it sounds like an answer."],
+    // spoor C · W5: op een dienstreis in West-Berlijn gebleven
+    westen: ["Bahnhof Zoo", S.west && S.west.trip === "w87"
+      ? "You walk out of Bahnhof Zoo while the choir is still being counted, and at a police station in Charlottenburg you say the sentence you have read in so many files. The Federal Intelligence Service questions you for three weeks in a house in the country. In East Berlin you are sentenced in absentia. Katrin is questioned for two days and keeps her job, and Jens is not allowed to study. Two years later the Wall falls, and in December 1989 you stand at the barrier at Friedrichstraße, on the wrong side, and wait for your son."
+      : "You walk out of Bahnhof Zoo in a Reichsbahn uniform and keep walking until you find a police station. For three weeks men from three different services ask you the same questions. In East Berlin you are sentenced in absentia, and Katrin moves to her mother's with the baby. You get a flat in Wedding with a view of the Wall from the other side. For thirteen years you look across it at night, at the lights of the district where you used to live."],
     naam: ["A name in everyone's file", "When the files were opened, your name was in hundreds of folders. People you had never met knew exactly who you were. You move to a city where nobody knows you."],
   }[id];
   const epi = S.ch === 4;   // B4: einde na de epiloog 1992

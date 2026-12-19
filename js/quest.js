@@ -302,6 +302,21 @@ export const QUESTS = [
       { k: "form", office: true, hk: "form", find: "cocci", txt: "Type the fair copy of the hand-over protocol before Kessler's meeting (typewriter, office)." },
       { k: "card", ev: "cocci2", auto: true, txt: "Kessler reads the fair copy." },
     ] },
+  // spoor C · W5: dienstreizen naar West-Berlijn (westreise.js, talksW.js). Eén dag, terug vóór de laatste trein, of niet.
+  { id: "w76", kind: "side", once: true, line: "Over there", from: "1976-jul", on: "1976-07-14", part: "morning", title: "A day at Zoo",
+    dienst: "Hauptabteilung XIX needs a second man for one day: a sealed envelope from a Reichsbahn colleague at Bahnhof Zoo, in West Berlin. You travel as a railwayman.",
+    steps: [
+      { k: "card", office: true, ev: "w76a", txt: "Kessler has a visitor from the railway (office)." },
+      { k: "west", trip: "w76", time: 2, txt: "Friedrichstraße, seven in the morning. Over the border, and back before the last train." },
+      { k: "card", ev: "w76c", auto: true, txt: "Kessler reads Zander's report." },
+    ] },
+  { id: "w87", kind: "side", once: true, line: "Over there", from: "1987-sep", on: "1987-09-19", part: "morning", title: "Bach in Charlottenburg",
+    dienst: "A parish choir from the district sings in the Kaiser-Wilhelm-Gedächtniskirche in West Berlin. Twenty-two singers have been approved. Somebody has to go with them, and count.",
+    steps: [
+      { k: "card", office: true, ev: "w87a", txt: "Kessler and the choirmaster (office)." },
+      { k: "west", trip: "w87", time: 2, txt: "Friedrichstraße, Saturday morning, with the choir. Back the same night." },
+      { k: "card", ev: "w87c", auto: true, txt: "Kessler counts." },
+    ] },
   { id: "vol4", kind: "side", line: "The Volunteers", from: "1985-sep", title: "Preserved",
     dienst: "Citizens Grabowski and Mundt deliver ‘evidence’ to the front desk in a jam jar. The desk officer won't touch it.",
     steps: [
@@ -736,6 +751,11 @@ export const QEV = {
 
   // ---------- Akte III · Akte Tunnel (Q3) ----------
   v1: { id: "v1", via: "gezin", talk: "return83", title: "Return address", who: "September 1962, twenty-one years on", text: "", choices: [] },
+  // spoor C · W5 (talksW.js); „no“ sluit de Vorgang
+  w76a: { id: "w76a", talk: "west76in", scene: "office", via: "dossier", title: "A second pair of hands", who: "Kessler and a man from the railway", text: "", choices: [{ key: "go" }, { key: "no", fx: (S, A) => A.qEnd("w76") }] },
+  w76c: { id: "w76c", talk: "west76out", scene: "office", via: "dossier", title: "Travel report", who: "Kessler, the same evening", text: "", choices: [] },
+  w87a: { id: "w87a", talk: "west87in", scene: "office", via: "dossier", title: "Twenty-two singers", who: "Kessler and Herr Böttcher", text: "", choices: [{ key: "go" }, { key: "no", fx: (S, A) => A.qEnd("w87") }] },
+  w87c: { id: "w87c", talk: "west87out", scene: "office", via: "dossier", title: "Twenty-two, or twenty-one", who: "Kessler, the same night", text: "", choices: [] },
   cocci1: { id: "cocci1", talk: "copy85", scene: "office", via: "dossier", title: "Grenzverletzung", who: "PKE Bornholmer Straße, copy for information",
     text: "On the night of 21 to 22 February a Cocker Spaniel fell from a viewing platform in Reinickendorf, on the Western side, into the border installations. The Grenztruppen took it into custody. The Bezirkstierarzt of the Magistrat examined it. On 22 February, at the Bornholmer Straße crossing, it was handed back to the West Berlin police. The head of the Passkontrolleinheit recorded the hand-over minute by minute. The PKE photographed it.\n\nClipped to the copy: the photographs, and his pencil notes. Kessler wants a fair copy for the Kreisdienststelle file, typed, today. ‘The crossing is in our Kreis. So is the paperwork.’",
     choices: [
