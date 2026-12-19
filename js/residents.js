@@ -2,6 +2,7 @@
 // Wie op straat loopt, gaat ergens heen: van deur naar deur, volgens p.day (life.js). Het vertrekmoment ligt vast per
 // persoon en dagdeel, dus je kunt het leren. Zelf opmerken is gratis; te voet volgen kost een dagdeel en geen mankracht.
 // world.js loopt de route af (setWalkers: { trip }) en meldt via H.onDoor wie ergens naar binnen gaat.
+import { whereAsk } from "./onderzoek.js";
 import { BUILDINGS, STREET_H, TRAITS, makeRng, monthOf, vName } from "./data.js";
 import { whereNow } from "./life.js";
 import { spotById, spotOpen } from "./spots.js";
@@ -205,17 +206,26 @@ const PLAIN = {
   kerk: ["{P} goes in. An hour of organ practice. You learn that you don't like organ practice."], cafe: ["{P} orders a coffee and reads the paper from the back."],
   ubahn: ["{P} goes up the steps and takes the train towards Alexanderplatz. You could take the next one."], west: ["{P} crosses under the Hochbahn and is gone among the people who have somewhere to be."], any: ["{P} goes in. You wait. {P} comes out. You have seen a person have an evening."],
 };
+// spoor A · A2: na een geslaagde achtervolging schrijf je op waar de ander naar binnen ging. Fout = vals spoor.
 function followEnd(p, tod, to, back, how) {
+  if (how === "win" && !back && !looseText(p, tod) && !followEnd.asked) {
+    const dec = [...new Set([p.work && nameOf(p.work), nameOf(p.home), "Café Mosaik", "Kaufhalle (Konsum)", "Zionskirche", "Kollwitzplatz"].filter(x => x && x !== nameOf(to)))].sort(() => R() - 0.5);
+    return whereAsk(p, nameOf(to), dec, (ok, said) => { followEnd.asked = { ok, said }; followEnd(p, tod, to, back, how); });
+  }
+  const ans = followEnd.asked; followEnd.asked = null;
   stepTime({ k: "follow", time: 1 });
   const flat = BUILDINGS.some(b => b.id === to && b.res) && to !== p.home, T = s => s.replaceAll("{P}", p.fn).replaceAll("{p}", pron(p)).replaceAll("{h}", p.sex === "f" ? "her" : "his");
   let h = "", body = "", e = {}; const lt = how === "win" && !back ? looseText(p, tod) : null;
   if (how === "win") {
-    h = "Unseen"; e = { xp: 4 }; p.pages += 3; if (!back) note(p, tod, to, true); addLog(p, `Followed on foot ${PART_W[tod]}: ${nameOf(to)}`);
+    const wrongTo = ans && !ans.ok;
+    h = "Unseen"; e = { xp: wrongTo ? 2 : 4 }; p.pages += 3; if (!back && !wrongTo) note(p, tod, to, true); addLog(p, `Followed on foot ${PART_W[tod]}: ${wrongTo ? ans.said : nameOf(to)}`);
     const c = to === p.work ? null : (CLUE[flat ? "flat" : to] || []).find(([t]) => p.traits.includes(t) && !conf(p, t) && TRAITS[t]);
     const sp = spot(to), k = to === p.work ? "work" : to === p.home ? "home" : PLAIN[to] ? to : sp && sp.west ? "west" : "any";
     body = `${p.name} · ${nameOf(to)}.\n\n${T(c ? c[1] : rand(PLAIN[k]))}`;
     if (lt) { body = lt + "\n\nNobody asked you to notice. It is in your Dienstbuch, under Loose ends."; looseSeen(p, tod, true); }
-    else if (c) { p.known[c[0]] = { s: "zeker" }; discoverLinks(); body += `\n\n✓ ${trLabel(c[0])}`; }
+    else if (c && !wrongTo) { p.known[c[0]] = { s: "zeker", src: "own" }; discoverLinks(); body += `\n\n✓ ${trLabel(c[0])}`; }
+    else if (c) { p.known[c[0]] = p.known[c[0]] || { s: "vermoed", src: "own" }; body += `\n\nYour report says ${ans.said}. Your memory of what you saw there is less sure of itself.\n\n? ${trLabel(c[0])} (suspected)`; }
+    if (wrongTo) body += `\n\nIn the card index it now says: ${PART_W[tod]}, ${ans.said}. That is where the next officer will look.`;
   } else if (how === "seen") { h = "Seen"; e = { bu: -1 }; p.fear = Math.min(100, (p.fear || 0) + 8); p.dis = Math.min(95, p.dis + 5); addLog(p, "Noticed you following"); body = `${p.fn} turns round, looks at your hat, then at your shoes. The shoes decide it. ${Pron(p)} walks home by the longest route there is, and by supper the stairwell knows what you look like.`; }
   else { h = "Lost"; body = `A tram, a pram, a woman asking the way. When the street is clear again, it is clear of ${p.fn} too.`; }
   applyE(e); save(); refresh();

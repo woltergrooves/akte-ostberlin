@@ -441,6 +441,17 @@ export const QUESTS = [
     tease: "Jens has a worksheet. Somebody else has a version of 1962 you have not heard yet.",
     steps: [{ k: "card", ev: "ep8", txt: S => ({ pohl: "Go home. Herr Pohl is on the landing with a letter.", gerd: "Schönhauser Allee. Gerd is up a ladder in the new supermarket.", kessler: "Go home. Somebody is waiting on your landing.", katrin: "Go home. Katrin has taken the cover off the typewriter." })[(S.own || {}).keeper] || "Go home." }] },
 
+  // spoor A · fase Onderzoek (19 dec): twee bronnen, één leraar. Bronsoorten, tegenspraak, een formulier dat terugkomt.
+  { id: "zwei", kind: "side", line: "Sources", from: "1976-nov", title: "Zwei Wahrheiten",
+    dienst: "Hauptmann Wenzel has the flu. Two of his informers disagree about one evening in the Café Mosaik. Kessler wants one Sachstandsbericht, not two.",
+    tease: "Two reports on the same man and the same evening. They cannot both be true.",
+    steps: [
+      { k: "card", office: true, ev: "zw1", txt: "Kessler has two reports on the same teacher (office)." },
+      { k: "form", office: true, find: "zwei", txt: "Ask Abteilung XII for the teacher's card (typewriter, office)." },
+      { k: "card", at: "cafe", ev: "zw2", txt: "Café Mosaik. Sit at the bar and order something." },
+      { k: "card", at: "lychener", ev: "zw3", txt: "Lychener Straße 40. Ring at Frau Gans, first floor." },
+      { k: "card", office: true, ev: "zw4", txt: "Write the Sachstandsbericht (office)." },
+    ] },
 ];
 export const qDef = id => QUESTS.find(q => q.id === id);
 
@@ -873,6 +884,11 @@ export const QEV = {
   ep7: { id: "ep7", via: "gezin", talk: "kessler92", title: "Spandau", who: "Kessler, Spandau", scene: S => ({ ix: "op", op: { room: "flat", figs: [{ fig: "fig_stasi", at: [0.5, -1.0], ry: -0.3 }, ...(S.flags && S.flags.kesslerBetrayed88 ? [] : [{ fig: "fig_vrouw", at: [-1.5, -0.6], ry: 0.6 }])] } }), text: "", choices: [] },
   ep8: { id: "ep8", via: "gezin", talk: "writer92", title: "The fifth version", who: "December 1992", scene: S => ({ pohl: { ix: "stairs" }, kessler: { ix: "stairs" }, gerd: { ix: "op", op: { room: "store", figs: [{ fig: "fig_arbeider", at: [0.6, -1.2], ry: -0.4 }] } } })[(S.own || {}).keeper] || "home", text: "", choices: [] },
   v8b: { id: "v8b", via: "gezin", talk: "candles89", title: "Candles", who: "Gethsemanekirche, Stargarder Straße", scene: { ix: "op", op: { room: "church", figs: [{ fig: "fig_burger", kid: true, at: [0.7, -0.9], ry: -0.4 }, { fig: "fig_burgeres", at: [-1.4, -1.2], ry: 0.5 }, { fig: "fig_punk", at: [-0.6, -1.6], ry: 0.2 }, { fig: "fig_vrouw", at: [-1.8, 0.2], ry: 1.2 }, { fig: "fig_dominee", at: [0.2, -1.9], ry: 0 }, { fig: "fig_arbeider", at: [1.7, 0.6], ry: -1.4 }] } }, text: "", choices: [] },
+  // spoor A · Zwei Wahrheiten (talksO.js)
+  zw1: { id: "zw1", talk: "zwei76a", scene: "office", via: "dossier", title: "Two reports", who: "Kessler, Wenzel's informers", text: "", choices: [] },
+  zw2: { id: "zw2", talk: "zwei76b", scene: { ix: "op", op: { room: "cafe", figs: [{ fig: "fig_vrouw", at: [0.4, -1.1], ry: -0.3 }, { fig: "fig_burger", at: [-1.5, -0.4], ry: 1.0 }, { fig: "fig_burgeres", at: [-1.1, -1.0], ry: 0.7 }] } }, via: "dossier", title: "At the bar", who: "Café Mosaik, three in the afternoon", text: "", choices: [] },
+  zw3: { id: "zw3", talk: "zwei76c", scene: { ix: "op", op: { room: "flat", figs: [{ fig: "fig_burgeres", at: [0.5, -1.0], ry: -0.3 }] } }, via: "dossier", title: "Carbons", who: "Frau Gans, Lychener Straße 40", text: "", choices: [] },
+  zw4: { id: "zw4", talk: "zwei76d", scene: "office", via: "dossier", title: "Sachstandsbericht", who: "Kessler, three sheets", text: "", choices: [] },
 };
 
 // ---------- doorzoeken (T5): wat er in de kelder van nr. 9 ligt ----------
@@ -941,6 +957,30 @@ export const FORMS = {
     good: "Every minute where it belongs. Kessler initials it without reading, which is the whole point of a good form.",
     bad: "Kessler reads it twice, which is never good, and circles the wrong minutes. ‘The dog was punctual, comrade. Be like the dog.’",
     late: "At three Kessler pulls the sheet out of the machine himself, half typed. ‘Finish it after the meeting. The dog has been in the West for weeks. It can wait.’" },
+  // spoor A · B8: Auskunftsersuchen aan Abteilung XII. Elk fout veld komt twee maanden later terug (back).
+  zwei: { kicker: "Auskunftsersuchen · Abteilung XII", title: "Request for a card", what: "Request to Abteilung XII",
+    intro: "Three sheets give three spellings. Only the school register was typed by somebody who had his papers in front of them.",
+    start: 16 * 60, mins: 20, sec: 4,
+    notes: [
+      "IMS „Tresen“: ‘the teacher, Ahlert, Bernd, about thirty, lives in the Lychener’.",
+      "IM „Buche“: ‘my sub-tenant Herr Ahlers, Bernd, born 21.3., with me since 1974’.",
+      "EOS register: Ahlers, Bernd, Diplomlehrer (German, history), b. 12.03.1947, Lychener Str. 40.",
+      "ABV, Lychener Straße: ‘Ahler, B., No. 4 or 40’.",
+      "Personenkennzahl, from the school's copy of his identity card: 120347 4 …, the last digits illegible.",
+    ],
+    fields: [
+      { id: "ln", label: "Surname", opts: ["Ahlert", "Ahlers", "Ahler"], ok: 1, no: "Ahlers, with an s. The register had his papers. The waitress only had his coat.",
+        back: { h: "Abteilung XII · reply", t: "No card for ‘Ahlert, Bernd’. A card was found for an Ahlert, Bernhard, a stoker in the Rykestraße. It has been marked ‘of interest to KD Prenzlauer Berg’, as requested.", fx: S => { const q = S.people.find(p => p.status === "vrij" && p.id.startsWith("p")); if (q) { q.pages += 3; q.log.push("Card marked in error: a query from the Kreisdienststelle about somebody else"); } } } },
+      { id: "dob", label: "Date of birth", opts: ["21.03.1947", "12.03.1947", "12.03.1946"], ok: 1, no: "12 March. The landlady turned the day round. Landladies remember the rent, not birthdays.",
+        back: { h: "Abteilung XII · query returned", t: "Date of birth and Personenkennzahl do not agree. Query returned unanswered. Please resubmit on the proper form, in triplicate, with an explanation." } },
+      { id: "adr", label: "Address", opts: ["Lychener Straße 4", "Lychener Straße 40", "Rykestraße 40"], ok: 1, no: "Number 40. The ABV wrote ‘4 or 40’, which is two addresses and no answer.",
+        back: { h: "Abteilung XII · reply", t: "No Ahlers registered at Lychener Straße 4. The ABV went round anyway, to be thorough. The tenants of number 4 now know that the Ministry is interested in somebody at number 4." } },
+      { id: "pkz", label: "Personenkennzahl", opts: ["120347 4 …", "210347 4 …", "120347 5 …"], ok: 0, no: "It starts with the date of birth, then a 4 for a man born in this century. The rest you leave to Abteilung XII.",
+        back: { h: "Abteilung XII · query", t: "The Personenkennzahl you entered does not exist. It has been entered in the central card index anyway, as a query. Abteilung XII would like to know who invented it." } },
+    ],
+    good: "Abteilung XII finds the card on the first try. It is thin: a teacher, born in 1947, no previous entries. Every file starts that way.",
+    bad: "The form goes off with a guess in it. Abteilung XII never guesses back. It writes.",
+    late: "Abteilung XII closes at half past four. The form goes up tomorrow, with today's date on it." },
 };
 export const SEARCH = {
   // B4: de doos 1977/0412, thuis (alleen bij folder89 = home)

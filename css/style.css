@@ -1099,3 +1099,22 @@ body.away #viewBtn,body.away #abar{display:none!important}
 #carPark { position: fixed; right: 14px; bottom: calc(var(--navH, 64px) + 96px); z-index: 40; padding: 12px 18px; font: 700 15px/1 'Oswald', sans-serif; letter-spacing: .12em; text-transform: uppercase; background: #e9e1c8; color: #23271f; border: 2px solid #23271f; box-shadow: 3px 3px 0 #23271f; }
 #carPark[hidden] { display: none; }
 body.ops #carPark, body.plan-open #carPark { display: none; }
+
+/* ===== spoor A · fase Onderzoek (19 dec): vergelijkingstafel en de map ===== */
+.cmpt { display: grid; gap: 8px; margin: 8px 0; }
+.cmpt > div { background: #efe9d8; color: #222; padding: 8px 10px; border: 1px solid #b8ae94; }
+.cmpt small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6a604c; margin-bottom: 4px; }
+.tws { font-family: "Courier New", Courier, monospace; font-size: 16px; line-height: 1.7; margin: 0; word-spacing: 1px; }
+.tws.pale { color: #555; background: linear-gradient(90deg, transparent 20%, rgba(255,255,255,.55) 50%, transparent 80%); }
+.tws i { font-style: normal; display: inline-block; }
+.tws i.up { transform: translateY(-2px); }
+.tws i.pt { font-weight: 900; text-shadow: 0 0 1px #000; }
+.tws i.cl { background: #222; border-radius: 50%; color: #222; width: .55em; height: .55em; line-height: .55em; vertical-align: 1px; }
+.tws i.jp:nth-of-type(odd) { transform: translateY(2px); }
+.tws i.jp:nth-of-type(even) { transform: translateY(-2px); }
+.tws i.ds { text-shadow: 1px 0 0 currentColor; }
+.dpile { display: grid; gap: 6px; margin: 8px 0 12px; }
+.dpc { display: flex; gap: 10px; align-items: center; text-align: left; background: #efe9d8; color: #222; border: 1px solid #b8ae94; padding: 8px 10px; font: inherit; }
+.dpc small { display: block; font-size: 11px; color: #6a604c; text-transform: uppercase; letter-spacing: .05em; }
+.dpc .dn { flex: 0 0 26px; height: 26px; border: 2px solid #8a2a20; color: #8a2a20; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.dpc.on { background: #fff8e6; border-color: #8a2a20; box-shadow: 2px 2px 0 #8a2a20; }

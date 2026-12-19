@@ -1,4 +1,5 @@
 // ===================== UI: balk, sheet/modal/toast, personen en gebouwen =====================
+import { assembleFile, srcTag } from "./onderzoek.js";
 import { needText } from "./netcast.js";
 import { houseTag } from "./passers.js";
 import { skatMate } from "./weekend.js";
@@ -156,7 +157,7 @@ function hostility(p) {
 }
 function personView(el, p) {
   const b = Bd(p.home); const work = p.work ? WORKPLACES[p.work].name : "—";
-  const known = Object.entries(p.known).map(([t, k]) => `<li>${esc(trLabel(t))}${TRAITS[t] && TRAITS[t].law ? ` <span class="tag sev${TRAITS[t].sev || 0}" title="${esc(TRAITS[t].law)}">${TRAITS[t].sev ? SEV_TAG[TRAITS[t].sev] + " · " + esc(TRAITS[t].law.split(":")[0]) : "no crime"}</span>` : ""} <span class="tag ${k.s === "zeker" ? "green" : "amber"}">${k.s === "zeker" ? "confirmed" : k.s === "talk" ? "gossip, unconfirmed" : `IM „${esc((P(k.im) || {}).code || "?")}“, unconfirmed`}</span></li>`).join("") || "<li class='muted'>Nothing yet.</li>";
+  const known = Object.entries(p.known).map(([t, k]) => `<li>${esc(trLabel(t))}${TRAITS[t] && TRAITS[t].law ? ` <span class="tag sev${TRAITS[t].sev || 0}" title="${esc(TRAITS[t].law)}">${TRAITS[t].sev ? SEV_TAG[TRAITS[t].sev] + " · " + esc(TRAITS[t].law.split(":")[0]) : "no crime"}</span>` : ""} ${srcTag(k)}</li>`).join("") || "<li class='muted'>Nothing yet.</li>";
   const pct = completion(p), lk = linksOf(p), lkF = lk.filter(l => l.found);
   const linkHTML = `<div class="kicker">Connections <small class="muted">· ${lkF.length} of ${lk.length}</small></div>${lkF.length ? `<ul class="traits">${lkF.map(l => { const o = P(l.a === p.id ? l.b : l.a); return `<li><span class="thr" style="background:${LINKS[l.k].col}"></span>${l.a === p.id ? "" : esc(o.name) + " "}${esc(LINKS[l.k].l)}${l.a === p.id ? " " + `<a data-pid="${o.id}">${esc(o.name)}</a>` : " " + esc(p.fn)}</li>`; }).join("")}</ul>` : `<p class="muted small">${lk.length ? `${lk.length} hidden thread${lk.length > 1 ? "s" : ""} to someone else. Confirm traits to find out who.` : "No known ties to other residents."}</p>`}`;
   const r = rank(); const info = [], hard = [];
@@ -178,7 +179,7 @@ function personView(el, p) {
     const c = S.case; const tw = twOf(p); const twKnown = tw && p.known[tw] && p.known[tw].s === "zeker";
     const m = k => k === "tw" ? (twKnown ? (tw === c.tw ? "✓" : "✗") : "?") : k === "paper" ? (p.work === c.work ? "✓" : "✗") : (p.home === c.home ? "✓" : "✗");
     caseBox = `<div class="box red"><div class="kicker">Open case: ${esc(INCIDENTS[c.tmpl].t)}</div>${c.shown.map(k => `<div class="clue">${m(k)} ${esc(clueText(c, k))}</div>`).join("")}${c.geur[p.id] !== undefined ? `<div class="clue">${c.geur[p.id] ? "✓ Scent sample: the dog reacted" : "✗ Scent sample: no reaction"}</div>` : ""}
-     <div class="acts"><button class="act danger" data-a="accuse"><b>Name as culprit</b><span>closes the case</span></button></div></div>`;
+     <div class="acts"><button class="act danger" data-a="accuse"><b>File it</b><span>Kessler reads it, then the case is closed</span></button></div></div>`;
   }
   let imBox = "";
   if (p.status === "im") {
@@ -211,7 +212,7 @@ function personView(el, p) {
   el.querySelectorAll("ul.traits a[data-pid]").forEach(a => a.onclick = () => sheet(e => personView(e, P(a.dataset.pid))));
   el.querySelectorAll("button.act").forEach(bt => bt.onclick = () => {
     const a = bt.dataset.a;
-    if (a === "accuse") return modal(`<h1>Name ${esc(p.name)}?</h1><div class="result">You can't undo this. If you are wrong, the real culprit stays free.</div><div class="choices"><button class="ch" id="y"><b>Yes, it's ${obj(p)}</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`, m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); accuse(p); }; m.querySelector("#n").onclick = closeModal; });
+    if (a === "accuse") return assembleFile(p, q => { closeSheet(); accuse(q); });   // spoor A · B1: eerst de map
     if ((p.role === "mole" || p.haxx) && ["warn", "verhoor", "arrest", "zersetzung", "recruit", "accuse"].includes(a)) return moleBlock(p);
     if (a === "recruit") return ACT.recruit(p, bt.dataset.h);
     if (a === "vorlauf") { closeSheet(); return vlStart(p); }   // X2b

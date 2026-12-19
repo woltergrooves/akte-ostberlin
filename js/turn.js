@@ -1,4 +1,5 @@
 // ===================== SPELVERLOOP: hoofdstukken, beurt starten, briefing, maandtikken =====================
+import { imContra, researchMonth } from "./onderzoek.js";
 import { CHAPTERS, FAKEABLE, HOLIDAYS, NEWS_SRC, OVERHEARD, RANKS, SLOGANS, TRAITS, TURNS, YOU_BORN, applyEra, chapterStart, eraPerson, generatePeople, makeLinks, makeRng, monthOf } from "./data.js";
 import { LEAK_EVENT, SAT_SRC, makeClip } from "./satire.js";
 import { sfx } from "./audio.js";
@@ -139,7 +140,7 @@ function startTurn() {
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }
@@ -277,6 +278,7 @@ function imReportOne(im) {
   const head = `IM „${im.code}“ on ${target.name}`, out = (txt, line) => { inbox("im", head, txt, target.id); return { head, txt, tid: target.id, line: line || txt }; };
   if (im.doubleAgent) return out(`‘Nothing unusual. ${target.fn} is a quiet citizen, goes to bed early.’`);
   if (target.hide > S.t) return out(`‘${target.fn} has gone careful. Somebody must have said something.’`);
+  const cx = imContra(im, target); if (cx) return out(`Disputes an earlier report: ${trLabel(cx.t)}. Two sources, two answers.`, cx.line);   // A3
   if (R() * 100 < im.honesty * (0.7 + (im.loyal || 30) / 300)) {
     if (target.goal && !target.goal.seen && target.goal.k !== "quiet" && R() < 0.3) { target.goal.seen = true; return out(`‘What ${target.fn} really wants: ${goalText(target, P).replace(/^./, c => c.toLowerCase()).replace(/\.$/, "")}.’`); }
     const unk = target.traits.filter(t => !target.known[t]);

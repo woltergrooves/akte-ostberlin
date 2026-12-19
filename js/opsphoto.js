@@ -75,8 +75,8 @@ function finish(F, res, timeUp) {
   F.forEach((f, i) => { if (!f.own) return; f.own.done = true; const r = res[i];   // 6c: eigen rolletje; zwart = weg
     if (r && r.ok && r.q !== "black") { mine.push(f); inbox("obs", `Lichtbild: ${f.sh.at}`, `Developed and enlarged by you, 13 × 18:\n${f.sh.w}.${r.q === "good" ? "" : "\n\nA little thin, but it will do for the file."}`); } });
   F.forEach((f, i) => { const r = res[i]; if (f.own || !r || !r.ok || r.q === "black") return; const p = f.p;
-    if (r.q === "good") { p.known[f.t] = { s: "zeker" }; p.pages = (p.pages || 0) + 2; got.push(f); inbox("obs", `Photograph: ${p.name}`, `Enlarged in the darkroom, 13 × 18:\n${f.sh.at}: ${f.sh.w}.\n\n✓ ${trLabel(f.t)}`, p.id); }
-    else { p.known[f.t] = p.known[f.t] || { s: "vermoed" }; p.pages = (p.pages || 0) + 1; half.push(f); } });
+    if (r.q === "good") { p.known[f.t] = { s: "zeker", src: "doc", w: "a photograph" }; p.pages = (p.pages || 0) + 2; got.push(f); inbox("obs", `Photograph: ${p.name}`, `Enlarged in the darkroom, 13 × 18:\n${f.sh.at}: ${f.sh.w}.\n\n✓ ${trLabel(f.t)}`, p.id); }
+    else { p.known[f.t] = p.known[f.t] || { s: "vermoed", src: "doc" }; p.pages = (p.pages || 0) + 1; half.push(f); } });
   if (got.length) discoverLinks();
   const black = res.filter(r => r && r.q === "black").length;
   const e = { xp: 2 + got.length * 2 + mine.length * 2, g: got.length || mine.length ? 1 : 0 };

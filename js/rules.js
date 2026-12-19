@@ -1,4 +1,6 @@
 // ===================== REGELS: onderzoeken, gebeurtenissen, acties, maand afsluiten =====================
+import { TALKSO } from "./talksO.js";
+import { resolveContra, chainStart, takeJar, dogTest } from "./onderzoek.js";
 import { INCIDENTS, TRAITS, TURNS, TYPEWRITERS, WORKPLACES, chapterStart } from "./data.js";
 import { CONDITIONAL, ROLE_SCENES, ROLE_TWIST, STORY } from "./events.js";
 import { molNote, molSub } from "./mole.js";
@@ -27,7 +29,7 @@ import { TALKSS1 } from "./talksS1.js";
 import { TALKSS2 } from "./talksS2.js";
 import { TALKSS3 } from "./talksS3.js";
 import { TALKSW } from "./talksW.js";
-const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2, ...TALKSS3, ...TALKSW };
+const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2, ...TALKSS3, ...TALKSW, ...TALKSO };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------
@@ -219,6 +221,7 @@ const ACT = {
     const lines = []; const hidden = p.traits.filter(t => !p.known[t] || p.known[t].s !== "zeker");
     Object.keys(p.known).forEach(t => { const k = p.known[t]; if (k.s === "IM" && !p.traits.includes(t)) { const im = P(k.im); delete p.known[t]; if (im) { im.lies = (im.lies || 0) + 1; lines.push(`✗ Disproved: „${trLabel(t)}“. IM „${im.code}“ lied.`); } }
       if (k.s === "talk" && !p.traits.includes(t)) { delete p.known[t]; lines.push(`✗ Disproved: „${trLabel(t)}“. Just gossip.`); } });
+    resolveContra(p, lines);   // A3: tegenspraak opgelost door eigen waarneming
     let got = 0;
     p.twChecked = true;
     hidden.forEach(t => { if (R() < (TRAITS[t].tw ? 1 : 0.55 + sk("obs") * 0.07)) { lines.push("✓ " + trLabel(t)); p.known[t] = { s: "zeker" }; got++; } });
@@ -285,7 +288,9 @@ const ACT = {
   },
   assign(im, target) { if (!spend(1)) return; im.assign = target.id; addLog(im, `Assignment: ${target.name}`); after(`<h1>Assignment given</h1><div class="result">Next turn IM „${esc(im.code)}“ will focus on ${esc(target.name)}.</div>`); },
   drop(im) { im.status = "vrij"; addLog(im, "Dropped as an IM"); after(`<h1>IM dropped</h1><div class="result">„${esc(im.code)}“ never hears from you again. The file disappears into the archive.</div>`); },
-  geur(p) { if (!S.case || !spend(1)) return; S.case.geur[p.id] = p.id === S.case.culprit; addLog(p, "Scent sample taken"); after(`<h1>Scent sample</h1><div class="result">A tracker dog sniffs the leaflet and a cloth from ${esc(p.name)}'s chair.\n\n${S.case.geur[p.id] ? "The dog reacts." : "The dog shows no interest."}</div>`, { c: -2 }); },
+  // B3 (spoor A): geurvergelijking met een pot uit de kelder; zonder pot eerst een doek van de stoel (een gesprek op de dienststelle)
+  geur(p) { if (!S.case || !spend(1)) return; const fresh = takeJar(p, "case"); const react = dogTest(p);
+    after(`<h1>Scent comparison</h1><div class="result">${fresh ? `${esc(p.name)} is asked in for ‘a few questions about the gas meter’. Afterwards a cloth from the chair goes into a jar, and the jar goes into the cellar with the others.\n\n` : `The jar with ${esc(p.fn)}'s name on it comes up from the cellar.\n\n`}The handler lets the dog smell the leaflet, then walks it along five jars. ${react ? "At the third jar it sits down. The handler writes ‘positive’ in pencil." : "It walks past all five and looks at the handler as if he were the suspect."}\n\nThe handler says it himself: a dog is right most of the time.</div>`, { c: -2 }); },
   bug(bid) {
     if (S.bugs[bid]) { delete S.bugs[bid]; return after(null); }
     if (pool() >= bugCap()) return toast(`All your equipment is in use (${bugCap()}).`);
@@ -319,7 +324,7 @@ function accuse(p) {
   modal(`<div class="stamp">ERMITTELT</div><div class="kicker">Case closed</div><h1>${esc(p.name)}</h1>
    <div class="result">Kessler is pleased: ‘Good work. The culprit has been found.’ He doesn't ask how sure you are.\n\nWhat happens to ${esc(p.name)}?</div>
    <div class="choices">${opts.map((o, k) => `<button class="ch" data-k="${k}" ${o.dis ? "disabled" : ""}><b>${o.t}</b><span>${esc(o.d)}</span></button>`).join("")}</div>`,
-    m => m.querySelectorAll("button.ch").forEach(b => b.onclick = () => { const e = opts[+b.dataset.k].f(); applyE(e); save(); refresh(); closeModal(); if (!checkOver()) { if (S.promo) showPromo(); flash(`<h1>Case closed</h1><div class="result">${esc(p.name)}: the file gets its stamp.</div>` + chips(e)); } }), { lock: true });
+    m => m.querySelectorAll("button.ch").forEach(b => b.onclick = () => { const e = opts[+b.dataset.k].f(); chainStart(p, right, ["arrest", "im", "free"][+b.dataset.k]); applyE(e); save(); refresh(); closeModal(); if (!checkOver()) { if (S.promo) showPromo(); flash(`<h1>Case closed</h1><div class="result">${esc(p.name)}: the file gets its stamp.</div>` + chips(e)); } }), { lock: true });
 }
 
 // ---------- maand afsluiten ----------

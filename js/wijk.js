@@ -1,4 +1,5 @@
 // ===================== WIJK INTERACTIEF + VERHOOR =====================
+import { scentOK, takeJar } from "./onderzoek.js";
 import { FAKEABLE, TRAITS } from "./data.js";
 import { sfx } from "./audio.js";
 import { playMinigame } from "./minigames.js";
@@ -110,7 +111,7 @@ function interrogate(p) {
   const story = buildStory(p, known, nb && nb.name, R);
   const file = known.filter(t => TRAITS[t] && !TRAITS[t].tw).map(trLabel);
   const kas = (S.inv.kas || 0) > 0, lives = 1 + Math.floor(sk("verh") / 2) + (kas ? 1 : 0);
-  addLog(p, S.ch === 1 ? "Questioned at the district office" : "Questioned at the Kreisdienststelle");
+  addLog(p, S.ch === 1 ? "Questioned at the district office" : "Questioned at the Kreisdienststelle"); if (scentOK()) takeJar(p, "verhoor");   // B3: de doek van de stoel gaat in een pot
   playMinigame("verhoor", mgUI, { kicker: `Befragung · Interrogation ${sk("verh")}${kas ? " · cassette running" : ""}`, name: p.name, story, file, time: 30 + sk("verh") * 4, lives }, res => {
     closeModal(); const base = lives - (kas ? 1 : 0); let kasNote = "";
     if (kas && (res.used || 0) >= base) { invAdd("kas", -1); kasNote = "\n\n(You replayed the cassette to catch your mistake. It is used up.)"; }
@@ -118,7 +119,7 @@ function interrogate(p) {
       const unk = p.traits.filter(t => !conf(p, t) && TRAITS[t]); const got = [];
       for (let k = 0; k < 2 && unk.length; k++) { const t = unk.splice(Math.floor(R() * unk.length), 1)[0]; p.known[t] = { s: "zeker" }; got.push(t); }
       p.fear += 20; p.dis = Math.max(0, p.dis - 8); p.pages += 8;
-      const conf2 = S.case && S.case.culprit === p.id; if (conf2) S.case.geur[p.id] = true;
+      const conf2 = S.case && S.case.culprit === p.id; if (conf2) (S.case.conf = S.case.conf || {})[p.id] = true;
       discoverLinks();
       return after(`<h1>${esc(p.name)} breaks</h1><div class="result">‘${esc(story.lines[story.lie])}’ You read it back. Then you read the other line back.${got.length ? "\n\n" + got.map(t => "✓ " + esc(trLabel(t))).join("\n") : "\n\nThere was nothing more to find."}${conf2 ? "\n\nAnd then, unasked: the leaflets. The case file now marks " + esc(p.fn) + "." : ""}${kasNote}</div>`, { c: -3, xp: XP.verhoor, bu: -1 });
     }

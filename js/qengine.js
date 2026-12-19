@@ -1,4 +1,5 @@
 // ===================== QUEST-MOTOR (Q0–Q3) + stap-spellen =====================
+import { SHADOW_ASK, formBack, shadowAsk } from "./onderzoek.js";
 import { turnIndex, TURNS } from "./data.js";
 import { sfx, stopRing } from "./audio.js";
 import { eavesdrop } from "./leisure.js";
@@ -273,13 +274,16 @@ function opsBack(back) { if (back === "interior") { document.body.dataset.mode =
 function questShadow(id, st) {
   const D = SHADOW[st.find], ctx = D.dyn ? D.dyn(S) : {}, T = x => sub(x, ctx);
   let leg = 0, seen = 0, lost = 0, msg = T(D.intro);
+  // spoor A · A2: na het volgen één vraag over wat je zag; fout = het verkeerde staat in je bericht
+  const report = (how, go) => { const ask = SHADOW_ASK[st.find]; if (how === "lost" || !ask) return go();
+    shadowAsk(ask, ctx, (ok, said) => { S.tunnel.shadowAns = S.tunnel.shadowAns || {}; S.tunnel.shadowAns[st.find] = ok; if (ok) gainXP(3); qNote(id, `Observation report: ${said}${ok ? "." : ". (That is not what happened.)"}`); save(); go(); }); };
   const end = how => {
     S.tunnel.shadow = S.tunnel.shadow || {}; S.tunnel.shadow[st.find] = how;
     if (st.find === "postman") S.tunnel.shadowOk = how === "win";
     if (how === "win") gainXP(8);
     qNote(id, `Followed ${D.title.replace(/^Following ?/, "").replace(/^the /, "the ") || "the target"}: ${how === "win" ? "unseen to the end" : how === "seen" ? "seen" : "lost them"}.`);
     modal(`<div class="kicker">${esc(D.kicker)}</div><h1>${how === "win" ? "Unseen" : how === "seen" ? "Seen" : "Lost"}</h1><div class="result">${esc(T(D[how]))}</div><button class="next" id="nx">Continue →</button>`,
-      m => m.querySelector("#nx").onclick = () => { closeModal(); qAdvance(id); qRunAuto(); }, { lock: true });
+      m => m.querySelector("#nx").onclick = () => { closeModal(); report(how, () => { qAdvance(id); qRunAuto(); }); }, { lock: true });
   };
   // F5: in 3D, als het kan (anders het kaartje hieronder)
   const op = opsFor("shadow", st.find);
@@ -309,6 +313,7 @@ function questForm(id, st) {
     (S.tunnel.forms = S.tunnel.forms || {})[st.find] = { right: r.right, n: r.n, late: r.late };
     applyE(F.civ ? (r.right === r.n && !r.late ? { c: 1 } : {}) : r.late ? { g: -2 } : r.right === r.n ? { g: 3, xp: 6 } : r.right >= r.n - 2 ? { g: 1 } : { g: -2 });
     qNote(id, `${F.what || "Form"}: ${r.right} of ${r.n} correct${r.late ? ", late" : ""}.`);
+    formBack(F, r.wrong || [], id);   // spoor A · B8: een fout veld komt later terug
     qAdvance(id); qRunAuto();
   });
   if (st.office && world.getMode() === "office") return world.act("type", go);
