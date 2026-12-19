@@ -114,6 +114,7 @@ function questDo(id) {
   if (st.k === "tapes") return questTapes(id, st);
   if (st.k === "form") return questForm(id, st);
   if (st.k === "measure" || st.k === "photo") return questMeasure(id, st);
+  if (st.k === "west") return import("./westreise.js").then(m => m.westStep(id, st));   // spoor C · W5
 }
 function questCard(id, key) {
   let q = S.queue.find(q => q.src === "quest" && q.key === key);

@@ -74,9 +74,9 @@ export function carTap(id) {
   const row = (k, t, s, dis) => `<button class="ch" data-k="${k}"${dis ? " disabled" : ""}><b>${esc(t)}</b><span>${esc(s)}</span></button>`;
   modal(`<div class="kicker">Trabant 601 · registered ${esc(String(S.short.carGot))}</div><h1>Your car</h1>
     <div class="result">${esc(LOOK[ch()] || LOOK[2])}\n\nTank: ${TANK[c.fuel]}.</div><div class="choices">
-    ${row("drive", "Drive round the district", "No orders, no manpower. You are the driver.", !c.fuel)}
-    ${DESTS.map(([k, t, s]) => row("to:" + k, t, late || (c.fuel ? s + " Costs this part of the day." : "The tank is empty."), !!late || !c.fuel)).join("")}
-    ${c.fuel < 4 ? row("fill", "Fill up at the Minol station", late || "Half a part of the day, most of it in the queue.", !!late) : ""}
+    ${row("drive", "Drive round the district", "No orders and no passengers. You are the driver.", !c.fuel)}
+    ${DESTS.map(([k, t, s]) => row("to:" + k, t, late || (c.fuel ? s + " It takes up this part of the day." : "The tank is empty."), !!late || !c.fuel)).join("")}
+    ${c.fuel < 4 ? row("fill", "Fill up at the Minol station", late || "It takes half of this part of the day, mostly spent in the queue.", !!late) : ""}
     </div><button class="next ghost" id="nx">Leave it parked</button>`, m => {
     m.querySelector("#nx").onclick = closeModal;
     m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const k = b.dataset.k; closeModal();
@@ -109,7 +109,7 @@ const FILL = {
 export const DRIVE_T = {
   fhain: ["You drive down Prenzlauer Allee and across Alexanderplatz, and then east along the Allee. There are more lanes than cars, and a Volkspolizist at the junction watches your Trabant the way he watches everything.", "On the Allee a Wartburg overtakes you with a man in a hat at the wheel, and he looks at you as if you were holding him up. You park in a side street, where the Trabants stand in a row like a delivery."],
   bornholm: ["Up Schönhauser Allee and under the railway bridge, then into Bornholmer Straße. Halfway up you park by the kerb, because the closer you drive to the bridge, the more people want to know why.", "You drive up Bornholmer Straße in second gear. A man on the pavement writes down your number, then sees your face and crosses it out."],
-  pankow: ["Up Schönhauser Allee all the way to Pankow, past the church, into streets with gardens. Nobody looks twice at your car here, because the cars in this part of town have always been bigger than yours.", "The Allee goes on for ever, and the houses get lower. You park near the church in Pankow and walk the last part, because the streets get quieter and you want to hear them."],
+  pankow: ["Up Schönhauser Allee all the way to Pankow, past the church, into streets with gardens. Nobody looks twice at your car here, because the cars in this part of town have always been bigger than yours.", "The Allee goes on for ever, and the houses get lower. You park near the church in Pankow and walk the last part, because the streets are quiet there and you want to hear them."],
   weissensee: ["You drive north-east through the back streets, past the railway and the allotments, to the Berliner Allee, and you park under the trees by the lake.", "A tram rings at you on the Berliner Allee, because you are in its way and it is bigger. You park by the lake with the engine ticking and the windows steamed up."],
 };
 export const DRIVE_HOME = "You walk back to the car, check that the wipers are still there, and drive home the long way, because it is your petrol. You park in Kollwitzstraße again, in your old place.";

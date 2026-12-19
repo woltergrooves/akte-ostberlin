@@ -21,6 +21,7 @@ import { walkThere } from "./map.js";
 import { sfx } from "./audio.js";
 import { tramPts, tramTap } from "./tram.js";
 import { DRIVE_HOME, carPts, carTap, driveRide } from "./trabant.js";
+import { westTap } from "./westreise.js";
 
 const ch = () => Math.max(1, Math.min(4, S.ch));
 // namen per jaar: Luxemburgplatz heette vanaf 1978 Rosa-Luxemburg-Platz; Thälmannplatz 1986 Otto-Grotewohl-Straße, 1991 Mohrenstraße
@@ -222,7 +223,7 @@ function syncUbahn() {
   const H = U.ctx.HBAHN; return [{ id: "ubahn", x: H.x, z: H.stationZ + 5.9, r: 1.35, label: `U-Bahn · ${here()}` }, ...tramPts(), ...carPts()];
 }
 // tikken op een punt (game.js onBuilding „c:…“); geeft true als het hier hoort
-function ubahnTap(id) { if (tramTap(id) || carTap(id)) return true; if (id === "ubahn") { station(); return true; } if (id === "ubahn-in") { ride(); return true; } if (id === "ubahn-down") { down(); return true; } if (id === "alex-home") { home(); return true; } if (id === "trip-home") { homeFar(); return true; } return false; }
+function ubahnTap(id) { if (tramTap(id) || carTap(id) || westTap(id)) return true; if (id === "ubahn") { station(); return true; } if (id === "ubahn-in") { ride(); return true; } if (id === "ubahn-down") { down(); return true; } if (id === "alex-home") { home(); return true; } if (id === "trip-home") { homeFar(); return true; } return false; }
 // dagplan: op een vrije dag een uitstap, zolang je er deze Akte nog niet was (daarna om de andere dag)
 function tripRow() {
   if (!clockOn() || late() || !S.day || S.day.part === "evening" || ((S.alexN || 0) > 0 && S.day.i % 2)) return null;
