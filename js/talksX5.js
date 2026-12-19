@@ -123,7 +123,7 @@ export const TALKSX5 = {
   book76: {
     cast: { pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 }, katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xf0d8e0 } },
     ends: {
-      back: { e: { c: 1 }, flag: "pohlBook76", bond: { pohl: 1 }, r: "Pohl puts the little book in his inside pocket and pats it twice. ‘Thirty years of the Reichsbahn,’ he says. ‘Mostly nights.’ On Monday there is a jar of his gooseberry jam outside your door." },
+      back: { e: { c: 1 }, flag: "pohlBook76", bond: { pohl: 1 }, r: "Pohl puts the book in his inside pocket and pats it twice. ‘Thirty years of the Reichsbahn,’ he says. ‘Mostly nights.’ On Monday there is a jar of his gooseberry jam outside your door." },
       read: { e: { fam: -1, d: 1 }, flag: "pohlRead76", r: "You close the book and hand it up to him. Pohl takes it without a word. Behind you Katrin carries Jens up the last flight and doesn't wait for you at the door." },
       asked: { e: { fam: -1, c: -1 }, flag: "pohlAsked76", bond: { pohl: -1 }, r: "Pohl puts the book away and picks up his coal bucket. ‘Ask Lange, if you don't believe me. He's in Erkner now. He still owes me the night.’" },
     },
@@ -132,7 +132,7 @@ export const TALKSX5 = {
       stairs: {
         lines: [
           { who: "nar", t: "Saturday afternoon. Herr Pohl is two steps above you on the stairs, with a full coal bucket in each hand and his cap pushed back." },
-          { who: "nar", t: "Something small and black falls out of his coat pocket and lands by your shoe, open. It is a railwayman's pocket diary, worn soft at the corners." },
+          { who: "nar", t: "Something small and black falls out of his coat pocket and lands by your shoe, open. It is a thick railwayman's shift book, kept since 1946 and worn soft at the corners." },
           { who: "pohl", t: "Don't trouble yourself, Nachbar. I'll get it in a moment, when I've put these down." },
           { who: "nar", t: "Below you the street door bangs. Katrin is coming up the stairs with Jens on her hip, and she can see the book in your hand." },
           { who: "nar", t: "It has fallen open at September 1962. Every shift is written in pencil, N for night and F for early, page after page.", if: S => !S.flags?.pohlLeft62 },
@@ -147,8 +147,8 @@ export const TALKSX5 = {
       read: {
         lines: [
           { who: "nar", t: "Friday the fourteenth of September: an N, crossed out. Beside it, in the same pencil: ‘getauscht, Lange’. Swapped with Lange.",
-            note: { k: "n62pohlswap", txt: "Pohl's pocket diary: Fri 14.9.62, night shift crossed out, ‘getauscht, Lange’. He was not at work that night." } },
-          { who: "pohl", t: "That's my whole working life in there, Nachbar. There's nothing in it but trains." },
+            note: { k: "n62pohlswap", txt: "Pohl's shift book: Fri 14.9.62, night shift crossed out, ‘getauscht, Lange’. He was not at work that night." } },
+          { who: "pohl", t: "That's my whole working life in that book, Nachbar. There's nothing in it but trains." },
           { who: "katrin", t: "Give the man his book back. Jens wants his lunch.", tone: "whisper" },
         ],
         clock: 8, silent: "readEnd",
@@ -165,7 +165,7 @@ export const TALKSX5 = {
         end: "asked",
       },
       readEnd: { lines: [{ who: "nar", t: "You close the book and hand it up to him." }], end: "read" },
-      silent: { lines: [{ who: "nar", t: "You hold the little book a moment too long. Then Pohl puts the buckets down and takes it from you, quite gently." }], end: "back" },
+      silent: { lines: [{ who: "nar", t: "You hold the book a moment too long. Then Pohl puts the buckets down and takes it from you, quite gently." }], end: "back" },
     },
   },
 
@@ -174,9 +174,9 @@ export const TALKSX5 = {
   keep77: {
     cast: { ...K, lue: { n: "Oberleutnant Lüdke", fig: "fig_burger", key: 0xe0c49a } },
     ends: {
-      asked: { e: { d: 1 }, flag: "kesEnvAsked77", bond: { kessler: -1 }, r: "Kessler puts your envelope back third from the end and locks the safe. ‘Nothing in it would hang you,’ he says at the door. ‘That is why I keep it, and why nobody else does.’" },
-      lue: { e: { c: 2, g: -1 }, flag: "kesEnvLue77", r: "Kessler looks at you for a long moment, then hands Lüdke the thin envelope. Lüdke takes it home unopened. At the Party meeting he never learns what he was spared, and Kessler never tells him." },
-      quiet: { e: { g: 1 }, flag: "kesEnvQuiet77", bond: { kessler: 1 }, r: "You help him put the envelopes back in order. Kessler locks the safe and gives you the key to hold while he puts on his coat. He has never done that before." },
+      asked: { e: { d: 1 }, flag: "kesEnvAsked77", bond: { kessler: -1 }, r: "Kessler puts your envelope back third from the end and locks the safe. ‘Nothing in yours would hang you,’ he says at the door, ‘so I keep it myself. Anyone else would use it.’" },
+      lue: { e: { c: 2, g: -1 }, flag: "kesEnvLue77", bond: { kessler: -1 }, r: "Kessler looks at you for a long moment, then hands Lüdke the thin envelope. Lüdke takes it home unopened. He never learns what the envelope held, and Kessler never tells him." },
+      quiet: { e: { g: 1, c: -1 }, flag: "kesEnvQuiet77", bond: { kessler: 1 }, r: "You help him put the envelopes back in order. At the Party meeting Lüdke gets a severe reprimand. Kessler locks the safe and gives you the key to hold while he puts on his coat. He has never done that before." },
     },
     start: "safe",
     nodes: {
@@ -200,7 +200,7 @@ export const TALKSX5 = {
       },
       ask: {
         lines: [
-          { who: "kessler", t: "Things you said in 1962 and 1976, and things you didn't do. And a receipt for a coffee you never drank." },
+          { who: "kessler", t: "It holds what other people reported about you, and what you failed to do. It also holds a receipt for a coffee you never drank." },
           { who: "kessler", t: "Lüdke, wait outside, please. This will not take long." },
         ],
         end: "asked",

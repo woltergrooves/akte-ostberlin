@@ -362,3 +362,9 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - JHS-Fernstudium: vier jaar, afstudeerders Leutnant. https://www.uni-potsdam.de/de/standortgeschichte-golm/mfs-juristische-hochschule/studiengaenge
 - **Spelconceit**: maandrapporten van een KD horen in de dienstakten, niet in de Kaderakte. De tab *Reports* in de Kaderakte is een spelkeuze.
 - **Open punt canon**: Fernstudenten aan de JHS waren meestal 25–35 met jaren dienst; Fuchs (±1959) met een Diplomarbeit in 1984 is krap. Bestaande canon (AKTE3-WR) blijft; historicus noemt het „nauwelijks passend“.
+## Spoor B · X5 Akte II (19 dec)
+- Weekdagen gecontroleerd: za 13-11-1976, wo 17-8-1977, vr 14-9-1962.
+- Reichsbahn: ploegendiensten (N/F) en ruilen plausibel; pensioen mannen 65 (Pohl, geb. 1916 → 1981): DDR-norm, geen bron gevonden.
+- **Spelvrijheid / niet bevestigd**: een FDJ-secretaris die zelf een „Hinweis“ aan het MfS stuurt (waarschijnlijker via de rector of de werver van de KD); een lerares overgeplaatst om Solschenizyn; een muurkrant „Our Chekists“; persoonlijke enveloppen in een kluis (kaderdossiers lagen bij de kaderafdeling).
+- De EOS van Fuchs heet „Heinrich Heine“: de echte Carl-von-Ossietzky-Schule (Pankow) is bekend van de relegaties van 1988. https://www.bundesarchiv.de/themen-entdecken/online-entdecken/themenbeitraege/rausgeschmissen-die-relegation-von-schuelern-der-carl-von-ossietzky-schule/
+- **Open voor X5 Akte III**: JHS-Fernstudium vroeg 25–35 jaar en 3–5 jaar dienst; een Diplomarbeit van Fuchs in 1984 is te vroeg. Voorstel: „Abschlussarbeit“ of hij begint in 1984. https://www.uni-potsdam.de/de/standortgeschichte-golm/mfs-juristische-hochschule/studiengaenge

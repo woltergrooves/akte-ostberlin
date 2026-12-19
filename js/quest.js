@@ -1259,8 +1259,8 @@ export function x5Lines2(S) {
   if (F.kesEnvLue77) L.push(["Kessler", "Still keeps the envelopes, in alphabetical order. Lüdke's is no longer among them, and Kessler has never asked for it back."]);
   else if (F.kesEnvAsked77) L.push(["Kessler", "Still keeps the envelopes. Yours has moved one place nearer the end. You have never asked him why."]);
   else if (F.kesEnvQuiet77) L.push(["Kessler", "Still keeps the envelopes. Twice a year he gives you the key to hold while he puts on his coat."]);
-  if (F.pohlAsked76) L.push(["Herr Pohl", "Retired from the Reichsbahn in 1981. He no longer carries the pocket diary; he says he has no shifts left to write in it."]);
-  else if (F.pohlRead76) L.push(["Herr Pohl", "Retired from the Reichsbahn in 1981. Katrin still mentions the Saturday you read his diary on the stairs."]);
+  if (F.pohlAsked76) L.push(["Herr Pohl", "Retired from the Reichsbahn in 1981. He no longer carries the shift book; he says he has no shifts left to write in it."]);
+  else if (F.pohlRead76) L.push(["Herr Pohl", "Retired from the Reichsbahn in 1981. Katrin still mentions the Saturday you read his shift book on the stairs."]);
   else if (F.pohlBook76) L.push(["Herr Pohl", "Retired from the Reichsbahn in 1981. Every autumn there is a jar of gooseberry jam outside your door."]);
   return L;
 }
