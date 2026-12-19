@@ -12,7 +12,17 @@
   - **Skatspelers in de wijk** (`weekend.js` `skatHello`/`skatMate`): op straat met naam, groeten je naar hoe de tafel ging (nog niet gespeeld / vertrouwen / „Write it up“ → kijken weg).
   - **Voorbijgangers** (`js/passers.js`): onbekenden zeggen een regel over de wijk per tijdvak (I, II, III, 1992), soms een roddel over een echte bewoner (Westpakete, kerk, drank, Eingaben, werk; nooit strafbaar), niet in de kartotheek; kicker „gossip, not evidence“. Bewoners die je nog niet kent krijgen binnen 4 m een licht merkje met hun huis (`ui.js` `tag`, `world.js` label `nm unk`).
   - Test: `node tools/mystery.mjs` (MYSTERY OK), `node tools/bot/save6c.mjs` (SAVE6C OK), `node tools/bot/a6c.mjs` (A6C OK).
-- Volgende fase na 6c: **kleine nazorg + Q8 techniek in één keer** (zie `PLAN.md`).
+- **Kleine nazorg + Q8 techniek** (19 dec, branch `A-nazorg-q8`, wacht op akkoord Sam):
+  - **Routes in 3D** `kid` (zandbak → Knaackstraße → Herta's deur → Dimitroffstraße onder de Hochbahn → Lychener Straße 40) en `fuchs` (Kreisdienststelle → Greifswalder → Dimitroffstraße → Lychener 40), `ROUTES` in `ops.js`; figuur van het kind per save (`KID[kidOf(S)].fig`, `qengine`). Staptekst kid: geen „water tower“ meer (die ligt de andere kant op).
+  - **Brandt minder vaak de mol** (`data.js` `assignRoles`): was ±28% van de spellen, nu ±4–8% (vaste figuren alleen met 10% kans in de pool). Oude saves veranderen niet.
+  - **Stadsplan** (`plan.js`): labels die over een eerder label vallen worden overgeslagen; ver uitgezoomd (`v.s < 3,2`) alleen de hoofdstraten; knoppen +/− begrensd (1,5–14).
+  - **Trabant-brief** (`events.js` „trabant“): hangt nu aan de wachtlijst uit W2b (alleen wie op de lijst staat, ≥ 4 jaar, 1986–89), noemt de echte wachttijd en zet `S.short.carGot` (nodig voor spoor C).
+  - **Handanimaties** (`hands.js` `tween`): vangnet op de wandklok (1,5× de duur + 0,4 s). `openFile` en de andere bureau-animaties kunnen niet meer blijven hangen als er geen kantoorframe komt.
+  - **Q8 · PWA**: `manifest.webmanifest`, iconen in `assets/icons/` (map met rode streep, „AKTE“), `apple-touch-icon`, `sw.js` (code en pagina eerst van het netwerk, modellen/three.js/lettertypes uit de kopie; niet in de test-bot). Titel nu „Akte: East Berlin 1961–1992“.
+  - **Q8 · oudere toestellen** (`js/perf.js`): lichte stand (`LITE`): minder pixels (520 i.p.v. 760 regels), schaduwkaart 1024, geen MSAA, ±420 i.p.v. 900 figuren op de Alex. Aan via *Help › Graphics*, vanzelf bij oud iOS (< 16) of weinig kernen/geheugen, of als de wijk twee keer 5 s onder 20 fps blijft (`akte-lite` = `auto`). Oud Safari (vóór 16.4) krijgt `es-module-shims` voor de importmap; zonder WebGL 2 zegt het laadscherm het meteen.
+  - Niet gedaan: *tram van bovenaf* (in de schermafdruk van boven geen fout gezien, tram niet in beeld gekregen); test op een echte iPhone (kan hier niet).
+  - Test: `node tools/bot/q8.mjs` (Q8 OK), `ops.mjs kid|fuchs` (*Unseen*), `mystery.mjs`, `a6c.mjs`, `save6c.mjs`, `res.mjs` CH=2 (test kiest nu een wandelaar met ≥ 25 m te gaan), `alex.mjs 1989-nov4 1961-sep`, bot Akte I (2) en III (1) `PLAN=1 DAYS=1 KEEP=1 TEAM=1 SKIPSIDE=1`: geen fouten. Al op `main` (niet van deze fase): `alex.mjs` meldt „office: night“ na de rit (tijdmodel van 18 dec).
+- Volgende fase spoor A: **Q5 vrijheid buiten het boekje** of wat Sam kiest (zie `PLAN.md`).
 
 ## Spoor B · Verhaal
 - Status (18 dec): **6c redactie, deel 1 (epiloog) LIVE** (19 dec, `main` b8d2dce): redacteur + historicus over `talks92.js`, 47 regels vervangen, 3 geschrapt; Behörde → officier van justitie bij Fuchs; zwarte balken, formulier en Kessler = Hauptmann in 1962 rechtgezet. Test `b1.mjs` CH=4 alle drie paden: geen fouten.
