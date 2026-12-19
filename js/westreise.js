@@ -120,19 +120,19 @@ function xpts() {
 }
 function xTap(k) {
   const w = W(), v76 = w.trip === "w76";
-  if (k === "xgo") return card("Bahnhof Zoo", "The U-Bahn to Kreuzberg", `A few stops on the U-Bahn to Kottbusser Tor, where the Wall is at the end of the street. ${v76 ? "Zander" : "Herr Böttcher"} will notice that you were gone. He notices everything; it is his job.`, [
+  if (k === "xgo") return card("Bahnhof Zoo", "The U-Bahn to Kreuzberg", `Eight stops on the U-Bahn take you to Kottbusser Tor, where the Wall ends the street. ${v76 ? "Zander" : "Herr Böttcher"} will notice that you were gone. He notices everything; it is his job.`, [
     { t: "Go to Kreuzberg", d: "The second man will write it down.", go: () => { closeModal(); goX(); return null; } }]);
   if (k === "xback") { world.fade(0.75); placeZoo(); toast("<b>Bahnhof Zoo.</b> Back where you are supposed to be.", 3200); return true; }
-  if (k === "xwall") return card("Kreuzberg · Bethaniendamm", "The Wall, from this side", v76
-    ? "From this side the Wall is just a wall: grey slabs, a pipe along the top, and a few words in paint. A sign tells you that you are leaving the American sector. You left it this morning, the other way."
+  if (k === "xwall") return card("Kreuzberg", "The Wall, from this side", v76
+    ? "From this side the Wall is just a wall: grey slabs, a pipe along the top, and a few words in paint. A sign says you are leaving the American sector. Beyond it lies the side you crossed from this morning."
     : "From this side the Wall is painted from top to bottom: colours, names, slogans, a joke you understand and several you don't. Children play football against it. A sign tells you that you are leaving the American sector.", [
     { t: "Stand and look at it", d: "Free.", go: () => { w.did.xwall = true; save(); return { e: { c: 2 }, r: "On your side the Wall is a frontier, with a strip and a tower and an order to shoot. On this side it is the end of the street, and a ball bounces off it every few seconds." }; } },
     { t: "Copy what is written on it", d: "For the file. The second man may see.", dis: w.did.xcopy, go: () => { spend("xcopy", 0, 1); return { e: { xp: 2, c: -1 }, r: "You copy six slogans into your notebook, with the place and the time. Somebody in Berlin will be pleased with it. It is the most useless thing you have ever written down." }; } },
   ]);
-  if (k === "xplatform") return card("Kreuzberg · Bethaniendamm", "The viewing platform", "Wooden steps up to a small platform at the height of the Wall. Tourists climb it to look into the East. A man with a camera comes down and says ‘Nothing to see’, in English.", [
+  if (k === "xplatform") return card("Kreuzberg", "The viewing platform", "Wooden steps up to a small platform at the height of the Wall. Tourists climb it to look into the East. A man with a camera comes down and says ‘Nothing to see’, in English.", [
     { t: "Climb up and look", d: "The second man may see. Conscience +3.", dis: w.did.xplat, go: () => { spend("xplat", 0, 2); return { e: { c: 3, d: 1 }, r: "You look over the Wall into your own country: the sand, the lamps, the tower, a soldier with binoculars. He is looking at the platform, and for a moment he is looking at you. You come down before he can write anything." }; } },
   ]);
-  if (k === "xgrocer") return card("Kreuzberg", "The greengrocer", `A Turkish greengrocer with his crates out on the pavement: peppers, aubergines, lemons, and things you have no word for. ${v76 ? "His Berlin accent is better than yours." : "His son weighs the lemons, and his father does the sums in his head."}`, [
+  if (k === "xgrocer") return card("Kreuzberg", "The greengrocer", `A Turkish greengrocer with his crates out on the pavement: peppers, aubergines, lemons, and things you have no word for. ${v76 ? "He greets you in Berlin dialect, and you answer in ministry German." : "His son weighs the lemons, and his father does the sums in his head."}`, [
     { t: "Buy something for home", d: "Two marks. " + DM(), dis: w.did.xgrocer || w.dm < 2, go: () => { spend("xgrocer", 2, 1); return { e: { fam: 2 }, r: "Three lemons in a paper bag. At the control in Friedrichstraße the guard looks at them for a long time, and then lets them through." }; } },
   ]);
   if (k === "xpub") return card("Kreuzberg", "Zum Goldenen Hahn", "A long bar, a jukebox, a dog under a table, and men who have been drinking here since before the Wall. Someone says ‘from over there’ when you come in, not quite unkindly.", [

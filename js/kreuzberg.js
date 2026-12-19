@@ -54,13 +54,15 @@ export function buildKreuzberg(ctx, o) {
     const wall = new THREE.Mesh(new THREE.BoxGeometry(108, 3.6, 0.3), [grey, grey, grey, grey, grey, wm]); wall.position.set(0, 1.8, 7.6); wall.castShadow = true; g.add(wall);
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 108, 10), grey); pipe.rotation.z = Math.PI / 2; pipe.position.set(0, 3.7, 7.6); g.add(pipe);
     solid(-54, 54, 7.4, 7.9, 3.9);
-    // het uitkijkplatform: hout, een trap, een reling
+    // het uitkijkplatform: hout, een trap, een reling (alleen 1987; spelvrijheid, zie BRONNEN)
     const wood = mat(0x7a5a3a);
+    if (v === 3) {
     add(box(3, 0.2, 2.2, wood, 20, 3.3, 6.3)); [[18.6, 5.3], [21.4, 5.3], [18.6, 7.3], [21.4, 7.3]].forEach(([a, b]) => add(cyl(0.08, 0.08, 3.3, wood, a, 1.65, b, 6)));
     for (let s = 0; s < 8; s++) add(box(1.2, 0.08, 0.35, wood, 23.2, 0.4 + s * 0.4, 4.9 + s * 0.2, false));
     add(box(3, 0.9, 0.06, wood, 20, 3.85, 7.35, false));
-    sign(["SIE VERLASSEN", "DEN AMERIKANISCHEN SEKTOR"], 3.4, 1.1, -8, 2.1, 5.8, 0, "#f2ead2", "#1c1c1c", "bold 40px Arial", 0.1);
-    spot.wall = [-2, 5.4]; spot.platform = [22.6, 4.6];
+    }
+    sign(["ACHTUNG!", "SIE VERLASSEN JETZT", "DEN AMERIKANISCHEN SEKTOR"], 3.4, 1.3, -8, 2.1, 5.8, 0, "#f2ead2", "#1c1c1c", "bold 34px Arial", 0.1);
+    spot.wall = [-2, 5.4]; if (v === 3) spot.platform = [22.6, 4.6];
     // erachter: de strook, lantaarns, een toren (alleen te zien, niet te betreden)
     flat(mat(0xc8b890), 108, 26, 0, 22, 0.01);
     for (let lx = -48; lx <= 48; lx += 12) { add(cyl(0.08, 0.1, 6, mat(0x6a6a62), lx, 3, 16, 6)); const lm = lam({ color: 0xfff0c0, emissive: 0xffe0a0, emissiveIntensity: 0 }); K.lit.push([lm, 1.2]); add(box(0.6, 0.25, 0.4, lm, lx, 6, 16)); }

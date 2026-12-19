@@ -241,17 +241,17 @@ const Z_PHONE = { label: "A telephone box", title: "A telephone box",
     ? { t: "Ring Thomas", d: "Coins, and nobody to write it down.", e: { c: 3, fam: 2 }, r: () => "He answers on the second ring. You talk about nothing for four minutes: the weather, his knee, Jens. Neither of you says the word ‘file’. Then the money runs out, and for once you are glad." }
     : { t: "Write down a number", d: "Conscience +1.", e: { c: 1 }, r: () => "You write down one number in your notebook, then cross it out. You know the number already. You have known it since 1959." }] };
 const Z_CENTER = { label: "The Europa-Center", title: "The Europa-Center",
-  text: () => "Twenty storeys of glass and the star on top, turning as it always did. Inside there are shops on three floors, an ice rink and a fountain. Half the people in it today came from the East, and they are easy to spot: they look at the prices first.",
+  text: () => "Glass, shops on three floors, an ice rink and a fountain, and the star on top, turning as it always did. Half the people here today came from the East. They look at the prices first.",
   ch: [{ t: "Walk through it once", d: "Free.", e: { c: 1 }, r: () => "Forty minutes in at one end and out at the other. You buy nothing. In 1976 that was discipline. Now it is just money." }] };
 const Z_CHURCH = { label: "The church", title: "The Gedächtniskirche",
-  text: () => "The broken tower stands between the new church and the bell tower, as before. In 1987 a choir from your district sang Bach in there, and one of the sopranos did not go home. You remember her name. You wrote it down at the time.",
+  text: () => "The broken tower stands between the new church and the bell tower, as before. In 1987 a choir from your district sang Bach here. One of the sopranos did not go home. You wrote her name down at the time.",
   ch: [{ t: "Go in and sit for a while", d: "Conscience +3.", e: { c: 3 }, r: () => "The blue light is the same. You sit at the back for twenty minutes and nobody counts you. On the way out you put a mark in the box, and you do not know who it is for." }] };
 const X_WALL = { label: () => S.ch >= 4 ? "Where the Wall stood" : "The Wall", title: () => S.ch >= 4 ? "Where the Wall stood" : "The Wall",
-  text: () => S.ch >= 4 ? "Three slabs are left, standing in the sand at odd angles like teeth. Somebody has written a telephone number on one of them. On the other side of the strip there is a building site, and behind it, the roofs of Mitte." : "",
+  text: () => S.ch >= 4 ? "A few slabs are left, standing in the sand at odd angles like teeth. Somebody has written a telephone number on one of them. On the other side of the strip there is a building site, and behind it, the roofs of Mitte." : "",
   ch: [{ t: "Touch one of the slabs", d: "Conscience +2.", e: { c: 2 }, r: () => "Concrete, cold, with paint on it that came from the West. You have stood on the other side of this a hundred times. It was never this thin." },
        { t: "Look east, towards home", d: "Free.", e: { c: 1 }, r: () => "From here you can see the television tower, and somewhere to the left of it, Prenzlauer Berg. It is three stops and a change of trains away. It always was." }] };
 const X_MARKET = { label: "The flea market", title: "The flea market",
-  text: () => "Six tables on the strip: lamps, records, uniforms. A Volksarmee cap costs ten marks, and a Stasi badge costs forty, ‘because they are rarer’. The man selling them was never in either.",
+  text: () => "Six tables on the strip: lamps, records, uniforms. An NVA cap costs ten marks, and a Stasi badge costs forty, ‘because they are rarer’. The man selling them was never in either.",
   ch: [{ t: "Ask where the badge came from", d: "Conscience +1.", e: { c: 1 }, r: () => "‘A man from Lichtenberg,’ he says. ‘He needed the money. You know how it is.’ You do know how it is. You don't buy the badge." },
        { t: "Buy a record for Jens", d: "Family +2.", e: { fam: 2 }, r: () => "A record from a West band that Jens listened to in secret in 1988, with the sound turned down. Now it costs three marks on a table where the Wall was." }] };
 const X_GROCER = { label: "The greengrocer", title: "The greengrocer",
@@ -261,7 +261,7 @@ const X_PUB = { label: "The pub", title: "Zum Goldenen Hahn",
   text: () => S.ch >= 4 ? "A long bar, a jukebox, a dog under a table, and men who have been drinking here since before the Wall went up. Someone says ‘Ossi’ when you come in. It is not quite unfriendly." : "",
   ch: [{ t: "Have one beer at the bar", d: "Conscience +1.", e: { c: 1 }, r: () => "One beer, and a conversation about football with a man who supports Hertha and pities you for supporting nobody. He asks what you did, before. You say ‘civil service’, and he nods as if that explained everything." }] };
 const X_KIOSK = { label: "The Imbiss", title: "The Imbiss",
-  text: () => "A döner in flatbread, with salad and sauce, for five marks. It was invented somewhere near here, they say, by somebody whose name everyone claims to know.",
+  text: () => "A döner in flatbread, with salad and sauce, for five marks. Some say it was invented at Bahnhof Zoo, and Kreuzberg says it was invented here.",
   ch: [{ t: "Eat one standing up", d: "Family +1.", e: { fam: 1, c: 1 }, r: () => "It is too big to eat with dignity, and nobody here is trying to. You eat it standing at the counter, and you think that Jens would like it." }] };
 
 const SIGHTS = {

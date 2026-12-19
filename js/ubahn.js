@@ -17,7 +17,7 @@ import { monthOf } from "./data.js";
 import { clockOn, spendTime, today } from "./clock.js";
 import { envFor } from "./turn.js";
 import { S, esc, save, turn, world } from "./state.js";
-import { closeModal, closeSheet, modal, refresh, toast } from "./ui.js";
+import { closeModal, closeSheet, modal, refresh, setMode, toast } from "./ui.js";
 import { walkThere } from "./map.js";
 import { sfx } from "./audio.js";
 import { tramPts, tramTap } from "./tram.js";
@@ -188,6 +188,7 @@ function arriveFar(dest) {
   if (!U) build(); U.hold = false; const F = FAR[dest], o = F.o(), key = JSON.stringify(o);
   let X = FARX[dest]; if (!X || X.key !== key) { if (X) X.dispose(); X = FARX[dest] = F.build({ ...U.ctx, car: n => { const c = instance(U.ctx.M, n); if (!c) return null; c.scale.setScalar(0.5); c.traverse(q => { q.userData.noCol = true; }); return c; } }, o); }
   setV(dest, X.v); placeTrip(dest, X); S.trip = { k: tripKey(), act: 0, at: dest }; S.farN = S.farN || {}; S.farN[dest] = (S.farN[dest] || 0) + 1; save();
+  if (world.getMode() !== "district") setMode("district");   // spoor C: vanaf een kaart of het kantoor eerst de wijk
   X.g.visible = true; const [bx0, bx1, bz0, bz1] = F.b(), [sx, sz, sr] = F.start;
   world.setPlace({ id: dest, b: [F.ox + bx0, F.ox + bx1, bz0, bz1], boxes: X.boxes, at: [F.ox + sx, sz, sr], pitch: 0.1, pts: () => tripPts(dest, X), tick: X.tick, env: X.env, leave: () => { X.g.visible = false; setTimeout(() => { if (S && S.trip && world.place() !== dest) refresh(); }, 60); } });
   world.fade(0); refresh();

@@ -345,3 +345,11 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - **Abteilung 26** (telefoon- en ruimtecontrole) bestond sinds 1960 (MfS-Lexikon); in het spel heet het bij de deurbel „the technical department“. Een beltrafo van 8 V: gangbaar.
 - **Peter Fechter**, 18, stierf op vrijdag 17 aug. 1962 aan de Zimmerstraße; de DDR-radio meldde het (chronik-der-mauer.de). Zaterdag 25 aug. 1962 = acht dagen later.
 - **Pohl in Moskou 1937**: Komintern-emigrant die de zuiveringen overleefde; toon ernstig gehouden. Nordhäuser Doppelkorn (VEB Nordbrand): gangbaar cadeau.
+
+## Spoor C · W5b (19 dec 2026)
+- **U1 Zoo–Kottbusser Tor**: de lijn liep van 1961 tot 1995 tot Schlesisches Tor, via Zoo en Kottbusser Tor (en.wikipedia U1). ‘Eight stops’ is afgerond.
+- **De Muur in Kreuzberg**: grauw in 1976; beschilderd vanaf ±1984, aan de Bethaniendamm vanaf 1986 (thierrynoir.com, essay Berlin Wall). Adalbertstraße liep dood op de Muur (bpb, Deutschlandarchiv „The Wall 1961–2021“). Bord in vier talen, „Achtung! Sie verlassen jetzt den amerikanischen Sektor“ (gangbaar, niet letterlijk bevestigd voor deze plek).
+- **Spelvrijheid**: het houten uitkijkplatform (alleen 1987; geen Kreuzberg-platform in de bpb-lijst gevonden), de plek van de laatste platen in 1992, de vlooienmarkt met NVA-petten en insignes, de prijzen, de Kneipe „Zum Goldenen Hahn“ (fictief).
+- **Döner**: Kadir Nurman bij Zoo (1972) en Hasir in Kreuzberg (1970) claimen allebei de uitvinding (berlin.de). Turkse groentehandels in Kreuzberg in de jaren zeventig: gangbaar, niet per adres bevestigd.
+- **1992**: Stadtbahn Alexanderplatz–Zoo weer doorgaand sinds 2 juli 1990 (entwicklungsstadt.de); U8 met haltes in Mitte sinds 1 juli 1990 (Jannowitzbrücke al 11-11-1989); Moritzplatz lag altijd in het Westen (en.wikipedia U8).
+- **Akte I**: bewust geen reis naar het Westen; een Leutnant van het MfS kwam in 1961–62 niet over de grens, en de Muur van de westkant blijft voor de dienstreizen van 1976 en 1987.
