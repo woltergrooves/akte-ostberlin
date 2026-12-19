@@ -6,7 +6,7 @@
 // Per IM: chk {res, t, by}, imEnd {t, k, d} (na afloop), dk (maand van de laatste waarschuwing), dkIgnored, turned, hostN.
 import { popup } from "./popup.js";
 import { TURNS } from "./data.js";
-import { LH, P, R, S, addLog, clamp, esc, free, inbox, pron, rand, save, svc, turn } from "./state.js";
+import { LH, P, R, S, mpNote, deed, addLog, clamp, esc, free, inbox, pron, rand, save, svc, turn } from "./state.js";
 import { clockOn, spendTime, today } from "./clock.js";
 import { applyE, chips } from "./rules.js";
 import { closeModal, modal, refresh, rerender, toast } from "./ui.js";
@@ -164,7 +164,7 @@ function checkers(im) { return S.people.filter(q => q !== im && q.status === "im
 function checkStart(im, by) {
   const net = S.net; net.chk = net.chk || [];
   if (net.chk.some(c => c.im === im.id)) return false;
-  if (by === "viii") { if ((S.mk || 0) < 1) return false; S.mk -= 1; }
+  if (by === "viii") { if ((S.mk || 0) < 1) return false; S.mk -= 1; mpNote(1); deed("check"); }
   else { const o = P(by); if (!o || o.status !== "im") return false; o.risk = clamp((o.risk || 0) + 3); o.assign = im.id; }
   const i = clockOn() && S.days ? Math.min(S.days.length - 1, S.day.i + 2) : 0;
   net.chk.push({ im: im.id, by, i });

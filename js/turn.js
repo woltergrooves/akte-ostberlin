@@ -15,7 +15,7 @@ import { fallLines } from "./ending.js";
 import { handbook } from "./interior.js";
 import { briefOrders, mainsInPlan, questsStart } from "./qengine.js";
 import { applyE, maybeCase, queueEvents } from "./rules.js";
-import { Bd, LH, P, Pron, QUOTA, R, S, addLog, clamp, discoverLinks, esc, free, gainXP, imCount, inbox, invAdd, lifePending, points, pron, rand, rank, rep, save, setS, showPromo, sk, svc, trLabel, turn, whereLabel } from "./state.js";
+import { Bd, LH, P, Pron, QUOTA, R, S, addLog, clamp, discoverLinks, mkRefill, esc, free, gainXP, imCount, inbox, invAdd, lifePending, points, pron, rand, rank, rep, save, setS, showPromo, sk, svc, trLabel, turn, whereLabel } from "./state.js";
 import { back, closeModal, modal, refresh, setMode, setWalkTurn } from "./ui.js";
 import { openDienstbuch } from "./dienstbuch.js";
 import { netBriefHTML, netMonth } from "./net.js";
@@ -28,6 +28,8 @@ import { tapeMonth } from "./opstape.js";
 import { appMonth, appLines } from "./apparat.js";
 
 // ===================== SPELVERLOOP =====================
+// Plan: met manpower per dag vraagt Kessler de helft meer resultaten (1 → 2, 2 → 3, 3 → 5, 4 → 6)
+const planRes = n => Math.ceil(n * 1.5);
 // R4: vaste data die in een bepaalde maand anders zijn dan het feestdagenlijstje
 const HOL_T = { "1961-aug": "13 August: the sector border is closed", "1962-aug": "13 August: one year of the ‘Antifascist Protection Wall’", "1976-apr": "23 April: the Palast der Republik opens" };
 const NUMW = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen"];
@@ -77,7 +79,7 @@ function enterChapter(n, quiet) {
   if (!quiet && n === 3 && S.tunnel && S.tunnel.kid) { const k = KID[S.tunnel.kid], e = S.tunnel.kidEnd; lines.push([k.who.split(",")[0], { freed: "Finished his apprenticeship. Asked once more, in 1980, who rang Keibelstraße that night.", court: "Lost his place at the EOS. Works nights at the gasworks.", im: "Still reporting. Never about you, as far as you know.", ban: "Has not been back since 1977. The flowers still come by post.", free: "Still comes over twice a year, as far as the sign.", moved: "Types invoices in Lichtenberg. Married, two children, no card.", read: "Left the Ministry in 1979, quietly, for a job in a library.", line: "Studies history in Leipzig. Her essay is still pinned up at the school.", pin: "A Pioneer leader now. Keeps the photograph of you on her wall.", none: "Stopped asking. Or stopped asking you.", signed: "Still typing at the Ministry. Types nothing about you, as far as you know." }[e] || "You lost track. Or chose to."]); }
   if (!quiet && n !== 4) lines.splice(Math.min(3, lines.length), 0, ...looseLines(n).slice(0, 2));   // W1c
   // nieuwe start van het bureau
-  Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: (QUOTA[y] || { res: 0 }).res + mainsInPlan(), ims: (QUOTA[y] || { ims: 0 }).ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
+  Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: planRes((QUOTA[y] || { res: 0 }).res) + mainsInPlan(), ims: (QUOTA[y] || { ims: 0 }).ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
   if (!quiet) { S.gunst = clamp(55 + (S.gunst - 50) / 3); S.dossier = clamp(S.dossier * 0.5); S.onrust = 18; S.gezin = Math.max(S.gezin, n === 2 ? 65 : 55); }
   if (C.civ) { S.civ = true; S.mk = 0; S.gunst = 50; S.onrust = 0; S.shredded = S.shredded || []; }   // B4: geen dienst meer
   else S.civ = false;
@@ -137,9 +139,9 @@ function newGame(mods = [], ch = 1) {
 function startTurn() {
   const T = turn();
   if (S.civ) S.quota = S.quota || { res: 0, ims: 0 };
-  else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: q.res + mainsInPlan() + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
+  else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: planRes(q.res) + mainsInPlan() + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
   S.mlog = [];
-  S.mk = S.civ ? 0 : Math.max(1, rank().mk + S.mkNext - (S.mods.includes("leine") ? 1 : 0)); S.mkNext = 0; S.home = false; S.used = {}; S.talked = {}; S.flags._arrested = null;
+  S.mp = null; if (S.mkLater) { S.mkNext = (S.mkNext || 0) + S.mkLater; S.mkLater = 0; } mkRefill(); S.weekDue = null; S.home = false;   // manpower per dag: de eerste dag van de maand S.used = {}; S.talked = {}; S.flags._arrested = null;
   S.buck = S.civ ? null : R() < 0.4 ? rand(["bananas", "tinned pineapple", "Spreewald gherkins in a jar", "Nordhäuser tights", "a Westpaket-size bag of coffee"]) : null;
   S.later = S.later.filter(l => { if (l.t <= S.t) { runLater(l.id); return false; } return true; });
   S.errands = S.errands.filter(x => { if (x.due >= S.t) return true; const p = P(x.pid); if (p) { p.dis = Math.min(95, p.dis + 5); remember(p, "forgot"); addLog(p, "Asked you a favour. You never came back to it."); inbox("info", "A favour forgotten", `${p.name} asked you for ${ERRANDS[x.k].t.toLowerCase()}. You never got round to it. The building knows. (District −4)`, p.id); } rep("buurt", -4); return false; });
@@ -212,8 +214,8 @@ function briefing(before) {
   sfx.telex(12);
   modal(`<div class="kicker">New month</div><h1>${esc(T.label)}</h1>${auf.h}${agendaHTML()}${netBriefHTML()}
    ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}<div class="holi"><b>Outside</b> ${esc(envLabel())}${hol ? ` · ${esc(hol)}` : ""}</div>
-   <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} month${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> this month</li></ul>
-   ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional. Success: +1 manpower.</span></button>` : ""}
+   <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} month${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> a day. What you do not use is gone by morning.</li></ul>
+   ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional. Success: +1 manpower today.</span></button>` : ""}
    <button class="next" id="nx">${auf.n ? "Open the Dienstbuch" : "Get to work"}</button>${CHRONICLE[T.key] ? `<button class="next ghost" id="hb">What happened? (Handbook)</button>` : ""}`, m => {
     m.querySelector("#nx").onclick = () => { closeModal(); S.lapsedNow = null; save(); setMode("office"); if (auf.n) openDienstbuch("auftrag"); };
     const hb = m.querySelector("#hb"); if (hb) hb.onclick = () => handbook("kroniek", () => briefing(before));
@@ -239,9 +241,9 @@ function overtimeKind() { if (S.t < 2 || S.used.ot || turn().late) return null; 
 function overtime(kind, back) {
   S.used.ot = true; save();
   const opts = kind === "tape" ? { text: "we will see each other on Sunday the coffee was good the children are tired the stove is broken again", keys: rand([["Hungary", "form", "parcel"], ["Hamburg", "border", "lake"], ["leaflet", "stencil", "church"]]) } : kind === "letter" ? { to: rand(S.people.filter(p => free(p))).name, addr: "Berlin 1055" } : { seed: S.t * 7 + 3 };
-  playMinigame(kind, mgUI, { ...opts, reward: "+1 manpower if you succeed" }, res => {
+  playMinigame(kind, mgUI, { ...opts, reward: "+1 manpower today if you succeed" }, res => {
     if (res.ok) { S.mk++; save(); refresh(); }
-    modal(`<h1>${res.ok ? "Good work" : "Never mind"}</h1><div class="result">${res.ok ? "Kessler notices you stayed late. One more manpower this month." : "Nobody noticed. Back to your desk."}</div><button class="next" id="nx">Continue</button>`, m => m.querySelector("#nx").onclick = () => back(), { lock: true });
+    modal(`<h1>${res.ok ? "Good work" : "Never mind"}</h1><div class="result">${res.ok ? "Kessler notices you stayed late. One more man for you today." : "Nobody noticed. Back to your desk."}</div><button class="next" id="nx">Continue</button>`, m => m.querySelector("#nx").onclick = () => back(), { lock: true });
   });
 }
 const mgUI = { modal: (h, m, o) => modal(h, m, o), closeModal: () => closeModal(), sfx };

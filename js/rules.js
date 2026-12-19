@@ -14,7 +14,7 @@ import { KID, QEV, QUESTS, kidOf } from "./quest.js";
 import { personAdvice } from "./dienstbuch.js";
 import { finish } from "./ending.js";
 import { auftragOpen, mainPending, monthReport, qRunAuto, questOnChoice } from "./qengine.js";
-import { $, A, Bd, imCap, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
+import { $, A, Bd, imCap, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, mpNote, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
 import { interlude, mgUI, startTurn } from "./turn.js";
 import { talk } from "./talk.js";
 import { clockOn } from "./clock.js";
@@ -88,7 +88,7 @@ function applyE(e) {
   const dd = (e.d || 0) > 0 ? Math.round(e.d * (1 - sk("geh") * 0.1)) : (e.d || 0);
   S.dossier = clamp(S.dossier + dd); S.gezin = clamp(S.gezin + (e.fam || 0)); S.fuchs = clamp(S.fuchs + (e.fu || 0));
   if (e.res) { S.res += e.res; S.resTotal += e.res; }
-  if (e.mk) { if (e.mk > 0) S.mk += e.mk; else { const now = Math.min(S.mk || 0, -e.mk); S.mk -= now; S.mkNext -= -e.mk - now; } }   // manpower: meteen, wat er niet meer is gaat van volgende maand af
+  if (e.mk) { if (e.mk > 0) S.mk += e.mk; else { const now = Math.min(S.mk || 0, -e.mk); S.mk -= now; mpNote(now); S.mkNext -= -e.mk - now; } }   // manpower: meteen, wat er niet meer is gaat van volgende maand af
   if (e.xp) gainXP(e.xp);
   if (e.bu) rep("buurt", e.bu); if (e.ki) rep("kerk", e.ki);
 }
@@ -218,7 +218,7 @@ const shredPicker = (mode, done) => shredDesk(mode, done);
 function nextPending() { const q = S.queue.find(q => ev(q).via === "telefoon"); if (q) world.setRinging(true); }
 
 // ---------- acties ----------
-function spend(n) { if (S.mk < n) { toast("Not enough manpower this month. It is topped up on the first of next month."); return false; } S.mk -= n; return true; }
+function spend(n) { if (S.mk < n) { toast(clockOn() ? "Not enough manpower today. You get your men back tomorrow morning." : "Not enough manpower this month."); return false; } S.mk -= n; mpNote(n); return true; }
 function after(msg, e) { applyE(e); save(); refresh(); if (checkOver()) return; rerender(); if (S.promo && !$("#modal").classList.contains("open")) { if (msg) flash(msg + chips(e)); return showPromo(); } if (msg) flash(msg + chips(e)); }
 
 const ACT = {
@@ -243,7 +243,7 @@ const ACT = {
     after(`<h1>Observation: ${esc(p.name)}</h1><div class="result">${lines.map(esc).join("\n")}</div><div class="advice">${personAdvice(p)}</div>`, { xp: XP.observe + got * XP.trait });
   },
   post(p) {
-    if (!spend(1)) return; p.pages += 4; addLog(p, "Post checked");
+    if (!spend(1)) return; deed("post"); p.pages += 4; addLog(p, "Post checked");
     const set = ["westfam", "ausreise", "samizdat", "klager", "vlucht", "kindstudie", "affaire", "schulden"];
     playMinigame("letter", mgUI, { to: p.name, addr: Bd(p.home).name + ", 1055 Berlin" }, res => {
       closeModal();
@@ -258,11 +258,11 @@ const ACT = {
   tap(p) {
     if (S.taps[p.id]) { delete S.taps[p.id]; return after(null); }
     if (pool() >= bugCap()) return toast(`All your equipment is in use (${bugCap()}).`);
-    if (!spend(1)) return; S.taps[p.id] = S.t; addLog(p, "Phone tapped");
+    if (!spend(1)) return; deed("tap"); S.taps[p.id] = S.t; addLog(p, "Phone tapped");
     after(`<h1>Phone tap installed</h1><div class="result">From next month you will be listening in on ${esc(p.name)}.</div>`, { c: -1 });
   },
   warn(p) {
-    if (!spend(1)) return; p.dis = Math.max(0, p.dis - 18 - sk("verh") * 3); p.fear += 25 + sk("verh") * 4; p.pages += 3; addLog(p, "Warning interview"); remember(p, "warn");
+    if (!spend(1)) return; deed("warn"); p.dis = Math.max(0, p.dis - 18 - sk("verh") * 3); p.fear += 25 + sk("verh") * 4; p.pages += 3; addLog(p, "Warning interview"); remember(p, "warn");
     after(`<h1>Warning interview</h1><div class="result">${esc(p.name)} is picked up for ‘the clarification of a few matters’. Two hours later ${pron(p)} is back outside. Pale.</div>`, { c: -3, g: 1, o: -1, d: p.family ? 3 : 0, bu: -2, ki: churchy(p) ? -2 : 0 });
   },
   recruit(p, how) {

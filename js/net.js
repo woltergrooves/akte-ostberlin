@@ -7,7 +7,7 @@
 //   risk = Dekonspiration-risico (X2c geeft het gevolgen); inflated = keren dat je een bericht mooier maakte (X2c).
 import { NEEDS, TURNS, makeRng } from "./data.js";
 import { QUESTS } from "./quest.js";
-import { INV, P, R, S, clamp, completion, discoverLinks, esc, free, gainXP, imCap, imCount, inbox, invAdd, pc, rand, save, sk, trLabel, turn } from "./state.js";
+import { INV, P, R, S, mpNote, deed, clamp, completion, discoverLinks, esc, free, gainXP, imCap, imCount, inbox, invAdd, pc, rand, save, sk, trLabel, turn } from "./state.js";
 import { PARTS, PART_L, clockOn, dayLabel, spendTime, today } from "./clock.js";
 import { XP } from "./rpg.js";
 import { applyE, chips } from "./rules.js";
@@ -187,7 +187,7 @@ function runTreff(tr, im) {
   opts.push({ t: "Mention the Kaderakte", v: "drohen", go: "r_press", e: { c: -3 }, fx: () => { how = "press"; im.fear = (im.fear || 0) + 20; im.loyal = clamp((im.loyal || 0) - 10); im.honesty = Math.max(10, im.honesty - 8); im.extra = 1; } });
   opts.push({ t: `Ask for the details · ${cProbe}%`, v: "nachfragen", go: probeOk ? "r_probe" : "r_probe_no", fx: () => { how = "probe"; probeFx(im, probeOk); } });
   opts.push({ t: `Talk about the future · ${cWin}%`, go: winOk ? "r_win" : "r_win_no", fx: () => { how = "win"; if (winOk) { im.loyal = clamp((im.loyal || 0) + 18); im.honesty = Math.min(100, im.honesty + 5); gainXP(XP.talk); } } });
-  if (claims.length && S.mk >= 1) opts.push({ t: "Cross-check their reports · 1 MP", v: "nachfragen", go: "r_check", fx: () => { how = "check"; S.mk = Math.max(0, S.mk - 1); } });
+  if (claims.length && S.mk >= 1) opts.push({ t: "Cross-check their reports · 1 MP", v: "nachfragen", go: "r_check", fx: () => { how = "check"; S.mk = Math.max(0, S.mk - 1); mpNote(1); deed("check"); } });
   if (conf) opts.unshift(conf.opt);
   if (S.inv.kas && !im.held) opts.push({ t: "Switch on the recorder", go: "r_rec", e: { c: -2 }, fx: () => { how = "rec"; invAdd("kas", -1); im.held = true; } });
 
@@ -282,7 +282,7 @@ function fileTreff(tr, im, rep, how, pick) {
   const same = (im.hist || []).filter(h => h.k === "held" && h.p === tr.place).length;
   im.risk = clamp((im.risk || 0) + placeOf(tr.place).risk + (same >= 2 ? 1 : 0));
   im.hist.push({ t: S.t, d: tr.d, k: "held", p: tr.place, a: how, i: pick.info || "none" });
-  net.m.held = (net.m.held || 0) + 1;
+  net.m.held = (net.m.held || 0) + 1; deed("treff");
   delete e.xp; applyE(e); gainXP(XP.report);
   sfx.stamp && sfx.stamp();
   if (clockOn()) spendTime(1);

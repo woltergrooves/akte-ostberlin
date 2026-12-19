@@ -47,7 +47,7 @@ function qCard(d, active) {
   if (active && notYet(d)) return `<div class="vorgang later"><div class="kicker">${esc(onLabel(d))}</div><h3>An appointment</h3><p class="mono dline">You will hear what it is about when the time comes.</p><div class="acts one"><button class="act" data-do="${d.id}"><b>Skip ahead to it</b><span>The days in between pass without you.</span></button></div></div>`;
   const steps = d.steps.map((x, i) => (i < s.s || s.done) && !(s.short && i >= s.s) ? `<li class="ok">${esc(qVal(x.txt))}</li>` : i === s.s && !s.done ? `<li class="now">${esc(qVal(x.txt))}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
   const sa = stAt(st), team = st && TEAM_K.includes(st.k);
-  const btns = !st ? "" : `${team ? `<div class="acts one"><button class="act" data-team="${d.id}" ${S.mk ? "" : "disabled"}><b>Send a team · 1 MP</b><span>${S.mk ? "Abteilung VIII does it for you. Less careful, no credit." : "No manpower left this month."}</span></button></div>` : ""}<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
+  const btns = !st ? "" : `${team ? `<div class="acts one"><button class="act" data-team="${d.id}" ${S.mk ? "" : "disabled"}><b>Send a team · 1 MP</b><span>${S.mk ? "Abteilung VIII does it for you. Less careful, no credit." : "No manpower left today."}</span></button></div>` : ""}<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
   return `<div class="vorgang${tracked && active ? " tracked" : ""}${d.kind === "side" ? " side" : ""}"><div class="kicker">${esc(d.line)}${s.lapsed ? " · closed without result" : active && s.t < S.t ? ` · open since ${esc(TURNS[s.t].label)}` : ""}</div><h3>${esc(d.title)}</h3><p class="mono dline">${esc(qVal(d.dienst))}${d.id === "t6" && S.flags.timesFalse ? " Zugriff 01.00." : ""}</p><ul class="qsteps">${steps}</ul>${btns}</div>`;
 }
 const CAND = ["katrin", "kessler", "pohl", "gerd"];
@@ -429,7 +429,7 @@ function explainMeters() {
   modal(`<h1>The meters</h1><div class="result"><b class="cg">Favour</b>: how pleased Kessler is. At 0 you are dismissed.
 <b class="cc">Conscience</b>: drops when you harm people. Decides your ending.
 <b class="cd">Suspicion</b>: how suspect you yourself are. At 100 you are arrested.
-<b class="cm">Manpower</b> (MP): what others do for you, per month. What you don't use is lost.
+<b class="cm">Manpower</b> (MP): what others do for you. You get your men back every morning; what you don't use is lost.
 <b>Annual target</b>: the results and informers Kessler wants to see at the annual assessment. Promotion comes with experience.</div><button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = closeModal);
 }
 

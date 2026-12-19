@@ -161,7 +161,7 @@ function calendarView(el) {
    <div class="grid2"><div><small>Results</small>${S.res} / ${q.res}</div><div><small>Active IMs</small>${imCount()} / ${q.ims}</div><div><small>Rank</small>${esc(r.id)}</div><div><small>Next rank</small>${nr ? `${esc(nr.id)} at ${nr.xp} XP` : "—"}</div></div>
    <p class="who">You earn results by solving cases, arresting enemies of the state or ‘zersetzing’ them, and through some decisions. At the end of every year comes the annual assessment: meet both targets for a bonus of ${XP.review} XP. Promotion comes with experience (XP).</p>
    <div class="acts one"><button class="act" id="kad"><b>Your Kaderakte <em>${S.xp} XP</em></b><span>Rank, skills, reputation and the favours you promised.</span></button></div>
-   <div class="kicker">By rank</div><ul class="traits">${RANKS.map((x, i) => `<li class="${i === S.rank ? "" : "muted"}">${x.id} (${x.xp} XP): ${x.mk} manpower, ${x.ims} IMs, ${x.bugs} bugging sets</li>`).join("")}</ul>
+   <div class="kicker">By rank</div><ul class="traits">${RANKS.map((x, i) => `<li class="${i === S.rank ? "" : "muted"}">${x.id} (${x.xp} XP): ${Math.ceil(x.mk * 0.6)} manpower a day, ${x.ims} IMs, ${x.bugs} bugging sets</li>`).join("")}</ul>
    <div class="kicker">Rival</div><p class="who">${S.flags.fuchsMet ? `Oberleutnant Fuchs: ${S.fuchs >= 50 ? "openly hostile" : S.fuchs >= 25 ? "on his guard" : "polite"}.` : "None yet."}</p>`;
   el.querySelector("#kad").onclick = () => openKader();
 }
@@ -179,7 +179,7 @@ function showHelp() {
   const sec = (t, d) => `<details class="rule"><summary>${t}</summary><p>${d}</p></details>`;
   const top = S && S.civ
     ? `<b>The strip</b> at the bottom always shows what comes next. Tap it.\n<b>Days</b>: each month has a few days that matter. <b>End the day</b> moves on to the next one.\n<b>Notebook</b> (bottom bar): what is open, your post, your file, and the people who once reported to you.`
-    : `<b>The strip</b> at the bottom always shows your next step. Tap it.\n<b>Days</b>: a month is six to eight days that matter, each with a morning, an afternoon and an evening. What you do yourself costs time. <b>End the day</b> moves on; on the last day you type the monthly report.\n<b>Manpower</b> (MP) is what others do for you: observation, post checks, bugs, arrests. It is topped up every month.`;
+    : `<b>The strip</b> at the bottom always shows your next step. Tap it.\n<b>Days</b>: a month is six to eight days that matter, each with a morning, an afternoon and an evening. What you do yourself costs time. <b>End the day</b> moves on; on the last day you type the monthly report.\n<b>Manpower</b> (MP) is what others do for you: observation, post checks, bugs, arrests. You get your men back every morning; what you do not use is gone.`;
   const more = S && S.civ ? [
     ["Walking", "Thumb on the left half of the screen to walk, drag on the right to look around. People and places with a label can be tapped. The U-Bahn stairs take you further."],
     ["Meters", "<b>Conscience</b> and <b>Family</b>. Nobody dismisses or arrests you any more. What you say this year decides how it ends."],

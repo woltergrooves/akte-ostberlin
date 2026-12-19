@@ -32,7 +32,7 @@ export const ARCHIVE = [
 
 export const MODS = {
   kessler: { t: "Strenger Kessler", d: "Annual targets one result higher. A failed assessment hurts twice as much.", need: 1 },
-  leine: { t: "Kurze Leine", d: "One less manpower every month.", need: 2 },
+  leine: { t: "Kurze Leine", d: "One man fewer every day.", need: 2 },
   hase: { t: "Alter Hase", d: "Start as Oberleutnant. Kessler expects one extra informer every year.", need: 3 },
 };
 export function endingsFound() { return get(K.ends, []); }

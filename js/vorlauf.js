@@ -7,7 +7,7 @@
 // Zonder klok (TIME=0) blijft de oude knop *Recruit as IM* (ACT.recruit).
 import { NEEDS, TRAITS, makeRng } from "./data.js";
 import { QUESTS } from "./quest.js";
-import { CODES, P, R, S, addLog, clamp, esc, gainXP, imCap, imCount, inbox, makeIM, ownNote, pc, pron, rand, save, sk, trLabel, turn } from "./state.js";
+import { CODES, P, R, S, mpNote, addLog, clamp, esc, gainXP, imCap, imCount, inbox, makeIM, ownNote, pc, pron, rand, save, sk, trLabel, turn } from "./state.js";
 import { PARTS, PART_L, clockOn, dayLabel, spendTime, today } from "./clock.js";
 import { XP } from "./rpg.js";
 import { applyE, chips, recruitChance } from "./rules.js";
@@ -145,7 +145,7 @@ function akResult(v, p, k) {
     if (p.honesty >= 50) v.fit = (v.fit || 0) + 1;
   }
   if (k === "obs") {
-    S.mk = Math.max(0, S.mk - 1);
+    S.mk = Math.max(0, S.mk - 1); mpNote(1);
     const t = reveal(unknown.filter(t => TRAITS[t].lev).sort((a, b) => TRAITS[b].lev - TRAITS[a].lev)) || reveal(unknown);
     txt = `The report runs to two pages. The subject left the house at 6.40, took the tram to work, shopped at ${era("the HO shop", "the Kaufhalle", "the Kaufhalle")}, and was home at 17.55.${t ? `\n\nOne line is underlined twice: ${lc(trLabel(t))}.` : "\n\nNothing underlined."}`;
   }

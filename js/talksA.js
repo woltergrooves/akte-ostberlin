@@ -60,7 +60,7 @@ export const TALKSA = {
   trade61: {
     cast: { ...LUE },
     ends: {
-      give: { e: { res: -1 }, fx: S => { S.mkNext = (S.mkNext || 0) + 2; rel("luedke", 2); appSet("trade61", "give"); }, r: "Lüdke takes the folder and signs the closing report as if he had been on the case from the start. ‘Two men in November. That is the word of an Oberleutnant.’" },
+      give: { e: { res: -1 }, fx: S => { S.mkLater = (S.mkLater || 0) + 2; rel("luedke", 2); appSet("trade61", "give"); }, r: "Lüdke takes the folder and signs the closing report as if he had been on the case from the start. ‘Two men in November. That is the word of an Oberleutnant.’" },
       take: { e: { res: 1 }, fx: S => { rel("luedke", -1); appSet("trade61", "take"); appSet("oweLuedke", 1); }, r: "He pushes his own folder across the desk: the Western aerial on Schönhauser Allee. ‘Yours, then. But I will remember which way this went.’" },
       no: { e: { c: 1 }, fx: S => { rel("luedke", -1); appSet("trade61", "no"); }, r: "Lüdke picks up his coffee beans and leaves. At the door he says, quite kindly, ‘You will be one short yourself one day, and you will remember this.’" },
     },

@@ -13,7 +13,7 @@ cat >> "$AKT/site/js/game.js" <<'X'
 import * as __st from "./state.js"; import * as __tu from "./turn.js"; import * as __ru from "./rules.js";
 import * as __ui from "./ui.js"; import * as __pu from "./popup.js"; import * as __ck from "./clock.js"; import * as __db from "./dienstbuch.js"; import * as __qe from "./qengine.js"; import * as __ne from "./net.js"; import * as __vl from "./vorlauf.js"; import * as __nc from "./netctl.js"; import * as __cs from "./netcast.js";
 window.__akg = { get S() { return __st.S; }, get world() { return __st.world; }, popup: __pu.popup, refresh: __ui.refresh, newGame: __tu.newGame, save: __st.save, setMode: __ui.setMode, endTurn: __ru.endTurn,
-  closeModal: __ui.closeModal, closeSheet: __ui.closeSheet, get coach() { return __db.coachStep; }, guideTop: __db.guideTop,
+  nextDay: __ck.nextDay, spend: __ru.spend, monthReport: __qe.monthReport, closeModal: __ui.closeModal, closeSheet: __ui.closeSheet, get coach() { return __db.coachStep; }, guideTop: __db.guideTop,
   updateCoach: __db.updateCoach, openEvent: __ru.openEvent, chooseEvent: __ru.chooseEvent, questDo: __qe.questDo, qStepOf: __qe.qStepOf, questTeam: __qe.questTeam || null, get ops() { return __qe.opsNow && __qe.opsNow(); }, endDay: __ck.endDay, clock: __ck, net: __ne, vl: __vl, ctl: __nc, cast: __cs, enterChapter: __tu.enterChapter, startTurn: __tu.startTurn, openDienstbuch: __db.openDienstbuch, P: __st.P, makeIM: __st.makeIM, migrate: __st.migrate };
 X
 echo "site klaar in $AKT/site"

@@ -69,7 +69,7 @@ function talkChance(p, skill, base = 40) { return pc(base + sk(skill) * 9 + (S.r
 function showPromo(next) {
   S.promo = 0; sfx.fanfare(); if (S.rank >= 3) medal("major"); save(); refresh();
   modal(`<div class="promo"><div class="epau"><i></i><i></i><i></i></div><div class="ptxt"><div class="dymo">Beförderung</div><b>${esc(rank().id)}</b><small>Kessler pins the new shoulder boards on you himself.</small></div></div>
-    <div class="result">‘Experience counts, comrade. They are talking about you at Normannenstraße.’\n\nFrom next month: ${rank().mk} manpower a month, room for ${rank().ims} IMs and ${rank().bugs} bugging sets.</div><button class="next" id="nx">Continue</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); if (next) next(); }, { lock: true });
+    <div class="result">‘Experience counts, comrade. They are talking about you at Normannenstraße.’\n\nFrom tomorrow: ${dayMk()} manpower a day, room for ${rank().ims} IMs and ${rank().bugs} bugging sets.</div><button class="next" id="nx">Continue</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); if (next) next(); }, { lock: true });
 }
 function invAdd(k, n = 1) { S.inv[k] = Math.max(0, (S.inv[k] || 0) + n); }
 function medal(id) { if (S && MEDALS[id] && !(S.service || []).some(x => x.k === "medal" && x.txt === MEDALS[id].t)) svc("medal", MEDALS[id].t); if (award(id)) { popup({ k: "medal", kicker: "Decoration", title: MEDALS[id].t, stamp: "Verliehen" }); } }
@@ -131,7 +131,14 @@ let evCtx = ""; function setEvCtx(v) { evCtx = v; }
 function svc(k, txt) { if (!S) return; if (!S.service) S.service = []; S.service.push({ t: S.t, k, txt }); if (S.service.length > 120) S.service.shift(); }
 function ownNote(txt) { S.ownLog.push(`${turn().label}: ${txt}`); if (S.ownLog.length > 40) S.ownLog.shift(); }
 function addLog(p, text) { if (p) p.log.push(`${turn().label}: ${text}`); }
-function deed(k, x) { if (!S) return; S.wk = S.wk || {}; if (x === undefined) S.wk[k] = (S.wk[k] || 0) + 1; else (S.wk[k] = S.wk[k] || []).push(x); }
+function deed(k, x) { if (!S) return; S.wk = S.wk || {}; if (x === undefined) S.wk[k] = (S.wk[k] || 0) + 1; else (S.wk[k] = S.wk[k] || []).push(x); const m = mpState(); m.dw[k] = (m.dw[k] || 0) + 1; m.dm[k] = (m.dm[k] || 0) + 1; }
+// ---------- Manpower per dag (wens Sam 19 dec: drie per maand was te weinig) ----------
+// Elke speeldag krijg je je mensen terug (dayMk: Leutnant 2, Oberleutnant 3, Hauptmann 3, Major 4); wat je niet inzet, vervalt.
+// S.mp houdt bij wat er beschikbaar was en wat je inzette, per week (weekmelding) en per maand (maandrapport); dw/dm = wat je deed.
+const dayMk = () => !S || S.civ ? 0 : S.noClock ? rank().mk : Math.max(1, Math.ceil(rank().mk * 0.6) - (S.mods && S.mods.includes("leine") ? 1 : 0));
+function mpState() { const m = S.mp = S.mp || {}; for (const k of ["av", "used", "wAv", "wUsed", "pad"]) m[k] = m[k] || 0; m.dw = m.dw || {}; m.dm = m.dm || {}; return m; }
+function mpNote(n) { if (!S || !n) return; const m = mpState(); m.used += n; m.wUsed += n; }
+function mkRefill() { if (!S) return; if (S.civ) { S.mk = 0; return; } const n = Math.max(1, dayMk() + (S.mkNext || 0)); S.mkNext = 0; S.mk = n; const m = mpState(); m.av += n; m.wAv += n; }
 function inbox(k, title, text, pid) { S.inbox.unshift({ id: uid(), k, title, text, pid, t: S.t, read: false }); if (S.inbox.length > 60) S.inbox.length = 60; }
 function nextCode() { const c = CODES.find(c => !S.codes.includes(c)) || "X-" + S.codes.length; S.codes.push(c); return c; }
 function makeIM(p, code) { if (!p) return; p.status = "im"; p.code = code || nextCode(); if (code) S.codes.push(code); p.lies = 0; S.stats.recruits++; deed("recruit"); const gi = turn() && turn().ch === 1 ? "GI" : "IM"; addLog(p, `Recruited as ${gi} „${p.code}“`); svc("im", `${p.name} signs as ${gi} „${p.code}“.`);
@@ -215,4 +222,4 @@ function endings() { try { return JSON.parse(localStorage.getItem(ENDS) || "[]")
 function addEnding(id) { try { const e = endings(); if (!e.includes(id)) e.push(id); localStorage.setItem(ENDS, JSON.stringify(e)); } catch (e) { } }
 
 
-export { IM_MAX, imCap, SAVE, ENDS, QUOTA, CODES, ENDINGS, ZERS, S, world, setS, setWorld, $, esc, R, rand, clamp, P, Bd, rank, turn, free, imCount, pool, pron, Pron, obj, STATUS_L, trLabel, twOf, uid, INV, sk, points, bugCap, pc, rep, repV, churchy, gainXP, talkChance, showPromo, invAdd, medal, conf, linksOf, discoverLinks, secrets, THREAD_T, THREAD_N, threadTraits, other, proveThread, pullThread, rollUp, kompromat, completion, evCtx, setEvCtx, svc, ownNote, addLog, deed, inbox, nextCode, makeIM, A, placeName, TOD_IN, whereLabel, routineText, lifeRows, LH, lifePending, SAVE_V, MIGRATE, migrate, save, load, FRESH, clearSave, endings, addEnding };
+export { dayMk, mpState, mpNote, mkRefill, IM_MAX, imCap, SAVE, ENDS, QUOTA, CODES, ENDINGS, ZERS, S, world, setS, setWorld, $, esc, R, rand, clamp, P, Bd, rank, turn, free, imCount, pool, pron, Pron, obj, STATUS_L, trLabel, twOf, uid, INV, sk, points, bugCap, pc, rep, repV, churchy, gainXP, talkChance, showPromo, invAdd, medal, conf, linksOf, discoverLinks, secrets, THREAD_T, THREAD_N, threadTraits, other, proveThread, pullThread, rollUp, kompromat, completion, evCtx, setEvCtx, svc, ownNote, addLog, deed, inbox, nextCode, makeIM, A, placeName, TOD_IN, whereLabel, routineText, lifeRows, LH, lifePending, SAVE_V, MIGRATE, migrate, save, load, FRESH, clearSave, endings, addEnding };

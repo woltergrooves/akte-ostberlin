@@ -22,10 +22,13 @@ import { GONE, openKader, showHelp } from "./kartei.js";
 import { landmarkView, mapBar, openPlan, planFilter, spotView, walkThere } from "./map.js";
 import { mainPending, notYet, questMarks } from "./qengine.js";
 import { ACT, EV_NEED, SEV_TAG, accuse, bestLever, chips, clueText, endTurn, ev, evScore, evidence, openEvent, recruitChance } from "./rules.js";
-import { $, Bd, imCap, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
+import { $, Bd, dayMk, imCap, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
 import { TOD_L, envFor, newGame } from "./turn.js";
 import { clockLabel, clockOn, daysLeft, lastDay, navEndHTML } from "./clock.js";
 import { doErrand, interrogate } from "./wijk.js";
+import { engaged } from "./scene.js";
+import { dayCardBusy } from "./daycard.js";
+import { weekReport } from "./weekrep.js";
 
 // ===================== UI =====================
 function bar10(v) { const n = Math.round(clamp(v) / 10); return `<span class="sus3 l10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`; }
@@ -41,7 +44,7 @@ function renderHud() {
   const [dt, pt] = clockOn() ? clockLabel().split(" · ") : [T.label, ""];
   $("#hud").innerHTML = `<div class="hrow"><span class="date">${esc(dt)}${pt ? `<i>${esc(pt)}</i>` : ""}</span><button class="rk" id="rkBtn">${civ ? "ex-" : ""}${esc(rank().id)}${!civ && points() > 0 ? `<b>+${points()}</b>` : ""}</button><button class="help" id="helpBtn" aria-label="Help">?</button></div>
    <div class="stats">${meters.map(([l, v, c]) => bar(l, Math.round(v), c)).join("")}</div>${civ ? "" : `
-   <div class="mk">${tile("mk", "Manpower", S.mk, Math.max(S.mk, rank().mk), S.mk ? "" : "nil")}${tile("res", "Results", S.res, q.res, S.res >= q.res ? "ok" : "")}${tile("ims", "Informers", n, q.ims, n >= q.ims ? "ok" : "")}</div>`}`;
+   <div class="mk">${tile("mk", "Manpower", S.mk, Math.max(S.mk, dayMk()), S.mk ? "" : "nil")}${tile("res", "Results", S.res, q.res, S.res >= q.res ? "ok" : "")}${tile("ims", "Informers", n, q.ims, n >= q.ims ? "ok" : "")}</div>`}`;
   $("#helpBtn").onclick = showHelp; $("#rkBtn").onclick = () => openKader();
   $("#hud .stats").onclick = explainMeters; if ($("#hud .mk")) $("#hud .mk").onclick = explainMeters;
   // wat veranderde: het verschil stijgt op naast de meter, de tegel licht op
@@ -61,6 +64,8 @@ setInterval(() => {
   const n = stateSig(); if (n === sig) return; sig = n;
   renderHud(); updateCoach(); $("#navEnd").innerHTML = navEndHTML(); if (world.setMarks) world.setMarks(questMarks());
 }, 500);
+// de weekmelding wacht tot het scherm vrij is (geen gesprek, kaartje, Dienstbuch, dagovergang)
+setInterval(() => { if (!S || S.over || !S.weekDue || !world || document.hidden || engaged() || dayCardBusy() || $("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || $("#title").classList.contains("open") || $("#kader").classList.contains("open")) return; weekReport(); }, 700);
 addEventListener("resize", () => { const h = $("#hud") && $("#hud").getBoundingClientRect().height; if (h) document.documentElement.style.setProperty("--hudH", Math.round(h) + "px"); });
 
 function refresh() {
@@ -320,7 +325,7 @@ function confirmEnd() {
   if (S.civ) return modal(`<h1>Let the month go?</h1><div class="result">${clockOn() && !lastDay() ? `${daysLeft()} more day${daysLeft() > 1 ? "s" : ""} that matter${daysLeft() > 1 ? "" : "s"} this month. ${daysLeft() > 1 ? "They pass" : "It passes"} without you.\n\n` : ""}Next comes <b>${esc((TURNS[S.t + 1] || turn()).label)}</b>.</div>
    <div class="choices"><button class="ch" id="y"><b>Let it go</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
     m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); endTurn(); }; m.querySelector("#n").onclick = closeModal; });
-  modal(`<h1>End the month?</h1><div class="result">${clockOn() && !lastDay() ? `${daysLeft()} more day${daysLeft() > 1 ? "s" : ""} that matter${daysLeft() > 1 ? "" : "s"} this month. ${daysLeft() > 1 ? "They pass" : "It passes"} without you.\n\n` : ""}${S.mk ? `You still have <b>${S.mk} manpower</b> left. It will be lost.\n\nNext comes <b>${esc((TURNS[S.t + 1] || turn()).label)}</b>.` : "All manpower has been used."}${S.case ? `\n\nThe case runs for ${S.case.turns} more month${S.case.turns > 1 ? "s" : ""}.${S.case.turns === 1 ? " After that it is too late." : ""}` : ""}${turn().review ? "\n\nThe annual assessment follows." : ""}</div>
+  modal(`<h1>End the month?</h1><div class="result">${clockOn() && !lastDay() ? `${daysLeft()} more day${daysLeft() > 1 ? "s" : ""} that matter${daysLeft() > 1 ? "" : "s"} this month. ${daysLeft() > 1 ? "They pass" : "It passes"} without you.\n\n` : ""}Next comes <b>${esc((TURNS[S.t + 1] || turn()).label)}</b>.${S.case ? `\n\nThe case runs for ${S.case.turns} more month${S.case.turns > 1 ? "s" : ""}.${S.case.turns === 1 ? " After that it is too late." : ""}` : ""}${turn().review ? "\n\nThe annual assessment follows." : ""}</div>
    <div class="choices"><button class="ch" id="y"><b>Type the monthly report</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
     m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); if (S.queue.length) return endTurn(); world.act("type", endTurn); }; m.querySelector("#n").onclick = closeModal; });
 }

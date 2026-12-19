@@ -5,7 +5,7 @@ import { sfx } from "./audio.js";
 import { playMinigame } from "./minigames.js";
 import { ERRANDS, XP, buildStory, errandFor, repWord } from "./rpg.js";
 import { ACT, after, applyE, chips, spend } from "./rules.js";
-import { Bd, INV, P, Pron, R, S, addLog, churchy, completion, conf, discoverLinks, esc, free, invAdd, medal, obj, pron, rand, save, sk, svc, talkChance, trLabel, world } from "./state.js";
+import { Bd, INV, P, Pron, R, S, deed, addLog, churchy, completion, conf, discoverLinks, esc, free, invAdd, medal, obj, pron, rand, save, sk, svc, talkChance, trLabel, world } from "./state.js";
 import { canFollow, followOnFoot, nameOf } from "./residents.js";
 import { envFor, mgUI } from "./turn.js";
 import { looseCard, looseWho } from "./loose.js";
@@ -127,7 +127,7 @@ function doErrand(p) {
 }
 // ---------- verhoor (Befragung) ----------
 function interrogate(p) {
-  if (!spend(2)) return; S.used["v" + p.id] = 1;
+  if (!spend(2)) return; deed("verhoor"); S.used["v" + p.id] = 1;
   const known = p.traits.filter(t => conf(p, t));
   const nb = rand(S.people.filter(q => q !== p && (q.home === p.home || q.work === p.work)));
   const story = buildStory(p, known, nb && nb.name, R);

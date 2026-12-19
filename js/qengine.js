@@ -21,6 +21,7 @@ import { netRepHTML } from "./net.js";
 import { TALKS1 } from "./talks1.js";
 import { stage, staging } from "./scene.js";
 import { filmIn } from "./opsphoto.js";
+import { mpRepE, mpRepHTML } from "./weekrep.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -473,7 +474,7 @@ function monthReport(done) {
   const mr = monthsToReview(), q = S.quota;
   const short = () => S.res + closed.filter(d => d.kind === "main" && pick[d.id]).length < q.res;
   const canPad = mr && mr <= 2 && S.res < q.res, unused = unusedDays();
-  if (!closed.length && !open.length && !rec.length && !canPad) return done();
+  if (!closed.length && !open.length && !rec.length && !canPad && !mpRepHTML()) return done();
   const pick = {}; closed.forEach(d => pick[d.id] = true); let pad = false;
   const fate = d => d.once ? "Tied to this month. After this it is closed without result." : d.carry ? "Stays open. It can wait, even into the next Akte." : (TURNS[S.t + 1] ? TURNS[S.t + 1].ch !== turn().ch : true) ? "Last month of this Akte. After this it goes to the archive unfinished." : "Stays open. No deadline: it waits until you have time.";
   const draw = () => modal(`<div class="kicker">Monatsbericht · ${esc(turn().label)}</div><h1>The monthly report</h1>
@@ -481,7 +482,7 @@ function monthReport(done) {
     ${closed.length ? `<div class="kicker dbsec">Closed this month · <span id="repn"></span></div><p class="note">Choose for each Vorgang separately.</p>${closed.map(d => `<div class="reprow"><b>${esc(d.title)}</b>${repSum(d)}<div class="choices row"><button class="ch${pick[d.id] ? " on" : ""}" data-r="${d.id}" data-v="1"><b>Report it</b><span>${d.kind === "main" ? "Counts for the Plan: +1 result" : "Kessler likes paperwork"}</span></button><button class="ch${pick[d.id] ? "" : " on"}" data-r="${d.id}" data-v="0"><b>Leave it out</b><span>${d.kind === "main" ? "Gaps get noticed" : "Nobody will miss it"}</span></button></div></div>`).join("")}` : ""}
     ${rec.length ? `<div class="kicker dbsec">Already on record</div><ul class="aufb">${rec.map(x => `<li class="muted">${esc(x.txt)}</li>`).join("")}</ul>` : ""}
     ${open.length ? `<div class="kicker dbsec">Still open</div><ul class="aufb">${open.map(d => `<li><b>${esc(d.title)}</b> <span class="muted">${esc(fate(d))}</span></li>`).join("")}</ul>` : ""}
-    ${netRepHTML()}${unused ? `<p class="note">Days left unused: <b>${unused}</b>. Nobody asks what you did with them.</p>` : ""}
+    ${mpRepHTML()}${netRepHTML()}${unused ? `<p class="note">Days left unused: <b>${unused}</b>. Nobody asks what you did with them.</p>` : ""}
     <p class="note">Plan ${turn().y}: <b>${S.res}/${q.res}</b> results so far${mr ? ` · assessment in ${mr} month${mr > 1 ? "s" : ""}` : ""}.</p>
     ${canPad && short() ? `<button class="ch${pad ? " on" : ""}" id="pad"><b>Round up the figures</b><span>Write one evening in the Kneipe up as an operational result. +1 result. Figures that do not add up get noticed.</span></button>` : ""}
     <button class="next" id="nx">Sign and send</button>`, m => {
@@ -495,6 +496,7 @@ function monthReport(done) {
       closed.forEach(d => { if (pick[d.id]) { if (d.kind === "main") { e.res++; e.g += 1; } else e.g += 2; } else { e.c += d.kind === "main" ? 3 : 1; if (d.kind === "main") { e.d += 3; gaps++; } } });
       repStore(closed, pick, pad && short());   // spoor A · Wijk (A1): het rapport komt terug
       if (pad && short()) { e.res++; e.d += 6; e.c -= 3; }
+      { const me = mpRepE(S.res + e.res < q.res); for (const k in me) e[k] = (e[k] || 0) + me[k]; }   // manpower-inzet: wat Kessler ervan vindt
       svc("report", `Monthly report: ${closed.filter(d => pick[d.id]).length} of ${closed.length} Vorgänge reported${pad ? ", figures rounded up" : ""}.`);
       setEvCtx(pad ? "figures in your monthly report that do not add up" : gaps ? "a gap in your monthly report" : ""); applyE(e); setEvCtx("");
       sfx.stamp(); save(); refresh(); closeModal();
