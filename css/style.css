@@ -1138,3 +1138,6 @@ body.ops #carPark, body.plan-open #carPark { display: none; }
 .bfield .bopt.on { background: #2a2620; color: #efe8d4; border-color: #2a2620; }
 #hud .hrow .date{overflow:hidden}
 #hud .hrow .date i{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* spoor A · Wijk: wie je mijdt (grijs, cursief) en wie je groet (groene rand) */
+.lbl3d.nm.cold{background:rgba(220,216,206,.8);color:#6a655c;font-style:italic}
+.lbl3d.nm.warm{box-shadow:inset 0 0 0 2px #5a7a3a}

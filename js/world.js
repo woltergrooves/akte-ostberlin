@@ -1467,7 +1467,7 @@ export function createWorld(container, H, M = {}) {
       SPECIAL.forEach(sp => { if (far(sp.anchor.x, sp.anchor.z, 14)) return; v.copy(sp.anchor).project(LC); const isSpot = sp.id.startsWith("s:"), isL = sp.id.startsWith("l:"); const extra = spotInfo[sp.id] || ""; const el = labelEl("b:" + sp.id, isSpot ? `<i class="pi">${SPOT_ICON[sp.id.slice(2)] || "•"}</i>${sp.label}${extra}` : sp.label, isSpot ? "pin" + (spotDim[sp.id] ? " dim" : "") : isL ? "sm lm" : "sm"); if (v.z > 1) return; el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
       marks.forEach(m => { if (far(m.x, m.z, 45)) return; v.set(m.x, m.g ? (walking && !film ? 1.9 : 2.4) : 1.2, m.z).project(LC); if (v.z > 1) return; const el = labelEl("q:" + m.id, m.label, "quest" + (m.main ? "" : " side")); el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
       // fase 5: bewoners met naam: wie in je kartotheek staat, krijgt in de loopmodus een naamkaartje als je dichtbij bent
-      if (walking && !film) walkers.forEach((p, i) => { const wi = walkInfo[i]; if (!wi || !(wi.name || wi.tag) || !p.visible || (walkSel && walkSel.i === i)) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d > (wi.name ? 7 : 4)) return; v.set(p.position.x, 1.75, p.position.z).project(LC); if (v.z > 1) return; const el = labelEl("w:" + i, wi.name || wi.tag, "sm nm" + (wi.name ? "" : " unk") + (wi.hot ? " red" : "")); /* 6c: onbekende bewoners krijgen dichtbij een merkje met hun huis */ el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
+      if (walking && !film) walkers.forEach((p, i) => { const wi = walkInfo[i]; if (!wi || !(wi.name || wi.tag) || !p.visible || (walkSel && walkSel.i === i)) return; const d = Math.hypot(p.position.x - PL.x, p.position.z - PL.z); if (d > (wi.name ? 7 : 4)) return; v.set(p.position.x, 1.75, p.position.z).project(LC); if (v.z > 1) return; const el = labelEl("w:" + i, wi.name || wi.tag, "sm nm" + (wi.name ? "" : " unk") + (wi.hot ? " red" : "") + (wi.cold ? " cold" : wi.warm ? " warm" : "")); /* 6c: onbekende bewoners krijgen dichtbij een merkje met hun huis */ el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
       if (walkSel) { const p = walkers[walkSel.i]; if (p) { v.set(p.position.x, walking ? 1.6 : 2.1, p.position.z).project(LC); const el = labelEl("w:" + walkSel.i, walkSel.label, "sel"); el.style.display = "block"; el.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; } }
       BUILDINGS.forEach(b => {
         const g = bGroups[b.id]; if (far(g.position.x, g.position.z, 26)) return; v.set(g.position.x, g.userData.height + (walking && !film ? 0.6 : 2.3), g.position.z).project(LC); if (v.z > 1) return;
@@ -1630,8 +1630,8 @@ export function createWorld(container, H, M = {}) {
     // W1c: wie op het muurtje zit, zie je ook als je later aankomt (één keer per zit)
     if (T.st === "in" && T.stay && T.dir > 0 && !T.saw && walking && mode === "district" && !film && H.onDoor && Math.hypot(p.position.x - PL.x, p.position.z - PL.z) < 11) { T.saw = 1; H.onDoor(i); }
     if (T.st !== "go") { if (A) A.play("idle", 0.4); return u.face || 0; }
-    T.s = Math.max(0, Math.min(T.len, T.s + T.dir * 0.95 * dt)); const q = tripPos(T, T.s), inner = T.s > 1.5 && T.s < T.len - 1.5, w = inner ? pushOut(q[0], q[1]) : q; p.position.set(w[0], 0, w[1]); u.face = Math.atan2(q[2] * T.dir, q[3] * T.dir);
-    if (A) A.play("walk", 0.3, 1.1); else posePerson(p, Math.sin(clock.elapsedTime * 7 + u.ph) * 0.6, false);
+    T.s = Math.max(0, Math.min(T.len, T.s + T.dir * 0.95 * dt * (u.hurry ? 1.7 : 1))); const q = tripPos(T, T.s), inner = T.s > 1.5 && T.s < T.len - 1.5, w = inner ? pushOut(q[0], q[1]) : q; p.position.set(w[0], 0, w[1]); u.face = Math.atan2(q[2] * T.dir, q[3] * T.dir);
+    if (A) A.play("walk", 0.3, u.hurry ? 1.6 : 1.1); else posePerson(p, Math.sin(clock.elapsedTime * 7 + u.ph) * 0.6, false);
     if (T.dir > 0 ? T.s >= T.len : T.s <= 0) {
       const end = T.dir > 0 ? T.pts[T.pts.length - 1] : T.pts[0]; T.st = "in"; T.until = T.t + (T.stay ? (T.stay > 1 ? T.stay : 40) : 22) + (u.ph % 7) * 3; if (!T.stay || T.dir < 0) tripDoor(end);
       if (T.dir > 0 && walking && mode === "district" && !film && H.onDoor && Math.hypot(end[0] - PL.x, end[1] - PL.z) < 13 && rayClear(PL.x, PL.z, end[0], end[1] + 0.5)) H.onDoor(i);
@@ -1690,12 +1690,13 @@ export function createWorld(container, H, M = {}) {
         const dx = c.position.x - px, dz = c.position.z - pz; if (dx * dx + dz * dz > 1e-6) c.rotation.y = Math.atan2(-dz, dx); });
       walkers.forEach((p, i) => { const u = p.userData, A = u.A; let face;
         if (u.trip && !tripShow(p, u, dt)) return;   // W1a: binnen of nog niet vertrokken
+        u.hurry = !!(walkInfo[i] && walkInfo[i].cold && walking && mode === "district" && !film && Math.hypot(p.position.x - PL.x, p.position.z - PL.z) < 6);   // spoor A · Wijk (A5): wie jou mijdt, loopt door
         if (walkSel && walkSel.i === i) { face = walking ? Math.atan2(PL.x - p.position.x, PL.z - p.position.z) : Math.atan2(dCam.position.x - p.position.x, dCam.position.z - p.position.z); if (walking) PL.rot = Math.atan2(p.position.x - PL.x, p.position.z - PL.z); if (A) A.play("talk", 0.3); else posePerson(p, 0, false); }
-        else if (walking && mode === "district" && !film && Math.hypot(p.position.x - PL.x, p.position.z - PL.z) < 0.85) { u.stop = Math.max(u.stop, 0.8); face = u.face = Math.atan2(PL.x - p.position.x, PL.z - p.position.z); if (A) A.play("idle", 0.3); }
+        else if (!u.hurry && walking && mode === "district" && !film && Math.hypot(p.position.x - PL.x, p.position.z - PL.z) < 0.85) { u.stop = Math.max(u.stop, 0.8); face = u.face = Math.atan2(PL.x - p.position.x, PL.z - p.position.z); if (A) A.play("idle", 0.3); }
         else if (u.trip) face = tripStep(p, u, dt, i);
         else if (u.stop > 0) { u.stop -= dt; if (A) A.play("idle", 0.4); else posePerson(p, 0, false); face = u.face; }
         else {
-          u.pos += u.dir * u.speed * dt; if (u.pos > u.max) { u.pos = u.max; u.dir = -1; } if (u.pos < u.min) { u.pos = u.min; u.dir = 1; }
+          u.pos += u.dir * u.speed * dt * (u.hurry ? 1.7 : 1); if (u.pos > u.max) { u.pos = u.max; u.dir = -1; } if (u.pos < u.min) { u.pos = u.min; u.dir = 1; }
           if (Math.random() < dt * 0.025) u.stop = 2 + Math.random() * 5;   // even stilstaan, om zich heen kijken
           if (u.horiz) p.position.set(u.pos, 0, u.lane); else p.position.set(u.lane, 0, u.pos);
           face = u.face = u.horiz ? (u.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (u.dir > 0 ? 0 : Math.PI);

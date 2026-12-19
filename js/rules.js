@@ -1,4 +1,5 @@
 // ===================== REGELS: onderzoeken, gebeurtenissen, acties, maand afsluiten =====================
+import { remember } from "./geheugen.js";
 import { TALKSO } from "./talksO.js";
 import { resolveContra, chainStart, takeJar, dogTest } from "./onderzoek.js";
 import { INCIDENTS, TRAITS, TURNS, TYPEWRITERS, WORKPLACES, chapterStart } from "./data.js";
@@ -222,7 +223,7 @@ const ACT = {
     if (!spend(1)) return; S.stats.observe++; deed("observe"); p.pages += 5; addLog(p, "Observed"); sfx.shutter();
     const lines = []; const hidden = p.traits.filter(t => !p.known[t] || p.known[t].s !== "zeker");
     Object.keys(p.known).forEach(t => { const k = p.known[t]; if (k.s === "IM" && !p.traits.includes(t)) { const im = P(k.im); delete p.known[t]; if (im) { im.lies = (im.lies || 0) + 1; lines.push(`✗ Disproved: „${trLabel(t)}“. IM „${im.code}“ lied.`); } }
-      if (k.s === "talk" && !p.traits.includes(t)) { delete p.known[t]; lines.push(`✗ Disproved: „${trLabel(t)}“. Just gossip.`); } });
+      if (k.s === "talk" && !p.traits.includes(t)) { delete p.known[t]; lines.push(`✗ Disproved: „${trLabel(t)}“. ${k.src === "den" ? "A neighbour wrote it, and there was nothing behind it." : "Just gossip."}`); } });
     resolveContra(p, lines);   // A3: tegenspraak opgelost door eigen waarneming
     let got = 0;
     p.twChecked = true;
@@ -246,7 +247,7 @@ const ACT = {
       const pool2 = p.traits.filter(t => set.includes(t)); const found = res.skipped ? pool2.slice(0, 1) : res.ok ? pool2 : pool2.slice(0, 2);
       found.forEach(t => p.known[t] = { s: "zeker" });
       const noticed = !res.ok && !res.skipped && res.msg === "smudged" && R() > sk("tech") * 0.15;
-      if (noticed) { p.dis = Math.min(95, p.dis + 6); p.fear += 10; }
+      if (noticed) { p.dis = Math.min(95, p.dis + 6); p.fear += 10; remember(p, "post"); }
       discoverLinks();
       after(`<h1>Post check: ${esc(p.name)}</h1><div class="result">${found.length ? found.map(t => "✓ " + esc(trLabel(t))).join("\n") : "Letters from an aunt about the weather. Nothing of note."}${noticed ? "\n\nThe envelope arrives rippled. " + esc(p.fn) + " looks at it for a long time." : res.skipped ? "\n\n(Abteilung M only skims it.)" : ""}</div>`, { xp: XP.post + found.length * XP.trait });
     });
@@ -258,7 +259,7 @@ const ACT = {
     after(`<h1>Phone tap installed</h1><div class="result">From next turn you will be listening in on ${esc(p.name)}.</div>`, { c: -1 });
   },
   warn(p) {
-    if (!spend(1)) return; p.dis = Math.max(0, p.dis - 18 - sk("verh") * 3); p.fear += 25 + sk("verh") * 4; p.pages += 3; addLog(p, "Warning interview");
+    if (!spend(1)) return; p.dis = Math.max(0, p.dis - 18 - sk("verh") * 3); p.fear += 25 + sk("verh") * 4; p.pages += 3; addLog(p, "Warning interview"); remember(p, "warn");
     after(`<h1>Warning interview</h1><div class="result">${esc(p.name)} is picked up for ‘the clarification of a few matters’. Two hours later ${pron(p)} is back outside. Pale.</div>`, { c: -3, g: 1, o: -1, d: p.family ? 3 : 0, bu: -2, ki: churchy(p) ? -2 : 0 });
   },
   recruit(p, how) {
@@ -269,7 +270,7 @@ const ACT = {
       makeIM(p); p.pages += 10; sfx.good();
       after(`<h1>Signed</h1><div class="result">${esc(p.name)} signs the Verpflichtungserklärung, the pledge to cooperate. Codename: <b>„${esc(p.code)}“</b>.\n\nFrom next turn ${pron(p)} reports on neighbours and colleagues.</div>`, { c: -cost, g: 3, xp: XP.recruit });
     } else {
-      p.dis = Math.min(95, p.dis + 12); p.fear += 10; p.pages += 5; addLog(p, "Refused to become an IM"); sfx.bad();
+      p.dis = Math.min(95, p.dis + 12); p.fear += 10; p.pages += 5; addLog(p, "Refused to become an IM"); remember(p, "refused"); sfx.bad();
       const told = R() < 0.35;
       after(`<h1>Refused</h1><div class="result">${esc(p.name)} refuses to sign.${told ? `\n\nWorse: ${pron(p)} tells people in the district.` : ""}</div>`, { c: -Math.ceil(cost / 2), o: told ? 3 : 1, d: told ? 3 : 0, bu: told ? -4 : 0, ki: told && churchy(p) ? -4 : 0 });
     }
@@ -283,7 +284,7 @@ const ACT = {
   arrest(p) {
     if (!evidence(p)) return toast(`Not enough evidence: weight ${evScore(p)}/${EV_NEED}. One grave offence is enough; minor ones add up.`);
     if (!spend(2)) return;
-    const hostile = p.dis >= 30; p.status = "gevangen"; p.pages += 20; S.stats.arrests++; deed("arrest", p.id); const named = rollUp(p); addLog(p, "Arrested, taken to Hohenschönhausen"); S.flags._arrested = p.name; S.flags._arrestBld = p.home; svc("arrest", `${p.name} arrested, taken to Hohenschönhausen.`); sfx.stamp();
+    const hostile = p.dis >= 30; p.status = "gevangen"; p.pages += 20; S.stats.arrests++; deed("arrest", p.id); const named = rollUp(p); addLog(p, "Arrested, taken to Hohenschönhausen"); remember(p, "arrest"); S.flags._arrested = p.name; S.flags._arrestBld = p.home; svc("arrest", `${p.name} arrested, taken to Hohenschönhausen.`); sfx.stamp();
     if (p.family) { S.flags.betray = true; S.fates[p.id] = "Was arrested by his own brother. Spent fourteen months in Bautzen. Never exchanged another word with you."; }
     const late = turn().y >= 1988;
     after(`<h1>Arrest</h1><div class="result">Five in the morning. ${esc(p.name)} is allowed to pack a bag. The neighbours watch through the cracks of their doors.${named.length ? `\n\nIn interrogation ${p.fn} names ${named.length === 1 ? "one person" : named.length + " people"}: ${named.join(", ")}.` : ""}${late ? "\n\nBut by now fear works differently: the following Sunday the church is fuller than ever." : ""}</div>`, { c: hostile ? -8 : -15, g: hostile ? 6 : 2, res: hostile ? 1 : 0, o: late ? 2 : -4, fam: p.family ? -30 : 0, xp: XP.arrest, bu: -5, ki: churchy(p) ? -8 : 0 });

@@ -1,4 +1,5 @@
 // ===================== SPELVERLOOP: hoofdstukken, beurt starten, briefing, maandtikken =====================
+import { remember, denMonth, memLines } from "./geheugen.js";
 import { imContra, researchMonth } from "./onderzoek.js";
 import { CHAPTERS, FAKEABLE, HOLIDAYS, NEWS_SRC, OVERHEARD, RANKS, SLOGANS, TRAITS, TURNS, YOU_BORN, applyEra, chapterStart, eraPerson, generatePeople, makeLinks, makeRng, monthOf } from "./data.js";
 import { LEAK_EVENT, SAT_SRC, makeClip } from "./satire.js";
@@ -64,7 +65,8 @@ function enterChapter(n, quiet) {
   if (!quiet && n === 4) lines.splice(0, lines.length, ...fallLines(S));   // B4: 1990–91 in plaats van „wat werd er van ze“
   if (!quiet && n !== 4) lines.unshift(["You", n === 2 ? `${RANKS[S.rank].id}, ${y - YOU_BORN}. Married Katrin in February 1962. Jens was born in November 1975.` : `${RANKS[S.rank].id}, ${y - YOU_BORN}. Jens is seven. ${S.flags.thomasPlan ? "Thomas tests turbines in the test bay at Bergmann-Borsig, since 1977." : S.flags.thomasRecuse ? "Thomas lost his drawing board in 1977. Someone else wrote the plan." : "Thomas still draws turbines at Bergmann-Borsig."}${S.flags.thomasRep61 ? " He never asks about 1961." : ""}`]);
   if (!quiet) lines.push(...shortLines(n));   // W2b: wachtlijsten, telefoon, de wens van thuis
-  if (!quiet) lines.push(...appLines(n));   // spoor A · Apparaat: wat er van je collega's werd
+  if (!quiet) lines.push(...appLines(n));
+  if (!quiet) lines.push(...memLines(n));   // spoor A · Wijk: wie nog oversteekt   // spoor A · Apparaat: wat er van je collega's werd
   if (!quiet && n === 2) lines.splice(1, 0, ...tunnelLines(S));   // Q1: wat er van de tunnelnacht werd
   if (!quiet && n === 2 && S.tunnel && S.tunnel.report62) lines.push(["Kessler", "Major now. The grey folder from September 1962 is still in his bottom drawer. The lock hasn't worked since 1971."]);
   else if (!quiet && n === 2 && S.flags.tunnelTip) lines.push(["Kessler", "Major now. He still keeps a report from September 1962 in his bottom drawer."]);
@@ -137,12 +139,12 @@ function startTurn() {
   S.mk = S.civ ? 0 : Math.max(1, rank().mk + S.mkNext - (S.mods.includes("leine") ? 1 : 0)); S.mkNext = 0; S.home = false; S.used = {}; S.talked = {}; S.flags._arrested = null;
   S.buck = R() < 0.4 ? rand(["bananas", "tinned pineapple", "Spreewald gherkins in a jar", "Nordhäuser tights", "a Westpaket-size bag of coffee"]) : null;
   S.later = S.later.filter(l => { if (l.t <= S.t) { runLater(l.id); return false; } return true; });
-  S.errands = S.errands.filter(x => { if (x.due >= S.t) return true; const p = P(x.pid); if (p) { p.dis = Math.min(95, p.dis + 5); addLog(p, "Asked you a favour. You never came back to it."); inbox("info", "A favour forgotten", `${p.name} asked you for ${ERRANDS[x.k].t.toLowerCase()}. You never got round to it. The building knows. (District −4)`, p.id); } rep("buurt", -4); return false; });
+  S.errands = S.errands.filter(x => { if (x.due >= S.t) return true; const p = P(x.pid); if (p) { p.dis = Math.min(95, p.dis + 5); remember(p, "forgot"); addLog(p, "Asked you a favour. You never came back to it."); inbox("info", "A favour forgotten", `${p.name} asked you for ${ERRANDS[x.k].t.toLowerCase()}. You never got round to it. The building knows. (District −4)`, p.id); } rep("buurt", -4); return false; });
   const before = { onrust: S.onrust };
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); denMonth();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }

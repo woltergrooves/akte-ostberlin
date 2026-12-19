@@ -4,6 +4,7 @@
 // Eén keer per maand, kost een half dagdeel. Drie brieven, 60 s echte klok (10.00–12.00, „the post leaves at noon“):
 // stomen (knop vasthouden; te vroeg = scheur, te lang = de inkt loopt) → lezen (hoogstens twee regels in de Abschrift) → dichtplakken.
 // Zonder klok (*Simple missions* / bot): een keuzelijst per brief. Staat: S.post12 = beurt (S.t) waarin je er was.
+import { remember } from "./geheugen.js";
 import { monthOf } from "./data.js";
 import { clockOn, spendHalf, today } from "./clock.js";
 import { applyE, chips } from "./rules.js";
@@ -81,7 +82,7 @@ function result(L, res) {
   const got = [];
   L.forEach((l, i) => { const r = res[i]; if (!r) return;
     r.copy.forEach(k => { const ln = l.lines[k]; if (!ln || !ln.tr) return; const p = l.p; if (!p.known[ln.tr] || p.known[ln.tr].s !== "zeker") { p.known[ln.tr] = { s: "zeker", src: "doc", w: "Stelle 12, a letter" }; p.pages = (p.pages || 0) + 2; got.push({ p, t: ln.tr, line: ln.t }); } });
-    if (r.dmg) l.p.wary = (l.p.wary || 0) + 1;
+    if (r.dmg) { l.p.wary = (l.p.wary || 0) + 1; remember(l.p, "post"); }
   });
   if (got.length) { discoverLinks(); got.forEach(g => inbox("post", `Abschrift: ${g.p.name}`, `Stelle 12, a copy in your own hand:\n‘${g.line}’\n\n✓ ${trLabel(g.t)}`, g.p.id)); }
   return got;

@@ -10,6 +10,7 @@ import { canFollow, followOnFoot, nameOf } from "./residents.js";
 import { envFor, mgUI } from "./turn.js";
 import { looseCard, looseWho } from "./loose.js";
 import { passerLine } from "./passers.js";
+import { remember, memSay, memMood } from "./geheugen.js";
 import { skatHello } from "./weekend.js";
 import { closeModal, modal, personView, refresh, sheet, toast, walkMap } from "./ui.js";
 
@@ -43,7 +44,7 @@ function walkerCard(i) {
     return modal(`<div class="kicker">On the street${pl && pl.k === "gossip" ? " · gossip, not evidence" : ""}</div><h1>${w.anon === "vopo" ? "Volkspolizei" : w.anon === "stasi" ? "A colleague?" : "A passer-by"}</h1><div class="result">${esc(t)}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); world.selectWalker(null); });
   }
   const fol = canFollow(i), seen = ((S.watch || {})[p.id] || {})[envFor().tod], going = w.trip && (seen || p.pages >= 5 || p.status === "im") ? ` On the way to ${nameOf(w.trip.to)}.` : "";
-  const mood = (p.imEnd && p.imEnd.k === "burned" && p.status === "vrij" ? `Was IM „${p.exIM}“. The whole stairwell knows. ${p.fn} looks at you as if you had done it.` : p.status === "im" ? (p.suspected ? `IM „${p.code}“. Doesn't look at you. Doesn't look at anyone.` : `IM „${p.code}“. Nods at you, a fraction too quickly.`) : p.owes ? `${p.fn} raises a hand to you from across the street. Means it.` : p.goal && p.goal.k === "rise" && p.goal.seen ? `${p.fn} greets you a fraction too warmly.` : p.hide > S.t ? `${p.fn} sees you and checks the street behind ${obj(p)}.` : p.fear > 40 ? "Sees you and crosses the street." : p.dis > 50 ? "Looks straight through you." : `${p.fn} ${rand(DAILY)}`) + going;
+  const mood = (p.imEnd && p.imEnd.k === "burned" && p.status === "vrij" ? `Was IM „${p.exIM}“. The whole stairwell knows. ${p.fn} looks at you as if you had done it.` : p.status === "im" ? (p.suspected ? `IM „${p.code}“. Doesn't look at you. Doesn't look at anyone.` : `IM „${p.code}“. Nods at you, a fraction too quickly.`) : p.owes ? `${p.fn} raises a hand to you from across the street. Means it.` : p.goal && p.goal.k === "rise" && p.goal.seen ? `${p.fn} greets you a fraction too warmly.` : p.hide > S.t ? `${p.fn} sees you and checks the street behind ${obj(p)}.` : p.fear > 40 ? "Sees you and crosses the street." : p.dis > 50 ? "Looks straight through you." : memMood(p) || `${p.fn} ${rand(DAILY)}`) + going;   // spoor A · Wijk (A5): de wijk onthoudt
   const sh = p.status !== "im" && !p.imEnd && skatHello(p);   // 6c: de Skatspelers op straat
   const talked = S.talked[p.id], er = S.errands.find(x => x.pid === p.id);
   modal(`<div class="kicker">On the street · ${esc(Bd(p.home).name)}</div><h1>${esc(p.name)}</h1><div class="who">${esc(p.job)}, ${p.age}${sh ? " · plays Skat with you" : ""}</div><div class="result">${esc(sh ? sh + going : mood)}</div>
@@ -73,15 +74,17 @@ function talkMenu(p, end) {
     </div><button class="next ghost" id="bk">Walk on</button>`, m => {
     m.querySelector("#bk").onclick = () => { closeModal(); end(); };
     m.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
-      const c = b.dataset.c; S.talked[p.id] = true; sfx.paper(); let h = "", body = "", note = "", e = {}, g = null;
+      const c = b.dataset.c; S.talked[p.id] = true; sfx.paper(); let h = "", body = "", note = "", e = {}, g = null; const said = memSay(p, c);   // spoor A · Wijk (D3)
       if (c === "chat") { if (cold && R() < 0.7) body = "‘Weather's turning.’ That is all you get."; else { g = gossip(p.name, false); } h = "Small talk"; }
       if (c === "cof") { invAdd("kaffee", -1); g = gossip(p.name, true); h = "Over coffee"; e = { bu: 1 }; }
       if (c === "ask") { h = "Asking around"; if (R() * 100 < cAsk) { g = gossip(p.name, true); e = { xp: XP.talk }; note = "✓ Check passed"; } else { p.dis = Math.min(95, p.dis + 4); body = `‘Why do you want to know?’ ${Pron(p)} looks at you a moment too long and goes inside.`; e = { bu: -2 }; note = "✗ Check failed"; } }
       if (c === "press") { h = "Your papers, please"; if (R() * 100 < cPress) { const t = rand(own); p.known[t] = { s: "zeker" }; p.pages += 2; p.fear += 8; discoverLinks(); body = `${Pron(p)} fumbles with the Ausweis, talks too much, and says more than intended.\n\n✓ ${trLabel(t)}`; e = { xp: XP.talk, c: -1 }; note = "✓ Check passed"; } else { p.fear += 10; p.dis = Math.min(95, p.dis + 6); body = "The papers are in order. Two women at the tram stop watched the whole thing."; e = { bu: -3, c: -1 }; note = "✗ Check failed"; } }
       if (c === "dm") { invAdd("dm", -1); const t = rand(own); p.known[t] = { s: "zeker" }; p.pages += 2; discoverLinks(); body = `The envelope vanishes into a coat pocket. Then, quietly:\n\n✓ ${trLabel(t)}`; e = { d: 1 }; }
+      remember(p, c === "ask" && note.startsWith("✗") ? "askF" : c === "press" && note.startsWith("✗") ? "pressF" : c);
       if (g) body = g.line + (g.q ? `\n\n${g.sure ? "Confirmed" : "Gossip, unconfirmed"}: ${g.q.name} · ${trLabel(g.t).toLowerCase()}.${g.sure ? "" : " Observe to check it."}` : "");
       // soms vraagt iemand je om een gunst (bijmissie)
       const offer = !S.errands.find(x => x.pid === p.id) && S.errands.length < 3 && p.status === "vrij" && !p.owes && !p.family && S.rep.buurt >= 20 && R() < 0.35 ? errandFor(p, R) : null;
+      if (said) body = said + "\n\n" + body;
       applyE(e); save(); refresh();
       modal(`<div class="kicker">${esc(p.name)} talks${note ? " · " + note : ""}</div><h1>${esc(h)}</h1><div class="report">${esc(body)}</div>${chips(e)}
         ${offer ? `<div class="box"><div class="kicker">Before you go</div><div class="clue">${esc(ERRANDS[offer].ask)}</div></div><div class="choices"><button class="ch" id="yes"><b>‘I'll see what I can do.’</b><span>A favour (3 turns). Do it and ${pron(p)} owes you.</span></button><button class="ch" id="no"><b>‘Not my department.’</b></button></div>` : `<button class="next" id="nx">OK</button>`}
@@ -97,7 +100,7 @@ function talkMenu(p, end) {
 function doErrand(p) {
   const er = S.errands.find(x => x.pid === p.id); if (!er) return; const E = ERRANDS[er.k];
   if (E.need) { if (!S.inv[E.need]) return toast(`You have no ${INV[E.need][0]}.`); invAdd(E.need, -1); } else if (!spend(E.mp)) return;
-  S.errands = S.errands.filter(x => x !== er); p.owes = true; p.fear = Math.max(0, p.fear - 10); p.dis = Math.max(0, p.dis - 6); p.loyal = Math.min(100, (p.loyal || 0) + 10);
+  S.errands = S.errands.filter(x => x !== er); remember(p, "favour"); p.owes = true; p.fear = Math.max(0, p.fear - 10); p.dis = Math.max(0, p.dis - 6); p.loyal = Math.min(100, (p.loyal || 0) + 10);
   S.stats.errands = (S.stats.errands || 0) + 1; svc("favour", `A favour for ${p.name}: ${E.t.toLowerCase()}.`); addLog(p, `You did them a favour: ${E.t.toLowerCase()}`); sfx.good();
   const t = rand(p.traits.filter(t => !conf(p, t) && TRAITS[t] && !TRAITS[t].tw)); if (t) { p.known[t] = { s: "zeker" }; p.pages += 2; discoverLinks(); }
   if (S.stats.errands >= 4) medal("helfer");
@@ -111,7 +114,7 @@ function interrogate(p) {
   const story = buildStory(p, known, nb && nb.name, R);
   const file = known.filter(t => TRAITS[t] && !TRAITS[t].tw).map(trLabel);
   const kas = (S.inv.kas || 0) > 0, lives = 1 + Math.floor(sk("verh") / 2) + (kas ? 1 : 0);
-  addLog(p, S.ch === 1 ? "Questioned at the district office" : "Questioned at the Kreisdienststelle"); if (scentOK()) takeJar(p, "verhoor");   // B3: de doek van de stoel gaat in een pot
+  addLog(p, S.ch === 1 ? "Questioned at the district office" : "Questioned at the Kreisdienststelle"); remember(p, "verhoor"); if (scentOK()) takeJar(p, "verhoor");   // B3: de doek van de stoel gaat in een pot
   playMinigame("verhoor", mgUI, { kicker: `Befragung · Interrogation ${sk("verh")}${kas ? " · cassette running" : ""}`, name: p.name, story, file, time: 30 + sk("verh") * 4, lives }, res => {
     closeModal(); const base = lives - (kas ? 1 : 0); let kasNote = "";
     if (kas && (res.used || 0) >= base) { invAdd("kas", -1); kasNote = "\n\n(You replayed the cassette to catch your mistake. It is used up.)"; }

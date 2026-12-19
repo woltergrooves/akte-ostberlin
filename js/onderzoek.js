@@ -10,7 +10,7 @@ import { sfx } from "./audio.js";
 
 // ---------- A3 · bronsoorten ----------
 // known[t] = { s: zeker | vermoed | IM | talk | tegen, src?, im?, by?, a?, b? }
-export const SRC = { own: "own observation", doc: "document", im: "IM report", talk: "gossip", sus: "suspicion", dog: "dog", conf: "confession" };
+export const SRC = { own: "own observation", doc: "document", im: "IM report", talk: "gossip", sus: "suspicion", dog: "dog", conf: "confession", den: "a neighbour's letter" };
 export function srcKind(k) {
   if (!k) return "sus";
   if (k.src) return k.src;
@@ -22,7 +22,7 @@ export function srcTag(k) {
   if (k.s === "tegen") return `<span class="tag red">contradicted: ${esc(srcWho(k.a))} says yes, ${esc(srcWho(k.b))} says no</span>`;
   if (k.s === "zeker") return `<span class="tag green">confirmed${k.src ? " · " + esc(k.w || SRC[k.src] || k.src) : ""}</span>`;
   if (k.s === "IM") return `<span class="tag amber">IM „${esc((P(k.im) || {}).code || "?")}“, unconfirmed${k.same ? " · same source as the gossip" : ""}</span>`;
-  if (k.s === "talk") return `<span class="tag amber">gossip, unconfirmed</span>`;
+  if (k.s === "talk") return `<span class="tag amber">${k.src === "den" ? esc(k.w || "a neighbour's letter") : "gossip"}, unconfirmed</span>`;
   if (k.s === "vermoed") return `<span class="tag amber">suspected · ${esc(SRC[srcKind(k)])}</span>`;
   return `<span class="tag amber">unconfirmed</span>`;
 }

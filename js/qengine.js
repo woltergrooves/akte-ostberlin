@@ -1,4 +1,5 @@
 // ===================== QUEST-MOTOR (Q0–Q3) + stap-spellen =====================
+import { repStore } from "./geheugen.js";
 import { SHADOW_ASK, formBack, shadowAsk } from "./onderzoek.js";
 import { turnIndex, TURNS } from "./data.js";
 import { sfx, stopRing } from "./audio.js";
@@ -492,6 +493,7 @@ function monthReport(done) {
     m.querySelector("#nx").onclick = () => {
       const e = { g: 0, c: 0, d: 0, res: 0 }; let gaps = 0;
       closed.forEach(d => { if (pick[d.id]) { if (d.kind === "main") { e.res++; e.g += 1; } else e.g += 2; } else { e.c += d.kind === "main" ? 3 : 1; if (d.kind === "main") { e.d += 3; gaps++; } } });
+      repStore(closed, pick, pad && short());   // spoor A · Wijk (A1): het rapport komt terug
       if (pad && short()) { e.res++; e.d += 6; e.c -= 3; }
       svc("report", `Monthly report: ${closed.filter(d => pick[d.id]).length} of ${closed.length} Vorgänge reported${pad ? ", figures rounded up" : ""}.`);
       setEvCtx(pad ? "figures in your monthly report that do not add up" : gaps ? "a gap in your monthly report" : ""); applyE(e); setEvCtx("");

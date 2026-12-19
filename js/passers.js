@@ -4,6 +4,7 @@
 // Roddels alleen over dingen die buren van elkaar weten (Westpakete, de kerk, drank, Eingaben, werk); nooit over strafbare zaken.
 import { monthOf } from "./data.js";
 import { Bd, S, rand, turn } from "./state.js";
+import { youGossip } from "./geheugen.js";
 
 const ym = () => { const T = turn(); return T.y * 100 + monthOf(T); };
 // [tekst, voorwaarde op jaar×100+maand]
@@ -60,6 +61,7 @@ function gossip() {
 export function passerLine() {
   const ch = S.civ ? 4 : Math.min(3, S.ch || 1), now = ym();
   if (!S.civ && S.rep && S.rep.buurt < 20) return { k: "cold", t: rand(COLD) };
+  const y = youGossip(); if (y) return { k: "you", t: y };   // spoor A · Wijk (A5): de wijk weet wat jij deed
   const g = gossip(); if (g) return { k: "gossip", t: g };
   const L = (LINES[ch] || LINES[1]).filter(x => !x[1] || x[1](now));
   return { k: "line", t: `‘${rand(L)[0]}’` };

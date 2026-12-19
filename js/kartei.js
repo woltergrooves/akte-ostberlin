@@ -13,6 +13,7 @@ import { ACT, accuse, clueText, ev, matchesShown, openEvent, sub } from "./rules
 import { $, Bd, P, S, bugCap, completion, esc, free, imCount, obj, points, pool, rand, rank, repV, save, sk, turn, twOf, world } from "./state.js";
 import { bar, bar10, bindRows, closeModal, closeSheet, hostility, modal, personView, refresh, sheet, toast } from "./ui.js";
 import { appKaderHTML } from "./apparat.js";
+import { repsKaderHTML } from "./geheugen.js";
 
 // ---------- kartotheek: zoeken, filters met tellers, laden per adres ----------
 const GONE = ["gevangen", "gevlucht", "uitgereisd", "overgeplaatst"];
@@ -201,7 +202,7 @@ function renderKader() {
   const years = Math.max(0, TURNS[S.t].y - 1961);
   const svcList = (S.service || []).slice().reverse();
   const tile = (n, l) => `<div class="ktile"><b>${n}</b><small>${l}</small></div>`;
-  const tabs = [["overview", "Overview"], ["skills", `Skills${pts ? ` <em>${pts}</em>` : ""}`], ["record", "Service record"], ["kit", "Favours & kit"], ["app", "Assessments"]];
+  const tabs = [["overview", "Overview"], ["skills", `Skills${pts ? ` <em>${pts}</em>` : ""}`], ["record", "Service record"], ["kit", "Favours & kit"], ["app", "Assessments"], ["reps", "Reports"]];
   let body = "";
   if (kaderTab === "overview") body = `
     <div class="ktiles">${tile(imCount(), "IMs active")}${tile(st.arrests, "Arrests")}${tile(st.zersetzung, "Zersetzung")}${tile(st.solved, "Cases solved")}${tile(st.complete || 0, "Files complete")}${tile(S.resTotal, "Results")}</div>
@@ -215,6 +216,7 @@ function renderKader() {
   else if (kaderTab === "record") body = `
     <ol class="ksvc">${svcList.slice(0, 10).map(x => `<li class="k-${x.k}"><span class="kd">${esc((TURNS[x.t] || TURNS[0]).label)}</span><span class="kk">${esc(SVC_L[x.k] || x.k)}</span><span class="kt">${esc(x.txt)}</span></li>`).join("") || "<li><span class='kt'>Nothing yet.</span></li>"}</ol>`;
   else if (kaderTab === "app") body = appKaderHTML();   // spoor A · Apparaat
+  else if (kaderTab === "reps") body = repsKaderHTML();   // spoor A · Wijk (A1)
   else body = `
     <h3>Favours you promised <small>${S.errands.length}/3</small></h3>
     ${S.errands.map(x => { const p = P(x.pid); return `<button class="row" data-pid="${p.id}"><span class="rn"><b>${esc(p.name)}</b><small>${esc(ERRANDS[x.k].t)}</small></span><span class="rp">${x.due - S.t + 1}<small> t. left</small></span></button>`; }).join("") || "<p class='kmuted'>None.</p>"}

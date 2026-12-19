@@ -2,6 +2,7 @@
 // Wie op straat loopt, gaat ergens heen: van deur naar deur, volgens p.day (life.js). Het vertrekmoment ligt vast per
 // persoon en dagdeel, dus je kunt het leren. Zelf opmerken is gratis; te voet volgen kost een dagdeel en geen mankracht.
 // world.js loopt de route af (setWalkers: { trip }) en meldt via H.onDoor wie ergens naar binnen gaat.
+import { remember } from "./geheugen.js";
 import { whereAsk } from "./onderzoek.js";
 import { BUILDINGS, STREET_H, TRAITS, makeRng, monthOf, vName } from "./data.js";
 import { whereNow } from "./life.js";
@@ -226,7 +227,7 @@ function followEnd(p, tod, to, back, how) {
     else if (c && !wrongTo) { p.known[c[0]] = { s: "zeker", src: "own" }; discoverLinks(); body += `\n\n✓ ${trLabel(c[0])}`; }
     else if (c) { p.known[c[0]] = p.known[c[0]] || { s: "vermoed", src: "own" }; body += `\n\nYour report says ${ans.said}. Your memory of what you saw there is less sure of itself.\n\n? ${trLabel(c[0])} (suspected)`; }
     if (wrongTo) body += `\n\nIn the card index it now says: ${PART_W[tod]}, ${ans.said}. That is where the next officer will look.`;
-  } else if (how === "seen") { h = "Seen"; e = { bu: -1 }; p.fear = Math.min(100, (p.fear || 0) + 8); p.dis = Math.min(95, p.dis + 5); addLog(p, "Noticed you following"); body = `${p.fn} turns round, looks at your hat, then at your shoes. The shoes decide it. ${Pron(p)} walks home by the longest route there is, and by supper the stairwell knows what you look like.`; }
+  } else if (how === "seen") { h = "Seen"; e = { bu: -1 }; p.fear = Math.min(100, (p.fear || 0) + 8); p.dis = Math.min(95, p.dis + 5); addLog(p, "Noticed you following"); remember(p, "seen"); body = `${p.fn} turns round, looks at your hat, then at your shoes. The shoes decide it. ${Pron(p)} walks home by the longest route there is, and by supper the stairwell knows what you look like.`; }
   else { h = "Lost"; body = `A tram, a pram, a woman asking the way. When the street is clear again, it is clear of ${p.fn} too.`; }
   applyE(e); save(); refresh();
   modal(`<div class="kicker">On foot · ${esc(PART_W[tod])}</div><h1>${h}</h1><div class="result">${esc(body)}</div>${chips(e)}<button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); refresh(); }, { lock: true });

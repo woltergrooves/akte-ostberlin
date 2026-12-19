@@ -1,4 +1,5 @@
 // ===================== UI: balk, sheet/modal/toast, personen en gebouwen =====================
+import { memHTML, avoids, warmTo } from "./geheugen.js";
 import { assembleFile, srcTag } from "./onderzoek.js";
 import { needText } from "./netcast.js";
 import { houseTag } from "./passers.js";
@@ -111,7 +112,7 @@ function assignWalkers() {
     else if (fig === "fig_punk") p = S.ch < 3 ? null : pool.find(q => q.traits.includes("punk") && !used.has(q.id)) || pool.find(q => q.sex === "m" && q.age < 30 && !used.has(q.id));
     else if (sx && used.size < 20) p = pool.find(q => q.sex === sx && !used.has(q.id) && (fig !== "fig_vrouw" || q.age > 45));
     if (p) used.add(p.id);
-    walkMap[i] = p ? { pid: p.id, trip: trips.get(p.id), name: p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6 || skatMate(p)) ? p.name : null, tag: houseTag(p), hot: p.status !== "im" && evidence(p) } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : "anon" };
+    walkMap[i] = p ? { pid: p.id, trip: trips.get(p.id), name: p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6 || skatMate(p)) ? p.name : null, tag: houseTag(p), hot: p.status !== "im" && evidence(p), cold: avoids(p), warm: warmTo(p) } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : "anon" };
   }
   world.setWalkers(walkMap);
 }
@@ -207,6 +208,7 @@ function personView(el, p) {
    ${recruitable && !S.civ && clockOn() ? (() => { const v = vlOf(p); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${imCap()}</small></div>${v ? `<div class="clue">${esc(VLN())} open · next: ${esc(v.st === "auf" ? "Aufklärung" : v.st === "kontakt" ? "Kontaktgespräch" : "Werbung")}, ${esc(vlWhen(v))}</div>` : `<div class="acts one"><button class="act" data-a="vorlauf" ${vlCanOpen(p) ? "" : "disabled"}><b>Open a ${esc(VLN())}</b><span>${esc(vlWhy(p) || "Find out who they are, talk to them under a pretext, then ask. Takes days, not minutes.")}</span></button></div>`}`; })() : ""}
    ${recruitable && !S.civ && !clockOn() ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${imCap()}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= imCap() ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
    ${p.secretIM ? "" : `<details class="ibt fold"><summary><span>Connections</span><small>${lkF.length}/${lk.length}</small></summary>${linkHTML.replace(/^<div class="kicker">.*?<\/div>/, "")}</details>`}
+   ${memHTML(p)}
    ${p.log.length ? `<details class="ibt fold"><summary><span>Notes</span><small>${p.log.length}</small></summary><ul class="log">${p.log.slice(-6).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}`;
   el.querySelectorAll("[data-b]").forEach(a => a.onclick = () => openBuilding(a.dataset.b));
   el.querySelectorAll("ul.traits a[data-pid]").forEach(a => a.onclick = () => sheet(e => personView(e, P(a.dataset.pid))));
