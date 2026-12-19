@@ -51,7 +51,11 @@ export function kit(ctx, ox, seed) {
     const s = K.sign("U", 0.75, 0.75, 0, 0, 0, 0, "#1f4f86", "#ffffff", "bold 420px Arial", 1); g.remove(s); s.position.set(0.9, 2.7, 0.05); q.add(s);
     const c = Math.cos(ry), sn = Math.sin(ry), bx = x + sn * 1.2, bz = z + c * 1.2; K.solid(bx - 1, bx + 1, bz - 1.3, bz + 1.3, 0.9); return [x - sn * 0.6, z - c * 0.6]; };
   K.done = o => { g.traverse(m => { if (m.isMesh) { m.userData.noCol = true; if (m.castShadow !== false) m.castShadow = true; } });
-    return { g, boxes: K.boxes, spot: K.spot, figs: K.figs, ...o,
+    return { g, boxes: K.boxes, spot: K.spot, figs: K.figs,
+      // spoor C (19 dec): vaste figuren op een plek (triplife.js); fhain/bornholm hebben hun eigen stand()
+      put(i, x, z, ry, figName) { const p = K.fig(i, x, z, ry, [figName]); p.traverse(m => { m.userData.noCol = true; }); return { p, x, z }; },
+      unput(L) { L.forEach(s => { g.remove(s.p); const i = K.figs.indexOf(s.p); if (i >= 0) K.figs.splice(i, 1); }); },
+      ...o,
       tick(dt, t) { K.ticks.forEach(f => f(dt, t)); },
       env(tod, weather, winter) { const k = tod === "night" ? 1 : tod === "dusk" ? 0.75 : weather === "rain" || weather === "fog" ? 0.15 : 0; K.lit.forEach(([m, f]) => { m.emissiveIntensity = k * f; }); (K.leaves || []).forEach(l => { l.visible = !winter; }); K.figs.forEach((p, i) => { p.visible = tod !== "night" || i % 4 === 0; }); },
       dispose() { D.remove(g); K.own.forEach(t => t.dispose()); g.traverse(m => { if (m.isMesh && !m.isSkinnedMesh && m.geometry && m.geometry.type !== "BufferGeometry") m.geometry.dispose(); }); } };

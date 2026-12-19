@@ -13,6 +13,7 @@ import { P, S, esc, save, turn } from "./state.js";
 import { closeModal, modal, personView, refresh, sheet } from "./ui.js";
 import { dkey, hash } from "./residents.js";
 import { sfx } from "./audio.js";
+import { regPts, regTap } from "./regulars.js";   // spoor C: vaste figuren, cast, bewoners
 
 const y = () => turn().y, pick = (a, k = "") => a[hash(dkey() + k) % a.length];
 const fam = () => famL() === "your mother" ? "your mother" : famL();
@@ -252,12 +253,13 @@ const chs = s => lbl(s.ch);   // X4e: de keuzes mogen per jaar verschillen
 function tripPts(dest, X) {
   const ox = OXS[dest], out = [{ id: "trip-home", x: ox + X.spot.ubahn[0], z: X.spot.ubahn[1], r: 1.8, label: HOMEL[dest] || "U-Bahn · the train home" }];
   Object.entries(SIGHTS[dest][X.v] || {}).forEach(([k, s]) => { const at = X.spot[k]; if (at) out.push({ id: `trip:${dest}:${k}`, x: ox + at[0], z: at[1], r: 2.3, label: lbl(s.label) }); });
-  return out;
+  return out.concat(regPts(dest, ox));
 }
 const used = () => !S.trip || S.trip.act;
 const USED = () => S.civ ? "You have seen what you came for. The rest is just walking." : "You have done one thing here today. A second one would start to look like a habit, and habits get written down.";
 let VNOW = {};
 function tripTap(id) {
+  if (/^(reg|cam|far):/.test(id)) return regTap(id, nameOf, used, USED, done);
   if (!id.startsWith("trip:")) return false; const [, dest, k] = id.split(":"), s = (SIGHTS[dest][VNOW[dest]] || {})[k]; if (!s) return true;
   sfx.click(); const no = used();
   modal(`<div class="kicker">${esc(nameOf(dest))}</div><h1>${esc(lbl(s.title))}</h1><div class="result">${esc(s.text())}</div>

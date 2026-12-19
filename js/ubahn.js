@@ -11,6 +11,7 @@ import { BX, buildBornholm } from "./bornholm.js";
 import { PX, buildPankow } from "./pankow.js";
 import { WX, buildWeissensee } from "./weissensee.js";
 import { tripPts, setV, nameOf } from "./triplife.js";
+import { placeTrip } from "./regulars.js";
 import { instance } from "./assets.js";
 import { monthOf } from "./data.js";
 import { clockOn, spendTime, today } from "./clock.js";
@@ -174,7 +175,7 @@ const rideKey = () => DEST === "bornholm" ? (S.ch >= 4 ? "bornholm92" : DEST) : 
 function arriveFar(dest) {
   if (!U) build(); U.hold = false; const F = FAR[dest], o = F.o(), key = JSON.stringify(o);
   let X = FARX[dest]; if (!X || X.key !== key) { if (X) X.dispose(); X = FARX[dest] = F.build({ ...U.ctx, car: n => { const c = instance(U.ctx.M, n); if (!c) return null; c.scale.setScalar(0.5); c.traverse(q => { q.userData.noCol = true; }); return c; } }, o); }
-  setV(dest, X.v); S.trip = { k: tripKey(), act: 0, at: dest }; S.farN = S.farN || {}; S.farN[dest] = (S.farN[dest] || 0) + 1; save();
+  setV(dest, X.v); placeTrip(dest, X); S.trip = { k: tripKey(), act: 0, at: dest }; S.farN = S.farN || {}; S.farN[dest] = (S.farN[dest] || 0) + 1; save();
   X.g.visible = true; const [bx0, bx1, bz0, bz1] = F.b(), [sx, sz, sr] = F.start;
   world.setPlace({ id: dest, b: [F.ox + bx0, F.ox + bx1, bz0, bz1], boxes: X.boxes, at: [F.ox + sx, sz, sr], pitch: 0.1, pts: () => tripPts(dest, X), tick: X.tick, env: X.env, leave: () => { X.g.visible = false; setTimeout(() => { if (S && S.trip && world.place() !== dest) refresh(); }, 60); } });
   world.fade(0); refresh();
