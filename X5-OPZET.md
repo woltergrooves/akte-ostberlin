@@ -51,3 +51,10 @@ Projectkopie: `claude/akte-x5-opzet.md`. Writers' room: dramaturg op deze opzet,
 - Kon een officier van een MfS-dienststelle op 28 okt. 1961 bij de Friedrichstraße komen, en wanneer trokken de tanks terug?
 - Bestond er in jan. 1962 een elektrische deurbel als iets wat je zelf aanlegt (trafo, beltrafo)?
 - Fechter: 17 aug. 1962. Een verjaardagsfeest op de binnenplaats negen dagen later: hoe ging een huis daarmee om?
+
+## Stand Akte I (19 dec, LIVE)
+- Gebouwd: `js/talksX5.js` (`kes61`, `bell62`, `pohl62b`), Vorgänge `x5k` (za 28-10-1961 ochtend, kantoor → de Wartburg), `x5b` (za 20-1-1962 avond, thuis, `op` flat met Gerd, Thomas, Katrin), `x5p` (za 25-8-1962 avond, plek `hof12` = binnenplaats Kollwitzstraße 12; niet zondag 26-8, want dan is *Sunday* `t5a`). Kaartjes in `quest.js` (`talk` + kop + `scene`).
+- Dramaturg verwerkt: zwijgen kost iets (Kessler neemt je nooit meer mee), aangeven gebeurt vóór Thomas, weggaan van het feest is duur; zaadjes voor alle vier (Kessler: „on that side“ + de fles „K.“; Katrin: twee keer getypt op het kantoor; Gerd: de draad en de lamp; Pohl: de stoel door de muur en Moskou). Geen bevestigingen; de technische dienst vindt niets wat iemand vrijspreekt („you are shown only the first line“).
+- Tussenstuk 1962 → 1976: `x5Lines` in `quest.js` (via `tunnelLines`).
+- Vlaggen voor Akte II: `kesAsked61`/`kesNoted61`/`kesQuiet61` (→ `spandau76`), `gerdBell62`/`bellAsked62`/`bellChecked62` (→ `wiring76`), `pohlToast62`/`pohlMoscow62`/`pohlLeft62` (→ `pohl77`). Notities `n61kessler`, `n62bell`, `n62moscow`.
+- Volgende: **X5 Akte II** (Fuchs handelt zelf begint; *The drawer*; Pohls spoorboekje; de vlaggen hierboven in `spandau76`/`wiring76`/`pohl77`).

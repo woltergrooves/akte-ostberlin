@@ -339,3 +339,9 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - **Privé-Westkontakten** waren voor MfS-medewerkers verboden; Westverwandtschaft werd bij kandidaten onderzocht (Gieseke). Een uitdrukkelijke meldplicht voor een tante niet gevonden: spelvrijheid.
 - **Dienstsport en wapentraining** bevestigd (Gieseke); de schietbaan blijft vaag („the service range in Berlin“), geen wapentype.
 - **Niet bevestigd, spelvrijheid**: jaarlijkse Beurteilung met handtekening van de beoordeelde; vakantieoorden van de dienst aan de Oostzee (MfS-Erholungswesen bestond, plaats niet genoemd); de titel in de socialistische wedijver (geen „Kollektiv der sozialistischen Arbeit“ voor het MfS gevonden; tekst zegt nu alleen „socialist competition“); het ruilen van resultaten (satire op de planlogica); alle collega's, IM's en doelwitten zijn fictief.
+
+## Spoor B · X5 Akte I (19 dec 2026)
+- **Tanks bij Checkpoint Charlie**, 27–28 okt. 1961: ca. 100 m uit elkaar; de Sovjettanks reden op 28 okt. om ±10.30 uur als eersten terug, de Amerikanen kort daarna (army.mil, „Standoff in Berlin, October 1961“; FRUS 1961–63 XIV nr. 196). Dat een MfS-officier met dienstpas bij de afzetting stond en een Volkspolizist de passen noteert: spelvrijheid, plausibel.
+- **Abteilung 26** (telefoon- en ruimtecontrole) bestond sinds 1960 (MfS-Lexikon); in het spel heet het bij de deurbel „the technical department“. Een beltrafo van 8 V: gangbaar.
+- **Peter Fechter**, 18, stierf op vrijdag 17 aug. 1962 aan de Zimmerstraße; de DDR-radio meldde het (chronik-der-mauer.de). Zaterdag 25 aug. 1962 = acht dagen later.
+- **Pohl in Moskou 1937**: Komintern-emigrant die de zuiveringen overleefde; toon ernstig gehouden. Nordhäuser Doppelkorn (VEB Nordbrand): gangbaar cadeau.
