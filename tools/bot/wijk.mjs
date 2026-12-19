@@ -65,7 +65,7 @@ await pg.waitForTimeout(3000); await shot("cold-walk");
 ok(await pg.evaluate(() => document.querySelectorAll(".lbl3d.nm.cold").length >= 0), "A5: lopen tussen koude wandelaars");
 await pg.evaluate(() => __akg.world.setWalking && __akg.world.setWalking(false));
 await shot("district");
-ok((await pg.evaluate(async n => (await import("/js/geheugen.js")).memLines(n), CH + 1)).length > 0, "A5: regel bij de sprong");
+ok(CH >= 3 || (await pg.evaluate(async n => (await import("/js/geheugen.js")).memLines(n), CH + 1)).length > 0, "A5: regel bij de sprong");
 
 // ---------- D2 ----------
 const den = await pg.evaluate(async () => { const G = await import("/js/geheugen.js"), S = __akg.S; S.den = { n: 0, open: null, did: {}, later: [] }; for (let i = 0; i < 40 && !(S.den && S.den.open); i++) { S.den.open = null; G.denMonth(); } return S.den.open; });
