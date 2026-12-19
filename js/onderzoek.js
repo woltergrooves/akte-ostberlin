@@ -91,7 +91,7 @@ export function compareTable(p, done) {
   const c = S.case; if (!c) return;
   c.cmp = c.cmp || {};
   const leaf = featsOf(c.tw, "leaf" + c.n), samp = featsOf(twOf(p), p.id), pick = new Set();
-  const html = () => `<div class="kicker">Abteilung 26 · comparison table</div><h1>${esc(p.name)}</h1>
+  const html = () => `<div class="kicker">Typeface section · comparison table</div><h1>${esc(p.name)}</h1>
     <div class="cmpt"><div><small>The leaflet</small><p class="tws${leaf.includes("rib") ? " pale" : ""}">${typed(leaf, SAMPLE)}</p></div>
     <div><small>Sample, ${esc(p.fn)}'s machine</small><p class="tws${samp.includes("rib") ? " pale" : ""}">${typed(samp, "The undersigned confirms the meter reading of the gas.")}</p></div></div>
     <p class="note">Tap what you see in <b>both</b>. Then decide.</p>
@@ -117,8 +117,8 @@ export function cmpLabel(c, p) {
 
 // ---------- B3 · geurmonsters ----------
 // Een doek van de stoel na een gesprek op de dienststelle, in een glazen pot, in de kelder (S.jars). De hond vergelijkt.
-// Geruchskonserven: vanaf Akte II (historicus: in de jaren zeventig gangbaar). De hond vergist zich soms.
-export const scentOK = () => (turn() || {}).ch >= 2;
+// Geruchskonserven: bij het MfS vanaf 1979 (historicus; de Volkspolizei eerder), dus vanaf Akte III. Geen bewijs voor de rechter.
+export const scentOK = () => (turn() || {}).ch >= 3;
 export function hasJar(p) { return !!(S.jars && S.jars[p.id]); }
 export function takeJar(p, how) { S.jars = S.jars || {}; if (!S.jars[p.id]) { S.jars[p.id] = { t: S.t, how }; addLog(p, "Scent sample kept (jar, cellar)"); return true; } return false; }
 export function dogTest(p) {
@@ -172,7 +172,7 @@ function verdict(p, c, sel, word, accuse) {
   const lead = sel[0], sum = sel.reduce((a, x) => a + x.w, 0), falseP = sel.filter(x => x.w < 0), need = word === "proven" ? 4 : 3;
   const kinds = new Set(sel.map(x => x.s));
   let why = "";
-  if (falseP.length) why = `He holds up the sheet that says ‘${falseP[0].t.split(":")[0].toLowerCase()}’. ‘This speaks for ${obj(p)}, comrade. In which language?’`;
+  if (falseP.length) why = `He holds up the sheet that says ‘${falseP[0].t.split(":")[0].toLowerCase()}’. ‘This sheet speaks for ${obj(p)}, comrade, not against. Why is it in the file?’`;
   else if (lead.w < 2) why = lead.s === "dog" ? "‘A dog. You open the file with a dog. Put the dog at the back, where dogs go.’" : lead.s === "talk" ? "‘Talk in the queue is not a first sheet. It is not even a last sheet.’" : "‘You start with an address. Half the district has an address.’";
   else if (sum < need) why = word === "proven" ? "‘Identified, you write. Then where is the rest of it? Write what you have, not what you want.’" : "‘Thin. Come back when it is heavier.’";
   else if (sel.some(x => x.bad)) why = "‘You marked the ribbon. Ribbons are changed every month. Initialled anyway, because the rest holds.’";
@@ -199,7 +199,7 @@ const CH_TXT = {
   ],
   free: [
     p => p.work && `${WORKPLACES[p.work] ? WORKPLACES[p.work].name : "The works"} has moved ${p.fn} to the night shift. Nobody says why, and nobody needs to.`,
-    p => `${p.fn} has asked for a transfer to another district. The application is with Abteilung XII, which is to say with you.`,
+    p => `${p.fn} has asked for a transfer to another district. The application is with the housing office, which has asked you for your view, as usual.`,
   ],
 };
 export function chainMonth() {

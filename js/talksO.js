@@ -12,7 +12,7 @@ export const TALKSO = {
   zwei76a: {
     cast: { kes: { n: "Major Kessler", fig: "fig_stasi", key: 0xc8d4e0 } },
     ends: {
-      go: { e: {}, fx: S => ahlers(S), r: "Two sheets, one paperclip. First the card from Abteilung XII, then the waitress, then the landlady. Wenzel's flu will last a week." },
+      go: { e: {}, fx: S => ahlers(S), r: "You will ask Abteilung XII for the card first, then the waitress, then the landlady. Wenzel's flu will last a week." },
       one: { e: { g: 1, c: -1 }, fx: S => { ahlers(S); zweiEnd(S, "tre", true); }, r: "Kessler nods. ‘Then write it up like that. Wenzel will be pleased, and so will his waitress.’" },
     },
     start: "desk",
@@ -21,10 +21,10 @@ export const TALKSO = {
         lines: [
           { who: "nar", t: "Kessler has two typed sheets on his desk, side by side, with a paperclip lying between them like a referee." },
           { who: "kes", t: "Hauptmann Wenzel has the flu, so his informers are yours until Christmas. Both of these came in on Monday." },
-          { who: "kes", t: "Wednesday night, the seventeenth. A teacher from the EOS called Bernd Ahlers, twenty-nine years old, and the Biermann letter." },
+          { who: "kes", t: "It is about Wednesday the seventeenth, the day after Biermann's expulsion. A teacher at the EOS, Bernd Ahlers, aged twenty-nine, is involved." },
           { who: "kes", t: "IMS „Tresen“ is a waitress at the Mosaik. She says he read the letter aloud there and collected names for it." },
           { who: "kes", t: "IM „Buche“ is his landlady. She says he was at home all evening, typing his lesson plans, and went to bed at midnight." },
-          { who: "kes", t: "One of them is wrong, and Wenzel trusts them both. I want one Sachstandsbericht by the end of the month, not two." },
+          { who: "kes", t: "One of them is wrong, and Wenzel trusts them both. I want one status report, a Sachstandsbericht, by the end of the month, not two." },
         ],
         clock: 14, silent: "quiet",
         opts: [
@@ -47,8 +47,8 @@ export const TALKSO = {
 
   // ── 2 · Café Mosaik · aan de bar, middag ─────────────────────────────────────────
   zwei76b: {
-    cast: { tre: { n: "Monika Lenk", fig: "fig_vrouw", key: 0xf0c8a8 } },
-    ends: { done: { e: {}, r: "One coffee, sixty pfennigs. Her version, word for word, the same as the one on Kessler's desk." }, doneT: { e: {}, fx: S => { S.flags.zwT = true; S.flags.zwAbv = true; }, r: "One coffee, sixty pfennigs. On the way out you look back from the door: the pillar hides the corner table completely." } },
+    cast: { tre: { n: "Gisela Lenk", fig: "fig_vrouw", key: 0xf0c8a8 } },
+    ends: { done: { e: {}, r: "You pay for one coffee. Her story is word for word the one on Kessler's desk." }, doneT: { e: {}, fx: S => { S.flags.zwT = true; S.flags.zwAbv = true; }, r: "One coffee, sixty pfennigs. On the way out you look back from the door: the pillar hides the corner table completely." } },
     start: "bar",
     nodes: {
       bar: {
@@ -97,7 +97,7 @@ export const TALKSO = {
   // ── 3 · Lychener Straße 40 · de keuken van de hospita ───────────────────────────────
   zwei76c: {
     cast: { bu: { n: "Frau Gans", fig: "fig_burgeres", key: 0xe0d8c8 } },
-    ends: { done: { e: {}, r: "Lesson plans until midnight. Frau Gans shows you out and locks the door twice behind you." }, doneB: { e: {}, flag: "zwB", r: "Five carbons in an envelope, and the envelope in your coat. Frau Gans asks you not to tell Bernd. You don't promise anything." } },
+    ends: { done: { e: {}, r: "You hear only about lesson plans until midnight. Frau Gans shows you out and locks the door twice behind you." }, doneB: { e: {}, flag: "zwB", r: "Five carbons in an envelope, and the envelope in your coat. Frau Gans asks you not to tell Bernd. You don't promise anything." } },
     start: "door",
     nodes: {
       door: {
@@ -120,7 +120,7 @@ export const TALKSO = {
       },
       sister: {
         lines: [
-          { who: "bu", t: "Me? I was at my sister's in Weißensee until the last tram. I came in just before ten, the same as him." },
+          { who: "bu", t: "Me? I was at my sister's in Weißensee until the last tram. I came in just before ten, a few minutes after him." },
         ], go: "carbon",
       },
       carbon: {
@@ -140,7 +140,7 @@ export const TALKSO = {
     ends: {
       tre: { e: { g: 2, c: -3 }, fx: S => zweiEnd(S, "tre"), r: "‘Read aloud and collected signatures.’ Kessler initials it and sends a copy to Abteilung XX. By Christmas the EOS has a new teacher of German." },
       bu: { e: { g: -1, c: 1 }, fx: S => zweiEnd(S, "bu"), r: "‘Was at home all evening.’ Kessler reads it, then reads Wenzel's waitress again, and puts the two sheets in one folder. ‘Closed. For now.’" },
-      both: { e: { g: 1, c: -1, xp: 6 }, fx: S => zweiEnd(S, "both"), r: "Two times and five carbons. Kessler reads it twice. ‘So he listened, and then he went home and became a publisher.’ He initials it." },
+      both: { e: { g: 1, c: -1, xp: 6 }, fx: S => zweiEnd(S, "both"), r: "You give him two times and five carbons. Kessler reads the page twice. ‘So he listened, and then he went home and became a publisher.’ He initials it." },
     },
     start: "desk",
     nodes: {
@@ -152,7 +152,7 @@ export const TALKSO = {
         clock: 14, silent: "pick",
         opts: [
           { v: "nachfragen", t: "Point out where the ABV heard it.", if: fl("zwAbv"), say: "The ABV drinks his schnapps at the Mosaik on Thursdays. He heard it from the waitress. That's one source.", go: "one", flag: "zwOne" },
-          { t: "Write the report.", say: "I've talked to both of them. Here's what I've got.", go: "pick" },
+          { t: "Write the report.", say: "I have spoken to both of them. This is what I have.", go: "pick" },
         ],
       },
       one: {

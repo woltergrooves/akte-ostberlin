@@ -959,7 +959,7 @@ export const FORMS = {
     late: "At three Kessler pulls the sheet out of the machine himself, half typed. ‘Finish it after the meeting. The dog has been in the West for weeks. It can wait.’" },
   // spoor A · B8: Auskunftsersuchen aan Abteilung XII. Elk fout veld komt twee maanden later terug (back).
   zwei: { kicker: "Auskunftsersuchen · Abteilung XII", title: "Request for a card", what: "Request to Abteilung XII",
-    intro: "Three sheets give three spellings. Only the school register was typed by somebody who had his papers in front of them.",
+    intro: "The sheets give three spellings. Only the school register was typed by somebody who had his papers in front of them.",
     start: 16 * 60, mins: 20, sec: 4,
     notes: [
       "IMS „Tresen“: ‘the teacher, Ahlert, Bernd, about thirty, lives in the Lychener’.",
