@@ -199,10 +199,10 @@ function briefing(before) {
   if (cnt("im")) li.push(`<b>${cnt("im")} report${cnt("im") > 1 ? "s" : ""}</b> from your informers ${cnt("im") > 1 ? "are" : "is"} waiting under <b>Post</b>.`);
   if (cnt("bug")) li.push(`<b>${cnt("bug")} bugged conversation${cnt("bug") > 1 ? "s" : ""}</b> waiting under <b>Post</b>.`);
   items.filter(i => i.k === "case").forEach(i => li.push(`<b>New case:</b> ${esc(i.title.replace("Case: ", ""))}. Find the culprit within two months.`));
-  items.filter(i => i.k === "warn" || i.k === "info").forEach(i => li.push(`<b>${esc(i.title)}</b>`));
+  items.filter(i => i.k === "warn" || i.k === "info").forEach(i => li.push(`<b>${esc(i.title)}</b> <span class="muted">· under Post</span>`));   // controleronde: een kale titel zei niet waar je het vindt
   if (S.life && S.life.buzz.length) li.unshift(`<b>In the district:</b> ${esc(S.life.buzz[0])}${S.life.buzz.length > 1 ? ` <span class="muted">(+${S.life.buzz.length - 1} more under Post)</span>` : ""}`);
   if (cnt("life")) li.push(`<b>${cnt("life")} item${cnt("life") > 1 ? "s" : ""} from the district</b> under <b>Post</b>.`);
-  if (!cnt("im") && !cnt("bug") && !cnt("life")) li.push(`<span class="muted">No new information. Recruit informers or order bugs.</span>`);
+  if (!cnt("im") && !cnt("bug") && !cnt("life") && !clockOn()) li.push(`<span class="muted">No new information. Recruit informers or order bugs.</span>`);   // met de kalender komen berichten op de Treff: deze regel klopte dan niet meer
   
   if (S.flags._sp && points() > 0) { delete S.flags._sp; li.unshift(`<b>${points()} skill point${points() > 1 ? "s" : ""}</b> to spend. Tap your rank at the top.`); }
   const due = S.errands.filter(x => x.due === S.t); if (due.length) li.push(`<b>Last chance:</b> ${due.map(x => esc(P(x.pid).name)).join(", ")} still ${due.length > 1 ? "wait" : "waits"} for the favour you promised.`);

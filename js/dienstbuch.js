@@ -356,9 +356,10 @@ function guideRaw() {
 }
 // Dienstbuch, tab Auftrag: onder de hoofdmissies de zaken op je bureau en de vrije tijd
 function guideSections() {
-  const desk = deskItems(), free = freeItems();
+  const desk = deskItems(); let free = freeItems();
   let h = "";
   const P = dayPlan();
+  if (P) free = free.filter(f => !/new report/.test(f.t));   // controleronde: de post staat al in het dagplan en op het tabblad; niet twee keer met een andere prijs
   if (P) {
     const rows = P.items.map(it => ({ it, r: planRow(it) })).filter(x => x.r);
     h += `<div class="kicker dbsec">Today · ${esc(dayLabel(today()))}</div>` + (rows.length ? rows.map((x, i) => `<button class="act dbrow" data-plan="${i}"><b>${esc(PART_L[x.it.part])} · ${esc(x.r.t)}</b><span>${esc(x.r.s)}</span></button>`).join("") : `<p class="muted small">Nothing more today.</p>`);
@@ -366,7 +367,7 @@ function guideSections() {
   }
   h += looseHTML();   // W1c
   if (desk.length) h += `<div class="kicker dbsec">On your desk</div>` + desk.map((q, i) => { const e = ev(q); return `<button class="act dbrow" data-desk="${i}"><b>${esc(e.title)}</b><span>${esc(DESK_L[e.via] || "Report")}</span></button>`; }).join("");
-  if (free.length) h += `<div class="kicker dbsec">Free time</div>` + free.map((f, i) => `<button class="act dbrow" data-free="${i}"${f.go ? "" : " disabled"}><b>${esc(f.t)}</b><span>${esc(f.s)}</span></button>`).join("");
+  if (free.length) h += `<div class="kicker dbsec">${P ? "At any time" : "Free time"}</div>` + free.map((f, i) => `<button class="act dbrow" data-free="${i}"${f.go ? "" : " disabled"}><b>${esc(f.t)}</b><span>${esc(f.s)}</span></button>`).join("");
   h += `<button class="next ghost" data-end="1">End the month</button>`;
   return { h, desk, free };
 }
