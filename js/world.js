@@ -1348,10 +1348,10 @@ export function createWorld(container, H, M = {}) {
     const mag = Math.min(1, Math.hypot(inp.x, inp.y));
     const fx = -Math.sin(PL.yaw), fz = -Math.cos(PL.yaw), rx = Math.cos(PL.yaw), rz = -Math.sin(PL.yaw);
     let mx = fx * -inp.y + rx * inp.x, mz = fz * -inp.y + rz * inp.x;
-    const run = inp.run || mag > 0.98 && WI.state.run;
-    const target = mag > 0.08 ? (run ? 3.6 : 1.1 + 1.0 * mag) : 0;
-    PL.speed += (target - PL.speed) * Math.min(1, dt * 8);
-    if (mag > 0.08) { const L = Math.hypot(mx, mz); mx /= L; mz /= L; let d = Math.atan2(mx, mz) - PL.rot; d = Math.atan2(Math.sin(d), Math.cos(d)); PL.rot += d * Math.min(1, dt * 10); }
+    const run = inp.run || mag > 0.98 && WI.state.run, DR = PL.drive;   // spoor C: PL.drive = je eigen Trabant (trabant.js)
+    const target = mag > 0.08 ? (DR ? (run ? 12 : 3 + 6 * mag) : run ? 3.6 : 1.1 + 1.0 * mag) : 0;
+    PL.speed += (target - PL.speed) * Math.min(1, dt * (DR ? (target < PL.speed ? 3.2 : 1.6) : 8));
+    if (mag > 0.08) { const L = Math.hypot(mx, mz); mx /= L; mz /= L; let d = Math.atan2(mx, mz) - PL.rot; d = Math.atan2(Math.sin(d), Math.cos(d)); PL.rot += d * Math.min(1, dt * (DR ? 1.2 + 0.25 * PL.speed : 10)); }
     if (PL.speed > 0.01) {
       let nx = PL.x + Math.sin(PL.rot) * PL.speed * dt, nz = PL.z + Math.cos(PL.rot) * PL.speed * dt;
       // voetgangers en auto's
@@ -1367,6 +1367,7 @@ export function createWorld(container, H, M = {}) {
       if (PL.lookT < 0 && mag > 0.2) { let d = (PL.rot + Math.PI) - PL.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); PL.yaw += d * Math.min(1, dt * 0.9 * Math.abs(inp.y < 0 ? 1 : 0.35)); }
     }
     player.position.set(PL.x, PL.y || 0, PL.z); player.rotation.y = PL.rot;
+    if (PL.drive) { player.visible = false; const c = PL.drive.mesh; c.position.set(PL.x, 0, PL.z); c.rotation.y = PL.rot + (PL.drive.rot || 0); if (PL.drive.tick) PL.drive.tick(dt, PL.speed); }
     const A = player.userData.A;
     // F5.2: PL.pose (bv. "sit") zet ops.js tijdelijk; PL.y tilt de speler op een bank
     if (A) { const an = PL.pose || (PL.speed > 2.4 ? "run" : PL.speed > 0.15 ? "walk" : "idle"); A.play(an, 0.2, an === "run" ? PL.speed / 3.6 : an === "walk" ? PL.speed / 0.95 : 1); A.update(dt); }
@@ -1375,7 +1376,7 @@ export function createWorld(container, H, M = {}) {
     const py = PLACE ? PL.y || 0 : 0;
     head.set(PL.x, 1.35 + py, PL.z);
     camDir.set(Math.sin(PL.yaw) * Math.cos(PL.pitch), Math.sin(PL.pitch), Math.cos(PL.yaw) * Math.cos(PL.pitch));
-    const want = PL.dist + PL.speed * 0.25; const tt = Math.max(0.5, rayClip(head, camDir, want) - 0.2);
+    const want = PL.dist + PL.speed * 0.25 + (PL.drive ? 2.4 : 0); const tt = Math.max(0.5, rayClip(head, camDir, want) - 0.2);
     camGoal.copy(head).addScaledVector(camDir, tt); camGoal.y = Math.max(0.35 + py, PLACE && PLACE.camY ? Math.min(PLACE.camY, camGoal.y) : camGoal.y);
     wCam.position.lerp(camGoal, Math.min(1, dt * 12)); _v2.set(PL.x - camDir.x * 0.0, 1.45 + py + PL.pitch * 0.3, PL.z); wCam.lookAt(_v2);
     sky.position.copy(wCam.position); skyMat.uniforms.t.value = t;
@@ -1799,6 +1800,8 @@ export function createWorld(container, H, M = {}) {
     },
     walkerTrip: i => { const T = walkers[i] && walkers[i].userData.trip; return T && T.st === "go" && !T.off ? { pts: T.pts, s: T.dir > 0 ? T.s : T.len - T.s, dir: T.dir, len: T.len } : null; },
     walkerDone: i => { const T = walkers[i] && walkers[i].userData.trip; if (T) T.off = true; },   // te voet gevolgd: die is er vandaag geweest
+    // spoor C: rijden. d = { mesh, rot, tick } of null; de speler verdwijnt in de auto en komt er weer uit
+    setDrive(d) { if (PL.drive && PL.drive !== d) { player.visible = walking; } PL.drive = d || null; if (d) { if (d.mesh.parent !== D) D.add(d.mesh); PL.speed = 0; } },
     setPlace, place: () => PLACE ? PLACE.id : null, fade(v) { postMat.uniforms.fade.value = v; },
     setCast(list) { castPts = list || []; },
     setBlocks(list) { dynBlocks = list || []; },   // W1b: [{ x0, x1, z0, z1 }]

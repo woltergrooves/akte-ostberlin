@@ -1094,3 +1094,8 @@ body.away #viewBtn,body.away #abar{display:none!important}
 .ubl span.x{color:#9a948a;text-decoration:line-through}.ubl span.x i{border-style:dashed;border-color:#8a8a8a;background:#ddd8ca}
 .ubl.tram::before{background:#c87a1e}.ubl.tram span i{border-color:#c87a1e}.ubl.tram em{background:#e8d8a0;border-radius:3px}
 @media (prefers-reduced-motion:reduce){.ubl.n3 em{animation:none;left:83.3%}.ubl.n2 em{animation:none;left:75%}}
+
+/* spoor C · de eigen Trabant: knop Parkeren tijdens het rijden */
+#carPark { position: fixed; right: 14px; bottom: calc(var(--navH, 64px) + 96px); z-index: 40; padding: 12px 18px; font: 700 15px/1 'Oswald', sans-serif; letter-spacing: .12em; text-transform: uppercase; background: #e9e1c8; color: #23271f; border: 2px solid #23271f; box-shadow: 3px 3px 0 #23271f; }
+#carPark[hidden] { display: none; }
+body.ops #carPark, body.plan-open #carPark { display: none; }
