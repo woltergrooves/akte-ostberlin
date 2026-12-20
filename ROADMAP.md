@@ -126,7 +126,7 @@ Besluit: **three.js blijft** (Unity/Unreal/Godot draaien slecht of niet in Safar
 - **G2 · Nabewerking per Akte**: filmkorrel, vignet, kleurfilter als ORWO-film (1961 koel en hard, 1976 warm en verbleekt, 1989 grauw). Eén pass in de bestaande `postMat`, geen extra kosten.
 - [x] **G3 LIVE (20 dec)**: Poly Haven (CC0) + eigen low-poly, per tijdvak en seizoen, historicus vooraf; zie `G3-OPZET.md`. Oorspronkelijk plan: **G3 · Straatmeubilair en voorwerpen** (`.glb`, CC0: Quaternius, Kenney; Sketchfab alleen met passende licentie): lantaarnpalen, bankjes, kiosk, Litfaßsäule, telefooncel, kartotheekkast, bandrecorder, RFT-televisie, Ikarus-bus. **Historicus-pass**: niets wat er in dat jaar niet stond.
 - [x] **G4 · Figuren** (20 dec, `js/figs.js`): eigen figuren voor Kessler, Fuchs, Katrin, Thomas; postbode in Deutsche Post-uniform, Vopo, Pioniere per Akte; eigen hoofden op alle voetgangers. Basis Quaternius + `wardrobe.js` + `faces.js`.
-- **G5 · Gevels**: Altbau met grauwe pleister en kogelgaten van 1945, Plattenbau (WBS 70) met naden en balkons; per Akte meer of minder verval.
+- [x] **G5 · Gevels** (20 dec, `js/facades.js`): Altbau met grauwe pleister en kogelgaten van 1945, Plattenbau (WBS 70) met naden en loggia's in 3D; per Akte meer verval; Husemannstraße 1984–86 in de steigers, hersteld vanaf juni 1987; 1992 graffiti, schotels, steigers. Details `SPOREN.md` → spoor C.
 - **G6 · Prestaties**: textures als KTX2, minder draw calls (samenvoegen), budget per scène; instelling *Graphics: high / low* voor oudere iPhones.
 
 Volgorde: G1 + G2 samen (één stap), dan G3, G4, G5; G6 loopt mee bij elke stap.

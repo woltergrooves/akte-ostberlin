@@ -23,6 +23,7 @@ import { dress } from "./wardrobe.js";
 import { setHead, setNear, holderOf, anonFace, dressAs, paint, pioneer, castPaint, setFigEra, headOf } from "./figs.js";   // G4
 import { faceFor } from "./faces.js";
 import { buildFurniture, drawPosters } from "./furniture.js";
+import { FS, facStage, husScaffold, tone, altWear, altSoot, crownGone, groundWear, drawFirewall, drawWBS, platte3D, dishes, scaffold } from "./facades.js";   // G5
 
 const SHORT = { kollwitz: "Kollwitz 12", lychener: "Lychener 40", greif: "Greifswalder", dimi: "Dimitroff", kerk: "Zionskirche", fabriek: "Bergmann-Borsig", school: "EOS school", kliniek: "Poliklinik", cafe: "Café Mosaik", konsum: "Kaufhalle", mfs: "MfS" };
 const CELL = 9.5;                         // celmaat: blok 4,4 + straat 5,1 (was 6,5: stegen)
@@ -574,12 +575,13 @@ export function createWorld(container, H, M = {}) {
   const SHOPS = ["HO LEBENSMITTEL", "FLEISCHEREI", "FRISEUR", "OBST · GEMÜSE", "KOHLENHANDLUNG", "GASTSTÄTTE", "SCHUHE", "DROGERIE", "BACKWAREN", "BLUMEN"];
   // ---- Altbau: één verdieping als strook (5 ramen) en een begane grond (deur of winkel) ----
   // Kastenfenster met stucwerk-omlijsting, kroonstuk, vensterbank, gordijnen; roet en vocht.
-  function drawAltFloor(g, x0, y0, w, fh, color, cols, rnd, top) {
+  function drawAltFloor(g, x0, y0, w, fh, color, cols, rnd, top, R) {
+    color = tone(color, R);   // G5: grauwer per tijdvak, of hersteld (Husemannstraße 1987)
     g.fillStyle = hex(color); g.fillRect(x0, y0, w, fh);
     for (let i = 0; i < 70; i++) { const v = rnd() < 0.5 ? 0.9 : 1.07; g.fillStyle = shade(color, v); g.globalAlpha = 0.35; g.fillRect(x0 + rnd() * w, y0 + rnd() * fh, 2 + rnd() * 5, 1 + rnd() * 3); }
     g.globalAlpha = 1;
     for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(25,22,18,${0.05 + rnd() * 0.09})`; g.fillRect(x0 + rnd() * w, y0, 4 + rnd() * 16, fh); }
-    if (rnd() < 0.55) { const px = x0 + rnd() * w, py = y0 + rnd() * fh, pw = 20 + rnd() * 60, ph = 14 + rnd() * 34; g.fillStyle = "#7a5442"; g.fillRect(px, py, pw, ph); g.fillStyle = "#5e3c2c"; for (let yy = py + 2; yy < py + ph; yy += 5) g.fillRect(px, yy, pw, 1); for (let yy = py; yy < py + ph; yy += 10) for (let xx = px + ((yy / 5) % 2) * 6; xx < px + pw; xx += 12) g.fillRect(xx, yy, 1, 5); }
+    altWear(g, x0, y0, w, fh, color, rnd, R);   // G5: afgevallen pleister, kogelgaten van 1945, dichtgesmeerde gaten
     // lijst onder de ramen
     g.fillStyle = shade(color, 1.12); g.fillRect(x0, y0 + fh - 9, w, 5); g.fillStyle = shade(color, 0.6); g.fillRect(x0, y0 + fh - 4, w, 4);
     const cw = w / cols;
@@ -588,7 +590,8 @@ export function createWorld(container, H, M = {}) {
       // omlijsting en kroonstuk
       g.fillStyle = shade(color, 1.2); g.fillRect(x - 6, y - 5, ww + 12, hh + 10);
       g.fillStyle = shade(color, 0.85); g.fillRect(x - 6, y + hh + 3, ww + 12, 2);
-      if (top % 2 === 0) { g.fillStyle = shade(color, 1.25); g.beginPath(); g.moveTo(x - 9, y - 6); g.lineTo(x + ww / 2, y - 16); g.lineTo(x + ww + 9, y - 6); g.closePath(); g.fill(); g.fillStyle = shade(color, 0.7); g.fillRect(x - 9, y - 6, ww + 18, 2); }
+      if (crownGone(g, x, y, ww, color, rnd, R)) { /* G5: stucwerk afgeslagen */ }
+      else if (top % 2 === 0) { g.fillStyle = shade(color, 1.25); g.beginPath(); g.moveTo(x - 9, y - 6); g.lineTo(x + ww / 2, y - 16); g.lineTo(x + ww + 9, y - 6); g.closePath(); g.fill(); g.fillStyle = shade(color, 0.7); g.fillRect(x - 9, y - 6, ww + 18, 2); }
       else { g.fillStyle = shade(color, 1.25); g.fillRect(x - 9, y - 12, ww + 18, 6); g.fillStyle = shade(color, 0.65); g.fillRect(x - 9, y - 6, ww + 18, 2); }
       // nis (diepte): donkere rand boven/links
       g.fillStyle = "#1b1a17"; g.fillRect(x, y, ww, hh);
@@ -607,14 +610,17 @@ export function createWorld(container, H, M = {}) {
       // vocht onder de vensterbank
       g.fillStyle = "rgba(25,22,18,.18)"; g.fillRect(x + 2, y + hh + 5, ww - 4, fh * 0.2);
     }
+    altSoot(g, x0, y0, w, fh, rnd, R);   // G5: roet en regenstrepen
   }
-  function drawAltGround(g, x0, y0, w, fh, color, rnd, shop) {
+  function drawAltGround(g, x0, y0, w, fh, color, rnd, shop, R) {
+    color = tone(color, R);
     const plin = shade(color, 0.72);
     g.fillStyle = plin; g.fillRect(x0, y0, w, fh);
     // rustica-voegen
     g.fillStyle = shade(color, 0.55); for (let yy = y0 + 10; yy < y0 + fh; yy += 14) g.fillRect(x0, yy, w, 2);
     for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(20,18,15,${rnd() * 0.15})`; g.fillRect(x0 + rnd() * w, y0 + fh * 0.5 + rnd() * fh * 0.5, 6 + rnd() * 20, 4 + rnd() * 10); }
     g.fillStyle = shade(color, 1.1); g.fillRect(x0, y0, w, 7); g.fillStyle = shade(color, 0.5); g.fillRect(x0, y0 + 7, w, 2);
+    groundWear(g, x0, y0, w, fh, color, rnd, R);   // G5: zoutuitslag, 1992 affiches en graffiti
     const door = (dx, dw) => {
       g.fillStyle = shade(color, 1.15); g.fillRect(dx - 6, y0 + fh * 0.12, dw + 12, fh * 0.88);
       g.fillStyle = "#1a1714"; g.fillRect(dx, y0 + fh * 0.16, dw, fh * 0.84);
@@ -689,71 +695,45 @@ export function createWorld(container, H, M = {}) {
       }
     }
   }
-  // volledige gevel (voor de stad rondom in border.js)
-  function facadeOld(color, floors, cols, seed, shop) {
-    let s = seed; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-    return canvasTex(512, 512, (g, w, h) => {
-      const fh = h / floors;
+  // G5: gevelteksturen worden per tijdvak opnieuw getekend (zelfde canvas, zelfde zaadje): FAC = alles wat meetekent
+  const FAC = [];
+  function facTex(w, h, draw, reg = true, R = false) { const t = canvasTex(w, h, draw); t.userData.R = R; if (reg) FAC.push(t); return t; }
+  function redrawFacades(onlyR) {
+    FAC.forEach(t => { const u = t.userData; if (onlyR && !u.R) return; if (u.base) { t.needsUpdate = true; return; } const g = u.ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, u.canvas.width, u.canvas.height); g.scale(u.k, u.k); u.draw(g, u.canvas.width / u.k, u.canvas.height / u.k); t.needsUpdate = true; });
+  }
+  const seeded = s0 => { let s = s0; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+  // volledige gevel (voor de stad rondom in border.js); reg = false voor plekken die zelf per tijdvak bouwen
+  function facadeOld(color, floors, cols, seed, shop, reg = true) {
+    return facTex(512, 512, (g, w, h) => {
+      const rnd = seeded(seed), fh = h / floors;
       for (let f = 0; f < floors - 1; f++) drawAltFloor(g, 0, f * fh, w, fh, color, cols, rnd, f);
       drawAltGround(g, 0, (floors - 1) * fh, w, fh, color, rnd, shop);
-    });
+    }, reg);
   }
-  // gedeelde stroken (herhaald per verdieping) voor de speelwijk: weinig geheugen, veel detail
+  // gedeelde stroken (herhaald per verdieping) voor de speelwijk: weinig geheugen, veel detail. R = Husemannstraße.
   const stripCache = new Map();
-  function altStrip(color, variant, floors) {
-    const key = color + "|" + variant + "|" + floors;
+  function altStrip(color, variant, floors, R) {
+    const key = color + "|" + variant + "|" + floors + "|" + (R ? 1 : 0);
     if (stripCache.has(key)) return stripCache.get(key);
-    const baseKey = color + "|" + variant;
+    const baseKey = color + "|" + variant + "|" + (R ? 1 : 0);
     let base = stripCache.get(baseKey);
-    if (!base) { let s = 7 + variant * 131 + (color % 997); const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-      base = canvasTex(512, 256, (g, w, h) => { drawAltFloor(g, 0, 0, w, h / 2, color, 5, rnd, variant); drawAltFloor(g, 0, h / 2, w, h / 2, color, 5, rnd, variant + 1); });
+    if (!base) { const s0 = 7 + variant * 131 + (color % 997) + (R ? 5 : 0);
+      base = facTex(512, 256, (g, w, h) => { const rnd = seeded(s0); drawAltFloor(g, 0, 0, w, h / 2, color, 5, rnd, variant, R); drawAltFloor(g, 0, h / 2, w, h / 2, color, 5, rnd, variant + 1, R); }, true, R);
       base.wrapS = base.wrapT = THREE.RepeatWrapping; stripCache.set(baseKey, base); }
-    const t = base.clone(); t.repeat.set(1, (floors - 1) / 2); t.offset.set(0, ((floors - 1) % 2) * 0.5); t.needsUpdate = true;
+    const t = base.clone(); t.repeat.set(1, (floors - 1) / 2); t.offset.set(0, ((floors - 1) % 2) * 0.5); t.userData = { base, R }; t.needsUpdate = true; FAC.push(t);
     stripCache.set(key, t); return t;
   }
-  function altGround(color, variant, shop) {
-    const key = "g|" + color + "|" + variant + "|" + shop;
+  function altGround(color, variant, shop, R) {
+    const key = "g|" + color + "|" + variant + "|" + shop + "|" + (R ? 1 : 0);
     if (stripCache.has(key)) return stripCache.get(key);
-    let s = 91 + variant * 57 + (color % 991); const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-    const t = canvasTex(512, 160, (g, w, h) => drawAltGround(g, 0, 0, w, h, color, rnd, shop));
+    const s0 = 91 + variant * 57 + (color % 991) + (R ? 5 : 0);
+    const t = facTex(512, 160, (g, w, h) => drawAltGround(g, 0, 0, w, h, color, seeded(s0), shop, R), true, R);
     stripCache.set(key, t); return t;
   }
-  function firewall(color, seed) {
-    let s = seed; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-    return canvasTex(128, 128, (g, w, h) => { g.fillStyle = shade(color, 0.8); g.fillRect(0, 0, w, h); for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(20,18,15,${rnd() * 0.25})`; g.fillRect(rnd() * w, 0, 2 + rnd() * 6, h); } if (rnd() < 0.5) { g.fillStyle = "rgba(160,40,30,.35)"; g.fillRect(14, 30, w - 28, 36); g.fillStyle = "rgba(235,225,200,.4)"; g.font = "bold 13px Arial"; g.textAlign = "center"; g.fillText(rnd() < 0.5 ? "PLASTE UND ELASTE" : "MIT DER BAHN", w / 2, 53); } });
-  }
-  function facadeWBS(color, floors, cols, seed, accent) {
-    let s = seed; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-    return canvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = hex(color); g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 1400; i++) { const v = rnd() < 0.5 ? 0.9 : 1.08; g.fillStyle = shade(color, v); g.fillRect(rnd() * w, rnd() * h, 2, 2); }
-      const fh = h / floors, cw = w / cols;
-      // betonplaten met voegen en regenstrepen
-      for (let c = 0; c < cols; c++) if (rnd() < 0.5) { g.fillStyle = "rgba(30,28,24,.08)"; g.fillRect(c * cw + rnd() * cw, 0, 3 + rnd() * 6, h); }
-      g.fillStyle = shade(color, 0.55);
-      for (let f = 0; f <= floors; f++) g.fillRect(0, f * fh - 1.5, w, 3);
-      for (let c = 0; c <= cols; c++) g.fillRect(c * cw - 1.5, 0, 3, h);
-      g.fillStyle = shade(color, 1.15); for (let f = 0; f < floors; f++) g.fillRect(0, f * fh + 2, w, 1);
-      for (let f = 0; f < floors; f++) for (let c = 0; c < cols; c++) {
-        const x0 = c * cw, y0 = f * fh;
-        const loggia = c === 2 || c === cols - 3;
-        if (loggia) {
-          g.fillStyle = "#1a1b1b"; g.fillRect(x0 + 3, y0 + 3, cw - 6, fh - 6);
-          g.fillStyle = "#3a3e40"; g.fillRect(x0 + 8, y0 + 8, cw - 16, fh * 0.45);
-          g.fillStyle = accent; g.fillRect(x0 + 3, y0 + fh * 0.55, cw - 6, fh * 0.42);
-          g.fillStyle = "rgba(255,255,255,.12)"; for (let k = 0; k < 4; k++) g.fillRect(x0 + 3, y0 + fh * 0.6 + k * fh * 0.09, cw - 6, 1);
-          if (rnd() < 0.3) { g.fillStyle = "#e9e4d6"; g.fillRect(x0 + 10, y0 + fh * 0.3, cw * 0.5, 3); }   // waslijn
-          continue;
-        }
-        const wx = x0 + cw * 0.16, wy = y0 + fh * 0.2, ww = cw * 0.68, wh = fh * 0.5, lit = rnd() < 0.06;
-        g.fillStyle = "#151616"; g.fillRect(wx - 2, wy - 2, ww + 4, wh + 4);
-        const gr = g.createLinearGradient(0, wy, 0, wy + wh); gr.addColorStop(0, lit ? "#f0cf87" : "#7d8a92"); gr.addColorStop(1, lit ? "#c08a3e" : "#2c3337");
-        g.fillStyle = gr; g.fillRect(wx + 2, wy + 2, ww - 2, wh - 2);
-        if (rnd() < 0.6) { g.fillStyle = rnd() < 0.5 ? "rgba(236,232,220,.7)" : "rgba(210,190,150,.7)"; g.fillRect(wx + 2, wy + 2, ww * 0.25, wh - 2); g.fillRect(wx + ww * 0.75, wy + 2, ww * 0.25, wh - 2); }
-        g.fillStyle = "#dcd7c8"; g.fillRect(wx + ww * 0.45, wy, 3, wh); g.fillRect(wx, wy, ww, 2);
-        g.fillStyle = shade(color, 0.7); g.fillRect(wx - 3, wy + wh + 2, ww + 6, 3);
-      }
-    });
+  function firewall(color, seed) { return facTex(128, 128, (g, w, h) => drawFirewall(g, w, h, color, seeded(seed))); }
+  // from = tijdvak waarin het blok er kwam (veroudert daarna); gable = kopgevel zonder ramen
+  function facadeWBS(color, floors, cols, seed, accent, reg = true, from = 1, gable = false) {
+    return facTex(512, 512, (g, w, h) => drawWBS(g, w, h, color, floors, cols, seeded(seed), accent, Math.max(0, FS.st - from), gable), reg);
   }
   const roofMat = mat(0x3c3833), tarMat = mat(0x34332f), chimMat = mat(0x5e534a);
   const allChimneys = [];
@@ -764,11 +744,11 @@ export function createWorld(container, H, M = {}) {
   const GF = 1.4;   // hoogte begane grond
   // markiezen: gestreept doek (fase 5c)
   const AWN = [["#7a2a22", "#d8cdb0"], ["#2e4a3a", "#cfc6a8"], ["#3a4a6a", "#d8d2c0"], ["#8a6a2a", "#e0d6b8"]].map(([a, b]) => { const t = canvasTex(64, 16, (gg, w, h) => { for (let i = 0; i < 8; i++) { gg.fillStyle = i % 2 ? b : a; gg.fillRect(i * 8, 0, 8, h); } gg.fillStyle = "rgba(0,0,0,.18)"; gg.fillRect(0, h - 3, w, 3); }); t.wrapS = THREE.RepeatWrapping; t.repeat.set(4, 1); return lam({ map: t, side: THREE.DoubleSide }); });
-  function oldBlock(g, wdt, dep, floors, color, seed, shop, fire) {
+  function oldBlock(g, wdt, dep, floors, color, seed, shop, fire, R) {
     const U = (floors - 1) * 1.15, H = GF + U + 0.35;
     const v = seed % 3;
-    const fU = mat(0xffffff, { map: altStrip(color, v, floors) }), fU2 = mat(0xffffff, { map: altStrip(color, (v + 1) % 3, floors) });
-    const gF = mat(0xffffff, { map: altGround(color, v, shop || "") }), gB = mat(0xffffff, { map: altGround(color, (v + 1) % 3, "") });
+    const fU = mat(0xffffff, { map: altStrip(color, v, floors, R) }), fU2 = mat(0xffffff, { map: altStrip(color, (v + 1) % 3, floors, R) });
+    const gF = mat(0xffffff, { map: altGround(color, v, shop || "", R) }), gB = mat(0xffffff, { map: altGround(color, (v + 1) % 3, "", R) });
     const fw = fire ? mat(0xffffff, { map: firewall(color, seed) }) : null;
     const sideU = fw || fU2, sideG = fw || gB;
     g.add(box(wdt, GF, dep, [sideG, sideG, roofMat, roofMat, gF, gB], 0, GF / 2, 0));
@@ -815,6 +795,7 @@ export function createWorld(container, H, M = {}) {
     for (let f = 0; f < floors - 1; f++) for (let c = 0; c < 5; c++) {
       const y = GF + f * 1.15 + 1.15 * 0.54, x = -wdt / 2 + (c + 0.5) * wdt / 5, ww = wdt / 5 * 0.41, hh = 1.15 * 0.56;
       addWinSpot(g, x, y, dep / 2 + 0.012, 0, ww, hh); addWinSpot(g, -x, y, -dep / 2 - 0.012, Math.PI, ww, hh);
+      if (f >= 1) dishSpots.push({ g, x: x + ww * 0.3, y: y - hh * 0.42, z: dep / 2 + 0.16, ry: 0 });   // G5: schotel aan het raam (1992)
       if (!fire) { const zz = -dep / 2 + (c + 0.5) * dep / 5, wd = dep / 5 * 0.41; addWinSpot(g, wdt / 2 + 0.012, y, -zz, Math.PI / 2, wd, hh); addWinSpot(g, -wdt / 2 - 0.012, y, zz, -Math.PI / 2, wd, hh); }
     }
     // fase 5: voordeur in 3D die opengaat als je ervoor staat (deurpositie = die op de gevelstrook)
@@ -823,7 +804,7 @@ export function createWorld(container, H, M = {}) {
     return H;
   }
   // ---------- fase 5: ramen en deuren ----------
-  const winSpots = [], doors = [];
+  const winSpots = [], doors = [], dishSpots = [], pSpots = [];
   function addWinSpot(g, x, y, z, ry, w, h, mfs) { winSpots.push({ g, x, y, z, ry, w, h, mfs }); }
   const doorTex = canvasTex(32, 64, (gg, w, h) => { gg.fillStyle = "#4a3222"; gg.fillRect(0, 0, w, h); gg.fillStyle = "#2f2016"; gg.fillRect(5, 6, w - 10, h * 0.36); gg.fillRect(5, h * 0.52, w - 10, h * 0.4); gg.fillStyle = "#5c4030"; gg.fillRect(0, 0, w, 2); gg.fillRect(0, 0, 2, h); gg.fillStyle = "#c9b47a"; gg.fillRect(w - 6, h * 0.46, 3, 5); });
   const doorMat = mat(0xffffff, { map: doorTex }), hallMat = new THREE.MeshBasicMaterial({ color: 0x15110d });
@@ -880,10 +861,12 @@ export function createWorld(container, H, M = {}) {
       { const fo = mat(0xffffff, { map: facadeOld(0x9a8f80, 5, 5, idx * 31 + 7, null) }), sd = mat(0x8d8474); og.add(box(5.4, 6.2, 3.6, [sd, sd, roofMat, roofMat, fo, fo], 0, 3.1, 0)); og.add(box(0.4, 1, 0.4, mat(0x6a5a4a), 1.6, 6.7, 0.5)); }
       const pg = new THREE.Group(); g.add(pg); g.userData.eraNew = pg;
       { const g = pg;
-      const t = facadeWBS(base, 11, 10, idx * 51 + 9, idx % 2 ? "#b8642e" : "#6f8a4a"); const m = mat(0xffffff, { map: t }); const roof = tarMat;
-      const tE = facadeWBS(base, 11, 4, idx * 51 + 19, "#888"); const mE = mat(0xffffff, { map: tE });
+      const from = b.id === "greif" ? 2 : 3, acc = idx % 2 ? "#b8642e" : "#6f8a4a";   // G5: veroudert vanaf het jaar dat hij er kwam
+      const t = facadeWBS(base, 11, 10, idx * 51 + 9, acc, true, from); const m = mat(0xffffff, { map: t }); const roof = tarMat;
+      const tE = facadeWBS(base, 11, 4, idx * 51 + 19, acc, true, from, true); const mE = mat(0xffffff, { map: tE });
       g.add(box(5.6, 12.4, 3.0, [mE, mE, roof, roof, m, m], 0, 6.2, 0));
       windowFrames(g, 5.6, 12.4, 3.0, 11, 10, c => c === 2 || c === 7);
+      platte3D(g, { w: 5.6, h: 12.4, d: 3.0, floors: 11, cols: 10, loggias: [2, 7], accent: acc }).forEach(sp => pSpots.push(sp));   // G5: loggia's in 3D
       g.add(box(1.3, 1, 1.3, mat(0x77736a), 1.8, 12.9, 0));
       if (b.id === "greif") {
         const sl = canvasTex(256, 32, (gg, w, h) => { gg.fillStyle = "rgba(0,0,0,0)"; gg.clearRect(0, 0, w, h); gg.fillStyle = "#d42a1e"; gg.font = "bold 22px Arial"; gg.textAlign = "center"; gg.fillText("BERLIN · HAUPTSTADT DER DDR", w / 2, 24); }, 1);
@@ -966,6 +949,9 @@ export function createWorld(container, H, M = {}) {
   // opvulling: gesloten Altbau-blokken zoals in Prenzlauer Berg
   const OLDCOLS = [0x8c8577, 0x7d776c, 0x9a9182, 0x857a68, 0x6f6a62, 0xa0957f, 0x7a7266];
   let fi = 0;
+  // G5: steigers. De Husemannstraße (tussen Sredzki- en Wörther Straße: het blok bij x −4, z 0) 1984–86 in de steigers,
+  // in 1992 de eerste particuliere sanering op twee andere blokken.
+  const SCAF = { hus: [], y92: [] }, HUS = "-4,0", Y92 = new Set(["-1,0", "0,-1"]);
   for (let bx = -5; bx <= 5; bx++) for (let bz = -2; bz <= 2; bz++) {
     if (used.has(bx + "," + bz)) continue;
     const g = new THREE.Group(); g.position.set(bx * CELL, 0, bz * CELL);
@@ -973,8 +959,12 @@ export function createWorld(container, H, M = {}) {
     if (k === 0) { // braakliggend: kolenopslag en schuurtjes
       wasteLot(g, { canvasTex, mat, lam }, 300 + bx * 17 + bz * 5);
     } else {
-      const floors = 4 + ((bx + bz + 9) % 3);
-      oldBlock(g, 4.4, 4.4, floors, OLDCOLS[fi % OLDCOLS.length], 1000 + fi * 37, [SHOPS[fi % SHOPS.length], "GATE", null, "2:" + SHOPS[(fi + 4) % SHOPS.length], "PORTAL", null][fi % 6], k < 4);
+      const floors = 4 + ((bx + bz + 9) % 3), id = bx + "," + bz, hus = id === HUS;
+      const Hh = oldBlock(g, 4.4, 4.4, floors, OLDCOLS[fi % OLDCOLS.length], 1000 + fi * 37, [SHOPS[fi % SHOPS.length], "GATE", null, "2:" + SHOPS[(fi + 4) % SHOPS.length], "PORTAL", null][fi % 6], k < 4 && !hus, hus);
+      if (hus) {   // steiger aan de kant van de Husemannstraße (wereld +x; het blok staat 180° gedraaid)
+        const sc = scaffold(4.4, Hh - 0.3, { sign: { bg: "#b8231a", fg: "#f2e9d4", t1: "750 JAHRE BERLIN", t2: "Rekonstruktion Husemannstraße" } }); sc.rotation.y = -Math.PI / 2; sc.position.set(-2.2, 0, 0); g.add(sc); sc.visible = false; SCAF.hus.push(sc);
+      }
+      if (Y92.has(id)) { const sc = scaffold(4.4, Hh - 0.3, { netCol: 0xd8d8d0, sign: { bg: "#f2f0e8", fg: "#1d3f7a", t1: "SANIERUNG", t2: "Fassade · Dach · Fenster" } }); sc.position.set(0, 0, 2.2); g.add(sc); sc.visible = false; SCAF.y92.push(sc); }
       if (g.userData.chim) { const c = g.userData.chim; const sg = bz % 2 ? 1 : -1; const vv = new THREE.Vector3(bx * CELL + sg * c[0] * 0.86, c[1], bz * CELL + sg * c[2] * 0.86); (fi % 2 === 0 ? allChimneys : winterChims).push(vv); }
     }
     g.rotation.y = (bz % 2 ? 0 : Math.PI);
@@ -983,6 +973,13 @@ export function createWorld(container, H, M = {}) {
     D.add(g); fi++;
   }
   flushDetails();
+  // G5: schotelantennes (1992) aan de ramen van de Altbauten en in de loggia's van de Plattenbauten
+  D.updateMatrixWorld(true);
+  const DISH = [dishes(D, dishSpots, 0.06), dishes(D, pSpots, 0.3)];
+  const facSet = (era, year, key) => {
+    const ch = facStage(era, year, key); if (ch) redrawFacades(ch === "hus");
+    SCAF.hus.forEach(sc => sc.visible = husScaffold()); SCAF.y92.forEach(sc => sc.visible = FS.st >= 4); DISH.forEach(m => m.visible = FS.st >= 4);
+  };
 
   // fase 5: verlichte ramen als één InstancedMesh; per raam aan/uit via de schaal
   const paneTex = canvasTex(32, 48, (gg, w, h) => { const gr = gg.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#fff0c4"); gr.addColorStop(1, "#e6a855"); gg.fillStyle = gr; gg.fillRect(0, 0, w, h);
@@ -1897,6 +1894,7 @@ export function createWorld(container, H, M = {}) {
       if (calText[0] !== date || calText[1] !== month) { calText = [date, month]; drawCal(); }
     },
     setDistrict({ era, key: turnKey, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
+      if (era) facSet(era, year || curYear, turnKey);   // G5: gevels per tijdvak
       if (year && year !== curYear) { curYear = year; setLook(year); drawBanners(SLOGANS[year]); HBAHN.name = year >= 1992 ? "Eberswalder Straße" : "Dimitroffstraße"; HBAHN.setName(HBAHN.name); }   // X4a: omgedoopt op 3 oktober 1991
       if (era && SUR.setEra && turnKey !== curWall) { curWall = turnKey; SUR.setEra(era, turnKey); }   // de Muur hoort bij de maand, niet alleen bij de Akte
       if (era && era !== curEra) { curEra = era; setFigEra(era); playerEra(era); FACED.forEach(p => setHead(p.userData.f, autoFace(p))); groups.pioneers.children.forEach(p => { const t = p.userData.ties; if (t) { t[0].visible = era < 2; t[1].visible = era >= 2; } });   // G4: uniformen, gezichten en Halstücher per tijdvak
@@ -1952,9 +1950,10 @@ export function createWorld(container, H, M = {}) {
     walking: () => walking && mode === "district",
     setWalking: b => setWalking(!!b),
     _pl: () => PL, _cam: () => ({ cam: dCam, ctl: controls }),
+    facStats: () => ({ st: FS.st, hus: FS.hus, tex: FAC.length, scafHus: SCAF.hus.some(x => x.visible), scaf92: SCAF.y92.filter(x => x.visible).length, dishes: DISH.reduce((n, m) => n + (m.visible ? m.count : 0), 0) }),   // G5: test
     _camAt(o) { camOv = o ? { d: 2.2, h: 1.45, ...o, obj: o.group ? groups[o.group].children[o.k || 0] : o.obj } : null; },   // G4: test (o = { i: wandelaar } of { group, k })
     // F5: klein haakje voor ops.js (geen splitsing van world.js)
-    opsCtx: () => ({ HBAHN, canvasTex, mat, lam, box, cyl, facadeOld, facadeWBS, clipOn: () => { renderer.localClippingEnabled = true; }, THREE, D, cam: wCam, M, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
+    opsCtx: () => ({ HBAHN, canvasTex, mat, lam, box, cyl, facadeOld: (c, f, co, s, sh) => facadeOld(c, f, co, s, sh, false), facadeWBS: (c, f, co, s, a) => facadeWBS(c, f, co, s, a, false), clipOn: () => { renderer.localClippingEnabled = true; }, THREE, D, cam: wCam, M, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
       onTick: f => opsTicks.add(f), offTick: f => opsTicks.delete(f),
       strip: on => { stripOpen = !!on; }, borderZ: () => SUR.Z,
       // X4e: de tram en zijn halte (tram.js)

@@ -18,6 +18,7 @@ run sharp     t node bot/sharp.mjs
 run g12       t env OUT=/tmp/g12 node bot/g12.mjs
 run g3        t env OUT=/tmp/g3 node bot/g3.mjs
 run g4        t env OUT=/tmp/g4t node bot/g4.mjs
+run g5        t env OUT=/tmp/g5t node bot/g5.mjs
 run guide1    t node bot/guide.mjs 8 1
 run guide2    t node bot/guide.mjs 8 2
 run guide3    t node bot/guide.mjs 8 3
