@@ -219,7 +219,7 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 
 ### L5 · Gevolgen over jaren
 - [ ] Wie je in 1962 liet lopen of liet oppakken, komt in 1976 of 1989 terug (bij de demonstratie, in het archief).
-- [ ] Koppeling Berlin Metro Life (Q7): iemand die je verraadde, leest in 2026 je naam.
+- [x] Koppeling Berlin Metro Life (Q7): iemand die je verraadde, leest in 2026 je naam (`js/b26.js`, 20 dec).
 - [ ] Epiloog 1990–1992: Gauck-Behörde, buren lezen hun dossier, een sollicitatie waar iemand je naam herkent.
 
 ### L6 · Moeilijkheid en uitdagingen
@@ -239,7 +239,8 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [ ] Later: gezichten ook op de wandelaars in de wijk (geanimeerde figuren) en een kleine stemmenset per bijfiguur.
 
 ### Q7 Koppeling Berlin Metro Life
-- [ ] Archief Lichtenberg (U5 Magdalenenstraße) als poort, dezelfde mensen 35 jaar later via een save-code, spookstations op de U8.
+- [x] Kant Akte (20 dec): eindscherm *Berlin, 2026* (archief Lichtenberg, U5 Magdalenenstraße, U8 onder de Alex) + save-code, formaat in `KOPPELING.md`.
+- [ ] Kant Berlin Metro Life: code inlezen bij het archief, dezelfde mensen in 2026, spookstations op de U8 (niet in dit spoor; besluit Sam 20 dec).
 
 ### Q8 Techniek
 - [ ] Prestaties op oudere iPhones, PWA met app-icoon.

@@ -9,6 +9,7 @@ import { sfx, startRing, stopRing, unlock as unlockAudio } from "./audio.js";
 import { dailyResult, openDaily, todayKey } from "./daily.js";
 import { ARCHIVE, MEDALS, MODS, medals, unlockedMods } from "./meta.js";
 import { archiveHTML, tally } from "./archive.js";
+import { codesHTML } from "./b26.js";
 import { whereNow } from "./life.js";
 import { syncCast, walkersNow } from "./residents.js";
 import { streetIs } from "./streetlife.js";
@@ -272,6 +273,7 @@ function archiveView() {
   modal(`<div class="kicker">Archive · Stasi Records Agency</div><h1>Archive</h1>
     <div class="kicker">Endings · ${f.length} of ${Object.keys(ENDINGS).length}</div><ul class="traits">${Object.entries(ENDINGS).map(([k, v]) => `<li class="${f.includes(k) ? "" : "muted"}">${f.includes(k) ? esc(v) : "???"}</li>`).join("")}</ul>
     ${archiveHTML()}
+    ${codesHTML()}
     <div class="kicker">Documents · one per ending found</div>${ARCHIVE.map(([t, d], i) => i < f.length ? `<details class="rule"><summary><span class="rk dt">No. ${i + 1}</span>${esc(t)}</summary><p>${esc(d)}</p></details>` : `<div class="rule locked">No. ${i + 1} · sealed</div>`).join("")}
     <div class="kicker">Decorations · ${ms.length} of ${Object.keys(MEDALS).length}</div><div class="medals">${Object.entries(MEDALS).map(([k, m]) => `<div class="md${ms.includes(k) ? "" : " off"}"><i style="background:${m.col}"></i><b>${ms.includes(k) ? esc(m.t) : "???"}</b><small>${esc(m.d)}</small></div>`).join("")}</div>
     <div class="kicker">Conditions for a new game</div><ul class="traits">${Object.values(MODS).map(m => `<li class="${f.length >= m.need ? "" : "muted"}"><b>${esc(m.t)}</b>: ${esc(m.d)} ${f.length >= m.need ? "" : `(after ${m.need} ending${m.need > 1 ? "s" : ""})`}</li>`).join("")}</ul>

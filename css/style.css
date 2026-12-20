@@ -1634,3 +1634,11 @@ body[data-mode=district]:not(.walking) #viewBtn { top: calc(var(--hudH,130px) + 
 
 @media (max-width: 600px) { #abar button, #plan .pfil button { font-size: 10.5px; letter-spacing: .09em; padding-left: 8px; padding-right: 8px; } }
 @media (max-width: 600px) { #abar button.pl { order: -1; margin-left: 0; margin-right: 3px; } }   /* op een telefoon stond Stadtplan buiten beeld */
+
+/* Q7 · Berlin, 2026 (b26.js) */
+.ep-item.b26{background:rgba(20,20,20,.06);padding:9px 8px}
+.ep-item.b26 p+p{margin-top:7px}
+.b26c{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.b26c small{flex-basis:100%;opacity:.7;text-transform:uppercase;letter-spacing:.6px;font-size:11px}
+.b26c code,.b26l code{font:600 15px ui-monospace,Menlo,monospace;letter-spacing:1px;user-select:all;-webkit-user-select:all;word-break:break-all}
+.b26c .next{width:auto;margin:0;padding:6px 12px}

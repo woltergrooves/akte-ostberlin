@@ -8,6 +8,7 @@ import { fillW } from "./rules.js";
 import { ENDINGS, P, S, addEnding, clearSave, endings, esc, medal, obj, rank, sk, turn } from "./state.js";
 import { KID, kidOf } from "./quest.js";
 import { freiLines } from "./frei.js";
+import { b26HTML, bindB26 } from "./b26.js";
 
 // B4: wat er tussen november 1989 en januari 1992 gebeurde (tussenstuk naar de epiloog). Eerder stond dit op het eindscherm.
 const filesTxt = F => F.shred ? "On 15 January 1990 citizens storm the headquarters on Normannenstraße. Behind the doors: shredders, still warm, and sacks of torn paper. Yours among them."
@@ -135,13 +136,14 @@ function finish(cause) {
     <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}${fam && !flee ? "\n\n" + esc(fam) : ""}${repTxt && !flee ? "\n\n" + esc(repTxt) : ""}${real && !flee ? "\n\n" + esc(real) : ""}${real && !flee && mole(S) ? "\n\n" + esc(REAL_MOLE) : ""}</div>
     <div class="kicker" style="margin-top:8px">What became of them</div>
     ${lines.map(([n, t]) => `<div class="ep-item"><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join("")}
+    ${b26HTML(S, T[0])}
     <div class="ep-item"><b>Your service record</b><p>Rank ${esc(rank().id)} · ${S.xp} XP · ${Object.keys(SKILLS).map(k => `${SKILLS[k].short} ${sk(k)}`).join(" ")} · conscience ${S.geweten} · ${S.stats.errands || 0} favours done · ${st.recruits} IMs recruited · ${st.arrests} arrests · ${st.zersetzung}× Zersetzung · ${st.solved + st.wrong} cases ‘solved’, ${st.wrong} of them with the wrong culprit</p></div>
     <div class="ep-item"><b>Pinboard</b><p>${S.links.filter(l => l.found).length} of ${S.links.length} connections found · ${S.stats.complete || 0} files complete</p></div>
     ${epi ? `<div class="ep-item arch"><b>The archive</b><p>Endings ${ar.ends} of ${ar.endsN} · Truths found ${ar.truths} of ${ar.truthsN}. On the title screen, under Archive.</p></div>` : `<div class="ep-item"><b>Endings found: ${found.length} of ${Object.keys(ENDINGS).length}</b><p>${Object.entries(ENDINGS).map(([k, v]) => found.includes(k) ? `✓ ${esc(v)}` : "? ???").join(" · ")}</p></div>`}
     ${ARCHIVE[found.length - 1] ? `<div class="ep-item arch"><b>New in the archive: ${esc(ARCHIVE[found.length - 1][0])}</b><p>${esc(ARCHIVE[found.length - 1][1])}</p></div>` : ""}
     <p class="note"><i>In 1989 the Stasi had some 91,000 full-time staff and almost 190,000 informers. Since 1992 more than three million people have asked to see their files.</i></p>
     <button class="next" id="nx">Play again</button>`,
-    m => m.querySelector("#nx").onclick = () => { closeModal(); showTitle(); }, { lock: true, wide: true });
+    m => { bindB26(m); m.querySelector("#nx").onclick = () => { closeModal(); showTitle(); }; }, { lock: true, wide: true });
 }
 
 

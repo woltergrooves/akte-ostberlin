@@ -402,3 +402,11 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 ## Spoor A · Q6 gezichten, stemmen, geluid (20 dec)
 - Geen historische claims in de code: muziek is eigen werk in de stijl van de tijd (koper 1961, folk/jazz 1976, synthesizer jaren tachtig), geen bestaande melodieën of opnames. Geboortejaren van de cast uit `WRITERS-ROOM.md` (Thomas 1937, Katrin 1941, Gerd 1938, Pohl 1916, Fuchs ±1959, Jens nov. 1975); Kessler (1919), de speler (1934) en de bijfiguren zijn spelvrijheid.
 - Uiterlijk (kapsels per tijdvak, brillen, snorren) is spelvrijheid binnen wat in de DDR gangbaar was; geen agent-ronde.
+
+## Spoor A · Q7 · Berlin, 2026 (20 dec, historicus + redacteur verwerkt)
+- Akteneinsicht en Bürgerberatung van het Stasi-Unterlagen-Archiv: Frankfurter Allee 204 (niet in de oude centrale; Ruschestraße 103 = museum): https://www.bundesarchiv.de/nachricht/umzug-abgeschlossen-akteneinsicht-buergerberatung-und-bibliotheksnutzung-wieder-moeglich/ · archiefcomplex Normannenstraße 21a: https://www.bundesarchiv.de/das-bundesarchiv/standorte/berlin-lichtenberg/normannenstrasse-21a/
+- Namen van MfS-medewerkers en decknamen worden niet zwartgemaakt, decknamen op verzoek ontsleuteld: https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/warum-werden-stasi-unterlagen-geschwaerzt/ · https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/akteneinsicht-fuer-privatpersonen/
+- Kinderen mogen het dossier van een overleden ouder inzien (StUG §15): https://www.gesetze-im-internet.de/stug/__15.html · herhaalde aanvraag (Wiederholungsantrag) mag.
+- U8-perron Alexanderplatz spookstation 13-8-1961 tot 1-7-1990 (de U2 stopte er wel): https://en.wikipedia.org/wiki/Berlin_Alexanderplatz_station
+- Spelvrijheid: wie er leest (`reader()`), Jens' kleindochter, „for the grandchildren“. Bekend canonpunt (niet van Q7): Sabine Lenz (13 in 1977, dus geboren 1964) kan niet de dochter zijn van Achim Lenz († 1962); laten controleren in spoor B.
+
