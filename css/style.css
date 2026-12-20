@@ -1642,3 +1642,22 @@ body[data-mode=district]:not(.walking) #viewBtn { top: calc(var(--hudH,130px) + 
 .b26c small{flex-basis:100%;opacity:.7;text-transform:uppercase;letter-spacing:.6px;font-size:11px}
 .b26c code,.b26l code{font:600 15px ui-monospace,Menlo,monospace;letter-spacing:1px;user-select:all;-webkit-user-select:all;word-break:break-all}
 .b26c .next{width:auto;margin:0;padding:6px 12px}
+
+/* ===== spoor D · W6a · televisie en radio thuis (media.js) ===== */
+.mrow b .mch{display:inline-block;min-width:3.6em;padding:0 5px;margin-right:4px;background:var(--ink);color:var(--paper);font:700 11px var(--head);letter-spacing:.5px;text-transform:uppercase}
+.mrow.west b .mch{background:var(--red)}
+.mrow.west > span{color:var(--red-d)}
+.tvset{margin:8px auto 10px;max-width:300px;padding:12px 12px 18px;background:linear-gradient(#4a3a28,#2c2216);border-radius:10px;box-shadow:inset 0 0 0 2px #1a140c,0 3px 0 #0006}
+.tvscr{position:relative;aspect-ratio:4/3;border-radius:18px/14px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:radial-gradient(ellipse at 50% 45%,#c9d6cf 0%,#7f9690 55%,#2d3936 100%);color:#10140f;text-align:center;padding:10px;box-sizing:border-box}
+.tvscr::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 3px);pointer-events:none}
+.tvset.west .tvscr{background:radial-gradient(ellipse at 50% 45%,#e8dcc0 0%,#a99a7c 55%,#3a3226 100%)}
+.tvbug{position:absolute;top:8px;right:12px;font:700 11px var(--head);letter-spacing:.6px;opacity:.75}
+.tvid{font:700 19px var(--head);line-height:1.15;max-width:90%}
+.tvtime{font:600 13px ui-monospace,Menlo,monospace;opacity:.8}
+.rdial{margin:8px 0 10px;padding:10px 12px;background:#2a2218;color:var(--telex);border-radius:6px;box-shadow:inset 0 0 0 2px #120e08}
+.rdial b{display:block;font:700 16px var(--head);margin-top:6px}
+.rdial small{display:block;opacity:.8;font-size:12px}
+.rscale{position:relative;height:18px;background:repeating-linear-gradient(90deg,var(--amber) 0 1px,transparent 1px 9px) bottom/100% 8px no-repeat,linear-gradient(#ffb23a22,#ffb23a11);border-bottom:1px solid var(--amber)}
+.rneedle{position:absolute;top:0;bottom:0;width:2px;background:var(--red);box-shadow:0 0 4px var(--red)}
+.rdial.west .rneedle{background:#fff;box-shadow:0 0 5px #fff}

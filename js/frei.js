@@ -43,15 +43,19 @@ const HOMELINE = {
 };
 function westNews() { const T = turn(), w = (T.news || []).find(n => n[0] === "RIAS" || n[0] === "ARD"); return w ? w[1] : "The weather for both halves of the city, read as one forecast. Then dance music."; }
 function eastNews() { const T = turn(), o = (T.news || []).find(n => n[0] === "AK" || n[0] === "ND"); return o ? o[1] : "Plan figures from the Bezirk, then the water levels of the Elbe."; }
-function tune(tv) {
+// spoor D (W6a): media.js geeft een programma mee (show = { h, frame, body }) en hoort terug of het doorging (cb)
+export function westTune(tv, show, cb) { return tune(tv, show, cb); }
+function tune(tv, show, cb) {
   const f = frei(), e = homeEra(), d = today() && today().d;
-  if (f.radio.d === d) return done(tv ? "Television" : "The radio", "You have had the news from over there for today. Twice in one evening is a habit, and habits are what you look for in other people.");
+  if (f.radio.d === d) { cb && cb(false); return done(tv ? "Television" : "The radio", `${show ? show.frame : ""}You have had the programmes from over there for today. Twice in one evening is a habit, and habits are what you look for in other people.`); }
   f.radio.d = d; f.radio.n++; const first = f.radio.m !== S.t; f.radio.m = S.t;
   if (e === "k83" && f.radio.n >= 3) f.radio.jens = 1;
   const ev = { c: first ? 1 : 0 }; let risk = "";
   const p = 0.08 + (turn().key === "1961-sep" ? 0.1 : 0) + (S.homeBugs ? 0.12 : 0);
   if (R() < p) { ev.d = 3; risk = S.homeBugs ? "\n\nThe next morning the lamp in the hall hums for a second when you switch it on. It has never done that before." : "\n\nThe next morning Herr Pohl says on the stairs that the walls in this house carry the news very well."; }
   const blitz = turn().key === "1961-sep" ? "\n\nOn the roofs across the street the FDJ is turning aerials this week. They call the campaign ‘Blitz kontra NATO-Sender’, and the FDJ calls it a voluntary action." : "";
+  cb && cb(true);
+  if (show) return done(show.h, `${show.frame}<i>${esc(tv ? "You turn the sound down to a murmur first." : "You turn the dial a finger's width and keep your hand on it.")}</i>\n\n${esc(show.body)}\n\n${esc(HOMELINE[e] || "")}${esc(blitz)}${esc(risk)}`, ev);
   done(tv ? "Tagesschau, eight o'clock" : `${WEST[S.ch] || "RIAS"}, very quietly`, `<i>${esc(tv ? "The first programme from over there. The signature tune, a man in a tie." : "You turn the dial a finger's width and keep your hand on it.")}</i>\n\n${esc(westNews())}\n\n${esc(HOMELINE[e] || "")}${esc(blitz)}${esc(risk)}`, ev);
 }
 function radioHome(tv) {
