@@ -193,6 +193,7 @@ function showHelp() {
     ["Case", "Leaflets or slogans in the district. Compare typewriter, paper and address in <b>Akten › Case</b>, then <b>File it</b> on the suspect's card. Kessler reads the file. What becomes of the person comes back to you."],
     ["Pinboard", "Threads between residents. Pull a thread (1 MP) to confirm what ties them. An arrested person names everyone on their threads. A complete file is stamped VOLLSTÄNDIG."],
     ["Kaderakte", "Tap your rank at the top. Experience brings promotion and skill points; skills raise the chances shown in %. Your assessments and old reports are kept there too."],
+    ["Off the record", "Not everything you can do is in the Dienstbuch. Nobody will ask you to do it, and nobody will thank you for it. What it costs shows under <b>Suspicion</b>. You are warned twice before that meter reaches 100."],
     ["Meters", "<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested. <b>Conscience</b> decides how it ends. The <b>annual target</b> is what Kessler wants to see by the assessment."],
   ];
   modal(`<h1>Help</h1><div class="result">${top}</div>${more.map(([t, d]) => sec(t, d)).join("")}

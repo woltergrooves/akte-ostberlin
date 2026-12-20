@@ -29,6 +29,7 @@ import { doErrand, interrogate } from "./wijk.js";
 import { engaged } from "./scene.js";
 import { dayCardBusy } from "./daycard.js";
 import { weekReport } from "./weekrep.js";
+import { bindOffRecord, freiCard, offRecordHTML } from "./frei.js";
 
 // ===================== UI =====================
 function bar10(v) { const n = Math.round(clamp(v) / 10); return `<span class="sus3 l10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`; }
@@ -65,7 +66,7 @@ setInterval(() => {
   renderHud(); updateCoach(); $("#navEnd").innerHTML = navEndHTML(); if (world.setMarks) world.setMarks(questMarks());
 }, 500);
 // de weekmelding wacht tot het scherm vrij is (geen gesprek, kaartje, Dienstbuch, dagovergang)
-setInterval(() => { if (!S || S.over || !S.weekDue || !world || document.hidden || engaged() || dayCardBusy() || $("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || $("#title").classList.contains("open") || $("#kader").classList.contains("open")) return; weekReport(); }, 700);
+setInterval(() => { if (!S || S.over || !(S.weekDue || S.freiDue) || !world || document.hidden || engaged() || dayCardBusy() || $("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || $("#title").classList.contains("open") || $("#kader").classList.contains("open")) return; if (S.freiDue) return freiCard(); weekReport(); }, 700);
 addEventListener("resize", () => { const h = $("#hud") && $("#hud").getBoundingClientRect().height; if (h) document.documentElement.style.setProperty("--hudH", Math.round(h) + "px"); });
 
 function refresh() {
@@ -214,10 +215,12 @@ function personView(el, p) {
    ${recruitable && !S.civ && !clockOn() ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${imCap()}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= imCap() ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
    ${p.secretIM ? "" : `<details class="ibt fold"><summary><span>Connections</span><small>${lkF.length}/${lk.length}</small></summary>${linkHTML.replace(/^<div class="kicker">.*?<\/div>/, "")}</details>`}
    ${memHTML(p)}
+   ${offRecordHTML(p)}
    ${p.log.length ? `<details class="ibt fold"><summary><span>Notes</span><small>${p.log.length}</small></summary><ul class="log">${p.log.slice(-6).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}`;
   el.querySelectorAll("[data-b]").forEach(a => a.onclick = () => openBuilding(a.dataset.b));
   el.querySelectorAll("ul.traits a[data-pid]").forEach(a => a.onclick = () => sheet(e => personView(e, P(a.dataset.pid))));
-  el.querySelectorAll("button.act").forEach(bt => bt.onclick = () => {
+  bindOffRecord(el, p, () => sheet(e => personView(e, p)));
+  el.querySelectorAll("button.act[data-a]").forEach(bt => bt.onclick = () => {
     const a = bt.dataset.a;
     if (a === "accuse") return assembleFile(p, q => { closeSheet(); accuse(q); });   // spoor A · B1: eerst de map
     if ((p.role === "mole" || p.haxx) && ["warn", "verhoor", "arrest", "zersetzung", "recruit", "accuse"].includes(a)) return moleBlock(p);

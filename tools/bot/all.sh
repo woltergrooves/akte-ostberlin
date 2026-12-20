@@ -11,6 +11,7 @@ run mystery   t node mystery.mjs
 run uiwalk    t env SHOTS=0 node bot/uiwalk.mjs
 run flow      t node bot/flow.mjs
 run mp        t node bot/mp.mjs
+run frei      t node bot/frei.mjs
 run sharp     t node bot/sharp.mjs
 run guide1    t node bot/guide.mjs 8 1
 run guide2    t node bot/guide.mjs 8 2

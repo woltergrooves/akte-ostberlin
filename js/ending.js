@@ -7,6 +7,7 @@ import { KEEPERS, akte3Lines } from "./quest.js";
 import { fillW } from "./rules.js";
 import { ENDINGS, P, S, addEnding, clearSave, endings, esc, medal, obj, rank, sk, turn } from "./state.js";
 import { KID, kidOf } from "./quest.js";
+import { freiLines } from "./frei.js";
 
 // B4: wat er tussen november 1989 en januari 1992 gebeurde (tussenstuk naar de epiloog). Eerder stond dit op het eindscherm.
 const filesTxt = F => F.shred ? "On 15 January 1990 citizens storm the headquarters on Normannenstraße. Behind the doors: shredders, still warm, and sacks of torn paper. Yours among them."
@@ -76,6 +77,8 @@ function finish(cause) {
       : "You walk out of Bahnhof Zoo in a Reichsbahn uniform and keep walking until you find a police station. For three weeks men from three different services ask you the same questions. In East Berlin you are sentenced in absentia, and Katrin moves to her mother's with the baby. You get a flat in Wedding with a view of the Wall from the other side. For thirteen years you look across it at night, at the lights of the district where you used to live."],
     naam: ["A name in everyone's file", "When the files were opened, your name was in hundreds of folders. People you had never met knew exactly who you were. You move to a city where nobody knows you."],
   }[id];
+  const flee = !!(S.frei && S.frei.end && S.frei.end.id === id);
+  if (flee) { T[0] = S.frei.end.h; T[1] = S.frei.end.t; }   // Q5: een vlucht heeft zijn eigen slot
   const epi = S.ch === 4;   // B4: einde na de epiloog 1992
   const files = epi ? "" : F.shred ? "On 15 January 1990 citizens storm the headquarters on Normannenstraße. They find sacks of paper everywhere. The fine strips from the machines can never be read again. The torn pages can: about 16,000 bags, pieced together slowly, by hand and later by computer."
     : F.keep ? "On 15 January 1990 citizens storm the headquarters. Your cupboard is intact. Thanks to files like yours, from 1992 people can read what happened to their lives."
@@ -113,7 +116,8 @@ function finish(cause) {
   if (S.own && S.own.keeper && !epi) lines.unshift(["Your own file", `In 1992 you read it in the reading room. The hand behind it was ${KEEPERS[S.own.keeper]}’s.${S.own.guess ? (S.own.guess === S.own.keeper ? " You had known for years." : ` You had been sure it was ${KEEPERS[S.own.guess]}.`) : ""}`]);
   if (S.tunnel && S.tunnel.dead) lines.unshift([S.tunnel.dead, `Died at number 9, September 1962. Your report of that night is in a grey folder: ${{ true: "the truth", edited: "the useful version", false: "what Berlin wanted" }[S.tunnel.report62] || "never written"}.`]);
   if (S.ch >= 3) lines.splice(Math.min(lines.length, 2), 0, ...akte3Lines(S));
-  if (epi) lines.unshift(...epiLines(S));   // Q3: de grijze map, Hoa, de vrijwilligers
+  if (epi) lines.unshift(...epiLines(S));
+  freiLines().forEach(x => lines.push(["Off the record", x]));   // Q5   // Q3: de grijze map, Hoa, de vrijwilligers
   const mr = S.ch >= 2 ? revealLine(S, P) : null; if (mr) { lines.unshift(mr); const m = mole(S); if (m) seen.add(m.id); }
   Object.entries(S.fates).forEach(([pid, txt]) => { const p = P(pid); if (p && !seen.has(pid)) { lines.push([p.name, txt]); seen.add(pid); } });
   S.wrongs.forEach(w => { const p = P(w.innocent); if (p && !seen.has(p.id)) { lines.push([p.name, `Was named in ${w.month} for something ${P(w.culprit).name} had done. ${p.status === "gevangen" ? "Spent months in prison for nothing." : "For years did not understand why everything went wrong."}`]); seen.add(p.id); } });
@@ -128,7 +132,7 @@ function finish(cause) {
   modal(`<div class="stamp">${id === "gearresteerd" ? "VERHAFTET" : "AKTE GEÖFFNET"}</div>
     <div class="kicker">${cause === "gearresteerd" || cause === "overgeplaatst" ? esc(turn().label) : "Epilogue · Stasi Records Act, 1992"}</div>
     <h1>${esc(T[0])}</h1>
-    <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}${fam ? "\n\n" + esc(fam) : ""}${repTxt ? "\n\n" + esc(repTxt) : ""}${real ? "\n\n" + esc(real) : ""}${real && mole(S) ? "\n\n" + esc(REAL_MOLE) : ""}</div>
+    <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}${fam && !flee ? "\n\n" + esc(fam) : ""}${repTxt && !flee ? "\n\n" + esc(repTxt) : ""}${real && !flee ? "\n\n" + esc(real) : ""}${real && !flee && mole(S) ? "\n\n" + esc(REAL_MOLE) : ""}</div>
     <div class="kicker" style="margin-top:8px">What became of them</div>
     ${lines.map(([n, t]) => `<div class="ep-item"><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join("")}
     <div class="ep-item"><b>Your service record</b><p>Rank ${esc(rank().id)} · ${S.xp} XP · ${Object.keys(SKILLS).map(k => `${SKILLS[k].short} ${sk(k)}`).join(" ")} · conscience ${S.geweten} · ${S.stats.errands || 0} favours done · ${st.recruits} IMs recruited · ${st.arrests} arrests · ${st.zersetzung}× Zersetzung · ${st.solved + st.wrong} cases ‘solved’, ${st.wrong} of them with the wrong culprit</p></div>

@@ -12,6 +12,7 @@ import { assignLife, goalText, lifeTick, regular } from "./life.js";
 import { ERRANDS, XP, XP_PER_POINT } from "./rpg.js";
 import { KID, chooseKeeper, tunnelLines } from "./quest.js";
 import { fallLines } from "./ending.js";
+import { freiMonth } from "./frei.js";
 import { handbook } from "./interior.js";
 import { briefOrders, mainsInPlan, questsStart } from "./qengine.js";
 import { applyE, maybeCase, queueEvents } from "./rules.js";
@@ -141,7 +142,7 @@ function startTurn() {
   if (S.civ) S.quota = S.quota || { res: 0, ims: 0 };
   else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: planRes(q.res) + mainsInPlan() + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
   S.mlog = [];
-  S.mp = null; if (S.mkLater) { S.mkNext = (S.mkNext || 0) + S.mkLater; S.mkLater = 0; } mkRefill(); S.weekDue = null; S.home = false;   // manpower per dag: de eerste dag van de maand S.used = {}; S.talked = {}; S.flags._arrested = null;
+  freiMonth(); S.mp = null; if (S.mkLater) { S.mkNext = (S.mkNext || 0) + S.mkLater; S.mkLater = 0; } mkRefill(); S.weekDue = null; S.home = false;   // manpower per dag: de eerste dag van de maand S.used = {}; S.talked = {}; S.flags._arrested = null;
   S.buck = S.civ ? null : R() < 0.4 ? rand(["bananas", "tinned pineapple", "Spreewald gherkins in a jar", "Nordhäuser tights", "a Westpaket-size bag of coffee"]) : null;
   S.later = S.later.filter(l => { if (l.t <= S.t) { runLater(l.id); return false; } return true; });
   S.errands = S.errands.filter(x => { if (x.due >= S.t) return true; const p = P(x.pid); if (p) { p.dis = Math.min(95, p.dis + 5); remember(p, "forgot"); addLog(p, "Asked you a favour. You never came back to it."); inbox("info", "A favour forgotten", `${p.name} asked you for ${ERRANDS[x.k].t.toLowerCase()}. You never got round to it. The building knows. (District −4)`, p.id); } rep("buurt", -4); return false; });

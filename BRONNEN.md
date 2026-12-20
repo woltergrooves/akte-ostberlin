@@ -377,3 +377,16 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Lindencorso en Hotel Unter den Linden: gebouwd tot 1966 (dus niet in Akte I). https://de.wikipedia.org/wiki/Lindencorso — Bebelplatz sinds 1947. https://de.wikipedia.org/wiki/Unter_den_Linden
 - Akte I aan de afzetting: Bereitschaftspolizei (canon WRITERS-ROOM), geen NVA.
 - Bewust niet getoond: de Tränenpalast/grenshal op Friedrichstraße; het Staatsratsgebäude.
+
+## Spoor A · Q5 vrijheid buiten het boekje (20 dec)
+- „Blitz kontra NATO-Sender“ (FDJ, september 1961): antennes naar het Westen worden gedraaid of verwijderd; „Ochsenkopf“ = partijjargon voor Westzenders. https://www.bpb.de/themen/deutschlandarchiv/74942/keine-nato-sender-mehr-dulden/ — voor MfS-medewerkers was Westontvangst ook thuis verboden (algemene kennis; geen aparte bron gezocht).
+- Conrad Schumann, Bereitschaftspolizist, sprong 15-8-1961 over het prikkeldraad op de hoek Bernauer/Ruppiner Straße. https://www.chronik-der-mauer.de (bericht 16-8-1961).
+- Bernauer Straße: huizen in Oost, stoep in West; deuren en vensters dichtgemetseld, West-Berlijnse brandweer met springzeilen; Ida Siekmann overleed 22-8-1961 na een sprong; gedwongen ontruimingen in september/oktober 1961; tot oktober 113 geslaagde vluchten. https://www.bpb.de/geschichte/zeitgeschichte/deutschlandarchiv/53114/zwangsraeumungen
+- Vlucht met geleende buitenlandse paspoorten via Friedrichstraße (studentengroepen, tot begin 1962): algemene kennis, in het spel alleen als route van januari 1962; de kans is een modelwaarde.
+- Werner Teske, Hauptmann HV A, in een geheim proces veroordeeld en op 26-6-1981 in Leipzig terechtgesteld (voorbereide Fahnenflucht/spionage); laatste executie in de DDR. https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/detail/teske-werner/ — in het spel alleen „a rumour in the building“ zonder naam, omdat het proces geheim was.
+- Hongarije opent in de nacht van 10 op 11-9-1989 de grens voor DDR-burgers. https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132210/11-september-1989/ — 3-10-1989: pas- en visumvrij verkeer met de ČSSR opgeschort; 3-11-1989: via de ČSSR met alleen de Personalausweis naar de Bondsrepubliek. https://www.bundesregierung.de/breg-de/themen/deutsche-einheit/ddr-schliesst-grenze-zur-tschechoslowakei-377688 , https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132203/3-november-1989/
+- Opvang: Notaufnahmelager Marienfelde (West-Berlijn, 1961), Gießen (1989): algemene kennis.
+- Asservate: Elvis „Wooden Heart“ (1960/61), Rolling Stones „Black and Blue“ (1976), Biermanns concert in Keulen 13-11-1976 (cassette pas vanaf december 1976 in het spel), „Grenzfall“ (samizdat, vanaf 1986), Orwell „1984“, „Bravo“: algemene kennis. Dat een officier iets uit de Asservaten meeneemt is spelvrijheid.
+- De klok vóór het nieuws als vraag van de juf: een veel vertelde anekdote, niet bronvast; in het spel als één regel.
+- Spelvrijheid en modelwaarden: de kansen bij een vlucht, de straffen in de slotteksten (acht jaar Bautzen II; vrij in december 1989), de losse tegel, de waarschuwingen van Dörre en Kessler.
+- Geen historicus- of redacteur-agent op deze teksten (feiten zelf nagezocht, zie hierboven).

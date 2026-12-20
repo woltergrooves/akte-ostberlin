@@ -456,6 +456,17 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Nog niet gewogen op een echt speelverloop: kosten van acties (observatie 1, verhoor 2) zijn gelijk gebleven. Voelt het nu te ruim, dan eerst `dayMk` omlaag of het Plan omhoog, niet de kosten.
 - Test: `tools/bot/mp.mjs` (ook in `all.sh`); bot `INV=1` Akte I (3), II (3), III (4) en 1992 tot het eindscherm: geen fouten.
 
+## Q5 · vrijheid buiten het boekje (LIVE 20 dec, akkoord Sam vooraf; besluiten: alle vier, echt vroeg einde mag, zelf ontdekken)
+- Alles in `js/frei.js`, lui in `S.frei`, geen saveversie. Niets ervan staat in het dagplan of de strook.
+- **Thuis** (`homeFrei(key)` vanuit `interior.js`, alleen de eigen flat): radio en televisie → de West-zender (één keer per dag; nieuws uit `turn().news`, regel van wie thuis is, Geweten +1 per maand, kans dat het gehoord wordt; sept. 1961 „Blitz kontra NATO-Sender“; Jens en het deuntje → vraag op school). Kachel → **de losse tegel** als er iets ligt (geven aan thuis, bij een buur op de mat, verbranden). Nieuw in de flat: kleerkast met **de koffer** (`s_case`).
+- **Kantoor**: in het kistje een vak **Asservate** (één in beslag genomen ding per maand, per tijdvak; `asservHTML`/`bindAsserv`); de lijst wordt soms nageteld. Dienstreis West: *A paperback for the coat pocket* bij de kiosk, controle op Friedrichstraße (`westBook`/`westControl`).
+- **Persoonskaart**, onderaan uitklapbaar **Off the record** (`offRecordHTML`/`bindOffRecord`), elk één keer per persoon: *A word on the stairs* (waarschuwen; een IM of de mol meldt je), *Mislay a page* (zwaarste bevinding uit de kaart; Abteilung XII kan hem terugzetten), *Report on your own account* (Vermerk zonder bron: bevinding „zeker“ op de kaart, gevolg de maand erna in de post).
+- **Gevolgen** via Verdenking: `freiMonth()` in `startTurn` (natellen, kaart en map kloppen niet, de tegel leeg, buur praat, wat er van je Vermerk kwam). **Twee waarschuwingen** (`warnCheck` → `S.freiDue` → `freiCard`, opent als het scherm vrij is): Dörre bij 45, Kessler bij 75; bij 100 het bestaande einde (`rules.checkOver`).
+- **Vlucht** (de koffer): alleen als de maand een weg heeft (`ROUTE`: 1961-aug draad, -sep venster Bernauer Straße, -okt laatste vensters, 1962-jan geleend paspoort (kost Westgeld), 1989-aug Balaton, -sep Hongaarse grens, -okt dicht, -nov4 via de ČSSR); anders alleen terugleggen, met een hint naar de dienstreis. Kans = route − Verdenking/afluisteren thuis/Fuchs/Gunst; alleen of met het gezin (Gezin ≥ 50). Dubbele bevestiging; **een poging eindigt het spel altijd** (`S.frei.end` → `ending.finish`, eigen slottekst, geen gezins- en wijkalinea's).
+- Eindscherm: regels *Off the record* (`freiLines`). Hulp: sectie *Off the record* (verklapt niet wat).
+- Test: `node tools/bot/frei.mjs` (FREI OK; ook in `all.sh`). Bronnen: `BRONNEN.md` → *Spoor A · Q5*. Geen agent-ronde op de teksten.
+- Niet gedaan / later: collega's aangeven (zit al in de Parteiverfahren van fase Apparaat); de vluchtroute zelf in 3D; smokkel voor anderen (brieven); balans van de kansen (Q9).
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).

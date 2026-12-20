@@ -8,7 +8,8 @@ import { ZX, buildZoo } from "./zoo.js";
 import { KX, buildKreuzberg } from "./kreuzberg.js";
 import { instance } from "./assets.js";
 import { applyE, chips } from "./rules.js";
-import { S, esc, save, turn, world } from "./state.js";
+import { westBook, westControl } from "./frei.js";
+import { S, esc, inbox, save, turn, world } from "./state.js";
 import { closeModal, modal, refresh, setMode, toast } from "./ui.js";
 import { sfx } from "./audio.js";
 
@@ -79,6 +80,7 @@ export function westTap(id) {
   if (k === "church") { if (T.task === "church" && !w.task) return concert87(); return card("Breitscheidplatz", "The church", v76 ? "The broken tower stands between the new church and the new bell tower like an old man between two policemen. People sit on the steps and eat ice cream in its shadow." : "The concert is over and the church is empty again. A woman in an apron sweeps up the programmes, and one of them has your name on it, in capitals.", []); }
   if (k === "kiosk") return card("Breitscheidplatz", "The kiosk", v76 ? "Forty newspapers hang on pegs like washing. Three of them have your country on the front page, and none of them would recognise it." : "The papers hang on pegs, and half of them have Gorbachev on the front. One headline asks whether the Wall will still be there in the year 2000.", [
     { t: "Buy a newspaper", d: "One mark. " + DM(), dis: w.did.kiosk || w.dm < 1, go: () => { spend("kiosk", 1); return { e: { c: 1 }, r: v76 ? "You read it on a bench, every page, even the advertisements. Then you fold it very small and leave it on the bench, because it cannot go back with you." : "You read about your own city in a foreign paper, and it is like hearing your own voice on a tape. You leave it on the bench for the next person." }; } },
+    { t: "A paperback for the coat pocket", d: "Three marks. It has to come through the control with you. " + DM(), dis: w.did.book || w.dm < 3, go: () => { spend("book", 3, 2); westBook(v76); return { e: { c: 2 }, r: "It is thin enough for the inside pocket. The woman at the kiosk wraps it in nothing at all, because here a book is only a book. You stand with it against your chest and feel your own heart knocking on the cover." }; } },
     { t: "Just read the headlines", d: "Free, and nobody can write it down.", go: () => ({ e: {}, r: "You read the headlines from the pavement, the way you read files upside down on other people's desks. The kiosk man knows that look and lets you." }) },
   ]);
   if (k === "cafe") return card("Kurfürstendamm", "The café on the corner", "A waiter in a white jacket carries a tray with six cakes on it as if it were nothing. At the tables on the pavement people are reading and smoking and looking at nobody in particular.", [
@@ -183,6 +185,7 @@ function back(silent) {
   if (world.place() === "zoo") world.setPlace(null);
   refresh();
   if (!silent) toast(`<b>Friedrichstraße.</b> ${esc(w.trip === "w76" ? "The guard at the control does not look at your cap this time." : "Twenty-two coats, or twenty-one, go through the control in silence.")}`, 4200);
+  { const fc = westControl(); if (fc) { toast(esc(fc), 7000); inbox("life", "Friedrichstraße, the control", fc); refresh(); } }   // Q5: de pocket in de jaszak
   const c = CUR; CUR = null;
   if (c) import("./qengine.js").then(q => { q.qAdvance(c.id); q.qRunAuto(); });
 }

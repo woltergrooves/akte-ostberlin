@@ -229,7 +229,7 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 ---
 
 ### Q5 Vrijheid buiten het boekje
-- [ ] Zelf handelen zonder opdracht: West-radio, smokkelen, iemand beschermen, verraden, overlopen. De geschiedenis blijft vast als ankerpunten. (Overlapt met W1–W5.)
+- [x] (20 dec, `js/frei.js`) Zelf handelen zonder opdracht: West-radio, smokkelen, iemand beschermen, verraden, overlopen. De geschiedenis blijft vast als ankerpunten. (Overlapt met W1–W5.)
 
 ### Q6 Gezichten, stemmen, geluid
 - [ ] Portretten in één stijl voor de hoofdpersonages, ouder per Akte.

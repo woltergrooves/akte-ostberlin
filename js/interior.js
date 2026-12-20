@@ -16,6 +16,7 @@ import { back, bar10, bindRows, buildingView, closeModal, closeSheet, flash, mod
 import { gossip } from "./wijk.js";
 import { netBadge, netView } from "./net.js";
 import { homeEra, homeEvening, homeInfo, supperNow, tableFor } from "./home.js";
+import { asservHTML, bindAsserv, homeFrei } from "./frei.js";
 import { counterGift, kaufQueue, kaufQueueOk } from "./short.js";
 import { tapeDesk, tapeDue } from "./opstape.js";
 import { famL } from "./clock.js";
@@ -78,6 +79,7 @@ function onInterior(key) {
     if (S.homeBugs && key.startsWith("s_")) return flatSearch(key);
     if (key === "table" && IX.bid === "kollwitz" && !S.homeBugs && supperNow()) return homeEvening();   // W2a: avondeten
     if (key === "table") return sheet(familyView);
+    if (IX.bid === "kollwitz" && homeFrei(key)) return;   // Q5: West-radio, de tegel, de koffer
     const hi = IX.bid === "kollwitz" && homeInfo(key); if (hi) return info({ s_pic: "The picture", s_oven: "Tiled stove", s_lamp: "Ceiling lamp", s_cot: "The cot", s_tv: "Television" }[key] || "At home", esc(hi));
     if (key === "s_radio") return radioTap();
     const FL = { s_oven: "The tiled stove is still warm. Every morning someone has to carry coal up from the cellar. Today it was Jens.", s_sofa: "The sofa where you sleep when you come home after two.", s_pic: "The Baltic at Ahlbeck. Your honeymoon, 1962.", s_phone: "Your own telephone line: a privilege. Most people in the building queue at the phone box.", s_socket: "A socket. Just a socket.", s_lamp: "A ceiling lamp from the Kaufhalle. Katrin hates it.", s_jens: `Jens's room. A poster of a band you don't know, a model of a Soviet MiG, a Bravo magazine under the mattress that somebody brought from the West. You leave it there.` };
@@ -219,6 +221,7 @@ function strongboxView(el) {
   el.innerHTML = `<div class="kicker">Strongbox · key on your keyring</div><h2>Strongbox</h2>
     <div class="kicker">Contents</div><ul class="traits">${Object.entries(INV).map(([k, [n, d]]) => `<li><b>${S.inv[k] || 0}×</b> ${esc(n)} <span class="muted small">· ${esc(d)}</span></li>`).join("")}</ul>
     <p class="muted small">Westgeld and coffee pay informers at a Treff (Konspirative Wohnung „Linde“, Lychener Straße 40), or buy a story on the street. New operative funds every January.</p>
+    ${asservHTML()}
     <div class="kicker">Requisition · Abteilung 26 <small class="muted">· once a month, costs Favour</small></div>
     <div class="acts one">${REQ.map(q => { const ok = !S.used.req && q.ok(); return `<button class="act" data-rq="${q.k}" ${ok ? "" : "disabled"}><b>${esc(INV[q.k][0])} <em>Favour −${q.g}</em></b><span>${S.used.req ? "Already requisitioned this month." : esc(q.why())}</span></button>`; }).join("")}</div>
     <div class="kicker">What they may have on you</div><p class="who">Suspicion ${S.dossier}. ${S.dossier >= 60 ? "Personnel are asking questions." : S.dossier >= 35 ? "Somebody is keeping notes." : "Nothing you need to worry about. Yet."}${S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length ? " Something is wrong at home." : ""}</p>
@@ -226,6 +229,7 @@ function strongboxView(el) {
     <div class="kicker">Decorations <small class="muted">· ${ms.length} of ${Object.keys(MEDALS).length}, over all games</small></div>
     <div class="medals">${Object.entries(MEDALS).map(([k, m]) => `<div class="md${ms.includes(k) ? "" : " off"}"><i style="background:${m.col}"></i><b>${ms.includes(k) ? esc(m.t) : "???"}</b><small>${esc(m.d)}</small></div>`).join("")}</div>
     <p class="muted small">Game no. ${S.seed % 100000}${S.mods.length ? " · " + S.mods.map(m => MODS[m].t).join(", ") : ""}</p>`;
+  bindAsserv(el, () => strongboxView(el));
   el.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { const q = REQ.find(x => x.k === b.dataset.rq); if (S.used.req || !q.ok()) return; S.used.req = 1; invAdd(q.k); sfx.drawer(); after(`<h1>Requisitioned</h1><div class="result">A form in triplicate, a signature, a cardboard box. ${esc(INV[q.k][0])}: ${esc(INV[q.k][1])}.</div>`, { g: -q.g }); });
 }
 const REQ = [
