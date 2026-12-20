@@ -311,6 +311,10 @@ export function buildInterior(kind, data = {}, M = {}) {
       S.add(box(0.5, 1.85, 0.9, mat(0x4a3220), -1.98, 0.925, -0.45)); S.add(box(0.02, 1.7, 0.02, mat(0x2a1d12), -1.72, 0.95, -0.45));
       const cs = box(0.36, 0.2, 0.62, mat(era === "m61" || era === "k62" ? 0x8a6a42 : 0x5a2f22), -1.98, 1.96, -0.45); S.add(cs); spot(cs, "s_case", "Suitcase", new THREE.Vector3(-1.9, 2.3, -0.45));
     }
+    if (era && !data.search) {   // spoor D · W6b: de opgevouwen krant op de bank
+      const np = new THREE.Group(); np.add(box(0.34, 0.012, 0.24, mat(0xe2dccb), 0, 0, 0)); np.add(box(0.3, 0.013, 0.03, mat(0x3a3a3a), 0, 0.001, -0.08)); np.add(box(0.22, 0.013, 0.012, mat(0x8a8478), 0.02, 0.001, 0.0));
+      np.position.set(0.35, 0.43, -1.5); np.rotation.y = 0.35; S.add(np); spot(np, "s_paper", "Newspaper", new THREE.Vector3(0.35, 0.9, -1.5));
+    }
     spot(table, "table", data.search ? "Kitchen table" : era ? ({ m61: "Your mother", k62: "Katrin", k76: "Katrin & the baby", k83: "Katrin & Jens", k92: "Katrin & Jens" })[era] : "Kitchen table", new THREE.Vector3(-0.3, 1.25, 0.1));
     [[-0.95, 0.1], [0.35, 0.1]].forEach(([x, z]) => { const ch = new THREE.Group(); ch.add(box(0.4, 0.04, 0.4, mat(0x5a3d24), 0, 0.45, 0)); ch.add(box(0.4, 0.5, 0.04, mat(0x5a3d24), 0, 0.72, x < 0 ? -0.18 : 0.18)); ch.position.set(x, 0, z); ch.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; S.add(ch); });
     // radio op de kast, schilderij, telefoon, stopcontact, lamp

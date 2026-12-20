@@ -18,6 +18,7 @@ import { netBadge, netView } from "./net.js";
 import { homeEra, homeEvening, homeInfo, supperNow, tableFor } from "./home.js";
 import { asservHTML, bindAsserv, homeFrei } from "./frei.js";
 import { mediaHome } from "./media.js";
+import { readPaper } from "./paper.js";
 import { counterGift, kaufQueue, kaufQueueOk } from "./short.js";
 import { tapeDesk, tapeDue } from "./opstape.js";
 import { famL } from "./clock.js";
@@ -80,6 +81,7 @@ function onInterior(key) {
     if (S.homeBugs && key.startsWith("s_")) return flatSearch(key);
     if (key === "table" && IX.bid === "kollwitz" && !S.homeBugs && supperNow()) return homeEvening();   // W2a: avondeten
     if (key === "table") return sheet(familyView);
+    if (IX.bid === "kollwitz" && key === "s_paper" && readPaper("home")) return;   // spoor D · W6b: de krant thuis
     if (IX.bid === "kollwitz" && mediaHome(key)) return;   // spoor D · W6a: tv en radio thuis
     if (IX.bid === "kollwitz" && homeFrei(key)) return;   // Q5: West-radio, de tegel, de koffer
     const hi = IX.bid === "kollwitz" && homeInfo(key); if (hi) return info({ s_pic: "The picture", s_oven: "Tiled stove", s_lamp: "Ceiling lamp", s_cot: "The cot", s_tv: "Television" }[key] || "At home", esc(hi));
@@ -255,6 +257,7 @@ function radioTap() {
   flash(`<h1>Radio</h1><div class="result">${line}</div><p class="note">Tap the radio again to switch it off.</p>`);
 }
 function newspaperTap() {
+  if (readPaper("office")) return;   // spoor D · W6b: de krant (paper.js); hieronder de oude terugval
   const T = turn(), hol = HOL_T[T.key] || HOLIDAYS[monthOf(T)]; sfx.paper();
   modal(`<div class="kicker">${esc(T.label)} · on your desk</div><h1>Today's news</h1>${newsHTML(T) || "<p class='muted'>Plan figures, harvest figures, a delegation from Mozambique. Nothing you didn't know.</p>"}${hol ? `<div class="holi"><b>Calendar</b> ${esc(hol)}</div>` : ""}
     <p class="note">Neues Deutschland was the Party paper. What it left out was often more telling than what it printed. Everybody checked with West German TV in the evening.</p>

@@ -8,6 +8,7 @@ import { fillW } from "./rules.js";
 import { ENDINGS, P, S, addEnding, clearSave, endings, esc, medal, obj, rank, sk, turn } from "./state.js";
 import { KID, kidOf } from "./quest.js";
 import { freiLines } from "./frei.js";
+import { paperLines } from "./paper.js";
 import { b26HTML, bindB26 } from "./b26.js";
 
 // B4: wat er tussen november 1989 en januari 1992 gebeurde (tussenstuk naar de epiloog). Eerder stond dit op het eindscherm.
@@ -118,7 +119,8 @@ function finish(cause) {
   if (S.tunnel && S.tunnel.dead) lines.unshift([S.tunnel.dead, `Died at number 9, September 1962. Your report of that night is in a grey folder: ${{ true: "the truth", edited: "the useful version", false: "what Berlin wanted" }[S.tunnel.report62] || "never written"}.`]);
   if (S.ch >= 3) lines.splice(Math.min(lines.length, 2), 0, ...akte3Lines(S));
   if (epi) lines.unshift(...epiLines(S));
-  freiLines().forEach(x => lines.push(["Off the record", x]));   // Q5   // Q3: de grijze map, Hoa, de vrijwilligers
+  freiLines().forEach(x => lines.push(["Off the record", x]));
+  paperLines().forEach(x => lines.push(["Page six", x]));   // W6b   // Q5   // Q3: de grijze map, Hoa, de vrijwilligers
   const mr = S.ch >= 2 ? revealLine(S, P) : null; if (mr) { lines.unshift(mr); const m = mole(S); if (m) seen.add(m.id); }
   Object.entries(S.fates).forEach(([pid, txt]) => { const p = P(pid); if (p && !seen.has(pid)) { lines.push([p.name, txt]); seen.add(pid); } });
   S.wrongs.forEach(w => { const p = P(w.innocent); if (p && !seen.has(p.id)) { lines.push([p.name, `Was named in ${w.month} for something ${P(w.culprit).name} had done. ${p.status === "gevangen" ? "Spent months in prison for nothing." : "For years did not understand why everything went wrong."}`]); seen.add(p.id); } });
