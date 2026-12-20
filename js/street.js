@@ -60,7 +60,8 @@ export function dressStreets(D, K, G) {
     const x = (i + 0.5) * CELL + SD + 0.35, z = j * CELL;
     if ((i * 3 + j) % 2 === 0) { put(orange, new THREE.CylinderGeometry(0.11, 0.09, 0.3, 8), x, 0.95, z + 0.13); put(grey, new THREE.BoxGeometry(0.03, 0.05, 0.12), x, 1.05, z + 0.06); }
   }
-  VX.forEach((x, i) => HZ.forEach((z, j) => { if ((i + j) % 3) return; [[-SD - 0.12, -SD - 1.4], [SD + 0.12, -SD - 1.4], [-SD - 0.12, SD + 1.4], [SD + 0.12, SD + 1.4]].forEach(([dx, dz]) => { put(white, new THREE.CylinderGeometry(0.035, 0.04, 0.5, 6), x + dx, 0.25, z + dz); put(mat(0xc42a1f), new THREE.CylinderGeometry(0.037, 0.037, 0.06, 6), x + dx, 0.4, z + dz); }); }));
+  const redBand = mat(0xc42a1f);   // G6: één materiaal (was per paaltje een nieuw: 80 draw calls)
+  VX.forEach((x, i) => HZ.forEach((z, j) => { if ((i + j) % 3) return; [[-SD - 0.12, -SD - 1.4], [SD + 0.12, -SD - 1.4], [-SD - 0.12, SD + 1.4], [SD + 0.12, SD + 1.4]].forEach(([dx, dz]) => { put(white, new THREE.CylinderGeometry(0.035, 0.04, 0.5, 6), x + dx, 0.25, z + dz); put(redBand, new THREE.CylinderGeometry(0.037, 0.037, 0.06, 6), x + dx, 0.4, z + dz); }); }));
 
   // ---------- straatnaambordjes en verkeersborden op de kruisingen ----------
   const signMats = new Map();

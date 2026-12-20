@@ -11,6 +11,13 @@ function guess() {
 }
 export let LITE = guess();
 export const liteSource = () => { const v = stored(); return v === "1" ? "on" : v === "0" ? "off" : v === "auto" ? "auto" : LITE ? "guess" : "off"; };
+// G6 · Graphics: high / low / auto. auto = de gok bij het laden, en vanzelf naar low als de wijk te traag loopt.
+export const gfxMode = () => { const v = stored(); return v === "1" ? "low" : v === "0" ? "high" : "auto"; };
+export function cycleGfx() {
+  const next = { auto: "high", high: "low", low: "auto" }[gfxMode()];
+  if (next === "auto") { try { localStorage.removeItem(K); } catch (e) { } const was = LITE; LITE = guess(); if (was !== LITE) subs.forEach(f => { try { f(LITE); } catch (e) { } }); return next; }
+  setLite(next === "low"); return next;
+}
 const subs = [];
 export function onLite(fn) { subs.push(fn); }
 export function setLite(on, how) {

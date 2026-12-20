@@ -53,7 +53,7 @@ export function buildWest(D, K, SUR, P) {
     const m = basic(0xffffff, { map: neonTex(text, col) });
     const s = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); s.position.set(x, y, z); s.rotation.y = rotY;
     const back = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, h + 0.1, 0.08), mat(0x1c1c20)); back.position.set(0, 0, -0.06); s.add(back);
-    root.add(noCol(s)); if (flicker) signs.push({ m, t: 0 }); return s;
+    root.add(noCol(s)); if (flicker) { m.userData.live = true; signs.push({ m, t: 0 }); } return s;
   }
   // bord op een dak, met twee poten, naar het Oosten gericht
   function roofSign(f, text, col, flicker) {
@@ -70,7 +70,7 @@ export function buildWest(D, K, SUR, P) {
     p.position.set(x, y, z); p.rotation.y = rotY; noCol(p); root.add(p);
     const ph = R();
     if (p.userData.A) p.userData.A.play(kind, 0, 0.9 + ph * 0.25, ph);
-    people.push({ p, kind, y0: y, ph: ph * 6.28, swap: 3 + R() * 6 });
+    p.userData.live = true; people.push({ p, kind, y0: y, ph: ph * 6.28, swap: 3 + R() * 6 });
     return p;
   }
 
@@ -94,7 +94,7 @@ export function buildWest(D, K, SUR, P) {
     const dj = new THREE.Group(); dj.position.set(x0, y, z0 + hw - 0.5);
     dj.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.85, 0.55), mat(0x26262a))); dj.children[0].position.y = 0.43;
     [-0.95, 0.95].forEach(sx => { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 0.45), mat(0x18181a)); sp.position.set(sx, 0.5, 0); dj.add(sp); const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 10), mat(0x4a4a4a)); cone.rotation.x = Math.PI / 2; cone.position.set(sx, 0.62, -0.24); dj.add(cone); });
-    const leds = []; for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.02), basic(BULB_COLS[i % 4])); l.position.set(-0.5 + i * 0.2, 0.7, -0.29); dj.add(l); leds.push(l); }
+    const leds = []; for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.02), basic(BULB_COLS[i % 4])); l.position.set(-0.5 + i * 0.2, 0.7, -0.29); dj.add(l); leds.push(l); } dj.userData.live = true;   // G6: niet samenvoegen
     dj.rotation.y = Math.PI; root.add(noCol(dj));
     guest(x0, y, z0 + hw - 1.1, Math.PI, "dance", 0); // dj
     spinners.push((dt, t) => { const b = Math.floor(t * 4.1); leds.forEach((l, i) => { l.visible = ((b + i * 3) % 5) < 3; }); });
@@ -115,7 +115,7 @@ export function buildWest(D, K, SUR, P) {
     const gravel = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 10.6), mat(0x9a8a6a)); gravel.rotation.x = -Math.PI / 2; gravel.position.set(fair.x, 0.03, fair.z); root.add(noCol(gravel));
     // reuzenrad: rad in het XY-vlak, zodat je het vanuit het Oosten als cirkel ziet
     const WR = 6.2, WY = 7.6, wx = fair.x + 0.8, wz = fair.z + 2.6;
-    const wheel = new THREE.Group(); wheel.position.set(wx, WY, wz); root.add(noCol(wheel));
+    const wheel = new THREE.Group(); wheel.userData.live = true; wheel.position.set(wx, WY, wz); root.add(noCol(wheel));
     const steel = mat(0xf2efe6);
     [-0.55, 0.55].forEach(dz => { const rim = new THREE.Mesh(new THREE.TorusGeometry(WR, 0.08, 4, 36), steel); rim.position.z = dz; wheel.add(rim);
       for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; const sp = new THREE.Mesh(new THREE.BoxGeometry(0.06, WR, 0.06), steel); sp.position.set(Math.cos(a) * WR / 2, Math.sin(a) * WR / 2, dz); sp.rotation.z = a - Math.PI / 2; wheel.add(sp); } });
@@ -139,7 +139,7 @@ export function buildWest(D, K, SUR, P) {
 
     // draaimolen: gestreept dak, paardjes die op en neer gaan
     const cx = fair.x - 2.6, cz = fair.z - 2.4;
-    const car = new THREE.Group(); car.position.set(cx, 0, cz); root.add(noCol(car));
+    const car = new THREE.Group(); car.userData.live = true; car.position.set(cx, 0, cz); root.add(noCol(car));
     const stripe = canvasTex(128, 32, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#f4efe2" : "#d0262c"; g.fillRect(i * w / 16, 0, w / 16 + 1, h); } g.fillStyle = "#e3b52a"; g.fillRect(0, h - 5, w, 5); });
     const base = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.4, 0.35, 16), mat(0x6a3a7a)); base.position.y = 0.18; car.add(base);
     const spin = new THREE.Group(); car.add(spin);
@@ -221,7 +221,7 @@ export function buildWest(D, K, SUR, P) {
   for (let i = 0; i < 10 && P.car; i++) {
     const c = P.car(); if (!c) break; c.scale.setScalar(0.5); c.traverse(o => { if (o.isMesh && o.material.userData && o.material.userData.paint) o.material.color.setHex(carCols[i % carCols.length]); });
     const row = 6 + (i % 5), dir = i % 2 ? 1 : -1, zc = (SUR.westZ0 || F0Z()) + (row - 6) * CS + CS / 2 + dir * 0.75;
-    c.position.set(-45 + ((i * 23) % 90), 0, zc); c.rotation.y = dir > 0 ? 0 : Math.PI; root.add(noCol(c)); cars.push({ c, dir, speed: 3 + (i % 3) });
+    c.position.set(-45 + ((i * 23) % 90), 0, zc); c.rotation.y = dir > 0 ? 0 : Math.PI; c.userData.live = true; root.add(noCol(c)); cars.push({ c, dir, speed: 3 + (i % 3) });
   }
   function F0Z() { return SUR.front.length ? SUR.front[0].z : SUR.Z.wall + 12; }
   const fw = [];

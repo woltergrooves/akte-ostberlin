@@ -18,6 +18,7 @@ import { buildWest } from "./west.js";
 import { dressStreets, wasteLot } from "./street.js";
 import { createWalkInput } from "./walk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeStatic, mergeDeep } from "./merge.js";
 import { createPlates, parkCars, tramSign } from "./vehicles.js";
 import { dress } from "./wardrobe.js";
 import { setHead, setNear, holderOf, anonFace, dressAs, paint, pioneer, castPaint, setFigEra, headOf } from "./figs.js";   // G4
@@ -132,7 +133,9 @@ export function createWorld(container, H, M = {}) {
   });
   postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
   let grainF = 0;
-  function draw(scene, cam) { postMat.uniforms.seed.value = (grainF = (grainF + 1) % 97) * 3.17; renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
+  globalThis.aktePerf = () => ({ ...lastInfo, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures });   // G6: in de console
+  renderer.info.autoReset = false; let lastInfo = { calls: 0, triangles: 0 };   // G6: tellen per beeld (scène, zonder de nabewerking)
+  function draw(scene, cam) { postMat.uniforms.seed.value = (grainF = (grainF + 1) % 97) * 3.17; renderer.info.reset(); renderer.setRenderTarget(rt); renderer.render(scene, cam); lastInfo = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
   container.appendChild(renderer.domElement);
   const labelsEl = document.getElementById("labels");
 
@@ -951,6 +954,8 @@ export function createWorld(container, H, M = {}) {
   let fi = 0;
   // G5: steigers. De Husemannstraße (tussen Sredzki- en Wörther Straße: het blok bij x −4, z 0) 1984–86 in de steigers,
   // in 1992 de eerste particuliere sanering op twee andere blokken.
+  const smallCasters = [];   // G6: zie schaduw-LOD
+  const fillG = [];   // G6: vulblokken, na de botsing samengevoegd
   const SCAF = { hus: [], y92: [] }, HUS = "-4,0", Y92 = new Set(["-1,0", "0,-1"]);
   for (let bx = -5; bx <= 5; bx++) for (let bz = -2; bz <= 2; bz++) {
     if (used.has(bx + "," + bz)) continue;
@@ -970,7 +975,7 @@ export function createWorld(container, H, M = {}) {
     g.rotation.y = (bz % 2 ? 0 : Math.PI);
     g.scale.set(0.86, 1, 0.86);
     g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-    D.add(g); fi++;
+    D.add(g); fillG.push(g); fi++;
   }
   flushDetails();
   // G5: schotelantennes (1992) aan de ramen van de Altbauten en in de loggia's van de Plattenbauten
@@ -1026,12 +1031,13 @@ export function createWorld(container, H, M = {}) {
   const poleMat = mat(0x3f4a44), lampHead = lam({ color: 0xfff0c0, emissive: 0x6a5a30 });
   const coronaPos = [], coronas = [];
   const coronaMat = new THREE.SpriteMaterial({ map: canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,240,200,1)"); gr.addColorStop(0.18, "rgba(255,214,140,.55)"); gr.addColorStop(0.5, "rgba(255,190,110,.12)"); gr.addColorStop(1, "rgba(255,180,100,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(255,240,210,.25)"; g.fillRect(0, 31, w, 2); }), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.3, fog: false });
+  const lampsG = new THREE.Group(); D.add(lampsG);   // G6: alle lantaarns in één groep, na de botsing samengevoegd
   for (let i = -5; i <= 4; i++) for (let j = -2; j <= 2; j++) {
     if ((i + j) % 2) continue;
     const x = (i + 0.5) * CELL + SIDE + 0.35, z = j * CELL;
     const l = new THREE.Group(); l.add(cyl(0.05, 0.07, 3.6, poleMat, 0, 1.8, 0, 6));
     const arm = box(0.06, 0.06, 1.0, poleMat, 0, 3.75, -0.42); arm.rotation.x = 0.35; l.add(arm);
-    l.add(box(0.22, 0.12, 0.35, lampHead, 0, 3.85, -0.85)); l.position.set(x, 0, z); l.rotation.y = Math.PI / 2; D.add(l);
+    l.add(box(0.22, 0.12, 0.35, lampHead, 0, 3.85, -0.85)); l.position.set(x, 0, z); l.rotation.y = Math.PI / 2; lampsG.add(l);
     l.updateMatrixWorld(true); coronaPos.push(new THREE.Vector3(0, 3.76, -0.85).applyMatrix4(l.matrixWorld));
   }
   coronaPos.forEach(p => { const sp = new THREE.Sprite(coronaMat); sp.position.copy(p); sp.scale.setScalar(1.3); sp.renderOrder = 5; D.add(sp); coronas.push(sp); });
@@ -1058,7 +1064,7 @@ export function createWorld(container, H, M = {}) {
   const TRAM_Z = -1.5 * CELL;
   winterMats.push(strip(200, 0.06, mat(0x2a2a2a), 0, TRAM_Z - 0.32, true, 0.03)); winterMats.push(strip(200, 0.06, mat(0x2a2a2a), 0, TRAM_Z + 0.32, true, 0.03));
   const WIRE_Y = 2.36; // rijdraad op de hoogte van de stroomafnemer
-  for (let x = -10 * CELL; x <= 9 * CELL; x += CELL) { D.add(cyl(0.05, 0.05, WIRE_Y + 0.25, poleMat, x + CELL / 2 + 0.9, (WIRE_Y + 0.25) / 2, TRAM_Z + SIDE + 0.3, 6)); D.add(box(0.05, 0.05, SIDE + 0.4, poleMat, x + CELL / 2 + 0.9, WIRE_Y + 0.15, TRAM_Z + (SIDE + 0.3) / 2)); }
+  for (let x = -10 * CELL; x <= 9 * CELL; x += CELL) { lampsG.add(cyl(0.05, 0.05, WIRE_Y + 0.25, poleMat, x + CELL / 2 + 0.9, (WIRE_Y + 0.25) / 2, TRAM_Z + SIDE + 0.3, 6)); lampsG.add(box(0.05, 0.05, SIDE + 0.4, poleMat, x + CELL / 2 + 0.9, WIRE_Y + 0.15, TRAM_Z + (SIDE + 0.3) / 2)); }
   D.add(box(200, 0.02, 0.02, mat(0x222222), 0, WIRE_Y, TRAM_Z));
   const tram = new THREE.Group();
   const tramTex = canvasTex(128, 32, (g, w, h) => { g.fillStyle = "#e8d8a0"; g.fillRect(0, 0, w, h); g.fillStyle = "#d26a1e"; g.fillRect(0, h * 0.62, w, h * 0.38); g.fillStyle = "#2b3238"; for (let x = 4; x < w - 6; x += 15) g.fillRect(x, 5, 11, 11); }, 1);
@@ -1093,6 +1099,19 @@ export function createWorld(container, H, M = {}) {
     const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), treeMat); core.position.y = 2.25; core.scale.set(1, 0.85, 1); core.userData.noCol = true; t.add(core); leaves.push(core);
     const c = new THREE.Mesh(cardGeo, cardMat); c.castShadow = true; c.userData.noCol = true; c.rotation.y = k; t.add(c);
     t.position.set(x, 0, z); t.scale.setScalar(0.85 + ((k * 37) % 10) / 25); t.userData.top = [core, c]; treeG.add(t); });
+  {   // G6: bomen als InstancedMesh (3 draw calls i.p.v. ±390). De groepen blijven als houder (positie, botsing via laag 31, verbergen);
+      // top[0]/top[1] en leaves zijn nu stand-ins met een `visible` die de instantie op schaal 0 zet.
+    const T = treeG.children, N = T.length, ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+    if (N) {
+      const t0 = T[0], [tr0, co0, ca0] = t0.children, ims = [tr0, co0, ca0].map(m => { const im = new THREE.InstancedMesh(m.geometry, m.material, N); im.castShadow = m.castShadow; im.receiveShadow = m.receiveShadow; im.userData.noCol = true; im.raycast = () => {}; return im; });
+      const mats = [[], [], []];
+      T.forEach((t, i) => { t.updateMatrix(); t.children.forEach((m, k) => { m.updateMatrix(); const M4 = new THREE.Matrix4().multiplyMatrices(t.matrix, m.matrix); mats[k][i] = M4; ims[k].setMatrixAt(i, M4); }); });
+      const prox = (k, i) => { let v = true; return { get visible() { return v; }, set visible(b) { b = !!b; if (b === v) return; v = b; ims[k].setMatrixAt(i, b ? mats[k][i] : ZERO); ims[k].instanceMatrix.needsUpdate = true; } }; };
+      leaves.length = 0;
+      T.forEach((t, i) => { const p1 = prox(1, i), p2 = prox(2, i); t.userData.top = [p1, p2]; leaves.push(p1); t.children.forEach(m => m.layers.set(31)); });   // laag 31: niet getekend, wel voor de botsing
+      ims.forEach(im => { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); D.add(im); });
+    }
+  }
   // boomspiegels (fase 5c): vierkant aarde met blad en een laag ijzeren hekje; samengevoegd
   {
     const soil = canvasTex(64, 64, (g, w, h) => { g.fillStyle = "#3a2f24"; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const v = 40 + Math.random() * 30; g.fillStyle = `rgb(${v + 10},${v},${v - 8})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } for (let i = 0; i < 14; i++) { g.fillStyle = ["#7a5a2a", "#8a6a2a", "#5a4a22", "#c8c0a8"][i % 4]; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 3, 2, Math.random() * 3, 0, 7); g.fill(); } g.strokeStyle = "#8a857a"; g.lineWidth = 4; g.strokeRect(0, 0, w, h); });
@@ -1241,10 +1260,17 @@ export function createWorld(container, H, M = {}) {
   // fabrieksrook
   const smokeD = []; const sMatD = lam({ color: 0xb7b2a6, transparent: true, opacity: 0.35, depthWrite: false });
   const chim = allChimneys;
-  for (let i = 0; i < chim.length * 6; i++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 0), sMatD.clone()); s.userData = { t: (i * 0.37) % 1, c: chim[i % chim.length], big: i % chim.length < 2 }; D.add(s); smokeD.push(s); }
+  // G6: rook als één InstancedMesh per soort (was ±140 losse meshes met elk een eigen materiaal); stand-ins houden de oude API
+  const puff = (o, ud) => ({ position: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1), material: { opacity: o }, visible: true, userData: ud });
+  const smokeIM = (geo, m, n) => { const im = new THREE.InstancedMesh(geo, m, Math.max(1, n)); im.userData.noCol = true; im.raycast = () => {}; im.frustumCulled = false; im.count = n; D.add(im); return im; };
+  const _sm = new THREE.Matrix4(), _sq = new THREE.Quaternion(), _sv = new THREE.Vector3();
+  function smokeFlush(im, list, base) { list.forEach((p, i) => { const f = p.visible ? Math.min(1, (p.material.opacity / base) * 3) : 0; _sv.copy(p.scale).multiplyScalar(f); _sm.compose(p.position, _sq, _sv); im.setMatrixAt(i, _sm); }); im.instanceMatrix.needsUpdate = true; }
+  for (let i = 0; i < chim.length * 6; i++) smokeD.push(puff(0.3, { t: (i * 0.37) % 1, c: chim[i % chim.length], big: i % chim.length < 2 }));
+  sMatD.opacity = 0.3; const smokeDIM = smokeIM(new THREE.IcosahedronGeometry(0.5, 0), sMatD, smokeD.length);
 
   const smokeW = []; const sMatW = lam({ color: 0x9a968c, transparent: true, opacity: 0.3, depthWrite: false });
-  for (let i = 0; i < winterChims.length * 3; i++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.35, 0), sMatW.clone()); s.userData = { t: (i * 0.31) % 1, c: winterChims[i % winterChims.length] }; s.visible = false; D.add(s); smokeW.push(s); }
+  for (let i = 0; i < winterChims.length * 3; i++) { const p = puff(0.28, { t: (i * 0.31) % 1, c: winterChims[i % winterChims.length] }); p.visible = false; smokeW.push(p); }
+  sMatW.opacity = 0.26; const smokeWIM = smokeIM(new THREE.IcosahedronGeometry(0.35, 0), sMatW, smokeW.length); smokeWIM.visible = false;
   // sneeuw
   const snowN = 1500; const snowGeo = new THREE.BufferGeometry(); const sp = new Float32Array(snowN * 3);
   for (let i = 0; i < snowN; i++) { sp[i * 3] = (Math.random() - 0.5) * 90; sp[i * 3 + 1] = Math.random() * 40; sp[i * 3 + 2] = (Math.random() - 0.5) * 90; }
@@ -1443,10 +1469,21 @@ export function createWorld(container, H, M = {}) {
     actBtn.classList.toggle("on", show); if (show && actBtn._t !== interact.label) { actBtn.textContent = interact.label; actBtn._t = interact.label; }
   }
   buildColliders();
+  {   // G6: gebouwen samenvoegen tot één mesh per materiaal per groep (na de botsing; vóór het straatmeubilair)
+    const skip = new Set([...flags, ...poleFlags]); doors.forEach(d => { d.leaves.forEach(l => skip.add(l)); });
+    Object.values(bGroups).forEach(g => { skip.add(g.userData.ring); skip.add(g.userData.bug); skip.add(g.userData.ims); mergeStatic(g, skip); });
+    mergeDeep(HBAHN.g, skip); mergeDeep(WEST.group, skip); mergeDeep(lampsG, skip); fillG.forEach(g => mergeStatic(g, skip));
+    // schaduw-LOD: van bovenaf werpen kleine dingen (< ±0,7 m) geen schaduw; te voet wel (syncShadowCam)
+    D.updateMatrixWorld(true); const _s = new THREE.Vector3();
+    D.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.castShadow || m.isSkinnedMesh) return; for (let o = m; o; o = o.parent) if (o === player || walkers.includes(o) || o.userData.live) return;
+      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); m.getWorldScale(_s); if (m.geometry.boundingSphere.radius * Math.max(_s.x, _s.y, _s.z) < 0.7) smallCasters.push(m); });
+    D.children.forEach(c => { if (c.userData.lamps) { c.userData.lamps.forEach(l => skip.add(l)); mergeStatic(c, skip); } else if (typeof c.userData.bld === "string" && /^[ls]:/.test(c.userData.bld)) mergeStatic(c, skip); });   // herkenningspunten en plekken
+  }
   // G3: straatmeubilair per jaar en seizoen (furniture.js); botsvakjes alleen als het ding er staat (c.on)
   const FURN = buildFurniture({ M, D, doors, bGroups, spare: PARK.spare, addBox });
   const visUp = o => { for (let x = o; x && x !== D; x = x.parent) if (!x.visible) return false; return true; };
-  function syncShadowCam(walk) { const r = walk ? 24 : 45; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sun.shadow.camera.updateProjectionMatrix(); if (!walk) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
+  // G6: schaduw-LOD (smallCasters) wisselt mee met lopen/van boven
+  function syncShadowCam(walk) { if (smallCasters._w !== !!walk) { smallCasters._w = !!walk; smallCasters.forEach(m => { m.castShadow = !!walk; }); } const r = walk ? 24 : 45; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sun.shadow.camera.updateProjectionMatrix(); if (!walk) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
 
   // ======================= LABELS =======================
   const labelMap = new Map();
@@ -1764,6 +1801,7 @@ export function createWorld(container, H, M = {}) {
       mixGroups.forEach(gr => { if (gr.visible) gr.children.forEach(p => p.userData.A && p.userData.A.update(dt)); });
       if (winter) smokeW.forEach(s => { const u = s.userData; u.t = (u.t + dt * 0.1) % 1; s.position.set(u.c.x + u.t * 3, u.c.y + u.t * 4.5, u.c.z - u.t * 1.2 + Math.sin(u.t * 9) * 0.3); s.scale.setScalar(0.5 + u.t * 2.4); s.material.opacity = 0.28 * (1 - u.t); });
       smokeD.forEach(s => { const u = s.userData; u.t = (u.t + dt * 0.08) % 1; const k = u.big ? 1 : 0.5; s.position.set(u.c.x + u.t * 6 * k, u.c.y + u.t * 7 * k, u.c.z - u.t * 2 * k + Math.sin(u.t * 10) * 0.4); s.scale.setScalar((0.6 + u.t * 3) * k); s.material.opacity = 0.3 * (1 - u.t); });
+      smokeFlush(smokeDIM, smokeD, 0.3); if (winter) smokeFlush(smokeWIM, smokeW, 0.28);   // G6
       BUILDINGS.forEach(b => { const g = bGroups[b.id]; if (g.userData.bug.visible) { g.userData.bug.rotation.y += dt * 2; g.userData.bug.scale.setScalar(1 + Math.sin(t * 5) * 0.15); } if (g.userData.ring.visible) g.userData.ring.material.opacity = 0.55 + Math.sin(t * 4) * 0.3; });
       if (TS.hold > 0) TS.hold -= dt; else if (!(walking && Math.abs(PL.z - TRAM_Z) < 1.3 && PL.x - tramX > 0 && PL.x - tramX < 4.8)) { const nx = tramX + dt * 2.2; if (TS.x != null && tramX < TS.x && nx >= TS.x) { tramX = TS.x; TS.hold = TS.wait; } else tramX = nx; } if (tramX > 92) tramX = -92; tram.position.x = tramX; flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 2 + i) * 0.25; });
       if (rain.visible) { const a = rainGeo.attributes.position.array; for (let i = 0; i < rainN; i++) { const k = i * 6, dy = rainV[i] * dt; a[k + 1] -= dy; a[k + 4] -= dy; if (a[k + 1] < 0) { a[k + 1] += 20; a[k + 4] += 20; } } rainGeo.attributes.position.needsUpdate = true; const c = walking ? PL : controls.target; rain.position.set(c.x, 0, c.z); const k = walking ? 1 : 2.6; rain.scale.set(k, walking ? 1 : 2, k); rain.material.opacity = walking ? 0.6 : 0.22; }
@@ -1905,7 +1943,7 @@ export function createWorld(container, H, M = {}) {
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));
       if (lGroups.thaelmann) { const open = !!planet; lGroups.thaelmann.userData.dome.visible = open; lGroups.thaelmann.userData.site.visible = !open; }
       { const k = curEra + JSON.stringify(gone || {}); if (k !== sealKey) { sealKey = k; winLit.seal(gone); } }
-      smokeW.forEach(s => s.visible = !!wtr);
+      smokeW.forEach(s => s.visible = !!wtr); smokeWIM.visible = !!wtr;
       BUILDINGS.forEach(b => {
         const g = bGroups[b.id]; g.userData.bug.visible = !!(bugs && bugs[b.id]);
         const n = (ims && ims[b.id]) || 0; const im = g.userData.ims;
@@ -1950,6 +1988,8 @@ export function createWorld(container, H, M = {}) {
     walking: () => walking && mode === "district",
     setWalking: b => setWalking(!!b),
     _pl: () => PL, _cam: () => ({ cam: dCam, ctl: controls }),
+    _scenes: () => ({ O, D }),   // G6: test
+    _info: () => ({ ...lastInfo, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, prog: (renderer.info.programs || []).length }),   // G6: budget per scène
     facStats: () => ({ st: FS.st, hus: FS.hus, tex: FAC.length, scafHus: SCAF.hus.some(x => x.visible), scaf92: SCAF.y92.filter(x => x.visible).length, dishes: DISH.reduce((n, m) => n + (m.visible ? m.count : 0), 0) }),   // G5: test
     _camAt(o) { camOv = o ? { d: 2.2, h: 1.45, ...o, obj: o.group ? groups[o.group].children[o.k || 0] : o.obj } : null; },   // G4: test (o = { i: wandelaar } of { group, k })
     // F5: klein haakje voor ops.js (geen splitsing van world.js)
