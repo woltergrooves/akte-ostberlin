@@ -501,3 +501,6 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
 5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: Q9 balans · C: G4 eigen figuren). **Spoor B (uitbreiding van het verhaal) staat stil tot Sam het vrijgeeft (besluit 20 dec)**: geen nieuwe momenten, Vorgänge of gesprekken; redactie op bestaande tekst mag.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
+
+## W6a · televisie en radio thuis (20 dec, spoor D, branch `D-W6a`)
+- Regels voor nieuwe code: **nieuw programma** = regel in `TV_EVE`/`RADIO` (`mediadata.js`) + een `case` in `body()` (`media.js`); **nieuwe zender** = regel in `TV_CH`/`RADIO_CH` (+ `WEST_CH`). West via `frei.westTune`. Test `tools/bot/media.mjs`.
