@@ -20,6 +20,7 @@ import { createWalkInput } from "./walk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createPlates, parkCars, tramSign } from "./vehicles.js";
 import { dress } from "./wardrobe.js";
+import { buildFurniture, drawPosters } from "./furniture.js";
 
 const SHORT = { kollwitz: "Kollwitz 12", lychener: "Lychener 40", greif: "Greifswalder", dimi: "Dimitroff", kerk: "Zionskirche", fabriek: "Bergmann-Borsig", school: "EOS school", kliniek: "Poliklinik", cafe: "Café Mosaik", konsum: "Kaufhalle", mfs: "MfS" };
 const CELL = 9.5;                         // celmaat: blok 4,4 + straat 5,1 (was 6,5: stegen)
@@ -133,7 +134,7 @@ export function createWorld(container, H, M = {}) {
   const labelsEl = document.getElementById("labels");
 
   let mode = "office";
-  let IN = null, interiorBadges = {}, kasOpen = false, curYear = 0, curEra = 0, curWall = null;   // binnenruimte, geldkistje, spandoekjaar
+  let IN = null, interiorBadges = {}, kasOpen = false, curYear = 0, curEra = 0, curWall = null; let furnKey = "";   // binnenruimte, geldkistje, spandoekjaar
   const clock = new THREE.Clock();
 
   // ======================= KANTOOR =======================
@@ -390,6 +391,25 @@ export function createWorld(container, H, M = {}) {
   const radio = radioModel(); radio.position.set(1.3, 1.3, -1.25); radio.rotation.y = -0.35; radio.scale.setScalar(1.15); O.add(radio);
   tappable(radio, "radio", "Radio", new THREE.Vector3(1.05, 1.48, -1.05), "sm");
   let radioOn = false;
+  // G3 · kantoor per tijdvak (historicus, BRONNEN.md → Spoor C · G3): kartotheekkast in Akte I van hout, daarna grijs staal;
+  // in de hoek een tweede, houten kast met klembord en blokken (Akte I–II) of een stalen kast (Akte III);
+  // erop een bandrecorder met spoelen (I–II, geen merk) of een kleine cassetterecorder (III, het MfS gebruikte aangepaste Geracords)
+  const woodCab = mat(0x6a4a2c);
+  const cabEra = era => cab.traverse(o => { if (!o.isMesh) return; if (!o.userData.m0) o.userData.m0 = o.material; const c = o.userData.m0.color; const grey = c && c.r < 0.5 && Math.abs(c.r - c.g) < 0.08 && Math.abs(c.g - c.b) < 0.08; o.material = era < 2 && grey ? woodCab : o.userData.m0; });
+  const g3 = new THREE.Group(); g3.position.set(-0.72, 0, -1.26); O.add(g3);
+  const g3dr = instance(M, "ph_vintage_wooden_drawer_01"); if (g3dr) { g3dr.scale.setScalar(0.55); g3.add(g3dr); }
+  const g3st = new THREE.Group(); const stM = mat(0x6d786b); g3st.add(box(0.95, 0.6, 0.48, mat(0x5f6a5e), 0, 0.3, 0)); for (let i = 0; i < 2; i++) { g3st.add(box(0.44, 0.28, 0.02, stM, -0.24, 0.16 + i * 0.28, 0.25)); g3st.add(box(0.44, 0.26, 0.02, stM, 0.24, 0.16 + i * 0.28, 0.25)); } g3.add(g3st);
+  const TOPY = 0.6;
+  const g3clip = instance(M, "ph_clipboard"); if (g3clip) { g3clip.position.set(0.3, TOPY, 0.05); g3clip.rotation.y = -0.3; g3.add(g3clip); }
+  const g3pad = instance(M, "ph_office_notepads"); if (g3pad) { g3pad.scale.setScalar(0.22); g3pad.position.set(0.0, TOPY, 0.12); g3.add(g3pad); }
+  const reel = new THREE.Group(); reel.add(box(0.42, 0.13, 0.3, mat(0x4a4e48), 0, 0.065, 0)); reel.add(box(0.4, 0.01, 0.28, mat(0x2a2a28), 0, 0.135, 0));
+  [-0.1, 0.1].forEach(x => { reel.add(cyl(0.075, 0.075, 0.012, mat(0x8a7a5a), x, 0.15, -0.02, 14)); reel.add(cyl(0.02, 0.02, 0.016, mat(0x1a1a1a), x, 0.152, -0.02, 8)); });
+  for (let i = 0; i < 4; i++) reel.add(box(0.035, 0.02, 0.03, mat(0xd8d0bc), -0.09 + i * 0.06, 0.14, 0.12));
+  reel.position.set(-0.3, TOPY, -0.02); g3.add(reel);
+  const cass = new THREE.Group(); cass.add(box(0.3, 0.08, 0.18, mat(0x7a7a74), 0, 0.04, 0)); cass.add(box(0.12, 0.05, 0.005, mat(0x1e2228), -0.06, 0.05, 0.092)); for (let i = 0; i < 5; i++) cass.add(box(0.025, 0.012, 0.03, mat(0x2a2a2a), 0.03 + i * 0.03, 0.085, 0.04));
+  cass.position.set(-0.3, TOPY, 0); g3.add(cass);
+  const officeEra = era => { cabEra(era); if (g3dr) g3dr.visible = era < 3; g3st.visible = era >= 3 || !g3dr; reel.visible = era < 3; cass.visible = era >= 3; };
+  officeEra(1);
   // handboek op het bureau
   const book = new THREE.Group(); book.add(box(0.17, 0.035, 0.24, mat(0x7a1b16), 0, DESK_Y + 0.018, 0)); book.add(box(0.16, 0.03, 0.005, mat(0xe6dcc0), 0.004, DESK_Y + 0.018, 0.12));
   book.position.set(-0.8, 0, 0.55); book.rotation.y = 0.3; O.add(book);
@@ -1018,6 +1038,7 @@ export function createWorld(container, H, M = {}) {
   coronaPos.forEach(p => { const sp = new THREE.Sprite(coronaMat); sp.position.copy(p); sp.scale.setScalar(1.3); sp.renderOrder = 5; D.add(sp); coronas.push(sp); });
   const posterTex = canvasTex(128, 64, (g, w, h) => { const cols = ["#c42a1f", "#e6dcc0", "#2a4a7a", "#d8b23e", "#4a6a3a"]; for (let i = 0; i < 8; i++) { g.fillStyle = cols[i % 5]; g.fillRect(i * 16, 0, 16, h); g.fillStyle = "#1d1d1d"; g.fillRect(i * 16 + 3, 10, 10, 3); g.fillRect(i * 16 + 3, 40, 8, 2); } });
   posterTex.wrapS = THREE.RepeatWrapping;
+  const setPosters = era => { drawPosters(posterTex.userData.ctx, 128, 64, era); posterTex.needsUpdate = true; };   // G3: affiches per tijdvak
   const SPECIAL = [];
   // R3: vrijetijdsplekken (Konnopke, Colosseum, Kegelbahn, Eisdiele, BFC, planetarium)
   SPECIAL.push({ id: "c:ubahn", get label() { return "U " + HBAHN.name; }, anchor: new THREE.Vector3(HBAHN.x, 8.1, HBAHN.stationZ) }); HBAHN.name = "Dimitroffstraße";   // X4a
@@ -1025,7 +1046,8 @@ export function createWorld(container, H, M = {}) {
   LANDMARKS.forEach(l => SPECIAL.push({ id: "l:" + l.id, get label() { return l.name; }, anchor: lGroups[l.id].position.clone().add(new THREE.Vector3(0, l.kind === "stadium" ? 9 : l.kind === "tower" ? 12.5 : 4, 0)) }));
   [[-1, 0.5], [2, -0.5], [-3, 1.5], [0, -1.5], [3, 1.5]].forEach(([i, j], k) => { const c = new THREE.Group(); c.add(cyl(0.38, 0.38, 2.2, lam({ map: posterTex }), 0, 1.1, 0, 10)); c.add(cyl(0.46, 0.42, 0.25, mat(0x2f4a3a), 0, 2.3, 0, 10)); c.position.set((i + 0.5) * CELL - SIDE - 0.65, 0, j * CELL + 1.3); D.add(c);
     if (k === 0) { c.scale.setScalar(1.25); c.traverse(m => m.userData.bld = "litfass"); dTappables.push(c); SPECIAL.push({ id: "litfass", label: "Litfaßsäule", anchor: c.position.clone().add(new THREE.Vector3(0, 3.4, 0)) }); } });
-  const booth = new THREE.Group(); booth.add(box(0.7, 2, 0.7, mat(0xd9cfa9), 0, 1, 0)); booth.add(box(0.74, 0.25, 0.74, mat(0xd8a92e), 0, 2.1, 0)); booth.add(box(0.5, 1.2, 0.02, lam({ color: 0x2a3238 }), 0, 1.15, 0.36, false)); booth.position.set(0.5 * CELL + SIDE + 0.7, 0, 0.3 * CELL); booth.scale.setScalar(1.2); D.add(booth);
+  const booth = new THREE.Group(); booth.add(box(0.7, 2, 0.7, mat(0xdcb22a), 0, 1, 0)); booth.add(box(0.74, 0.25, 0.74, mat(0xc89a1e), 0, 2.1, 0));   // G3: DDR-telefooncel geel (historicus)
+  const tkom = box(0.2, 0.12, 0.01, mat(0xd2007a), 0.18, 1.75, 0.355, false); tkom.visible = false; booth.add(tkom);   // 1992: Telekom-sticker op dezelfde cel booth.add(box(0.5, 1.2, 0.02, lam({ color: 0x2a3238 }), 0, 1.15, 0.36, false)); booth.position.set(0.5 * CELL + SIDE + 0.7, 0, 0.3 * CELL); booth.scale.setScalar(1.2); D.add(booth);
   booth.traverse(m => m.userData.bld = "booth"); dTappables.push(booth); SPECIAL.push({ id: "booth", label: "Phone box", anchor: booth.position.clone().add(new THREE.Vector3(0, 3.2, 0)) });
   // Intershop-paviljoen (alleen tegen Westgeld)
   const ishop = new THREE.Group(); ishop.add(box(2.2, 1.6, 1.4, mat(0xe8e2d0), 0, 0.8, 0)); ishop.add(box(2.3, 0.1, 1.5, mat(0x3a3a3a), 0, 1.65, 0));
@@ -1133,7 +1155,7 @@ export function createWorld(container, H, M = {}) {
     // R4: in 1961 stonden er veel minder auto's (en nog geen Trabant 601): een dunne set met alleen Wartburg en Barkas
     const oldK = sp40.map((s2, k) => k).filter(k => k % 3 === 0 && !MIX[k % MIX.length].startsWith("trabant"));
     P.old = parkCars(oldK.map(k => sp40[k]), j => instance(M, MIX[oldK[j] % MIX.length]), PLATES, oldK.map(k => cols[k % cols.length]));
-    P.old.group.visible = false; D.add(P.group, P.old.group);
+    P.old.group.visible = false; D.add(P.group, P.old.group); P.spare = spots.slice(40);   // G3: vrije plekken voor auto's onder een zeil
     P.boxes.forEach((b, k) => { if (!oldK.includes(k)) b.eraMin = 2; });
     return P;
   })();
@@ -1296,6 +1318,7 @@ export function createWorld(container, H, M = {}) {
   function pushOut(x, z) {
     for (let it = 0; it < 2; it++) [...near(x, z, 1), ...dynBlocks, ...(PLACE && PLACE.boxes || [])].forEach(c => {
       if (c.eraMin && curEra && curEra < c.eraMin) return;   // R4: auto's die er in 1961 niet stonden
+      if (c.on && !c.on()) return;   // G3: meubilair dat er deze maand niet staat
       const cx = Math.max(c.x0, Math.min(c.x1, x)), cz = Math.max(c.z0, Math.min(c.z1, z)); const dx = x - cx, dz = z - cz; const d2 = dx * dx + dz * dz;
       if (d2 >= PR * PR) return;
       if (d2 > 1e-8) { const d = Math.sqrt(d2); x = cx + dx / d * PR; z = cz + dz / d * PR; }
@@ -1409,6 +1432,9 @@ export function createWorld(container, H, M = {}) {
     actBtn.classList.toggle("on", show); if (show && actBtn._t !== interact.label) { actBtn.textContent = interact.label; actBtn._t = interact.label; }
   }
   buildColliders();
+  // G3: straatmeubilair per jaar en seizoen (furniture.js); botsvakjes alleen als het ding er staat (c.on)
+  const FURN = buildFurniture({ M, D, doors, bGroups, spare: PARK.spare, addBox });
+  const visUp = o => { for (let x = o; x && x !== D; x = x.parent) if (!x.visible) return false; return true; };
   function syncShadowCam(walk) { const r = walk ? 24 : 45; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sun.shadow.camera.updateProjectionMatrix(); if (!walk) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
 
   // ======================= LABELS =======================
@@ -1822,7 +1848,8 @@ export function createWorld(container, H, M = {}) {
     setDrive(d) { if (PL.drive && PL.drive !== d) { player.visible = walking; } PL.drive = d || null; if (d) { if (d.mesh.parent !== D) D.add(d.mesh); PL.speed = 0; } },
     setPlace, place: () => PLACE ? PLACE.id : null, fade(v) { postMat.uniforms.fade.value = v; },
     setCast(list) { castPts = list || []; },
-    setBlocks(list) { dynBlocks = list || []; },   // W1b: [{ x0, x1, z0, z1 }]
+    setBlocks(list) { dynBlocks = list || []; },
+    furniture(k) { return k ? FURN.where(k) : FURN.count(); },   // G3: test   // W1b: [{ x0, x1, z0, z1 }]
     addTappables(list) { list.forEach(o => dTappables.push(o)); },
     walkerFig: i => walkers[i] && walkers[i].userData.fig,
     selectWalker(i, label) { walkSel = i == null ? null : { i, label }; labelMap.forEach((el, id) => { if (id.startsWith("w:")) { el.remove(); labelMap.delete(id); } }); },
@@ -1844,7 +1871,8 @@ export function createWorld(container, H, M = {}) {
     setDistrict({ era, key: turnKey, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
       if (year && year !== curYear) { curYear = year; setLook(year); drawBanners(SLOGANS[year]); HBAHN.name = year >= 1992 ? "Eberswalder Straße" : "Dimitroffstraße"; HBAHN.setName(HBAHN.name); }   // X4a: omgedoopt op 3 oktober 1991
       if (era && SUR.setEra && turnKey !== curWall) { curWall = turnKey; SUR.setEra(era, turnKey); }   // de Muur hoort bij de maand, niet alleen bij de Akte
-      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; if (!winOn) { win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; } walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
+      if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); phoneEra(era); officeEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; if (!winOn) { win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; } walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
+      { const fk = curEra + "|" + turnKey; if (fk !== furnKey) { furnKey = fk; setPosters(curEra); tkom.visible = curEra >= 4; FURN.set({ era: curEra, key: turnKey, vis: visUp }); } }   // G3
       poleFlags.forEach(f => { f.material = year >= 1990 ? flagBRD : flagMat; });
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;
       queue.forEach((p, i) => p.visible = i < (qn == null ? 7 : qn));

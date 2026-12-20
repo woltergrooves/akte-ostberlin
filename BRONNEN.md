@@ -410,3 +410,18 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - U8-perron Alexanderplatz spookstation 13-8-1961 tot 1-7-1990 (de U2 stopte er wel): https://en.wikipedia.org/wiki/Berlin_Alexanderplatz_station
 - Spelvrijheid: wie er leest (`reader()`), Jens' kleindochter, „for the grandchildren“. Bekend canonpunt (niet van Q7): Sabine Lenz (13 in 1977, dus geboren 1964) kan niet de dochter zijn van Achim Lenz († 1962); laten controleren in spoor B.
 
+## Spoor C · G3 straatmeubilair en voorwerpen (20 dec)
+| Feit | Gebruik | Bron |
+|---|---|---|
+| Simson Schwalbe KR 51 vanaf feb. 1964 (levering apr. 1964); KR 51/1 blauw of Tundragrau tot 1973, S olijfgroen; vanaf 1978 signaalrood en Saharabraun | geen Schwalbe in Akte I; kleuren per tijdvak | dewiki.de/Lexikon/Simson_Schwalbe |
+| DDR-telefooncellen waren geel | één gele cel in alle tijdvakken, 1992 met een magenta Telekom-sticker | berliner-kurier.de (telefonzellen-in-der-ddr…10025681); berlin.museum-digital.de object 96889 |
+| Deutsche Post-geel; „Stadtbriefkasten“ | gele brievenbus met posthoorn, geen modelwissel (kleur van de bus zelf **niet** bevestigd) | dewiki.de/Lexikon/Deutsche_Post_der_DDR |
+| Filmaffiches via Progress-Film-Verleih, geplakt door DEWAG | Litfaßsäule I–III: film, theater, circus, Messe (abstract, geen titels); 1992 West-reclame | dhm.de/archiv/magazine/plakate/film/film_ab.htm |
+| Eind jaren 80 had ±95% van de huishoudens een tv; cijfer 1961 **niet** gevonden | geen tv thuis in Akte I; zwart-wit RFT in houten kast in II en III; 1992 zwart West-toestel | bpb.de deutsche-fernsehgeschichte … 246233 |
+| Geracord GC 6020 (1980–82), draagbaar, plastic | cassetterecorder van Jens in III (eigen model, geen merk) | radiomuseum.org (geracord_gc6020) |
+| MfS paste Geracord-cassettedecks aan en gebruikte ORWO-cassettes | kantoor: spoelenrecorder zonder merk in I–II, cassetterecorder in III (welk apparaat een Kreisdienststelle had: **niet** bevestigd) | bundesarchiv.de podcast stasi-technik-baender-draehte-video-2000 |
+| Westauto's bereikbaar vanaf 1-7-1990 | aandeel in 1992 **niet** bevestigd; nog niet gebouwd | autobild.de artikel 1265013 |
+| Kolen voor de deur in het stookseizoen (okt–apr), ook nog in 1992 | **niet** met een bron bevestigd, plausibel (Ofenheizung in Prenzlauer Berg) | — |
+| Deutsche Staatsoper heropend 4-9-1955; naam in de DDR-tijd; Barenboim vanaf 1992; officieel „Staatsoper Unter den Linden“ pas later | vaste figuur Frau Kühnel (garderobe); bord 1992 alleen „STAATSOPER“ | staatsoper-berlin.de (history); en.wikipedia.org/wiki/Berlin_State_Opera |
+| Fooien in de DDR, vaak vooraf en liefst in westers geld | Frau Kühnel: fooien kleiner na 1961, in D-Mark in 1992 (garderobe zelf **niet** genoemd) | berliner-kurier.de (in-der-ddr-war-trinkgeld-bestechung) |
+- Spelvrijheid (**niet** bevestigd): West-Berliners bij de Staatsoper vóór 13-8-1961 („a few of the coats“), diplomaten in de jaren 80, Garderobenmarken, Frau Kühnel blijft in 1992.

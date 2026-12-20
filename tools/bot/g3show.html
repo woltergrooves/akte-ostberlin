@@ -1,0 +1,13 @@
+<!doctype html><html><head><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
+<body style="margin:0;background:#888"><script type="module">
+// G3: alle voorwerpen naast elkaar (test, niet in het spel). Kopie naar de site-map: sync.sh + cp; dan /g3show.html
+import * as THREE from "three"; import { loadModels, instance, PHM } from "./js/assets.js"; import { _parts } from "./js/furniture.js";
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(1200, 700); document.body.appendChild(r.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color(0xa8b0b8); S.add(new THREE.HemisphereLight(0xffffff, 0x555544, 1.6)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(3, 6, 5); S.add(d);
+S.add(new THREE.Mesh(new THREE.PlaneGeometry(40, 20).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x8a8478 })));
+const cam = new THREE.PerspectiveCamera(35, 1200 / 700, 0.1, 100); cam.position.set(0, 4.5, 14); cam.lookAt(0, 0.3, 0);
+const M = await loadModels(); const lv = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+const list = [...PHM.map(n => ["ph", n]), ["p", _parts.bike(0x2a3a5a)], ["p", _parts.schwalbe(0xb3261e)], ["p", _parts.schwalbe(0x6f8ea6)], ["p", _parts.coal()], ["p", _parts.letterbox()], ["p", _parts.bucket()]];
+list.forEach(([k, v], i) => { const o = k === "ph" ? instance(M, v) : new THREE.Mesh(v, lv); if (!o) return; if (v === "ph_covered_car") o.scale.setScalar(0.42); if (v === "ph_office_notepads") o.scale.setScalar(0.3); o.position.set(-6 + (i % 8) * 1.7, 0, i < 8 ? -1.2 : 1.2); S.add(o); });
+r.render(S, cam); window.done = 1;
+</script></body></html>

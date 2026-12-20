@@ -326,9 +326,26 @@ export function buildInterior(kind, data = {}, M = {}) {
       cot.add(box(0.8, 0.08, 0.42, mat(0xe8e0f0), 0, 0.52, 0)); cot.add(box(0.22, 0.12, 0.18, mat(0xf0d8c0), -0.25, 0.6, 0));
       cot.position.set(1.7, 0, -1.2); cot.rotation.y = Math.PI / 2; S.add(cot); spot(cot, "s_cot", "The cot", new THREE.Vector3(1.7, 1.2, -1.2));
     }
-    if (era === "k83" || era === "k92") {   // televisie
-      const tv = new THREE.Group(); tv.add(box(0.62, 0.5, 0.45, mat(era === "k92" ? 0x1a1a1a : 0x5a3a22), 0, 0.25, 0)); tv.add(plane(0.46, 0.34, lam({ color: 0x8a9aa0, emissive: 0x2a3a40 }), 0, 0.27, 0.23));
-      tv.add(box(0.5, 0.45, 0.4, mat(0x3a2a1a), 0, -0.22, 0)); tv.position.set(-1.75, 0.45, 1.1); tv.rotation.y = Math.PI / 2; S.add(tv); spot(tv, "s_tv", "Television", new THREE.Vector3(-1.75, 1.35, 1.1));
+    if (era === "k76" || era === "k83" || era === "k92") {   // televisie (G3, historicus: in 1961–62 bij jullie nog niet; 1976 en 1985 zwart-wit RFT in een houten kast op pootjes; 1992 een zwart West-toestel)
+      const tv = new THREE.Group(), k92 = era === "k92";
+      if (k92) { tv.add(box(0.6, 0.48, 0.46, mat(0x1a1a1a), 0, 0.24, 0)); tv.add(plane(0.5, 0.38, lam({ color: 0x7a8a96, emissive: 0x2a3440 }), 0, 0.26, 0.235)); tv.add(box(0.1, 0.03, 0.01, mat(0x3a3a3a), 0.2, 0.03, 0.235)); tv.add(box(0.7, 0.45, 0.42, mat(0x2a2a2a), 0, -0.22, 0)); }
+      else { const wood = mat(era === "k76" ? 0x6a4428 : 0x5a3a22); tv.add(box(0.66, 0.52, 0.44, wood, 0, 0.26, 0)); tv.add(plane(0.42, 0.34, lam({ color: 0x8e9692, emissive: 0x2c3230 }), -0.07, 0.28, 0.225)); tv.add(box(0.12, 0.36, 0.01, mat(0xc8bca0), 0.23, 0.28, 0.222)); [0.18, 0.08].forEach(y => tv.add(cyl(0.022, 0.022, 0.02, mat(0x1a1a1a), 0.23, y + 0.12, 0.232, 8)));
+        tv.children[tv.children.length - 1].rotation.x = Math.PI / 2; tv.children[tv.children.length - 2].rotation.x = Math.PI / 2;
+        [[-0.26, -0.16], [0.26, -0.16], [-0.26, 0.16], [0.26, 0.16]].forEach(([x, z]) => tv.add(box(0.035, 0.45, 0.035, mat(0x2a1d12), x, -0.22, z))); }
+      tv.position.set(-1.75, 0.45, 1.1); tv.rotation.y = Math.PI / 2; S.add(tv); spot(tv, "s_tv", "Television", new THREE.Vector3(-1.75, 1.35, 1.1));
+    }
+    if (era) {   // G3 · kleine dingen (Poly Haven + eigen): vensterbank met melkkan, gieter, kolenkasten bij de kachel; recorder van Jens
+      S.add(box(0.22, 0.04, 1.2, mat(0xc8c0a8), 2.17, 1.03, -1.2));
+      const jug = instance(M, "ph_jug_01"); if (jug) { jug.position.set(2.15, 1.05, -0.8); jug.rotation.y = -1.2; S.add(jug); }
+      const can = instance(M, "ph_watering_can_metal_01"); if (can) { can.position.set(2.05, 0, -0.55); can.rotation.y = 2.4; S.add(can); }
+      const kk = new THREE.Group(); kk.add(box(0.36, 0.34, 0.28, mat(0x3a3c38), 0, 0.17, 0)); kk.add(box(0.36, 0.03, 0.3, mat(0x4a4c48), 0, 0.35, 0)); for (let i = 0; i < 5; i++) kk.add(box(0.12, 0.05, 0.07, mat(0x161618), -0.1 + (i % 3) * 0.1, 0.39, -0.05 + Math.floor(i / 3) * 0.08));
+      kk.position.set(-1.35, 0, -1.75); S.add(kk);
+      if (era === "k83" || era === "k92") {   // historicus: Geracord GC 6020 (1980–82), draagbaar, plastic; 1992 een radiorecorder uit het Westen
+        const rec = new THREE.Group(), k92 = era === "k92";
+        if (k92) { rec.add(box(0.46, 0.2, 0.12, mat(0x1c1c1c), 0, 0.1, 0)); [-0.15, 0.15].forEach(x => rec.add(cyl(0.065, 0.065, 0.01, mat(0x3a3a3a), x, 0.1, 0.062, 12))); rec.children.slice(-2).forEach(c => c.rotation.x = Math.PI / 2); rec.add(box(0.1, 0.06, 0.01, mat(0x5a6a7a), 0, 0.12, 0.062)); rec.add(box(0.34, 0.02, 0.02, mat(0x9a9a9a), 0, 0.23, 0)); }
+        else { rec.add(box(0.3, 0.09, 0.19, mat(0x8a8478), 0, 0.045, 0)); rec.add(box(0.12, 0.055, 0.005, mat(0x1e2228), -0.07, 0.05, 0.097)); rec.add(box(0.1, 0.06, 0.004, mat(0x5a564e), 0.08, 0.05, 0.097)); for (let i = 0; i < 5; i++) rec.add(box(0.026, 0.014, 0.03, mat(0x2a2a2a), -0.08 + i * 0.035, 0.097, 0.05)); rec.add(box(0.22, 0.015, 0.015, mat(0x3a3a3a), 0, 0.12, -0.06)); }
+        rec.position.set(1.6, 0.9, 0.88); rec.rotation.y = -Math.PI / 2; S.add(rec);
+      }
     }
     const win = plane(1.0, 1.1, new THREE.MeshBasicMaterial({ color: data.winter ? 0x9aa4b0 : 0x8aa0b8 }), 2.26, 1.6, -1.2, -Math.PI / 2); S.add(win);
     if (era && !data.search && !data.alone) {   // W2a: wie er thuis is

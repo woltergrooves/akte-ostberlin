@@ -36,7 +36,7 @@ export function buildMitte(ctx, o) {
 
   // ---------- zuidkant: Staatsoper, de hoek Friedrichstraße ----------
   block(22, 14, 12, front(9, 3, "#c9b9a0"), 14, 24, front(4, 3, "#c9b9a0")); add(box(10, 3, 3, mat(0xd8cfba), 14, 15.5, 18.6));   // Staatsoper met fronton
-  sign("DEUTSCHE STAATSOPER", 10, 0.8, 14, 11.6, 17.9, Math.PI, null, "#3a3428", "bold 54px Georgia", 0); spot.oper = [14, 14.4];
+  sign(v === 5 ? "STAATSOPER" : "DEUTSCHE STAATSOPER", 10, 0.8, 14, 11.6, 17.9, Math.PI, null, "#3a3428", "bold 54px Georgia", 0); spot.oper = [14, 14.4];
   block(24, 17, 12, front(10, 5, grey, 0.35), -14, 24, front(4, 5, grey));
   if (v >= 2) { block(14, 7, 12, facade(7, 2, { wall: "#e6e2d6", frame: "#2a2a28", g0: "#b8c4c8", g1: "#56646a", gx: 0.08, gy: 0.18, lit: 0.6 }), -44, 24); sign("LINDENCORSO", 9, 1.1, -44, 7.8, 17.9, Math.PI, "#1f2a30", "#e9e2c8", "bold 70px Arial", 1); spot.corso = [-44, 14.4]; }
   else block(14, 15, 12, front(6, 4, "#8f8a7e", 0.15), -44, 24, front(4, 4, "#8f8a7e"));                     // ruïne/oud blok op de hoek (1961)

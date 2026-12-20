@@ -49,3 +49,9 @@ npm install
 node build-models.mjs   # eigen modellen
 node build-figures.mjs  # voetgangers
 ```
+
+## Poly Haven (CC0) · G3
+- **Bron:** [Poly Haven](https://polyhaven.com/models), licentie [CC0](https://polyhaven.com/license). Opgehaald en omgezet met `tools/build-ph.mjs` (1k-glTF → alleen de kleurtextuur, verkleind tot 64–128 px; vereenvoudigd; quantize + meshopt). Samen ±200 kB.
+- Modellen (`ph_<id>.glb`): `metal_trash_can`, `covered_car`, `old_tyre`, `wooden_crate_01`, `wooden_ladder`, `trashbag`, `vintage_wooden_drawer_01`, `office_notepads`, `clipboard`, `jug_01`, `watering_can_metal_01`.
+- Bewust niet gebruikt (Engelse of Westerse tekst, of niet van die tijd): straatlantaarns, putdeksel „WATER“, verdeelkasten, cassettespeler, sigarettendoos, plastic kratten, bezem (viel weg bij het vereenvoudigen).
+- Eigen low-poly in `js/furniture.js`: fiets, Simson Schwalbe, kolenhoop, brievenbus, emmer; in `world.js`/`interiors.js`: bandrecorders, tv's per tijdvak, kolenkasten.

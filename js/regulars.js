@@ -81,6 +81,22 @@ const REGS = {
       { k: "ref", t: "Note what he says", d: () => V() === 5 ? "Conscience −1." : "Favour +1, Conscience −2.", e: () => V() === 5 ? { c: -1 } : { g: 1, c: -2, xp: 2 }, r: () => V() === 5 ? "You catch yourself writing it down, out of habit, on the back of a tram ticket. Then you throw the ticket into the lake. A duck looks at it with interest." : V() <= 2 ? "‘A remark about the Ministry's club,’ you write, ‘which can be understood as a remark about the Ministry.’ You are fairly sure that Herr Schimmel would find it funny." : "‘A remark about the referees,’ you write, ‘which can be understood as a remark about the Ministry.’ You are fairly sure that Herr Schimmel would find it funny." },
     ],
   },
+  mitte: {   // G3 (20 dec): de garderobejuffrouw van de Staatsoper (historicus: heropend 4-9-1955, „Deutsche Staatsoper“ in de DDR-tijd)
+    at: [18.2, 13.4], ry: Math.PI, fig: "fig_burgeres", name: "Frau Kühnel", label: "Frau Kühnel, at the side door of the opera",
+    text: (v, m) => [
+      v === 1 ? "A young woman in a black overall is smoking at the side door of the Staatsoper. Her name is Hanne Kühnel, and she runs the cloakroom. Until August, she says, a few of the coats came from the other side of the city. Since then those hooks stay empty, and the tips are smaller."
+      : v === 2 ? "Frau Kühnel still runs the cloakroom of the Staatsoper, and she knows the regulars by their coats. She says that the important people always collect their coats last, so that the whole foyer can watch them being fetched."
+      : v === 3 ? "Frau Kühnel has run the cloakroom for more than twenty years. The diplomats' coats have labels from shops in the West, she says, and the diplomats always check their pockets twice. She has stopped finding either thing interesting."
+      : "Frau Kühnel has kept her job at the Staatsoper, although the house has a new director. She says the coats are exactly the same as before. Only the tips are in Deutschmarks now, and people give fewer of them.",
+      m.k === "rec" ? `She remembers you from ${m.y}. ‘You asked about the music and not about the people,’ she says. ‘That doesn't happen very often at my counter.’`
+      : m.k === "who" ? `She remembers you from ${m.y}. She puts out her cigarette and says that she has to go back to her counter now, although the interval is a long way off.` : "",
+    ].filter(Boolean).join("\n\n"),
+    ch: [
+      { k: "rec", t: "Ask what is worth seeing", d: "Family +2, Conscience +1.", e: { fam: 2, c: 1 }, r: () => `She tells you which evening to come and which seats to ask for, and she writes the date on the back of a cloakroom token for you. ${famL() === "your mother" ? "Your mother" : "Katrin"} keeps the token in her purse for weeks.` },
+      { k: "who", t: () => V() === 5 ? "Ask who used to come" : "Ask whose coats stay longest", d: () => V() === 5 ? "Conscience −1." : "Favour +1, Conscience −2.", e: () => V() === 5 ? { c: -1 } : { g: 1, c: -2, xp: 2 },
+        r: () => V() === 5 ? "She tells you two names from the old days, then stops in the middle of a third one. ‘You don't need to know that any more,’ she says, ‘and neither do I.’" : "She tells you, because you ask her in the tone that people like you use. You write down three names and the numbers of their tokens. She watches you put the notebook away, and she doesn't light another cigarette." },
+    ],
+  },
 };
 
 // ---------- 2 · je eigen cast, waar je ze niet verwacht ----------

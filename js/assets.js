@@ -6,6 +6,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 
 export const PROPS = ["telefoon", "typemachine", "bureaulamp", "stempel", "asbak", "koffiekop", "trabant601", "trabant601k", "wartburg353", "barkas_b1000", "tatra_kt4d"];
+// G3: Poly Haven-modellen (CC0, tools/build-ph.mjs), getekend met een kleine textuur zonder filtering
+export const PHM = ["metal_trash_can", "covered_car", "old_tyre", "wooden_crate_01", "wooden_ladder", "trashbag", "vintage_wooden_drawer_01", "office_notepads", "clipboard", "jug_01", "watering_can_metal_01"].map(n => "ph_" + n);
 export const FIGURES = ["fig_arbeider", "fig_vrouw", "fig_punk", "fig_dominee", "fig_vopo", "fig_stasi", "fig_burger", "fig_burgeres"];
 
 // PS2-materialen: Lambert met facetten en vertexkleuren. "paint" krijgt per exemplaar een eigen kleur, "glow" is onbelicht.
@@ -14,6 +16,15 @@ const MATS = {
   smooth: new THREE.MeshLambertMaterial({ vertexColors: true }),   // figuren: gladde belichting (San Andreas-niveau)
   glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
 };
+const PHMAT = new Map();
+function phMat(scene) {
+  scene.traverse(o => {
+    if (!o.isMesh) return; const src = o.material, map = src.map || null;
+    let m = PHMAT.get(src); if (!m) { if (map) { map.magFilter = THREE.NearestFilter; map.colorSpace = THREE.SRGBColorSpace; } m = new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : (src.color ? src.color.getHex() : 0xcccccc) }); PHMAT.set(src, m); }
+    o.material = m; o.castShadow = true; o.receiveShadow = true;
+  });
+  return scene;
+}
 function ps2(scene, skinned) {
   scene.traverse(o => {
     if (!o.isMesh) return;
@@ -30,7 +41,7 @@ function ps2(scene, skinned) {
 
 export function loadModels(onProgress = () => {}) {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  const names = [...PROPS, ...FIGURES]; const out = {}; let done = 0;
+  const names = [...PROPS, ...FIGURES, ...PHM]; const out = {}; let done = 0;
   const step = () => onProgress(++done / names.length);
   // In de artifact-versie (claude.ai serveert geen .glb) zitten de modellen als base64 in assets/models/bundle.js.
   const B = window.AKTE_MODELS;
@@ -38,7 +49,7 @@ export function loadModels(onProgress = () => {}) {
     ? loader.parseAsync(Uint8Array.from(atob(B[n]), c => c.charCodeAt(0)).buffer, "")
     : loader.loadAsync(`assets/models/${n}.glb`);
   return Promise.all(names.map(n => get(n)
-    .then(g => { out[n] = ps2(g.scene, n.startsWith("fig_")); })
+    .then(g => { out[n] = n.startsWith("ph_") ? phMat(g.scene) : ps2(g.scene, n.startsWith("fig_")); })
     .catch(e => { console.warn("Model niet geladen:", n, e && e.message); out[n] = null; })
     .finally(step)))
     .then(() => out);

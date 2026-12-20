@@ -19,6 +19,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Er lopen **sporen** naast elkaar (A Fundament · B Verhaal · C Stad · D Media), hoogstens drie tegelijk. Welke fase per spoor de volgende is: **`SPOREN.md`** (projectkopie `claude/akte-sporen.md`). Regels: `PLAN.md` → *Parallel werken*.
 - Kort: eigen branch `<spoor>-<fase>` vanaf de nieuwste `main`; status alleen in je eigen blok van `SPOREN.md`; gedeelde bestanden alleen aanvullen; vóór live `git fetch` + rebase op `origin/main` + tests, dan `--ff-only` na akkoord Sam, één spoor tegelijk live.
 - Zegt de prompt geen spoor, vraag dan welk spoor.
+- **20 dec LIVE · G3 straatmeubilair en voorwerpen + Frau Kühnel (Mitte)** (spoor C, akkoord Sam vooraf): Poly Haven-modellen (`tools/build-ph.mjs`, `assets/models/ph_*.glb`) + eigen low-poly in `js/furniture.js`; wijk, kantoor en thuis per tijdvak en seizoen. Details hieronder → *G3* en `G3-OPZET.md`. **Volgende: A Q9 · C G4 · B staat stil.**
 - **20 dec LIVE · Q7 koppeling Berlin Metro Life** (spoor A, akkoord Sam vooraf; alleen kant Akte): eindscherm *Berlin, 2026* + save-code (`js/b26.js`, formaat `KOPPELING.md`). Details: `SPOREN.md`. **Volgende: A Q9 balans · C G3 · B staat stil.**
 - **20 dec LIVE · G1 + G2 licht en nabewerking** (spoor C, `main` df36447, Vercel READY, akkoord Sam vooraf): de lucht als lichtbron (`light.js`), TL-buis in de dienstkamers en gloeilamp thuis, filmlook per Akte (`look.js`: 1961 koel en hard, 1976 warm en verbleekt, 1983–89 grauw, 1992 helder). Details hieronder → *G1 + G2* en `SPOREN.md`. **Volgende: A Q7 · C G3 · B staat stil.**
 - **20 dec LIVE · redactie Q5 + Q6** (spoor A, akkoord Sam vooraf): redacteur + historicus op `frei.js` verwerkt; **eigen hoofden** voor de cast, ouder per Akte (`faces.js`); **stemmen** (gebrabbel per figuur, browserstem voor de vijf hoofdfiguren); **muziek per Akte, omgevingsgeluid, voetstappen, menugeluiden** (`music.js`). Details hieronder → *Q6* en `SPOREN.md`. **Volgende: A Q7 · C G1+G2 (inmiddels live) · B staat stil.**
@@ -481,6 +482,9 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 ## G1 + G2 · licht en nabewerking (LIVE 20 dec, spoor C, akkoord Sam vooraf)
 - `js/light.js` (lucht als LightProbe, schaduw in texelstappen, `roomLight` TL/gloeilamp) en `js/look.js` (filmlook per tijdvak in `postMat`). Regels voor nieuwe code: **nieuwe binnenruimte** via `room()` met `tl: true` voor dienstkamers; **helderheid buiten** blijft `hemi.intensity` (verborgen, de probe volgt); geen nieuwe AmbientLight in de wijk. Test `tools/bot/g12.mjs`. Details: `SPOREN.md` → spoor C.
 
+## G3 · straatmeubilair en voorwerpen (LIVE 20 dec, spoor C)
+- Regels voor nieuwe code: **nieuw straatding** = één `kind(...)` + plaatsing in `buildFurniture` (`js/furniture.js`) met een `ON`-regel (tijdvak/seizoen); het verschijnt pas bij een zichtbare gevelversie (`vis`). **Nieuw Poly Haven-model** = regel in `PH` (`tools/build-ph.mjs`) + naam in `PHM` (`assets.js`); eerst de thumbnail controleren op tekst en Westers uiterlijk. Auto's in de wijk zijn op halve schaal (0,5), dus Poly Haven-auto's ±0,42. Test `tools/bot/g3.mjs`, overzicht `tools/bot/g3show.html`.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
@@ -490,5 +494,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: Q9 balans · C: G3). **Spoor B (uitbreiding van het verhaal) staat stil tot Sam het vrijgeeft (besluit 20 dec)**: geen nieuwe momenten, Vorgänge of gesprekken; redactie op bestaande tekst mag.
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: Q9 balans · C: G4 eigen figuren). **Spoor B (uitbreiding van het verhaal) staat stil tot Sam het vrijgeeft (besluit 20 dec)**: geen nieuwe momenten, Vorgänge of gesprekken; redactie op bestaande tekst mag.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
