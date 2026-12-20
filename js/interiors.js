@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { faceOn, faceFor } from "./faces.js";
 import { instance } from "./assets.js";
+import { roomLight } from "./light.js";   // G1
 
 const lam = (o = {}) => new THREE.MeshLambertMaterial({ flatShading: true, ...o });
 const mat = (color, o = {}) => lam({ color, ...o });
@@ -43,16 +44,16 @@ function fallbackFig(x, z, ry, h) {
 }
 
 // standaardkamer: vloer, drie muren, plafond, gloeilamp
-function room(S, { w = 4.4, h = 2.8, d = 4.2, wall = 0xb8ad8c, wallTex, floorTex, ceil = 0x8e8670, bulb = 0xffd79a, bulbI = 5, amb = 0x8a8370, ambI = 0.65 }) {
+function room(S, { w = 4.4, h = 2.8, d = 4.2, wall = 0xb8ad8c, wallTex, floorTex, ceil = 0x8e8670, bulb, bulbI = 5, amb = 0x8a8370, ambI = 0.65, tl = false }) {
   const fl = plane(w, d, floorTex ? tm(floorTex) : mat(0x5a4c3a), 0, 0, 0); fl.rotation.x = -Math.PI / 2; S.add(fl);
   const wm = wallTex ? tm(wallTex) : mat(wall);
   S.add(box(w, h, 0.08, wm, 0, h / 2, -d / 2)); S.add(box(0.08, h, d, wm, -w / 2, h / 2, 0)); S.add(box(0.08, h, d, wm, w / 2, h / 2, 0));
   const c = plane(w, d, mat(ceil), 0, h, 0); c.rotation.x = Math.PI / 2; S.add(c);
-  S.add(new THREE.AmbientLight(amb, ambI));
   S.userData.room = { w, d, h };
-  const L = new THREE.PointLight(bulb, bulbI, 9, 1.3); L.position.set(0, h - 0.35, -0.2); L.castShadow = true; L.shadow.mapSize.set(512, 512); S.add(L);
-  const bm = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe9b8 })); bm.position.copy(L.position); S.add(bm);
-  S.add(cyl(0.005, 0.005, 0.35, mat(0x222222), 0, h - 0.17, -0.2, 4));
+  const L = roomLight(S, { w, d, h, amb, ambI, bulb, bulbI, tl });   // G1: hemi + gloeilamp of TL-buis
+  if (tl) { S.add(box(1.3, 0.07, 0.16, mat(0xd8d4c8), 0, h - 0.05, -0.2)); const tube = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.035, 0.05), new THREE.MeshBasicMaterial({ color: 0xf6f8f0 })); tube.position.set(0, h - 0.1, -0.2); S.add(tube); }
+  else { const bm = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe9b8 })); bm.position.copy(L.position); S.add(bm);
+    S.add(cyl(0.005, 0.005, 0.35, mat(0x222222), 0, h - 0.17, -0.2, 4)); }
   return L;
 }
 const tiles = (a = "#8a8578", b = "#6f6a60", n = 8) => tex(128, 128, (g, w, h) => { const s = w / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = (x + y) % 2 ? a : b; g.fillRect(x * s, y * s, s, s); } }, [3, 3]);
@@ -92,7 +93,7 @@ const OPROOM = {
   garden: { out: "garden", r: () => ({ w: 4.6, d: 4.2 }) },   // W2c: de volkstuin
   // B4 (1992): de rij voor de Behörde, de leeszaal, een café in Schöneberg
   authority: { out: "authority", r: () => ({ w: 4.8, d: 4.4 }) },
-  reading: { r: () => ({ w: 5.6, d: 5.0, h: 3.4, wallTex: plaster("#d2ccb6"), floorTex: tiles("#8a8070", "#7e7464", 8), bulb: 0xf4efe0, bulbI: 3.2, amb: 0xb4ae9c, ambI: 0.75 }),
+  reading: { r: () => ({ tl: true, w: 5.6, d: 5.0, h: 3.4, wallTex: plaster("#d2ccb6"), floorTex: tiles("#8a8070", "#7e7464", 8), bulb: 0xf4efe0, bulbI: 3.2, amb: 0xb4ae9c, ambI: 0.75 }),
     dress: S => { const wood = mat(0x6a5236), leg = mat(0x3a2a1a), green = lam({ color: 0x2e6a3e, emissive: 0x0e2a14 });
       [-1.1, 0.9].forEach(z => { const t = new THREE.Group(); t.add(box(4.4, 0.05, 0.9, wood, 0, 0.76, 0)); [[-2.1, -0.38], [2.1, -0.38], [-2.1, 0.38], [2.1, 0.38]].forEach(([x, zz]) => t.add(box(0.06, 0.76, 0.06, leg, x, 0.38, zz)));
         [-1.4, 0, 1.4].forEach(x => { if (z < 0) return; t.add(cyl(0.07, 0.09, 0.03, mat(0x2a2a26), x, 0.8, -0.3, 8)); t.add(cyl(0.012, 0.012, 0.32, mat(0x8a8a80), x, 0.96, -0.3, 4)); t.add(cyl(0.05, 0.13, 0.12, green, x, 1.14, -0.24, 10));
@@ -107,17 +108,17 @@ const OPROOM = {
       [[-0.2, -0.8], [1.5, 0.6]].forEach(([x, z]) => { S.add(cyl(0.38, 0.38, 0.04, mat(0xe8e4d8), x, 0.74, z, 14)); S.add(cyl(0.04, 0.04, 0.72, mat(0x6a6a66), x, 0.36, z, 6)); S.add(cyl(0.05, 0.04, 0.07, mat(0xf4f0e8), x + 0.12, 0.79, z + 0.05, 8)); });
       S.add(box(1.4, 1.0, 0.5, mat(0x7a5a3a), -1.6, 0.5, 1.4)); } },
   cellar: { r: () => ({ w: 4.2, d: 4.0, h: 2.3, wallTex: brick(), floorTex: tiles("#3a3630", "#34302a", 4), bulb: 0xffcf88, bulbI: 2.6, amb: 0x5a5548, ambI: 0.5 }) },
-  office: { r: () => ({ w: 4.4, d: 4.0, h: 2.9, wallTex: plaster("#b9b48e"), floorTex: boards("#5a4630"), bulbI: 4, ambI: 0.6 }),
+  office: { r: () => ({ tl: true, w: 4.4, d: 4.0, h: 2.9, wallTex: plaster("#b9b48e"), floorTex: boards("#5a4630"), bulbI: 4, ambI: 0.6 }),
     dress: S => { S.add(plane(1.1, 1.3, mat(0x9fb0b8), -1.0, 1.6, -1.96)); S.add(box(0.6, 0.8, 0.02, mat(0x8a2a22), 1.4, 1.8, -1.96)); } },
-  store: { r: () => ({ w: 4.6, d: 4.2, h: 2.8, wall: 0xc8c4b0, floorTex: tiles("#8f8a7c", "#837e72", 6), bulb: 0xeef4ff, bulbI: 3.2, amb: 0xb0b4b0, ambI: 0.7 }) },
+  store: { r: () => ({ tl: true, w: 4.6, d: 4.2, h: 2.8, wall: 0xc8c4b0, floorTex: tiles("#8f8a7c", "#837e72", 6), bulb: 0xeef4ff, bulbI: 3.2, amb: 0xb0b4b0, ambI: 0.7 }) },
   flat: { r: () => ({ w: 4.6, d: 4.2, h: 2.9, wallTex: wallpaper("#c8b48a", "#8a6a4a"), floorTex: boards("#6a5034"), bulbI: 3.8, ambI: 0.65 }),
     dress: S => { S.add(box(1.8, 0.45, 0.8, mat(0x5a6a4a), -0.4, 0.22, -1.6)); S.add(box(1.8, 0.5, 0.15, mat(0x4e5c40), -0.4, 0.62, -1.95)); S.add(plane(1.0, 1.2, mat(0xb8c8d0), 1.2, 1.6, -2.06)); } },
-  archive: { r: () => ({ w: 4.4, d: 4.2, h: 3.0, wallTex: plaster("#c4bea8"), floorTex: tiles("#7a756a", "#706b60", 6), bulb: 0xf8f0d8, bulbI: 3.4, ambI: 0.6 }),
+  archive: { r: () => ({ tl: true, w: 4.4, d: 4.2, h: 3.0, wallTex: plaster("#c4bea8"), floorTex: tiles("#7a756a", "#706b60", 6), bulb: 0xf8f0d8, bulbI: 3.4, ambI: 0.6 }),
     dress: S => { for (let i = 0; i < 4; i++) { S.add(box(0.4, 2.4, 1.0, mat(0x6a6e66), -2.0, 1.2, -1.5 + i * 1.05)); for (let j = 0; j < 5; j++) S.add(box(0.34, 0.3, 0.9, mat(0x8a8470), -1.98, 0.3 + j * 0.45, -1.5 + i * 1.05)); }
       const t = new THREE.Group(); t.add(box(1.6, 0.05, 0.8, mat(0x4a3622), 0, 0.76, 0)); [[-0.7, -0.33], [0.7, -0.33], [-0.7, 0.33], [0.7, 0.33]].forEach(([x, z]) => t.add(box(0.05, 0.76, 0.05, mat(0x3a2a1a), x, 0.38, z))); t.position.set(0.4, 0, -0.6); S.add(t); } },
-  dorm: { r: () => ({ w: 4.4, d: 4.2, h: 2.6, wallTex: plaster("#c8c8b4"), floorTex: tiles("#8a7a62", "#7a6a52", 6), bulbI: 3.4, ambI: 0.65 }),
+  dorm: { r: () => ({ tl: true, w: 4.4, d: 4.2, h: 2.6, wallTex: plaster("#c8c8b4"), floorTex: tiles("#8a7a62", "#7a6a52", 6), bulbI: 3.4, ambI: 0.65 }),
     dress: S => { [[-1.8, -1.2], [-1.8, 0.6]].forEach(([x, z]) => { S.add(box(0.85, 0.4, 1.9, mat(0x6a5a44), x, 0.2, z)); S.add(box(0.8, 0.08, 1.85, mat(0xd8d0bc), x, 0.44, z)); S.add(box(0.85, 0.06, 1.9, mat(0x6a5a44), x, 1.35, z)); S.add(box(0.8, 0.08, 1.85, mat(0xc8b8d0), x, 1.42, z)); }); } },
-  gym: { r: () => ({ w: 8.6, d: 7.6, h: 4.4, wall: 0xd8d0b8, floorTex: boards("#9a7a4a"), bulb: 0xf8f4e8, bulbI: 6, amb: 0xb8b0a0, ambI: 0.8 }),
+  gym: { r: () => ({ tl: true, w: 8.6, d: 7.6, h: 4.4, wall: 0xd8d0b8, floorTex: boards("#9a7a4a"), bulb: 0xf8f4e8, bulbI: 6, amb: 0xb8b0a0, ambI: 0.8 }),
     dress: S => { for (let i = 0; i < 6; i++) { S.add(box(0.05, 2.6, 0.05, mat(0x8a6a3a), -4.2, 1.3, -3.0 + i * 0.9)); for (let j = 0; j < 10; j++) S.add(cyl(0.025, 0.025, 0.85, mat(0xb08a50), -4.2, 0.2 + j * 0.26, -2.55 + i * 0.9)); }
       S.children.forEach(c => { if (c.geometry && c.geometry.type === "CylinderGeometry" && Math.abs(c.position.x + 4.2) < 0.01) c.rotation.x = Math.PI / 2; });
       const t = new THREE.Group(); t.add(box(3.4, 0.05, 0.8, mat(0x6a5a3a), 0, 0.76, 0)); [[-1.6, -0.3], [1.6, -0.3], [-1.6, 0.3], [1.6, 0.3]].forEach(([x, z]) => t.add(box(0.05, 0.76, 0.05, mat(0x3a2a1a), x, 0.38, z))); t.add(box(0.5, 0.5, 0.4, mat(0x7a6a4a), 0, 1.03, 0)); t.add(box(0.12, 0.01, 0.03, mat(0x111111), 0, 1.285, 0)); t.position.set(0.2, 0, -2.4); S.add(t);

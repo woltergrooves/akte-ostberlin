@@ -1,5 +1,7 @@
 // ===================== 3D: kantoor + wijk (Three.js) =====================
 import { LITE, fpsTick, onLite } from "./perf.js";
+import { skyProbe, snapSun } from "./light.js";   // G1
+import { lookFor } from "./look.js";   // G2
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { BUILDINGS, SLOGANS, LANDMARKS, STREET_H, vName } from "./data.js";
@@ -94,9 +96,10 @@ export function createWorld(container, H, M = {}) {
   const rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType, samples: LITE ? 0 : 4 });
   const postScene = new THREE.Scene(); const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const postMat = new THREE.ShaderMaterial({
-    uniforms: { tDiffuse: { value: rt.texture }, exposure: { value: 1.1 }, fade: { value: 0 }, fadeCol: { value: new THREE.Color(0xd9d3c3) }, night: { value: 0 }, texel: { value: new THREE.Vector2(1 / 512, 1 / 512) }, glow: { value: 0.35 }, grade: { value: new THREE.Color(1.03, 1.0, 0.94) } },
+    uniforms: { tDiffuse: { value: rt.texture }, exposure: { value: 1.1 }, fade: { value: 0 }, fadeCol: { value: new THREE.Color(0xd9d3c3) }, night: { value: 0 }, texel: { value: new THREE.Vector2(1 / 512, 1 / 512) }, glow: { value: 0.35 }, grade: { value: new THREE.Color(1.03, 1.0, 0.94) },
+      sat: { value: 1.12 }, con: { value: 1.06 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) }, grain: { value: 0 }, vig: { value: 0.55 }, seed: { value: 0 } },   // G2: filmlook per Akte (look.js)
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float exposure; uniform float fade; uniform vec3 fadeCol; uniform float night; uniform vec2 texel; uniform float glow; uniform vec3 grade; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float exposure; uniform float fade; uniform vec3 fadeCol; uniform float night; uniform vec2 texel; uniform float glow; uniform vec3 grade; uniform float sat; uniform float con; uniform vec3 lift; uniform vec3 gain; uniform float grain; uniform float vig; uniform float seed; varying vec2 vUv;
       float bayer(vec2 p){ p = mod(floor(p), 4.0); float a = mod(p.x,2.0), b = mod(p.y,2.0), c = floor(p.x/2.0), d = floor(p.y/2.0);
         return (4.0*(a*2.0+b*3.0-4.0*a*b) + (c*2.0+d*3.0-4.0*c*d)) / 16.0; }
       void main(){
@@ -111,9 +114,12 @@ export function createWorld(container, H, M = {}) {
         c *= grade;
         c = (c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14);
         c = pow(clamp(c, 0.0, 1.0), vec3(1.0/2.2));
-        float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, 1.12); c = (c - 0.5) * 1.06 + 0.5;
+        float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, sat); c = (c - 0.5) * con + 0.5;
+        c = c * gain + lift * (1.0 - c);   // G2: lift tilt het zwart op (met kleur), gain kleurt de hooglichten
+        float gn = fract(sin(dot(gl_FragCoord.xy + vec2(seed, seed * 1.7), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+        c = clamp(c + gn * grain * (1.0 - min(1.0, abs(l - 0.5) * 1.4)), 0.0, 1.0);   // korrel, vooral in de middentonen
         c = floor(c * 63.0 + bayer(gl_FragCoord.xy)) / 63.0;
-        vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * 0.55;
+        vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * vig;
         c = mix(c, c * vec3(0.6, 0.68, 0.95) * (0.85 + 0.5 * smoothstep(0.5, 0.95, max(c.r, max(c.g, c.b)))), night);
         c = mix(c, fadeCol, fade);
         gl_FragColor = vec4(c, 1.0);
@@ -121,7 +127,8 @@ export function createWorld(container, H, M = {}) {
     depthTest: false, depthWrite: false,
   });
   postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
-  function draw(scene, cam) { renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
+  let grainF = 0;
+  function draw(scene, cam) { postMat.uniforms.seed.value = (grainF = (grainF + 1) % 97) * 3.17; renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
   container.appendChild(renderer.domElement);
   const labelsEl = document.getElementById("labels");
 
@@ -135,7 +142,8 @@ export function createWorld(container, H, M = {}) {
   O.fog = new THREE.Fog(0x1a1a17, 4, 9);
   const oCam = new THREE.PerspectiveCamera(55, 1, 0.05, 30);
   const oTarget = new THREE.Vector3(0, 0.98, -0.45);
-  O.add(new THREE.AmbientLight(0x8a8370, 0.75));
+  O.add(new THREE.HemisphereLight(0x9c927a, 0x4a4234, 0.66));   // G1: plafond licht, vloer donker (was vlak ambient)
+  const globeLight = new THREE.PointLight(0xfff0d4, 0.6, 6.5, 1.4); globeLight.position.set(0.2, 2.62, -0.5); O.add(globeLight);   // G1: de opaalglazen bol geeft echt licht
   const winLight = new THREE.DirectionalLight(0xbcc6d4, 0.9); winLight.position.set(0.5, 2.6, -3); winLight.target.position.set(0, 0.7, 0);
   winLight.castShadow = true; winLight.shadow.mapSize.set(1024, 1024);
   Object.assign(winLight.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 8 });
@@ -499,6 +507,8 @@ export function createWorld(container, H, M = {}) {
   controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
   controls.enabled = false; controls.target.set(3, 0, -4); dCam.position.set(58, 60, 51); dCam.lookAt(controls.target);
   const hemi = new THREE.HemisphereLight(0xd8dbe0, 0x6b6250, 1.1); D.add(hemi);
+  // G1: de lucht als lichtbron (light.js). hemi blijft de knop voor de helderheid, maar licht zelf niet meer; de probe doet het.
+  const SKYL = skyProbe(renderer, skyMat, { lite: LITE }); D.add(SKYL.probe); hemi.visible = false;
   const sun = new THREE.DirectionalLight(0xfff1d6, 1.6); sun.position.set(-30, 50, 20); sun.castShadow = true;
   sun.shadow.mapSize.set(LITE ? 1024 : 2048, LITE ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
   D.add(sun, sun.target);
@@ -1386,7 +1396,7 @@ export function createWorld(container, H, M = {}) {
     { const cx = wCam.position.x, cz = wCam.position.z, ex = PL.x - cx, ez = PL.z - cz, e2 = Math.max(0.01, ex * ex + ez * ez);
       treeG.children.forEach(tr => { const dx = tr.position.x - cx, dz = tr.position.z - cz, f = Math.max(0, Math.min(0.85, (dx * ex + dz * ez) / e2)), hide = Math.hypot(dx - ex * f, dz - ez * f) < 1.35 * tr.scale.x; const tp = tr.userData.top; if (tr.userData.hid !== hide) { tr.userData.hid = hide; tp[1].visible = !hide; tp[0].visible = !hide && !winter; } }); }
     // schaduwen volgen de speler (scherper dan over de hele wijk)
-    sun.target.position.set(PL.x, 0, PL.z); sun.position.copy(sun.target.position).add(SUN_OFF);
+    snapSun(sun, SUN_OFF, PL.x, PL.z);   // G1: in stappen van één texel, geen trillende randen
     // wat is er dichtbij om mee te doen?
     interact = null; let bd = 1e9;
     if (PLACE) (typeof PLACE.pts === "function" ? PLACE.pts() : PLACE.pts || []).forEach(c => { const d = Math.hypot(c.x - PL.x, c.z - PL.z); if (d < c.r && d - (c.pri || 0) < bd) { bd = d - (c.pri || 0); interact = { kind: "c", id: "c:" + c.id, label: c.label }; } });
@@ -1399,7 +1409,7 @@ export function createWorld(container, H, M = {}) {
     actBtn.classList.toggle("on", show); if (show && actBtn._t !== interact.label) { actBtn.textContent = interact.label; actBtn._t = interact.label; }
   }
   buildColliders();
-  function syncShadowCam(walk) { const r = walk ? 26 : 45; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sun.shadow.camera.updateProjectionMatrix(); if (!walk) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
+  function syncShadowCam(walk) { const r = walk ? 24 : 45; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sun.shadow.camera.updateProjectionMatrix(); if (!walk) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
 
   // ======================= LABELS =======================
   const labelMap = new Map();
@@ -1644,6 +1654,7 @@ export function createWorld(container, H, M = {}) {
   // Q8: wordt het spel vanzelf licht, dan meteen minder pixels en een kleinere schaduwkaart
   onLite(on => { resize(); const m = on ? 1024 : 2048; sun.shadow.mapSize.set(m, m); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } });
   function loop() {
+    SKYL.follow(hemi.intensity);   // G1: de probe krijgt de helderheid die world.js aan hemi geeft
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     fpsTick(mode === "district" && !fly);
     // overgang kantoor -> wijk: camera vliegt door het raam, dan zakt de wijk-camera naar zijn plek
@@ -1767,6 +1778,7 @@ export function createWorld(container, H, M = {}) {
     SUN_OFF.set(...T.dir); skyMat.uniforms.sunDir.value.set(...T.dir).normalize(); sun.color.setHex(T.sun);
     envK = { hemi: T.hk * W.hk, sun: T.sk * W.sk }; envNight = T.night + (env.weather === "rain" ? 0.08 : 0); envCor = T.cor;
     if (!film) { const wv = walking && mode === "district"; hemi.intensity = (wv ? 1.6 : 1.1) * envK.hemi; sun.intensity = (wv ? 1.9 : 1.6) * envK.sun; postMat.uniforms.night.value = envNight; applyFog(wv); if (!wv) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
+    SKYL.update({ sunCol: sun.color, sunK: T.sk * W.sk, skyK: T.hk * W.hk, sat: env.tod === "night" ? 0.35 : 0.6, boost: env.tod === "morning" ? 1.3 : env.tod === "dusk" ? 1.1 : 1 });   // G1: probe opnieuw uit de lucht
     lampHead.emissive.setHex(T.lamp); win.material.color.setHex(T.win);
     if (PLACE && PLACE.env) PLACE.env(env.tod, env.weather, winter);
     winLit.env(env.tod, env.weather); if (env.tod === "day" || env.tod === "morning") winLit.resetTv(); hallMat.color.setHex(env.tod === "night" || env.tod === "dusk" ? 0x6b5432 : 0x15110d);
@@ -1777,6 +1789,8 @@ export function createWorld(container, H, M = {}) {
   }
 
   // X4: naar een andere plek in dezelfde scène, of terug (null) naar de voet van de trap bij station Dimitroffstraße
+  // G2: filmlook per tijdvak (look.js); jaar 0 = titelscherm
+  function setLook(year) { const L = lookFor(year), U = postMat.uniforms; U.sat.value = L.sat; U.con.value = L.con; U.lift.value.set(...L.lift); U.gain.value.set(...L.gain); U.grain.value = L.grain; U.vig.value = L.vig; }
   function setPlace(p, at) {
     const was = PLACE; if (was && was.leave) was.leave(); PLACE = p || null; PL.speed = 0; PL.pose = null; PL.y = p ? p.y || 0 : 0; interact = null; actBtn.classList.remove("on");
     const a = at || (p ? p.at : was ? [HBAHN.x, HBAHN.stationZ + 6.4, 0] : null); if (a) { PL.x = a[0]; PL.z = a[1]; PL.rot = a[2] || 0; PL.yaw = PL.rot + Math.PI; PL.pitch = p ? p.pitch ?? 0.16 : 0.25; PL.lookT = 2; wCam.position.set(PL.x - Math.sin(PL.rot) * 3.5, 2.2 + PL.y, PL.z - Math.cos(PL.rot) * 3.5); }
@@ -1828,7 +1842,7 @@ export function createWorld(container, H, M = {}) {
       if (calText[0] !== date || calText[1] !== month) { calText = [date, month]; drawCal(); }
     },
     setDistrict({ era, key: turnKey, bugs, ims, info, spots: spI, spotsDim, winter: wtr, finale: fin, gone, planet, year, festive, subbotnik, fdj, pioneers, queue: qn, intershop }) {
-      if (year && year !== curYear) { curYear = year; drawBanners(SLOGANS[year]); HBAHN.name = year >= 1992 ? "Eberswalder Straße" : "Dimitroffstraße"; HBAHN.setName(HBAHN.name); }   // X4a: omgedoopt op 3 oktober 1991
+      if (year && year !== curYear) { curYear = year; setLook(year); drawBanners(SLOGANS[year]); HBAHN.name = year >= 1992 ? "Eberswalder Straße" : "Dimitroffstraße"; HBAHN.setName(HBAHN.name); }   // X4a: omgedoopt op 3 oktober 1991
       if (era && SUR.setEra && turnKey !== curWall) { curWall = turnKey; SUR.setEra(era, turnKey); }   // de Muur hoort bij de maand, niet alleen bij de Akte
       if (era && era !== curEra) { curEra = era; BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); phoneEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; if (!winOn) { win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; } walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
       poleFlags.forEach(f => { f.material = year >= 1990 ? flagBRD : flagMat; });

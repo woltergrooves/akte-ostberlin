@@ -476,6 +476,9 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Test: `node tools/bot/q6.mjs` (in `all.sh`). Raster van portretten: `OUT=/tmp/q6` → `q6-faces.png`.
 - Niet gedaan: gezichten op de geanimeerde wandelaars in de wijk; echte iPhone (browserstem en volume per toestel).
 
+## G1 + G2 · licht en nabewerking (LIVE 20 dec, spoor C, akkoord Sam vooraf)
+- `js/light.js` (lucht als LightProbe, schaduw in texelstappen, `roomLight` TL/gloeilamp) en `js/look.js` (filmlook per tijdvak in `postMat`). Regels voor nieuwe code: **nieuwe binnenruimte** via `room()` met `tl: true` voor dienstkamers; **helderheid buiten** blijft `hemi.intensity` (verborgen, de probe volgt); geen nieuwe AmbientLight in de wijk. Test `tools/bot/g12.mjs`. Details: `SPOREN.md` → spoor C.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
@@ -485,5 +488,5 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: Q7 koppeling Berlin Metro Life · C: G1 + G2). **Spoor B (uitbreiding van het verhaal) staat stil tot Sam het vrijgeeft (besluit 20 dec)**: geen nieuwe momenten, Vorgänge of gesprekken; redactie op bestaande tekst mag.
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: Q7 koppeling Berlin Metro Life · C: G3). **Spoor B (uitbreiding van het verhaal) staat stil tot Sam het vrijgeeft (besluit 20 dec)**: geen nieuwe momenten, Vorgänge of gesprekken; redactie op bestaande tekst mag.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.

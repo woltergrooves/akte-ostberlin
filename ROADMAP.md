@@ -121,6 +121,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 ## Fase G: graphics (wens Sam, 7 dec), plek: stap 9 van de volgorde
 Besluit: **three.js blijft** (Unity/Unreal/Godot draaien slecht of niet in Safari op iPhone; Babylon/PlayCanvas = alles herbouwen voor weinig winst). Winst halen uit licht, nabewerking en betere `.glb`-modellen. Per stap: screenshots vóór/na op vaste plekken (kantoor, Kollwitzplatz, Bernauer Straße, nacht/regen), bot I/II/III, en meten op 390×844.
 
+- [x] **G1 + G2 LIVE (20 dec)**: lucht als lichtbron (`light.js`), TL/gloeilamp binnen, filmlook per Akte (`look.js`). Details `SPOREN.md` → spoor C.
 - **G1 · Licht** (grootste winst, klein werk): HDRI-omgeving (Poly Haven, CC0) per dagdeel, ACES-tonemapping, nette sRGB-kleuren, zachtere schaduwen die de speler volgen. Binnenruimtes eigen lichtsetting (TL in het kantoor, gloeilamp thuis).
 - **G2 · Nabewerking per Akte**: filmkorrel, vignet, kleurfilter als ORWO-film (1961 koel en hard, 1976 warm en verbleekt, 1989 grauw). Eén pass in de bestaande `postMat`, geen extra kosten.
 - **G3 · Straatmeubilair en voorwerpen** (`.glb`, CC0: Quaternius, Kenney; Sketchfab alleen met passende licentie): lantaarnpalen, bankjes, kiosk, Litfaßsäule, telefooncel, kartotheekkast, bandrecorder, RFT-televisie, Ikarus-bus. **Historicus-pass**: niets wat er in dat jaar niet stond.
