@@ -17,6 +17,7 @@ import { gossip } from "./wijk.js";
 import { netBadge, netView } from "./net.js";
 import { homeEra, homeEvening, homeInfo, supperNow, tableFor } from "./home.js";
 import { asservHTML, bindAsserv, homeFrei } from "./frei.js";
+import { mediaHome } from "./media.js";
 import { counterGift, kaufQueue, kaufQueueOk } from "./short.js";
 import { tapeDesk, tapeDue } from "./opstape.js";
 import { famL } from "./clock.js";
@@ -79,6 +80,7 @@ function onInterior(key) {
     if (S.homeBugs && key.startsWith("s_")) return flatSearch(key);
     if (key === "table" && IX.bid === "kollwitz" && !S.homeBugs && supperNow()) return homeEvening();   // W2a: avondeten
     if (key === "table") return sheet(familyView);
+    if (IX.bid === "kollwitz" && mediaHome(key)) return;   // spoor D · W6a: tv en radio thuis
     if (IX.bid === "kollwitz" && homeFrei(key)) return;   // Q5: West-radio, de tegel, de koffer
     const hi = IX.bid === "kollwitz" && homeInfo(key); if (hi) return info({ s_pic: "The picture", s_oven: "Tiled stove", s_lamp: "Ceiling lamp", s_cot: "The cot", s_tv: "Television" }[key] || "At home", esc(hi));
     if (key === "s_radio") return radioTap();

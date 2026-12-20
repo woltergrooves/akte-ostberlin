@@ -20,7 +20,7 @@ for (const ch of [1, 2, 3]) {
   await pg.evaluate(() => __akg.frei.homeFrei("s_radio")); let m = await M(); ok(m && /The dial/.test(m.h1) && m.opts.length === 2, "radio thuis: kaartje met twee keuzes (" + (m && m.h1) + ")");
   await pick(/other Berlin/); m = await M(); ok(m && /quietly/.test(m.h1) && !bad(m.t), "West-zender: nieuws + huisgenoot (" + (m && m.t.slice(0, 110)) + ")"); await pick(/^OK/);
   ok(await pg.evaluate(() => __akg.S.frei.radio.n === 1), "geteld");
-  await pg.evaluate(() => __akg.frei.homeFrei("s_tv")); await pick(/Tagesschau/); m = await M(); ok(m && /had the news/.test(m.t), "tweede keer dezelfde dag: niet nog eens"); await pick(/^OK/);
+  await pg.evaluate(() => __akg.frei.homeFrei("s_tv")); await pick(/Tagesschau/); m = await M(); ok(m && /had the (news|programmes)/.test(m.t), "tweede keer dezelfde dag: niet nog eens"); await pick(/^OK/);
   // kantoor: Asservate → tegel
   const asv = await pg.evaluate(() => { const d = document.createElement("div"); d.innerHTML = __akg.frei.asservHTML(); __akg.frei.bindAsserv(d); const t = d.textContent; d.querySelector("#asvTake").click(); return { t, n: __akg.S.frei.stash.length, again: /shelf is empty/.test(__akg.frei.asservHTML()) }; });
   ok(/This month: /.test(asv.t) && asv.n === 1 && asv.again && !bad(asv.t), "Asservate: meenemen, daarna leeg (" + asv.t.slice(0, 120) + ")");
