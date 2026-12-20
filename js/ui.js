@@ -126,7 +126,7 @@ function assignWalkers() {
 // ---------- sheet / modal / toast ----------
 let stack = [];
 function sheet(fn, push = true) {
-  if (push) stack.push(fn); const el = $("#sheet"); el.classList.add("open"); document.body.classList.add("sheet-open"); fitSheet();
+  if (push) stack.push(fn); const el = $("#sheet"); if (!el.classList.contains("open")) sfx.folder(); else if (push) sfx.paper(); el.classList.add("open"); document.body.classList.add("sheet-open"); fitSheet();
   el.classList.remove("folder"); el.dataset.tab = ""; const inner = $("#sheetBody"); inner.innerHTML = ""; fn(inner); inner.scrollTop = 0; updateCoach();
   $("#sheetBack").style.visibility = stack.length > 1 ? "visible" : "hidden";
 }
@@ -139,7 +139,7 @@ function resultSheet(html, e) {
 }
 function modal(html, mount, opt = {}) {
   stopRing();
-  const m = $("#modal"); m.className = "modal open" + (opt.wide ? " wide" : "") + (opt.kind ? " k-" + opt.kind : ""); m.dataset.lock = opt.lock ? "1" : "";
+  const m = $("#modal"); if (opt.kind !== "talk" && !m.classList.contains("open")) sfx.card(); m.className = "modal open" + (opt.wide ? " wide" : "") + (opt.kind ? " k-" + opt.kind : ""); m.dataset.lock = opt.lock ? "1" : "";
   m.style.zIndex = $("#title").classList.contains("open") ? "60" : "";   // boven het titelscherm (keuze hoofdstuk, voorwaarden)
   $("#modalCard").innerHTML = html; $("#modalCard").scrollTop = 0; if (mount) mount($("#modalCard"));
 }
@@ -147,7 +147,7 @@ function closeModal() { $("#modal").className = "modal"; if (world && world.hold
 let flashT;
 function flash(html) { const f = $("#flash"); f.innerHTML = html; f.classList.add("show"); clearTimeout(flashT); flashT = setTimeout(() => f.classList.remove("show"), 4500); f.onclick = () => f.classList.remove("show"); }
 let toastT;
-function toast(html, ms = 2600) { const t = $("#toast"); t.innerHTML = html; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
+function toast(html, ms = 2600) { const t = $("#toast"); t.innerHTML = html; if (!t.classList.contains("show")) sfx.toast(); t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
 
 // ---------- schermen ----------
 function personRow(p, extra = "") {

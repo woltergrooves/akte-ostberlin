@@ -232,9 +232,10 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [x] (20 dec, `js/frei.js`) Zelf handelen zonder opdracht: West-radio, smokkelen, iemand beschermen, verraden, overlopen. De geschiedenis blijft vast als ankerpunten. (Overlapt met W1–W5.)
 
 ### Q6 Gezichten, stemmen, geluid
-- [ ] Portretten in één stijl voor de hoofdpersonages, ouder per Akte.
-- [ ] Een paar ingesproken zinnen of goede TTS (Kessler, Thomas, Katrin, Fuchs, Pohl eerst).
-- [ ] Muziek per Akte (1961 kil koper, 1976 folk en jazz, 1989 synthesizer); geluid tram, regen, voetstappen.
+- [x] (20 dec, `js/faces.js`) Eigen low-poly hoofden voor ±35 castleden, ouder per Akte (grijs, dunner haar, bril, rimpels); in portretten en in de 3D-scènes van gesprekken.
+- [x] (20 dec) Gebrabbel per figuur (standaard) + browserstem voor Kessler, Thomas, Katrin, Fuchs en Pohl (Help › Voices).
+- [x] (20 dec, `js/music.js`) Muziek per Akte (koper · folk/jazz · synthesizer · klokjes 1992 · puls bij 3D-acties · titel), omgeving per plek (wijk, kantoor, binnen), voetstappen, menugeluiden. Help › Music.
+- [ ] Later: gezichten ook op de wandelaars in de wijk (geanimeerde figuren) en een kleine stemmenset per bijfiguur.
 
 ### Q7 Koppeling Berlin Metro Life
 - [ ] Archief Lichtenberg (U5 Magdalenenstraße) als poort, dezelfde mensen 35 jaar later via een save-code, spookstations op de U8.

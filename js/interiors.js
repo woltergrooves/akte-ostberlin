@@ -2,6 +2,7 @@
 // Elke ruimte is een doos met een vaste camera, PS2-materialen en tikbare plekken (spots).
 // buildInterior(kind, data, M) → { scene, cam, spots:[{key,label,anchor,obj}], update(t,dt), resize(aspect) }
 import * as THREE from "three";
+import { faceOn, faceFor } from "./faces.js";
 import { instance } from "./assets.js";
 
 const lam = (o = {}) => new THREE.MeshLambertMaterial({ flatShading: true, ...o });
@@ -30,7 +31,9 @@ export function figure(M, name, x, z, ry = 0, h = 1.68, o = {}) {
   f.scale.setScalar(h / 1.75);   // Quaternius-figuren zijn ±1,75 m (in de wijk ×0,78)
   if (o.kid || o.teen) { const hd = f.getObjectByName("Head"); if (hd) hd.scale.multiplyScalar(o.kid ? 1.22 : 1.08); }
   ["UpperArmL", "UpperArmR"].forEach(n => { const b = f.getObjectByName(n); if (b) b.rotateOnAxis(AX, -1.3); });
-  const g = new THREE.Group(); g.add(f); g.position.set(x, 0, z); g.rotation.y = ry; return g;
+  const g = new THREE.Group(); g.add(f);
+  if (o.face) faceOn(f, g, typeof o.face === "string" ? faceFor(o.face, (o.ch || 1)) : o.face);   // Q6a: eigen hoofd
+  g.position.set(x, 0, z); g.rotation.y = ry; return g;
 }
 function fallbackFig(x, z, ry, h) {
   const g = new THREE.Group(); const c = mat(0x4a4a52);
@@ -453,7 +456,7 @@ export function buildInterior(kind, data = {}, M = {}) {
     R.dress && R.dress(S, r);
     (O.props || []).forEach(pr => { const b = (PROP[pr.type] || PROP.thing)(pr, M); b.g.position.set(pr.at[0], pr.y || 0, pr.at[1]); b.g.rotation.y = pr.ry || 0; S.add(b.g);
       const part = b.part || b.g; props[pr.k] = { g: b.g, part, move: b.move || { p: [0.18, 0, 0.12], r: [0, 0.4, 0] }, home: { p: part.position.clone(), r: part.rotation.clone() }, top: b.top || 1.0 }; });
-    (O.figs || []).forEach(f => S.add(figure(M, f.fig, f.at[0], f.at[1], f.ry || 0, f.h || 1.68, { kid: f.kid, teen: f.teen })));
+    (O.figs || []).forEach(f => S.add(figure(M, f.fig, f.at[0], f.at[1], f.ry || 0, f.h || 1.68, { kid: f.kid, teen: f.teen, face: f.face })));
     camPos.set(0, 1.6, RR.d / 2 + 0.4); look.set(0, 1.1, -1); fitW = RR.w * 0.9;
     if (O.cam) { camPos.set(...O.cam.pos); look.set(...O.cam.look); fitW = O.cam.fitW || fitW; }   // B3b: eigen camera (bijv. de gymzaal)
   }

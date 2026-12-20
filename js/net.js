@@ -316,7 +316,7 @@ function netView(el) {
     ${vlHTML()}
     ${exHTML()}
     ${S.net.treffs.length ? `<div class="kicker dbsec">Treffs this month</div><ul class="aufb">${S.net.treffs.map(tr => { const im = P(tr.im); return im ? `<li class="${tr.st ? "muted" : ""}"><b>${esc(dayLabel({ d: tr.d }))} · ${esc(PART_L[tr.part])}</b> ${esc(label(im))}, ${esc(placeOf(tr.place).n)}${tr.st === 1 ? " · held" : tr.st === -1 ? " · missed" : tr.st === -2 ? " · cancelled" : ""}</li>` : ""; }).join("")}</ul>` : ""}`;
-  el.querySelectorAll("[data-port]").forEach(img => { const im = P(img.dataset.port); const src = im ? portrait({ fig: figOf(im), ry: 0.35 }) : ""; if (src) img.src = src; else img.remove(); });
+  el.querySelectorAll("[data-port]").forEach(img => { const im = P(img.dataset.port); const src = im ? portrait({ fig: figOf(im), ry: 0.35, n: im.name }) : ""; if (src) img.src = src; else img.remove(); });
   el.querySelectorAll("[data-meet]").forEach(b => b.onclick = () => treffGo(S.net.treffs[+b.dataset.meet]));
   bindCtl(el, () => netView(el));   // X2c: plek, controle, afschakelen
 }

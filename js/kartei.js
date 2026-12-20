@@ -2,7 +2,9 @@
 import { assembleFile, canCompare, cmpLabel, compareTable, hasJar, scentOK } from "./onderzoek.js";
 import { BUILDINGS, INCIDENTS, RANKS, TURNS, WORKPLACES } from "./data.js";
 import { CODE as MOL_CODE, boardHTML, molState } from "./mole.js";
-import { setSound, sfx, soundOn, stopRing } from "./audio.js";
+import { setSound, sfx, soundOn, stopRing, voiceSetting, setVoice, VOICE_NEXT, canSpeak } from "./audio.js";
+import { musicSetting, setMusic } from "./music.js";
+const VOICE_L = { murmur: "murmur (no words)", spoken: "spoken (main characters)", off: "off" };
 import { setSimpleMissions, simpleMissions } from "./ops.js";
 import { LITE, liteSource, setLite } from "./perf.js";
 import { ERRANDS, REP, SKILLS, SK_MAX, XP, XP_PER_POINT, repWord } from "./rpg.js";
@@ -197,7 +199,7 @@ function showHelp() {
     ["Meters", "<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested. <b>Conscience</b> decides how it ends. The <b>annual target</b> is what Kessler wants to see by the assessment."],
   ];
   modal(`<h1>Help</h1><div class="result">${top}</div>${more.map(([t, d]) => sec(t, d)).join("")}
-<button class="next" id="nx">OK</button><button class="next ghost" id="hb">Handbook: allowed or not, and the history</button><button class="next ghost" id="snd">Sound: ${soundOn() ? "on" : "off"}</button><button class="next ghost" id="smp">Missions: ${simpleMissions() ? "simple cards" : "on the street (3D)"}</button><button class="next ghost" id="lite">Graphics: ${LITE ? `lighter, for older phones${liteSource() === "auto" ? " (switched on by itself)" : ""}` : "full"}</button><button class="next ghost" id="ri">Tutorial again</button>`, m => { m.querySelector("#nx").onclick = closeModal; m.querySelector("#ri").onclick = showIntro; m.querySelector("#hb").onclick = () => handbook("regels", showHelp); m.querySelector("#snd").onclick = () => { setSound(!soundOn()); showHelp(); }; m.querySelector("#smp").onclick = () => { setSimpleMissions(!simpleMissions()); showHelp(); }; m.querySelector("#lite").onclick = () => { setLite(!LITE); showHelp(); }; });
+<button class="next" id="nx">OK</button><button class="next ghost" id="hb">Handbook: allowed or not, and the history</button><button class="next ghost" id="snd">Sound: ${soundOn() ? "on" : "off"}</button><button class="next ghost" id="mus">Music: ${musicSetting() ? "on" : "off"}</button><button class="next ghost" id="vox">Voices: ${VOICE_L[voiceSetting()]}</button><button class="next ghost" id="smp">Missions: ${simpleMissions() ? "simple cards" : "on the street (3D)"}</button><button class="next ghost" id="lite">Graphics: ${LITE ? `lighter, for older phones${liteSource() === "auto" ? " (switched on by itself)" : ""}` : "full"}</button><button class="next ghost" id="ri">Tutorial again</button>`, m => { m.querySelector("#nx").onclick = closeModal; m.querySelector("#ri").onclick = showIntro; m.querySelector("#hb").onclick = () => handbook("regels", showHelp); m.querySelector("#snd").onclick = () => { setSound(!soundOn()); showHelp(); }; m.querySelector("#mus").onclick = () => { setMusic(!musicSetting()); showHelp(); }; m.querySelector("#vox").onclick = () => { setVoice(VOICE_NEXT[voiceSetting()] || "murmur"); showHelp(); }; m.querySelector("#smp").onclick = () => { setSimpleMissions(!simpleMissions()); showHelp(); }; m.querySelector("#lite").onclick = () => { setLite(!LITE); showHelp(); }; });
 }
 
 // ---------- Kaderakte (fase 3F): volwaardig overzichtsscherm met staat van dienst ----------

@@ -11,7 +11,12 @@ function ac() {
 }
 export function unlock() { ac(); }
 export function soundOn() { return on; }
-export function setSound(v) { on = v; try { localStorage.setItem("akte-sound", v ? "on" : "off"); } catch (e) { } if (!v) { stopRing(); radio(false); westMusic(0); } }
+export function setSound(v) { on = v; try { localStorage.setItem("akte-sound", v ? "on" : "off"); } catch (e) { } if (!v) { stopRing(); radio(false); westMusic(0); hush(); } }
+// Q6: voor music.js: de context alleen als hij loopt (na de eerste tik)
+export function audioNow() { return on && ctx && ctx.state === "running" ? { ctx, master } : null; }
+let hushers = [];
+export function onHush(fn) { hushers.push(fn); }
+function hush() { hushers.forEach(f => { try { f(); } catch (e) { } }); try { speechSynthesis.cancel(); } catch (e) { } }
 
 function noise(dur, { f = 1200, q = 0.8, g = 0.4, type = "bandpass", at = 0, decay = dur } = {}) {
   const c = ac(); if (!c) return;
@@ -126,3 +131,66 @@ export function rainSound(level) {
 }
 // D1: tik per letter in een gesprek (eigen toon per figuur); stil als het geluid uit staat
 export function tick(hz, v = 1) { if (!on || !ctx || ctx.state !== "running") return; noise(0.018, { f: hz * 4, q: 3, g: 0.06 * v }); tone(hz, 0.03, { type: "square", g: 0.018 * v }); }
+
+// ===================== Q6 · STEMMEN, VOETSTAPPEN, MENU'S =====================
+// Instelling: akte-voice = murmur (standaard: gebrabbel per figuur) | spoken (browserstem voor de vijf hoofdfiguren) | off
+let voiceMode = "murmur";
+try { voiceMode = localStorage.getItem("akte-voice") || "murmur"; } catch (e) { }
+export function voiceSetting() { return voiceMode; }
+export function setVoice(v) { voiceMode = v; try { localStorage.setItem("akte-voice", v); } catch (e) { } if (v !== "spoken") speakStop(); }
+export const VOICE_NEXT = { murmur: "spoken", spoken: "off", off: "murmur" };
+
+// gebrabbel: een korte „lettergreep“ per klinker: zaagtand op de toonhoogte van de figuur door een formantfilter per klinker
+const FORM = { a: 850, e: 1700, i: 2300, o: 620, u: 420, y: 1900, ä: 1500, ö: 1300, ü: 1800 };
+export function murmur(vo, ch, v = 1) {
+  if (!on || !ctx || ctx.state !== "running" || voiceMode === "off" || !vo) return;
+  const c = ctx, lc = ch.toLowerCase(), f = FORM[lc]; if (!f) return;
+  const t0 = c.currentTime, d = (vo.d || 0.07) * (0.85 + Math.random() * 0.3), p = vo.p * (0.9 + Math.random() * 0.2);
+  const o = c.createOscillator(); o.type = vo.w || "sawtooth"; o.frequency.setValueAtTime(p, t0); o.frequency.linearRampToValueAtTime(p * (vo.bend || 0.94), t0 + d);
+  const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f * (vo.f || 1); bp.Q.value = 3.5;
+  const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200;
+  const g = c.createGain(); const lv = 0.11 * v * (vo.g || 1);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(lv, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t0 + d);
+  o.connect(bp); bp.connect(lp); lp.connect(g); g.connect(master); o.start(t0); o.stop(t0 + d + 0.02);
+}
+
+// browserstem (TTS) voor de vijf hoofdfiguren; Brits Engels als dat er is
+let voices = [];
+function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) { voices = []; } }
+try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch (e) { }
+export function canSpeak() { return typeof window !== "undefined" && "speechSynthesis" in window; }
+function pickVoice(fem) {
+  if (!voices.length) loadVoices();
+  const en = voices.filter(v => /^en/i.test(v.lang)); if (!en.length) return null;
+  const gb = en.filter(v => /GB/i.test(v.lang)); const pool = gb.length ? gb : en;
+  const femRe = /female|woman|kate|serena|stephanie|fiona|moira|karen|samantha|victoria|susan|martha/i, maleRe = /male|daniel|arthur|oliver|george|rishi|gordon|fred|alex|tom/i;
+  return pool.find(v => (fem ? femRe : maleRe).test(v.name)) || pool[0];
+}
+export function speak(txt, sp) {
+  if (!on || voiceMode !== "spoken" || !sp || !canSpeak()) return false;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt.replace(/[‘’]/g, "'").replace(/[„“”]/g, '"').replace(/…/g, "..."));
+    const v = pickVoice(sp.fem); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    u.pitch = sp.pitch || 1; u.rate = sp.rate || 1; u.volume = 0.9;
+    speechSynthesis.speak(u); return true;
+  } catch (e) { return false; }
+}
+export function speakStop() { try { if (canSpeak()) speechSynthesis.cancel(); } catch (e) { } }
+
+// voetstappen: steen of binnenvloer, iets anders per voet
+let footL = false;
+export function step(soft = false, v = 1) {
+  if (!on || !ctx || ctx.state !== "running") return;
+  footL = !footL;
+  noise(0.06, { f: soft ? 300 : 900 + (footL ? 0 : 120), q: 1.2, g: (soft ? 0.12 : 0.09) * v, type: "bandpass", decay: 0.06 });
+  noise(0.03, { f: 180, q: 0.7, g: 0.12 * v, type: "lowpass", decay: 0.03 });
+}
+// menu's: een kaartje schuift in beeld, een map gaat open, een knop
+sfx.card = () => { noise(0.14, { f: 2600, q: 0.6, g: 0.07, type: "bandpass", decay: 0.12 }); noise(0.05, { f: 500, g: 0.06, at: 0.1, type: "lowpass" }); };
+sfx.folder = () => { noise(0.22, { f: 900, q: 0.5, g: 0.09, type: "bandpass", decay: 0.2 }); noise(0.05, { f: 300, g: 0.12, at: 0.18, type: "lowpass" }); };
+sfx.soft = () => { noise(0.02, { f: 1800, q: 2, g: 0.06 }); };
+sfx.unfold = () => { for (let i = 0; i < 3; i++) noise(0.12, { f: 3500 - i * 700, q: 0.5, g: 0.06, at: i * 0.09, type: "bandpass" }); };
+sfx.toast = () => { tone(988, 0.06, { type: "triangle", g: 0.03 }); };
+sfx.tram = () => { tone(1320, 0.5, { type: "triangle", g: 0.04 }); tone(1320, 0.5, { type: "triangle", g: 0.04, at: 0.22 }); };
+sfx.clock = () => { noise(0.015, { f: 3200, q: 4, g: 0.05 }); };

@@ -11,7 +11,7 @@ import { buildInterior, radioModel } from "./interiors.js";
 import { buildSurroundings } from "./border.js";
 import { animate } from "./anim.js";
 import { createHands } from "./hands.js";
-import { sfx, westMusic, boom, rainSound, setWestEra } from "./audio.js";
+import { sfx, westMusic, boom, rainSound, setWestEra, step } from "./audio.js";
 import { buildWest } from "./west.js";
 import { dressStreets, wasteLot } from "./street.js";
 import { createWalkInput } from "./walk.js";
@@ -1371,6 +1371,7 @@ export function createWorld(container, H, M = {}) {
     if (PL.drive) { player.visible = false; const c = PL.drive.mesh; c.position.set(PL.x, 0, PL.z); c.rotation.y = PL.rot + (PL.drive.rot || 0); if (PL.drive.tick) PL.drive.tick(dt, PL.speed); }
     const A = player.userData.A;
     // F5.2: PL.pose (bv. "sit") zet ops.js tijdelijk; PL.y tilt de speler op een bank
+    if (!PL.drive && !PL.pose && PL.speed > 0.15) { PL.stepT = (PL.stepT || 0) + dt * (PL.speed > 2.4 ? PL.speed / 1.5 : PL.speed / 0.62); if (PL.stepT > 1) { PL.stepT -= 1; step(false, PL.speed > 2.4 ? 1.2 : 0.8); } }   // Q6c: voetstappen
     if (A) { const an = PL.pose || (PL.speed > 2.4 ? "run" : PL.speed > 0.15 ? "walk" : "idle"); A.play(an, 0.2, an === "run" ? PL.speed / 3.6 : an === "walk" ? PL.speed / 0.95 : 1); A.update(dt); }
     else posePerson(player, PL.speed > 0.15 ? Math.sin(t * 8) * 0.6 : 0, false);
     // camera

@@ -19,8 +19,9 @@
 import * as THREE from "three";
 import { modal } from "./ui.js";
 import { S, esc, save, world } from "./state.js";
-import { sfx, tick } from "./audio.js";
+import { sfx, tick, murmur, speak, speakStop, voiceSetting } from "./audio.js";
 import { figure } from "./interiors.js";
+import { faceId, faceFor, faceKey } from "./faces.js";
 
 // stijl per figuur: kleur, beweging, tikgeluid (Hz), tempo (ms per letter)
 const STYLE = {
@@ -34,11 +35,27 @@ const STYLE = {
   pohl: { col: "#d9cfa8", mo: "none", hz: 1200, ms: 26, font: "type" },
   im: { col: "#c8b890", mo: "sway", hz: 420, ms: 26 },                // X2a: informanten op de Treff, gedempt okergeel
 };
+const YOU = { n: "You", fig: "fig_stasi", ry: -0.35, faceId: "you" };
+// Q6b: stemmen. vo = gebrabbel (toonhoogte p, golfvorm w, formant f, lengte d); sp = browserstem (alleen de vijf hoofdfiguren)
+const VO = {
+  you: { p: 118, f: 1, d: 0.07 }, thomas: { p: 140, f: 1.08, d: 0.06, bend: 1.05 }, gerd: { p: 96, w: "square", f: 0.85, d: 0.09 },
+  kessler: { p: 92, f: 0.9, d: 0.09, bend: 0.9 }, fuchs: { p: 150, w: "square", f: 1.15, d: 0.05, bend: 1.0, g: 0.8 },
+  katrin: { p: 228, f: 1.15, d: 0.06 }, pohl: { p: 126, f: 1.05, d: 0.06, bend: 1.12 }, jens: { p: 300, f: 1.25, d: 0.05 },
+};
+const SP = { kessler: { pitch: 0.75, rate: 0.88 }, thomas: { pitch: 1.05, rate: 1.05 }, katrin: { pitch: 1.1, rate: 1.0, fem: 1 }, fuchs: { pitch: 1.0, rate: 1.12 }, pohl: { pitch: 0.9, rate: 0.95 } };
+function voiceOf(who, c) {
+  const id = who === "you" ? "you" : (c.face && c.face.id) || faceId(c.n) || who;
+  if (VO[id]) return { vo: VO[id], sp: SP[id] };
+  const f = c.face, fem = f ? f.fem : /^(Frau|Fräulein)\b/.test(c.n || ""), age = f ? f.age : 45;
+  return { vo: { p: (fem ? 210 : 115) * (age > 60 ? 0.88 : 1) * (f && f.small ? 1.4 : 1), f: fem ? 1.12 : 1, d: 0.065 } };
+}
 const VERB = { notieren: "Notieren", nachfragen: "Nachfragen", schweigen: "Schweigen", drohen: "Drohen", luegen: "Lügen", melden: "Melden" };
 
 // ---------- portretten: PS2-low-poly uit de bestaande figuren, één keer gerenderd en bewaard ----------
 const PORT = {};
-const pk = c => c.fig + (c.tint || "") + (c.kid ? ":kid" : "") + (c.teen ? ":teen" : "");   // B3b: Jens als kind heeft een eigen portret
+// Q6a: eigen hoofd per castlid (op naam, ouder per Akte); c.face = opgeloste stijl
+const faceOf = c => { if (c.face === undefined || (c.face && c.face.ch !== S.ch)) c.face = c.noFace ? null : faceFor(c.faceId || faceId(c.n), S.ch); return c.face; };
+const pk = c => c.fig + (c.tint || "") + (c.kid ? ":kid" : "") + (c.teen ? ":teen" : "") + (faceOf(c) ? ":" + faceKey(c.face) : "");   // B3b: Jens als kind heeft een eigen portret
 function portraits(cast) {
   const need = Object.entries(cast).filter(([, c]) => c.fig && !PORT[pk(c)]);
   if (!need.length) return;
@@ -49,8 +66,8 @@ function portraits(cast) {
     r.setPixelRatio(1); r.setSize(120, 150); r.outputColorSpace = THREE.SRGBColorSpace;
     for (const [, c] of need) {
       const sc = new THREE.Scene();
-      const f = figure(M, c.fig, 0, 0, c.ry == null ? 0.35 : c.ry, 1.68, { kid: c.kid, teen: c.teen }); sc.add(f); f.updateMatrixWorld(true);
-      const hd = f.getObjectByName("Head"); const hp = new THREE.Vector3(0, 1.5, 0); if (hd) hd.getWorldPosition(hp);
+      const f = figure(M, c.fig, 0, 0, c.ry == null ? 0.35 : c.ry, 1.68, { kid: c.kid, teen: c.teen, face: faceOf(c) }); sc.add(f); f.updateMatrixWorld(true);
+      const hd = f.getObjectByName("Head"); const hp = new THREE.Vector3(0, 1.5, 0); if (hd) hd.getWorldPosition(hp); if (c.face) hp.y += 0.01;
       // kop en schouders: het Head-bot zit bij de nek, het midden van het hoofd ±10 cm hoger; hoofd in het bovenste derde
       const cam = new THREE.PerspectiveCamera(30, 120 / 150, 0.05, 20);
       cam.position.set(hp.x + 0.1, hp.y + 0.08, hp.z + 0.95); cam.lookAt(hp.x, hp.y + 0.0, hp.z);
@@ -58,6 +75,7 @@ function portraits(cast) {
       sc.add(new THREE.AmbientLight(0x6a6658, 0.55));
       const k = new THREE.DirectionalLight(c.key || 0xffd59a, 2.2); k.position.set(-1.6, 2.6, 1.4); sc.add(k);
       const rim = new THREE.DirectionalLight(0x8aa6c8, 1.6); rim.position.set(1.8, 1.2, -1.5); sc.add(rim);
+      if (c.face) { const fl = new THREE.DirectionalLight(0xb8a890, 0.7); fl.position.set(1.4, -0.2, 2); sc.add(fl); }   // Q6a: zachte vullamp, anders lijkt elke kaak een baard
       r.render(sc, cam);
       PORT[pk(c)] = r.domElement.toDataURL("image/png");
     }
@@ -109,9 +127,9 @@ function bond(b) { if (!b) return; S.bond = S.bond || {}; for (const k in b) S.b
 export function talk(T0, o = {}) {
   // B2: cast `fig` mag een functie van S zijn, `n` mag {N} enz. bevatten
   const T = { ...T0, cast: Object.fromEntries(Object.entries(T0.cast || {}).map(([k, c]) => [k, { ...c, fig: typeof c.fig === "function" ? c.fig(S) : c.fig, n: sub(c.n || "", o.ctx) }])) };
-  portraits(T.cast);
+  portraits({ ...T.cast, you: YOU });
   const st = { node: null, lines: [], li: 0, typing: null, e: {}, said: [], timer: null, side: "" };
-  const cast = id => id === "nar" ? { n: "" } : id === "you" ? { n: "You", fig: "fig_stasi", ry: -0.35 } : T.cast[id] || { n: id };
+  const cast = id => id === "nar" ? { n: "" } : id === "you" ? YOU : T.cast[id] || { n: id };
   modal(`<div class="tk">
       <div class="tkp L"><img alt=""></div><div class="tkp R"><img alt=""></div>
       <div class="tkbox"><div class="tkprev"></div><div class="tkwho"></div><h1 class="tkline"></h1>
@@ -141,6 +159,7 @@ export function talk(T0, o = {}) {
       const txt = sub(ln.t, o.ctx); st.last = (c.n ? c.n + ": " : "") + txt;
       line.className = `tkline mo-${sty.mo} t-${ln.tone || "calm"} w-${ln.who}${sty.small ? " small" : ""}${txt.length > 130 ? " xlong" : txt.length > 80 ? " long" : ""}${sty.font ? " f-" + sty.font : ""}`;
       line.style.color = sty.col; line.innerHTML = letters(txt, sty.mo);
+      const V = ln.who === "nar" ? {} : voiceOf(ln.who, c); speakStop(); const spoke = V.sp && speak(txt, V.sp);
       if (ln.tone === "cut") { m.classList.remove("jolt"); void m.offsetWidth; m.classList.add("jolt"); sfx.stamp(); }
       nb.hidden = true; opts.innerHTML = ""; clk.hidden = true; nx.hidden = false;
       const ch = [...line.querySelectorAll("i")]; let k = 0;
@@ -152,7 +171,8 @@ export function talk(T0, o = {}) {
       const next = () => {
         if (k >= ch.length) return done();
         const x = ch[k++]; x.classList.add("v");
-        if (sty.hz && k % 2) tick(sty.hz * (0.92 + Math.random() * 0.16), ln.tone === "whisper" ? 0.3 : 1);
+        const vl = ln.tone === "whisper" ? 0.3 : ln.tone === "shake" ? 1.3 : 1;
+        if (V.vo && !spoke && voiceSetting() !== "off") murmur(V.vo, x.textContent, vl); else if (!V.vo && sty.hz && k % 2) tick(sty.hz * (0.92 + Math.random() * 0.16), vl);
         const p = x.textContent === "…" ? 9 : /[.?!—]/.test(x.textContent) ? 4 : x.textContent === "," ? 2 : 1;
         st.typing = setTimeout(next, ms * (o.fast ? 1 : p));
       };
@@ -194,7 +214,7 @@ export function talk(T0, o = {}) {
       then();
     }
     function end(key) {
-      clearTimeout(st.typing); clearTimeout(st.timer);
+      clearTimeout(st.typing); clearTimeout(st.timer); speakStop();
       const en = key && T.ends && T.ends[key];
       if (en) {
         if (en.e) for (const k in en.e) st.e[k] = (st.e[k] || 0) + en.e[k];

@@ -14,6 +14,7 @@ import { MOLE_STORY } from "./mole.js";
 import { createWorld } from "./world.js";
 import { loadModels } from "./assets.js";
 import { unlock as unlockAudio } from "./audio.js";
+import { startDirector } from "./music.js";
 import { coachStep, openDienstbuch, showIntro } from "./dienstbuch.js";
 import { handbook, leaveInterior, newspaperTap, onInterior, pinboardView, radioTap, strongboxView } from "./interior.js";
 import { phoneTap } from "./kartei.js";
@@ -82,6 +83,7 @@ async function boot() {
   $("#coach").onclick = () => { if (coachStep && coachStep.go) coachStep.go(); };
   $("#leave").onclick = leaveInterior;
   document.addEventListener("pointerdown", unlockAudio, { once: true });
+  startDirector();   // Q6c: muziek en omgeving
   startPlaytime();   // 6c: onzichtbare speeltijdteller
   let fresh = null; try { fresh = sessionStorage.getItem(FRESH); sessionStorage.removeItem(FRESH); } catch (e) { }
   if (fresh !== null) { let mods = [], ch = 1; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; } } catch (e) { } clearSave(); newGame(mods, ch); save(); setMode(S.civ ? "district" : "office"); showIntro(); }

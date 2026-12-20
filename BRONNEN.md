@@ -389,4 +389,16 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Asservate: Elvis „Wooden Heart“ (1960/61), Rolling Stones „Black and Blue“ (1976), Biermanns concert in Keulen 13-11-1976 (cassette pas vanaf december 1976 in het spel), „Grenzfall“ (samizdat, vanaf 1986), Orwell „1984“, „Bravo“: algemene kennis. Dat een officier iets uit de Asservaten meeneemt is spelvrijheid.
 - De klok vóór het nieuws als vraag van de juf: een veel vertelde anekdote, niet bronvast; in het spel als één regel.
 - Spelvrijheid en modelwaarden: de kansen bij een vlucht, de straffen in de slotteksten (acht jaar Bautzen II; vrij in december 1989), de losse tegel, de waarschuwingen van Dörre en Kessler.
-- Geen historicus- of redacteur-agent op deze teksten (feiten zelf nagezocht, zie hierboven).
+- ~~Geen historicus- of redacteur-agent op deze teksten~~ → **Redactie- en historicusronde (20 dec, sonnet), verwerkt** (22 regels in `js/frei.js`):
+  - Hauptabteilung **Kader und Schulung** (was „Kader“). Dörre krijgt zijn functie in de zin (partijsecretaris).
+  - Abteilung XII herstelt geen blad „uit de kaart“: de kaarten (F 16/F 22) bevatten alleen basisgegevens; de KD heeft geen eigen archief → „restored from the Bezirk's duplicate“. https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/detail/abteilung-xii-zentrale-auskunft-speicher/
+  - Hongarije: „since the night of the tenth“ (10/11-9-1989). https://www.lpb-bw.de/chronologie-mauerfall
+  - Oktober 1989: geen „sealed“ treinen; wel treinen door Dresden en mensen die op het station proberen in te stappen (±3–5 okt.). https://www.bundesregierung.de/breg-de/themen/deutsche-einheit/ddr-schliesst-grenze-zur-tschechoslowakei-377688
+  - Bernauer Straße: ontruiming huis voor huis (6–19 okt. 1961), vensters dicht zodra de flat leeg is. https://www.bpb.de/geschichte/zeitgeschichte/deutschlandarchiv/53114/zwangsraeumungen
+  - Vroege Fluchthilfe (1961–62) was niet betaald; Westgeld alleen voor kleren en reis. https://www.bpb.de/shop/zeitschriften/apuz/archiv/539034/fluchthilfe-als-widerstand-im-kalten-krieg-anmerkungen-zu-einem-ungeschriebenen-kapitel-ddr-widerstandsgeschichte/
+  - „Blitz kontra NATO-Sender“: zingen niet bronvast → „the FDJ calls it a voluntary action“. Tv: „first programme of East German television“ (DFF/Fernsehen der DDR wisselde van naam), Tagesschau zonder „gong“, shredder niet in 1961/1976 („waiting to be destroyed“), douane i.p.v. „guard“ bij de jas, „a court“ i.p.v. „military court“ in 1961–62 (Militärgerichte pas vanaf 1963, niet zeker), vanuit Wedding geen dak van Kollwitzstraße maar het uitkijkplatform aan de Bernauer Straße.
+  - Redactie: onduidelijke beelden weg („warm from your side“, „ring a long time“, „burn with yours“, de klok bij Jens), „Leave in Hungary“ → „A holiday in Hungary“, „autumn comes“ bij een novembervlucht → „the country changes“.
+
+## Spoor A · Q6 gezichten, stemmen, geluid (20 dec)
+- Geen historische claims in de code: muziek is eigen werk in de stijl van de tijd (koper 1961, folk/jazz 1976, synthesizer jaren tachtig), geen bestaande melodieën of opnames. Geboortejaren van de cast uit `WRITERS-ROOM.md` (Thomas 1937, Katrin 1941, Gerd 1938, Pohl 1916, Fuchs ±1959, Jens nov. 1975); Kessler (1919), de speler (1934) en de bijfiguren zijn spelvrijheid.
+- Uiterlijk (kapsels per tijdvak, brillen, snorren) is spelvrijheid binnen wat in de DDR gangbaar was; geen agent-ronde.
