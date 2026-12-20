@@ -125,7 +125,7 @@ Besluit: **three.js blijft** (Unity/Unreal/Godot draaien slecht of niet in Safar
 - **G1 · Licht** (grootste winst, klein werk): HDRI-omgeving (Poly Haven, CC0) per dagdeel, ACES-tonemapping, nette sRGB-kleuren, zachtere schaduwen die de speler volgen. Binnenruimtes eigen lichtsetting (TL in het kantoor, gloeilamp thuis).
 - **G2 · Nabewerking per Akte**: filmkorrel, vignet, kleurfilter als ORWO-film (1961 koel en hard, 1976 warm en verbleekt, 1989 grauw). Eén pass in de bestaande `postMat`, geen extra kosten.
 - [x] **G3 LIVE (20 dec)**: Poly Haven (CC0) + eigen low-poly, per tijdvak en seizoen, historicus vooraf; zie `G3-OPZET.md`. Oorspronkelijk plan: **G3 · Straatmeubilair en voorwerpen** (`.glb`, CC0: Quaternius, Kenney; Sketchfab alleen met passende licentie): lantaarnpalen, bankjes, kiosk, Litfaßsäule, telefooncel, kartotheekkast, bandrecorder, RFT-televisie, Ikarus-bus. **Historicus-pass**: niets wat er in dat jaar niet stond.
-- **G4 · Figuren**: eigen figuren voor Kessler, Fuchs, Katrin, Thomas; postbode in Deutsche Post-uniform, Vopo, Pioniere per Akte. Basis Quaternius + `wardrobe.js`.
+- [x] **G4 · Figuren** (20 dec, `js/figs.js`): eigen figuren voor Kessler, Fuchs, Katrin, Thomas; postbode in Deutsche Post-uniform, Vopo, Pioniere per Akte; eigen hoofden op alle voetgangers. Basis Quaternius + `wardrobe.js` + `faces.js`.
 - **G5 · Gevels**: Altbau met grauwe pleister en kogelgaten van 1945, Plattenbau (WBS 70) met naden en balkons; per Akte meer of minder verval.
 - **G6 · Prestaties**: textures als KTX2, minder draw calls (samenvoegen), budget per scène; instelling *Graphics: high / low* voor oudere iPhones.
 

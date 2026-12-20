@@ -8,6 +8,8 @@ import { disgK } from "./opsphoto.js";
 import { wear, HELD } from "./wardrobe.js";
 import { sfx } from "./audio.js";
 import { figure } from "./interiors.js";
+import { faceFor } from "./faces.js";
+import { figEra, setHead } from "./figs.js";   // G4
 import { hasRoomOp, listen as listenOp, search as searchOp } from "./opsroom.js";
 import { measure as measureOp, photo as photoOp } from "./opsmeasure.js";
 import { chore as choreOp } from "./opschore.js";
@@ -29,10 +31,10 @@ export function ops3D() { if (forced()) return true; return !navigator.webdriver
 const ROUTES = {
   // de postbode loopt zijn ronde vanaf de bank op het Kollwitzplatz; de Volunteers lopen erachter
   postman: {
-    fig: "fig_arbeider", bag: 0x3a3228, start: [-26.5, 2.95],
+    fig: "fig_post", start: [-26.5, 2.95],   // G4: in uniform, met zijn eigen tas
     pts: [[-19, 2.95], [-16.05, 2.95, { leg: 0 }], [-16.05, -2.95], [-6.55, -2.95, { check: 1 }], [-6.55, 2.95], [-2.2, 2.95, { leg: 1, stop: 3 }],
       [2.95, 2.95], [2.95, -6.55, { check: 1 }], [8.6, -6.55, { leg: 2, stop: 6, inside: 1 }], [13.2, -6.55, { leg: 3, check: 1 }], [16.05, -6.55]],
-    escort: [["fig_burgeres", 3.0, 0.5], ["fig_burger", 4.6, -0.4]],
+    escort: [["fig_burgeres", 3.0, 0.5, "grab"], ["fig_burger", 4.6, -0.4, "mundt"]],
   },
   // nazorg (19 dec): het kind loopt van de zandbak over de Knaackstraße naar de Dimitroffstraße, onder de Hochbahn door,
   // en terug naar de Lychener Straße 40 (huis op rooster (−3, −2): oostelijke stoep van de Lychener x −31,45). fig per kind (qengine)
@@ -43,7 +45,7 @@ const ROUTES = {
   },
   // Fuchs komt om twintig over zes de Kreisdienststelle uit (rooster (4, 0), Greifswalder Straße x 35,05) en loopt naar het westen
   fuchs: {
-    fig: "fig_stasi", start: [41.5, 2.95],
+    fig: "fig_stasi", face: "fuchs", start: [41.5, 2.95],
     pts: [[37.2, 2.95], [35.05, 2.95], [35.05, -6.55, { check: 1 }], [35.05, -12.45, { leg: 0, stop: 3 }], [12.0, -12.45, { check: 1 }], [-12.45, -12.45], [-12.45, -16.05, { check: 1 }],
       [-38.6, -16.05, { leg: 1, stop: 5 }], [-31.45, -16.05, { leg: 2 }], [-31.45, -18.6, { check: 1 }], [-31.45, -20.6, { leg: 3, stop: 4 }]],
   },
@@ -154,8 +156,8 @@ export function createOps(ctx) {
     const LEN = acc;
     const at = s => { if (s < 0) { const a = P[0], b = P[1], L = b.s; return { x: a.x + (b.x - a.x) * s / L, z: a.z + (b.z - a.z) * s / L, dx: b.x - a.x, dz: b.z - a.z }; } s = Math.min(LEN, s); let i = 1; while (i < P.length - 1 && P[i].s < s) i++; const a = P[i - 1], b = P[i], k = (s - a.s) / Math.max(1e-6, b.s - a.s); return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, dx: b.x - a.x, dz: b.z - a.z }; };
     // figuren: doelwit (met tas), eventueel stoet erachter
-    const mk = (fig, hang) => { const p = ctx.person(0x3a3e44, 0, fig); if (hang) { const m = wear(p, "HandR", "bag", hang); if (m) m.userData.noCol = true; } D.add(p); return p; };
-    const tgt = mk(def.fig || R.fig, R.bag), esc = (R.escort || []).map(([f, gap, off]) => ({ p: mk(f), gap, off, s: 0 }));
+    const mk = (fig, hang, id) => { const p = ctx.person(0x3a3e44, 0, fig); if (hang) { const m = wear(p, "HandR", "bag", hang); if (m) m.userData.noCol = true; } if (id && p.userData.f) { p.userData.faceFn = ch => faceFor(id, ch); setHead(p.userData.f, faceFor(id, figEra())); } D.add(p); return p; };   // G4: cast met eigen hoofd
+    const tgt = mk(def.fig || R.fig, R.bag, def.face || R.face), esc = (R.escort || []).map(([f, gap, off, id]) => ({ p: mk(f, null, id), gap, off, s: 0 }));
     const marker = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 4), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.9, depthTest: false, fog: false }));
     marker.rotation.x = Math.PI; marker.renderOrder = 998; marker.userData.noCol = true; D.add(marker);
     // dekkingszones (gele rand): 8 m vóór elk omkijkpunt, op het pad

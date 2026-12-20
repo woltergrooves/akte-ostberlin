@@ -47,7 +47,7 @@ function piece(kind, col) {
 const _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
 // hang een stuk aan bot `bone` van figuur f (f nog zonder ouder en schaal)
 function hang(f, boneName, kind, col) {
-  const b = f.getObjectByName(boneName); if (!b) return null;
+  const b0 = f.getObjectByName(boneName), b = (b0 && b0.userData.holder) || b0; if (!b) return null;   // G4: eigen hoofd → aan de houder
   f.updateMatrixWorld(true); b.matrixWorld.decompose(_p, _q, _s);
   const m = new THREE.Mesh(piece(kind, col), MAT); m.castShadow = true; m.userData.noCol = true;
   m.scale.setScalar(1 / _s.x); m.quaternion.copy(_q).invert();

@@ -22,6 +22,8 @@ import { VLN, vlCanOpen, vlOf, vlStart, vlWhen, vlWhy } from "./vorlauf.js";
 import { GONE, openKader, showHelp } from "./kartei.js";
 import { landmarkView, mapBar, openPlan, planFilter, spotView, walkThere } from "./map.js";
 import { mainPending, notYet, questMarks } from "./qengine.js";
+import { residentFace, pioneer } from "./figs.js";   // G4
+import { faceId, FACES } from "./faces.js";
 import { ACT, EV_NEED, SEV_TAG, accuse, bestLever, chips, clueText, endTurn, ev, evScore, evidence, openEvent, recruitChance } from "./rules.js";
 import { $, Bd, dayMk, imCap, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
 import { TOD_L, envFor, newGame } from "./turn.js";
@@ -96,12 +98,17 @@ function refresh() {
   if (walkTurn !== wKey()) assignWalkers();
   else walkMap.forEach(w => { const p = w && w.pid && P(w.pid); if (p) { w.name = p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null; w.hot = p.status !== "im" && evidence(p); } });
   $("#navEnd").innerHTML = navEndHTML();
-  if (world.setMarks) world.setMarks(questMarks());
+  if (world.setMarks) world.setMarks(questMarks().map(markFig));
   syncCast();
   const nb = $("#navDb"); if (nb) { const n = deskItems().length + S.inbox.filter(i => !i.read).length, mp = mainPending(); nb.innerHTML = `${S.civ ? "Notebook" : "Dienstbuch"}${(mp && !notYet(mp)) || n ? `<b>${n || "!"}</b>` : ""}`; }
   updateCoach();
 }
 
+// G4: wie bij een Vorgang op straat wacht, krijgt zijn eigen hoofd (op naam) en als Pionier het uniform
+function markFig(m) {
+  if (!m.fig) return m; const id = faceId(m.label || ""), pio = /\bPioneer\b/.test(m.label || "") && (m.fig === "fig_burger" || m.fig === "fig_burgeres");
+  return { ...m, faceId: id && FACES[id] ? id : null, out: pio ? pioneer(S.ch, 3, m.fig) : null };
+}
 let walkTurn = -1, walkMap = []; function setWalkTurn(v) { walkTurn = v; }
 // X1: voorbijgangers wisselen per dag en dagdeel
 const wKey = () => S.day ? `${S.t}.${S.day.i}.${S.day.part}` : S.t;
@@ -119,7 +126,7 @@ function assignWalkers() {
     else if (fig === "fig_punk") p = S.ch < 3 ? null : pool.find(q => q.traits.includes("punk") && !used.has(q.id)) || pool.find(q => q.sex === "m" && q.age < 30 && !used.has(q.id));
     else if (sx && used.size < 20) p = pool.find(q => q.sex === sx && !used.has(q.id) && (fig !== "fig_vrouw" || q.age > 45));
     if (p) used.add(p.id);
-    walkMap[i] = p ? { pid: p.id, trip: trips.get(p.id), name: p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6 || skatMate(p)) ? p.name : null, tag: houseTag(p), hot: p.status !== "im" && evidence(p), cold: avoids(p), warm: warmTo(p) } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : "anon" };
+    walkMap[i] = p ? { pid: p.id, trip: trips.get(p.id), name: p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6 || skatMate(p)) ? p.name : null, tag: houseTag(p), hot: p.status !== "im" && evidence(p), cold: avoids(p), warm: warmTo(p), face: fig === "fig_punk" ? null : residentFace(p, S.ch, { hat: world.walkerHat(i) }) } : { anon: fig === "fig_vopo" ? "vopo" : fig === "fig_stasi" ? "stasi" : fig === "fig_post" ? "post" : "anon" };
   }
   world.setWalkers(walkMap);
 }

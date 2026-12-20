@@ -16,6 +16,8 @@ import { opsFor, questMarks } from "./qengine.js";
 import { dogPose, makeDog } from "./ops.js";
 import { sfx } from "./audio.js";
 import { syncStreet } from "./streetlife.js";
+import { faceFor, buildHead } from "./faces.js";
+import { paint, castPaint, setHead } from "./figs.js";   // G4
 import { syncUbahn } from "./ubahn.js";
 import { looseAt, looseCard, loosePohl, looseSeen, looseText, syncLoose } from "./loose.js";
 
@@ -242,7 +244,8 @@ function buildCast() {
   const ctx = world.opsCtx(), { THREE, D } = ctx; C = { ctx, THREE };
   const tag = (o, id) => { o.userData.noCol = true; o.traverse(m => { m.userData.bld = "c:" + id; m.userData.noCol = true; }); };
   const V = new THREE.Group(); D.add(V); C.vol = V; C.figs = [];
-  [["fig_vrouw", -0.25], ["fig_burger", -0.95]].forEach(([f, z]) => { const p = ctx.person(0x5a4a3a, 0, f); p.position.set(-16.7, -0.3, z); p.rotation.y = -Math.PI / 2; if (p.userData.A) p.userData.A.play("sit", 0, 1, Math.random()); V.add(p); C.figs.push(p); });
+  // G4: Frau Grabowski en Herr Mundt met hun eigen hoofd en kleding per Akte
+  [["fig_vrouw", -0.25, "grab"], ["fig_burger", -0.95, "mundt"]].forEach(([f, z, id]) => { const p = ctx.person(0x5a4a3a, 0, f); p.userData.faceFn = ch => faceFor(id, ch); p.userData.castId = id; p.position.set(-16.7, -0.3, z); p.rotation.y = -Math.PI / 2; if (p.userData.A) p.userData.A.play("sit", 0, 1, Math.random()); V.add(p); C.figs.push(p); });
   C.dogs = [0x8a4a22, 0x94501f, 0x2e221a].map(c => { const d = makeDog(THREE, c); d.position.set(-17.35, 0, 0.2); d.rotation.y = -1.9; V.add(d); return d; });
   tag(V, "vol");
   // Pohl: een buste op een kussen; verder ziet niemand ooit iets van hem
@@ -250,6 +253,7 @@ function buildCast() {
   const coat = mt(0x5d6a72), skin = mt(0xd8b89a); C.hair = mt(0x6a5a4a);
   bx(0.62, 0.1, 0.26, mt(0x8a3a34), 0, 0, 0.08); bx(0.4, 0.34, 0.2, coat, 0, 0.2, -0.02); [-1, 1].forEach(s => { const a = bx(0.34, 0.1, 0.11, coat, s * 0.13, 0.09, 0.14); a.rotation.y = s * 0.3; });
   const hd = new THREE.Group(); hd.position.set(0, 0.47, 0.05); W.add(hd); const hm = new THREE.Mesh(new THREE.IcosahedronGeometry(0.125, 1), skin); hd.add(hm); const hr = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.07, 0.2), C.hair); hr.position.set(0, 0.1, -0.03); hd.add(hr); const ns = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.05), skin); ns.position.set(0, -0.01, 0.13); hd.add(ns);
+  C.oldHead = [hm, hr, ns];   // G4: Pohls eigen hoofd (faces.js), per Akte opnieuw (castEra)
   W.position.set(-28.5 - 0.757, 1.68, 1.93); D.add(W); C.pohl = W; C.head = hd; tag(W, "pohl");
   world.addTappables && world.addTappables([V, W]);
   ctx.onTick((dt, t) => {
@@ -259,12 +263,21 @@ function buildCast() {
     if (W.visible) { const a = Math.atan2(ctx.PL.x - W.position.x, ctx.PL.z - W.position.z), near = Math.hypot(ctx.PL.x - W.position.x, ctx.PL.z - W.position.z) < 16; const g = near ? Math.max(-1.2, Math.min(1.2, a)) : Math.sin(t * 0.25) * 0.9; hd.rotation.y += (g - hd.rotation.y) * Math.min(1, dt * 3); hd.rotation.x = near ? 0.3 : 0.15; }
   });
 }
+// G4: gezichten en kleding van de vaste cast in de straat bij een nieuwe Akte
+function castEra() {
+  C.ch = S.ch;
+  C.figs.forEach(p => { const f = p.userData.f, id = p.userData.castId; if (!f) return; const fg = id === "grab" ? "fig_vrouw" : "fig_burger"; paint(f, fg, castPaint(id, fg, S.ch)); setHead(f, faceFor(id, S.ch)); });
+  const fc = faceFor("pohl", S.ch); if (C.newHead) { C.head.remove(C.newHead); C.newHead = null; }
+  if (fc) { const h = buildHead(fc); h.position.y = -0.13; h.traverse(o => { o.userData.bld = "c:pohl"; o.userData.noCol = true; }); C.head.add(h); C.newHead = h; }
+  C.oldHead.forEach(m => m.visible = !fc);
+}
 function syncCast() {
   if (!world.opsCtx || !world.setCast) return;
   if (!C) buildCast();
   const env = envFor(), dry = env.weather !== "rain" && env.weather !== "snow", light = env.tod === "morning" || env.tod === "day", po = P("pohl");
   C.volOn = !S.civ && light && dry && !questMarks().some(m => /^vol/.test(m.id)) && turn().key !== "1989-nov";
   C.pohlOn = !S.civ && !!po && (free(po) || po.status === "im") && dry && (light || (env.tod === "dusk" && !turn().winter)) && placeAt(po, env.tod) === "kollwitz";
+  if (C.ch !== S.ch) castEra();
   C.dogs.forEach((d, i) => d.visible = i === Math.min(3, S.ch) - 1); C.hair.color.setHex(S.ch === 1 ? 0x5a4a38 : S.ch === 2 ? 0x8a8478 : 0xc4c0b6);
   world.setCast([...syncUbahn(), ...syncLoose(), ...syncStreet(), ...(C.volOn ? [{ id: "vol", x: -16.9, z: -0.6, r: 1.9, label: volKnown() ? "Frau Grabowski and Herr Mundt" : "The bench" }] : []), ...(C.pohlOn ? [{ id: "pohl", x: -29.26, z: 2.95, r: 1.5, label: "Herr Pohl, at his window" }] : [])]);
 }

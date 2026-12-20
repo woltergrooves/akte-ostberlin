@@ -36,11 +36,13 @@ function walkerCard(i) {
   const w = walkMap[i]; if (!w || S.over) return;
   const p = w.pid ? P(w.pid) : null; if (p && looseWho(p.id)) return looseCard();   // W1c
   sfx.click();
-  world.selectWalker(i, p ? p.name : w.anon === "vopo" ? "Volkspolizist" : w.anon === "stasi" ? "Leather coat" : "Passer-by");
+  world.selectWalker(i, p ? p.name : w.anon === "vopo" ? (S.civ ? "Police" : "Volkspolizist") : w.anon === "stasi" ? "Leather coat" : w.anon === "post" ? "Postman" : "Passer-by");
   if (!p) {
     // 6c: iedereen is aanspreekbaar; een onbekende zegt iets over de wijk, soms een roddel (niet in de kartotheek)
     const pl = !w.anon || w.anon === "anon" ? passerLine() : null;
     // controleronde: in 1992 geen Volkspolizei en geen collega's meer op straat
+    // G4: de Briefträger (Deutsche Post; in 1992 Bundespost)
+    if (w.anon === "post") return modal(`<div class="kicker">On the street</div><h1>The postman</h1><div class="result">${esc(S.civ ? "The postman has a new badge on the same cap. Half the names on the letterboxes have changed since last year, and he tells anyone who stops, quite cheerfully, which ones." : "The postman, bag on his hip, cap pushed back. He knows every name on every letterbox in the street, and he nods to you as if yours were one of them.")}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); world.selectWalker(null); });
     const t = S.civ ? (w.anon === "vopo" ? "A policeman writes a ticket for a Trabant parked across the pavement. The uniform is green and new, and the creases from the box are still in it." : w.anon === "stasi" ? "A man in a leather coat. He looks at you a moment too long, and you look back. Then both of you find something to read in a shop window." : `Someone you don't know ${rand(DAILY)}\n\n${pl.t}`)
       : w.anon === "vopo" ? "A Volkspolizist checks the papers of a Trabant driver. He salutes you without quite knowing why." : w.anon === "stasi" ? "A man in a leather coat. He looks at you, you look at him. Colleagues. Neither of you nods." : `Someone you don't know ${rand(DAILY)}\n\n${pl.t}`;
     return modal(`<div class="kicker">On the street${pl && pl.k === "gossip" ? " · gossip, not evidence" : ""}</div><h1>${w.anon === "vopo" ? (S.civ ? "Police" : "Volkspolizei") : w.anon === "stasi" ? (S.civ ? "A familiar coat" : "A colleague?") : "A passer-by"}</h1><div class="result">${esc(t)}</div><button class="next" id="nx">Walk on</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); world.selectWalker(null); });

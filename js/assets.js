@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
+import { uniformFig } from "./figs.js";
 
 export const PROPS = ["telefoon", "typemachine", "bureaulamp", "stempel", "asbak", "koffiekop", "trabant601", "trabant601k", "wartburg353", "barkas_b1000", "tatra_kt4d"];
 // G3: Poly Haven-modellen (CC0, tools/build-ph.mjs), getekend met een kleine textuur zonder filtering
@@ -56,7 +57,11 @@ export function loadModels(onProgress = () => {}) {
 }
 
 // Kopie van een model. Figuren hebben een skelet en worden met SkeletonUtils gekloond.
+// G4: uniformen in plaats van het SWAT-model en de arbeider: „fig_vopo“ = Volkspolizist (1992 Polizei Berlin), „fig_post“ = Briefträger,
+// beide op het lichaam van de man in de lange jas, met pet en (post) tas; ze wisselen mee met het tijdvak (figs.setFigEra)
+const UNI = { fig_vopo: "vopo", fig_post: "post" };
 export function instance(M, name) {
+  if (UNI[name]) { const b = M && M.fig_stasi; if (!b) return null; const c = cloneSkinned(b); c.userData.figName = name; return uniformFig(c, "fig_stasi", UNI[name]); }
   const src = M && M[name]; if (!src) return null;
   if (name.startsWith("fig_")) return cloneSkinned(src);
   const c = src.clone(true);

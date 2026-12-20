@@ -3,6 +3,7 @@
 // buildInterior(kind, data, M) → { scene, cam, spots:[{key,label,anchor,obj}], update(t,dt), resize(aspect) }
 import * as THREE from "three";
 import { faceOn, faceFor } from "./faces.js";
+import { paint, castPaint } from "./figs.js";   // G4
 import { instance } from "./assets.js";
 import { roomLight } from "./light.js";   // G1
 
@@ -33,7 +34,9 @@ export function figure(M, name, x, z, ry = 0, h = 1.68, o = {}) {
   if (o.kid || o.teen) { const hd = f.getObjectByName("Head"); if (hd) hd.scale.multiplyScalar(o.kid ? 1.22 : 1.08); }
   ["UpperArmL", "UpperArmR"].forEach(n => { const b = f.getObjectByName(n); if (b) b.rotateOnAxis(AX, -1.3); });
   const g = new THREE.Group(); g.add(f);
-  if (o.face) faceOn(f, g, typeof o.face === "string" ? faceFor(o.face, (o.ch || 1)) : o.face);   // Q6a: eigen hoofd
+  const fc = o.face ? (typeof o.face === "string" ? faceFor(o.face, (o.ch || 1)) : o.face) : null;
+  if (fc) { const cp = castPaint(fc.id, name, fc.ch); if (cp) paint(f, name, cp); }   // G4: kleding van de cast per Akte
+  if (fc) faceOn(f, g, fc);   // Q6a: eigen hoofd
   g.position.set(x, 0, z); g.rotation.y = ry; return g;
 }
 function fallbackFig(x, z, ry, h) {

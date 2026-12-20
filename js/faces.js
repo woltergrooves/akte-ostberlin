@@ -164,6 +164,7 @@ export function faceOn(fig, root, f) {
   root.updateMatrixWorld(true);
   const p = new THREE.Vector3(); hd.getWorldPosition(p); root.worldToLocal(p);
   const s = fig.scale.x * 1.75 / 1.68;   // maat van de figuur t.o.v. 1,68 m
+  [...hd.children].forEach(c => { if (c.isMesh) root.attach(c); });   // G4: pet of muts (uniform) blijft op zijn plek
   hd.scale.setScalar(0.0001);
   const head = buildHead(f); head.position.copy(p); head.position.y -= 0.02 * s; head.scale.multiplyScalar(s * (f.kid && f.age < 15 ? 1.1 : 1)); root.add(head);
 }
