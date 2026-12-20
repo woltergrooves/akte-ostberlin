@@ -90,7 +90,8 @@
   - Nieuwe hoofdmomenten: `x5r` *The timetable* (za 13-11-1976, Pohls dienstboek, zaadje: nachtdienst 14-9-62 geruild) en `x5d` *What Kessler keeps* (wo 17-8-1977, de enveloppen in de kluis, Lüdke in de deur). Payoffs van Akte I in `spandau76`, `wiring76`, `pohl77`. Tussenstuk 1977 → 1983: `x5Lines2`.
   - Writers' room (dramaturg + redacteur + historicus, sonnet) verwerkt. **Open voor Akte III**: Fuchs' Diplomarbeit 1984 is te vroeg voor een JHS-Fernstudium (25–35, jaren dienst); voorstel „Abschlussarbeit“ of later beginnen.
   - Test: `PATH_=0|1|2|3|9 node tools/bot/fuchs.mjs` (FUCHS OK), `b1.mjs` CH=2 `x5r,x5d,spandau,u4gerd,u5b` (alle paden), `mystery.mjs`: geen fouten.
-- Volgende fase spoor B: **X5 Akte III** (Fuchs' zetten elke maand, Kessler en Gisela 1988, Pohls doos 1989, slotmoment vóór de shredder; Diplomarbeit rechtzetten) — na de controleronde.
+- **Spoor B staat stil (besluit Sam 20 dec)**: geen uitbreiding van het verhaal tot Sam het weer vrijgeeft; anders wordt de ontwikkeling onoverzichtelijk en worden het losse stukken zonder diepgang. Geen nieuwe momenten, Vorgänge of gesprekken. Wel toegestaan: redactie en feitencontrole op wat er al staat.
+- Daarna (wacht): **X5 Akte III** (Fuchs' zetten elke maand, Kessler en Gisela 1988, Pohls doos 1989, slotmoment vóór de shredder; Diplomarbeit rechtzetten).
 
 ## Spoor C · Stad
 - Status: **6b X4e LIVE** (19 dec, `main` b8d2dce). Tram (halte in de wijk, tram stopt en wacht), S-Bahn via Schönhauser Allee, Pankow (Majakowskiring, Schloss Schönhausen van buiten, Panke), Weißensee (meer, Strandbad, kiosk, joodse begraafplaats). Details: `X4-W1-OPZET.md` → *Stand X4e*; bronnen `BRONNEN.md` → X4e. Nog geen redacteur-agent op de teksten.
