@@ -153,6 +153,7 @@ function where() {
   const ops = b.classList.contains("ops");
   return { md: IX && md !== "office" ? "inside" : md, title, talk, ops };
 }
+const b0 = () => document.body.classList.contains("prolog");   // tijdens een film geen wandklok of schrijfmachine: het kantoor staat dan al klaar
 let wasOn = false;
 function tickDirector() {
   const a = audioNow();
@@ -168,7 +169,7 @@ function tickDirector() {
     level("mus", lv * 0.9, wasOn ? 0.8 : 2.0);
   }
   // omgeving
-  const kind = W.title ? null : W.ops ? null : W.md === "district" || W.md === "walk" ? "district" : W.md === "office" ? "office" : W.md === "inside" || W.md === "interior" ? "inside" : "away";
+  const kind = W.title || b0() ? null : W.ops ? null : W.md === "district" || W.md === "walk" ? "district" : W.md === "office" ? "office" : W.md === "inside" || W.md === "interior" ? "inside" : "away";
   ambBed(kind); level("amb", W.talk ? 0.4 : 1, 0.6); if (kind) ambEvents(kind, now);
   wasOn = true;
 }

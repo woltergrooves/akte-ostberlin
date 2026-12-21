@@ -225,14 +225,23 @@ body #sheet#sheet:has(.dbhead)::after { left: 0; top: 11px; bottom: 0; width: 40
 #title.v3 .tcard > .next:first-of-type { color: #fff; box-shadow: inset 0 -7px 0 -3px var(--red-ink); padding-right: 4px; margin-bottom: 6px; }
 #title.v3 .tcard > .kicker { font: 500 15px var(--v2-ui); letter-spacing: 0; text-transform: none; }
 
-/* ---------- 10 · breed ---------- */
+/* ---------- 10 · breed (iPad): alles iets groter, vast in de hoeken, papier in het midden ---------- */
 @media (min-width: 700px) {
-  #nav#nav { padding: 0 34px calc(var(--sb) + 14px); } #nav#nav button { transform: scale(1.22); transform-origin: 50% 100%; margin: 0 14px; } #nav#nav button:active { transform: scale(1.25) translateY(-5px); }
-  body { --navH: calc(var(--sb) + 134px); }
-  #hud .cal, #hud .sb { transform-origin: 0 0; scale: 1.2; } #hud .sb { transform-origin: 100% 0; right: 20px; } #hud .help { right: 74px; } #hud .slip { left: 122px; }
+  body { --navH: calc(var(--sb) + 166px); --rand: 24px; }
+  #hud .cal, #hud .sb { scale: 1.25; } #hud .cal { left: var(--rand); top: calc(var(--st) + 14px); transform-origin: 0 0; } #hud .sb { right: var(--rand); top: calc(var(--st) + 14px); transform-origin: 100% 0; }
+  #hud .help { right: calc(var(--rand) + 66px); top: calc(var(--st) + 12px); scale: 1.2; } #hud .slip { left: 140px; width: 280px; }
+  #nav#nav { padding: 0 calc(var(--rand) + 4px) calc(var(--sb) + 16px); } #nav#nav button { transform: scale(1.25); transform-origin: 50% 100%; margin: 0 12px; } #nav#nav button:active { transform: scale(1.28) translateY(-5px); }
   .modal:not(.k-talk) { align-items: center; padding: 60px 20px; } .modal:not(.k-talk) #modalCard { padding: 34px 38px 32px; } .modal.k-call #modalCard { padding-top: 54px; }
-  #coach#coach { left: 34px; max-width: 420px; }
-  #viewBtn#viewBtn { top: calc(var(--st) + 146px); right: 20px; } #miniw#miniw { top: calc(var(--st) + 156px) !important; left: 22px; } #leave#leave { top: calc(var(--st) + 150px); left: 22px; } #abar#abar { top: calc(var(--st) + 186px); }
+  #coach#coach { left: calc(var(--rand) + 4px); max-width: 420px; } #coach#coach .ct { font-size: 19px; } #coach#coach .chelp { font-size: 14px; }
+  #viewBtn#viewBtn { top: calc(var(--st) + 168px); right: var(--rand); } #miniw#miniw { top: calc(var(--st) + 168px) !important; left: var(--rand); } #leave#leave { top: calc(var(--st) + 168px); left: var(--rand); } #abar#abar { top: calc(var(--st) + 168px); }
+  #popup#popup { top: calc(var(--st) + 26px); } #popup#popup .pcard { width: min(440px, calc(100vw - 340px)); }
+  body:has(#hud.slipon) #popup#popup { top: calc(var(--st) + 142px); }
+  #kader#kader .kfoot { background: none; } #kader .kpaper { max-width: 700px; }
+  #kader#kader .kfoot button { background: #eee8d7; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+  body #sheet#sheet { width: auto; max-width: min(760px, calc(100vw - 48px)); }
+  #sheet#sheet #sheetBody { zoom: 1.1; }
+  #title.v3 .tcard { max-width: none; padding: 0 9vw calc(var(--sb) + 7vh); }
+  #title.v3 { background: linear-gradient(90deg, rgba(6,8,8,.82), rgba(6,8,8,.5) 38%, transparent 66%), linear-gradient(transparent 50%, rgba(6,8,8,.8) 88%); }
 }
 @media (max-height: 560px) { body #sheet#sheet { top: calc(var(--st) + 40px); } }
 @media (prefers-reduced-motion: reduce) { #sheet.turn #sheetBody > .dbhead::after, #sheet.turn .dbbody, .modal:not(.k-talk) #modalCard, #coach#coach.swap { animation: none; } }
@@ -313,7 +322,7 @@ body.plan-open :is(#hud, #nav, #coach, #viewBtn, #miniw, #abar) { visibility: hi
 /* ---------- 15 · wat je zegt: regels, geen lijst met knoppen ---------- */
 .tk .tkbox > .tkopts { border-top: 0; } .tk .tkbox > .tkopts:not(:empty) { margin-top: 4px; }
 .modal.k-talk .tk .tkopts .tko { border-bottom: 0; min-height: 46px; padding: 9px 4px 9px 24px; font: 500 17px/1.32 var(--v2-ui); }
-.modal.k-talk .tk .tkopts .tko::after { left: 2px; right: auto; top: 21px; width: 11px; height: 1.5px; border: 0; background: #d9c58e; transform: none; }
+.modal.k-talk .tk .tkopts .tko::after { left: 2px; right: auto; top: calc(50% - 1px); width: 11px; height: 1.5px; border: 0; background: #d9c58e; transform: none; }
 .modal.k-talk .tk .tkopts .tko:active { color: #ffe49a; }
 
 /* ---------- 16 · film ---------- */

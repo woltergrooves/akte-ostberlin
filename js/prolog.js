@@ -8,7 +8,7 @@ import { actor } from "./regie.js";
 import { lorry, beam, coil } from "./regiescenes.js";
 import { faceFor } from "./faces.js";
 import { instance } from "./assets.js";
-import { audioNow, sfx } from "./audio.js";
+import { audioNow, sfx, stopRing } from "./audio.js";
 import { S, esc, world } from "./state.js";
 import { refresh, setMode } from "./ui.js";
 
@@ -25,7 +25,7 @@ function rumble(level) {
 }
 
 export function film(shots, done) {
-  const X0 = world && world.opsCtx && world.opsCtx(); if (!X0 || on) return done(); on = true;
+  const X0 = world && world.opsCtx && world.opsCtx(); if (!X0 || on) return done(); on = true; stopRing();   // newGame zet het kantoor al klaar, met een rinkelende telefoon
   const el = document.createElement("div"); el.id = "prolog"; el.innerHTML = `<i class="b t"></i><i class="b u"></i><div class="pt"></div><div class="pc on"></div><span class="sk">Skip</span>`; document.body.appendChild(el); document.body.classList.add("prolog");
   const pt = el.querySelector(".pt"), pc = el.querySelector(".pc"); let i = -1, cur = null, sh = null, t0 = 0, T = 0, busy = false, tm = null; const stop = rumble(0.5);
   world.setMode("district", true); world.setWalking(true);

@@ -32,6 +32,8 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Lettertypen: `--typed` (Courier Prime, alles wat getikt is), `--hand` (Mynerve, alles wat jij schrijft), `--head` (Oswald, alleen stempel, kalender en bord). Getallen op meters zijn turfstreepjes.
 - Bovenin: kalender (tik = strookje met de meters), schouderstuk (Kaderakte), `?`. De meters verschijnen vanzelf 5 s als er iets verandert (`hudSlip`).
 - Onderin: sleutel of stadsplan, Dienstbuch, horloge (`body[data-part]` draait de wijzers).
+- iPad (≥ 700 px breed): alles in blok 10 van `ui-ding.css`; nakijken op 820×1180, 1180×746 (liggend in Safari) en 1024×1300. Er zijn geen oude `min-width: 900px`-regels meer.
+- De telefoonbel beslist op één plek: `bell()` in `ui.js` (niet tijdens film, kaartje of titelscherm). Test `bel.mjs`.
 - Voorwerpen maken: `tools/ui/` (Blender, `render.py <naam>`, `pack.py`), uitvoer in `assets/ui/ding/`.
 
 ## Regie: regels

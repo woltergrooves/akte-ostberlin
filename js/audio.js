@@ -57,8 +57,8 @@ export const sfx = {
 };
 
 // telefoon: W63-bel, rinkelen tot stopRing()
-export function startRing() { if (ringT || !on) return; const ring = () => { for (let i = 0; i < 14; i++) tone(i % 2 ? 1040 : 1120, 0.05, { type: "square", g: 0.035, at: i * 0.055 }); }; ring(); ringT = setInterval(ring, 2600); }
-export function stopRing() { clearInterval(ringT); ringT = null; }
+export function startRing() { if (ringT || !on) return; const ring = () => { for (let i = 0; i < 14; i++) tone(i % 2 ? 1040 : 1120, 0.05, { type: "square", g: 0.035, at: i * 0.055 }); }; ringT = setTimeout(() => { ring(); ringT = setInterval(ring, 2600); }, 700); }   // eerst even stil: begint er meteen een film of kaartje, dan is er nog niets te horen
+export function stopRing() { clearTimeout(ringT); clearInterval(ringT); ringT = null; }
 
 // radio: zacht ruisen met een gedempte toon
 export function radio(play) {

@@ -8,7 +8,7 @@ export function createWalkInput(dom) {
   const ring = ui.querySelector(".ring"), knob = ui.querySelector(".knob");
   const R = 52;   // straal van de joystick in px
   let stick = null, cam = null;
-  const home = () => { const r = dom.getBoundingClientRect(); return { x: r.left + 78, y: r.bottom - 250 }; };
+  const home = () => { const r = dom.getBoundingClientRect(); return { x: r.left + (r.width >= 700 ? 92 : 78), y: r.bottom - (r.width >= 700 && r.height >= 600 ? 372 : 272) }; };
   function place(x, y, kx, ky) { ring.style.transform = `translate(${x}px,${y}px)`; knob.style.transform = `translate(${kx}px,${ky}px)`; }
   function rest() { const h = home(); place(h.x, h.y, h.x, h.y); ui.classList.remove("act"); }
   rest(); window.addEventListener("resize", rest);

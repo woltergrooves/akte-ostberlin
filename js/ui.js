@@ -35,7 +35,7 @@ import { engaged } from "./scene.js";
 import { dayCardBusy } from "./daycard.js";
 import { weekReport } from "./weekrep.js";
 import { diszCard, diszDue } from "./posten.js";
-import { chapterFilm } from "./prolog.js";   // R1
+import { chapterFilm, filmBusy } from "./prolog.js";   // R1
 import { bindOffRecord, freiCard, offRecordHTML } from "./frei.js";
 
 // ===================== UI =====================
@@ -76,9 +76,14 @@ function renderHud() {
 function setNavEnd() { const e = $("#navEnd"); if (!e) return; if (!e.querySelector(".wt")) e.innerHTML = `<span class="wt"><i class="hh"></i><i class="mh"></i></span><span class="tx"></span>`; const h = navEndHTML(), t = e.querySelector(".tx"); if (t._h !== h) { t._h = h; t.innerHTML = h; } }
 // Eén keer per 0,5 s: klopt wat er op het scherm staat nog met S? Zo niet, dan opnieuw tekenen.
 let sig = "";
+// één plek die beslist of de bel gaat: er is een telefoontje, je bent op kantoor en er loopt geen film, kaartje of titelscherm (elke 0,5 s nagekeken, zodat hij na een kaartje weer begint)
+function bell() {
+  const p = S && !S.over && world && S.queue.some(q => ev(q).via === "telefoon");
+  if (p && world.getMode() === "office" && !filmBusy() && !world.holding() && !engaged() && !$("#modal").classList.contains("open") && !$("#title").classList.contains("open")) startRing(); else stopRing();
+}
 const stateSig = () => S && turn() ? [S.seed, S.t, S.day && S.day.i, S.day && S.day.part, S.gunst, S.geweten, S.dossier, S.gezin, S.mk, S.res, S.quota && S.quota.res, S.quota && S.quota.ims, imCount(), S.rank, points(), S.queue.length, S.inbox.filter(i => !i.read).length, S.track, world && world.getMode(), Object.entries(S.quests || {}).map(([k, v]) => k + v.s + (v.done ? "x" : "")).join()].join("|") : "";
 setInterval(() => {
-  if (!S || S.over || !world || document.hidden) return;
+  bell(); if (!S || S.over || !world || document.hidden) return;
   const n = stateSig(); if (n === sig) return; sig = n;
   renderHud(); updateCoach(); setNavEnd(); if (world.setMarks) world.setMarks(questMarks());
 }, 500);
@@ -96,7 +101,7 @@ function refresh() {
   const pend = via => S.queue.filter(q => ev(q).via === via).length;
   const phone = pend("telefoon");
   world.setRinging(phone > 0);
-  if (phone > 0 && world.getMode() === "office" && !$("#modal").classList.contains("open")) startRing(); else stopRing();
+  bell();
   world.setOffice({ folders: unread + pend("dossier"), caseOpen: !!S.case, date: T.label.split(" ").slice(0, -1).join(" ").replace(/^\d+ /, m => m), month: String(T.y), badges: { telefoon: phone ? "!" : "", dossiers: (unread + pend("dossier")) || "", gezin: pend("gezin") ? "!" : "", onderzoek: S.case ? `${S.case.turns} mo.` : "", typemachine: "" } });
   const ims = {}; S.people.filter(p => p.status === "im").forEach(p => ims[p.home] = (ims[p.home] || 0) + 1);
   // R3b: wat de kaart van bovenaf toont hangt af van het filter (zelfde filters als het stadsplan)

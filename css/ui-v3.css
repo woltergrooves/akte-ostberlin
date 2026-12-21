@@ -179,7 +179,6 @@ body.prolog #hud, body.prolog #nav, body.prolog #labels, body.prolog #coach, bod
   .modal:not(.k-talk) { align-items: center; padding: 60px 20px; }
   .modal:not(.k-talk) #modalCard { padding: 28px 30px 24px; }
   #coach { max-width: 560px; }
-  #nav { padding: 0 calc(50% - 300px) var(--sb); }
   .tk .tkbox > .tkprev { font-size: 14.5px; }
   .modal.k-talk .tk .tkopts .tko { font-size: 17.5px; }
 }

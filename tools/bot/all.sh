@@ -10,6 +10,7 @@ t() { timeout "$T" "$@"; }
 run mystery   t node mystery.mjs
 run uiwalk    t env SHOTS=0 node bot/uiwalk.mjs
 run ding      t node bot/ding.mjs
+run bel       t node bot/bel.mjs
 run flow      t node bot/flow.mjs
 run mp        t node bot/mp.mjs
 run frei      t node bot/frei.mjs
