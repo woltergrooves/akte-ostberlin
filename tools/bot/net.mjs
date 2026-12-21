@@ -1,5 +1,5 @@
 // X2a-test: IM-netwerk. Maakt IM's, controleert de Treff-planning, speelt een Treff (gesprek op de plek + Treffbericht),
-// tab Network, gemiste Treff en de save-migratie 3 → 4. Schermafdrukken in $OUT (/tmp/x2a), 390×844.
+// tab Network, gemiste Treff en de save-migratie 3 → 5. Schermafdrukken in $OUT (/tmp/x2a), 390×844.
 // CH=2 node tools/bot/net.mjs [pad 0|1|2] [info as|more|out]   — vereist sync.sh + http-server op 8765.
 import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
 const PATH = +(process.argv[2] || 0), INFO = process.argv[3] || "as", OUT = process.env.OUT || "/tmp/x2a";
@@ -44,9 +44,9 @@ await pg.screenshot({ path: `${OUT}/after.png` });
 // gemist: naar de laatste dag, avond → alles wat openstaat en voorbij is, is gemist
 const r2 = await pg.evaluate(() => { const S = __akg.S; S.day.i = S.days.length - 1; S.day.part = "night"; S.day.plan = null; __akg.net.netSweep(); return { st: S.net.treffs.map(x => x.st), m: S.net.m, inbox: S.inbox.filter(i => /Treff missed/.test(i.title || i.h || "")).length }; });
 console.log(JSON.stringify(r2)); ok(r2.st.every(x => x !== 0 || false) || r2.st.includes(-1), "voorbije Treffs zijn gemist");
-// migratie 3 → 4
+// migratie 3 → 5
 const r3 = await pg.evaluate(() => { const s = JSON.parse(JSON.stringify(__akg.S)); delete s.net; s.v = 3; s.day.i = 0; s.day.part = "morning"; s.people.forEach(p => { if (p.status === "im") { delete p.cat; delete p.place; delete p.risk; delete p.hist; delete p.every; } }); const m = __akg.migrate(s); return { v: m.v, treffs: m.net.treffs.length, cat: m.people.filter(p => p.status === "im").map(p => p.cat + "/" + p.place + "/" + p.risk) }; });
-console.log(JSON.stringify(r3)); ok(r3.v === 4 && r3.treffs >= 3 && r3.cat.every(x => !/undefined/.test(x)), "migratie 3 → 4");
+console.log(JSON.stringify(r3)); ok(r3.v === 5 && r3.treffs >= 3 && r3.cat.every(x => !/undefined/.test(x)), "migratie 3 → 5");
 // maand voorbij: maandrapport-regel + nieuwe planning
 await pg.evaluate(() => __akg.endTurn()); 
 for (let i = 0; i < 30; i++) { await pg.waitForTimeout(150); const h = await pg.evaluate(() => (document.querySelector("#modalCard h1") || {}).textContent || ""); if (/monthly report/i.test(h)) { await pg.screenshot({ path: `${OUT}/monthreport.png` }); console.log("rapport:", await pg.evaluate(() => [...document.querySelectorAll("#modalCard .note")].map(n => n.textContent).join(" | "))); break; } await pg.evaluate(() => { const b = document.querySelector("#modalCard #nx") || document.querySelector("#modalCard .ch"); if (b) b.click(); }); }

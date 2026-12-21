@@ -22,15 +22,20 @@ const card = (kicker, h, text, opts, extra = "") => modal(`<div class="kicker">$
 const done = (h, text, e) => { if (e) applyE(e); warnCheck(); save(); refresh(); modal(`<h1>${esc(h)}</h1><div class="result">${text}</div>${e ? chips(e) : ""}<button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = closeModal); };
 
 // ---------- waarschuwingen: twee, daarna is het aan jou ----------
-function warnCheck() {
+// Q9: ook rules.checkOver roept dit aan, zodat elke bron van Verdenking waarschuwt (gesprekken deden dat niet). Wie in één klap over
+// de 100 gaat zonder de laatste waarschuwing, krijgt die eerst: de hulp belooft er twee.
+export function warnCheck() {
   if (!on()) return; const f = frei();
+  if (S.dossier >= 100 && f.warned < 2) S.dossier = 90;
   if (S.dossier >= 75 && f.warned < 2) { f.warned = 2; S.freiDue = 2; }
   else if (S.dossier >= 45 && f.warned < 1) { f.warned = 1; S.freiDue = 1; }
 }
 export function freiCard() {
   const k = S.freiDue; if (!k) return; S.freiDue = 0; save();
+  // Q9: wat hij bij de laatste waarschuwing beloofde (balance.js kesslerCovers)
+  if (k === 3) return modal(`<div class="kicker">Kessler · seven in the morning</div><h1>The one thing</h1><div class="result">Two men from Hauptabteilung Kader und Schulung were waiting in the corridor, and now they are gone. Kessler is holding a receipt with your name on it.\n\n‘I told them you were acting on my instructions,’ he says. ‘It is in writing now, so from today it is true.’ He folds the receipt twice. ‘That was the one thing. There is no second one.’</div><p class="note"><b>Suspicion falls to ${S.dossier}</b>, Favour −25. At 100 nobody will stop them again.</p><button class="next" id="nx">Thank him</button>`, m => m.querySelector("#nx").onclick = closeModal, { lock: true });
   if (k === 1) return modal(`<div class="kicker">Parteiorganisation · a comradely word</div><h1>Dörre closes the door</h1><div class="result">‘Sit down, comrade. Nothing is written yet, and I would like it to stay that way.’ Dörre, the Party secretary of your unit, turns his pencil over twice before he goes on. ‘People have started to notice small things about you, and I have noticed that they notice.’\n\nHe does not say which things. He lets you count them yourself.</div><p class="note"><b>First warning.</b> Suspicion is at ${S.dossier}. What you do off the record adds to it. At 100 they come for you, and the game ends there.</p><button class="next" id="nx">‘Understood.’</button>`, m => m.querySelector("#nx").onclick = closeModal, { lock: true });
-  modal(`<div class="kicker">Kessler · after hours</div><h1>One more thing</h1><div class="result">Kessler waits until the corridor is empty. ‘Hauptabteilung Kader und Schulung has asked for your file twice this month, and both times I sent it up as slowly as the rules allow. That is all I can do for you.’ He puts his cap on. ‘I can cover you once more, for one thing only, and I will not know which thing until it reaches my desk.’</div><p class="note"><b>Last warning.</b> Suspicion is at ${S.dossier}. At 100 the doorbell rings at five in the morning, and the game ends. Nobody will warn you again.</p><button class="next" id="nx">Say nothing</button>`, m => m.querySelector("#nx").onclick = closeModal, { lock: true });
+  modal(`<div class="kicker">Kessler · after hours</div><h1>One more thing</h1><div class="result">Kessler waits until the corridor is empty. ‘Hauptabteilung Kader und Schulung has asked for your file twice this month, and both times I sent it up as slowly as the rules allow. That is all I can do for you.’ He puts his cap on. ${S.lv === "strict" ? "‘There is nothing more I can sign for you, so give me nothing to sign.’" : "‘I can cover you once more, for one thing only, and I will not know which thing until it reaches my desk.’"}</div><p class="note"><b>Last warning.</b> Suspicion is at ${S.dossier}. At 100 the doorbell rings at five in the morning, and the game ends. Nobody will warn you again.</p><button class="next" id="nx">Say nothing</button>`, m => m.querySelector("#nx").onclick = closeModal, { lock: true });
 }
 
 // ---------- thuis: West-radio en -tv ----------

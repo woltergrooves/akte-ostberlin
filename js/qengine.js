@@ -42,8 +42,10 @@ const stEv = st => qVal(st.ev);
 const storyQueued = id => S.queue.some(q => q.src === "story" && ev(q).id === id);
 const QAPI = { inbox: (k, title, text) => inbox(k, title, text) };
 // begin van een beurt: oude open Vorgänge verlopen, nieuwe beginnen
+// Q9 · vrije modus: geen hoofdlijn (kind main) en niets wat aan een scène ervan hangt
+const inPlay = d => !(S.free && d.kind === "main");
 function questsStart() {
-  if (!S.quests) S.quests = {}; if (!S.tunnel) S.tunnel = {}; if (!S.own) S.own = { keeper: chooseKeeper(S), clues: [], guess: null };
+  if (!S.quests) S.quests = {}; if (!S.tunnel) S.tunnel = {}; if (!S.own) S.own = { keeper: S.free ? null : chooseKeeper(S), clues: [], guess: null };
   // Zijmissies stapelen op (wens Sam, 7 dec): zonder datum (`once`) blijven ze open tot het eind van hun Akte, zodat je
   // zelf kiest wanneer. Bij een nieuwe Akte gaan ze onafgemaakt naar het archief, tenzij `carry` (past ook in de volgende Akte).
   // Datumgebonden zijmissies (`once`) en hoofdmissies sluiten zoals voorheen na hun maand.
@@ -55,7 +57,7 @@ function questsStart() {
   // en in de laatste maand van een Akte komt alles wat nog wacht erbij)
   const wait = S.sideWait = (S.sideWait || []).filter(id => { const d = qDef(id); return d && !qState(id) && TURNS[turnIndex(d.from)] && TURNS[turnIndex(d.from)].ch === turn().ch; });
   const flexD = d => d.kind === "side" && !d.once && !d.story, ok = d => !d.cond || d.cond(S);
-  const fresh = QUESTS.filter(d => d.from === turn().key && !qState(d.id) && !wait.includes(d.id) && (flexD(d) || ok(d)) && (!d.story || storyQueued(d.story)));
+  const fresh = QUESTS.filter(d => inPlay(d) && d.from === turn().key && !qState(d.id) && !wait.includes(d.id) && (flexD(d) || ok(d)) && (!d.story || storyQueued(d.story)));
   const begin = d => { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); };
   fresh.filter(d => !flexD(d)).forEach(begin);
   // flexibele zijmissies: eerst wat al wachtte; een vervolg waarvan het eerste deel nog open staat, wacht ook (binnen de Akte)
@@ -428,6 +430,7 @@ const SIDE_NEW = 2;               // zoveel nieuwe zijmissies per maand; de rest
 const TEAM_K = ["listen", "shadow"]; // stappen die je aan Abteilung VIII (Beobachtung) kunt geven
 // hoofdmissies van dit jaar tot en met de jaarbeoordeling: die tellen mee in het Plan
 function mainsInPlan() {
+  if (S.free) return 0;
   const y = turn().y, rv = TURNS.findIndex((t, i) => i >= S.t && t.y === y && t.review);
   if (rv < 0) return 0;
   return QUESTS.filter(d => d.kind === "main" && TURNS[turnIndex(d.from)] && TURNS[turnIndex(d.from)].y === y && turnIndex(d.from) >= S.t && turnIndex(d.from) <= rv).length;

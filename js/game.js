@@ -86,7 +86,7 @@ async function boot() {
   startDirector();   // Q6c: muziek en omgeving
   startPlaytime();   // 6c: onzichtbare speeltijdteller
   let fresh = null; try { fresh = sessionStorage.getItem(FRESH); sessionStorage.removeItem(FRESH); } catch (e) { }
-  if (fresh !== null) { let mods = [], ch = 1; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; } } catch (e) { } clearSave(); newGame(mods, ch); save(); setMode(S.civ ? "district" : "office"); showIntro(); }
+  if (fresh !== null) { let mods = [], ch = 1, o = {}; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; o = { lv: f.lv, free: !!f.free }; } } catch (e) { } clearSave(); newGame(mods, ch, o); save(); setMode(S.civ ? "district" : "office"); showIntro(); }
   else showTitle();
 }
 boot();

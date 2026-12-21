@@ -249,8 +249,8 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [ ] Map-hotspot op het bureau: handanimatie `openFile` kan blijven hangen (gezien in de headless test); F4 heeft een vangnet van 1,6 s, oorzaak nog uitzoeken.
 
 ### Q9 Balans (als laatste)
-- [ ] Moeilijkheid, kansen, meters, XP-tempo, aantal MP per beurt.
-- [ ] Moeilijkheidsgraden en een vrije modus zonder verhaal.
+- [x] Moeilijkheid, kansen, meters, XP-tempo, aantal MP per beurt (21 dec, `js/balance.js`, gemeten met `tools/bot/balans.mjs`).
+- [x] Moeilijkheidsgraden (*Quiet posting / Normal duty / Under observation*) en een vrije modus zonder hoofdlijn (*Free service*).
 
 ---
 

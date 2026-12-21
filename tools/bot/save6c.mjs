@@ -30,7 +30,7 @@ if (MODE === "old" || MODE === "all") for (const ch of [1, 2, 3, 4]) for (const 
   await clickAll(40); const out = await touch(); const T = out.filter(x => /ERR/.test(x)); T.forEach(x => errs.push(x));
   for (let d = 0; d < 2; d++) { await pg.evaluate(() => { try { __akg.endDay(); } catch (e) { window.__e = e.message; } }); await clickAll(60); }
   const st = await pg.evaluate(() => ({ v: __akg.S.v, ch: __akg.S.ch, days: !!(__akg.S.days || __akg.S.civ), keeper: __akg.S.own && __akg.S.own.keeper, e: window.__e || "" }));
-  ok(st.v === 4 && st.ch === ch && st.days && st.keeper && !st.e && !T.length, `OLD Akte ${ch} v${v} → v${st.v}, kalender ${st.days}, keeper ${st.keeper} ${st.e}`);
+  ok(st.v === 5 && st.ch === ch && st.days && st.keeper && !st.e && !T.length, `OLD Akte ${ch} v${v} → v${st.v}, kalender ${st.days}, keeper ${st.keeper} ${st.e}`);
 }
 if (MODE === "jump" || MODE === "all") for (const ch of [1, 2, 3]) {
   await fresh(ch); await clickAll(30);

@@ -9,7 +9,7 @@ export const SKILLS = {
   geh: { t: "Secrecy", short: "GEH", d: "Suspicion against you rises more slowly. Anonymous calls and favours are safer." },
 };
 export const SK_MAX = 5;
-export const XP_PER_POINT = 40;          // elke 40 ervaringspunten: één vaardigheidspunt
+export const XP_PER_POINT = 90;          // Q9: elke 90 ervaringspunten één vaardigheidspunt (was 40: in 1976 stond alles al op 5)
 export const XP = { observe: 2, trait: 1, post: 2, link: 3, complete: 10, report: 1, solved: 15, wrong: 6, recruit: 8, arrest: 6, zers: 6, quest: 10, verhoor: 6, talk: 2, review: 25 };
 
 // Reputatie: MfS = Favour (gunst), gezin = Family; nieuw: buurt en kerk

@@ -27,10 +27,11 @@ import { looseLines, looseMonth } from "./loose.js";
 import { shortLines, shortMonth } from "./short.js";
 import { tapeMonth } from "./opstape.js";
 import { appMonth, appLines } from "./apparat.js";
+import { lvOf, settle, yearsConscience } from "./balance.js";
 
 // ===================== SPELVERLOOP =====================
 // Plan: met manpower per dag vraagt Kessler de helft meer resultaten (1 → 2, 2 → 3, 3 → 5, 4 → 6)
-const planRes = n => Math.ceil(n * 1.5);
+const planRes = n => lvOf(S).plan(n);   // Q9: de factor hangt van de moeilijkheid af (gewoon: 1,5)
 // R4: vaste data die in een bepaalde maand anders zijn dan het feestdagenlijstje
 const HOL_T = { "1961-aug": "13 August: the sector border is closed", "1962-aug": "13 August: one year of the ‘Antifascist Protection Wall’", "1976-apr": "23 April: the Palast der Republik opens" };
 const NUMW = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen"];
@@ -81,7 +82,7 @@ function enterChapter(n, quiet) {
   if (!quiet && n !== 4) lines.splice(Math.min(3, lines.length), 0, ...looseLines(n).slice(0, 2));   // W1c
   // nieuwe start van het bureau
   Object.assign(S, { bugs: {}, taps: {}, case: null, queue: [], later: [], errands: [], homeBugs: null, quota: { res: planRes((QUOTA[y] || { res: 0 }).res) + mainsInPlan(), ims: (QUOTA[y] || { ims: 0 }).ims }, res: 0, mkNext: 0, used: {}, talked: {}, warned: [] });
-  if (!quiet) { S.gunst = clamp(55 + (S.gunst - 50) / 3); S.dossier = clamp(S.dossier * 0.5); S.onrust = 18; S.gezin = Math.max(S.gezin, n === 2 ? 65 : 55); }
+  if (!quiet) { S.gunst = clamp(55 + (S.gunst - 50) / 3); S.dossier = clamp(S.dossier * 0.5); S.onrust = 18; S.gezin = Math.max(S.gezin, n === 2 ? 65 : 55); if (n !== 4) S.geweten = clamp(yearsConscience(S.geweten)); S.planUp = 0; }
   if (C.civ) { S.civ = true; S.mk = 0; S.gunst = 50; S.onrust = 0; S.shredded = S.shredded || []; }   // B4: geen dienst meer
   else S.civ = false;
   Object.keys(S.flags).filter(k => k.startsWith("_")).forEach(k => delete S.flags[k]);
@@ -120,10 +121,10 @@ function interlude(n, done) {
       card(`<div class="kicker">${C.label || `Akte ${C.roman}`} · ${C.years}</div><h1>${esc(C.title)}</h1><p>${esc(C.line)}</p>`, "Begin", done))));
 }
 
-function newGame(mods = [], ch = 1) {
+function newGame(mods = [], ch = 1, o = {}) {
   const seed = Math.floor(R() * 1e9);
   setS({
-    mods, links: [], inv: { dm: 1, kaffee: 1, buck: 0, kas: 1, minox: 0, set: 0 }, xp: 0, spent: 0, sk: { obs: 0, verh: 0, ueb: 0, tech: 0, geh: 0 }, rep: { buurt: 50, kerk: 40 }, errands: [], promo: 0, warned: [], ownLog: [], homeBugs: null, talked: {}, used: {}, shredded: [],
+    mods, lv: o.lv || "service", ...(o.free ? { free: true } : {}), links: [], inv: { dm: 1, kaffee: 1, buck: 0, kas: 1, minox: 0, set: 0 }, xp: 0, spent: 0, sk: { obs: 0, verh: 0, ueb: 0, tech: 0, geh: 0 }, rep: { buurt: 50, kerk: 40 }, errands: [], promo: 0, warned: [], ownLog: [], homeBugs: null, talked: {}, used: {}, shredded: [],
     seed, t: 0, gunst: 50, geweten: 70, onrust: 18, dossier: 5, gezin: 60, fuchs: 0, rank: 0, mk: 0, mkNext: 0, res: 0, resTotal: 0,
     people: generatePeople(seed), bugs: {}, taps: {}, inbox: [], queue: [], case: null, caseN: 0, wrongs: [], flags: {}, fates: {}, fired: {},
     quota: null, later: [], home: false, stats: { arrests: 0, recruits: 0, zersetzung: 0, solved: 0, wrong: 0, observe: 0, complete: 0 }, codes: [], over: null,
@@ -133,24 +134,33 @@ function newGame(mods = [], ch = 1) {
   if (mods.includes("hase")) { S.rank = 1; S.xp = RANKS[1].xp; S.spent = Math.floor(S.xp / XP_PER_POINT); }
   enterChapter(ch, true);
   S.service = []; svc("start", ch === 1 ? `Assigned to the MfS district office, Prenzlauer Berg, as ${RANKS[S.rank].id}.` : `Assigned to the Kreisdienststelle Prenzlauer Berg as ${RANKS[S.rank].id}.`);
-  S.quests = {}; S.tunnel = {}; S.own = { keeper: chooseKeeper(S), clues: [], guess: null }; S.track = null;
+  S.quests = {}; S.tunnel = {}; S.own = { keeper: S.free ? null : chooseKeeper(S), clues: [], guess: null }; S.track = null;
   startTurn();
 }
 
+// Q9: herladen (of een weggegooid tabblad op de telefoon) tussen twee maanden, tijdens de film of het tussenstuk: de maand was al
+// opgeschoven maar nog niet begonnen, en het spel ging verder zonder opdrachten. *Continue* maakt het nu af.
+function resumeTurn() {
+  if (!S || S.over || S.begun === undefined || S.begun === S.t || !turn()) return false;
+  if (S.ch !== turn().ch) interlude(turn().ch, () => { startTurn(); if (!S.civ) setMode("office"); }); else startTurn();
+  return true;
+}
 function startTurn() {
-  const T = turn();
+  const T = turn(); S.begun = S.t;   // Q9: zie resumeTurn
   if (S.civ) S.quota = S.quota || { res: 0, ims: 0 };
-  else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: planRes(q.res) + mainsInPlan() + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
+  else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: planRes(q.res) + mainsInPlan() + (S.planUp || 0) + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
   S.mlog = [];
-  freiMonth(); S.mp = null; if (S.mkLater) { S.mkNext = (S.mkNext || 0) + S.mkLater; S.mkLater = 0; } mkRefill(); S.weekDue = null; S.home = false;   // manpower per dag: de eerste dag van de maand S.used = {}; S.talked = {}; S.flags._arrested = null;
+  if (S.t > 0 && S.t !== chapterStart(T.ch) && !S.civ) settle(S);   // Q9: de maand bezinkt (balance.js), vóór S.mp leeg gaat
+  freiMonth(); S.mp = null; if (S.mkLater) { S.mkNext = (S.mkNext || 0) + S.mkLater; S.mkLater = 0; } mkRefill(); S.weekDue = null; S.home = false;   // manpower per dag: de eerste dag van de maand
+  S.used = {}; S.talked = {}; S.flags._arrested = null;   // Q9: stond achter een opmerking op dezelfde regel en liep sinds 20 dec niet (één keer overwerk per spel, steeds dezelfde arrestatie in de teaser)
   S.buck = S.civ ? null : R() < 0.4 ? rand(["bananas", "tinned pineapple", "Spreewald gherkins in a jar", "Nordhäuser tights", "a Westpaket-size bag of coffee"]) : null;
   S.later = S.later.filter(l => { if (l.t <= S.t) { runLater(l.id); return false; } return true; });
   S.errands = S.errands.filter(x => { if (x.due >= S.t) return true; const p = P(x.pid); if (p) { p.dis = Math.min(95, p.dis + 5); remember(p, "forgot"); addLog(p, "Asked you a favour. You never came back to it."); inbox("info", "A favour forgotten", `${p.name} asked you for ${ERRANDS[x.k].t.toLowerCase()}. You never got round to it. The building knows. (District −4)`, p.id); } rep("buurt", -4); return false; });
   const before = { onrust: S.onrust };
   const chFirst = S.t === chapterStart(T.ch);
-  if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); S.gezin = clamp(S.gezin - 1 - (S.geweten < 30 ? 2 : 0)); S.gunst = clamp(S.gunst - (S.gunst > 75 ? 3 : 1)); S.rep.buurt += Math.sign(45 - S.rep.buurt); S.rep.kerk += Math.sign(40 - S.rep.kerk); maybeCase(); discoverLinks(); }
+  if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); denMonth(); fxMonth();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); denMonth(); if (!S.free) fxMonth();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }
@@ -378,4 +388,4 @@ function flights() {
 }
 
 
-export { HOL_T, NUMW, enterChapter, YEARS_BETWEEN, interlude, newGame, startTurn, satTick, clip, clipHTML, clipTap, TOD_L, WX_L, envFor, envLabel, monthsToReview, briefing, newsHTML, overtimeKind, overtime, mgUI, runLater, drift, imTick, homeBugTick, imReports, imReportOne, overheardLine, reveal, bugReports, tapReports, fuchsTick, ESCAPES, roleFlight, flights };
+export { HOL_T, NUMW, enterChapter, YEARS_BETWEEN, interlude, newGame, startTurn, resumeTurn, satTick, clip, clipHTML, clipTap, TOD_L, WX_L, envFor, envLabel, monthsToReview, briefing, newsHTML, overtimeKind, overtime, mgUI, runLater, drift, imTick, homeBugTick, imReports, imReportOne, overheardLine, reveal, bugReports, tapReports, fuchsTick, ESCAPES, roleFlight, flights };

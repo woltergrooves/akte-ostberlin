@@ -37,7 +37,7 @@ await pg.evaluate(() => { const g = __akg.guideTop(); if (g && g.go) g.go(); });
 ok(await pg.evaluate(() => document.querySelector("#modal").classList.contains("k-talk")), "de strook start niets terwijl het gesprek loopt");
 // (3) tik naast het kaartje
 const back = () => pg.evaluate(() => document.querySelector("#modal").dispatchEvent(new MouseEvent("click", { bubbles: true })));
-await pg.evaluate(async () => { __akg.closeModal(); (await import("./js/dienstbuch.js")).explainMeters(); }); await back();
+await pg.evaluate(async () => { __akg.S.weekDue = null; /* Q9: de weekmelding opent anders terecht zodra het scherm vrij is */ __akg.closeModal(); (await import("./js/dienstbuch.js")).explainMeters(); }); await back();
 ok(!(await pg.evaluate(() => document.querySelector("#modal").classList.contains("open"))), "één knop (OK): tik ernaast = die knop");
 await pg.evaluate(async () => { const u = await import("./js/ui.js"); window.__hit = ""; u.modal(`<h1>Test</h1><div class="choices"><button class="ch" id="a"><b>Take the train</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`, m => { m.querySelector("#a").onclick = () => { window.__hit = "a"; }; m.querySelector("#n").onclick = () => { window.__hit = "n"; u.closeModal(); }; }); }); await back();
 ok(await pg.evaluate(() => window.__hit) === "n", "„Not yet“ aanwezig: tik ernaast = Not yet");

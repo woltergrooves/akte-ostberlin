@@ -16,6 +16,7 @@ import { netEnsure, netJoin, planTreffs } from "./net.js";
 import { closeModal, modal, refresh, rerender, toast } from "./ui.js";
 import { burnIM, switchOff } from "./netctl.js";
 import { popup } from "./popup.js";
+import { lvOf, stepOf } from "./balance.js";
 
 
 const SAVE = "akte-save-v9", ENDS = "akte-endings-v2";
@@ -55,7 +56,7 @@ const sk = k => (S.sk && S.sk[k]) || 0;
 const points = () => Math.floor(S.xp / XP_PER_POINT) - S.spent;
 const bugCap = () => rank().bugs + (S.inv.set || 0) + (sk("tech") >= 3 ? 1 : 0);
 const pc = v => Math.max(5, Math.min(95, Math.round(v)));
-function rep(k, n) { if (k === "gezin") S.gezin = clamp(S.gezin + n); else if (k === "mfs") S.gunst = clamp(S.gunst + n); else S.rep[k] = clamp(S.rep[k] + n); }
+function rep(k, n) { if (k === "gezin") S.gezin = clamp(S.gezin + n); else if (k === "mfs") S.gunst = clamp(S.gunst + n); else S.rep[k] = clamp(S.rep[k] + stepOf(S, k, n)); }
 const repV = k => k === "gezin" ? S.gezin : k === "mfs" ? S.gunst : S.rep[k];
 const churchy = p => p.traits.some(t => ["kerk", "vrede", "milieu"].includes(t)) || p.work === "kerk";
 function gainXP(n) {
@@ -65,7 +66,7 @@ function gainXP(n) {
   if (points() > before) { S.flags._sp = true; popup({ k: "skill", kicker: "Kaderakte", title: "New skill point", sub: "Tap your rank at the top to spend it." }); }
 }
 // kans bij een gesprek: basis + vaardigheid + reputatie − angst/wrok
-function talkChance(p, skill, base = 40) { return pc(base + sk(skill) * 9 + (S.rep.buurt - 50) / 4 + (churchy(p) ? (S.rep.kerk - 50) / 4 : 0) + (p.owes ? 15 : 0) - (p.fear || 0) / 5 - p.dis / 4); }
+function talkChance(p, skill, base = 40) { return pc(base + lvOf(S).ch + sk(skill) * 9 + (S.rep.buurt - 50) / 4 + (churchy(p) ? (S.rep.kerk - 50) / 4 : 0) + (p.owes ? 15 : 0) - (p.fear || 0) / 5 - p.dis / 4); }
 function showPromo(next) {
   S.promo = 0; sfx.fanfare(); if (S.rank >= 3) medal("major"); save(); refresh();
   modal(`<div class="promo"><div class="epau"><i></i><i></i><i></i></div><div class="ptxt"><div class="dymo">Beförderung</div><b>${esc(rank().id)}</b><small>Kessler pins the new shoulder boards on you himself.</small></div></div>
@@ -131,11 +132,11 @@ let evCtx = ""; function setEvCtx(v) { evCtx = v; }
 function svc(k, txt) { if (!S) return; if (!S.service) S.service = []; S.service.push({ t: S.t, k, txt }); if (S.service.length > 120) S.service.shift(); }
 function ownNote(txt) { S.ownLog.push(`${turn().label}: ${txt}`); if (S.ownLog.length > 40) S.ownLog.shift(); }
 function addLog(p, text) { if (p) p.log.push(`${turn().label}: ${text}`); }
-function deed(k, x) { if (!S) return; S.wk = S.wk || {}; if (x === undefined) S.wk[k] = (S.wk[k] || 0) + 1; else (S.wk[k] = S.wk[k] || []).push(x); const m = mpState(); m.dw[k] = (m.dw[k] || 0) + 1; m.dm[k] = (m.dm[k] || 0) + 1; }
+function deed(k, x) { if (!S) return; S.wk = S.wk || {}; if (x === undefined) { if (!Array.isArray(S.wk[k])) S.wk[k] = (S.wk[k] || 0) + 1; } else (S.wk[k] = Array.isArray(S.wk[k]) ? S.wk[k] : []).push(x); const m = mpState(); m.dw[k] = (m.dw[k] || 0) + 1; m.dm[k] = (m.dm[k] || 0) + 1; }
 // ---------- Manpower per dag (wens Sam 19 dec: drie per maand was te weinig) ----------
 // Elke speeldag krijg je je mensen terug (dayMk: Leutnant 2, Oberleutnant 3, Hauptmann 3, Major 4); wat je niet inzet, vervalt.
 // S.mp houdt bij wat er beschikbaar was en wat je inzette, per week (weekmelding) en per maand (maandrapport); dw/dm = wat je deed.
-const dayMk = () => !S || S.civ ? 0 : S.noClock ? rank().mk : Math.max(1, Math.ceil(rank().mk * 0.6) - (S.mods && S.mods.includes("leine") ? 1 : 0));
+const dayMk = () => !S || S.civ ? 0 : S.noClock ? rank().mk : Math.max(1, Math.ceil(rank().mk * 0.6) + lvOf(S).mk - (S.mods && S.mods.includes("leine") ? 1 : 0));
 function mpState() { const m = S.mp = S.mp || {}; for (const k of ["av", "used", "wAv", "wUsed", "pad"]) m[k] = m[k] || 0; m.dw = m.dw || {}; m.dm = m.dm || {}; return m; }
 function mpNote(n) { if (!S || !n) return; const m = mpState(); m.used += n; m.wUsed += n; }
 function mkRefill() { if (!S) return; if (S.civ) { S.mk = 0; return; } const n = Math.max(1, dayMk() + (S.mkNext || 0)); S.mkNext = 0; S.mk = n; const m = mpState(); m.av += n; m.wAv += n; }
@@ -192,7 +193,7 @@ function lifePending() { if (!S.life || !S.life.pend.length || S.queue.some(q =>
 
 // ---------- opslaan ----------
 // F0: saves krijgen een versienummer; oude saves worden stap voor stap omgezet (MIGRATE[n] zet n → n+1)
-const SAVE_V = 4;
+const SAVE_V = 5;
 const MIGRATE = {
   // 0 → 1: T1 werd in F2 de tutorial (5 nieuwe stappen). Een lopende T1 van vóór F2 begint opnieuw bij stap 1.
   0: s => { const q = s.quests && s.quests.t1; if (q && !q.done) { q.s = 0; if (s.queue) s.queue = s.queue.filter(x => !(x.src === "quest" && x.qid === "t1")); } },
@@ -204,6 +205,8 @@ const MIGRATE = {
   2: s => { if (!TURNS[s.t]) return; s.days = monthDays(s, HOL_T); s.day = startDay(s); },
   // 3 → 4 (X2a): IM-netwerk; bestaande IM's krijgen categorie, plek, ritme, risico; de rest van de maand krijgt Treffs
   3: s => { netEnsure(s); if (TURNS[s.t] && s.days) planTreffs(s); },
+  // 4 → 5 (Q9): nieuwe XP-schaal (was één punt per 40 XP). Rang en vaardigheden blijven; open punten blijven open.
+  4: s => { if (!Number.isFinite(s.xp)) return; const open = Math.max(0, Math.floor(s.xp / 40) - (s.spent || 0)); s.spent = Math.floor(s.xp / XP_PER_POINT) - Math.min(open, 5); s.lv = s.lv || "service"; },
 };
 function migrate(s) {
   if (!s || typeof s !== "object") return null;

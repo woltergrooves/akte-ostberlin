@@ -20,6 +20,8 @@ import { interlude, mgUI, startTurn } from "./turn.js";
 import { talk } from "./talk.js";
 import { clockOn } from "./clock.js";
 import { listDesk } from "./list89.js";
+import { warnCheck } from "./frei.js";
+import { kesslerCovers, lvOf, planUp, stepOf } from "./balance.js";
 import { shredDesk } from "./shredder.js";
 import { sceneFor, stage } from "./scene.js";
 import { TALKS as T0 } from "./talks.js";
@@ -74,27 +76,38 @@ function clueText(c, k) {
 
 // ---------- gebeurtenissen ----------
 function ev(q) { return q.src === "quest" ? QEV[q.key] : q.src === "life" ? LIFE_EVENTS[q.id] : q.src === "sat" ? LEAK_EVENT : q.src === "story" ? STORY[q.key][q.idx] : CONDITIONAL.find(c => c.id === q.id); }
+// Q9 · vrije modus: de geschiedenis blijft op de kalender, de scènes die bij de hoofdlijn horen (nummer 9, Thomas en de tunnel) niet
+const MAIN_SCENES = new Set(["thomas61", "kessler62", "rummelsburg", "diploma62", "fuchs77"]);
+const sceneOn = e => !(S.free && MAIN_SCENES.has(e.id)) && (!e.cond || e.cond(S));
 function queueEvents() {
   const T = turn();
-  [T.key, T.key + "b"].forEach(key => (STORY[key] || []).forEach((e, idx) => { if (!e.cond || e.cond(S)) { const q = { src: "story", key, idx }; if (e.dyn) q.ctx = e.dyn(S, A); S.queue.push(q); } }));
+  [T.key, T.key + "b"].forEach(key => (STORY[key] || []).forEach((e, idx) => { if (sceneOn(e)) { const q = { src: "story", key, idx }; if (e.dyn) q.ctx = e.dyn(S, A); S.queue.push(q); } }));
   if (S.t === chapterStart(T.ch) || T.late) return;
   const list = CONDITIONAL.filter(c => (c.ch || [3]).includes(T.ch) && (!S.fired[c.id] || c.repeat) && c.cond(S, S.t) && (!c.chance || R() < c.chance));
   const c = rand(list);
   if (c) { S.fired[c.id] = true; const q = { src: "cond", id: c.id }; if (c.dyn) { q.ctx = c.dyn(S, A); const p = P(q.ctx.pid); if (p) q.ctx.Z = Pron(p); } S.queue.push(q); }
 }
+// Q9: een stap weegt minder naarmate een meter dichter bij zijn uiterste staat (balance.js). REAL onthoudt wat er echt veranderde,
+// zodat de chips onder een resultaat hetzelfde zeggen als de balk bovenaan.
+const REAL = new WeakMap();
 function applyE(e) {
   if (!e) return;
-  S.gunst = clamp(S.gunst + (e.g || 0)); S.geweten = clamp(S.geweten + (e.c || 0)); S.onrust = clamp(S.onrust + (e.o || 0));
+  const was = { g: S.gunst, c: S.geweten, d: S.dossier, fam: S.gezin, fu: S.fuchs, bu: S.rep.buurt, ki: S.rep.kerk };
+  S.gunst = clamp(S.gunst + stepOf(S, "gunst", e.g || 0)); S.geweten = clamp(S.geweten + stepOf(S, "geweten", e.c || 0)); S.onrust = clamp(S.onrust + (e.o || 0));
   if ((e.d || 0) >= 3) ownNote(evCtx || "a note from Kader about your conduct"); 
   const dd = (e.d || 0) > 0 ? Math.round(e.d * (1 - sk("geh") * 0.1)) : (e.d || 0);
-  S.dossier = clamp(S.dossier + dd); S.gezin = clamp(S.gezin + (e.fam || 0)); S.fuchs = clamp(S.fuchs + (e.fu || 0));
+  S.dossier = clamp(S.dossier + stepOf(S, "dossier", dd)); S.gezin = clamp(S.gezin + stepOf(S, "gezin", e.fam || 0)); S.fuchs = clamp(S.fuchs + (e.fu || 0));
   if (e.res) { S.res += e.res; S.resTotal += e.res; }
   if (e.mk) { if (e.mk > 0) S.mk += e.mk; else { const now = Math.min(S.mk || 0, -e.mk); S.mk -= now; mpNote(now); S.mkNext -= -e.mk - now; } }   // manpower: meteen, wat er niet meer is gaat van volgende maand af
   if (e.xp) gainXP(e.xp);
   if (e.bu) rep("buurt", e.bu); if (e.ki) rep("kerk", e.ki);
+  const now = { g: S.gunst, c: S.geweten, d: S.dossier, fam: S.gezin, fu: S.fuchs, bu: S.rep.buurt, ki: S.rep.kerk }, r = { ...e };
+  for (const k in now) if (e[k]) r[k] = now[k] - was[k];
+  REAL.set(e, r);
 }
 function chips(e) {
   if (!e) return "";
+  e = REAL.get(e) || e;
   const o = []; const f = (k, l, goodUp) => { if (e[k]) { const up = e[k] > 0; o.push(`<span class="chip ${up === goodUp ? "up" : "down"}">${l} ${up ? "+" : ""}${e[k]}</span>`); } };
   f("g", "Favour", true); f("c", "Conscience", true); f("d", "Suspicion", false); f("fam", "Family", true); f("res", "Result", true); f("mk", "Manpower", true); f("bu", "District", true); f("ki", "Church", true); f("xp", "XP", true);
   if (e.fu) o.push(`<span class="chip ${e.fu > 0 ? "down" : "up"}">Rivalry Fuchs ${e.fu > 0 ? "+" : ""}${e.fu}</span>`);
@@ -306,7 +319,7 @@ const ACT = {
   },
   home() { if (S.home) return toast("You already went home early today."); if (clockOn() && !["morning", "day"].includes(S.day.part)) return toast("It is evening already. Go home at the end of the day."); S.home = true; if (clockOn()) { S.day.part = "evening"; save(); } /* jijzelf gaat naar huis: dat kost de rest van de werkdag, geen manpower */ after(`<h1>Home early</h1><div class="result">${rand(S.ch === 1 ? ["Your mother has made potato soup. She doesn't ask why you are home before six, and you don't tell her.", "You carry the coal up from the cellar before it gets dark. Your mother watches from the window and says nothing."] : S.ch === 2 ? ["Katrin hands you the baby and sits down for the first time today. Jens falls asleep on your shoulder.", "You eat at the table with Katrin while it is still light. Nobody asks how your day was."] : ["You eat at the table with Katrin and Jens. Nobody asks how your day was.", "Jens shows you his Russian homework. You help him with the cases.", "Katrin puts a record on. You dance in the kitchen, just for a moment."])}</div>`, { fam: 7, c: 1 }); },
 };
-function recruitChance(p, how) { let c = how === "gunst" ? 0.2 + p.loyal / 180 - p.dis / 250 : 0.32 + (TRAITS[how].lev || 1) * 0.16 + p.fear / 250 - p.dis / 300; c += sk("ueb") * 0.04 + (p.owes ? 0.15 : 0) + (kompromat(p) ? 0.12 : 0) + (churchy(p) ? (S.rep.kerk - 50) / 500 : 0); return Math.max(0.05, Math.min(0.95, c)); }
+function recruitChance(p, how) { let c = how === "gunst" ? 0.2 + p.loyal / 180 - p.dis / 250 : 0.32 + (TRAITS[how].lev || 1) * 0.16 + p.fear / 250 - p.dis / 300; c += sk("ueb") * 0.04 + (p.owes ? 0.15 : 0) + (kompromat(p) ? 0.12 : 0) + (churchy(p) ? (S.rep.kerk - 50) / 500 : 0); return Math.max(0.05, Math.min(0.95, c + lvOf(S).ch / 100)); }
 function bestLever(p) { return Object.keys(p.known).filter(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker").sort((a, b) => TRAITS[b].lev - TRAITS[a].lev)[0] || "gunst"; }
 // bewijs weegt naar ernst: §106/§213 alleen al genoeg (3), lichte zaken tellen op. Kerk of RIAS is geen misdrijf.
 const EV_NEED = 3;
@@ -336,6 +349,7 @@ function accuse(p) {
 
 // ---------- maand afsluiten ----------
 function endTurn() {
+  if (world && world.inFilm && world.inFilm()) return;   // Q9: tijdens de Zugriff-film liep een tweede tik een hele maand (en soms het tussenstuk) voorbij
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
   const mq = mainPending(); if (mq) return auftragOpen(mq);
   if (S.repT !== S.t && !S.civ) return monthReport(() => { S.repT = S.t; endTurn(); });   // controleronde: in de save (was een losse variabele: een nieuw spel in dezelfde sessie sloeg het rapport over)
@@ -353,8 +367,8 @@ function teaser(next) {
   let hook = "";
   if (S.flags._arrested) hook = `Zugriff 05:00. Tomorrow at five, a grey Wartburg stops outside ${S.flags._arrested}'s door.`;
   else {
-    const e = [...(STORY[N.key] || []), ...(STORY[N.key + "b"] || [])].find(e => !e.cond || e.cond(S));
-    const nq = QUESTS.find(d => d.from === N.key && d.tease);
+    const e = [...(STORY[N.key] || []), ...(STORY[N.key + "b"] || [])].find(sceneOn);
+    const nq = QUESTS.find(d => d.from === N.key && d.tease && !(S.free && d.kind === "main"));
     if (nq) hook = nq.tease;
     else if (e) hook = e.tease || (e.via === "telefoon" ? `The phone rings as you lock your office. ${(e.who || "").split(" — ")[0]}. ‘Tomorrow. Early.’` : e.via === "gezin" ? `At home the kitchen light is still on. ${(e.who || "Katrin").split(",")[0]} wants to talk.` : `A sealed envelope for the morning, stamped TOP SECRET: ‘${e.title}’.`);
     else if (S.case && S.case.turns === 1) hook = "The case folder is still on your desk. One month left. Then the culprit is gone for good.";
@@ -365,6 +379,7 @@ function teaser(next) {
 }
 function advance() {
   if (checkOver()) return;
+  if (S.free && TURNS[S.t].key === "1989-nov") return finish();   // Q9: de vrije modus eindigt met de Muur; de leeszaal van 1992 hoort bij de hoofdlijn
   S.t++;
   if (S.t >= TURNS.length) return finish();
   // R4: na de laatste beurt van een hoofdstuk eerst het tussenstuk (tijdsprong)
@@ -383,6 +398,8 @@ function review(next) {
   else { lines.push("\nKessler closes the door. ‘I am beginning to wonder whose side you are on, comrade.’ A note goes into your personnel file."); e = S.mods.includes("kessler") ? { g: -24, d: 16 } : { g: -12, d: 8 }; }
   if (turn().y === 1987 && S.flags.leak) { lines.push("\nAs you leave: ‘Someone warned that church. I will find out who.’"); e.d = (e.d || 0) + 6; }
   if (turn().y === 1988 && S.flags.cover) { lines.push("\nKessler puts a copy on the table. The report about your brother. ‘The original went missing. Strange, isn't it?’"); e.d = (e.d || 0) + 8; e.g = (e.g || 0) - 5; }
+  const up = okR ? planUp(S.res, q.res) : 0; S.planUp = up;   // Q9: een ruim gehaald Plan wordt volgend jaar een hoger Plan
+  if (up && !turn().end) lines.push(`\nThen he does the sum in the margin. ‘${S.res} instead of ${q.res}. Good. That shows the target was too low.’ Next year's target: +${up}.`);
   svc("review", `Annual assessment ${turn().y}: ${okR && okI ? "excellent" : okR || okI ? "adequate" : "failed"}.`);
   setEvCtx("annual assessment"); applyE(e); setEvCtx(""); save(); refresh();
   beurtReview({ lines, e, okR, okI }, () => { if (S.promo) return showPromo(next); next(); });   // spoor A · Apparaat: de Beurteilung als tekst
@@ -390,7 +407,8 @@ function review(next) {
 function checkOver() {
   if (S.over) return true;
   if (S.civ) return false;   // B4: in 1992 ontslaat of arresteert niemand je nog
-  if (S.dossier >= 100) { finish("gearresteerd"); return true; }
+  warnCheck();
+  if (S.dossier >= 100 && !kesslerCovers(S)) { finish("gearresteerd"); return true; }
   if (S.gunst <= 0) { finish("overgeplaatst"); return true; }
   return false;
 }

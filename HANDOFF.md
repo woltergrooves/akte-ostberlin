@@ -22,6 +22,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - **Wens Sam (21 dec): altijd meteen live.** Een spoorchat zet zijn fase na de tests zelf op `main` (fetch, rebase op `origin/main`, tests, `--ff-only`, push, Vercel READY); niet meer eerst om akkoord vragen.
 - **21 dec LIVE · W6c Kino** (spoor D): `js/kino.js` + `js/kinodata.js`; Colosseum (wijk) en Kino International (KMA, vanaf Akte II, paviljoen in `fhain.js`); echte films per maand, gezelschap, film, foyer met geruchten (*Spur der Steine*), 1992 de film zelf; *In the cinemas* in de krant. Regels: nieuwe film = blok in `FILMS` met bestaande beurtsleutels. Details: `W6-OPZET.md` → *Stand W6c*. **Volgende D: W6d satire en verzamelen.**
 - **21 dec LIVE · W6b de krant** (spoor D): `js/paper.js` + `js/paperdata.js`; ND/BZ op kantoor, BZ/BZ am Abend thuis (krant op de bank), pagina 6 met je eigen werk, *Not in the paper*, knipsels en in 1992 de koektrommel naast Bild/Kurier/BZ. Details: `W6-OPZET.md` → *Stand W6b*. **Volgende D: W6c Kino.**
+- **21 dec LIVE · Q9 balans** (spoor A): `js/balance.js` (taaie meters, maand bezinkt, drie moeilijkheden, Kessler dekt je één keer), nieuwe XP-schaal (`SAVE_V` 5), vrije modus *Free service*, balansmeter `tools/bot/balans.mjs`, test `q9.mjs`, vier fouten hersteld. Regels hieronder → *Q9*; details `SPOREN.md`. **Spoor A is klaar. Volgende: D W6c Kino · C W4 (wacht op Sam) · B staat stil.**
 - **21 dec LIVE · G6 prestaties** (spoor C): `js/merge.js` + bomen/rook als InstancedMesh + schaduw-LOD; draw calls wijk van boven 3113 → ±1550, te voet 2153 → ±1150; *Graphics: high / low / auto*; test `g6.mjs` met budget. Regels hieronder → *G6*. **G-fase klaar; volgende C: W4 (wacht op Sam, raakt het verhaal).** Volgende A: Q9 · B staat stil.
 - **21 dec LIVE · W6a tv en radio thuis** (spoor D, akkoord Sam, samen met G5; `all.sh` 54 tests ok): `js/media.js` + `js/mediadata.js`, gids per tijdvak/weekdag/dagdeel met echte formats, West via `frei.westTune`. Details: `W6-OPZET.md` (projectkopie `claude/akte-w6-opzet.md`) en `SPOREN.md`. **Volgende: A Q9 · C G6 prestaties · D W6b krant · B staat stil.**
 - **21 dec LIVE · G5 gevels** (spoor C, akkoord Sam, samen met W6a): `js/facades.js`: Altbau per Akte grauwer met kogelgaten van 1945, afgevallen pleister, afgeslagen stucwerk en roet; Husemannstraße 1984–86 in de steigers en vanaf juni 1987 hersteld; WBS 70 met voegen en loggia's in 3D die verouderen; 1992 graffiti, schotels en steigers. Details hieronder → *G5* en `SPOREN.md`. **Volgende: A Q9 · C G6 prestaties · B staat stil.**
@@ -501,6 +502,12 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 ## G6 · prestaties (LIVE 21 dec, spoor C)
 - Regels voor nieuwe code: alles in de wijk wordt ná `buildColliders()` samengevoegd (`js/merge.js`). Iets dat zelf beweegt, knippert of per object van materiaal/zichtbaarheid wisselt: `userData.live = true`, of in de `skip`-set van het G6-blok in `world.js`. Veel dezelfde kleine dingen: InstancedMesh of `mergeGeometries` met één gedeeld materiaal (geen `mat()` per stuk). Na een wijziging: `node tools/bot/g6.mjs` (budget per scène). Console: `aktePerf()`.
 
+## Q9 · balans (LIVE 21 dec, spoor A)
+- Regels voor nieuwe code: **meters nooit rechtstreeks** (`S.gunst += …`), altijd via `applyE({ g, c, d, fam, bu, ki })` of `rep()`; dan gelden moeilijkheid en taaiheid vanzelf. Chips tonen ná `applyE(e)` op **hetzelfde object** `e`, anders tonen ze de kale waarde. Kansen: tel `lvOf(S).ch` mee (procentpunten). Zwaarte bijstellen doe je alleen in `js/balance.js`, met vóór en na `node tools/bot/balans.mjs gewoon` (en `ijver`, `mens`, `lui`).
+- **Vrije modus** `S.free`: nieuwe hoofdlijnscène in `STORY` → id in `MAIN_SCENES` (`rules.js`); `kind: "main"` wordt vanzelf overgeslagen; `S.own.keeper` is dan `null`.
+- `S.begun` = de maand die echt begonnen is; `resumeTurn()` maakt een onderbroken overgang af bij *Continue*.
+- **Nooit code achter een `//` op dezelfde regel** (nu de derde keer).
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
@@ -510,7 +517,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: Q9 balans · C: G6 prestaties · D: W6b krant). **Spoor B (uitbreiding van het verhaal) staat stil tot Sam het vrijgeeft (besluit 20 dec)**: geen nieuwe momenten, Vorgänge of gesprekken; redactie op bestaande tekst mag.
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: klaar · C: W4, wacht op Sam · D: W6c Kino). **Spoor B (uitbreiding van het verhaal) staat stil tot Sam het vrijgeeft (besluit 20 dec)**: geen nieuwe momenten, Vorgänge of gesprekken; redactie op bestaande tekst mag.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
 
 ## W6a · televisie en radio thuis (LIVE 21 dec, spoor D)

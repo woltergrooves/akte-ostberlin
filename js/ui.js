@@ -15,6 +15,7 @@ import { syncCast, walkersNow } from "./residents.js";
 import { streetIs } from "./streetlife.js";
 import { SPOTS, spotOpen } from "./spots.js";
 import { ERRANDS } from "./rpg.js";
+import { LEVELS } from "./balance.js";
 import { openDienstbuch, deskItems, explainMeters, fitSheet, moleBlock, personAdvice, showIntro, updateCoach } from "./dienstbuch.js";
 import { INSIDE, IX, enterInterior, handbook, setIX } from "./interior.js";
 import { imLabel, nextTreff, treffWhen } from "./net.js";
@@ -26,7 +27,7 @@ import { residentFace, pioneer } from "./figs.js";   // G4
 import { faceId, FACES } from "./faces.js";
 import { ACT, EV_NEED, SEV_TAG, accuse, bestLever, chips, clueText, endTurn, ev, evScore, evidence, openEvent, recruitChance } from "./rules.js";
 import { $, Bd, dayMk, imCap, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
-import { TOD_L, envFor, newGame } from "./turn.js";
+import { TOD_L, envFor, newGame, resumeTurn } from "./turn.js";
 import { clockLabel, clockOn, daysLeft, lastDay, navEndHTML } from "./clock.js";
 import { doErrand, interrogate } from "./wijk.js";
 import { engaged } from "./scene.js";
@@ -297,13 +298,30 @@ function showTitle() {
    <p class="muted small">Endings found: ${tally().ends}/${tally().endsN} · truths ${tally().truths}/${tally().truthsN} · decorations ${medals().length}/${Object.keys(MEDALS).length} · fictional people, real history</p></div>`;
   // Nieuw spel = echt helemaal nieuw: save wissen; was er deze sessie al gespeeld, dan de pagina schoon herladen
   // (3D-wereld, open schermen, losse variabelen) en daarna direct starten (zie FRESH in boot()).
-  const start = mods => {
+  const start = (mods, o = {}) => {
     clearSave();
-    if (S) { try { sessionStorage.setItem(FRESH, JSON.stringify({ mods, ch: startCh })); } catch (e) { } location.reload(); return; }
-    $("#title").classList.remove("open"); document.body.classList.remove("title-open"); newGame(mods, startCh); save(); setMode(S.civ ? "district" : "office"); showIntro();
+    if (S) { try { sessionStorage.setItem(FRESH, JSON.stringify({ mods, ch: startCh, ...o })); } catch (e) { } location.reload(); return; }
+    $("#title").classList.remove("open"); document.body.classList.remove("title-open"); newGame(mods, startCh, o); save(); setMode(S.civ ? "district" : "office"); showIntro();
   };
   const startCh = 1;   // je begint altijd bij Akte I (wens Sam 6 dec); de oude hoofdstukkeuze is weg
-  const pickNew = () => { unlockAudio(); const um = unlockedMods(); if (!um.length) return start([]); const sel = new Set(); const draw = () => modal(`<div class="kicker">New game</div><h1>Conditions</h1><div class="result">You have found endings, so you can make it harder. Optional.</div><div class="choices">${Object.entries(MODS).map(([k, m]) => `<button class="ch pick${sel.has(k) ? " on" : ""}" data-m="${k}" ${um.includes(k) ? "" : "disabled"}><b>${sel.has(k) ? "▣" : "□"} ${esc(m.t)}</b><span>${um.includes(k) ? esc(m.d) : `Unlocks after ${m.need} ending${m.need > 1 ? "s" : ""}.`}</span></button>`).join("")}</div><button class="next" id="go">Start</button>`, m => { m.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; sel.has(k) ? sel.delete(k) : sel.add(k); draw(); }); m.querySelector("#go").onclick = () => { closeModal(); start([...sel]); }; }, { lock: true }); draw(); };
+  // Q9: eerst hoe zwaar, dan met of zonder de hoofdlijn; de voorwaarden uit het archief blijven eronder staan
+  const pickNew = () => {
+    unlockAudio(); const um = unlockedMods(), sel = new Set(); let lv = "service", free = false;
+    const pick = (id, on, t, d, dis) => `<button class="ch pick${on ? " on" : ""}" ${id} aria-pressed="${on}"${dis ? " disabled" : ""}><b>${esc(t)}</b><span>${esc(d)}</span></button>`;
+    const html = () => `<div class="kicker">New game</div><h1>Your posting</h1>
+      <div class="kicker dbsec">Difficulty</div><div class="choices">${Object.entries(LEVELS).map(([k, L]) => pick(`data-lv="${k}"`, lv === k, L.t, L.d)).join("")}</div><p class="note">You can change this later under Help.</p>
+      <div class="kicker dbsec">Mode</div><div class="choices">${pick('data-fr="0"', !free, "The story", "Your brother, and one night in 1962 that follows you for thirty years, as far as the reading room.")}${pick('data-fr="1"', free, "Free service", "No main story. The district, your informers, the side matters and the calendar of history, until the Wall opens.")}</div>
+      ${um.length ? `<div class="kicker dbsec">Conditions</div><div class="choices">${Object.entries(MODS).map(([k, m]) => pick(`data-m="${k}"`, sel.has(k), m.t, um.includes(k) ? m.d : `Unlocks after ${m.need} ending${m.need > 1 ? "s" : ""}.`, !um.includes(k))).join("")}</div>` : ""}
+      <button class="next" id="go">Start</button><button class="next ghost" id="no">Back</button>`;
+    const bind = m => {
+      const again = () => { const y = m.scrollTop; sfx.click(); m.innerHTML = html(); bind(m); m.scrollTop = y; };
+      m.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { lv = b.dataset.lv; again(); });
+      m.querySelectorAll("[data-fr]").forEach(b => b.onclick = () => { free = b.dataset.fr === "1"; again(); });
+      m.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; sel.has(k) ? sel.delete(k) : sel.add(k); again(); });
+      m.querySelector("#go").onclick = () => { closeModal(); start([...sel], { lv, free }); }; m.querySelector("#no").onclick = closeModal;
+    };
+    modal(html(), bind, { lock: true });
+  };
   $("#ng").onclick = () => {
     if (!(sv && !sv.over && TURNS[sv.t])) return pickNew();
     unlockAudio();
@@ -313,7 +331,7 @@ function showTitle() {
   $("#dly").onclick = () => { unlockAudio(); openDaily({ modal, closeModal, toast, sfx, esc, twLabel: t => TRAITS[t].l }, () => { if (dailyResult(todayKey()) && dailyResult(todayKey()).ok) medal("daily"); showTitle(); }); };
   $("#arc").onclick = archiveView;
   $("#hbk").onclick = () => handbook("regels");
-  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); setS(sv); $("#title").classList.remove("open"); document.body.classList.remove("title-open"); if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode(S.civ ? "district" : "office"); refresh(); toast(S.civ ? `<b>${esc(turn().label)}</b>` : `<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
+  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); setS(sv); $("#title").classList.remove("open"); document.body.classList.remove("title-open"); if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode(S.civ ? "district" : "office"); refresh(); if (!resumeTurn()) toast(S.civ ? `<b>${esc(turn().label)}</b>` : `<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
 }
 
 
