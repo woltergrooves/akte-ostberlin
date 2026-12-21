@@ -213,7 +213,7 @@ export function regie(world, cast, o = {}) {
   const KL = X.light || (() => { const l = new THREE.PointLight(0xffe2b8, 0, 4 * u, 1.6); SC.add(l); return l; })(), klOld = KL.intensity, klCol = KL.color.getHex(), klD = KL.distance;
   const klI = (X.kl || 1) * u * u * (ST.key || 1);
   // ST.dark: het licht is uit (0–1 = hoeveel er van de lampen overblijft), koel sleutellicht van het raam
-  const dimmed = []; if (ST.dark != null && room) { SC.traverse(l => { if (l.isLight && l !== KL) { dimmed.push([l, l.intensity, l.color.clone()]); l.intensity *= ST.dark; l.color.lerp(new THREE.Color(0x7f9cc8), 0.7); } if (l.isMesh && l.material && l.material.type === "MeshBasicMaterial" && l.material.color && l.material.color.getHex() === 0xffe9b8) { dimmed.push([l, null]); l.visible = false; } }); KL.color.setHex(0x9db8e0); } else if (ST.keyCol) KL.color.setHex(ST.keyCol); const klC = 0xffe2b8;
+  const dimmed = []; if (ST.dark != null && room) { SC.traverse(l => { if (l.isLight && l !== KL) { dimmed.push([l, l.intensity, l.color.clone()]); l.intensity *= ST.dark; l.color.lerp(new THREE.Color(0x7f9cc8), 0.7); } if (l.userData.raam) { dimmed.push([l.material, 1, l.material.color.clone()]); l.material.color.setHex(0x1c2740); } if (l.isMesh && l.material && l.material.type === "MeshBasicMaterial" && l.material.color && l.material.color.getHex() === 0xffe9b8) { dimmed.push([l, null]); l.visible = false; } }); KL.color.setHex(0x9db8e0); } else if (ST.keyCol) KL.color.setHex(ST.keyCol); const klC = 0xffe2b8;
 
   // ---- wat talk.js aanroept ----
   let lineN = 0, gestT = 9, speaker = null, tone = "calm", lastWho = null;

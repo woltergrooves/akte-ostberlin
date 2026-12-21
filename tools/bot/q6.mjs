@@ -35,9 +35,9 @@ await pg.screenshot({ path: OUT + "/q6-faces.png" }); await pg.evaluate(() => do
 // 2. een gesprek met gezichten en gebrabbel (Thomas, sep. 1961), en de 3D-scène van x5b met gezichten
 await pg.evaluate(() => { const S = __akg.S; const q = { src: "story", key: "1961-sepb", idx: 0 }; S.queue.push(q); __akg.openEvent(q); });
 await pg.waitForTimeout(2500);
-for (let i = 0; i < 20; i++) { if (await pg.evaluate(() => !!document.querySelector(".tkp.on img[src^=data]") || !document.querySelector("#modal.k-talk.open"))) break; await pg.evaluate(() => { const n = document.querySelector("#nx"); if (n && !n.hidden) n.click(); }); await pg.waitForTimeout(500); }
-const r2 = await pg.evaluate(() => ({ talk: document.querySelector("#modal.k-talk.open") != null, img: (document.querySelector(".tkp.on img") || {}).src || "" }));
-ok(r2.talk && r2.img.startsWith("data:image"), "gesprek met portret");
+for (let i = 0; i < 20; i++) { if (await pg.evaluate(() => !!document.querySelector(".tkp.on img[src^=data], .tk.rg") || !document.querySelector("#modal.k-talk.open"))) break; await pg.evaluate(() => { const n = document.querySelector("#nx"); if (n && !n.hidden) n.click(); }); await pg.waitForTimeout(500); }
+const r2 = await pg.evaluate(() => ({ talk: document.querySelector("#modal.k-talk.open") != null, img: (document.querySelector(".tkp.on img") || {}).src || "", regie: !!document.querySelector(".tk.rg") && document.body.classList.contains("regie") }));
+ok(r2.talk && (r2.regie || r2.img.startsWith("data:image")), "gesprek in 3D (of met portret)");   // R1: gesprekken spelen in de ruimte zelf
 await pg.screenshot({ path: OUT + "/q6-talk.png" });
 for (let i = 0; i < 60; i++) { const k = await pg.evaluate(() => { if (!document.querySelector("#modal.k-talk.open")) return 0; const o = document.querySelector(".tko"); if (o) { o.click(); return 1; } const n = document.querySelector("#nx"); if (n && !n.hidden) n.click(); return 1; }); if (!k) break; await pg.waitForTimeout(150); }
 await pg.evaluate(() => __akg.closeModal());

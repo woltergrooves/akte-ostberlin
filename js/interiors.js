@@ -370,7 +370,8 @@ export function buildInterior(kind, data = {}, M = {}) {
       }
     }
     const licht = !data.tod || !/night|evening|dusk/.test(data.tod);   // E4: overdag valt er licht door het raam, 's avonds brandt alleen de lamp
-    const win = plane(1.0, 1.1, new THREE.MeshBasicMaterial({ color: !licht ? 0x1c2740 : data.winter ? 0x9aa4b0 : 0xa9bccd }), 2.26, 1.6, -1.2, -Math.PI / 2); S.add(win);
+    const win = plane(1.0, 1.1, new THREE.MeshBasicMaterial({ color: !licht ? 0x1c2740 : data.winter ? 0x9aa4b0 : 0xa9bccd }), 2.235, 1.6, -1.2, -Math.PI / 2); win.userData.raam = true; S.add(win);
+    const koz = mat(0xc9c2ae); [[1.18, 0.07, 2.16], [1.18, 0.07, 1.05], [1.06, 0.035, 1.85]].forEach(([d, h, y]) => S.add(box(0.05, h, d, koz, 2.225, y, -1.2))); [[-0.555, 0.07], [0, 0.05], [0.555, 0.07]].forEach(([z, d]) => S.add(box(0.05, 1.1, d, koz, 2.225, 1.6, -1.2 + z)));   // kozijn met middenstijl en bovenlicht
     if (licht && data.tod) { const zon = new THREE.PointLight(data.winter ? 0xdde6f0 : 0xfff1d8, 6, 7, 1.25); zon.position.set(1.75, 1.75, -1.1); S.add(zon); S.add(new THREE.HemisphereLight(0xd6dbe0, 0x6a5a48, 0.85)); }
     if (era && !data.search && !data.alone) {   // W2a: wie er thuis is
       if (era === "m61") S.add(figure(M, "fig_burgeres", -0.75, 0.75, 2.6, 1.62, { face: anonFace("t:Mother56", "f", 56, 1), ch: 1 }));   // je moeder

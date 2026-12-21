@@ -55,5 +55,8 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 2. `sh tools/bot/all.sh [filter]` (alle losse tests, ±1,5 uur; één regel per test, uitvoer in `/tmp/akt-all`). Niets anders zwaars ernaast draaien, dan worden `vl` en `ctl` wankel.
 3. Nieuwe test: gebruik `tools/bot/lib.mjs` (`open()`, `game(akte)`, `clear()`). Bot: `INV=1 PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs <beurten> <akte>`.
 
+## Teststand (21 dec)
+Van `all.sh` zijn de eerste 30 tests (t/m `talk0`) gedraaid: allemaal ok, behalve `q6` (die zocht nog het oude portret; aangepast, dat gesprek met de hand nagekeken). Op wens van Sam live gezet zonder de overige tests: **`nr9` en alles daarna zijn op deze versie niet gedraaid.** Meldt Sam een fout, draai die dan eerst.
+
 ## Volgende fase
 **E6 · speeltest op de iPhone**: Sam speelt de eerste tien minuten op zijn eigen toestel en meldt wat hapert, te klein is of raar oogt; daarna snelheid, leesbaarheid en geluid bijstellen. Lukt dat nog niet, dan **E7 · binnenruimtes en verre plekken** (zie `KEURING.md` → *Open*).
