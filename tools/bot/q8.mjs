@@ -17,8 +17,9 @@ ok(/1961–1992/.test(r.name) && /1961–1992/.test(r.title), `manifest en titel
 ok(r.ic.every(s => s === 200) && r.sw === 200 && r.at === 200, `iconen ${r.ic.join(",")}, sw.js ${r.sw}, apple-touch ${r.at}`);
 ok(!r.swReg, "geen service worker in de test-bot");
 // lichte stand via de instelling
-r = await pg.evaluate(async () => { const k = await import("./js/kartei.js"), p = await import("./js/perf.js"); k.showHelp(); const was = p.LITE, b = document.querySelector("#modal #lite"), before = b && b.textContent; b.click(); await new Promise(x => setTimeout(x, 300)); const after = document.querySelector("#modal #lite").textContent; if (p.LITE !== true) { k.showHelp(); document.querySelector("#modal #lite").click(); await new Promise(x => setTimeout(x, 300)); } return { was, before, after, lite: p.LITE, ls: localStorage.getItem("akte-lite"), now: document.querySelector("#modal #lite").textContent }; });
-ok(r.lite && r.ls === "1" && /lighter/.test(r.now) && (r.was ? /full/.test(r.after) : /lighter/.test(r.after)), `instelling: ${r.before} → ${r.after}`);
+r = await pg.evaluate(async () => { const k = await import("./js/kartei.js"), p = await import("./js/perf.js"), seen = []; for (let n = 0; n < 3; n++) { k.showHelp(); const b = document.querySelector("#modal #lite"); seen.push(b.textContent + "|" + localStorage.getItem("akte-lite") + "|" + p.LITE); if (p.gfxMode() === "low") break; b.click(); await new Promise(x => setTimeout(x, 300)); }
+  k.showHelp(); return { seen, lite: p.LITE, ls: localStorage.getItem("akte-lite"), now: document.querySelector("#modal #lite").textContent }; });   // G6: auto → high → low
+ok(r.lite && r.ls === "1" && /Graphics: low/.test(r.now) && r.seen.some(s => /Graphics: high\|0\|false/.test(s)), `instelling (auto → high → low): ${r.seen.join(" → ")} → ${r.now}`);
 await pg.evaluate(() => __akg.closeModal());
 // de wijk tekent nog in de lichte stand
 await pg.evaluate(() => __akg.setMode("district")); await pg.waitForTimeout(2500); await pg.screenshot({ path: AKT + "/q8-lite.png" });
