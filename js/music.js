@@ -59,7 +59,7 @@ const PIECES = {
   brass: { bpm: 56, beats: 4, bars: [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]], play(t, B, bar, n) {
     bar.forEach((m, i) => note(t, m, B * 3.6, { w: "sawtooth", g: 0.032, att: 0.5, rel: 0.9, lp: 900 + i * 150, wet: 0.5, det: (i - 1) * 6 }));
     note(t, bar[0] - 12, B * 3.8, { w: "triangle", g: 0.06, att: 0.3, rel: 0.6, lp: 400, wet: 0.2 });
-    if (n % 2 === 1) { const mel = rnd([[0, 2, 3], [3, 2, 0], [7, 5, 3]]); mel.forEach((iv, k) => note(t + B * (1 + k), bar[0] + 12 + iv, B * 0.9, { w: "square", g: 0.022, att: 0.08, rel: 0.3, lp: 1400, wet: 0.6 })); }
+    if (n % 4 === 1) { const mel = rnd([[0, 2, 3], [3, 2, 0], [7, 5, 3]]); mel.forEach((iv, k) => note(t + B * (1 + k), bar[0] + 12 + iv, B * 0.9, { w: "triangle", g: 0.03, att: 0.14, rel: 0.5, lp: 700, wet: 0.5 })); }
     if (n % 4 === 3) { hit(t + B * 3, { f: 90, type: "lowpass", g: 0.35, d: 0.6 }); hit(t + B * 3.5, { f: 90, type: "lowpass", g: 0.2, d: 0.5 }); }
   } },
   // Akte II: folk en jazz, Am7 – D9 – Gmaj7 – Em7, getokkeld, wandelende bas, brushes op 2 en 4
@@ -123,7 +123,7 @@ function ambBed(kind) {
   const { ctx } = A, s = ctx.createBufferSource(); s.buffer = A.nbuf; s.loop = true;
   const f = ctx.createBiquadFilter(), g = ctx.createGain(); g.gain.value = 0;
   // wijk: verkeer en wind (laag gebrom); kantoor: ruis van een stil gebouw; binnen: bijna niets
-  const set = { district: [320, 0.5, 0.11], office: [700, 0.4, 0.025], inside: [500, 0.4, 0.02], away: [380, 0.5, 0.1] }[kind];
+  const set = { district: [110, 0.3, 0.05], office: [300, 0.4, 0.006], inside: [260, 0.4, 0.005], away: [120, 0.3, 0.05] }[kind];
   f.type = "lowpass"; f.frequency.value = set[0]; f.Q.value = set[1];
   s.connect(f); f.connect(g); g.connect(A.amb); s.start(); g.gain.setTargetAtTime(set[2], ctx.currentTime, 1.0);
   amb = { kind, src: s, f, g, t: 0 };
@@ -141,7 +141,7 @@ function ambEvents(kind, now) {
     if (r < 0.4) sfx.tram();
     else if (r < 0.7) { hit(A.ctx.currentTime, { f: 260, type: "lowpass", g: 0.18, d: 2.4, out: A.amb }); }          // een auto of Trabant in de verte
     else if (r < 0.85) { for (let i = 0; i < 5; i++) note(A.ctx.currentTime + i * 1.6, 55, 0.05, { w: "sine", g: 0.04, att: 0.01, rel: 1.4, wet: 0.6, out: A.amb }); } // kerkklok
-    else hit(A.ctx.currentTime, { f: 3200, g: 0.05, d: 0.2, out: A.amb });                                         // een deur
+    else hit(A.ctx.currentTime, { f: 420, g: 0.06, d: 0.18, out: A.amb });                                         // een deur
   } else if (kind === "office") { for (let i = 0; i < 5 + Math.random() * 6; i++) hit(A.ctx.currentTime + i * 0.11, { f: 2600, q: 2, g: 0.025, d: 0.03, out: A.amb }); }   // schrijfmachine op de gang
 }
 
@@ -165,7 +165,7 @@ function tickDirector() {
   else {
     const name = W.title ? "title" : W.ops ? "tense" : PIECE_BY_CH[ch] || "brass";
     startPiece(name);
-    const lv = W.talk ? 0.18 : W.title ? 0.85 : W.ops ? 0.7 : W.md === "district" || W.md === "walk" ? 0.45 : 0.6;
+    const lv = W.talk ? 0.18 : W.title ? 0.85 : W.ops ? 0.7 : W.md === "district" || W.md === "walk" ? 0.32 : 0.55;
     level("mus", lv * 0.9, wasOn ? 0.8 : 2.0);
   }
   // omgeving

@@ -8,7 +8,7 @@ import { SPOTS, SPOT_ICON } from "./spots.js";
 export const CELL = 9.5, ROAD = 2.9;
 const WALL_Z = 3.4 * CELL, NORTH = -6.2 * CELL, X0 = -8.6 * CELL, X1 = 8.6 * CELL, FX0 = -5.6 * CELL, FX1 = 5.6 * CELL, FN = -3.2 * CELL;
 const MAIN_V = { 0: 1, 5: 1, 8: 1 }, MAIN_H = { 1: 1 };   // Schönhauser Allee, Prenzlauer Allee, Greifswalder Str.; Dimitroffstr.
-const PAPER = "#ede3c8", BLOCK = "#ecd2ae", HOUSE = "#d39a78", HOUSE_E = "#a56b4c", BLOCK_E = "#b99a70", MAIN = "#f0cd57", GREEN = "#bccb93", GREEN_E = "#7f9a5a", HAND = "'Mynerve','Segoe Print',cursive", INK = "#2a2620", RED = "#b8231a", BLUE = "#1f4f86";
+const PAPER = "#ede3c8", BLOCK = "#ecd2ae", HOUSE = "#d39a78", HOUSE_E = "#a56b4c", BLOCK_E = "#b99a70", MAIN = "#f0cd57", GREEN = "#bccb93", GREEN_E = "#7f9a5a", HAND = "'Kalam','Segoe Print',cursive", INK = "#2a2620", RED = "#b8231a", BLUE = "#1f4f86";
 
 const seed = s0 => { let q = Math.abs(s0) * 9301 % 233280 || 1; return () => (q = (q * 9301 + 49297) % 233280) / 233280; };
 // pictogrammen per soort

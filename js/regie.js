@@ -10,6 +10,7 @@
 //    regel { exit: "<id>" } laat iemand weggaan. Vaste opstelling per gesprek: STAGE in regiedata.js.
 import * as THREE from "three";
 import { instance } from "./assets.js";
+import { animate } from "./anim.js";
 import { EXPR, withSleeves, castPaint, holderOf, liveHead, paint, anonFace } from "./figs.js";
 import { STAGE, SETS, SPOTS, WAYS, PROPS } from "./regiedata.js";
 import { BUILD } from "./regiescenes.js";
@@ -81,6 +82,9 @@ export function actor(M, id, c, u, ch) {
   const legs = {}; g.updateMatrixWorld(true); [["UpperLegL", -1], ["UpperLegR", 1]].forEach(([n, sg]) => { const b = bones[n]; if (b) legs[n] = new THREE.Vector3(sg, 0, 0).applyQuaternion(b.getWorldQuaternion(_q).invert()).normalize(); });
   const W = WAYS[c.way || (face && face.id)] || WAYS[id] || {};
   const A = { id, c, g, f, face, head, h, way: W, stance: W.stance || "open", act: null, actT: 0, cur: {}, ex: {}, mood: {}, bias: W.mood || {}, look: null, talk: 0, jaw: 0, jawT: 0, blinkT: rand(1, 4), ph: rand(0, 9), away: 0, vis: true, yaw: 0, sit: false, tremble: 0, walk: null, lean: 0 };
+  // R2: echte bewegingen als ondergrond (anim.js): benen, heup en romp staan en verplaatsen gewicht zoals een mens; bij lopen ook de armen
+  const root = f.getObjectByName("Root"), root0 = root && root.position.clone(), MX = animate(f, fig), base = {}, UNDER = ["Hips", "Abdomen", "Torso", "Chest", "UpperLegL", "LowerLegL", "FootL", "UpperLegR", "LowerLegR", "FootR"], ARMS = ["UpperArmL", "LowerArmL", "HandL", "UpperArmR", "LowerArmR", "HandR"], bone = {}, rq = {};
+  [...UNDER, ...ARMS].forEach(n => { const b = f.getObjectByName(n); if (b) { bone[n] = b; rq[n] = b.quaternion.clone(); base[n] = b.quaternion.clone(); } }); MX.play("idle", 0); let wk = 0, st0 = 1; const rp = new THREE.Vector3();
   BONES.forEach(n => A.cur[n] = [0, 0, 0]); EXPR.forEach(k => A.ex[k] = 0);
   // armen: lengtes en de as waarlangs elk bot wijst (naar zijn kind)
   const arms = {}; ["R", "L"].forEach(sd => { const up = bones["UpperArm" + sd], lo = bones["LowerArm" + sd], ha = bones["Hand" + sd] || (lo && lo.children.find(x => x.isBone)); if (!up || !lo || !ha) return; const p0 = up.getWorldPosition(new THREE.Vector3()), p1 = lo.getWorldPosition(new THREE.Vector3()), p2 = ha.getWorldPosition(new THREE.Vector3()); arms[sd] = { up, lo, ha, a: p0.distanceTo(p1) / u, b: p1.distanceTo(p2) / u, sg: sd === "L" ? 1 : -1, t: [...HANG], p: [...POLE], hs: ha.scale.x * 0.86, h: 1 }; });
@@ -88,6 +92,8 @@ export function actor(M, id, c, u, ch) {
   A.headPos = (v = _v) => { const b = bones.Head; if (b) b.getWorldPosition(v); else v.set(g.position.x, g.position.y + 1.45 * u, g.position.z); v.y += 0.115 * u * (h / 1.75); return v; };
   A.do = (k, speed = 1) => { if (ACTS[k]) { A.act = ACTS[k]; A.actK = k; A.actT = 0; A.actV = speed; } };
   A.update = (dt, t) => {
+    MX.play(A.walk ? (A.walk.v > 1.9 ? "run" : "walk") : "idle", 0.35, A.walk ? A.walk.v / (A.walk.v > 1.9 ? 4.6 : 1.15) : 1); MX.update(dt);
+    wk += ((A.walk ? 1 : 0) - wk) * damp(7, dt); st0 += ((A.sit ? 0 : 1) - st0) * damp(8, dt); for (const n in bone) base[n].copy(bone[n].quaternion); if (root) { rp.copy(root.position); root.position.lerpVectors(root0, rp, st0); }
     const s = Math.sin, br = s(t * 1.7 + A.ph), sw = s(t * 0.43 + A.ph * 2), T = {};
     const S0 = STANCE[A.sit ? "sit" : A.stance] || STANCE.open; for (const n of BONES) T[n] = [0, 0, 0]; const add = (b0, k) => { for (const n in b0) for (let i = 0; i < 3; i++) T[n][i] += b0[n][i] * k; }; if (S0.b) add(S0.b, 1);
     if (A.sit) { T.UpperLegL[2] = 1.5; T.UpperLegR[2] = -1.5; T.LowerLegL[0] = T.LowerLegR[0] = 1.5; }
@@ -97,17 +103,17 @@ export function actor(M, id, c, u, ch) {
     hT.R[1] += br * 0.003; hT.L[1] += br * 0.003; hT.R[2] += sw * 0.006;
     // ademen, gewicht verplaatsen, praten geeft het hoofd en de romp wat leven
     T.Chest[0] += br * 0.014; T.Hips[1] += sw * 0.035; T.Torso[1] += -sw * 0.02 + s(t * 2.3 + A.ph) * 0.018 * A.talk; T.Abdomen[0] += A.lean * 0.1; T.Head[0] += s(t * 5.1 + A.ph) * 0.028 * A.talk + s(t * 0.9 + A.ph) * 0.012; T.Head[2] += s(t * 0.6 + A.ph * 3) * 0.02 + (A.way.tilt || 0);
-    if (A.walk) { const w = s(A.walk.s * 5.4 / u); T.UpperLegL[2] += w * 0.45; T.UpperLegR[2] += w * 0.45; T.LowerLegL[0] += 0.1 + Math.max(0, Math.cos(A.walk.s * 5.4 / u)) * 0.6; T.LowerLegR[0] += 0.1 + Math.max(0, -Math.cos(A.walk.s * 5.4 / u)) * 0.6; hT.L[2] -= w * 0.16; hT.R[2] += w * 0.16; }
-    else if (!A.sit) { T.LowerLegR[0] += 0.05 + sw * 0.03; T.UpperLegL[2] += 0.03; }
     // blik: hoofd en nek draaien naar het doel, de ogen (oogleden) volgen mee
     let yaw = 0, pitch = 0; if (A.look) { A.headPos(_v); const l = typeof A.look === "function" ? A.look() : A.look; if (l) { const dx = l.x - _v.x, dz = l.z - _v.z; yaw = clamp(wrap(Math.atan2(dx, dz) - g.rotation.y), -1.05, 1.05); pitch = clamp(-Math.atan2(l.y - _v.y, Math.hypot(dx, dz)), -0.5, 0.6); } }
     if (A.away > 0) { A.away -= dt; yaw += (A.awayY || 0.5); pitch += 0.16; }
     T.Neck[1] += yaw * 0.35; T.Head[1] += yaw * 0.6; T.Neck[0] += pitch * 0.3; T.Head[0] += pitch * 0.6;
     if (A.tremble) { T.Head[2] += (Math.random() - 0.5) * 0.03 * A.tremble; T.Chest[0] += (Math.random() - 0.5) * 0.012 * A.tremble; }
     const k = damp(A.act && A.act.d < 1.3 ? 11 : 7, dt);
-    for (const n in bones) { const c0 = A.cur[n], g0 = T[n]; for (let i = 0; i < 3; i++) c0[i] += (g0[i] - c0[i]) * k; const b = bones[n]; b.quaternion.copy(rest[n]); if (/^UpperArm/.test(n)) b.quaternion.multiply(_q.setFromAxisAngle(AX, -1.3));
+    for (const n in bones) { const c0 = A.cur[n], g0 = T[n]; for (let i = 0; i < 3; i++) c0[i] += (g0[i] - c0[i]) * k; const b = bones[n]; if (UNDER.includes(n)) b.quaternion.slerpQuaternions(rq[n], base[n], st0); else b.quaternion.copy(rest[n]); if (/^UpperArm/.test(n)) b.quaternion.multiply(_q.setFromAxisAngle(AX, -1.3));
       if (c0[0]) b.quaternion.multiply(_q.setFromAxisAngle(AX, c0[0])); if (c0[1]) b.quaternion.multiply(_q.setFromAxisAngle(AY, c0[1])); if (c0[2]) b.quaternion.multiply(_q.setFromAxisAngle(A.sit && legs[n] ? legs[n] : AZ, c0[2])); }
     g.updateMatrixWorld(true); const kh = h / 1.75, ka = damp(A.act ? 9 : 6, dt); for (const q in arms) reach(arms[q], hT[q], hP[q], hide[q], ka, kh);
+    ["FootL", "FootR"].forEach(n => bone[n] && bone[n].quaternion.slerpQuaternions(rq[n], base[n], st0));
+    if (wk > 0.01 && !A.act) ARMS.forEach(n => bone[n] && !S0[n.slice(-1)] && !S0.hide && bone[n].quaternion.slerp(base[n], wk));   // wie iets draagt, blijft dragen
     // lopen (opkomen, weggaan)
     if (A.walk) { const w = A.walk, dx = w.x - g.position.x, dz = w.z - g.position.z, d = Math.hypot(dx, dz), st = Math.min(d, w.v * u * dt); w.s += st; if (d > 0.03) { g.position.x += dx / d * st; g.position.z += dz / d * st; A.yaw = Math.atan2(dx, dz); } else { const e = w.end; A.walk = null; if (w.ry != null) A.yaw = w.ry; if (e) e(); } }
     g.rotation.y += wrap(A.yaw - g.rotation.y) * damp(6, dt);

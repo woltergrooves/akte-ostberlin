@@ -1468,7 +1468,7 @@ export function createWorld(container, H, M = {}) {
     if (PL.drive) { player.visible = false; const c = PL.drive.mesh; c.position.set(PL.x, 0, PL.z); c.rotation.y = PL.rot + (PL.drive.rot || 0); if (PL.drive.tick) PL.drive.tick(dt, PL.speed); }
     const A = player.userData.A;
     // F5.2: PL.pose (bv. "sit") zet ops.js tijdelijk; PL.y tilt de speler op een bank
-    if (!PL.drive && !PL.pose && PL.speed > 0.15) { PL.stepT = (PL.stepT || 0) + dt * (PL.speed > 2.4 ? PL.speed / 1.5 : PL.speed / 0.62); if (PL.stepT > 1) { PL.stepT -= 1; step(false, PL.speed > 2.4 ? 1.2 : 0.8); } }   // Q6c: voetstappen
+    if (!PL.drive && !PL.pose && PL.speed > 0.15) { const h = A && A.phase ? Math.floor(A.phase() * 2 + 0.9) % 2 : 0; if (h !== PL.stepT) { PL.stepT = h; step(false, PL.speed > 2.4 ? 1.1 : 0.7); } }   // Q6c: voetstappen
     if (A) { const an = PL.pose || (PL.speed > 2.4 ? "run" : PL.speed > 0.15 ? "walk" : "idle"); A.play(an, 0.2, an === "run" ? PL.speed / 3.6 : an === "walk" ? PL.speed / 0.95 : 1); A.update(dt); }
     else posePerson(player, PL.speed > 0.15 ? Math.sin(t * 8) * 0.6 : 0, false);
     // camera
@@ -1840,8 +1840,8 @@ export function createWorld(container, H, M = {}) {
         fireworks.forEach(f => { const u = f.userData; u.t += dt; const k = u.t % 3; const a = f.geometry.attributes.position; for (let i = 0; i < u.n; i++) { const d = u.dirs[i]; a.array[i * 3] = u.origin.x + d.x * k * 4; a.array[i * 3 + 1] = u.origin.y + d.y * k * 4 - k * k * 0.6; a.array[i * 3 + 2] = u.origin.z + d.z * k * 4; } a.needsUpdate = true; f.material.opacity = Math.max(0, 1 - k / 2.2); });
       }
       { const booms = WEST.update(dt, t); let lv = 0;
-        if (!film) { const z = walking ? PL.z : controls.target.z; lv = Math.max(0, Math.min(1, (z + 8) / 26)); lv *= lv; if (!walking) lv *= 0.5; if (finale && z > SUR.Z.wall - 1) lv = 1; if (PLACE) lv = 0; }
-        westMusic(lv * 0.6); rainSound(rain.visible && !(PLACE && PLACE.dry) ? (mode === "district" ? (walking ? 0.6 : 0.35) : 0.15) : 0); if (booms) boom(lv * 0.8); }
+        if (!film) { const z = walking ? PL.z : controls.target.z; lv = Math.max(0, Math.min(1, (z - 2) / 18)); lv *= lv; if (!walking) lv *= 0.5; if (finale && z > SUR.Z.wall - 1) lv = 1; if (PLACE) lv = 0; }
+        westMusic(lv * 0.6); rainSound(rain.visible && !(PLACE && PLACE.dry) ? (mode === "district" ? (walking ? 0.3 : 0.2) : 0.1) : 0); if (booms) boom(lv * 0.8); }
       winLit.update(dt, t, env.tod === "night" || env.tod === "dusk");
       { const wv = walking && !film && mode === "district";
         doors.forEach(d => { if (d.hold > 0) d.hold -= dt; const near = wv && Math.abs(PL.x - d.wx) < 1.5 && Math.abs(PL.z - d.wz) < 1.5 && Math.hypot(PL.x - d.wx, PL.z - d.wz) < 1.3, o = near || d.hold > 0;

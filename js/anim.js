@@ -78,6 +78,46 @@ const POSES = {
     }; } },
 };
 
+// ---------- echte bewegingen (tools/build-mocap.py → assets/anim/mocap.json) ----------
+// Per bot de draaiing ten opzichte van de T-houding, in modelruimte. Hier omgezet naar het skelet van elke figuur, dus los van lokale assen.
+// Lopen en rennen krijgen een duur waarbij „tempo 1“ hoort bij REF (eenheden per seconde in de wijk, schaal 0,78): dan schuiven de voeten niet.
+let MO = null;
+export async function loadMotion() { try { MO = await (await fetch(new URL("../assets/anim/mocap.json", import.meta.url))).json(); } catch (e) { MO = null; } }
+const SC = 0.78, REF = { walk: 0.9, walk2: 0.9, stroll: 0.9, run: 3.6 };
+function mocapClips(root) {
+  const out = {}; if (!MO) return out; root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rq = new THREE.Quaternion(); new THREE.Matrix4().copy(root.matrixWorld).decompose(new THREE.Vector3(), rq, new THREE.Vector3()); rq.invert();
+  const bones = {}; [...BONES, "Root"].forEach(n => { bones[n] = root.getObjectByName(n); }); const G = {}, L = {}; for (const n in bones) if (bones[n]) { G[n] = bones[n].getWorldQuaternion(new THREE.Quaternion()).premultiply(rq); L[n] = bones[n].quaternion.clone(); }
+  const parQ = n => bones[n].parent.getWorldQuaternion(new THREE.Quaternion()).premultiply(rq), nm = b => Object.keys(bones).find(k => bones[k] === b);
+  const hip = bones.UpperLegL.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv).y, foot = bones.FootL.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv).y, k = (hip - foot) / MO.leg;
+  const R = bones.Root, R0 = R.position.clone(), w0 = R.getWorldPosition(new THREE.Vector3()), v = new THREE.Vector3(), q = new THREE.Quaternion(), g = {};
+  Object.entries(MO.clips).forEach(([name, C]) => {
+    const dur = REF[name] ? C.d * C.v * k / (REF[name] / SC) : C.d, times = [], pos = [], vals = {}; MO.bones.forEach(b => vals[b] = []);
+    for (let i = 0; i <= C.n; i++) { const j = i % C.n; times.push(i / C.n * dur);
+      MO.bones.forEach(b => { const a = C.q[b]; g[b] = (g[b] || new THREE.Quaternion()).set(a[j * 4], a[j * 4 + 1], a[j * 4 + 2], a[j * 4 + 3]).normalize().multiply(G[b]); });
+      MO.bones.forEach(b => { if (!bones[b]) return;
+        // de ouder kan een bot zijn dat zelf niet meebeweegt (schouder): dan zijn eigen rusthouding op de dichtstbijzijnde bewegende ouder
+        let o = bones[b].parent; const chain = []; while (o && !(nm(o) && g[nm(o)]) && o !== root) { chain.push(o); o = o.parent; }
+        const base = o && o !== root ? g[nm(o)].clone() : new THREE.Quaternion(); chain.reverse().forEach(c => base.multiply(c.quaternion));
+        q.copy(base.invert()).multiply(g[b]); const V = vals[b], n = V.length; if (n && V[n - 4] * q.x + V[n - 3] * q.y + V[n - 2] * q.z + V[n - 1] * q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); V.push(q.x, q.y, q.z, q.w); });
+      v.set(C.p[j * 3], C.p[j * 3 + 1], C.p[j * 3 + 2]).multiplyScalar(k / 1000).transformDirection(root.matrixWorld); const len = Math.hypot(C.p[j * 3], C.p[j * 3 + 1], C.p[j * 3 + 2]) * k / 1000 * root.getWorldScale(new THREE.Vector3()).x;
+      v.multiplyScalar(len).add(w0); R.parent.worldToLocal(v); pos.push(v.x, v.y, v.z); }
+    const tr = MO.bones.filter(b => bones[b]).map(b => new THREE.QuaternionKeyframeTrack(`${b}.quaternion`, times, vals[b])); tr.push(new THREE.VectorKeyframeTrack("Root.position", times, pos));
+    ["HandL", "HandR"].forEach(b => { if (bones[b]) tr.push(new THREE.QuaternionKeyframeTrack(`${b}.quaternion`, [0], L[b].toArray())); });
+    out[name] = new THREE.AnimationClip(name, dur, tr); });
+  out.rest = [R0.x, R0.y, R0.z]; return out;
+}
+// welke opname iemand heeft: ouderen slenteren, de rest loopt en wacht elk op zijn eigen manier
+// vingers en duim licht gebogen (in de T-houding staan ze stijf gespreid); één keer per figuur, geen enkele clip beweegt ze
+export function relaxHands(root) {
+  if (root.userData.relaxed) return; root.userData.relaxed = true; root.updateMatrixWorld(true); const rq = root.getWorldQuaternion(new THREE.Quaternion()).invert(), todo = [];
+  ["L", "R"].forEach(sd => { const sg = sd === "L" ? -1 : 1; ["Index", "Middle", "Ring", "Pinky"].forEach((f, fi) => [2, 3, 4].forEach(j => { const b = root.getObjectByName(f + j + sd); if (b) todo.push([b, new THREE.Vector3(0, 0, 1), sg * ([0.32, 0.5, 0.3][j - 2] + fi * 0.06)]); }));
+    [2, 3].forEach(j => { const b = root.getObjectByName("Thumb" + j + sd); if (b) todo.push([b, new THREE.Vector3(0.2 * -sg, 0.75, 0.6).normalize(), sg * (j === 2 ? 0.3 : 0.25)]); }); });
+  todo.map(([b, ax, a]) => [b, ax.applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).premultiply(rq).invert()).normalize(), a]).forEach(([b, ax, a]) => b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ax, a)));
+}
+const VARIANT = { walk: ["walk", "walk2", "walk"], idle: ["idle2", "idle"], talk: ["talk", "talk2"] };
+let vary = 0;
+
 const cache = new Map();
 function restOf(root) {
   const rest = {};
@@ -112,21 +152,26 @@ function buildClips(rest, legs = {}) {
 // Koppel een mixer aan een figuur (de skinned kopie van instance()). kind = figuursoort (cache-sleutel)
 export function animate(root, kind) {
   let clips = cache.get(kind);
-  if (!clips) { clips = buildClips(restOf(root), legAxes(root)); cache.set(kind, clips); }
+  if (!clips) { clips = buildClips(restOf(root), legAxes(root)); const M = mocapClips(root), r = M.rest; delete M.rest;
+    if (r) Object.values(clips).forEach(c => c.tracks.push(new THREE.VectorKeyframeTrack("Root.position", [0], r)));   // de getekende clips zetten de heup terug op zijn plek
+    Object.entries(M).forEach(([n, c]) => { clips["m:" + n] = c; }); cache.set(kind, clips); }
+  relaxHands(root);
+  const nr = vary++, slow = kind === "fig_vrouw", pickOf = n => { if (!MO) return n; if (n === "walk" && slow) return "m:stroll"; if (n === "run") return "m:run"; const V = VARIANT[n]; return V ? "m:" + V[(nr * 7 + (nr >> 2)) % V.length] : n; }, use = {}; ["walk", "run", "idle", "talk"].forEach(n => use[n] = pickOf(n));
   const mixer = new THREE.AnimationMixer(root);
-  const acts = {}; Object.keys(clips).forEach(n => { acts[n] = mixer.clipAction(clips[n]); });
+  const acts = {}, act = n => { const c = use[n] || n; return acts[c] || (clips[c] ? acts[c] = mixer.clipAction(clips[c]) : null); };
   const A = { mixer, acts, cur: null,
     play(name, fade = 0.3, ts = 1, phase) {
-      const a = acts[name]; if (!a) return;
+      const a = act(name); if (!a) return;
       a.timeScale = ts;
       if (A.cur === a) return;
+      const was = A.cur, gait = was && /walk|run/.test(A.nm || "") && /walk|run/.test(name) ? was.time / was.getClip().duration : null; A.nm = name;
       a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.play();
-      if (phase !== undefined) a.time = phase * a.getClip().duration;
+      if (gait !== null) phase = gait; if (phase === undefined && (name === "idle" || name === "talk")) phase = Math.random(); if (phase !== undefined) a.time = phase * a.getClip().duration;   // van lopen naar rennen blijft het juiste been voor
       if (A.cur && fade > 0) A.cur.crossFadeTo(a, fade, false); else if (A.cur) A.cur.stop();
       A.cur = a;
     },
     speed(ts) { if (A.cur) A.cur.timeScale = ts; },
-    name: () => A.cur && A.cur.getClip().name,
+    name: () => A.nm || null, phase: () => A.cur ? A.cur.time / A.cur.getClip().duration : 0,
     update(dt) { mixer.update(dt); },
   };
   return A;

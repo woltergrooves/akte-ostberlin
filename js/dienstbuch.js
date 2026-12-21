@@ -380,6 +380,7 @@ function guideSections() {
 }
 
 // F2b: paneel nooit onder de infobalk of de strook; meet de onderkant van wat er bovenaan staat
+let helpT = null;   // de uitleg onder het briefje klapt na een paar seconden in
 function fitSheet() {
   // E3: boven een open boek of map staat niets meer; alleen de hint onderaan telt nog mee
   if (!document.body.classList.contains("sheet-open")) return;
@@ -399,7 +400,7 @@ function updateCoach() {
   if (!coachStep || $("#title").classList.contains("open")) { el.className = ""; fitSheet(); return; }
   const swap = el.dataset.x !== coachStep.text; el.dataset.x = coachStep.text;
   if (swap || !el.firstChild) el.innerHTML = `<div class="ct">${coachStep.text}</div><span class="arr">›</span>`;
-  if (swap) { el.className = ""; void el.offsetWidth; }
+  if (swap) { el.className = ""; void el.offsetWidth; clearTimeout(helpT); if (el.querySelector(".chelp")) { el.dataset.v = 1; helpT = setTimeout(() => { delete el.dataset.v; fitSheet(); }, 6000); } else delete el.dataset.v; }
   el.className = "show " + coachStep.kind + (swap ? " swap" : el.classList.contains("swap") ? " swap" : "");
   fitSheet();
 }

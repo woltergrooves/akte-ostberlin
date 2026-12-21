@@ -57,7 +57,7 @@ node build-figures.mjs  # voetgangers
 - Eigen low-poly in `js/furniture.js`: fiets, Simson Schwalbe, kolenhoop, brievenbus, emmer; in `world.js`/`interiors.js`: bandrecorders, tv's per tijdvak, kolenkasten.
 
 ## Lettertypen (in eigen beheer, `assets/fonts/`)
-Alle onder de SIL Open Font License 1.1, via Fontsource: EB Garamond, IBM Plex Mono / Sans / Sans Condensed, Oswald, Roboto Slab, Courier Prime, Mynerve.
+Alle onder de SIL Open Font License 1.1, via Fontsource: EB Garamond, IBM Plex Mono / Sans / Sans Condensed, Oswald, Roboto Slab, Courier Prime, Kalam.
 
 ## Interface-voorwerpen (`assets/ui/ding/`)
 Zelf gemaakt in Blender (`tools/ui/`), met materialen van [ambientCG](https://ambientcg.com) (CC0: Leather030, Fabric030, Paper001) en licht van Poly Haven (CC0: brown_photostudio_02). Klembord en klem: Poly Haven *clipboard* (CC0), merknaam weggehaald.
@@ -70,3 +70,6 @@ sofa_03, dining_table, painted_wooden_chair_01, WoodenTable_03, GothicCabinet_01
 
 ## Wartburg 311
 Zelf gemaakt met `tools/build-w311.py` naar de fabrieksmaten (4300 × 1570 × 1450 mm, wielbasis 2450 mm).
+
+## Bewegingen (`assets/anim/mocap.json`)
+Lopen, slenteren, rennen, wachten en praten: opnames uit de CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; „The database was created with funding from NSF EIA-0196217“), vrij te gebruiken, ook commercieel. BVH-omzetting: Bruce Hahne (cgspeed.com). Opnames 07_01, 08_01, 07_04, 09_01, 40_10, 41_10, 18_08, 19_08; bewerkt met `tools/build-mocap.py`.

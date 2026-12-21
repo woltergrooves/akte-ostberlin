@@ -29,7 +29,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 ## UI: regels
 - Kies per scherm één drager: **boek** (`.dbhead` aanwezig), **map** (`#sheet.folder`), **klembord** (elke andere sheet), **papier** (`#modalCard`), **telefoonblok** (`kind: "call"`), **ruitjesbriefje** (`kind: "note"`).
 - Kiezen is aankruisen: `button.ch` / `button.act`. Afsluiten is stempelen: `button.next`; de andere weg is `.next.ghost` (onderstreept). `js/ding.js` houdt de tik 190 ms vast voor kruis of stempel; in tests staat dat uit (aan met `?tick`).
-- Lettertypen: `--typed` (Courier Prime, alles wat getikt is), `--hand` (Mynerve, alles wat jij schrijft), `--head` (Oswald, alleen stempel, kalender en bord). Getallen op meters zijn turfstreepjes.
+- Lettertypen: `--typed` (Courier Prime, alles wat getikt is), `--hand` (Kalam, alles wat jij schrijft), `--head` (Oswald, alleen stempel, kalender en bord). Getallen op meters zijn turfstreepjes.
 - Bovenin: kalender (tik = strookje met de meters), schouderstuk (Kaderakte), `?`. De meters verschijnen vanzelf 5 s als er iets verandert (`hudSlip`).
 - Onderin: sleutel of stadsplan, Dienstbuch, horloge (`body[data-part]` draait de wijzers).
 - iPad (≥ 700 px breed): alles in blok 10 van `ui-ding.css`; nakijken op 820×1180, 1180×746 (liggend in Safari) en 1024×1300. Er zijn geen oude `min-width: 900px`-regels meer.
@@ -40,6 +40,12 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Elk gesprek krijgt vanzelf camera en houding. Bijsturen kan per regel in het script met `cam`, `act`, `mood`, `look`, `on`, `enter`, `exit`, `ev`; de tekst blijft gelijk. Eigen decor: `STAGE` (`regiedata.js`) + `BUILD` (`regiescenes.js`). Uit: `?portraits`.
 - Films: `FILMS[n]` in `prolog.js`; overgeslagen in tests (`navigator.webdriver`), aan met `?prolog`.
 - Meubel neerzetten: `furn(M, naam, { p, r, s, tint, only })` (`assets.js`); nieuw model = regel in `tools/build-ph.mjs` + naam in `PHM`.
+
+## Beweging en geluid: regels (22 dec)
+- Lopen, rennen, wachten en praten zijn **echte opnames** (CMU, `tools/build-mocap.py` → `assets/anim/mocap.json`), per figuur omgezet in `anim.js`. Nieuwe opname = regel in `CLIPS` + naam in `VARIANT`. „Tempo 1“ hoort bij `REF` (snelheid in de wijk), dan schuiven de voeten niet. Overige clips (`POSES`: zitten, juichen, dansen, vegen) zijn nog berekend.
+- In gesprekken en films (`regie.js` `actor`) ligt zo'n opname onder benen en romp; armen, hoofd en gezicht stuurt de regie.
+- Buiten geen constante ruis en geen hoge tonen die terugkomen (Sam vond ruis, trambel en trompet irritant).
+- Het briefje (`#coach`) blijft klein; de uitleg staat er 6 s (`data-v`). Handschrift is Kalam; letters in gesprekken bewegen niet, behalve bij toon *shake*/*whisper*.
 
 ## Beeld: regels
 - `photo.js`: `tiled(naam, rx, ry, draai)` voor vlakken met uv, `relief(mat, "plaster" | "roof")` voor muren en daken zonder uv. Nieuwe textuur: `tools/ui/get-tex.py` + `tools/ui/tex-photo.py` → `assets/tex/`, naam in `FILES`.

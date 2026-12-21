@@ -26,13 +26,13 @@ import { regie } from "./regie.js";   // R1: het gesprek als scène in 3D
 
 // stijl per figuur: kleur, beweging, tikgeluid (Hz), tempo (ms per letter)
 const STYLE = {
-  nar: { col: "#b9b29a", mo: "none", hz: 0, ms: 14, font: "mono" },
+  nar: { col: "#cfc9b4", mo: "none", hz: 0, ms: 14, font: "mono" },
   you: { col: "#e6dec6", mo: "none", hz: 300, ms: 22 },
-  thomas: { col: "#ec8a32", mo: "restless", hz: 660, ms: 30 },      // Plaste-oranje, onrustig
-  gerd: { col: "#a8ba86", mo: "sway", hz: 220, ms: 34 },             // legergroen, traag
+  thomas: { col: "#f2a663", mo: "restless", hz: 660, ms: 30 },      // Plaste-oranje, onrustig
+  gerd: { col: "#bccd9c", mo: "sway", hz: 220, ms: 34 },             // legergroen, traag
   kessler: { col: "#e8dcb0", mo: "wave", hz: 180, ms: 36 },          // vergeeld ivoor, rustig
   fuchs: { col: "#f4f4f0", mo: "none", hz: 880, ms: 18 },            // wit, strak, geen trilling
-  katrin: { col: "#7fa3c8", mo: "none", hz: 520, ms: 24, small: 1 }, // Trabant-blauw, klein en hard
+  katrin: { col: "#a3c3e2", mo: "none", hz: 520, ms: 24, small: 1 }, // Trabant-blauw, klein en hard
   pohl: { col: "#d9cfa8", mo: "none", hz: 1200, ms: 26, font: "type" },
   im: { col: "#c8b890", mo: "sway", hz: 420, ms: 26 },                // X2a: informanten op de Treff, gedempt okergeel
 };

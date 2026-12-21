@@ -124,7 +124,7 @@ export function rainSound(level) {
     const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.002 ? 3 : 1);
     const s = ctx.createBufferSource(); s.buffer = b; s.loop = true;
-    const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 2600;
+    const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 1300;
     const g = ctx.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(master); s.start();
     rainNode = { s, g, lv: 0 };
   }
@@ -193,5 +193,5 @@ sfx.folder = () => { noise(0.22, { f: 900, q: 0.5, g: 0.09, type: "bandpass", de
 sfx.soft = () => { noise(0.02, { f: 1800, q: 2, g: 0.06 }); };
 sfx.unfold = () => { for (let i = 0; i < 3; i++) noise(0.12, { f: 3500 - i * 700, q: 0.5, g: 0.06, at: i * 0.09, type: "bandpass" }); };
 sfx.toast = () => { tone(988, 0.06, { type: "triangle", g: 0.03 }); };
-sfx.tram = () => { tone(1320, 0.5, { type: "triangle", g: 0.04 }); tone(1320, 0.5, { type: "triangle", g: 0.04, at: 0.22 }); };
+sfx.tram = () => { noise(3.2, { f: 150, q: 0.5, g: 0.05, type: "lowpass", decay: 3.2 }); };   // een tram in de verte: alleen gerommel (de bel piepte steeds, melding Sam 22 dec)
 sfx.clock = () => { noise(0.015, { f: 3200, q: 4, g: 0.05 }); };
