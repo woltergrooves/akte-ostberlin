@@ -170,8 +170,8 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 - [ ] De tien uit `claude/akte-zijmissies-echt.md` (in F5), daarna nieuw bronnenonderzoek voor nog eens 10.
 
 ### W4 · Rollen en eindes
-- [ ] Tweede loopbaan: Abteilung M (post openen), de grens (Passkontrolle), of zelf IM worden.
-- [ ] Meer eindes uit dossier, familie, rang en wie over jou schreef.
+- [x] Tweede loopbaan: Abteilung M (post openen), de grens (Passkontrolle), of zelf IM worden. **LIVE 21 dec** (`W4-OPZET.md`)
+- [x] Meer eindes uit dossier, familie, rang en wie over jou schreef.
 
 ### W5 · Het Westen
 - [ ] Dienstreizen naar West-Berlijn als missie (eigen sfeer, eigen risico, terugkomen of niet).

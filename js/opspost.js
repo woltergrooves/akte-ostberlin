@@ -52,6 +52,12 @@ const PEOPLE_W = ["Erna", "Hildegard", "Onkel Horst", "Gisela", "Tante Ilse", "W
 function cands() {
   return (S.people || []).filter(p => free(p) && !p.wary && p.status !== "im" && (p.pages || 0) > 0 && (p.traits || []).some(t => LINES[t] && LINES[t]() && !conf(p, t)));
 }
+// W4: een goede dienst bij Abteilung M levert één bevestigde eigenschap op
+export function postHint() {
+  const p = cands()[0]; if (!p) return null; const t = p.traits.find(x => LINES[x] && LINES[x]() && !conf(p, x)); if (!t) return null;
+  p.known[t] = { s: "zeker", src: "doc", w: "Abteilung M, a copy" }; p.pages = (p.pages || 0) + 2; discoverLinks();
+  return { p, l: trLabel(t) };
+}
 export function postDue() {
   if (!S || S.civ || S.ch >= 4 || !clockOn() || S.post12 === S.t) return false;
   const dy = today(); if (!dy || dy.free || S.day.i < 1) return false;

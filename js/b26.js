@@ -8,9 +8,9 @@ import { RANKS } from "./data.js";
 
 // ---------- de code ----------
 // Elk veld = lijst met mogelijke waarden; index 0 = onbekend/geen. Volgorde nooit veranderen, alleen achteraan aanvullen (en V ophogen).
-export const V = 1;
+export const V = 2;   // 2 = W4: zes eindes erbij
 export const FIELDS = [
-  ["end", [null, "overgelopen", "gearresteerd", "overgeplaatst", "nee", "major", "kantoor", "werk", "naam", "westen", "flight"]],
+  ["end", [null, "overgelopen", "gearresteerd", "overgeplaatst", "nee", "major", "kantoor", "werk", "naam", "westen", "flight", "bron", "slagboom", "brieven", "tafel", "paginas", "alleen"]],
   ["ch", [null, 1, 2, 3, 4]],
   ["rank", [null, 0, 1, 2, 3, 4]],
   ["keeper", [null, "pohl", "gerd", "kessler", "katrin"]],
@@ -66,9 +66,9 @@ export function readCode(code) {
   if (!s.startsWith("AKTE") || s.length !== 20) return null;
   const body = s.slice(4, 18), c = sum(body); if (A[c >> 5] + A[c & 31] !== s.slice(18)) return null;
   let n = 0n; for (const ch of body) { const i = A.indexOf(ch); if (i < 0) return null; n = n * 32n + BigInt(i); }
-  const v = Number(n % 8n); n /= 8n; if (v !== V) return null;
+  const v = Number(n % 8n); n /= 8n; if (v < 1 || v > V) return null;
   const out = { v };
-  for (const [k, vals] of FIELDS) { const L = BigInt(vals.length); out[k] = vals[Number(n % L)] ?? null; n /= L; }
+  for (const [k, all] of FIELDS) { const vals = v === 1 && k === "end" ? all.slice(0, 11) : all; const L = BigInt(vals.length); out[k] = vals[Number(n % L)] ?? null; n /= L; }
   return out;
 }
 

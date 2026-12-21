@@ -9,6 +9,7 @@ import { ENDINGS, P, S, addEnding, clearSave, endings, esc, medal, obj, rank, sk
 import { KID, kidOf } from "./quest.js";
 import { freiLines } from "./frei.js";
 import { paperLines } from "./paper.js";
+import { W4T, w4End, w4Fates } from "./posten.js";
 import { b26HTML, bindB26 } from "./b26.js";
 
 // B4: wat er tussen november 1989 en januari 1992 gebeurde (tussenstuk naar de epiloog). Eerder stond dit op het eindscherm.
@@ -63,6 +64,8 @@ import { closeModal, modal, showTitle } from "./ui.js";
 function finish(cause) {
   const F = S.flags, g = S.geweten;
   let id = cause;
+  if (!id && !(S.w4 && S.w4.im) && F.refuse && g >= 50) id = "nee";
+  if (!id) id = w4End();   // spoor C · W4: de tweede loopbaan, thuis en het eigen dossier
   if (!id) id = F.refuse && g >= 50 ? "nee" : (S.rank >= 3 && g < 45) ? "major" : g >= 60 ? "kantoor" : g >= 30 ? "werk" : "naam";
   S.over = id; addEnding(id); clearSave();
   const T = {
@@ -78,7 +81,7 @@ function finish(cause) {
       ? "You walk out of Bahnhof Zoo while the choir is still being counted, and at a police station in Charlottenburg you say the sentence you have read in so many files. The Federal Intelligence Service questions you for three weeks in a house in the country. In East Berlin you are sentenced in absentia. Katrin is questioned for two days and keeps her job, and Jens is not allowed to study. Two years later the Wall falls, and in December 1989 you stand at the barrier at Friedrichstraße, on the wrong side, and wait for your son."
       : "You walk out of Bahnhof Zoo in a Reichsbahn uniform and keep walking until you find a police station. For three weeks men from three different services ask you the same questions. In East Berlin you are sentenced in absentia, and Katrin moves to her mother's with the baby. You get a flat in Wedding with a view of the Wall from the other side. For thirteen years you look across it at night, at the lights of the district where you used to live."],
     naam: ["A name in everyone's file", "When the files were opened, your name was in hundreds of folders. People you had never met knew exactly who you were. You move to a city where nobody knows you."],
-  }[id];
+  }[id] || (W4T[id] && W4T[id]());
   const flee = !!(S.frei && S.frei.end && S.frei.end.id === id);
   if (flee) { T[0] = S.frei.end.h; T[1] = S.frei.end.t; }   // Q5: een vlucht heeft zijn eigen slot
   const epi = S.ch === 4;   // B4: einde na de epiloog 1992
@@ -119,6 +122,7 @@ function finish(cause) {
   if (S.tunnel && S.tunnel.dead) lines.unshift([S.tunnel.dead, `Died at number 9, September 1962. Your report of that night is in a grey folder: ${{ true: "the truth", edited: "the useful version", false: "what Berlin wanted" }[S.tunnel.report62] || "never written"}.`]);
   if (S.ch >= 3) lines.splice(Math.min(lines.length, 2), 0, ...akte3Lines(S));
   if (epi) lines.unshift(...epiLines(S));
+  lines.push(...w4Fates());   // W4
   freiLines().forEach(x => lines.push(["Off the record", x]));
   paperLines().forEach(x => lines.push(["Page six", x]));   // W6b   // Q5   // Q3: de grijze map, Hoa, de vrijwilligers
   const mr = S.ch >= 2 ? revealLine(S, P) : null; if (mr) { lines.unshift(mr); const m = mole(S); if (m) seen.add(m.id); }

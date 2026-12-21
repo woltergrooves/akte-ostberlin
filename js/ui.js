@@ -33,6 +33,7 @@ import { doErrand, interrogate } from "./wijk.js";
 import { engaged } from "./scene.js";
 import { dayCardBusy } from "./daycard.js";
 import { weekReport } from "./weekrep.js";
+import { diszCard, diszDue } from "./posten.js";
 import { bindOffRecord, freiCard, offRecordHTML } from "./frei.js";
 
 // ===================== UI =====================
@@ -70,7 +71,7 @@ setInterval(() => {
   renderHud(); updateCoach(); $("#navEnd").innerHTML = navEndHTML(); if (world.setMarks) world.setMarks(questMarks());
 }, 500);
 // de weekmelding wacht tot het scherm vrij is (geen gesprek, kaartje, Dienstbuch, dagovergang)
-setInterval(() => { if (!S || S.over || !(S.weekDue || S.freiDue) || !world || document.hidden || engaged() || dayCardBusy() || $("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || $("#title").classList.contains("open") || $("#kader").classList.contains("open")) return; if (S.freiDue) return freiCard(); weekReport(); }, 700);
+setInterval(() => { if (!S || S.over || !(S.weekDue || S.freiDue || diszDue()) || !world || document.hidden || engaged() || dayCardBusy() || $("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || $("#title").classList.contains("open") || $("#kader").classList.contains("open")) return; if (diszDue()) return diszCard(); if (S.freiDue) return freiCard(); weekReport(); }, 700);
 addEventListener("resize", () => { const h = $("#hud") && $("#hud").getBoundingClientRect().height; if (h) document.documentElement.style.setProperty("--hudH", Math.round(h) + "px"); });
 
 function refresh() {

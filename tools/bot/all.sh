@@ -13,6 +13,7 @@ run flow      t node bot/flow.mjs
 run mp        t node bot/mp.mjs
 run frei      t node bot/frei.mjs
 run q9        t env OUT=/tmp/q9 node bot/q9.mjs
+run w4        t env OUT=/tmp/w4 node bot/w4.mjs
 run media     t env OUT=/tmp/w6a node bot/media.mjs
 run paper     t env OUT=/tmp/w6b node bot/paper.mjs
 run kino      t env OUT=/tmp/w6c node bot/kino.mjs

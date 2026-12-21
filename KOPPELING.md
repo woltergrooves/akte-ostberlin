@@ -13,10 +13,10 @@ Besluit Sam (20 dec): alleen aan de kant van Akte. Berlin Metro Life (`woltergro
 - Controle: `sum(body)` (zie `js/b26.js`), 10 bits → 2 tekens.
 - Referentie-implementatie: `codeOf(S)`, `readCode(code)`, `FIELDS`, `V` in `js/b26.js`. Kopieer `readCode` + `FIELDS` letterlijk naar Berlin Metro Life.
 
-## Velden (versie 1)
+## Velden (versie 2; versie 1 = dezelfde velden, `end` met de eerste 11 waarden, zie `readCode`)
 | veld | waarden |
 |---|---|
-| end | overgelopen, gearresteerd, overgeplaatst, nee, major, kantoor, werk, naam, westen, flight (Q5-vlucht) |
+| end | overgelopen, gearresteerd, overgeplaatst, nee, major, kantoor, werk, naam, westen, flight (Q5-vlucht); **vanaf versie 2**: bron, slagboom, brieven, tafel, paginas, alleen |
 | ch | Akte waarin het spel eindigde: 1, 2, 3, 4 (= 1992) |
 | rank | 0 Leutnant … 4 Oberstleutnant |
 | keeper / guess | wie IM „Fenster“ was / wie de speler dacht: pohl, gerd, kessler, katrin |

@@ -35,7 +35,9 @@ import { TALKSS3 } from "./talksS3.js";
 import { TALKSW } from "./talksW.js";
 import { beurtReview } from "./apparat.js";
 import { TALKSX5 } from "./talksX5.js";
-const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2, ...TALKSS3, ...TALKSW, ...TALKSO, ...TALKSX5 };
+import { TALKSW4 } from "./talksW4.js";
+import { diszHold, pke89 } from "./posten.js";
+const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2, ...TALKSS3, ...TALKSW, ...TALKSO, ...TALKSX5, ...TALKSW4 };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------
@@ -126,7 +128,7 @@ function secLine(s) { return String(s).replace(/\{sec:(\w+)\}/g, (m, id) => { co
 // R1: scène + rol-twist van de hoofdpersoon samenvoegen
 function evView(e, q) {
   const ctx = q.ctx;
-  let text = ctx && ctx.text ? ctx.text : e.variants ? e.variants[(S.seed || 0) % e.variants.length] : e.text;
+  let text = ctx && ctx.text ? ctx.text : e.alt && e.alt.if(S) ? e.alt.text : e.variants ? e.variants[(S.seed || 0) % e.variants.length] : e.text;
   // R4b (wens Sam): het kaartje toont het begin van dezelfde tekst als ‘Full text’, nooit een andere samenvatting.
   // Rapporten (dossier) tonen altijd de hele tekst.
   let short = null, choices = e.choices.filter(c => !c.cond || c.cond(S));
@@ -222,6 +224,7 @@ function showChoice(q, c, e) {
         if (c.desk === "list89") return listDesk(() => { save(); refresh(); if (qRunAuto()) return; if (!checkOver()) nextPending(); });   // Q3a
         if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => endTurn()); if (c.end) return endTurn(); if (qRunAuto()) return; if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
       // fase 4: 9 november, de Muur gaat open
+      if (c.pke89) return pke89(() => { S.flags._mauerFilm = true; save(); world.cinematic("mauer", { caption: "<b>9 November 1989 · 23:30</b>Bornholmer Straße. The barrier goes up." }, go); });   // W4: op dienst aan de slagboom
       if (e.id === "muur" && !S.flags._mauerFilm) { S.flags._mauerFilm = true; save(); return world.cinematic("mauer", { caption: "<b>9 November 1989 · 23:30</b>Bornholmer Straße. The barrier goes up." }, go); }
       go(); }, { lock: true, kind: h.k });
 }
@@ -409,6 +412,7 @@ function checkOver() {
   if (S.civ) return false;   // B4: in 1992 ontslaat of arresteert niemand je nog
   warnCheck();
   if (S.dossier >= 100 && !kesslerCovers(S)) { finish("gearresteerd"); return true; }
+  if (S.gunst <= 0 && diszHold(S)) return false;   // W4: eerst de Bereich Disziplinar (één keer)
   if (S.gunst <= 0) { finish("overgeplaatst"); return true; }
   return false;
 }

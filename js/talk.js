@@ -76,6 +76,7 @@ function portraits(cast) {
       const k = new THREE.DirectionalLight(c.key || 0xffd59a, 2.2); k.position.set(-1.6, 2.6, 1.4); sc.add(k);
       const rim = new THREE.DirectionalLight(0x8aa6c8, 1.6); rim.position.set(1.8, 1.2, -1.5); sc.add(rim);
       if (c.face) { const fl = new THREE.DirectionalLight(0xb8a890, 0.7); fl.position.set(1.4, -0.2, 2); sc.add(fl); }   // Q6a: zachte vullamp, anders lijkt elke kaak een baard
+      if (c.lit) { const f2 = new THREE.DirectionalLight(0xfff2dc, 1.5); f2.position.set(0.2, -0.35, 3); sc.add(f2); }   // W4: licht van voren, zoals aan een loket
       r.render(sc, cam);
       PORT[pk(c)] = r.domElement.toDataURL("image/png");
     }
@@ -84,6 +85,8 @@ function portraits(cast) {
 }
 const portOf = c => c && c.fig ? PORT[pk(c)] || "" : "";
 // X2a: portret los (Dienstbuch-tab Network): { fig, ry, kid } → dataURL
+// W4: een hele rij in één keer (één renderer)
+export function portraitAll(cs) { portraits(Object.fromEntries(cs.map((c, i) => [i, c]))); return cs.map(portOf); }
 export function portrait(c) { if (!c || !c.fig) return ""; portraits({ x: c }); return portOf(c); }
 
 // ---------- tekst: letters als spans, met beweging per figuur en toon ----------

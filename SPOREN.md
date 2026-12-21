@@ -172,7 +172,10 @@
   - Test: `all.sh` (55 tests) ok, `g12` vóór/na zelfde beeld (wijk, lopen, nacht), `q8` aangepast aan de drie standen.
   - Regels voor nieuwe code: iets in de wijk dat zelf beweegt, knippert of per object van materiaal wisselt: `userData.live = true` (of in `skip`), anders wordt het samengevoegd; nieuwe straatdingen in groten getale: InstancedMesh of `mergeGeometries` met één gedeeld materiaal, nooit `mat()` per stuk.
   - Niet gedaan: test op een echte iPhone; kantoor (spullen die per tijdvak wisselen, `officeEra`/`phoneEra`) niet samengevoegd.
-- Volgende fase spoor C: de G-fase is klaar. Voorstel: **W4 · tweede loopbaan** (Abteilung M, Passkontrolle, zelf IM; `PLAN.md` fase 10). Raakt het verhaal, dus pas als Sam spoor B/het verhaal weer vrijgeeft; anders tot dan alleen nazorg (echte iPhone, stadsplan).
+- **W4 · tweede loopbaan LIVE** (21 dec, akkoord Sam): `js/posten.js` + `js/talksW4.js`, opzet `W4-OPZET.md`. Kessler leent je uit (juli 1976, weer vanaf juni 1984): maandelijkse dienst bij Abteilung M (enveloppen sorteren) of de Passkontrolle Bornholmer Straße (foto, datum, geld, zoeklijst), met twee verhaallijnen (Frau Pagel, Herr Rademacher), 9 november aan de slagboom, Major Vollmer bij Gunst 0 (zelf bron worden), drie gesprekken in 1992 en zes nieuwe eindes. Test `w4.mjs` (in `all.sh`).
+  - Niet gedaan: het loket in de 3D-straat, aanbod in Akte I, test op een echte iPhone.
+- **Volgende fase spoor C: L · lange adem** (`PLAN.md` fase 10), of eerst nazorg op wat Sam op zijn iPhone tegenkomt.
+- (oud) de G-fase is klaar. Voorstel: **W4 · tweede loopbaan** (Abteilung M, Passkontrolle, zelf IM; `PLAN.md` fase 10). Raakt het verhaal, dus pas als Sam spoor B/het verhaal weer vrijgeeft; anders tot dan alleen nazorg (echte iPhone, stadsplan).
 
 ## Spoor D · Media
 - Opzet W6 (drie fases): `W6-OPZET.md` (projectkopie `claude/akte-w6-opzet.md`).

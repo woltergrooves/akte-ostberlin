@@ -20,6 +20,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - Kort: eigen branch `<spoor>-<fase>` vanaf de nieuwste `main`; status alleen in je eigen blok van `SPOREN.md`; gedeelde bestanden alleen aanvullen; vóór live `git fetch` + rebase op `origin/main` + tests, dan `--ff-only` na akkoord Sam, één spoor tegelijk live.
 - Zegt de prompt geen spoor, vraag dan welk spoor.
 - **Wens Sam (21 dec): altijd meteen live.** Een spoorchat zet zijn fase na de tests zelf op `main` (fetch, rebase op `origin/main`, tests, `--ff-only`, push, Vercel READY); niet meer eerst om akkoord vragen.
+- **21 dec LIVE · W4 tweede loopbaan** (spoor C): `js/posten.js` + `js/talksW4.js`; Abteilung M of Passkontrolle als maandelijkse dienst, Major Vollmer bij Gunst 0, 9 november aan de slagboom, 1992 en zes eindes. Regels hieronder → *W4*; opzet `W4-OPZET.md`. **Volgende C: L lange adem (of nazorg).**
 - **21 dec LIVE · W6c Kino** (spoor D): `js/kino.js` + `js/kinodata.js`; Colosseum (wijk) en Kino International (KMA, vanaf Akte II, paviljoen in `fhain.js`); echte films per maand, gezelschap, film, foyer met geruchten (*Spur der Steine*), 1992 de film zelf; *In the cinemas* in de krant. Regels: nieuwe film = blok in `FILMS` met bestaande beurtsleutels. Details: `W6-OPZET.md` → *Stand W6c*. **Volgende D: W6d satire en verzamelen.**
 - **21 dec LIVE · W6b de krant** (spoor D): `js/paper.js` + `js/paperdata.js`; ND/BZ op kantoor, BZ/BZ am Abend thuis (krant op de bank), pagina 6 met je eigen werk, *Not in the paper*, knipsels en in 1992 de koektrommel naast Bild/Kurier/BZ. Details: `W6-OPZET.md` → *Stand W6b*. **Volgende D: W6c Kino.**
 - **21 dec LIVE · Q9 balans** (spoor A): `js/balance.js` (taaie meters, maand bezinkt, drie moeilijkheden, Kessler dekt je één keer), nieuwe XP-schaal (`SAVE_V` 5), vrije modus *Free service*, balansmeter `tools/bot/balans.mjs`, test `q9.mjs`, vier fouten hersteld. Regels hieronder → *Q9*; details `SPOREN.md`. **Spoor A is klaar. Volgende: D W6d satire en verzamelen · C W4 (wacht op Sam) · B staat stil.**
@@ -508,6 +509,13 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 - `S.begun` = de maand die echt begonnen is; `resumeTurn()` maakt een onderbroken overgang af bij *Continue*.
 - **Nooit code achter een `//` op dezelfde regel** (nu de derde keer).
 
+## W4 · tweede loopbaan (LIVE 21 dec, spoor C, akkoord Sam)
+- Staat lui in `S.w4` (`post`, `off`, `k`, `ch`, `last`, `did`, `im`, `disz`); `w4Row()` geeft de regel in de dagplanning (ochtend, ook in 1992), `shift()` kiest verhaal of loket.
+- **Gunst 0 is niet meer altijd Bitterfeld**: `checkOver` vraagt eerst `diszHold(S)` (Akte II/III, één keer, niet in de late beurten); `ui.js` opent `diszCard()` als het scherm vrij is. Daarna geldt weer het gewone einde.
+- `desk({...})` in `posten.js` is de gedeelde balie voor „één ding tegelijk“, met klok (`hard`) of zonder. Nieuwe fout bij het loket = regel in `mkTravellers`, `WANT` en `SAYS`; nieuw kenmerk = regel in `FEAT` + `mkLetters`. Elke reiziger heeft hoogstens één fout; `w4.mjs` controleert dat.
+- Kaartje met een andere tekst per situatie: `alt: { if, text }` in `events.js` (`evView`). Rij portretten in één renderer: `portraitAll()` (`talk.js`), `lit: 1` = licht van voren.
+- **Nieuw einde**: `ENDINGS` (state.js), `W4T`/`w4End` of `finish`, én achteraan in `FIELDS.end` (`b26.js`) met `V` omhoog en de oude lengte per versie in `readCode`.
+
 ## Volgende fase (volgorde, besluit Sam 8 dec)
 0. *25 metres*, D1, writers' room (I, II, III, epiloog) **allemaal in `main`, LIVE**. X1-opzet klaar en besloten.
 1. X1a–c **LIVE** (9 dec). Fase X loopt door: X2 (IM-netwerk), X3, X4, X5 staan in ROADMAP, maar eerst punt 2 en 3 hieronder (hoofdlijn bouwen op de kalender).
@@ -517,7 +525,7 @@ Lees dit bestand eerst. Het wordt na elke fase bijgewerkt.
 5. **Q3/Q4 afronden** (fase Q34, opzet `Q34-OPZET.md`, projectkopie `claude/akte-q34-opzet.md`): **Q3a LIVE** (14 dec). **Q4a + Q4b LIVE** (15 dec). Q3/Q4 klaar.
 5b. **W1 + X4** (opzet `X4-W1-OPZET.md`): **W1a–c LIVE**. **X4a + X4b LIVE** (16 dec). D2a–d + D3 + U1 + U2 **LIVE** (18 dec). **X4c + X4d LIVE** (18 dec).
 5c. **X5 (langere hoofdlijn): nog niet** (besluit Sam 18 dec).
-5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: klaar · C: W4, wacht op Sam · D: W6d satire en verzamelen). **Spoor B (uitbreiding van het verhaal) staat stil tot Sam het vrijgeeft (besluit 20 dec)**: geen nieuwe momenten, Vorgänge of gesprekken; redactie op bestaande tekst mag.
+5d. Volledig plan tot het einde: `PLAN.md` (projectkopie `claude/akte-plan.md`). **W2 + X3**: W2a + X3a LIVE; W2b + X3b LIVE; X3c + W2c + W2d LIVE (18 dec, `main` aea99e7). **VOLGENDE: zie `SPOREN.md`** (A: klaar · C: L lange adem of nazorg · D: W6d satire en verzamelen). **Spoor B (uitbreiding van het verhaal) staat stil tot Sam het vrijgeeft (besluit 20 dec)**: geen nieuwe momenten, Vorgänge of gesprekken; redactie op bestaande tekst mag.
 6. Kleine nazorg tussendoor: routes `kid`/`fuchs` (kan nu: de loopgrens ligt sinds W1b voorbij de Hochbahn); Brandt vaak de mol; labels stadsplan; tram van bovenaf; Trabant-boodschap niet era-gebonden.
 
 ## W6a · televisie en radio thuis (LIVE 21 dec, spoor D)

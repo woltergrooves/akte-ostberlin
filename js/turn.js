@@ -27,6 +27,7 @@ import { looseLines, looseMonth } from "./loose.js";
 import { shortLines, shortMonth } from "./short.js";
 import { tapeMonth } from "./opstape.js";
 import { appMonth, appLines } from "./apparat.js";
+import { w4Lines } from "./posten.js";
 import { lvOf, settle, yearsConscience } from "./balance.js";
 
 // ===================== SPELVERLOOP =====================
@@ -72,6 +73,7 @@ function enterChapter(n, quiet) {
   if (!quiet && n !== 4) lines.unshift(["You", n === 2 ? `${RANKS[S.rank].id}, ${y - YOU_BORN}. Married Katrin in February 1962. Jens was born in November 1975.` : `${RANKS[S.rank].id}, ${y - YOU_BORN}. Jens is seven. ${S.flags.thomasPlan ? "Thomas tests turbines in the test bay at Bergmann-Borsig, since 1977." : S.flags.thomasRecuse ? "Thomas lost his drawing board in 1977. Someone else wrote the plan." : "Thomas still draws turbines at Bergmann-Borsig."}${S.flags.thomasRep61 ? " He never asks about 1961." : ""}`]);
   if (!quiet) lines.push(...shortLines(n));   // W2b: wachtlijsten, telefoon, de wens van thuis
   if (!quiet) lines.push(...appLines(n));   // spoor A · Apparaat: wat er van je collega's werd
+  if (!quiet) lines.push(...w4Lines(n));   // spoor C · W4
   if (!quiet) lines.push(...memLines(n));   // spoor A · Wijk: wie nog oversteekt
   if (!quiet && n === 3) lines.push(...x5Lines2(S), ...fxLines(n));   // spoor B · X5 Akte II: Pohl, Kessler, R. F.
   if (!quiet && n === 2) lines.splice(1, 0, ...tunnelLines(S));   // Q1: wat er van de tunnelnacht werd

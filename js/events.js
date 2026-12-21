@@ -491,10 +491,12 @@ export const STORY = {
   "1989-nov": [{
     id: "muur", tease: "A press conference is announced for this evening. A routine one, they say.", via: "telefoon", title: "The Wall", who: "Kreisdienststelle, evening",
     text: "On the radio a Politbüro spokesman says something muddled about travel ‘immediately, without delay’. Around half past eleven the barrier goes up at Bornholmer Straße. The Wall is open.\n\nIn the corridor the shredders are running, as they have since Monday. Kessler is back. He says: ‘Everything with names in it. Tonight.’",
+    alt: { if: S => !!(S.w4 && S.w4.post === "pke"), text: "At seven in the evening a Politbüro spokesman says something muddled on television about travel ‘immediately, without delay’. An hour later people are standing at the crossing in Bornholmer Straße, and you are on the list for tonight's shift.\n\nIn the corridor the shredders are running, as they have since Monday. Kessler is back. He says: ‘Everything with names in it. Tonight.’ Then he sees the uniform jacket over your arm." },
     choices: [
       { t: "Shred", d: "Protect the network. And yourself.", e: { c: -10, d: -30 }, flag: "shred", r: "You work until the machines overheat. Then you tear by hand.", end: true },
       { t: "Leave the files", d: "Let people read one day what happened.", e: { c: 12 }, flag: "keep", r: "You put the boxes back in the cupboard and walk outside. In the street, strangers are hugging each other.", end: true },
-      { t: "To Bornholmer Straße", d: "Watch. Just watch.", e: { c: 6, fam: 10 }, flag: "walk", r: "You walk with the crowd, your service pass deep in your pocket. Someone pushes a bottle of sparkling wine into your hands. On the other side, people are clapping.", end: true },
+      { t: "To your shift", d: "You are on the list for Bornholmer Straße tonight.", cond: S => !!(S.w4 && S.w4.post === "pke"), pke89: true, e: { c: 1 }, flag: "walk", r: "You put on the jacket of the border troops, which is still too tight across the shoulders. Kessler looks at the uniform and then at the sacks of files. ‘Somebody has to stand there,’ he says. ‘Better you than somebody who believes in it.’", end: true },
+      { t: "To Bornholmer Straße", d: "Watch. Just watch.", cond: S => !(S.w4 && S.w4.post === "pke"), e: { c: 6, fam: 10 }, flag: "walk", r: "You walk with the crowd, your service pass deep in your pocket. Someone pushes a bottle of sparkling wine into your hands. On the other side, people are clapping.", end: true },
     ]
   }],
   "1989-nov4b": [{

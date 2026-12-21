@@ -1690,3 +1690,19 @@ body[data-mode=district]:not(.walking) #viewBtn { top: calc(var(--hudH,130px) + 
 .kprog .kfilm { text-align: left; }
 .kprog .kfilm .kt { display: inline-block; min-width: 3.2em; font-variant-numeric: tabular-nums; color: #8a1a12; }
 .kprog .kfilm .kl { display: block; margin-top: 4px; font-size: .88em; opacity: .85; font-style: italic; }
+
+/* W4 · de loketten en de band */
+.w4rules{margin:8px 0;padding:8px 10px 8px 26px;background:#efe6cf;border-left:4px solid var(--red);font:600 13px/1.45 "Courier New",monospace;color:#2b2b2b}
+.w4win{display:flex;gap:10px;margin:8px 0}
+.w4win figure{flex:1;margin:0;background:#2a2e2c;border:2px solid #171918;text-align:center}
+.w4win figure.ph{background:#cfc6ae;border:6px solid #efe6cf}
+.w4win img{display:block;margin:0 auto;height:104px;width:auto;float:none;border:0}
+.w4win .ph img{filter:grayscale(1) contrast(1.05)}
+.w4win figure{position:relative;overflow:hidden}
+.w4win figcaption{position:absolute;left:0;right:0;bottom:0;top:auto;margin:0;font:700 10px var(--head);text-transform:uppercase;letter-spacing:.5px;padding:3px;background:rgba(0,0,0,.55);color:#f3ecd7}
+.w4pap:after{display:none}
+.w4say{margin:6px 0;font-style:italic;font-size:14px}
+.w4acts{display:flex;gap:8px;margin-top:8px}
+.w4acts .ch{flex:1;margin:0;padding:10px 8px;text-align:center}
+.w4acts .ch span{display:none}
+.w4rules{font-size:12px}
