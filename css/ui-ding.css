@@ -315,3 +315,10 @@ body.plan-open :is(#hud, #nav, #coach, #viewBtn, #miniw, #abar) { visibility: hi
 .modal.k-talk .tk .tkopts .tko { border-bottom: 0; min-height: 46px; padding: 9px 4px 9px 24px; font: 500 17px/1.32 var(--v2-ui); }
 .modal.k-talk .tk .tkopts .tko::after { left: 2px; right: auto; top: 21px; width: 11px; height: 1.5px; border: 0; background: #d9c58e; transform: none; }
 .modal.k-talk .tk .tkopts .tko:active { color: #ffe49a; }
+
+/* ---------- 16 · film ---------- */
+body.prolog :is(.modal, #sheet, #kader, #toast, #flash, #hud, #nav, #leave, #miniw, #abar) { visibility: hidden !important; }
+#prolog .pc h1, #prolog .pc p { text-align: center; width: 100%; margin: 0; padding: 0; text-indent: 0; }
+#hud .sb.civ { width: auto; } #hud:has(.sb.civ) .help { top: calc(var(--st) + 34px); right: 4px; }
+#toast#toast { width: min(340px, calc(100vw - 40px)); max-width: none; box-sizing: border-box; top: calc(var(--st) + 150px); }
+body.walking #toast#toast { top: auto; bottom: calc(var(--navH) + 130px); }

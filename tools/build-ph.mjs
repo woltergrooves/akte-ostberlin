@@ -27,6 +27,15 @@ export const PH = {
   clipboard: [160, 64],
   jug_01: [360, 64],
   watering_can_metal_01: [420, 64],
+  // E4 (21 dec): meubels voor de woning en de kroeg
+  sofa_03: [1500, 256],
+  dining_table: [900, 256],
+  painted_wooden_chair_01: [700, 128],
+  WoodenTable_03: [900, 256],
+  GothicCabinet_01: [1300, 256],
+  vintage_suitcase: [700, 128],
+  mantel_clock_01: [600, 128],
+  potted_plant_02: [900, 128],
 };
 
 async function get(url, file) {

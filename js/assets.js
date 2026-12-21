@@ -8,7 +8,8 @@ import { uniformFig } from "./figs.js";
 
 export const PROPS = ["telefoon", "typemachine", "bureaulamp", "stempel", "asbak", "koffiekop", "trabant601", "trabant601k", "wartburg353", "barkas_b1000", "tatra_kt4d"];
 // G3: Poly Haven-modellen (CC0, tools/build-ph.mjs), getekend met een kleine textuur zonder filtering
-export const PHM = ["metal_trash_can", "covered_car", "old_tyre", "wooden_crate_01", "wooden_ladder", "trashbag", "vintage_wooden_drawer_01", "office_notepads", "clipboard", "jug_01", "watering_can_metal_01"].map(n => "ph_" + n);
+export const PHM = ["metal_trash_can", "covered_car", "old_tyre", "wooden_crate_01", "wooden_ladder", "trashbag", "vintage_wooden_drawer_01", "office_notepads", "clipboard", "jug_01", "watering_can_metal_01",
+  "sofa_03", "dining_table", "painted_wooden_chair_01", "WoodenTable_03", "GothicCabinet_01", "vintage_suitcase", "mantel_clock_01", "potted_plant_02"].map(n => "ph_" + n);
 export const FIGURES = ["fig_arbeider", "fig_vrouw", "fig_punk", "fig_dominee", "fig_vopo", "fig_stasi", "fig_burger", "fig_burgeres"];
 
 // PS2-materialen: Lambert met facetten en vertexkleuren. "paint" krijgt per exemplaar een eigen kleur, "glow" is onbelicht.
@@ -67,4 +68,13 @@ export function instance(M, name) {
   const c = src.clone(true);
   c.traverse(o => { if (o.isMesh && o.material.userData.paint) { o.material = o.material.clone(); o.material.userData.paint = true; } });
   return c;
+}
+
+// E4: een Poly Haven-meubel neerzetten. o: p plek, r draaiing, s schaal (getal of [x,y,z]), tint kleur eroverheen, only = alleen dit onderdeel
+export function furn(M, name, o = {}) {
+  const c = instance(M, "ph_" + name); if (!c) return null;
+  if (o.only != null) { const ch = []; c.traverse(x => { if (x.isMesh) ch.push(x); }); ch.forEach((x, i) => { if (i !== o.only) x.removeFromParent(); else x.position.set(0, 0, 0); }); }
+  if (o.tint) c.traverse(x => { if (x.isMesh) { const k = "furn" + o.tint; x.material = x.material.userData[k] || (x.material.userData[k] = Object.assign(x.material.clone(), { color: new THREE.Color(o.tint) })); } });
+  const g = new THREE.Group(); g.add(c); const s = o.s || 1; Array.isArray(s) ? g.scale.set(...s) : g.scale.setScalar(s);
+  if (o.p) g.position.set(...o.p); g.rotation.y = o.r || 0; return g;
 }

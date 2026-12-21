@@ -1271,7 +1271,7 @@ export function createWorld(container, H, M = {}) {
   const _sm = new THREE.Matrix4(), _sq = new THREE.Quaternion(), _sv = new THREE.Vector3();
   function smokeFlush(im, list, base) { _sq.copy((RG ? wCam : walking && !film ? wCam : dCam).quaternion); list.forEach((p, i) => { const f = p.visible ? Math.min(1, (p.material.opacity / base) * 3) : 0; _sv.copy(p.scale).multiplyScalar(f); _sm.compose(p.position, _sq, _sv); im.setMatrixAt(i, _sm); }); im.instanceMatrix.needsUpdate = true; }
   for (let i = 0; i < chim.length * 6; i++) smokeD.push(puff(0.3, { t: (i * 0.37) % 1, c: chim[i % chim.length], big: i % chim.length < 2 }));
-  sMatD.opacity = 0.3; const smokeDIM = smokeIM(new THREE.PlaneGeometry(1.5, 1.5), sMatD, smokeD.length);
+  sMatD.opacity = 0.2; const smokeDIM = smokeIM(new THREE.PlaneGeometry(1.5, 1.5), sMatD, smokeD.length);
 
   const smokeW = []; const sMatW = lam({ color: 0x9a968c, map: puffTex, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false });
   for (let i = 0; i < winterChims.length * 3; i++) { const p = puff(0.28, { t: (i * 0.31) % 1, c: winterChims[i % winterChims.length] }); p.visible = false; smokeW.push(p); }

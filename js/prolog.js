@@ -80,7 +80,7 @@ export const FILMS = {
       build(K) { const A = K.who("y", { fig: "fig_stasi", n: "You", id: "you" }, -26.6, 3.6, -0.2), B = K.who("k", { fig: "fig_vrouw", n: "Katrin", id: "katrin" }, -27.25, 3.55, 0.35); if (A) A.stance = "pocket"; if (B) { B.stance = "cross"; B.look = () => A.headPos(new THREE.Vector3()); } if (A && B) A.look = () => B.headPos(new THREE.Vector3());
         return { cam: k => ({ p: V(-26.3 - k * 0.25, 1.35, 6.3 - k * 0.5), l: V(-26.95, 1.18, 3.5), fov: 38 }) }; } },
     { cap: ["", "This spring a new palace opens on the Spree. And there is a songwriter in this city whose songs nobody is allowed to sing."], dur: 8, tod: "dusk",
-      build() { return { cam: k => ({ p: V(-14.2, 1.2 + k * 2.6, 3.0 + k * 0.6), l: V(-40, 3.2 + k * 0.6, 3.4), fov: 46 }) }; } },
+      build() { return { cam: k => ({ p: V(-14 - k * 1.2, 11 + k * 2.4, 24 - k * 1.5), l: V(-28.5, 4 + k * 5.5, -10), fov: 44 }) }; } },
     { title: ["Akte II", "The Songwriter · East Berlin, 1976"], dur: 3.2 },
   ],
   3: [
@@ -90,7 +90,7 @@ export const FILMS = {
       build(K) { const A = K.who("y", { fig: "fig_stasi", n: "You", id: "you" }, -26.5, 3.6, -0.7), B = K.who("j", { fig: "fig_burger", n: "Jens", id: "jens", kid: true }, -27.05, 3.95, 0.8); if (A) { A.stance = "pocket"; A.look = () => B.headPos(new THREE.Vector3()); } if (B) { B.look = () => A.headPos(new THREE.Vector3()); B.mood = { up: 0.5 }; }
         return { cam: k => ({ p: V(-26.9 + k * 0.2, 1.05, 6.4 - k * 0.6), l: V(-26.75, 1.05, 3.7), fov: 38 }) }; } },
     { cap: ["", "These are the last years. Nobody in this city knows that yet, and in your office nobody would believe it."], dur: 7.5, tod: "night",
-      build() { return { cam: k => ({ p: V(-14.2, 1.2 + k * 3.2, 3.0), l: V(-40, 3.4 + k * 0.6, 3.4), fov: 46 }) }; } },
+      build() { return { cam: k => ({ p: V(6 - k * 1.5, 9.2 + k * 2.6, 10 - k), l: V(-28, 3.4 + k * 5, -30), fov: 44 }) }; } },
     { title: ["Akte III", "The Fall · East Berlin, 1983"], dur: 3.2 },
   ],
   4: [

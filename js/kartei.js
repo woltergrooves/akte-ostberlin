@@ -182,8 +182,8 @@ function showHelp() {
   // controleronde: de hulp volgt het spel zoals het nu is (strook, dagen, Vorlauf, Treff op de kalender), kort bovenaan, de rest uitklapbaar
   const sec = (t, d) => `<details class="rule"><summary>${t}</summary><p>${d}</p></details>`;
   const top = S && S.civ
-    ? `<b>The strip</b> at the bottom always shows what comes next. Tap it.\n<b>Days</b>: each month has a few days that matter. <b>End the day</b> moves on to the next one.\n<b>Notebook</b> (bottom bar): what is open, your post, your file, and the people who once reported to you.`
-    : `<b>The strip</b> at the bottom always shows your next step. Tap it.\n<b>Days</b>: a month is six to eight days that matter, each with a morning, an afternoon and an evening. What you do yourself costs time. <b>End the day</b> moves on; on the last day you type the monthly report.\n<b>Manpower</b> (MP) is what others do for you: observation, post checks, bugs, arrests. You get your men back every morning; what you do not use is gone.`;
+    ? `<b>The note</b> at the bottom always shows what comes next. Tap it.\n<b>Days</b>: each month has a few days that matter. <b>End the day</b> moves on to the next one.\n<b>Notebook</b> (bottom bar): what is open, your post, your file, and the people who once reported to you.`
+    : `<b>The note</b> at the bottom always shows your next step. Tap it.\n<b>Days</b>: a month is six to eight days that matter, each with a morning, an afternoon and an evening. What you do yourself costs time. <b>End the day</b> moves on; on the last day you type the monthly report.\n<b>Manpower</b> (MP) is what others do for you: observation, post checks, bugs, arrests. You get your men back every morning; what you do not use is gone.`;
   const more = S && S.civ ? [
     ["Walking", "Thumb on the left half of the screen to walk, drag on the right to look around. People and places with a label can be tapped. The U-Bahn stairs take you further."],
     ["Meters", "<b>Conscience</b> and <b>Family</b>. Nobody dismisses or arrests you any more. What you say this year decides how it ends."],

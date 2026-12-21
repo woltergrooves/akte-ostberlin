@@ -411,13 +411,13 @@ setInterval(() => {
 }, 300);
 
 function showIntro() {
-  if (filmsOn() && !S.free) { updateCoach(); return void setTimeout(() => toast(S.civ ? "Follow the strip at the bottom. <b>Conscience</b> and <b>Family</b> are what is left to count." : "Follow the strip at the bottom. <b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested.", 7000), 600); }   // R1: de film vertelt wie je bent
+  if (filmsOn() && !S.free) { updateCoach(); return void setTimeout(() => toast(S.civ ? "Follow the note at the bottom. <b>Conscience</b> and <b>Family</b> are what is left to count." : "Follow the note at the bottom. <b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested.", 7000), 600); }   // R1: de film vertelt wie je bent
   const C = chapterOf(S.t), T = turn();
   const fam = C.n === 4 ? "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is sixteen. Your brother <b>Thomas</b> lives in the West, which is now also here." : C.n === 1 ? "You are single and live in your parents' old flat at <b>Kollwitzstraße 12</b>. Your brother <b>Thomas</b> studies engineering." : C.n === 2 ? "You live with <b>Katrin</b> and your baby son <b>Jens</b>. Your brother <b>Thomas</b> is an engineer." : "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is seven.";
   const pages = [
     C.civ ? [`${C.label} · ${C.title}`, "", `Berlin, ${T.label}. You are ${T.y - YOU_BORN}, a former ${rank().id} of a ministry that no longer exists. Dismissed in 1990, like everyone else in the building.\n\n${fam}`] :
     [`Akte ${C.roman} · ${C.title}`, "", `East Berlin, ${T.label}. You are a <b>${rank().id}</b> of the Stasi, ${T.y - YOU_BORN}, at the <b>${S.ch === 1 ? "MfS district office, Prenzlauer Berg" : "Kreisdienststelle Prenzlauer Berg"}</b>. Your chief: <b>${C.chief}</b>.\n\n${fam}`],
-    ["How to play", "", C.civ ? "Follow the <b>strip at the bottom</b>. Tap it to go to what comes next.\n\nThere is no Plan any more, and no Kessler to please. <b>Conscience</b> and <b>Family</b> are what is left to count." : "Follow the <b>strip at the bottom</b>. Tap it to go to your next step; the first time something new comes up, it explains it.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested."],
+    ["How to play", "", C.civ ? "Follow the <b>note at the bottom</b>. Tap it to go to what comes next.\n\nThere is no Plan any more, and no Kessler to please. <b>Conscience</b> and <b>Family</b> are what is left to count." : "Follow the <b>note at the bottom</b>. Tap it to go to your next step; the first time something new comes up, it explains it.\n\n<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested."],
   ];
   let i = 0;
   const draw = () => {

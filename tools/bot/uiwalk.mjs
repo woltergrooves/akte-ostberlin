@@ -18,6 +18,7 @@ const dump = (n, dir) => DOM ? pg.evaluate(() => { const vis = e => e && getComp
 // controle van wat er nu op het scherm staat
 const check = async tag => {
   where = tag; await pg.waitForTimeout(350);
+  await pg.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { } }));   // meet het papier zoals het ligt, niet terwijl het nog valt
   const r = await pg.evaluate(() => {
     const vis = e => { const s = getComputedStyle(e); return s.visibility !== "hidden" && s.display !== "none" && e.getClientRects().length; };
     const roots = ["#hud", "#nav", "#coach", "#sheet", "#modal", "#kader", "#title", "#toast"].map(s => document.querySelector(s)).filter(e => e && vis(e) && (e.id !== "sheet" || e.classList.contains("open")) && (e.id !== "modal" || e.classList.contains("open")) && (e.id !== "kader" || e.classList.contains("open")) && (e.id !== "title" || e.classList.contains("open")));

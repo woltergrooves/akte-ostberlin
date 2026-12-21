@@ -11,7 +11,7 @@ import { updateCoach } from "./dienstbuch.js";
 import { familyView } from "./kartei.js";
 import { ACT, after, applyE, clueText, evidence, spend } from "./rules.js";
 import { $, Bd, INV, P, R, S, STATUS_L, addLog, bugCap, churchy, clamp, completion, conf, discoverLinks, esc, free, invAdd, medal, pc, pron, pullThread, rand, save, setEvCtx, sk, trLabel, turn, world } from "./state.js";
-import { HOL_T, clip, mgUI, newsHTML, overheardLine } from "./turn.js";
+import { HOL_T, clip, envFor, mgUI, newsHTML, overheardLine } from "./turn.js";
 import { back, bar10, bindRows, buildingView, closeModal, closeSheet, flash, modal, refresh, setMode, sheet, toast } from "./ui.js";
 import { gossip } from "./wijk.js";
 import { netBadge, netView } from "./net.js";
@@ -33,7 +33,7 @@ function enterInterior(kind, bid, extra) {
   IX = { kind, bid };
   const T = turn(), res = bid ? S.people.filter(p => p.home === bid) : [];
   const posters = postersFor(T);
-  const data = { seed: S.seed % 1000 + S.t, winter: !!T.winter, people: res, platte: bid === "greif" || bid === "dimi", home: bid === "kollwitz", kw: bid === "lychener", bugged: !!(bid && S.bugs[bid]),
+  const data = { tod: envFor().tod, seed: S.seed % 1000 + S.t, winter: !!T.winter, people: res, platte: bid === "greif" || bid === "dimi", home: bid === "kollwitz", kw: bid === "lychener", bugged: !!(bid && S.bugs[bid]),
     search: kind === "flat" && !!S.homeBugs, alone: !!S.flags.alone, queue: S.civ ? 2 : S.buck ? 7 : 3, sign: S.civ ? "SONDERANGEBOT" : S.buck ? `HEUTE: ${S.buck.toUpperCase()}` : rand(["HEUTE: RONDO-KAFFEE", "OBST: LEIDER NICHT", "HEUTE: KETWURST"]),
     candle: T.key === "1989-feb", posters, note: !!S.case, rec: Object.keys(S.bugs).length > 0, ...(extra || {}) };
   if (kind === "flat" && bid === "kollwitz") { data.era = homeEra(); data.table = tableFor().items; data.tel = !!(S.short && S.short.tel && S.short.tel.got); }   // W2a

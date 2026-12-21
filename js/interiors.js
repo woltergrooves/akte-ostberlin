@@ -3,8 +3,8 @@
 // buildInterior(kind, data, M) → { scene, cam, spots:[{key,label,anchor,obj}], update(t,dt), resize(aspect) }
 import * as THREE from "three";
 import { faceOn, faceFor } from "./faces.js";
-import { paint, castPaint } from "./figs.js";   // G4
-import { instance } from "./assets.js";
+import { paint, castPaint, anonFace } from "./figs.js";   // G4
+import { instance, furn } from "./assets.js";
 import { roomLight } from "./light.js";   // G1
 
 const lam = (o = {}) => new THREE.MeshLambertMaterial({ flatShading: true, ...o });
@@ -303,23 +303,30 @@ export function buildInterior(kind, data = {}, M = {}) {
     const ofTex = tex(64, 128, (g, w, h) => { g.fillStyle = "#3f5a4a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#2a3d32"; g.lineWidth = 2; for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) g.strokeRect(x + 1, y + 1, 14, 14); g.fillStyle = "#1a1a18"; g.fillRect(20, 92, 24, 16); });
     const oven = box(0.7, 2.0, 0.6, tm(ofTex), -1.9, 1.0, -1.6); S.add(oven); spot(oven, "s_oven", "Tiled stove", new THREE.Vector3(-1.9, 2.2, -1.6));
     // bank + tafel + stoelen
-    const sofa = new THREE.Group(); const sm = mat(0x7a5a3a); sofa.add(box(1.8, 0.42, 0.8, sm, 0, 0.21, 0)); sofa.add(box(1.8, 0.5, 0.18, sm, 0, 0.6, -0.32)); sofa.position.set(0.9, 0, -1.6); S.add(sofa); spot(sofa, "s_sofa", "Sofa", new THREE.Vector3(0.9, 1.0, -1.6));
-    const table = new THREE.Group(); table.add(box(1.1, 0.05, 0.8, mat(0x4a3220), 0, 0.74, 0)); [[-0.48, -0.33], [0.48, -0.33], [-0.48, 0.33], [0.48, 0.33]].forEach(([x, z]) => table.add(box(0.05, 0.72, 0.05, mat(0x3a2818), x, 0.36, z)));
-    const cloth = box(0.6, 0.006, 0.6, mat(0xd8cfb8), 0, 0.77, 0); cloth.rotation.y = 0.78; table.add(cloth); table.position.set(-0.3, 0, 0.1); S.add(table);
+    const sofa = new THREE.Group(), sm = mat(0x7a5a3a), sfa = furn(M, "sofa_03", { s: [0.68, 0.76, 0.78] }); if (sfa) sofa.add(sfa); else { sofa.add(box(1.8, 0.42, 0.8, sm, 0, 0.21, 0)); sofa.add(box(1.8, 0.5, 0.18, sm, 0, 0.6, -0.32)); } sofa.position.set(0.9, 0, -1.6); S.add(sofa); spot(sofa, "s_sofa", "Sofa", new THREE.Vector3(0.9, 1.0, -1.6));
+    const table = new THREE.Group(), tbl = furn(M, "dining_table", { s: [0.56, 0.86, 0.62] });
+    if (tbl) table.add(tbl);
+    else {
+      table.add(box(1.1, 0.05, 0.8, mat(0x4a3220), 0, 0.74, 0)); [[-0.48, -0.33], [0.48, -0.33], [-0.48, 0.33], [0.48, 0.33]].forEach(([x, z]) => table.add(box(0.05, 0.72, 0.05, mat(0x3a2818), x, 0.36, z)));
+      const cloth = box(0.6, 0.006, 0.6, mat(0xd8cfb8), 0, 0.77, 0); cloth.rotation.y = 0.78; table.add(cloth);
+    }
+    table.position.set(-0.3, 0, 0.1); S.add(table);
     const era = data.home ? data.era || "k83" : null;   // W2a: de eigen flat per tijdvak (home.js)
     if (era && data.table) tableTop(table, data.table);
     if (era && era !== "k92" && !data.search) {   // Q5: kleerkast met de koffer erop
-      S.add(box(0.5, 1.85, 0.9, mat(0x4a3220), -1.98, 0.925, -0.45)); S.add(box(0.02, 1.7, 0.02, mat(0x2a1d12), -1.72, 0.95, -0.45));
-      const cs = box(0.36, 0.2, 0.62, mat(era === "m61" || era === "k62" ? 0x8a6a42 : 0x5a2f22), -1.98, 1.96, -0.45); S.add(cs); spot(cs, "s_case", "Suitcase", new THREE.Vector3(-1.9, 2.3, -0.45));
+      const kast = furn(M, "GothicCabinet_01", { p: [-1.98, 0, -0.45], r: Math.PI / 2, s: [0.55, 0.785, 0.46] });
+      if (kast) S.add(kast); else { S.add(box(0.5, 1.85, 0.9, mat(0x4a3220), -1.98, 0.925, -0.45)); S.add(box(0.02, 1.7, 0.02, mat(0x2a1d12), -1.72, 0.95, -0.45)); }
+      const cs = new THREE.Group(), koffer = furn(M, "vintage_suitcase", { only: 0, s: 0.98 }); if (koffer) { koffer.rotation.set(-Math.PI / 2, 0, Math.PI / 2 + 0.12); cs.add(koffer); } else cs.add(box(0.36, 0.2, 0.62, mat(era === "m61" || era === "k62" ? 0x8a6a42 : 0x5a2f22), 0, 0, 0));
+      cs.position.set(-1.96, 1.95, -0.45); S.add(cs); spot(cs, "s_case", "Suitcase", new THREE.Vector3(-1.9, 2.3, -0.45));
     }
     if (era && !data.search) {   // spoor D · W6b: de opgevouwen krant op de bank
       const np = new THREE.Group(); np.add(box(0.34, 0.012, 0.24, mat(0xe2dccb), 0, 0, 0)); np.add(box(0.3, 0.013, 0.03, mat(0x3a3a3a), 0, 0.001, -0.08)); np.add(box(0.22, 0.013, 0.012, mat(0x8a8478), 0.02, 0.001, 0.0));
       np.position.set(0.35, 0.43, -1.5); np.rotation.y = 0.35; S.add(np); spot(np, "s_paper", "Newspaper", new THREE.Vector3(0.35, 0.9, -1.5));
     }
     spot(table, "table", data.search ? "Kitchen table" : era ? ({ m61: "Your mother", k62: "Katrin", k76: "Katrin & the baby", k83: "Katrin & Jens", k92: "Katrin & Jens" })[era] : "Kitchen table", new THREE.Vector3(-0.3, 1.25, 0.1));
-    [[-0.95, 0.1], [0.35, 0.1]].forEach(([x, z]) => { const ch = new THREE.Group(); ch.add(box(0.4, 0.04, 0.4, mat(0x5a3d24), 0, 0.45, 0)); ch.add(box(0.4, 0.5, 0.04, mat(0x5a3d24), 0, 0.72, x < 0 ? -0.18 : 0.18)); ch.position.set(x, 0, z); ch.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; S.add(ch); });
+    [[-0.95, 0.1], [0.35, 0.1]].forEach(([x, z]) => { const st = furn(M, "painted_wooden_chair_01", { p: [x, 0, z], r: x < 0 ? -Math.PI / 2 : Math.PI / 2, s: 0.94, tint: 0x9a6f48 }); if (st) return void S.add(st); const ch = new THREE.Group(); ch.add(box(0.4, 0.04, 0.4, mat(0x5a3d24), 0, 0.45, 0)); ch.add(box(0.4, 0.5, 0.04, mat(0x5a3d24), 0, 0.72, x < 0 ? -0.18 : 0.18)); ch.position.set(x, 0, z); ch.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; S.add(ch); });
     // radio op de kast, schilderij, telefoon, stopcontact, lamp
-    const shelf = box(1.2, 0.9, 0.4, mat(0x4f3520), 1.6, 0.45, 0.4); S.add(shelf); shelf.rotation.y = -Math.PI / 2;
+    const dress = furn(M, "WoodenTable_03", { p: [1.86, 0, 0.4], r: -Math.PI / 2, s: [0.92, 1.085, 0.74], tint: 0xc08a5c }); if (dress) S.add(dress); else { const shelf = box(1.2, 0.9, 0.4, mat(0x4f3520), 1.6, 0.45, 0.4); S.add(shelf); shelf.rotation.y = -Math.PI / 2; }
     const rad = radioModel(); rad.position.set(1.75, 0.9, 0.4); rad.rotation.y = -Math.PI / 2; S.add(rad); spot(rad, "s_radio", "Radio", new THREE.Vector3(1.75, 1.35, 0.4));
     if (era && !data.search) {   // spoor D · W6d: de la onder de radio, een stukje open
       const dw = new THREE.Group(); dw.add(box(0.44, 0.2, 0.5, mat(0x5f4228), 0, 0, 0)); dw.add(box(0.36, 0.02, 0.4, mat(0xd8cdb0), -0.01, 0.1, 0)); dw.add(box(0.03, 0.03, 0.12, mat(0xb8a878), -0.235, 0.02, 0)); [0xc8452e, 0x4a7a9a, 0xd8b23e].forEach((k, i) => dw.add(box(0.1, 0.02, 0.13, mat(k), -0.12, 0.115, -0.14 + i * 0.14)));
@@ -327,6 +334,7 @@ export function buildInterior(kind, data = {}, M = {}) {
     }
     const pic = new THREE.Group(); pic.add(box(0.6, 0.45, 0.03, mat(0x2a1d12), 0, 0, 0)); pic.add(plane(0.52, 0.37, tm(tex(64, 48, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#8aa0b8"); gr.addColorStop(1, "#c9b98a"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = "#3f5a3a"; g.fillRect(0, h * 0.6, w, h * 0.4); g.fillStyle = "#e9e2cc"; g.fillRect(40, 18, 6, 10); if (era === "m61" || era === "k62") { g.fillStyle = "#b8a684"; g.fillRect(0, 0, w, h); g.fillStyle = "#4a3e2e"; g.fillRect(24, 10, 16, 14); g.fillRect(18, 24, 28, 24); g.fillStyle = "#2a2018"; g.fillRect(22, 8, 20, 4); } })), 0, 0, 0.02)); pic.position.set(0.9, 1.6, -2.05); S.add(pic); spot(pic, "s_pic", era === "m61" || era === "k62" ? "Picture: your father" : "Picture: the Baltic", new THREE.Vector3(0.9, 2.0, -2.0));
     const noPhone = (era === "m61" || era === "k62") && !data.tel;   // W2b: telefoon via Kessler al in Akte I
+    if (noPhone) { const klok = furn(M, "mantel_clock_01", { p: [1.88, 0.9, -0.02], r: -Math.PI / 2, s: 1.05 }); if (klok) S.add(klok); }
     const ph = noPhone ? null : instance(M, "telefoon"); if (!noPhone) { const phone = new THREE.Group(); if (ph) phone.add(ph); else phone.add(box(0.22, 0.1, 0.18, mat(0x6d1f1a), 0, 0.05, 0)); phone.position.set(1.65, 0.9, -0.05); phone.rotation.y = -1.2; S.add(phone); spot(phone, "s_phone", "Telephone", new THREE.Vector3(1.65, 1.3, -0.15)); }
     const sock = box(0.09, 0.09, 0.02, mat(0xe5e0d2), -1.0, 0.3, -2.06); S.add(sock); spot(sock, "s_socket", "Socket", new THREE.Vector3(-1.0, 0.6, -2.0));
     const lampG = new THREE.Group(); lampG.add(cyl(0.12, 0.3, 0.25, lam({ color: 0xd8b878, side: THREE.DoubleSide, emissive: 0x3a2a10 }), 0, 0, 0, 12)); lampG.position.set(0, 2.55, -0.2); S.add(lampG); spot(lampG, "s_lamp", "Ceiling lamp", new THREE.Vector3(0, 2.3, -0.2));
@@ -349,6 +357,7 @@ export function buildInterior(kind, data = {}, M = {}) {
     if (era) {   // G3 · kleine dingen (Poly Haven + eigen): vensterbank met melkkan, gieter, kolenkasten bij de kachel; recorder van Jens
       S.add(box(0.22, 0.04, 1.2, mat(0xc8c0a8), 2.17, 1.03, -1.2));
       const jug = instance(M, "ph_jug_01"); if (jug) { jug.position.set(2.15, 1.05, -0.8); jug.rotation.y = -1.2; S.add(jug); }
+      const plant = furn(M, "potted_plant_02", { p: [2.12, 1.05, -1.5], s: 0.42, r: 0.7 }); if (plant) S.add(plant);
       const can = instance(M, "ph_watering_can_metal_01"); if (can) { can.position.set(2.05, 0, -0.55); can.rotation.y = 2.4; S.add(can); }
       const kk = new THREE.Group(); kk.add(box(0.36, 0.34, 0.28, mat(0x3a3c38), 0, 0.17, 0)); kk.add(box(0.36, 0.03, 0.3, mat(0x4a4c48), 0, 0.35, 0)); for (let i = 0; i < 5; i++) kk.add(box(0.12, 0.05, 0.07, mat(0x161618), -0.1 + (i % 3) * 0.1, 0.39, -0.05 + Math.floor(i / 3) * 0.08));
       kk.position.set(-1.35, 0, -1.75); S.add(kk);
@@ -359,12 +368,14 @@ export function buildInterior(kind, data = {}, M = {}) {
         rec.position.set(1.6, 0.9, 0.88); rec.rotation.y = -Math.PI / 2; S.add(rec);
       }
     }
-    const win = plane(1.0, 1.1, new THREE.MeshBasicMaterial({ color: data.winter ? 0x9aa4b0 : 0x8aa0b8 }), 2.26, 1.6, -1.2, -Math.PI / 2); S.add(win);
+    const licht = !data.tod || !/night|evening|dusk/.test(data.tod);   // E4: overdag valt er licht door het raam, 's avonds brandt alleen de lamp
+    const win = plane(1.0, 1.1, new THREE.MeshBasicMaterial({ color: !licht ? 0x1c2740 : data.winter ? 0x9aa4b0 : 0xa9bccd }), 2.26, 1.6, -1.2, -Math.PI / 2); S.add(win);
+    if (licht && data.tod) { const zon = new THREE.PointLight(data.winter ? 0xdde6f0 : 0xfff1d8, 6, 7, 1.25); zon.position.set(1.75, 1.75, -1.1); S.add(zon); S.add(new THREE.HemisphereLight(0xd6dbe0, 0x6a5a48, 0.85)); }
     if (era && !data.search && !data.alone) {   // W2a: wie er thuis is
-      if (era === "m61") S.add(figure(M, "fig_burgeres", -0.75, 0.75, 2.6, 1.62));   // je moeder
-      else S.add(figure(M, "fig_vrouw", -0.75, 0.75, 2.6));   // Katrin
-      if (era === "k83") S.add(figure(M, "fig_burger", 0.25, 0.75, -2.4, 1.68, { kid: true }));
-      if (era === "k92") S.add(figure(M, "fig_burger", 0.25, 0.75, -2.4, 1.68, { teen: true }));
+      if (era === "m61") S.add(figure(M, "fig_burgeres", -0.75, 0.75, 2.6, 1.62, { face: anonFace("t:Mother56", "f", 56, 1), ch: 1 }));   // je moeder
+      else S.add(figure(M, "fig_vrouw", -0.75, 0.75, 2.6, 1.63, { face: "katrin", ch: { k62: 1, k76: 2, k83: 3, k92: 4 }[era] }));   // Katrin, met haar eigen gezicht (E4)
+      if (era === "k83") S.add(figure(M, "fig_burger", 0.25, 0.75, -2.4, 1.68, { kid: true, face: "jens", ch: 3 }));
+      if (era === "k92") S.add(figure(M, "fig_burger", 0.25, 0.75, -2.4, 1.68, { teen: true, face: "jens", ch: 4 }));
     }
     camPos.set(0.1, 1.7, 2.6); look.set(0, 1.0, -1.0); fitW = 4.2;
   }
