@@ -10,6 +10,7 @@ import { KID, kidOf } from "./quest.js";
 import { freiLines } from "./frei.js";
 import { paperLines } from "./paper.js";
 import { W4T, w4End, w4Fates } from "./posten.js";
+import { drawerLines } from "./collect.js";   // spoor D · W6d
 import { b26HTML, bindB26 } from "./b26.js";
 
 // B4: wat er tussen november 1989 en januari 1992 gebeurde (tussenstuk naar de epiloog). Eerder stond dit op het eindscherm.
@@ -124,6 +125,7 @@ function finish(cause) {
   if (epi) lines.unshift(...epiLines(S));
   lines.push(...w4Fates());   // W4
   freiLines().forEach(x => lines.push(["Off the record", x]));
+  drawerLines().forEach(x => lines.push(["The drawer", x]));
   paperLines().forEach(x => lines.push(["Page six", x]));   // W6b   // Q5   // Q3: de grijze map, Hoa, de vrijwilligers
   const mr = S.ch >= 2 ? revealLine(S, P) : null; if (mr) { lines.unshift(mr); const m = mole(S); if (m) seen.add(m.id); }
   Object.entries(S.fates).forEach(([pid, txt]) => { const p = P(pid); if (p && !seen.has(pid)) { lines.push([p.name, txt]); seen.add(pid); } });

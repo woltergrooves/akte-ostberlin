@@ -10,13 +10,14 @@ import { S, esc, world } from "./state.js";
 const ICON = {
   im: '<circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.6-5 4-7.5 8.5-7.5s7.900 2.500 8.500 7.500z"/>',
   lost: '<circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.6-5 4-7.5 8.5-7.5s7.900 2.500 8.500 7.500z"/><path class="x" d="M3 3l18 18"/>',
+  badge: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/>',
   quest: '<path d="M3 5h7l2 2.500h9V20H3z"/>',
   done: '<path d="M3 5h7l2 2.500h9V20H3z"/><path class="x" d="M7.500 13.500l3.200 3.200 6-6.500"/>',
   clue: '<circle cx="10" cy="10" r="6.200" class="o"/><path class="o" d="M14.800 14.800L21 21"/>',
   skill: '<path d="M12 2.500l2.800 6.300 6.700.7-5 4.600 1.400 6.700L12 17.400 6.100 20.800l1.400-6.700-5-4.600 6.700-.7z"/>',
   medal: '<path d="M7 2h10l-3 7h-4z"/><circle cx="12" cy="15" r="6"/>',
 };
-const SND = { im: "good", lost: "bad", quest: "paper", done: "good", clue: "type", skill: "good", medal: "fanfare" };
+const SND = { im: "good", lost: "bad", quest: "paper", done: "good", clue: "type", skill: "good", medal: "fanfare", badge: "paper" };
 const q = []; let cur = null, hideT = 0;
 
 const el = () => { let e = document.getElementById("popup"); if (!e) { e = document.createElement("div"); e.id = "popup"; e.setAttribute("role", "status"); document.body.appendChild(e); } return e; };

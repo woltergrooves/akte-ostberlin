@@ -177,19 +177,19 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 - [ ] Dienstreizen naar West-Berlijn als missie (eigen sfeer, eigen risico, terugkomen of niet).
 
 ### W6 · Media zoals in GTA (televisie, radio, krant)
-- [ ] **Televisie thuis en in de Kneipe**, per Akte de echte zenders en formats, met gegenereerde afleveringen die per beurt anders zijn en reageren op wat jij deed:
+- [x] **Televisie thuis en in de Kneipe**, per Akte de echte zenders en formats, met gegenereerde afleveringen die per beurt anders zijn en reageren op wat jij deed:
   - DFF (Oost): *Aktuelle Kamera* (planvervulling, oogstcijfers, delegaties), *Der schwarze Kanal* (het Westen „ontmaskerd“), *Ein Kessel Buntes*, *Polizeiruf 110*, *Unser Sandmännchen*, *Tele-BZ*.
   - Westfernsehen (ARD/ZDF, in Berlijn te ontvangen): *Tagesschau*, reclame, het weer. Kijken is niet verboden, wel opvallend: de antenne op het dak wijst naar het Westen.
   - Afleveringen = fictieve inhoud in echte formats (fictieve namen, echte stijl); in het handboek staat wat echt is.
-- [ ] **Gegenereerde satire (wens Sam, 7 dec), zoals de parodiezenders in GTA.** Regel: zenders en programma's mogen verzonnen zijn (zoals Radio Mauerblick en Der Mauerspecht al zijn), maar waar ze over gaan klopt met de tijd (tekorten, Plan, Muur, Westpaket, Jugendweihe …) en de toon ook. Elke maand nieuw, uit bouwstenen: nieuws van de beurt, wat jij deed, mensen uit je wijk. Ideeën:
+- [x] **Gegenereerde satire (wens Sam, 7 dec), zoals de parodiezenders in GTA.** Regel: zenders en programma's mogen verzonnen zijn (zoals Radio Mauerblick en Der Mauerspecht al zijn), maar waar ze over gaan klopt met de tijd (tekorten, Plan, Muur, Westpaket, Jugendweihe …) en de toon ook. Elke maand nieuw, uit bouwstenen: nieuws van de beurt, wat jij deed, mensen uit je wijk. Ideeën:
   - Oost (DFF-stijl): *Plan erfüllt!* (spelshow: raad het productiecijfer; het officiële getal stond al vast), *Kochen mit dem, was da ist* (kookshow met wat er die maand in de winkel lag), *Unser ABV* (sitcom over de wijkagent die alles weet en niets mag zeggen), reportage „voorbeeldige wijk“ (jouw straat, net na jouw arrestatie).
   - West: praatprogramma met „Oost-deskundigen“ die er nooit geweest zijn; reclame voor wat jij niet kunt kopen (Pohl hoort het door de muur).
   - Moppen: echte DDR-fluistermoppen (*Flüsterwitze*), met bron.
   - Alles fictief gemarkeerd in het handboek; historicus-pass op de onderwerpen, niet op de verzonnen titels.
-- [ ] **Radio**: DT64, Radio DDR, RIAS en SFB uit het Westen; muziek en presentatoren per Akte (zonder echte songteksten).
-- [ ] **Krant**: *Neues Deutschland* en *Berliner Zeitung* met de nieuwsregels per beurt; je eigen operatie soms als drie regels op pagina 6.
+- [x] **Radio**: DT64, Radio DDR, RIAS en SFB uit het Westen; muziek en presentatoren per Akte (zonder echte songteksten).
+- [x] **Krant**: *Neues Deutschland* en *Berliner Zeitung* met de nieuwsregels per beurt; je eigen operatie soms als drie regels op pagina 6.
 - [x] Kino: een echte film van die tijd kijken (wens 6 dec). **W6c LIVE 21 dec**: `js/kino.js`, Colosseum + Kino International.
-- [ ] Verzamelbaar: *Mosaik*-strips, Ampelmännchen-ansichtkaarten, insignes, je eigen medailles.
+- [x] Verzamelbaar: *Mosaik*-strips, ansichtkaarten, insignes, je eigen medailles. **W6d LIVE 21 dec** (geen Ampelmännchen-kaarten: dat souvenir bestaat pas sinds 1996).
 
 ---
 

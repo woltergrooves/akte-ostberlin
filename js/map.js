@@ -15,6 +15,7 @@ import { clockOn, spendTime, today } from "./clock.js";
 import { VIEW_KEY, closeModal, closeSheet, modal, openBuilding, personView, refresh, setMode, sheet, toast } from "./ui.js";
 import { GOSSIP } from "./wijk.js";
 import { kinoNight } from "./kino.js";
+import { kiosk } from "./collect.js";   // spoor D · W6d
 
 // ===================== R3: vrije tijd, herkenningspunten, stadsplan, minikaart =====================
 function spotHere(id) { return S.people.filter(p => (free(p) || p.status === "im") && !p.family && !p.secretIM && p.day && TODS.some(t => p.day[t] === id)).sort(() => R() - 0.5).slice(0, 3); }
@@ -69,6 +70,7 @@ const SH = {
 function spotView(id) {
   const sp = spotById(id); if (!sp || !S || S.over) return; sfx.paper();
   if (!spotOpen(sp, S, turn())) return modal(`<div class="kicker">Feierabend</div><h1>${esc(sp.name)}</h1><div class="result">${esc(spotClosedLine(sp, turn()))}</div><button class="next" id="nx">Walk on</button>${world.walking() ? "" : wayBtn(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name)}`, m => { m.querySelector("#nx").onclick = closeModal; bindWay(m); });
+  if (sp.id === "kiosk") return kiosk();   // spoor D · W6d
   // X1b: met de klok één avond (of vrije-dagdeel) per dag; op een werkdag pas na het werk
   const ck = clockOn(), used = ck ? S.day.act : S.used.act;
   const tod = envFor().tod, late = ck ? (!today().free && ["morning", "day"].includes(S.day.part)) || S.day.over : tod === "morning";
@@ -85,7 +87,7 @@ function spotView(id) {
     m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
       const c = C.ch[+b.dataset.k]; S.used.act = true; if (ck) S.day.act = true; if (c.need) invAdd(c.need, -1);
       if (c.mini && !c._played) { c._played = true; save(); return runMini(sp, c, m, here => { c._m = here; b.onclick(); }); }
-      const res = c.go ? c.go(c._m) : { r: c.r, e: c.e }; S.stats.leisure = (S.stats.leisure || 0) + 1;
+      const res = c.go ? c.go(c._m) : { r: c.r, e: c.e }; S.stats.leisure = (S.stats.leisure || 0) + 1; (S.spotN = S.spotN || {})[sp.id] = (S.spotN[sp.id] || 0) + 1;
       applyE(res.e); spendTime(1); save(); refresh(); sfx.paper();
       modal(`<div class="kicker">${esc(sp.short)}${res.note ? " · " + esc(res.note) : ""}</div><h1>${esc(c.t)}</h1><div class="report">${esc(res.r)}</div>${chips(res.e)}<button class="next" id="nx">Home</button>${res.pid ? `<button class="next ghost" id="op">Open file ${esc(P(res.pid).name)}</button>` : ""}`, m2 => { m2.querySelector("#nx").onclick = closeModal; const o = m2.querySelector("#op"); if (o) o.onclick = () => { closeModal(); sheet(e => personView(e, P(res.pid))); }; });
     });

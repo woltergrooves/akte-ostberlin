@@ -308,7 +308,7 @@ function planRow(it) {
   return null;
 }
 function spotFor() {
-  const ok = SPOTS.filter(sp => spotOpen(sp, S, turn())); if (!ok.length) return null;
+  const ok = SPOTS.filter(sp => sp.eve !== 0 && spotOpen(sp, S, turn())); if (!ok.length) return null;
   return ok[(S.day.i + S.t) % ok.length];
 }
 // het volgende wat vandaag te doen is: eerst het huidige dagdeel, gemiste dagdelen vallen weg

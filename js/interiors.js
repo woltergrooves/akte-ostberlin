@@ -320,6 +320,10 @@ export function buildInterior(kind, data = {}, M = {}) {
     // radio op de kast, schilderij, telefoon, stopcontact, lamp
     const shelf = box(1.2, 0.9, 0.4, mat(0x4f3520), 1.6, 0.45, 0.4); S.add(shelf); shelf.rotation.y = -Math.PI / 2;
     const rad = radioModel(); rad.position.set(1.75, 0.9, 0.4); rad.rotation.y = -Math.PI / 2; S.add(rad); spot(rad, "s_radio", "Radio", new THREE.Vector3(1.75, 1.35, 0.4));
+    if (era && !data.search) {   // spoor D · W6d: de la onder de radio, een stukje open
+      const dw = new THREE.Group(); dw.add(box(0.44, 0.2, 0.5, mat(0x5f4228), 0, 0, 0)); dw.add(box(0.36, 0.02, 0.4, mat(0xd8cdb0), -0.01, 0.1, 0)); dw.add(box(0.03, 0.03, 0.12, mat(0xb8a878), -0.235, 0.02, 0)); [0xc8452e, 0x4a7a9a, 0xd8b23e].forEach((k, i) => dw.add(box(0.1, 0.02, 0.13, mat(k), -0.12, 0.115, -0.14 + i * 0.14)));
+      dw.position.set(1.32, 0.68, 0.72); S.add(dw); spot(dw, "s_drawer", "The drawer", new THREE.Vector3(1.32, 0.98, 0.78));
+    }
     const pic = new THREE.Group(); pic.add(box(0.6, 0.45, 0.03, mat(0x2a1d12), 0, 0, 0)); pic.add(plane(0.52, 0.37, tm(tex(64, 48, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#8aa0b8"); gr.addColorStop(1, "#c9b98a"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = "#3f5a3a"; g.fillRect(0, h * 0.6, w, h * 0.4); g.fillStyle = "#e9e2cc"; g.fillRect(40, 18, 6, 10); if (era === "m61" || era === "k62") { g.fillStyle = "#b8a684"; g.fillRect(0, 0, w, h); g.fillStyle = "#4a3e2e"; g.fillRect(24, 10, 16, 14); g.fillRect(18, 24, 28, 24); g.fillStyle = "#2a2018"; g.fillRect(22, 8, 20, 4); } })), 0, 0, 0.02)); pic.position.set(0.9, 1.6, -2.05); S.add(pic); spot(pic, "s_pic", era === "m61" || era === "k62" ? "Picture: your father" : "Picture: the Baltic", new THREE.Vector3(0.9, 2.0, -2.0));
     const noPhone = (era === "m61" || era === "k62") && !data.tel;   // W2b: telefoon via Kessler al in Akte I
     const ph = noPhone ? null : instance(M, "telefoon"); if (!noPhone) { const phone = new THREE.Group(); if (ph) phone.add(ph); else phone.add(box(0.22, 0.1, 0.18, mat(0x6d1f1a), 0, 0.05, 0)); phone.position.set(1.65, 0.9, -0.05); phone.rotation.y = -1.2; S.add(phone); spot(phone, "s_phone", "Telephone", new THREE.Vector3(1.65, 1.3, -0.15)); }
@@ -373,6 +377,10 @@ export function buildInterior(kind, data = {}, M = {}) {
     const bottles = new THREE.Group(); for (let i = 0; i < 14; i++) bottles.add(cyl(0.04, 0.045, 0.28, lam({ color: [0x2a5a2a, 0x6a3a1a, 0xd8d0b0, 0x3a2a5a][i % 4] }), -1.2 + i * 0.18, 1.62, 0)); bottles.add(box(2.8, 0.04, 0.25, mat(0x3a2414), 0, 1.47, 0)); bottles.position.set(0.9, 0, -2.15); S.add(bottles);
     const barman = figure(M, "fig_arbeider", 0.9, -1.85, 0); S.add(barman);
     spot(bar, "barman", "The barman", new THREE.Vector3(0.9, 2.05, -1.6));
+    if (data.tv !== false) {   // spoor D · W6d: het toestel boven de tap
+      const tv = new THREE.Group(); tv.add(box(0.62, 0.46, 0.4, mat(0x5a3a22), 0, 0, 0)); tv.add(plane(0.42, 0.32, lam({ color: 0x9ab0ae, emissive: 0x3a4a48 }), -0.06, 0.01, 0.205)); tv.add(box(0.1, 0.3, 0.01, mat(0xc8bca0), 0.23, 0.01, 0.205)); tv.add(box(0.74, 0.04, 0.46, mat(0x2a1a0e), 0, -0.25, 0));
+      tv.position.set(-0.75, 2.12, -2.02); tv.rotation.set(0.12, 0.1, 0); S.add(tv); spot(tv, "k_tv", "The television", new THREE.Vector3(-0.75, 2.5, -1.95));
+    }
     // stamtafels met gasten
     const t1 = new THREE.Group(); t1.add(cyl(0.38, 0.38, 0.05, mat(0x3a2414), 0, 1.05, 0, 14)); t1.add(cyl(0.05, 0.08, 1.05, mat(0x2a1a0e), 0, 0.52, 0, 8));
     t1.add(cyl(0.04, 0.035, 0.16, lam({ color: 0xe8c060, emissive: 0x3a2a08 }), 0.1, 1.16, 0.05)); t1.position.set(-1.5, 0, -0.6); S.add(t1);

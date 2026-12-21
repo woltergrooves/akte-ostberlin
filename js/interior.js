@@ -19,6 +19,8 @@ import { homeEra, homeEvening, homeInfo, supperNow, tableFor } from "./home.js";
 import { asservHTML, bindAsserv, homeFrei } from "./frei.js";
 import { mediaHome } from "./media.js";
 import { readPaper } from "./paper.js";
+import { drawer } from "./collect.js";   // spoor D · W6d
+import { pubTV } from "./satiretv.js";
 import { counterGift, kaufQueue, kaufQueueOk } from "./short.js";
 import { tapeDesk, tapeDue } from "./opstape.js";
 import { famL } from "./clock.js";
@@ -82,6 +84,7 @@ function onInterior(key) {
     if (key === "table" && IX.bid === "kollwitz" && !S.homeBugs && supperNow()) return homeEvening();   // W2a: avondeten
     if (key === "table") return sheet(familyView);
     if (IX.bid === "kollwitz" && key === "s_paper" && readPaper("home")) return;   // spoor D · W6b: de krant thuis
+    if (IX.bid === "kollwitz" && key === "s_drawer") return drawer();   // spoor D · W6d: de la
     if (IX.bid === "kollwitz" && mediaHome(key)) return;   // spoor D · W6a: tv en radio thuis
     if (IX.bid === "kollwitz" && homeFrei(key)) return;   // Q5: West-radio, de tegel, de koffer
     const hi = IX.bid === "kollwitz" && homeInfo(key); if (hi) return info({ s_pic: "The picture", s_oven: "Tiled stove", s_lamp: "Ceiling lamp", s_cot: "The cot", s_tv: "Television" }[key] || "At home", esc(hi));
@@ -90,6 +93,7 @@ function onInterior(key) {
     return info({ s_oven: "Tiled stove", s_sofa: "Sofa", s_pic: "The picture", s_phone: "Telephone", s_socket: "Socket", s_lamp: "Ceiling lamp", s_jens: "Jens's room" }[key] || "At home", esc(FL[key] || ""));
   }
   if (k === "kneipe") {
+    if (key === "k_tv") return pubTV();   // spoor D · W6d: het toestel boven de tap
     if (key === "barman") { if (S.used.bar) return info("The barman", "‘Another one? No? Then I have nothing to tell you, comrade.’"); S.used.bar = 1; const g = gossip("barman"); save(); refresh(); return info("The barman", `He polishes a glass that is already clean.\n\n<span class="mono">${esc(g.line)}</span>${g.q ? `\n\n<i>Gossip, unconfirmed: ${esc(g.q.name)}.</i>` : ""}`); }
     if (key === "table1" || key === "table2") {
       if (S.used[key]) return info("At the table", "They have noticed you. The conversation is now about football.");

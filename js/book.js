@@ -47,7 +47,7 @@ export function openBook(o) {
     <div class="bk-legend"><span class="bk-stamp ok">Allowed</span><span class="bk-stamp grey">Grey area</span><span class="bk-stamp no">Crime</span></div>
     <div class="bk-part">Part Two — Chronicle</div>
     ${tocYears.length ? tocYears.map(r => `<button class="bk-toc" data-go="${r.p}"><span>${r.t} <small>· ${r.n} ${r.n === 1 ? "entry" : "entries"}</small></span><i></i><b>${r.p + 1}</b></button>`).join("") : `<p class="bk-note">Opens up as the years go by.</p>`}
-    <p class="bk-note">The people in this game are invented. The history is not.</p>`;
+    <p class="bk-note">The people in this game are invented. So are Radio Mauerblick, the Mauerspecht and a few television programmes: Plan erfüllt!, Unser ABV, Unsere Straße, Kochen mit dem, was da ist and Die Ostexperten. The history is not.</p>`;
 
   // ---------- DOM ----------
   const root = document.createElement("div"); root.id = "book";

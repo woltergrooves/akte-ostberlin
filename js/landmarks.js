@@ -114,6 +114,14 @@ export function buildSpots(D, K, tappables) {
       g.add(box(1.5, 1.1, 1.0, mat(0x7a5a38), 0, 0.55, 0)); g.add(box(1.7, 0.08, 1.3, mat(0xb8342a), 0, 1.95, 0.15));
       [-0.75, 0.75].forEach(x => g.add(box(0.06, 0.9, 0.06, mat(0x3a2a1a), x, 1.5, 0.45)));
       const s = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.45), tm); s.position.set(0, 1.62, 0.52); g.add(s);
+    } else if (sp.prop === "kiosk") {                            // W6d: groen postkioskje met kranten aan de luifel
+      const gr = mat(0x3f5a44), cr = mat(0xd8d0b4);
+      g.add(box(1.7, 0.95, 1.2, gr, 0, 0.475, 0)); g.add(box(1.7, 1.0, 0.08, gr, 0, 1.45, -0.56)); [-0.81, 0.81].forEach(x => g.add(box(0.08, 1.0, 1.2, gr, x, 1.45, 0)));
+      g.add(box(1.86, 0.06, 0.4, cr, 0, 0.97, 0.7)); g.add(box(2.1, 0.12, 1.7, mat(0x55605a), 0, 2.0, 0.1)); g.add(box(1.5, 0.9, 0.04, mat(0x1c1e1c), 0, 1.45, -0.5));
+      const pc = [0xe2dccb, 0xc8452e, 0x4a7a9a, 0xd8b23e, 0xe2dccb, 0x6a8a4a].map(k => mat(k));
+      for (let i = 0; i < 6; i++) { const q = box(0.2, 0.28, 0.02, pc[i], -0.62 + i * 0.25, 1.72, 0.6); g.add(q); const b = box(0.24, 0.03, 0.17, pc[(i + 2) % 6], -0.62 + i * 0.25, 1.015, 0.72); g.add(b); }
+      for (let i = 0; i < 6; i++) g.add(box(0.02, 0.16, 0.22, pc[(i * 5 + 1) % 6], 0.87, 0.95 + (i % 3) * 0.24, i < 3 ? 0.1 : 0.38));
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.5), tm); s.position.set(0, 2.32, 0.5); g.add(s); g.add(box(1.74, 0.54, 0.04, mat(0x3a3a30), 0, 2.32, 0.47));
     } else if (sp.prop === "front") {                            // gevel met lichtbak (bioscoop, Kneipe)
       g.add(box(2.6, 2.6, 0.25, mat(0x5a524a), 0, 1.3, 0)); g.add(box(1.0, 1.9, 0.05, mat(0x2a2420), 0, 0.95, 0.14));
       const s = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.75), tm); s.position.set(0, 2.25, 0.16); g.add(s);

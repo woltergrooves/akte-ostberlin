@@ -27,6 +27,11 @@ export const TV_EVE = [
   { id: "kessel", ch: ["ddr1"], t: "Ein Kessel Buntes", at: "20.00", k: "show", era: [2, 3], wd: [6], every: 6, fam: 1 },
   { id: "polruf", ch: ["ddr1"], t: "Polizeiruf 110", at: "20.00", k: "crime", era: [2, 3], wd: [0], every: 4, fam: 1 },
   { id: "prisma", ch: ["ddr2", "dff"], t: "Prisma", at: "20.00", k: "talk", era: [2, 3], wd: [3], every: 2 },
+  // W6d · verzonnen satireprogramma's (inv: 1; inhoud in satiretv.js). cond: alleen onder een voorwaarde, play: speel mee
+  { id: "street", ch: ["dff", "ddr1"], t: "Unsere Straße", at: "20.00", k: "talk", era: [1, 2, 3], wd: [0, 3, 4, 6], inv: 1, cond: "arrest" },
+  { id: "plan", ch: ["dff", "ddr1"], t: "Plan erfüllt!", at: "20.00", k: "show", era: [1, 2, 3], wd: [5], inv: 1, fam: 1, play: 1 },
+  { id: "abv", ch: ["dff", "ddr1"], t: "Unser ABV", at: "20.00", k: "crime", era: [1, 2, 3], wd: [2], inv: 1, fam: 1 },
+  { id: "cook", ch: ["dff", "ddr2"], t: "Kochen mit dem, was da ist", at: "18.00", k: "show", era: [1, 2, 3], wd: [4], inv: 1, fam: 1, part: ["evening"] },
   { id: "ak", ch: ["dff", "ddr1"], t: "Aktuelle Kamera", at: "19.30", k: "news", era: [1, 2, 3] },
   { id: "ddr2film", ch: ["ddr2"], t: "Feature film", at: "20.00", k: "film", era: [2, 3] },
   // West
@@ -37,6 +42,8 @@ export const TV_EVE = [
   { id: "kennz", ch: ["zdf"], t: "Kennzeichen D", at: "21.00", k: "talk", era: [2, 3], wd: [3], every: 2 },
   { id: "dalli", ch: ["zdf"], t: "Dalli Dalli", at: "19.30", k: "show", era: [2, 3], wd: [4], y1: 1986, every: 4, fam: 1 },
   { id: "dallas", ch: ["ard"], t: "Dallas", at: "21.45", k: "film", era: [3], wd: [2], y0: 1981, fam: 1 },
+  { id: "ads", ch: ["ard"], t: "The advertisements", at: "19.50", k: "talk", era: [1, 2, 3], wd: [1, 5], inv: 1, part: ["evening"] },
+  { id: "experts", ch: ["ard"], t: "Die Ostexperten", at: "21.00", k: "talk", era: [1, 2, 3, 4], wd: [3], inv: 1 },
   { id: "tsch", ch: ["ard"], t: "Tagesschau", at: "20.00", k: "news", era: [1, 2, 3, 4] },
   { id: "heute", ch: ["zdf"], t: "heute", at: "19.00", k: "news", era: [2, 3, 4] },
   // 1992
