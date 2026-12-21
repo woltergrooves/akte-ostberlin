@@ -147,7 +147,7 @@ function openPlan() {
   if (!S) return; let el = $("#plan");
   if (!el) {
     el = document.createElement("div"); el.id = "plan"; document.body.appendChild(el);
-    el.innerHTML = `<div class="ptop"><div class="pcart"><b>Berlin · Prenzlauer Berg</b><small>Stadtplan 1 : 7 500 · VEB Tourist Verlag</small></div><button id="pX" aria-label="Close">×</button></div>
+    el.innerHTML = `<div class="ptop"><div class="pcart"><b>Berlin · Prenzlauer Berg</b><small id="pUit"></small></div><button id="pX" aria-label="Close">×</button></div>
       <div class="pfil">${MAP_FILTERS.map(([k, l]) => `<button data-f="${k}">${l}</button>`).join("")}</div>
       <canvas id="pC"></canvas><div class="pzoom"><button id="pIn">+</button><button id="pOut">−</button></div>
       <div class="pbot"><button id="pWalk">Walk</button><button id="p3d">Tilt · 3D</button><button id="pPaper">Paper map</button></div>
@@ -177,15 +177,16 @@ function openPlan() {
 function closePlan() { const el = $("#plan"); if (el && el.classList.contains("open")) { el.classList.remove("open"); world.topView(null); } document.body.classList.remove("plan-open"); }
 // District = de wijk van bovenaf, gecentreerd op waar je bent
 function goAerial(x, z) { closePlan(); const pl = world._pl(); world.setWalking(false); try { localStorage.setItem(VIEW_KEY, "map"); } catch (e) {} const fromOffice = world.getMode() === "office"; setMode("district"); const go = () => world.look(x ?? pl.x, z ?? pl.z, 0.85, 0.5); if (fromOffice) setTimeout(go, 1500); else go(); }
-let planPaper = false;
+let planPaper = true;   // E5: de papieren kaart is de kaart; van bovenaf kijken kan nog steeds
 function drawPlanNow() {
-  const cv = $("#pC"); if (!cv || !S) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cv = $("#pC"); if (!cv || !S) return; const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  $("#pUit").textContent = "Stadtplan 1 : 7 500" + (turn().y < 1977 ? ", VEB Landkartenverlag" : turn().y < 1991 ? ", VEB Tourist Verlag" : "");
   const pl = world._pl();
   planHits = drawPlan(g, r.width, r.height, planV, { over: !planPaper, closed: Object.fromEntries(SPOTS.filter(sp => !spotOpen(sp, S, turn())).map(sp => [sp.id, 1])), info: planInfo(), filter: planFilter, planet: S.t >= turnIndex("1987-okt"), gas: turn().y < 1984, player: { x: pl.x, z: pl.z, rot: pl.rot } });
   // de 3D-wijk recht van boven, precies onder de kaart: het midden van het canvas = planV.cx/cz
   const st = $("#stage").getBoundingClientRect(); world.topView({ cx: planV.cx - (r.left + r.width / 2 - st.left - st.width / 2) / planV.s, cz: planV.cz - (r.top + r.height / 2 - st.top - st.height / 2) / planV.s, s: planV.s });
-  const pp = $("#pPaper"); if (pp) pp.textContent = planPaper ? "3D underneath" : "Paper map";
+  const pp = $("#pPaper"); if (pp) pp.textContent = planPaper ? "From above" : "Paper map";
   $("#plan").querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === planFilter));
 }
 // --- minikaart in de loopmodus (herzien 7 dec, wens Sam: werkend en handig) ---
@@ -218,13 +219,13 @@ function miniTick() {
   if (show) {
     // net onder de HUD, wat die ook hoog is
     const hud = $("#hud"), hb = hud ? hud.getBoundingClientRect().bottom : 110; w.style.top = Math.round(hb + 8) + "px";
-    const D = window.innerHeight < 500 ? 104 : 136, dpr = Math.min(2, window.devicePixelRatio || 1); if (el.width !== D * dpr) { el.width = el.height = D * dpr; el.style.width = el.style.height = D + "px"; }
+    const D = window.innerHeight < 500 ? 104 : 136, dpr = Math.min(3, window.devicePixelRatio || 1); if (el.width !== D * dpr) { el.width = el.height = D * dpr; el.style.width = el.style.height = D + "px"; }
     const g = el.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); const pl = world._pl(), sc = MINI_Z[miniZ];
     if (!miniInfo || ++miniT % 20 === 0) miniInfo = planInfo();
     // kijkrichting zacht volgen (geen geschud bij rondkijken)
     const yaw = pl.yaw || 0; if (miniRot == null) miniRot = yaw; let dr = yaw - miniRot; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); miniRot += dr * 0.35;
     const c = Math.cos(miniRot), sn = Math.sin(miniRot), r0 = 10;
-    g.clearRect(0, 0, D, D); g.save(); g.beginPath(); g.roundRect ? g.roundRect(2, 2, D - 4, D - 4, r0) : g.rect(2, 2, D - 4, D - 4); g.clip();
+    g.clearRect(0, 0, D, D); g.save(); g.beginPath(); g.roundRect ? g.roundRect(0, 0, D, D, 0) : g.rect(0, 0, D, D); g.clip();
     drawPlan(g, D, D, { cx: pl.x, cz: pl.z, s: sc, rot: miniRot, mini: true }, { info: miniInfo, planet: S.t >= turnIndex("1987-okt"), gas: turn().y < 1984 });
     // doel: route of gevolgde Vorgang
     let goal = wayP ? { x: wayP.x, z: wayP.z, label: wayP.label, route: true } : null;
@@ -240,7 +241,6 @@ function miniTick() {
     // jij: pijl in het midden, wijst omhoog = jouw looprichting t.o.v. de kijkrichting
     { let a = (pl.rot || 0) - miniRot; g.save(); g.translate(D / 2, D / 2); g.rotate(Math.PI - a); g.beginPath(); g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.5); g.lineTo(-6.5, 7); g.closePath(); g.fillStyle = "#b8231a"; g.fill(); g.strokeStyle = "#f6efdc"; g.lineWidth = 2; g.stroke(); g.restore(); }
     g.restore();
-    g.beginPath(); g.roundRect ? g.roundRect(2, 2, D - 4, D - 4, r0) : g.rect(2, 2, D - 4, D - 4); g.strokeStyle = "#2a2620"; g.lineWidth = 3; g.stroke();
     // noorden op de rand
     const nx = -sn, ny = -c, k = (D / 2 - 10) / Math.max(Math.abs(nx), Math.abs(ny), 1e-3), ax = D / 2 + nx * k, ay = D / 2 + ny * k;
     g.beginPath(); g.arc(ax, ay, 7, 0, 7); g.fillStyle = "#2a2620"; g.fill(); g.fillStyle = "#f6efdc"; g.font = "700 10px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("N", ax, ay + 0.5);

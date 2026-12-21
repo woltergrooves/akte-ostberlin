@@ -1,6 +1,7 @@
 // ===================== 3D: kleine binnenruimtes (fase 3D) =====================
 // Elke ruimte is een doos met een vaste camera, PS2-materialen en tikbare plekken (spots).
 // buildInterior(kind, data, M) → { scene, cam, spots:[{key,label,anchor,obj}], update(t,dt), resize(aspect) }
+import { crown } from "./boom.js";   // E5
 import * as THREE from "three";
 import { faceOn, faceFor } from "./faces.js";
 import { paint, castPaint, anonFace } from "./figs.js";   // G4
@@ -190,7 +191,7 @@ const OUT = {
     // bedden met bonen
     for (let i = 0; i < 3; i++) { S.add(box(0.8, 0.08, 2.0, soil, 1.2 + i * 0.95 - 0.9, 0.04, 0.4)); for (let j = 0; j < 4; j++) S.add(cyl(0.015, 0.015, 1.1, mat(0x6a5a3a), 1.2 + i * 0.95 - 0.9, 0.55, -0.4 + j * 0.5, 4)); }
     // kersenboom
-    S.add(cyl(0.12, 0.17, 2.4, mat(0x4a3428), 1.8, 1.2, -1.5, 7)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, 0), mat(0x4a6a30)); c.position.set(1.8, 2.9, -1.5); S.add(c);
+    S.add(cyl(0.12, 0.17, 2.4, mat(0x4a3428), 1.8, 1.2, -1.5, 7)); const c = crown(1.4); c.position.set(1.8, 2.9, -1.5); S.add(c);
     // tafel en twee stoelen
     S.add(box(0.9, 0.05, 0.6, mat(0xd8d4c4), -0.2, 0.72, -1.2)); [[-0.6, -1.2], [0.2, -1.2]].forEach(([x, z]) => S.add(box(0.36, 0.42, 0.36, mat(0xc8c0a8), x, 0.21, z + 0.5)));
     S.add(new THREE.AmbientLight(0xc8ccc0, 1.1));
@@ -203,7 +204,7 @@ const OUT = {
     const wood = mat(0x6a4a2c), iron = mat(0x2a2c2a);
     const bench = new THREE.Group(); bench.add(box(1.6, 0.05, 0.42, wood, 0, 0.45, 0)); bench.add(box(1.6, 0.4, 0.05, wood, 0, 0.72, -0.2));
     [-0.7, 0.7].forEach(x => bench.add(box(0.06, 0.45, 0.42, iron, x, 0.22, 0))); bench.position.set(0, 0, -1.2); S.add(bench);
-    [[-2.2, -1.6], [2.4, -1.9], [-2.9, 0.8], [3.1, 1.2]].forEach(([x, z]) => { S.add(cyl(0.12, 0.16, 2.6, mat(0x4a3a2a), x, 1.3, z, 7)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), mat(0x4e6a34)); c.position.set(x, 3.0, z); S.add(c); });
+    [[-2.2, -1.6], [2.4, -1.9], [-2.9, 0.8], [3.1, 1.2]].forEach(([x, z]) => { S.add(cyl(0.12, 0.16, 2.6, mat(0x4a3a2a), x, 1.3, z, 7)); const c = crown(1.3, x); c.position.set(x, 3.0, z); S.add(c); });
     S.add(new THREE.AmbientLight(0xc8ccc0, 1.1));
     const sun = new THREE.DirectionalLight(0xfff0d0, 1.6); sun.position.set(-3, 6, 4); S.add(sun);
     // een eend, voor Fuchs

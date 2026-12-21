@@ -322,3 +322,7 @@ body.prolog :is(.modal, #sheet, #kader, #toast, #flash, #hud, #nav, #leave, #min
 #hud .sb.civ { width: auto; } #hud:has(.sb.civ) .help { top: calc(var(--st) + 34px); right: 4px; }
 #toast#toast { width: min(340px, calc(100vw - 40px)); max-width: none; box-sizing: border-box; top: calc(var(--st) + 150px); }
 body.walking #toast#toast { top: auto; bottom: calc(var(--navH) + 130px); }
+
+/* E5 · kaart: korrel van het papier over de druk heen */
+#plan#plan::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--sheetpaper); background-size: 384px; mix-blend-mode: multiply; opacity: .9; }
+#miniw#miniw::after { content: ""; position: absolute; left: 0; top: 0; width: 136px; height: 136px; pointer-events: none; background: linear-gradient(90deg, transparent calc(50% - 4px), rgba(0,0,0,.14) 50%, rgba(255,255,255,.18) calc(50% + 1px), transparent calc(50% + 5px)), var(--sheetpaper); background-size: auto, 384px; mix-blend-mode: multiply; }

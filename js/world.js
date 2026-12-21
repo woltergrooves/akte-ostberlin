@@ -1,4 +1,5 @@
 // ===================== 3D: kantoor + wijk (Three.js) =====================
+import { crownGeo, crownMat } from "./boom.js";   // E5
 import { LITE, fpsTick, onLite } from "./perf.js";
 import { skyProbe, snapSun } from "./light.js";   // G1
 import { lookFor } from "./look.js";   // G2
@@ -393,8 +394,10 @@ export function createWorld(container, H, M = {}) {
   if (cupM) { cupM.position.set(-0.95, DESK_Y, 0.1); cupM.rotation.y = 2.2; O.add(cupM); }
   else { O.add(cyl(0.04, 0.035, 0.085, mat(0xf1ede2, { roughness: 0.3 }), -0.95, DESK_Y + 0.043, 0.1, 16)); O.add(cyl(0.036, 0.036, 0.002, mat(0x2b1a0e), -0.95, DESK_Y + 0.08, 0.1, 16)); }
   // rook
-  const smokeO = []; const smokeMat = new THREE.MeshBasicMaterial({ color: 0xcfcac0, transparent: true, opacity: 0.15, depthWrite: false });
-  for (let i = 0; i < 10; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), smokeMat.clone()); s.userData.t = i / 10; O.add(s); smokeO.push(s); }
+  // E5: de rook van de sigaret: twee dunne slierten die opkringelen (was een rij bolletjes)
+  const wispTex = canvasTex(64, 256, (g, w, h) => { g.clearRect(0, 0, w, h); for (let y = 0; y < h; y++) { const k = 1 - y / h, wd = 5 + k * 26, al = 0.75 * Math.pow(1 - k, 0.7) * Math.min(1, (1 - k) * 0 + k * 14); const gr = g.createLinearGradient(w / 2 - wd, 0, w / 2 + wd, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.35, `rgba(255,255,255,${al})`); gr.addColorStop(0.5, `rgba(255,255,255,${al * 0.45})`); gr.addColorStop(0.68, `rgba(255,255,255,${al * 0.9})`); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, y, w, 1); } });
+  const smokeO = [0, 1].map(i => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.62, 1, 26), new THREE.MeshBasicMaterial({ color: 0xd6d1c6, map: wispTex, transparent: true, opacity: i ? 0.22 : 0.36, depthWrite: false, side: THREE.DoubleSide })); m.userData.live = true; m.position.set(0.32, DESK_Y + 0.33, 0.28); m.rotation.y = i * 1.1; O.add(m); return m; });
+  function wisp(t) { smokeO.forEach((m, i) => { const P = m.geometry.attributes.position; for (let r = 0; r <= 26; r++) { const k = 1 - r / 26, dx = Math.sin(k * 7.5 - t * 1.5 + i * 2) * 0.034 * k + Math.sin(k * 15 - t * 2.3) * 0.012 * k * k, wd = 0.012 + k * 0.05; P.setX(r * 2, dx - wd); P.setX(r * 2 + 1, dx + wd); } P.needsUpdate = true; }); }
 
   // kartotheekkast
   const cab = new THREE.Group();
@@ -1104,15 +1107,15 @@ export function createWorld(container, H, M = {}) {
       for (let i = 0; i < 900; i++) { const r = Math.random(), a = Math.random() * 7, d = Math.sqrt(Math.random()) * 110; const x = w / 2 + Math.cos(a) * d, y = 112 + Math.sin(a) * d * 0.85; if (y > h - 30) continue; const v = 0.55 + (1 - y / h) * 0.6 + Math.random() * 0.25; g.fillStyle = `rgb(${Math.round(58 * v)},${Math.round(82 * v)},${Math.round(40 * v)})`; g.beginPath(); g.ellipse(x, y, 5 + r * 6, 4 + r * 4, a, 0, 7); g.fill(); }
     });
   }
-  const leafSummer = leafTex(false), leafWinter = leafTex(true);
-  const cardMat = lam({ map: leafSummer, alphaTest: 0.5, side: THREE.DoubleSide, flatShading: false });
+  const leafWinter = leafTex(true);
+  const cardMat = lam({ map: leafWinter, alphaTest: 0.5, side: THREE.DoubleSide, flatShading: false }); cardMat.visible = false;   // de kale takken alleen in de winter
   const treeG = new THREE.Group(); D.add(treeG);
   const treeSpots = [];
   for (let i = -5; i <= 4; i++) for (let j = -3; j <= 3; j++) { treeSpots.push([(i + 0.5) * CELL + SIDE + 0.75, j * CELL + 1.5]); treeSpots.push([(i + 0.5) * CELL - SIDE - 0.75, j * CELL - 2.4]); }
   const leaves = [];
   const cardGeo = (() => { const gs = []; for (let k = 0; k < 3; k++) { const p = new THREE.PlaneGeometry(2.6, 2.9); p.translate(0, 1.95, 0); p.rotateY(k * Math.PI / 3); gs.push(p); } const top = new THREE.PlaneGeometry(2.2, 2.2); top.rotateX(-Math.PI / 2); top.translate(0, 2.6, 0); gs.push(top); return mergeGeometries(gs); })();
   treeSpots.forEach(([x, z], k) => { if (z > VZ1 - 1.5 || z < VZ0) return; const t = new THREE.Group(); t.add(cyl(0.09, 0.14, 1.9, trunkMat, 0, 0.95, 0, 7));
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), treeMat); core.position.y = 2.25; core.scale.set(1, 0.85, 1); core.userData.noCol = true; t.add(core); leaves.push(core);
+    const core = new THREE.Mesh(crownGeo(), crownMat()); core.position.y = 2.3; core.scale.set(1.18, 1.02, 1.18); core.rotation.y = k * 1.7; core.castShadow = true; core.userData.noCol = true; t.add(core); leaves.push(core);
     const c = new THREE.Mesh(cardGeo, cardMat); c.castShadow = true; c.userData.noCol = true; c.rotation.y = k; t.add(c);
     t.position.set(x, 0, z); t.scale.setScalar(0.85 + ((k * 37) % 10) / 25); t.userData.top = [core, c]; treeG.add(t); });
   {   // G6: bomen als InstancedMesh (3 draw calls i.p.v. ±390). De groepen blijven als houder (positie, botsing via laag 31, verbergen);
@@ -1777,7 +1780,7 @@ export function createWorld(container, H, M = {}) {
       phone.position.x = basePhone.x + (ringing ? Math.sin(t * 60) * 0.006 * (Math.sin(t * 3) > 0 ? 1 : 0) : 0);
       handset.position.y = hsBaseY + (ringing && Math.sin(t * 3) > 0 ? Math.abs(Math.sin(t * 30)) * 0.01 : 0);
       const now = new Date(); h1.rotation.z = -(now.getMinutes() / 60) * Math.PI * 2; h2.rotation.z = -((now.getHours() % 12) / 12) * Math.PI * 2;
-      smokeO.forEach(s => { s.userData.t = (s.userData.t + dt * 0.15) % 1; const k = s.userData.t; s.position.set(0.32 + Math.sin(k * 9 + t) * 0.03 * k, DESK_Y + 0.04 + k * 0.6, 0.28 + Math.cos(k * 7) * 0.02 * k); s.scale.setScalar(0.5 + k * 2.5); s.material.opacity = 0.18 * (1 - k); });
+      wisp(t);
       if (caseF.visible) caseF.position.y = DESK_Y + 0.015 + Math.max(0, Math.sin(t * 4)) * 0.006;
       // lichte camerabeweging + rondkijken (slepen), dan de handen (die buigen de camera tijdens een handeling)
       if (look.hold > 0) look.hold -= dt; else { look.yaw *= 1 - Math.min(1, dt * 1.6); look.pitch *= 1 - Math.min(1, dt * 1.6); }
@@ -1977,7 +1980,7 @@ export function createWorld(container, H, M = {}) {
         im.children.forEach((c, i) => c.position.set((i - (n - 1) / 2) * 0.55, 0, 0));
       });
       bInfo = info || {}; spotInfo = spI || {}; spotDim = spotsDim || {};
-      if (wtr !== winter) { winter = wtr; groundMat.color.set(winter ? 0xd9d9d4 : 0x5f5a4c); treeMat.color.set(0x3f4e2e); cardMat.map = winter ? leafWinter : leafSummer; cardMat.needsUpdate = true; leaves.forEach(l => l.visible = !winter); treeG.children.forEach(tr => { tr.userData.hid = null; }); SEASON.summer.forEach(m => m.visible = !winter); SEASON.winter.forEach(m => m.visible = winter); coronaMat.opacity = winter ? 0.55 : 0.3; D.fog.color.copy(winter ? fogWinter : fogCol); applyEnv(); }
+      if (wtr !== winter) { winter = wtr; groundMat.color.set(winter ? 0xd9d9d4 : 0x5f5a4c); treeMat.color.set(0x3f4e2e); cardMat.map = leafWinter; cardMat.visible = winter; cardMat.needsUpdate = true; leaves.forEach(l => l.visible = !winter); treeG.children.forEach(tr => { tr.userData.hid = null; }); SEASON.summer.forEach(m => m.visible = !winter); SEASON.winter.forEach(m => m.visible = winter); coronaMat.opacity = winter ? 0.55 : 0.3; D.fog.color.copy(winter ? fogWinter : fogCol); applyEnv(); }
       if (fin !== finale) { finale = fin; if (fin) { PL.x = 0; PL.z = SUR.Z.fence + 2; PL.rot = 0; PL.yaw = Math.PI; PL.pitch = 0.2; const off = new THREE.Vector3().subVectors(dCam.position, controls.target); controls.target.set(0, 0, WALL_Z + 3); dCam.position.copy(controls.target).add(off); } crowd.visible = fin; fireworks.forEach(f => f.visible = fin); if (!fin) wallSegs.forEach(s => { s.visible = true; s.rotation.set(0, 0, 0); s.position.y = 0; }); else if (!wallSegs[0].rotation.x) wallSegs.forEach(s => s.visible = false); }
     },
     // baken: lichtzuil boven een gebouw (tutorial in de loopmodus), null = uit

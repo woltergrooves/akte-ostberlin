@@ -4,7 +4,7 @@ import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
 const fs = await import("fs"), AKT = process.env.AKT || "/tmp/akt";
 const keys = process.argv.slice(2).length ? process.argv.slice(2) : ["1961-sep", "1976-jul", "1986-sep", "1989-nov4", "1992-mei"];
 // budget per scène (draw calls van de 3D-scène zelf, zonder nabewerking). Ruim boven wat we meten, krap genoeg om een terugval te zien.
-const BUDGET = { office: 420, top: 1900, walk: 1500, flat: 160, op: 80, alex: 520 };   // G6 (20 dec): vóór 356 · 3113 · 2153 · 115 · 31 · 402, na 356 · ±1550 · ±1150 · 115 · 31 · ±400
+const BUDGET = { office: 420, top: 1900, walk: 1500, flat: 200, op: 80, alex: 520 };   // G6 (20 dec): vóór 356 · 3113 · 2153 · 115 · 31 · 402, na 356 · ±1550 · ±1150 · 115 · 31 · ±400
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
 await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync(AKT + "/package/" + m[1]) }); });

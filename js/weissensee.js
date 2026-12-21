@@ -3,6 +3,7 @@
 // met het strandbad. Oost (+x), aan het eind van de wandeling: de muur en de poort van de joodse begraafplaats
 // (in werkelijkheid een eind verder naar het zuiden; hier ingekort). v 1 / 2 / 3 / 5 zoals de andere plekken.
 // Ligt in de wijk-scène op x = WX. Feiten: BRONNEN.md → X4e.
+import { crown } from "./boom.js";   // E5
 import { kit } from "./kit3d.js";
 export const WX = 1800;
 
@@ -52,7 +53,7 @@ export function buildWeissensee(ctx, o) {
     const gate = add(box(0.1, 3.2, 3.8, mat(0x2a2a28), C0, 1.6, 1.9)); add(box(1.3, 0.6, 6.2, yel, C0, 4.5, 1.9));
     sign("Jüdischer Friedhof", 3.2, 0.45, C0 - 0.66, 3.3, 1.9, -Math.PI / 2, "#e8e0cc", "#2a2a28", "bold 54px Arial", 0.2);
     // hoge bomen achter de muur: de begraafplaats is een bos geworden
-    for (let i = 0; i < 9; i++) { const x = C0 + 4 + R() * 14, z = -2 + R() * 30; add(cyl(0.18, 0.28, 7, mat(0x3e3226), x, 3.5, z, 6)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4 + R(), 0), mat(0x3a5228)); c.position.set(x, 7.6, z); g.add(c); K.leaves = (K.leaves || []).concat(c); }
+    for (let i = 0; i < 9; i++) { const x = C0 + 4 + R() * 14, z = -2 + R() * 30; add(cyl(0.18, 0.28, 7, mat(0x3e3226), x, 3.5, z, 6)); const c = crown(2.6 + R(), i); c.position.set(x, 7.6, z); g.add(c); K.leaves = (K.leaves || []).concat(c); }
     spot.cemetery = [C0 - 2, 1.9]; }
 
   // ---------- aankomst: de halte ----------

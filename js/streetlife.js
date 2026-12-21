@@ -268,6 +268,7 @@ function build3(x) {
   } else if (x.id === "jury") {
     fig("fig_burger", -27.3, 2.6, [-28.5, 2]); fig("fig_burgeres", -26.8, 3.15, [-28.5, 2]); fig("fig_arbeider", -28.9, 3.25, [-28.5, 1.9]);
   }
+  figs.forEach(p => p.userData.A && p.userData.A.update(0.02));   // E5: meteen in houding, anders staan ze van ver met de armen wijd
   g.traverse(m => { m.userData.noCol = true; m.userData.bld = "c:street"; }); D.add(g); world.addTappables([g]);
   o.tick = (dt, t) => { const ops = document.body.classList.contains("ops"), ch = ops && document.getElementById("ops")?.dataset.mode === "chore"; g.visible = !ops || ch; if (!g.visible) return; if (o.hood) o.hood.visible = !ch; if (Math.hypot(ctx.PL.x - x.at[0], ctx.PL.z - x.at[1]) < 45) figs.forEach(p => p.userData.A && p.userData.A.update(dt));
     if (!ops && !o.told && ctx.live() && Math.hypot(ctx.PL.x - x.at[0], ctx.PL.z - x.at[1]) < 9) { o.told = true; if (S.str && !S.str.skip[x.d]) toast(esc(x.tease)); } };

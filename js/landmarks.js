@@ -1,6 +1,7 @@
 // ===================== R3: herkenningspunten en vrijetijdsplekken in 3D =====================
 // Kollwitzplatz, Wasserturm, Jahn-Sportpark, Thälmann-Park met planetarium, de Hochbahn over de Schönhauser Allee,
 // en kleine gevels/kraampjes voor de activiteiten (Konnopke, Colosseum, Kegelbahn, Eisdiele).
+import { crown } from "./boom.js";   // E5
 import * as THREE from "three";
 import { SPOTS } from "./spots.js";
 
@@ -9,7 +10,7 @@ export function buildLandmark(g, kind, K) {
   const { canvasTex, mat, lam, box, cyl } = K;
   const grass = lam({ color: 0x55703c }), gravel = mat(0xa89c80), iron = mat(0x2c302c);
   const flat = (m, w, d, x = 0, z = 0, y = 0.02) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); p.rotation.x = -Math.PI / 2; p.position.set(x, y, z); p.receiveShadow = true; g.add(p); return p; };
-  const tree = (x, z, s = 1) => { g.add(cyl(0.12 * s, 0.16 * s, 1.6 * s, mat(0x4a3a2a), x, 0.8 * s, z, 6)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05 * s, 0), mat(0x3f5a2c)); c.position.set(x, 2.1 * s, z); c.castShadow = true; g.add(c); };
+  const tree = (x, z, s = 1) => { g.add(cyl(0.12 * s, 0.16 * s, 1.6 * s, mat(0x4a3a2a), x, 0.8 * s, z, 6)); const c = crown(1.12 * s, x); c.position.set(x, 2.1 * s, z); c.castShadow = true; g.add(c); };
   const fence = (w, d) => { [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, 1], [w / 2, 0, d, 1]].forEach(([x, z, l, r]) => { const b = box(r ? 0.05 : l, 0.45, r ? l : 0.05, iron, x, 0.25, z); g.add(b); }); };
   if (kind === "park") {
     // F5.2: hek met twee poortjes (zuid bij x +0,6, noord bij x −1,0), anders kom je nooit bij een bank

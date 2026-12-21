@@ -1,3 +1,4 @@
+import { crown } from "./boom.js";   // E5
 // ===================== X4c/X4d: GEREEDSCHAP VOOR VERRE PLEKKEN =====================
 // Dezelfde bouwstenen als alex.js (gevel met lichtkaart, bord, blok, lantaarn, voorbijgangers), maar los, zodat
 // Friedrichshain (fhain.js) en Bornholmer Straße (bornholm.js) ze delen. Elke plek ligt in de wijk-scène op x = ox.
@@ -33,7 +34,7 @@ export function kit(ctx, ox, seed) {
     const s = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); s.position.set(x, y, z); s.rotation.y = ry; g.add(s); return s;
   };
   K.lamp = (x, z, h = 4.6) => { add(cyl(0.06, 0.09, h, mat(0x54584f), x, h / 2, z, 6)); const lm = lam({ color: 0xfff0c0, emissive: 0xffd890, emissiveIntensity: 0 }); K.lit.push([lm, 1]); const s = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), lm); s.position.set(x, h + 0.1, z); g.add(s); K.solid(x - 0.1, x + 0.1, z - 0.1, z + 0.1, 4); };
-  K.tree = (x, z, bare) => { add(cyl(0.1, 0.15, 2, mat(0x4a3a2a), x, 1, z, 6)); if (!bare) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), mat(0x3f5a2c)); c.position.set(x, 2.6, z); c.castShadow = true; g.add(c); K.leaves = (K.leaves || []).concat(c); } K.solid(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 2); };
+  K.tree = (x, z, bare) => { add(cyl(0.1, 0.15, 2, mat(0x4a3a2a), x, 1, z, 6)); if (!bare) { const c = crown(1.2, x); c.position.set(x, 2.6, z); c.castShadow = true; g.add(c); K.leaves = (K.leaves || []).concat(c); } K.solid(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 2); };
   K.fig = (i, x, z, ry, F = ["fig_burger", "fig_vrouw", "fig_burgeres", "fig_arbeider"]) => { const p = person([0x5a5048, 0x44505a, 0x6a5a48, 0x3f4a40][i % 4], i, F[i % F.length]); p.position.set(x, 0, z); p.rotation.y = ry; if (p.userData.A) p.userData.A.play("idle", 0, 1, R()); g.add(p); K.figs.push(p); return p; };
   // voorbijgangers tussen een paar punten; vrij van de blokken
   K.walkers = (WP, n) => {
