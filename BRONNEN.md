@@ -483,3 +483,12 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Aufbaunadel des Nationalen Aufbauwerks, ook met Siebenjahrplan-embleem: Deutsches Historisches Museum (deutsche-digitale-bibliothek.de).
 - Ansichtkaarten: Karl-Marx-Allee sinds 13-11-1961; Friedrichstadtpalast 27-4-1984; Thälmann-monument april 1986, 14 m; gasometers opgeblazen 28-7-1984; Nikolaiviertel 1987; Husemannstraße uit de jaren 1880 (dewiki/enwiki, berlin.de).
 - **Niet bevestigd / spelvrijheid**: de programma's *Plan erfüllt!*, *Unser ABV*, *Unsere Straße*, *Kochen mit dem, was da ist* en *Die Ostexperten* zijn verzonnen (staat in beeld en in het handboek), quizcijfers ook; Frau Noack en haar kioskje; losse bron per mop voor Titanic, *Unsere DDR* en de Chinese muur; ijsbeer zonder hek op een kaart van het Tierpark; steden op de Weltzeituhr; niveaus van *Für gutes Wissen*; speld van de gouden huisnummer en van het planetarium; 20 pfennig per kaart; prijzen in 1992.
+
+## Spoor C · L1 (elke run een ander leven, 21 dec)
+- Reichsbahnstaking (UGO), 21 mei–eind juni 1949; ruim duizend medewerkers in het Westen daarna ontslagen; „UGO-Putsch“ was het woord van SED en FDGB: bpb.de Deutschlandarchiv 548168, library.fes.de (chronik band 3, e235g381), signalarchiv.de/pdf/10001789.pdf.
+- HA IX/11, archief van de nazi-tijd bij het MfS, sinds 1968: bundesarchiv.de, *NS-Archiv des Ministeriums für Staatssicherheit*.
+- Verbod op westcontacten als kern van de aannameregels: bundesarchiv.de, MfS-Lexikon, *Hauptamtlicher Mitarbeiter*.
+- Zwijgminuten voor Hongarije op meer scholen, herfst 1956 (Storkow is het bekende geval): bundesarchiv.de, *Das schweigende Klassenzimmer*; stasi-mediathek.de, BArch, MfS, AP, Nr. 8801/57.
+- Ossietzky-school Pankow, sept. 1988, affiche en handtekeningen tegen militaire parades: bundesarchiv.de, *Rausgeschmissen*.
+- Intershops „kein ständiger Begleiter des Sozialismus“ (Honecker, sept. 1977): bpb.de Deutschlandarchiv 266361.
+- **Spelvrijheid / niet bevestigd**: de vragenlijst met vraag 19 en haar nummering, alle personen, een potloodnotitie uit 1961, een dagbezoeker in het Hausbuch, de bloemist in Pankow, „Jahresendfigur, geflügelt“ (herkomst omstreden; het spel maakt daar juist een grap van), dat Kader een officier met een oom in het Westen aannam (het zou meestal een afwijzing zijn).

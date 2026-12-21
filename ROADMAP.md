@@ -196,11 +196,11 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 ## Fase L: lange adem (roguelite, wens Sam, 7 dec)
 Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over runs heen, en gevolgen die terugkomen. **Harde regel: de geschiedenis is vast** (Muur, Biermann, 7 oktober, 9 november). Alleen jouw leven en de mensen om je heen zijn per run anders. Geen „dood en opnieuw“: een run eindigt met een einde (overplaatsing, arrestatie, overlopen, 1989) en dat einde telt mee.
 
-### L1 · Elke run een ander leven
-- [ ] Willekeurige start: achtergrond (arbeiderskind, partijfamilie, oom in het Westen …), familie, eerste chef, een eigen geheim (tante in Hamburg, een vroeg gedicht). Opent andere deuren en wantrouwen.
-- [ ] Willekeurige cast als kern: mol, wie over jou schrijft, wie in de tunnel sterft, welke buren IM zijn (deels al zo).
-- [ ] Stapel gebeurtenissen en zijmissies per maand: je trekt er een paar, geen twee jaren gelijk.
-- [ ] Geen terugdraaien binnen een run (maandrapport en arrestaties blijven staan).
+### L1 · Elke run een ander leven (LIVE 21 dec, `L1-OPZET.md`)
+- [x] Willekeurige start: achtergrond (arbeiderskind, partijfamilie, oom in het Westen …), familie, eerste chef, een eigen geheim (tante in Hamburg, een vroeg gedicht). Opent andere deuren en wantrouwen.
+- [x] Willekeurige cast als kern: mol, wie over jou schrijft, wie in de tunnel sterft, welke buren IM zijn (deels al zo).
+- [x] Stapel gebeurtenissen en zijmissies per maand: je trekt er een paar, geen twee jaren gelijk.
+- [x] Geen terugdraaien binnen een run (maandrapport en arrestaties blijven staan).
 
 ### L2 · Het archief als meta-spel
 - [ ] Na elke run de leeszaal (1992, Q4): wat je ontdekt, gaat op een bord met waarheden over alle runs heen (*Outer Wilds*, *Obra Dinn*). Pas na 5–10 runs het hele plaatje.

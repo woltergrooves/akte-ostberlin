@@ -1724,3 +1724,16 @@ body[data-mode=district]:not(.walking) #viewBtn { top: calc(var(--hudH,130px) + 
 .dw-j p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.42; }
 .dw-m { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; font-size: 13px; }
 .dw-m i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; box-shadow: inset 0 0 0 1px #0004; }
+
+/* ---------- L1 · de vragenlijst (leven.js) ---------- */
+.lvform{border:1px solid var(--ink2);margin:8px 0 10px}
+.lvq{padding:6px 10px 7px;border-bottom:1px solid rgba(0,0,0,.18)}
+.lvq:last-child{border-bottom:0}
+.lvq small{display:block;font:500 10px/14px var(--head);letter-spacing:1px;text-transform:uppercase;color:var(--ink2)}
+.lvq p{margin:2px 0 0;font:400 16px/19px var(--mono)}
+.lvblank{display:block;height:19px;border-bottom:1px dotted var(--ink)}
+.lvpen{display:block;margin-top:4px;font-size:13px;line-height:17px;color:var(--ink2)}
+#kader .ktabs{overflow-x:auto;scrollbar-width:none}
+#kader .ktabs::-webkit-scrollbar{display:none}
+#kader .ktabs button{flex:1 0 auto;padding-left:7px;padding-right:7px}
+#modalCard .lvform~.note{margin-top:12px}

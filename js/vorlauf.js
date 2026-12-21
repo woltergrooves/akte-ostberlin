@@ -5,6 +5,7 @@
 // S.net.vl = [{ pid, st, ak: { xii, abv, kader, obs }, warm, spook, legend, next: { d, part } | null, miss, since, lev, code }]
 //   st: "auf" | "kontakt" | "werb" | "signed" | "refused" | "closed" | "lapsed"
 // Zonder klok (TIME=0) blijft de oude knop *Recruit as IM* (ACT.recruit).
+import { nbCard, nbOf } from "./leven.js";
 import { NEEDS, TRAITS, makeRng } from "./data.js";
 import { QUESTS } from "./quest.js";
 import { CODES, P, R, S, mpNote, addLog, clamp, esc, gainXP, imCap, imCount, inbox, makeIM, ownNote, pc, pron, rand, save, sk, trLabel, turn } from "./state.js";
@@ -129,6 +130,7 @@ function akResult(v, p, k) {
   const reveal = list => { const t = list[0]; if (t) { p.known[t] = { s: "zeker" }; addLog(p, "Vorlauf: " + trLabel(t)); } return t; };
   if (k === "xii") {
     if (p.secretIM || p.role === "mole" || p.haxx) { stop = true; txt = `The index card comes back from Abteilung XII the same afternoon, with a red tab: ‘Registered with another service unit. Clear it with them first.’ You ring them, and nobody rings back. Someone else got there before you.`; }
+    else if (nbOf(p)) { stop = true; txt = nbCard(p); }   // L1: een buur die al voor een ander bericht
     else { v.fit = (v.fit || 0) + 1; txt = `The card comes back two days later. Not registered with any service unit. No objection. The card is thin, and clean.`; }
   }
   if (k === "abv") {

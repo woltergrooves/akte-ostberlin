@@ -1,4 +1,5 @@
 // ===================== UI: balk, sheet/modal/toast, personen en gebouwen =====================
+import { lifeIntro } from "./leven.js";
 import { memHTML, avoids, warmTo } from "./geheugen.js";
 import { assembleFile, srcTag } from "./onderzoek.js";
 import { needText } from "./netcast.js";
@@ -302,7 +303,7 @@ function showTitle() {
   const start = (mods, o = {}) => {
     clearSave();
     if (S) { try { sessionStorage.setItem(FRESH, JSON.stringify({ mods, ch: startCh, ...o })); } catch (e) { } location.reload(); return; }
-    $("#title").classList.remove("open"); document.body.classList.remove("title-open"); newGame(mods, startCh, o); save(); setMode(S.civ ? "district" : "office"); showIntro();
+    $("#title").classList.remove("open"); document.body.classList.remove("title-open"); newGame(mods, startCh, o); save(); setMode(S.civ ? "district" : "office"); lifeIntro(showIntro);
   };
   const startCh = 1;   // je begint altijd bij Akte I (wens Sam 6 dec); de oude hoofdstukkeuze is weg
   // Q9: eerst hoe zwaar, dan met of zonder de hoofdlijn; de voorwaarden uit het archief blijven eronder staan
@@ -332,7 +333,7 @@ function showTitle() {
   $("#dly").onclick = () => { unlockAudio(); openDaily({ modal, closeModal, toast, sfx, esc, twLabel: t => TRAITS[t].l }, () => { if (dailyResult(todayKey()) && dailyResult(todayKey()).ok) medal("daily"); showTitle(); }); };
   $("#arc").onclick = archiveView;
   $("#hbk").onclick = () => handbook("regels");
-  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); setS(sv); $("#title").classList.remove("open"); document.body.classList.remove("title-open"); if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode(S.civ ? "district" : "office"); refresh(); if (!resumeTurn()) toast(S.civ ? `<b>${esc(turn().label)}</b>` : `<b>${esc(turn().label)}</b> · ${S.mk} manpower`); };
+  const c = $("#cont"); if (c) c.onclick = () => { unlockAudio(); setS(sv); $("#title").classList.remove("open"); document.body.classList.remove("title-open"); if (!S.service) { S.service = []; svc("start", "Assigned to the Kreisdienststelle Prenzlauer Berg."); } setMode(S.civ ? "district" : "office"); refresh(); lifeIntro(() => { if (!resumeTurn()) toast(S.civ ? `<b>${esc(turn().label)}</b>` : `<b>${esc(turn().label)}</b> · ${S.mk} manpower`); }); };
 }
 
 

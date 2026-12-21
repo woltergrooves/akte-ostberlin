@@ -7,6 +7,7 @@
 //  · dienstreis West: een pocket in de jaszak (westreise.js → westBook)
 // Gevolgen lopen via Verdenking (S.dossier): bij 45 en 75 een waarschuwing (Dörre, Kessler), bij 100 eindigt het spel (rules.checkOver).
 // Een vluchtpoging eindigt het spel altijd: gelukt of niet.
+import { nbOf } from "./leven.js";
 import { S, R, rand, esc, save, turn, inbox, addLog, free, trLabel } from "./state.js";
 import { TRAITS, fakeable } from "./data.js";
 import { applyE, chips } from "./rules.js";
@@ -180,7 +181,7 @@ export function bindOffRecord(el, p, redraw) {
   el.querySelectorAll("[data-fr]").forEach(b => b.onclick = () => {
     const f = frei(), k = b.dataset.fr, did = f.prot[p.id] = f.prot[p.id] || {}, h = heavy(p);
     if (k === "word") {
-      did.word = 1; const snitch = p.role === "mole" || p.haxx || p.status === "im";
+      did.word = 1; const snitch = p.role === "mole" || p.haxx || p.status === "im" || !!nbOf(p);   // L1: ook wie voor een ander bericht
       remember(p, "favour"); p.wary = true; addLog(p, "A word on the stairs (not on file)");
       if (snitch) return done("A word on the stairs", esc(`${p.name} listens without moving a muscle and thanks you very correctly. Two days later the conversation is on somebody's desk, in better sentences than you used.`), { c: 3, d: 12 });
       const seen = R() < 0.12;

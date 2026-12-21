@@ -29,6 +29,7 @@ import { shortLines, shortMonth } from "./short.js";
 import { tapeMonth } from "./opstape.js";
 import { appMonth, appLines } from "./apparat.js";
 import { w4Lines } from "./posten.js";
+import { levenLines, logLife, pickSeed, startLife } from "./leven.js";
 import { lvOf, settle, yearsConscience } from "./balance.js";
 
 // ===================== SPELVERLOOP =====================
@@ -74,6 +75,7 @@ function enterChapter(n, quiet) {
   if (!quiet && n !== 4) lines.unshift(["You", n === 2 ? `${RANKS[S.rank].id}, ${y - YOU_BORN}. Married Katrin in February 1962. Jens was born in November 1975.` : `${RANKS[S.rank].id}, ${y - YOU_BORN}. Jens is seven. ${S.flags.thomasPlan ? "Thomas tests turbines in the test bay at Bergmann-Borsig, since 1977." : S.flags.thomasRecuse ? "Thomas lost his drawing board in 1977. Someone else wrote the plan." : "Thomas still draws turbines at Bergmann-Borsig."}${S.flags.thomasRep61 ? " He never asks about 1961." : ""}`]);
   if (!quiet) lines.push(...shortLines(n));   // W2b: wachtlijsten, telefoon, de wens van thuis
   if (!quiet) lines.push(...appLines(n));   // spoor A · Apparaat: wat er van je collega's werd
+  if (!quiet) lines.splice(2, 0, ...levenLines(n));   // spoor C · L1
   if (!quiet) lines.push(...w4Lines(n));   // spoor C · W4
   if (!quiet) lines.push(...memLines(n));   // spoor A · Wijk: wie nog oversteekt
   if (!quiet && n === 3) lines.push(...x5Lines2(S), ...fxLines(n));   // spoor B · X5 Akte II: Pohl, Kessler, R. F.
@@ -92,7 +94,7 @@ function enterChapter(n, quiet) {
   assignLife(S.people, S.links, S.seed, n);
   S.life = { st: Object.fromEntries(S.people.map(p => [p.id, p.status])), pg: {}, plea: {}, fired: {}, taken: (S.life && S.life.taken) || {}, pend: [], buzz: [] };
   setWalkTurn(-1);
-  return lines.slice(0, 8);
+  return lines.slice(0, S.leven ? 9 : 8);
 }
 // R4: de jaren tussen de hoofdstukken kiest de speler zelf
 const YEARS_BETWEEN = {
@@ -125,7 +127,7 @@ function interlude(n, done) {
 }
 
 function newGame(mods = [], ch = 1, o = {}) {
-  const seed = Math.floor(R() * 1e9);
+  const seed = pickSeed(R, !!o.free);   // L1: een ander leven dan de vorige keer (leven.js)
   setS({
     mods, lv: o.lv || "service", ...(o.free ? { free: true } : {}), links: [], inv: { dm: 1, kaffee: 1, buck: 0, kas: 1, minox: 0, set: 0 }, xp: 0, spent: 0, sk: { obs: 0, verh: 0, ueb: 0, tech: 0, geh: 0 }, rep: { buurt: 50, kerk: 40 }, errands: [], promo: 0, warned: [], ownLog: [], homeBugs: null, talked: {}, used: {}, shredded: [],
     seed, t: 0, gunst: 50, geweten: 70, onrust: 18, dossier: 5, gezin: 60, fuchs: 0, rank: 0, mk: 0, mkNext: 0, res: 0, resTotal: 0,
@@ -135,9 +137,9 @@ function newGame(mods = [], ch = 1, o = {}) {
   S.links = makeLinks(S.people, seed);
   S.kids = []; S.t = chapterStart(ch); S.ch = ch;
   if (mods.includes("hase")) { S.rank = 1; S.xp = RANKS[1].xp; S.spent = Math.floor(S.xp / XP_PER_POINT); }
-  enterChapter(ch, true);
+  enterChapter(ch, true); startLife();
   S.service = []; svc("start", ch === 1 ? `Assigned to the MfS district office, Prenzlauer Berg, as ${RANKS[S.rank].id}.` : `Assigned to the Kreisdienststelle Prenzlauer Berg as ${RANKS[S.rank].id}.`);
-  S.quests = {}; S.tunnel = {}; S.own = { keeper: S.free ? null : chooseKeeper(S), clues: [], guess: null }; S.track = null;
+  S.quests = {}; S.tunnel = {}; S.own = { keeper: S.free ? null : chooseKeeper(S), clues: [], guess: null }; S.track = null; logLife();
   startTurn();
 }
 

@@ -3,6 +3,7 @@
 // state.js (spelstaat S, helpers, opslaan) · turn.js (maandverloop, briefing) · rules.js (gebeurtenissen, acties, maand afsluiten)
 // ending.js (einde) · qengine.js (quest-motor) · dienstbuch.js (Dienstbuch + gids) · ui.js (balk, sheet/modal, personen, gebouwen)
 // kartei.js (kartotheek, inbox, Kaderakte) · wijk.js (wijk, verhoor) · interior.js (binnenruimtes, Treff, kantoor) · map.js (vrije tijd, stadsplan, minikaart)
+import { lifeIntro } from "./leven.js";
 import { castCard, onDoor } from "./residents.js";
 import { startPlaytime } from "./playtime.js";
 import { streetCard } from "./streetlife.js";
@@ -86,7 +87,7 @@ async function boot() {
   startDirector();   // Q6c: muziek en omgeving
   startPlaytime();   // 6c: onzichtbare speeltijdteller
   let fresh = null; try { fresh = sessionStorage.getItem(FRESH); sessionStorage.removeItem(FRESH); } catch (e) { }
-  if (fresh !== null) { let mods = [], ch = 1, o = {}; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; o = { lv: f.lv, free: !!f.free }; } } catch (e) { } clearSave(); newGame(mods, ch, o); save(); setMode(S.civ ? "district" : "office"); showIntro(); }
+  if (fresh !== null) { let mods = [], ch = 1, o = {}; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; o = { lv: f.lv, free: !!f.free }; } } catch (e) { } clearSave(); newGame(mods, ch, o); save(); setMode(S.civ ? "district" : "office"); lifeIntro(showIntro); }
   else showTitle();
 }
 boot();

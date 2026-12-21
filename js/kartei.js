@@ -9,6 +9,7 @@ import { setSimpleMissions, simpleMissions } from "./ops.js";
 import { LITE, liteSource, gfxMode, cycleGfx } from "./perf.js";
 import { ERRANDS, REP, SKILLS, SK_MAX, XP, XP_PER_POINT, repWord } from "./rpg.js";
 import { LEVELS } from "./balance.js";
+import { levenKaderHTML } from "./leven.js";
 import { showIntro, susCount, updateCoach } from "./dienstbuch.js";
 import { handbook } from "./interior.js";
 import { bindShort, shortHTML } from "./short.js";
@@ -195,7 +196,7 @@ function showHelp() {
     ["Bugs and taps", "<b>Bugs</b> (2 MP): you sign, Abteilung 26 installs them, and transcripts from that building come every month. A <b>phone tap</b> (1 MP) does the same for one person. Equipment is limited by rank."],
     ["Case", "Leaflets or slogans in the district. Compare typewriter, paper and address in <b>Akten › Case</b>, then <b>File it</b> on the suspect's card. Kessler reads the file. What becomes of the person comes back to you."],
     ["Pinboard", "Threads between residents. Pull a thread (1 MP) to confirm what ties them. An arrested person names everyone on their threads. A complete file is stamped VOLLSTÄNDIG."],
-    ["Kaderakte", "Tap your rank at the top. Experience brings promotion and skill points; skills raise the chances shown in %. Your assessments and old reports are kept there too."],
+    ["Kaderakte", "Tap your rank at the top. Experience brings promotion and skill points; skills raise the chances shown in %. Your assessments, your old reports and the questionnaire from 1961 are kept there too."],
     ["Off the record", "Not everything you can do is in the Dienstbuch. Nobody will ask you to do it, and nobody will thank you for it. What it costs shows under <b>Suspicion</b>. You are warned twice before that meter reaches 100."],
     ["Meters", "<b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested. <b>Conscience</b> decides how it ends. The nearer a meter gets to either end, the less each step moves it. Every month favour cools a little, the district forgets a little, and suspicion fades a little if you give it nothing new. The <b>annual target</b> is what Kessler wants to see by the assessment. Beat it by a wide margin and next year's is higher."],
   ];
@@ -216,7 +217,7 @@ function renderKader() {
   const svcList = (S.service || []).slice().reverse();
   const tile = (n, l) => `<div class="ktile"><b>${n}</b><small>${l}</small></div>`;
   const civ = !!S.civ;   // controleronde: in 1992 is de Kaderakte een gesloten map (lezen, niets meer bijschrijven)
-  const tabs = [["overview", "Overview"], ["skills", `Skills${pts && !civ ? ` <em>${pts}</em>` : ""}`], ["record", "Service record"], ["kit", "Favours & kit"], ["app", "Assessments"], ["reps", "Reports"]];
+  const tabs = [["overview", "Overview"], ["skills", `Skills${pts && !civ ? ` <em>${pts}</em>` : ""}`], ["record", "Service record"], ["kit", "Favours & kit"], ["app", "Assessments"], ["reps", "Reports"], ...(S.leven ? [["life", "Questionnaire"]] : [])];
   let body = "";
   if (kaderTab === "overview") body = `
     <div class="ktiles">${tile(imCount(), "IMs active")}${tile(st.arrests, "Arrests")}${tile(st.zersetzung, "Zersetzung")}${tile(st.solved, "Cases solved")}${tile(st.complete || 0, "Files complete")}${tile(S.resTotal, "Results")}</div>
@@ -230,6 +231,7 @@ function renderKader() {
   else if (kaderTab === "record") body = `
     <ol class="ksvc">${svcList.slice(0, 10).map(x => `<li class="k-${x.k}"><span class="kd">${esc((TURNS[x.t] || TURNS[0]).label)}</span><span class="kk">${esc(SVC_L[x.k] || x.k)}</span><span class="kt">${esc(x.txt)}</span></li>`).join("") || "<li><span class='kt'>Nothing yet.</span></li>"}</ol>`;
   else if (kaderTab === "app") body = appKaderHTML();   // spoor A · Apparaat
+  else if (kaderTab === "life") body = levenKaderHTML();   // spoor C · L1
   else if (kaderTab === "reps") body = repsKaderHTML();   // spoor A · Wijk (A1)
   else body = `
     <h3>Favours you promised <small>${S.errands.length}/3</small></h3>
@@ -245,6 +247,7 @@ function renderKader() {
     <div class="kbody">${body}</div></div>
     <div class="kfoot"><button id="kClose">${civ ? "Close the file" : "Back to duty"}</button></div>`;
   const K = $("#kader");
+  { const on = K.querySelector(".ktabs .on"), w = on && on.parentElement; if (w) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }   // zeven tabs: de open tab blijft in beeld
   K.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { kaderTab = b.dataset.tab; sfx.paper(); renderKader(); });
   K.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => { const k = b.dataset.sk; if (S.civ || points() <= 0 || sk(k) >= SK_MAX) return; S.sk[k]++; S.spent++; sfx.stamp(); save(); refresh(); renderKader(); toast(`<b>${esc(SKILLS[k].t)}</b> ${sk(k)}/${SK_MAX}`); });
   K.querySelectorAll("[data-pid]").forEach(b => b.onclick = () => { closeKader(); sheet(e => personView(e, P(b.dataset.pid))); });

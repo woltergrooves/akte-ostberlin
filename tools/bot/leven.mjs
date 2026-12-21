@@ -1,0 +1,60 @@
+// L1 · elke run een ander leven: delen, niet herhalen, vragenlijst, kaartjes, zijmissies, buren, niets terugdraaien.
+// node tools/bot/leven.mjs   (vereist sync.sh + http-server; env PORT, AKT, OUT voor schermafdrukken)
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
+const PORT = process.env.PORT || 8765, AKT = process.env.AKT || "/tmp/akt", URL = `http://localhost:${PORT}/index.html`, OUT = process.env.OUT || "/tmp/l1";
+(await import("fs")).mkdirSync(OUT, { recursive: true });
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ path: `${AKT}/package/${m[1]}` }); });
+const pg = await ctx.newPage(); const errs = [];
+pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push("CONSOLE " + m.text()); });
+const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
+const boot = async o => { await pg.evaluate(o => sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1, ...o })), o || {}); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S && !document.querySelector("#loader"), null, { timeout: 90000 }); };
+await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await boot();
+// 1 · de vragenlijst opent, past op het scherm, en onthoudt de keuze
+await pg.waitForSelector("[data-lv19]"); await pg.waitForTimeout(500); await pg.screenshot({ path: OUT + "/l1-form.png" });
+ok(await pg.evaluate(() => { const m = document.querySelector("#modalCard"); m.scrollTop = 9999; const r = m.querySelector('[data-lv19="0"]').getBoundingClientRect(); return r.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth && !/undefined|null/.test(m.innerText); }), "vragenlijst bereikbaar op 390×844");
+const g0 = await pg.evaluate(() => __akg.S.gunst); await pg.click('[data-lv19="1"]'); await pg.waitForTimeout(300);
+const a = await pg.evaluate(() => ({ st: __akg.S.leven.st, g: __akg.S.gunst, h: document.querySelector("#modalCard h1").innerText, saved: JSON.parse(localStorage.getItem("akte-save-v9")).leven.st }));
+ok(a.st === "told" && a.g === g0 - 4 && a.saved === "told" && /Akte/i.test(a.h), "opgeschreven: Gunst −4, bewaard, daarna de gewone inleiding");
+await pg.evaluate(async () => { __akg.closeModal(); (await import("./js/kartei.js")).openKader("life"); }); await pg.waitForTimeout(400); await pg.screenshot({ path: OUT + "/l1-kader.png" });
+ok(await pg.evaluate(() => /Question 19 answered/.test(document.querySelector("#kader").innerText) && document.querySelector("#kader .lvform").getBoundingClientRect().right <= innerWidth), "Kaderakte › Questionnaire"); await pg.evaluate(async () => (await import("./js/kartei.js")).closeKader());
+// 2 · honderd levens achter elkaar: nooit twee keer hetzelfde achter elkaar, en de regels van de stapel kloppen
+const D = await pg.evaluate(async () => { const L = await import("./js/leven.js"), da = await import("./js/data.js"), qu = await import("./js/quest.js"), st = await import("./js/state.js"), bad = []; let prev = null; const cnt = {}, keep = {}; localStorage.removeItem("akte-lives-v1");
+  for (let i = 0; i < 100; i++) { __akg.newGame(); __akg.closeModal(); const S = __akg.S, l = S.leven, k = S.own.keeper; const cur = { ...l, k, side: S.seed % 2, out: Object.keys(l.side).filter(x => l.side[x] === null) };
+    for (const x of [l.org, l.sec, l.tr]) cnt[x] = (cnt[x] || 0) + 1; keep[k] = (keep[k] || 0) + 1;
+    if (prev) { for (const x of ["org", "sec", "tr", "k", "side"]) if (prev[x] === cur[x]) bad.push(i + " zelfde " + x); cur.out.forEach(q => { if (prev.out.includes(q)) bad.push(i + " twee keer in de la: " + q); }); }
+    if (l.sec === "aunt" && l.org === "west" || l.sec === "badge" && l.org === "party") bad.push("tegenspraak " + l.org + l.sec); if (cur.out.includes("w76") && cur.out.includes("w87")) bad.push("geen reis"); if (cur.out.includes("hn1") !== cur.out.includes("hn2")) bad.push("half");
+    const pl = Object.entries(l.plan), I = pl.filter(([t]) => t < "1963").length, II = pl.filter(([t]) => t > "1976" && t < "1978").length; if (I < 3 || II < 4) bad.push(`stapel ${I}/${II} ${JSON.stringify(l.plan)}`);
+    for (const n of [1, 2, 3]) if (!pl.some(([, id]) => id === `sec:${l.sec}:${n}`) || !pl.some(([, id]) => id === `org:${l.org}:${n}`)) bad.push("mist kaart " + n + l.sec);
+    pl.forEach(([t, id]) => { if (!L.levenCard(id)) bad.push("geen kaart " + id); if (da.turnIndex(t) < 0) bad.push("geen maand " + t); });
+    const nb = Object.keys(l.nb).map(x => S.people.find(p => p.id === x) || S.kids.find(p => p.id === x)); if (!nb.length || nb.length > 3 || nb.some(p => !p || p.role || p.haxx)) bad.push("buren");
+    prev = cur; } return { bad: bad.slice(0, 8), nbad: bad.length, cnt, keep, n: L.lives().length, all: L.levenCards().length }; });
+ok(!D.nbad, `100 levens achter elkaar ${D.bad.join(" | ")}`); ok(Object.keys(D.cnt).length === 13 && Object.keys(D.keep).length === 4, "alles komt voor " + JSON.stringify(D.cnt) + JSON.stringify(D.keep)); ok(D.n === 6 && D.all === 45, `lijstje van ${D.n} levens, ${D.all} kaartjes`);
+// 3 · elk kaartje, elke keuze: opent, past, geen gaten in de tekst, gevolgen en regel in de vragenlijst
+const C = await pg.evaluate(async () => { const L = await import("./js/leven.js"), ru = await import("./js/rules.js"), da = await import("./js/data.js"), bad = []; let n = 0; const wait = ms => new Promise(r => setTimeout(r, ms));
+  for (const id of L.levenCards()) { const ch = /^(tr:|deck:g(Medal|Lamps|Angel|Lift|Inter))/.test(id) || /:2$/.test(id) ? 2 : /:3$/.test(id) ? 3 : 1;
+    for (let k = 0; k < 3; k++) { __akg.newGame(); const S = __akg.S; if (ch > 1) { S.t = da.turnIndex(ch === 2 ? "1976-nov" : "1987-okt"); __akg.enterChapter(ch); S.t = da.turnIndex(ch === 2 ? "1976-nov" : "1987-okt"); S.leven.st = "hidden"; } S.queue.length = 0; __akg.closeModal(); const q = { src: "cond", id }; S.queue.push(q);
+      const e = ru.ev(q), v = ru.evView(e, q); if (v.choices.length !== 3 || /undefined|\{|NaN/.test(v.text) || v.text !== v.short) bad.push(id + " kaart"); const c = v.choices[k], log = S.leven.log.length;
+      ru.chooseEvent(q, c); const t = document.querySelector("#modalCard").innerText; if (!c.r || /undefined|\{|NaN/.test(t) || S.queue.includes(q)) bad.push(id + " keuze " + k + " " + t.slice(0, 60)); if (/Subsequently declared|Declared after/.test(c.l || "") && S.leven.st !== "told") bad.push(id + " st"); if (c.l && S.leven.log.length !== log + 1) bad.push(id + " log"); if (S.over) bad.push(id + " einde"); __akg.closeModal(); n++; } } return { bad, n }; });
+ok(!C.bad.length, `${C.n} keuzes ${C.bad.slice(0, 6).join(" | ")}`);
+// 4 · trekken per maand: het juiste kaartje, een opgeschreven geheim valt weg, wat in de la ligt begint niet
+const M = await pg.evaluate(async () => { const da = await import("./js/data.js"), L = await import("./js/leven.js"), qu = await import("./js/quest.js"), bad = [], o = {}; 
+  for (const told of [false, true]) { __akg.newGame(); const S = __akg.S; if (told) S.leven.st = "told"; const got = []; 
+    for (let t = 0; t <= da.turnIndex("1989-sep"); t++) { if (S.ch !== da.TURNS[t].ch) { S.t = t; __akg.enterChapter(da.TURNS[t].ch); } S.t = t; S.queue.length = 0; S.case = null; S.gunst = 60; S.dossier = 5; __akg.startTurn(); __akg.closeModal(); S.queue.filter(q => q.src === "cond" && L.levenCard(q.id)).forEach(q => got.push(q.id)); }
+    const out = Object.keys(S.leven.side).filter(k => S.leven.side[k] === null); out.forEach(k => { if (S.quests[k]) bad.push("toch begonnen: " + k); }); for (const k in S.leven.side) if (S.leven.side[k] && !S.quests[k]) bad.push("niet begonnen: " + k); L.pileOf(3).filter(k => !["hn2", "hv2"].includes(k) && !k.startsWith("m_")).forEach(k => { if (!S.quests[k]) bad.push("mist " + k); });
+    o[told] = got; if (told ? got.filter(x => x.startsWith("sec:")).join() !== `sec:${S.leven.sec}:1t` : got.filter(x => x.startsWith("sec:")).length !== 3) bad.push("geheim " + got.join()); if (new Set(got).size !== got.length) bad.push("dubbel"); const ev = L.lives().pop().ev; if (!got.every(x => ev.includes(x) || x.endsWith("t") && ev.includes(x))) bad.push("niet onthouden"); } return { bad, o }; });
+ok(!M.bad.length, `alle maanden 1961–1989 ${M.bad.join(" | ")}`); console.log("       " + M.o.false.join(" "));
+// 5 · herkomst, opleider en buren doen echt iets
+const E = await pg.evaluate(async () => { const st = await import("./js/state.js"), ru = await import("./js/rules.js"), L = await import("./js/leven.js"), da = await import("./js/levendata.js"); __akg.newGame(); __akg.closeModal(); const S = __akg.S, T = da.TRAINER[S.leven.tr].sk; const sk = S.sk[T]; const p = S.people.find(q => q.status === "vrij" && !q.family && !q.secretIM); let max = 0; for (const o of Object.keys(da.ORIGIN)) { S.leven.org = o; max = Math.max(max, ...S.people.map(q => Math.abs(L.originTalk(q)))); }
+  const n = S.people.find(q => S.leven.nb[q.id]) || S.people[5]; S.leven.nb[n.id] = "k1"; const c = L.nbCard(n); n.known.samizdat = { s: "zeker" }; n.known.vlucht = { s: "zeker" }; n.known.ausreise = { s: "zeker" }; S.mk = 9; const g = S.gunst; ru.ACT.arrest(n); const inb = S.inbox.some(i => i.title === "The wrong one"); __akg.closeModal(); return { sk, max, c: /Kriminalpolizei/.test(c), inb, st: n.status, end: L.levenEnd(), pts: st.points() }; });
+ok(E.sk === 1 && E.pts === 0, "opleider: één vaardigheid, geen punt kwijt"); ok(E.max >= 8, "herkomst telt in een gesprek (" + E.max + ")"); ok(E.c && E.inb && E.st === "gevangen", "buur van een ander: Abteilung XII en de arrestatie"); ok(E.end.length >= 2 && !/undefined/.test(JSON.stringify(E.end)), "eindscherm: vraag 19 en herkomst");
+// 6 · niets terugdraaien: manpower, rapport en beoordeling staan na herladen vast
+const N = await pg.evaluate(async () => { const ru = await import("./js/rules.js"), da = await import("./js/data.js"); __akg.newGame(); __akg.closeModal(); const S = __akg.S; S.mk = 2; ru.spend(1); const a = JSON.parse(localStorage.getItem("akte-save-v9")).mk; S.t = da.turnIndex("1961-okt"); S.res = 9; S.gunst = 50; ru.review(() => { }); const g1 = S.gunst, sv = JSON.parse(localStorage.getItem("akte-save-v9")); __akg.closeModal(); S.queue.length = 0; S.repT = S.t; Object.values(S.quests).forEach(q => { q.done = true; }); ru.endTurn(); return { a, rev: sv.revT === S.t, same: S.gunst === g1, h: document.querySelector("#modalCard").innerText.slice(0, 40) }; });
+ok(N.a === 1, "ingezette manpower meteen bewaard"); ok(N.rev && N.same && /TONIGHT/i.test(N.h), "beoordeling telt één keer " + JSON.stringify(N));
+// 7 · oude save zonder leven: alles werkt
+const O = await pg.evaluate(async () => { const da = await import("./js/data.js"), L = await import("./js/leven.js"); __akg.newGame(); __akg.closeModal(); const S = __akg.S; delete S.leven; S.queue.length = 0; S.t = 1; __akg.startTurn(); __akg.closeModal(); (await import("./js/kartei.js")).openKader("overview"); const tab = !!document.querySelector('[data-tab="life"]'); (await import("./js/kartei.js")).closeKader(); let did = 0; L.lifeIntro(() => { did = 1; }); return { tab, did, end: L.levenEnd().length, side: L.pileOf(1).length }; });
+ok(!O.tab && O.did && !O.end && O.side >= 4, "oude save zonder S.leven " + JSON.stringify(O));
+// schermafdruk van een kaartje
+await pg.evaluate(() => { __akg.newGame(); __akg.closeModal(); const q = { src: "cond", id: "sec:june:1" }; __akg.S.queue.length = 0; __akg.S.queue.push(q); __akg.setMode("office"); __akg.openEvent(q); }); await pg.waitForTimeout(1500); await pg.screenshot({ path: OUT + "/l1-card.png" });
+errs.forEach(e => console.log(e)); console.log(errs.length ? "LEVEN: FOUTEN" : "LEVEN OK"); await b.close(); process.exit(errs.length ? 1 : 0);

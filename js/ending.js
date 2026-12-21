@@ -1,4 +1,5 @@
 // ===================== EINDE =====================
+import { levenEnd } from "./leven.js";
 import { REAL_MOLE, mole, revealLine } from "./mole.js";
 import { ARCHIVE } from "./meta.js";
 import { record, tally } from "./archive.js";
@@ -123,6 +124,7 @@ function finish(cause) {
   if (S.tunnel && S.tunnel.dead) lines.unshift([S.tunnel.dead, `Died at number 9, September 1962. Your report of that night is in a grey folder: ${{ true: "the truth", edited: "the useful version", false: "what Berlin wanted" }[S.tunnel.report62] || "never written"}.`]);
   if (S.ch >= 3) lines.splice(Math.min(lines.length, 2), 0, ...akte3Lines(S));
   if (epi) lines.unshift(...epiLines(S));
+  lines.push(...levenEnd());   // L1
   lines.push(...w4Fates());   // W4
   freiLines().forEach(x => lines.push(["Off the record", x]));
   drawerLines().forEach(x => lines.push(["The drawer", x]));

@@ -174,7 +174,9 @@
   - Niet gedaan: test op een echte iPhone; kantoor (spullen die per tijdvak wisselen, `officeEra`/`phoneEra`) niet samengevoegd.
 - **W4 · tweede loopbaan LIVE** (21 dec, akkoord Sam): `js/posten.js` + `js/talksW4.js`, opzet `W4-OPZET.md`. Kessler leent je uit (juli 1976, weer vanaf juni 1984): maandelijkse dienst bij Abteilung M (enveloppen sorteren) of de Passkontrolle Bornholmer Straße (foto, datum, geld, zoeklijst), met twee verhaallijnen (Frau Pagel, Herr Rademacher), 9 november aan de slagboom, Major Vollmer bij Gunst 0 (zelf bron worden), drie gesprekken in 1992 en zes nieuwe eindes. Test `w4.mjs` (in `all.sh`).
   - Niet gedaan: het loket in de 3D-straat, aanbod in Akte I, test op een echte iPhone.
-- **Volgende fase spoor C: L · lange adem** (`PLAN.md` fase 10), of eerst nazorg op wat Sam op zijn iPhone tegenkomt.
+- **L1 · elke run een ander leven LIVE** (21 dec): `js/leven.js` + `js/levendata.js`, opzet `L1-OPZET.md`. Per nieuw spel een andere herkomst (5), opleider (4) en een geheim op vraag 19 van de vragenlijst (4: opschrijven of leeg laten), 1–3 buren die al voor een ander berichten, een stapel zijmissies waarvan er per Akte een paar in de la blijven, en 45 nieuwe kaartjes (Akte I en II hadden er geen). Nooit twee levens achter elkaar met dezelfde herkomst, opleider, geheim, schrijver of tunnelkant. Rapport, beoordeling en manpower zijn niet meer terug te draaien door te herladen. Kaderakte-tab *Questionnaire*. Redacteur + historicus verwerkt; `BRONNEN.md` → *Spoor C · L1*. Test `leven.mjs` (in `all.sh`).
+  - Niet gedaan: test op een echte iPhone; herkomst kiezen (bewust: je krijgt een leven, L3 kan keuzes ontgrendelen); balans per herkomst niet gemeten.
+- **Volgende fase spoor C: L2 · het archief als meta-spel** (bord met waarheden over de levens heen, vermoedens meenemen, loopbaan in ambtenarentaal).
 - (oud) de G-fase is klaar. Voorstel: **W4 · tweede loopbaan** (Abteilung M, Passkontrolle, zelf IM; `PLAN.md` fase 10). Raakt het verhaal, dus pas als Sam spoor B/het verhaal weer vrijgeeft; anders tot dan alleen nazorg (echte iPhone, stadsplan).
 
 ## Spoor D · Media

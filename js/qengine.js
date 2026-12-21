@@ -22,6 +22,7 @@ import { TALKS1 } from "./talks1.js";
 import { stage, staging } from "./scene.js";
 import { filmIn } from "./opsphoto.js";
 import { mpRepE, mpRepHTML } from "./weekrep.js";
+import { dueFrom } from "./leven.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -57,7 +58,7 @@ function questsStart() {
   // en in de laatste maand van een Akte komt alles wat nog wacht erbij)
   const wait = S.sideWait = (S.sideWait || []).filter(id => { const d = qDef(id); return d && !qState(id) && TURNS[turnIndex(d.from)] && TURNS[turnIndex(d.from)].ch === turn().ch; });
   const flexD = d => d.kind === "side" && !d.once && !d.story, ok = d => !d.cond || d.cond(S);
-  const fresh = QUESTS.filter(d => inPlay(d) && d.from === turn().key && !qState(d.id) && !wait.includes(d.id) && (flexD(d) || ok(d)) && (!d.story || storyQueued(d.story)));
+  const fresh = QUESTS.filter(d => inPlay(d) && dueFrom(d) === turn().key && !qState(d.id) && !wait.includes(d.id) && (flexD(d) || ok(d)) && (!d.story || storyQueued(d.story)));
   const begin = d => { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); };
   fresh.filter(d => !flexD(d)).forEach(begin);
   // flexibele zijmissies: eerst wat al wachtte; een vervolg waarvan het eerste deel nog open staat, wacht ook (binnen de Akte)

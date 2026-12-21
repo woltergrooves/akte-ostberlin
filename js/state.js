@@ -17,6 +17,7 @@ import { closeModal, modal, refresh, rerender, toast } from "./ui.js";
 import { burnIM, switchOff } from "./netctl.js";
 import { popup } from "./popup.js";
 import { lvOf, stepOf } from "./balance.js";
+import { originRow, originTalk } from "./leven.js";
 
 
 const SAVE = "akte-save-v9", ENDS = "akte-endings-v2";
@@ -66,7 +67,7 @@ function gainXP(n) {
   if (points() > before) { S.flags._sp = true; popup({ k: "skill", kicker: "Kaderakte", title: "New skill point", sub: "Tap your rank at the top to spend it." }); }
 }
 // kans bij een gesprek: basis + vaardigheid + reputatie − angst/wrok
-function talkChance(p, skill, base = 40) { return pc(base + lvOf(S).ch + sk(skill) * 9 + (S.rep.buurt - 50) / 4 + (churchy(p) ? (S.rep.kerk - 50) / 4 : 0) + (p.owes ? 15 : 0) - (p.fear || 0) / 5 - p.dis / 4); }
+function talkChance(p, skill, base = 40) { return pc(base + lvOf(S).ch + originTalk(p) + sk(skill) * 9 + (S.rep.buurt - 50) / 4 + (churchy(p) ? (S.rep.kerk - 50) / 4 : 0) + (p.owes ? 15 : 0) - (p.fear || 0) / 5 - p.dis / 4); }
 function showPromo(next) {
   S.promo = 0; sfx.fanfare(); if (S.rank >= 3) medal("major"); save(); refresh();
   modal(`<div class="promo"><div class="epau"><i></i><i></i><i></i></div><div class="ptxt"><div class="dymo">Beförderung</div><b>${esc(rank().id)}</b><small>Kessler pins the new shoulder boards on you himself.</small></div></div>
@@ -175,7 +176,7 @@ function lifeRows(p) {
   let h = "";
   if (free(p) || p.status === "im") h += `<dt>Now</dt><dd>${knows ? esc(now === p.home ? "at home" : placeName(now)) : "unknown"}${(p.fear || 0) >= 60 ? " <span class=\"tag amber\">afraid</span>" : ""}${p.hide > S.t ? " <span class=\"tag amber\">warned</span>" : ""}</dd>`;
   if (knows) h += `<dt>Routine</dt><dd>${TODS.map(t => `${TOD_WORD[t]}: <b>${esc(p.day[t] === p.home ? "home" : placeName(p.day[t]))}</b>`).join("<br>")}</dd>`;
-  h += watchRows(p);
+  h += watchRows(p) + originRow(p);
   if (p.goal && p.goal.k !== "quiet") h += `<dt>Wants</dt><dd>${p.goal.seen ? esc(goalText(p, P)) + (p.goal.frozen ? " <span class=\"tag amber\">on hold: too afraid</span>" : ` <span class="cbar"><i style="width:${Math.min(100, p.goal.prog)}%"></i></span>`) : `<span class="muted">unknown · observe, tap or ask an IM</span>`}</dd>`;
   return h;
 }

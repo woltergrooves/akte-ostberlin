@@ -37,6 +37,7 @@ import { beurtReview } from "./apparat.js";
 import { TALKSX5 } from "./talksX5.js";
 import { TALKSW4 } from "./talksW4.js";
 import { diszHold, pke89 } from "./posten.js";
+import { dueFrom, levenCard, levenDraw, levenSeen, nbArrest, preferNew } from "./leven.js";
 const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2, ...TALKSS3, ...TALKSW, ...TALKSO, ...TALKSX5, ...TALKSW4 };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
@@ -77,7 +78,7 @@ function clueText(c, k) {
 }
 
 // ---------- gebeurtenissen ----------
-function ev(q) { return q.src === "quest" ? QEV[q.key] : q.src === "life" ? LIFE_EVENTS[q.id] : q.src === "sat" ? LEAK_EVENT : q.src === "story" ? STORY[q.key][q.idx] : CONDITIONAL.find(c => c.id === q.id); }
+function ev(q) { return q.src === "quest" ? QEV[q.key] : q.src === "life" ? LIFE_EVENTS[q.id] : q.src === "sat" ? LEAK_EVENT : q.src === "story" ? STORY[q.key][q.idx] : levenCard(q.id) || CONDITIONAL.find(c => c.id === q.id); }
 // Q9 · vrije modus: de geschiedenis blijft op de kalender, de scènes die bij de hoofdlijn horen (nummer 9, Thomas en de tunnel) niet
 const MAIN_SCENES = new Set(["thomas61", "kessler62", "rummelsburg", "diploma62", "fuchs77"]);
 const sceneOn = e => !(S.free && MAIN_SCENES.has(e.id)) && (!e.cond || e.cond(S));
@@ -85,9 +86,10 @@ function queueEvents() {
   const T = turn();
   [T.key, T.key + "b"].forEach(key => (STORY[key] || []).forEach((e, idx) => { if (sceneOn(e)) { const q = { src: "story", key, idx }; if (e.dyn) q.ctx = e.dyn(S, A); S.queue.push(q); } }));
   if (S.t === chapterStart(T.ch) || T.late) return;
+  const lv = levenDraw(); if (lv) return void S.queue.push({ src: "cond", id: lv });   // L1: het kaartje dat dit leven voor deze maand trok
   const list = CONDITIONAL.filter(c => (c.ch || [3]).includes(T.ch) && (!S.fired[c.id] || c.repeat) && c.cond(S, S.t) && (!c.chance || R() < c.chance));
-  const c = rand(list);
-  if (c) { S.fired[c.id] = true; const q = { src: "cond", id: c.id }; if (c.dyn) { q.ctx = c.dyn(S, A); const p = P(q.ctx.pid); if (p) q.ctx.Z = Pron(p); } S.queue.push(q); }
+  const c = rand(preferNew(list));
+  if (c) { S.fired[c.id] = true; levenSeen(c.id); const q = { src: "cond", id: c.id }; if (c.dyn) { q.ctx = c.dyn(S, A); const p = P(q.ctx.pid); if (p) q.ctx.Z = Pron(p); } S.queue.push(q); }
 }
 // Q9: een stap weegt minder naarmate een meter dichter bij zijn uiterste staat (balance.js). REAL onthoudt wat er echt veranderde,
 // zodat de chips onder een resultaat hetzelfde zeggen als de balk bovenaan.
@@ -235,7 +237,8 @@ const shredPicker = (mode, done) => shredDesk(mode, done);
 function nextPending() { const q = S.queue.find(q => ev(q).via === "telefoon"); if (q) world.setRinging(true); }
 
 // ---------- acties ----------
-function spend(n) { if (S.mk < n) { toast(clockOn() ? "Not enough manpower today. You get your men back tomorrow morning." : "Not enough manpower this month."); return false; } S.mk -= n; mpNote(n); return true; }
+function spend(n) { if (S.mk < n) { toast(clockOn() ? "Not enough manpower today. You get your men back tomorrow morning." : "Not enough manpower this month."); return false; } S.mk -= n; mpNote(n); save(); return true; }   // L1: meteen bewaard, herladen geeft niets terug
+
 function after(msg, e) { applyE(e); save(); refresh(); if (checkOver()) return; rerender(); if (S.promo && !$("#modal").classList.contains("open")) { if (msg) flash(msg + chips(e)); return showPromo(); } if (msg) flash(msg + chips(e)); }
 
 const ACT = {
@@ -306,6 +309,7 @@ const ACT = {
     if (!spend(2)) return;
     const hostile = p.dis >= 30; p.status = "gevangen"; p.pages += 20; S.stats.arrests++; deed("arrest", p.id); const named = rollUp(p); addLog(p, "Arrested, taken to Hohenschönhausen"); remember(p, "arrest"); S.flags._arrested = p.name; S.flags._arrestBld = p.home; svc("arrest", `${p.name} arrested, taken to Hohenschönhausen.`); sfx.stamp();
     if (p.family) { S.flags.betray = true; S.fates[p.id] = "Was arrested by his own brother. Spent fourteen months in Bautzen. Never exchanged another word with you."; }
+    const nb = nbArrest(p); if (nb) applyE(nb);   // L1: een bron van een ander
     const late = turn().y >= 1988;
     after(`<h1>Arrest</h1><div class="result">Five in the morning. ${esc(p.name)} is allowed to pack a bag. The neighbours watch through the cracks of their doors.${named.length ? `\n\nIn interrogation ${p.fn} names ${named.length === 1 ? "one person" : named.length + " people"}: ${named.join(", ")}.` : ""}${late ? "\n\nBut by now fear works differently: the following Sunday the church is fuller than ever." : ""}</div>`, { c: hostile ? -8 : -15, g: hostile ? 6 : 2, res: hostile ? 1 : 0, o: late ? 2 : -4, fam: p.family ? -30 : 0, xp: XP.arrest, bu: -5, ki: churchy(p) ? -8 : 0 });
   },
@@ -355,13 +359,13 @@ function endTurn() {
   if (world && world.inFilm && world.inFilm()) return;   // Q9: tijdens de Zugriff-film liep een tweede tik een hele maand (en soms het tussenstuk) voorbij
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
   const mq = mainPending(); if (mq) return auftragOpen(mq);
-  if (S.repT !== S.t && !S.civ) return monthReport(() => { S.repT = S.t; endTurn(); });   // controleronde: in de save (was een losse variabele: een nieuw spel in dezelfde sessie sloeg het rapport over)
+  if (S.repT !== S.t && !S.civ) return monthReport(() => { S.repT = S.t; save(); endTurn(); });   // controleronde: in de save (was een losse variabele: een nieuw spel in dezelfde sessie sloeg het rapport over)
   const c = S.case;
-  if (c) { c.turns--; if (c.turns <= 0) { S.case = null; applyE({ g: -6, o: 4 }); inbox("warn", "Case unsolved", `${INCIDENTS[c.tmpl].t}: the culprit was never found. Kessler makes a note of it. (Favour −6)`); } }
+  if (c && S.caseT !== S.t) { S.caseT = S.t; c.turns--; if (c.turns <= 0) { S.case = null; applyE({ g: -6, o: 4 }); inbox("warn", "Case unsolved", `${INCIDENTS[c.tmpl].t}: the culprit was never found. Kessler makes a note of it. (Favour −6)`); } }
   if (checkOver()) return;
   const T = turn();
   sfx.type(10);
-  if (T.review) return review(() => teaser(() => advance()));
+  if (T.review && S.revT !== S.t) return review(() => teaser(() => advance()));
   teaser(() => advance());
 }
 // cliffhanger: een stukje van de volgende beurt
@@ -371,7 +375,7 @@ function teaser(next) {
   if (S.flags._arrested) hook = `Zugriff 05:00. Tomorrow at five, a grey Wartburg stops outside ${S.flags._arrested}'s door.`;
   else {
     const e = [...(STORY[N.key] || []), ...(STORY[N.key + "b"] || [])].find(sceneOn);
-    const nq = QUESTS.find(d => d.from === N.key && d.tease && !(S.free && d.kind === "main"));
+    const nq = QUESTS.find(d => dueFrom(d) === N.key && d.tease && !(S.free && d.kind === "main"));
     if (nq) hook = nq.tease;
     else if (e) hook = e.tease || (e.via === "telefoon" ? `The phone rings as you lock your office. ${(e.who || "").split(" — ")[0]}. ‘Tomorrow. Early.’` : e.via === "gezin" ? `At home the kitchen light is still on. ${(e.who || "Katrin").split(",")[0]} wants to talk.` : `A sealed envelope for the morning, stamped TOP SECRET: ‘${e.title}’.`);
     else if (S.case && S.case.turns === 1) hook = "The case folder is still on your desk. One month left. Then the culprit is gone for good.";
@@ -401,6 +405,7 @@ function review(next) {
   else { lines.push("\nKessler closes the door. ‘I am beginning to wonder whose side you are on, comrade.’ A note goes into your personnel file."); e = S.mods.includes("kessler") ? { g: -24, d: 16 } : { g: -12, d: 8 }; }
   if (turn().y === 1987 && S.flags.leak) { lines.push("\nAs you leave: ‘Someone warned that church. I will find out who.’"); e.d = (e.d || 0) + 6; }
   if (turn().y === 1988 && S.flags.cover) { lines.push("\nKessler puts a copy on the table. The report about your brother. ‘The original went missing. Strange, isn't it?’"); e.d = (e.d || 0) + 8; e.g = (e.g || 0) - 5; }
+  S.revT = S.t;   // L1: één beoordeling per jaar, ook na herladen
   const up = okR ? planUp(S.res, q.res) : 0; S.planUp = up;   // Q9: een ruim gehaald Plan wordt volgend jaar een hoger Plan
   if (up && !turn().end) lines.push(`\nThen he does the sum in the margin. ‘${S.res} instead of ${q.res}. Good. That shows the target was too low.’ Next year's target: +${up}.`);
   svc("review", `Annual assessment ${turn().y}: ${okR && okI ? "excellent" : okR || okI ? "adequate" : "failed"}.`);
