@@ -492,3 +492,23 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Ossietzky-school Pankow, sept. 1988, affiche en handtekeningen tegen militaire parades: bundesarchiv.de, *Rausgeschmissen*.
 - Intershops „kein ständiger Begleiter des Sozialismus“ (Honecker, sept. 1977): bpb.de Deutschlandarchiv 266361.
 - **Spelvrijheid / niet bevestigd**: de vragenlijst met vraag 19 en haar nummering, alle personen, een potloodnotitie uit 1961, een dagbezoeker in het Hausbuch, de bloemist in Pankow, „Jahresendfigur, geflügelt“ (herkomst omstreden; het spel maakt daar juist een grap van), dat Kader een officier met een oom in het Westen aannam (het zou meestal een afwijzing zijn).
+
+## Spoor E · films, uniform, auto's, stadsplan (21 dec)
+| Wat het spel zegt of toont | Label | Bron |
+|---|---|---|
+| Afsluiting begint kort na middernacht op 13-8-1961; Volkspolizei, grenspolitie en Kampfgruppen; vrachtwagens en prikkeldraad bij de Brandenburger Tor | Documented | bpb.de, DDR kompakt, „Sperrung der Grenze in Berlin am 13. August 1961“ (geopend) |
+| Grenslijn dwars door straten; huizen aan de grens ontruimd en dichtgemetseld | Documented | idem |
+| Droog, zomers weer op 13-8-1961 | Disputed | geen bron gevonden; beeldkeuze |
+| De nacht van de speler (hij slaapt erdoorheen, Thomas gaat kijken) | Invented | |
+| Palast der Republik geopend 23-4-1976 | Documented | bundestag.de; bundesarchiv.de „Palast unter Stasi-Schutz“ (zoekresultaat) |
+| Laatste muurtype („Grenzmauer 75“): L-vormige betonelementen, vanaf midden jaren zeventig | Documented | berlin.de, Landesdenkmalamt, Niederkirchnerstraße (zoekresultaat) |
+| Stasi-Unterlagen-Gesetz van kracht 29-12-1991, eerste inzage 2-1-1992 | Documented | bundesarchiv.de, Geschichte des Stasi-Unterlagen-Archivs (geopend) |
+| Schouderstukken: Leutnant 2, Oberleutnant 3, Hauptmann 4 sterren; Major 1 en Oberstleutnant 2 op gevlochten koord | Documented | de.wikipedia.org, Dienstgrade der NVA (geopend); MfS gebruikte dezelfde rangen |
+| Bordeauxrode bies van het MfS | Disputed | alleen een handelaarspagina (oorlogsspullen.nl) |
+| Een Leutnant met uniform in 1961 | Invented | officieren van het MfS werkten meestal in burger; het schouderstuk is hier een rangteken in de interface |
+| Wartburg 311, 1956–1965, 4300 × 1570 × 1450 mm | Documented | FH Zwickau, Historische Sammlung Kraftfahrzeug (pdf); ADAC (zoekresultaat) |
+| Trabant 601 en Wartburg 353 niet in Akte I | Documented | productie vanaf 1964 en 1966 |
+| Uitgever stadsplan: VEB Landkartenverlag tot 1976, VEB Tourist Verlag vanaf 1977 | Documented | Noack, dissertatie Univ. Greifswald, inhoudsopgave (zoekresultaat); Deutsche Digitale Bibliothek |
+| Schaal 1 : 7 500 van het stadsplan | Invented | de echte plannen waren 1 : 25 000 |
+
+Niet door een tweede lezer gecontroleerd.

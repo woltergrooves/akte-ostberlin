@@ -263,3 +263,9 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [x] **A · Apparaat**: collega's Lüdke/Dörre/Matthes/Kleist, Dienstbesprechung, partijvergaderingen en Parteiverfahren, ruilen van resultaten, *Der Bericht*, Beurteilungen (`apparat.js`, `talksA.js`).
 - [x] **B · X5 Akte I** (zie X5).
 - [x] **C · W5b**: Kreuzberg en de Muur van de westkant (`kreuzberg.js`), 1992 vrij naar Zoo en Kreuzberg.
+
+## Fase E · kwaliteit (21 dec)
+- [x] E1 keuring · [x] E2 regie en openingsfilms · [x] E3 interface als voorwerpen · [x] E4 uitrol per Akte, woning · [x] E5 graphics en stadsplan
+- [ ] E6 speeltest op de iPhone (snelheid, leesbaarheid, geluid, balans)
+- [ ] E7 binnenruimtes en verre plekken op hetzelfde niveau
+

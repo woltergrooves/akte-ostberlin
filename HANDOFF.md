@@ -18,6 +18,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **E2 regie**: gesprekken spelen in 3D met camera, houding, gebaren en mimiek; opening en elke Akte beginnen met een film.
 - **E3 UI „Dinge“**: wat op het scherm staat is een voorwerp, papier of tekst op het beeld.
 - **E4 uitrol**: alle vier de Aktes; woning met Poly Haven-meubels, daglicht en de familie met hun eigen gezicht.
+- **E5 graphics**: fototexturen met reliëf, contactschaduw, 1180 beeldregels, Wartburg 311 in Akte I, bladerkronen, smeedijzeren balkons, stadsplan opnieuw getekend.
 
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
@@ -38,6 +39,11 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Films: `FILMS[n]` in `prolog.js`; overgeslagen in tests (`navigator.webdriver`), aan met `?prolog`.
 - Meubel neerzetten: `furn(M, naam, { p, r, s, tint, only })` (`assets.js`); nieuw model = regel in `tools/build-ph.mjs` + naam in `PHM`.
 
+## Beeld: regels
+- `photo.js`: `tiled(naam, rx, ry, draai)` voor vlakken met uv, `relief(mat, "plaster" | "roof")` voor muren en daken zonder uv. Nieuwe textuur: `tools/ui/get-tex.py` + `tools/ui/tex-photo.py` → `assets/tex/`, naam in `FILES`.
+- Bomen altijd via `crown(r)` (`boom.js`). Contactschaduw en 1180 regels staan uit in tests (geen videokaart); aan met `?hq` of `HQ=1` bij `lib.mjs`.
+- Voertuigen, uitgevers en merken: eerst het bouwjaar nakijken, dan per tijdvak wisselen (`c.userData.era`).
+
 ## Vaste valkuilen
 - Nooit code achter een `//` op dezelfde regel; `node --check` op een `.mjs`-kopie vangt het.
 - Meters alleen via `applyE()`; begin van een zijmissie via `dueFrom(d)`; wat de speler start vraagt eerst `engaged()`; `let`-exports alleen via hun setter.
@@ -50,4 +56,4 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 3. Nieuwe test: gebruik `tools/bot/lib.mjs` (`open()`, `game(akte)`, `clear()`). Bot: `INV=1 PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs <beurten> <akte>`.
 
 ## Volgende fase
-Zie onderaan `KEURING.md` → *Open*. Voorstel: **E5 · speeltest op de iPhone**: Sam speelt de eerste tien minuten op zijn eigen toestel; daarna snelheid, leesbaarheid en geluid daarop bijstellen.
+**E6 · speeltest op de iPhone**: Sam speelt de eerste tien minuten op zijn eigen toestel en meldt wat hapert, te klein is of raar oogt; daarna snelheid, leesbaarheid en geluid bijstellen. Lukt dat nog niet, dan **E7 · binnenruimtes en verre plekken** (zie `KEURING.md` → *Open*).

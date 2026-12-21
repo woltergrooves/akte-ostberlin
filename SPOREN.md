@@ -2,6 +2,9 @@
 
 **Werkwijze (wens Sam 19 dec): een spoorchat doet een hele fase in één keer, niet in delen; is de fase klaar en is er ruimte, dan meteen door met de volgende fase van hetzelfde spoor.** Elk spoor schrijft alleen in zijn eigen blok. Zie `PLAN.md` → *Parallel werken* voor de regels. Projectkopie: `claude/akte-sporen.md`.
 
+## Spoor E · kwaliteit (21 dec, wens Sam: naar een hoger niveau)
+**Stand:** E1 keuring, E2 regie en films, E3 interface als voorwerpen, E4 uitrol en woning, E5 graphics en stadsplan: klaar. **Volgende: E6 speeltest op de iPhone, daarna E7 binnenruimtes en verre plekken.** Details: `KEURING.md`, regels: `HANDOFF.md`.
+
 ## Spoor A · Fundament
 - **6c controlechat LIVE** (19 dec, `main` b8d2dce, Vercel READY, samen met B-6c en C-6b):
   - **Mysterietest** `node tools/mystery.mjs [--all]`: leest alle gesprekken + zoek/bandspellen en geeft per schrijver (Katrin, Kessler, Pohl, Gerd) wat altijd komt en wat te missen is. Uitkomst: alle vier te raden; de drie typemachineproeven + de doorslag staan altijd op een verplichte knoop van de hoofdlijn. Enige gat: een proef kwam alleen in het notitieboek als je op *Notieren* tikte. **Opgelost**: notities met sleutel `s…` (proeven) worden nu altijd bewaard (*Sample kept*), `talk.js`.

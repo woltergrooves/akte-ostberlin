@@ -55,3 +55,18 @@ node build-figures.mjs  # voetgangers
 - Modellen (`ph_<id>.glb`): `metal_trash_can`, `covered_car`, `old_tyre`, `wooden_crate_01`, `wooden_ladder`, `trashbag`, `vintage_wooden_drawer_01`, `office_notepads`, `clipboard`, `jug_01`, `watering_can_metal_01`.
 - Bewust niet gebruikt (Engelse of Westerse tekst, of niet van die tijd): straatlantaarns, putdeksel „WATER“, verdeelkasten, cassettespeler, sigarettendoos, plastic kratten, bezem (viel weg bij het vereenvoudigen).
 - Eigen low-poly in `js/furniture.js`: fiets, Simson Schwalbe, kolenhoop, brievenbus, emmer; in `world.js`/`interiors.js`: bandrecorders, tv's per tijdvak, kolenkasten.
+
+## Lettertypen (in eigen beheer, `assets/fonts/`)
+Alle onder de SIL Open Font License 1.1, via Fontsource: EB Garamond, IBM Plex Mono / Sans / Sans Condensed, Oswald, Roboto Slab, Courier Prime, Mynerve.
+
+## Interface-voorwerpen (`assets/ui/ding/`)
+Zelf gemaakt in Blender (`tools/ui/`), met materialen van [ambientCG](https://ambientcg.com) (CC0: Leather030, Fabric030, Paper001) en licht van Poly Haven (CC0: brown_photostudio_02). Klembord en klem: Poly Haven *clipboard* (CC0), merknaam weggehaald.
+
+## Texturen (`assets/tex/`), Poly Haven (CC0)
+cobblestone_floor_08, patterned_cobblestone, granular_concrete (straat en stoep) · grey_plaster_02, plastered_wall (gevels) · clay_roof_tiles_03 (daken) · walnut_veneer_02 (bureau) · wood_floor_worn.
+
+## Meubels (`assets/models/ph_*.glb`), Poly Haven (CC0)
+sofa_03, dining_table, painted_wooden_chair_01, WoodenTable_03, GothicCabinet_01, vintage_suitcase, mantel_clock_01, potted_plant_02.
+
+## Wartburg 311
+Zelf gemaakt met `tools/build-w311.py` naar de fabrieksmaten (4300 × 1570 × 1450 mm, wielbasis 2450 mm).
