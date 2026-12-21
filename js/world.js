@@ -24,6 +24,7 @@ import { dress } from "./wardrobe.js";
 import { setHead, setNear, holderOf, anonFace, dressAs, paint, pioneer, castPaint, setFigEra, headOf } from "./figs.js";   // G4
 import { faceFor } from "./faces.js";
 import { buildFurniture, drawPosters } from "./furniture.js";
+import { PHOTO, relief, tiled } from "./photo.js";   // E5
 import { FS, facStage, husScaffold, tone, altWear, altSoot, crownGone, groundWear, drawFirewall, drawWBS, platte3D, dishes, scaffold } from "./facades.js";   // G5
 
 const SHORT = { kollwitz: "Kollwitz 12", lychener: "Lychener 40", greif: "Greifswalder", dimi: "Dimitroff", kerk: "Zionskirche", fabriek: "Bergmann-Borsig", school: "EOS school", kliniek: "Poliklinik", cafe: "Café Mosaik", konsum: "Kaufhalle", mfs: "MfS" };
@@ -40,7 +41,7 @@ function canvasTex(w, h, draw, k = 1) {
   return t;
 }
 // PS2-stijl: Lambert (gouraud) shading, facetten
-function lam(o = {}) { const { roughness, metalness, ...rest } = o; return new THREE.MeshLambertMaterial({ flatShading: true, ...rest }); }
+function lam(o = {}) { const { roughness, metalness, ...rest } = o; const m = new THREE.MeshLambertMaterial({ flatShading: true, ...rest }); if (rest.map && rest.map.userData && rest.map.userData.fac) relief(m, "plaster"); return m; }   // E5: gevels krijgen echt pleister
 const mat = (color, o = {}) => lam({ color, ...o });
 function box(w, h, d, m, x = 0, y = 0, z = 0, cast = true) {
   const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y, z);
@@ -99,16 +100,25 @@ export function createWorld(container, H, M = {}) {
   
   // ---- PS2-nabewerking: lage resolutie, 15-bit kleur met ordered dither, lichte vignet ----
   const rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType, samples: LITE ? 0 : 4 });
+  const HQ = !LITE && (!navigator.webdriver || /[?&]hq/.test(location.search));   // de tests draaien zonder videokaart: daar het lichtere beeld (aan met ?hq)
+  if (HQ) { rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); }   // E5: diepte voor de contactschaduw
   const postScene = new THREE.Scene(); const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const postMat = new THREE.ShaderMaterial({
-    uniforms: { tDiffuse: { value: rt.texture }, exposure: { value: 1.1 }, fade: { value: 0 }, fadeCol: { value: new THREE.Color(0xd9d3c3) }, night: { value: 0 }, texel: { value: new THREE.Vector2(1 / 512, 1 / 512) }, glow: { value: 0.35 }, grade: { value: new THREE.Color(1.03, 1.0, 0.94) },
+    uniforms: { tDiffuse: { value: rt.texture }, tDepth: { value: rt.depthTexture || null }, nf: { value: new THREE.Vector2(0.1, 400) }, aoR: { value: 0 }, aoP: { value: 1 }, exposure: { value: 1.1 }, fade: { value: 0 }, fadeCol: { value: new THREE.Color(0xd9d3c3) }, night: { value: 0 }, texel: { value: new THREE.Vector2(1 / 512, 1 / 512) }, glow: { value: 0.35 }, grade: { value: new THREE.Color(1.03, 1.0, 0.94) },
       sat: { value: 1.12 }, con: { value: 1.06 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) }, grain: { value: 0 }, vig: { value: 0.55 }, seed: { value: 0 } },   // G2: filmlook per Akte (look.js)
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float exposure; uniform float fade; uniform vec3 fadeCol; uniform float night; uniform vec2 texel; uniform float glow; uniform vec3 grade; uniform float sat; uniform float con; uniform vec3 lift; uniform vec3 gain; uniform float grain; uniform float vig; uniform float seed; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform vec2 nf; uniform float aoR; uniform float aoP; uniform vec2 texel;
+      // omgekeerde diepte is lineair over een vlak: twee punten tegenover elkaar samen dichterbij dan het midden = een hoek of voeg
+      float inv(vec2 u){ return (nf.y - texture2D(tDepth, u).x * (nf.y - nf.x)) / (nf.x * nf.y); }
+      float ao(vec2 u, vec2 fc){ float w0 = inv(u), d0 = 1.0 / w0; if (d0 > nf.y * 0.5) return 1.0;
+        float r = clamp(aoR * w0 * aoP, 0.004, 0.09), an = fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715)))) * 3.14159, oc = 0.0;
+        for (int i = 0; i < 6; i++) { float a = an + float(i) * 0.5236, q = r * (0.35 + 0.65 * fract(float(i) * 0.618 + an)); vec2 o = vec2(cos(a) * texel.x / texel.y, sin(a)) * q;
+          float e1 = (inv(u + o) * d0 - 1.0) * d0, e2 = (inv(u - o) * d0 - 1.0) * d0; if (max(e1, e2) < aoR * 2.2) oc += clamp((e1 + e2) / (aoR * 0.8) - 0.03, 0.0, 1.0); }
+        return 1.0 - oc / 6.0 * 0.85 * smoothstep(60.0, 20.0, d0); } uniform float exposure; uniform float fade; uniform vec3 fadeCol; uniform float night; uniform float glow; uniform vec3 grade; uniform float sat; uniform float con; uniform vec3 lift; uniform vec3 gain; uniform float grain; uniform float vig; uniform float seed; varying vec2 vUv;
       float bayer(vec2 p){ p = mod(floor(p), 4.0); float a = mod(p.x,2.0), b = mod(p.y,2.0), c = floor(p.x/2.0), d = floor(p.y/2.0);
         return (4.0*(a*2.0+b*3.0-4.0*a*b) + (c*2.0+d*3.0-4.0*c*d)) / 16.0; }
       void main(){
-        vec3 c = texture2D(tDiffuse, vUv).rgb * exposure;
+        vec3 c = texture2D(tDiffuse, vUv).rgb * exposure; if (aoR > 0.0) c *= ao(vUv, gl_FragCoord.xy);
         // zachte gloed rond heldere delen (zoals de 'trails' van San Andreas)
         vec3 b = vec3(0.0); vec2 o = texel * 3.0;
         b += texture2D(tDiffuse, vUv + vec2( o.x, 0.0)).rgb; b += texture2D(tDiffuse, vUv + vec2(-o.x, 0.0)).rgb;
@@ -123,7 +133,7 @@ export function createWorld(container, H, M = {}) {
         c = c * gain + lift * (1.0 - c);   // G2: lift tilt het zwart op (met kleur), gain kleurt de hooglichten
         float gn = fract(sin(dot(gl_FragCoord.xy + vec2(seed, seed * 1.7), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
         c = clamp(c + gn * grain * (1.0 - min(1.0, abs(l - 0.5) * 1.4)), 0.0, 1.0);   // korrel, vooral in de middentonen
-        c = floor(c * 63.0 + bayer(gl_FragCoord.xy)) / 63.0;
+        c = floor(c * 160.0 + bayer(gl_FragCoord.xy)) / 160.0;
         vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * vig;
         c = mix(c, c * vec3(0.6, 0.68, 0.95) * (0.85 + 0.5 * smoothstep(0.5, 0.95, max(c.r, max(c.g, c.b)))), night);
         c = mix(c, fadeCol, fade);
@@ -135,7 +145,7 @@ export function createWorld(container, H, M = {}) {
   let grainF = 0;
   globalThis.aktePerf = () => ({ ...lastInfo, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures });   // G6: in de console
   renderer.info.autoReset = false; let lastInfo = { calls: 0, triangles: 0 };   // G6: tellen per beeld (scène, zonder de nabewerking)
-  function draw(scene, cam) { postMat.uniforms.seed.value = (grainF = (grainF + 1) % 97) * 3.17; renderer.info.reset(); renderer.setRenderTarget(rt); renderer.render(scene, cam); lastInfo = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
+  function draw(scene, cam) { const U = postMat.uniforms; if (HQ) { U.nf.value.set(cam.near, cam.far); U.aoP.value = cam.isPerspectiveCamera ? 0.5 / Math.tan(THREE.MathUtils.degToRad(cam.getEffectiveFOV() / 2)) : 0; U.aoR.value = cam.isPerspectiveCamera ? (scene === O ? 0.09 : scene === D ? 0.45 : 0.28) : 0; } postMat.uniforms.seed.value = (grainF = (grainF + 1) % 97) * 3.17; renderer.info.reset(); renderer.setRenderTarget(rt); renderer.render(scene, cam); lastInfo = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
   container.appendChild(renderer.domElement);
   const labelsEl = document.getElementById("labels");
 
@@ -243,7 +253,7 @@ export function createWorld(container, H, M = {}) {
   // bureau
   const DESK_Y = 0.76;
   const woodTex = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#5a3d24"; g.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { g.strokeStyle = `rgba(30,18,8,${0.1 + Math.random() * 0.2})`; g.beginPath(); const y = Math.random() * h; g.moveTo(0, y); g.bezierCurveTo(w / 3, y + Math.random() * 10 - 5, w * 2 / 3, y + Math.random() * 10 - 5, w, y); g.stroke(); } });
-  const deskMat = mat(0xffffff, { map: woodTex, roughness: 0.55 });
+  const deskMat = mat(0xffffff, { map: tiled("desk_c", 1, 1) || woodTex, roughness: 0.55 });
   const desk = new THREE.Group();
   desk.add(box(2.3, 0.06, 2.5, deskMat, 0, DESK_Y - 0.03, 0.4));
   // voorgrond: krant, notitieblok, stempel
@@ -551,7 +561,8 @@ export function createWorld(container, H, M = {}) {
   const walkTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#77736a"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 6) for (let x = (y / 6) % 2 * 3; x < w; x += 6) { const v = 112 + Math.floor(Math.random() * 30); g.fillStyle = `rgb(${v},${v - 3},${v - 10})`; g.fillRect(x, y, 5, 5); } for (let y = 0; y < h; y += 64) { const v = 158 + Math.floor(Math.random() * 14); g.fillStyle = `rgb(${v},${v - 4},${v - 12})`; g.fillRect(80, y + 2, 96, 60); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(80, y + 61, 96, 3); g.fillRect(175, y + 2, 2, 60); g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(80, y + 2, 96, 2); } for (let i = 0; i < 20; i++) { g.fillStyle = `rgba(30,25,20,${Math.random() * 0.15})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 3 + Math.random() * 12, 0, 7); g.fill(); } });
   walkTex.wrapS = walkTex.wrapT = THREE.RepeatWrapping;
   const streetMat = mat(0xffffff, { map: cobble }); const walkMat = mat(0xffffff, { map: walkTex });
-  function strip(w, l, m, x, z, rot, y, rep) { let mm = m; if (m.map) { const t = m.map.clone(); t.needsUpdate = true; t.repeat.set(rot ? l / 2 : w / 2, rot ? w / 2 : l / 2); mm = mat(0xffffff, { map: t }); } const s = new THREE.Mesh(new THREE.PlaneGeometry(w, l), mm); s.rotation.x = -Math.PI / 2; s.position.set(x, y, z); s.receiveShadow = true; D.add(s); return mm; }
+  streetMat.userData.ph = "street"; walkMat.userData.ph = "walk";
+  function strip(w, l, m, x, z, rot, y, rep) { let mm = m; const ph = m.userData.ph, across = rot ? l : w, along = rot ? w : l; if (ph && PHOTO[ph + "_c"]) { const n = ph === "walk" ? Math.max(1, Math.round(across / 1.32)) : across / 1.45, k = ph === "walk" ? 1.32 : 1.45, a = rot ? Math.PI / 2 : 0; mm = mat(0xffffff, { map: tiled(ph + "_c", n, along / k, a), normalMap: tiled(ph + "_n", n, along / k, a), normalScale: new THREE.Vector2(0.9, 0.9) }); } else if (m.map) { const t = m.map.clone(); t.needsUpdate = true; t.repeat.set(rot ? l / 2 : w / 2, rot ? w / 2 : l / 2); mm = mat(0xffffff, { map: t }); } const s = new THREE.Mesh(new THREE.PlaneGeometry(w, l), mm); s.rotation.x = -Math.PI / 2; s.position.set(x, y, z); s.receiveShadow = true; D.add(s); return mm; }
   const winterMats = [];
   const VZ0 = -22 * KS, VZ1 = 3.4 * CELL - 3.3, VLEN = VZ1 - VZ0 + 4, VMID = (VZ0 + VZ1) / 2, HL = 35 * KS;
   for (let i = -5; i <= 4; i++) { const x = (i + 0.5) * CELL; winterMats.push(strip(CELL - 4.2, VLEN, walkMat, x, VMID, false, 0.01)); winterMats.push(strip(ROAD, VLEN, streetMat, x, VMID, false, 0.02)); }
@@ -703,7 +714,7 @@ export function createWorld(container, H, M = {}) {
   }
   // G5: gevelteksturen worden per tijdvak opnieuw getekend (zelfde canvas, zelfde zaadje): FAC = alles wat meetekent
   const FAC = [];
-  function facTex(w, h, draw, reg = true, R = false) { const t = canvasTex(w, h, draw); t.userData.R = R; if (reg) FAC.push(t); return t; }
+  function facTex(w, h, draw, reg = true, R = false) { const t = canvasTex(w, h, draw, LITE ? 1 : 1.5); t.userData.R = R; t.userData.fac = 1; if (reg) FAC.push(t); return t; }
   function redrawFacades(onlyR) {
     FAC.forEach(t => { const u = t.userData; if (onlyR && !u.R) return; if (u.base) { t.needsUpdate = true; return; } const g = u.ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, u.canvas.width, u.canvas.height); g.scale(u.k, u.k); u.draw(g, u.canvas.width / u.k, u.canvas.height / u.k); t.needsUpdate = true; });
   }
@@ -726,7 +737,7 @@ export function createWorld(container, H, M = {}) {
     if (!base) { const s0 = 7 + variant * 131 + (color % 997) + (R ? 5 : 0);
       base = facTex(512, 256, (g, w, h) => { const rnd = seeded(s0); drawAltFloor(g, 0, 0, w, h / 2, color, 5, rnd, variant, R); drawAltFloor(g, 0, h / 2, w, h / 2, color, 5, rnd, variant + 1, R); }, true, R);
       base.wrapS = base.wrapT = THREE.RepeatWrapping; stripCache.set(baseKey, base); }
-    const t = base.clone(); t.repeat.set(1, (floors - 1) / 2); t.offset.set(0, ((floors - 1) % 2) * 0.5); t.userData = { base, R }; t.needsUpdate = true; FAC.push(t);
+    const t = base.clone(); t.repeat.set(1, (floors - 1) / 2); t.offset.set(0, ((floors - 1) % 2) * 0.5); t.userData = { base, R, fac: 1 }; t.needsUpdate = true; FAC.push(t);
     stripCache.set(key, t); return t;
   }
   function altGround(color, variant, shop, R) {
@@ -744,7 +755,7 @@ export function createWorld(container, H, M = {}) {
   const roofMat = mat(0x3c3833), tarMat = mat(0x34332f), chimMat = mat(0x5e534a);
   const allChimneys = [];
   // vensterbanken en kroonlijsten worden aan het eind samengevoegd tot één mesh (weinig draw calls)
-  const detailGeos = { sill: [], ledge: [], dark: [] };
+  const detailGeos = { sill: [], ledge: [], dark: [], rail: [] };
   const _m4 = new THREE.Matrix4(), _o3 = new THREE.Object3D();
   function addDetail(kind, g, w, h, d, x, y, z) { _o3.position.set(x, y, z); _o3.rotation.set(0, 0, 0); _o3.scale.set(1, 1, 1); _o3.updateMatrix(); const geo = new THREE.BoxGeometry(w, h, d).applyMatrix4(_o3.matrix); geo.userData = { owner: g }; detailGeos[kind].push(geo); }
   const GF = 1.4;   // hoogte begane grond
@@ -771,10 +782,10 @@ export function createWorld(container, H, M = {}) {
       if (!fire) { const zz = -dep / 2 + (c + 0.5) * dep / 5; addDetail("sill", g, 0.12, 0.05, dep / 5 * 0.55, wdt / 2 + 0.05, y, zz); addDetail("sill", g, 0.12, 0.05, dep / 5 * 0.55, -wdt / 2 - 0.05, y, zz); }
     }
     // dak: laag schilddak met dakpannen-kleur
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.01, Math.max(wdt, dep) * 0.66, 1.0, 4, 1), mat(0x4a3e36)); r.rotation.y = Math.PI / 4; r.scale.set(wdt / Math.max(wdt, dep), 1, dep / Math.max(wdt, dep)); r.position.y = H + 0.5; g.add(r);
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.01, Math.max(wdt, dep) * 0.66, 1.0, 4, 1), relief(mat(0x4a3e36), "roof")); r.rotation.y = Math.PI / 4; r.scale.set(wdt / Math.max(wdt, dep), 1, dep / Math.max(wdt, dep)); r.position.y = H + 0.5; g.add(r);
     for (let k = 0; k < 3; k++) { const cx = (k - 1) * wdt * 0.3, cz = (k % 2 ? 1 : -1) * dep * 0.2; g.add(box(0.35, 1.1, 0.35, chimMat, cx, H + 0.7, cz)); addDetail("dark", g, 0.42, 0.08, 0.42, cx, H + 1.27, cz); if (k === 1) g.userData.chim = [cx, H + 1.3, cz]; }
     // balkons met smeedijzeren hek
-    for (let f = 1; f < floors; f++) if ((seed + f) % 3 === 0) { const bx = wdt * 0.1, by = GF + (f - 1) * 1.15 + 0.12, bz = dep / 2 + 0.24; g.add(box(0.9, 0.08, 0.46, mat(0x5a5650), bx, by, bz)); addDetail("dark", g, 0.9, 0.4, 0.02, bx, by + 0.24, bz + 0.22); addDetail("dark", g, 0.02, 0.4, 0.46, bx - 0.44, by + 0.24, bz); addDetail("dark", g, 0.02, 0.4, 0.46, bx + 0.44, by + 0.24, bz); }
+    for (let f = 1; f < floors; f++) if ((seed + f) % 3 === 0) { const bx = wdt * 0.1, by = GF + (f - 1) * 1.15 + 0.12, bz = dep / 2 + 0.24; g.add(box(0.9, 0.08, 0.46, mat(0x5a5650), bx, by, bz)); addDetail("rail", g, 0.9, 0.4, 0.012, bx, by + 0.24, bz + 0.22); addDetail("rail", g, 0.012, 0.4, 0.46, bx - 0.44, by + 0.24, bz); addDetail("rail", g, 0.012, 0.4, 0.46, bx + 0.44, by + 0.24, bz); }
     // stoep voor de voordeur
     if (!shop) addDetail("ledge", g, 0.9, 0.1, 0.25, 0, 0.05, dep / 2 + 0.12);
     // fase 5c: begane grond in 3D — poortomlijsting, portiek met treden en luifel, markies boven de etalage
@@ -829,7 +840,9 @@ export function createWorld(container, H, M = {}) {
       addWinSpot(g, x, y, dep / 2 + 0.012, 0, cw * 0.62, fh * 0.46, mfs); addWinSpot(g, -x, y, -dep / 2 - 0.012, Math.PI, cw * 0.62, fh * 0.46, mfs); }
   }
   function flushDetails() {
-    const mats = { sill: mat(0xb9b2a0), ledge: mat(0xa59d8a), dark: mat(0x2a2a28) };
+    const mats = { sill: mat(0xb9b2a0), ledge: mat(0xa59d8a), dark: mat(0x2a2a28), rail: lam({ map: canvasTex(256, 128, (g, w, h) => {   // E5: smeedijzeren balkonhek: stijlen met een krul
+      g.clearRect(0, 0, w, h); g.strokeStyle = "#1c1c1a"; g.fillStyle = "#1c1c1a"; g.fillRect(0, 0, w, 9); g.fillRect(0, h - 9, w, 9); g.fillRect(0, 26, w, 4); g.lineWidth = 5;
+      for (let x = 0; x <= w; x += 21.33) { g.fillRect(x - 2.5, 0, 5, h); g.lineWidth = 3; g.beginPath(); g.arc(x + 10.6, 72, 7, 0, 7); g.stroke(); g.beginPath(); g.moveTo(x + 10.6, 30); g.lineTo(x + 10.6, 65); g.moveTo(x + 10.6, 79); g.lineTo(x + 10.6, h); g.stroke(); } }), alphaTest: 0.4, side: THREE.DoubleSide }) };
     Object.entries(detailGeos).forEach(([k, list]) => {
       if (!list.length) return;
       const geos = list.map(geo => { const o = geo.userData.owner; o.updateMatrixWorld(true); return geo.applyMatrix4(o.matrixWorld); });
@@ -1148,7 +1161,10 @@ export function createWorld(container, H, M = {}) {
   for (let i = 0; i < 9; i++) {
     const c = new THREE.Group(); const cm = mat(carCols[i % carCols.length], { roughness: 0.5 });
     const carM = PLATES.attach(instance(M, CAR_MIX[i % CAR_MIX.length]) || instance(M, "trabant601"), false);
-    if (carM) { carM.scale.setScalar(0.5); carM.traverse(o => { if (o.isMesh && o.material.userData.paint) o.material.color.set(carCols[i % carCols.length]); }); c.add(carM); }
+    if (carM) { carM.scale.setScalar(0.5); carM.traverse(o => { if (o.isMesh && o.material.userData.paint) o.material.color.set(carCols[i % carCols.length]); }); c.add(carM);
+      // E5: in Akte I (1961-62) bestonden de Trabant 601 (1964) en de Wartburg 353 (1966) nog niet: daar rijden alleen de Wartburg 311 en de Barkas, en minder
+      const oud = PLATES.attach(instance(M, i % 4 === 3 ? "barkas_b1000" : "wartburg311"), false);
+      if (oud) { oud.scale.setScalar(0.5); oud.traverse(o => { if (o.isMesh && o.material.userData.paint) o.material.color.set([0x9db3a8, 0xd9d3b8, 0x6f7f8c, 0x7a4a3c][i % 4]); }); oud.visible = false; c.add(oud); c.userData.era = [oud, carM]; } }
     else {
       c.add(box(1.5, 0.45, 0.75, cm, 0, 0.38, 0)); c.add(box(0.85, 0.35, 0.7, cm, -0.1, 0.78, 0)); c.add(box(0.86, 0.28, 0.72, lam({ color: 0x2a3238, roughness: 0.2 }), -0.1, 0.78, 0, false));
       [[-0.5, 0.36], [0.5, 0.36], [-0.5, -0.36], [0.5, -0.36]].forEach(([xx, zz]) => { const w = cyl(0.17, 0.17, 0.12, mat(0x1a1a1a), xx, 0.17, zz, 10); w.rotation.x = Math.PI / 2; c.add(w); });
@@ -1156,7 +1172,7 @@ export function createWorld(container, H, M = {}) {
     const horiz = i % 2 === 0;
     const lane = horiz ? ((i % 6) / 2 - 1 + 0.5) * CELL : ((i % 8) - 4 + 0.5) * CELL;
     // rechts rijden; aan het eind van de straat (Hinterlandmauer of ver in de mist) keren ze in een boog
-    c.userData = { horiz, lane, dir: i % 4 < 2 ? 1 : -1, pos: horiz ? ((i * 13) % 80 - 40) * KS : ((i * 11) % 60 - 40) * KS, min: -60 * KS, max: horiz ? 60 * KS : VZ1 - 3.3, speed: 3 + (i % 3), turn: -1 };
+    c.userData = { era: c.userData.era, horiz, lane, dir: i % 4 < 2 ? 1 : -1, pos: horiz ? ((i * 13) % 80 - 40) * KS : ((i * 11) % 60 - 40) * KS, min: -60 * KS, max: horiz ? 60 * KS : VZ1 - 3.3, speed: 3 + (i % 3), turn: -1 };
     D.add(c); cars.push(c);
   }
   // geparkeerde auto's (fase 5c): alleen in straten zonder doorgaand verkeer; in oost-weststraten alleen aan de noordkant
@@ -1175,7 +1191,7 @@ export function createWorld(container, H, M = {}) {
     const P = parkCars(sp40, k => instance(M, MIX[k % MIX.length]) || instance(M, "trabant601"), PLATES, cols);
     // R4: in 1961 stonden er veel minder auto's (en nog geen Trabant 601): een dunne set met alleen Wartburg en Barkas
     const oldK = sp40.map((s2, k) => k).filter(k => k % 3 === 0 && !MIX[k % MIX.length].startsWith("trabant"));
-    P.old = parkCars(oldK.map(k => sp40[k]), j => instance(M, MIX[oldK[j] % MIX.length]), PLATES, oldK.map(k => cols[k % cols.length]));
+    P.old = parkCars(oldK.map(k => sp40[k]), j => instance(M, MIX[oldK[j] % MIX.length].startsWith("barkas") ? "barkas_b1000" : "wartburg311"), PLATES, oldK.map(k => cols[k % cols.length]));
     P.old.group.visible = false; D.add(P.group, P.old.group); P.spare = spots.slice(40);   // G3: vrije plekken voor auto's onder een zeil
     P.boxes.forEach((b, k) => { if (!oldK.includes(k)) b.eraMin = 2; });
     return P;
@@ -1605,7 +1621,7 @@ export function createWorld(container, H, M = {}) {
 
   // ======================= RESIZE =======================
   function resize() {   // Q8: LITE = minder pixels (520 i.p.v. 760 regels). Fix 19 dec: deze opmerking stond midden in de regel en zette het formaat uit (beeld 4×4, wazig)
-    const w = container.clientWidth, h = container.clientHeight; const pr = Math.min(window.devicePixelRatio || 1, (LITE ? 520 : 760) / h); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); rt.setSize(Math.round(w * pr), Math.round(h * pr)); postMat.uniforms.texel.value.set(1 / Math.round(w * pr), 1 / Math.round(h * pr));
+    const w = container.clientWidth, h = container.clientHeight; const pr = Math.min(window.devicePixelRatio || 1, (LITE ? 640 : HQ ? 1180 : 760) / h); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); rt.setSize(Math.round(w * pr), Math.round(h * pr)); postMat.uniforms.texel.value.set(1 / Math.round(w * pr), 1 / Math.round(h * pr));
     const aspect = w / h;
     oCam.aspect = aspect;
     const vfov = aspect < 1 ? 62 : 54; oCam.fov = vfov;
@@ -1635,7 +1651,7 @@ export function createWorld(container, H, M = {}) {
     hemi.intensity = 0.7; sun.intensity = 0.45; postMat.uniforms.night.value = 1;
     if (kind === "zugriff") {
       const b = bGroups[data.bid] || bGroups.kollwitz; const bx = b.position.x, bz = b.position.z, sz = bz + CELL / 2 - ROAD / 4;
-      const car = new THREE.Group(); const cm = instance(M, "wartburg353");
+      const car = new THREE.Group(); const cm = instance(M, curEra === 1 ? "wartburg311" : "wartburg353");
       if (cm) { cm.scale.setScalar(0.5); cm.traverse(o => { if (o.isMesh && o.material.userData.paint) o.material.color.set(0x8d8f89); }); car.add(cm); } else car.add(box(1.6, 0.8, 0.8, mat(0x8d8f89), 0, 0.5, 0));
       const beam = new THREE.SpotLight(0xfff0c0, 30, 14, 0.5, 0.6, 1.2); beam.position.set(0.9, 0.6, 0); beam.target.position.set(6, 0, 0); car.add(beam, beam.target); const glowL = new THREE.PointLight(0xfff0c8, 5, 7, 1.3); glowL.position.set(1.4, 1.2, 0); car.add(glowL); [-0.22, 0.22].forEach(z => car.add(box(0.05, 0.1, 0.12, new THREE.MeshBasicMaterial({ color: 0xfff6d0 }), 0.98, 0.42, z, false)));
       car.position.set(bx - 22, 0, sz); D.add(car); film.objs.push(car);
@@ -1945,7 +1961,7 @@ export function createWorld(container, H, M = {}) {
       if (year && year !== curYear) { curYear = year; setLook(year); drawBanners(SLOGANS[year]); HBAHN.name = year >= 1992 ? "Eberswalder Straße" : "Dimitroffstraße"; HBAHN.setName(HBAHN.name); }   // X4a: omgedoopt op 3 oktober 1991
       if (era && SUR.setEra && turnKey !== curWall) { curWall = turnKey; SUR.setEra(era, turnKey); }   // de Muur hoort bij de maand, niet alleen bij de Akte
       if (era && era !== curEra) { curEra = era; setFigEra(era); playerEra(era); FACED.forEach(p => setHead(p.userData.f, autoFace(p))); groups.pioneers.children.forEach(p => { const t = p.userData.ties; if (t) { t[0].visible = era < 2; t[1].visible = era >= 2; } });   // G4: uniformen, gezichten en Halstücher per tijdvak
-        BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); phoneEra(era); officeEra(era); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; if (!winOn) { win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; } walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
+        BUILDINGS.forEach(b => { const u = bGroups[b.id].userData; if (u.eraNew) { const nw = era >= u.newFrom; u.eraNew.visible = nw; u.eraOld.visible = !nw; } }); phoneEra(era); officeEra(era); cars.forEach((c, i) => { const E = c.userData.era; if (!E) return; E[0].visible = era === 1 && i < 6; E[1].visible = era !== 1; c.userData.off = era === 1 && i >= 6; }); oldTram.visible = era < 3; if (tramM) tramM.visible = era >= 3; PARK.group.visible = era >= 2; PARK.old.group.visible = era < 2; cars.forEach((c, i) => c.visible = era >= 2 || !CAR_MIX[i % CAR_MIX.length].startsWith("trabant")); setWestEra(era); tv.visible = era >= 2; ishop.visible = era >= 2; if (!winOn) { win.material.map = era >= 2 ? cityTex : cityOld; win.material.needsUpdate = true; } walkers.forEach(p => { if (p.userData.fig === "fig_punk" && era < 3) p.visible = false; }); }
       { const fk = curEra + "|" + turnKey; if (fk !== furnKey) { furnKey = fk; setPosters(curEra); tkom.visible = curEra >= 4; FURN.set({ era: curEra, key: turnKey, vis: visUp }); } }   // G3
       poleFlags.forEach(f => { f.material = year >= 1990 ? flagBRD : flagMat; });
       festFlags.visible = !!festive; groups.subbotnik.visible = !!subbotnik; groups.fdj.visible = !!fdj; groups.pioneers.visible = !!pioneers; groups.intershop.visible = !!intershop;

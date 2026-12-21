@@ -162,7 +162,7 @@ export function buildAlex(ctx, o) {
     p.position.x = x; p.position.z = z; let d = Math.atan2(ux, uz) - p.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); p.rotation.y += d * Math.min(1, dt * 6); if (A) A.play("walk", 0.3, u.sp / 0.85); }));
 
   // auto's in de straat (achtergrond)
-  const inst = ctx.car; if (inst) (mod ? ["trabant601", "wartburg353", "barkas_b1000", "trabant601k"] : ["barkas_b1000"]).forEach((n, i) => { const c = inst(n); if (!c) return; const dir = i % 2 ? -1 : 1, z = i % 2 ? -16.6 : -14.2; c.position.set(i * 23 - 40, 0.02, z); c.rotation.y = dir > 0 ? 0 : Math.PI; g.add(c); if (v === 4) { c.visible = false; return; } ticks.push(dt => { c.position.x += dir * dt * (5 + i); if (Math.abs(c.position.x) > 80) c.position.x = -dir * 80; }); });
+  const inst = ctx.car; if (inst) (mod ? ["trabant601", "wartburg353", "barkas_b1000", "trabant601k"] : ["barkas_b1000", "wartburg311"]).forEach((n, i) => { const c = inst(n); if (!c) return; const dir = i % 2 ? -1 : 1, z = i % 2 ? -16.6 : -14.2; c.position.set(i * 23 - 40, 0.02, z); c.rotation.y = dir > 0 ? 0 : Math.PI; g.add(c); if (v === 4) { c.visible = false; return; } ticks.push(dt => { c.position.x += dir * dt * (5 + i); if (Math.abs(c.position.x) > 80) c.position.x = -dir * 80; }); });
 
   g.traverse(m => { if (m.isMesh) { m.userData.noCol = true; if (m.castShadow !== false) m.castShadow = true; } });
   return {

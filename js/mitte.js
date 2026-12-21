@@ -65,7 +65,7 @@ export function buildMitte(ctx, o) {
   sign("S  Bahnhof Friedrichstraße ↑", 5.4, 0.7, -38.6, 2.6, 14.6, Math.PI, "#1d6a3a", "#ffffff", "bold 46px Arial", 0.8);
 
   // verkeer
-  const inst = ctx.car; if (inst) (v === 1 ? ["barkas_b1000", "wartburg353"] : v === 5 ? ["trabant601", "wartburg353", "trabant601k"] : ["trabant601", "wartburg353", "trabant601k", "barkas_b1000"]).forEach((n, i) => { const c = inst(n); if (!c) return; const dir = i % 2 ? -1 : 1, z = i % 2 ? -5 : 5; c.position.set(i * 27 - 45, 0.02, z); c.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; g.add(c); K.ticks.push(dt => { c.position.x += dir * dt * (6 + i); if (c.position.x > 62) c.position.x = -60; if (c.position.x < -60) c.position.x = 62; }); });
+  const inst = ctx.car; if (inst) (v === 1 ? ["barkas_b1000", "wartburg311"] : v === 5 ? ["trabant601", "wartburg353", "trabant601k"] : ["trabant601", "wartburg353", "trabant601k", "barkas_b1000"]).forEach((n, i) => { const c = inst(n); if (!c) return; const dir = i % 2 ? -1 : 1, z = i % 2 ? -5 : 5; c.position.set(i * 27 - 45, 0.02, z); c.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; g.add(c); K.ticks.push(dt => { c.position.x += dir * dt * (6 + i); if (c.position.x > 62) c.position.x = -60; if (c.position.x < -60) c.position.x = 62; }); });
 
   K.walkers([[-40, 12], [-20, 12.5], [0, 12], [20, 12.4], [40, 12], [-30, 0.8], [0, -0.6], [30, 0.6], [10, -12.2], [-10, -12.6]], v === 1 ? 9 : 13);
   return K.done({ v, key: JSON.stringify(o) });

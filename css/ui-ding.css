@@ -42,7 +42,7 @@ body { --hudH: calc(var(--st) + 112px) !important; --navH: calc(var(--sb) + 104p
 #hud .sb.braid .pips.p2 i { left: 50%; top: 76%; } #hud .sb.braid .pips.p2 i + i { left: 50%; top: 54%; }
 #hud .help { all: unset; position: absolute; right: 54px; top: calc(var(--st) + 8px); width: 32px; height: 32px; text-align: center; cursor: pointer; font: 600 19px/32px var(--typed); color: #fff; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,.7); background: none; border: 0; box-shadow: none; }
 /* strookje met de meters: hangt achter de kalender, valt naar beneden als er iets verandert */
-#hud .slip { position: absolute; left: 98px; top: 0; width: min(236px, calc(100vw - 98px - 58px)); box-sizing: border-box; padding: calc(var(--st) + 12px) 13px 11px; background: #ece5d1 var(--sheetpaper); background-size: 384px; background-blend-mode: multiply; color: #2c2a24; box-shadow: 0 6px 14px rgba(0,0,0,.45); transform: translateY(-112%) rotate(.6deg); opacity: 0; pointer-events: none; transition: transform .34s cubic-bezier(.3,1.2,.5,1), opacity .12s .2s; cursor: pointer;
+#hud .slip { position: absolute; left: 98px; top: 0; width: min(236px, calc(100vw - 98px - 92px)); box-sizing: border-box; padding: calc(var(--st) + 12px) 13px 11px; background: #ece5d1 var(--sheetpaper); background-size: 384px; background-blend-mode: multiply; color: #2c2a24; box-shadow: 0 6px 14px rgba(0,0,0,.45); transform: translateY(-112%) rotate(.6deg); opacity: 0; pointer-events: none; transition: transform .34s cubic-bezier(.3,1.2,.5,1), opacity .12s .2s; cursor: pointer;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3px), 94% 100%, 87% calc(100% - 4px), 78% 100%, 69% calc(100% - 3px), 58% 100%, 47% calc(100% - 4px), 38% 100%, 27% calc(100% - 2px), 16% 100%, 8% calc(100% - 4px), 0 100%); }
 #hud.slipon .slip { transform: translateY(0) rotate(.6deg); opacity: 1; pointer-events: auto; transition: transform .34s cubic-bezier(.3,1.2,.5,1), opacity .05s; }
 #hud .slip .stats { display: block; margin: 0; padding: 0; }
@@ -293,7 +293,7 @@ body.kader-open #hud { visibility: hidden; }
 #plan#plan .pbot { bottom: 62px; left: 12px; } #plan#plan .pzoom { top: 100px; }
 #plan#plan .pleg { background: #e9e1ca; border: 0; border-top: 1px solid #9c8f6c; font: 400 12px/1.4 var(--typed); letter-spacing: -.03em; color: #4a4232; }
 body.plan-open :is(#hud, #nav, #coach, #viewBtn, #miniw, #abar) { visibility: hidden !important; }
-#hud.slipon .help { opacity: 0; }
+#hud .help { z-index: 2; }
 
 /* ---------- 14 · krant: het papier ís de krant ---------- */
 .modal.open:not(.k-talk) #modalCard:has(> .paper) { background-color: #dcd6c4; padding: 20px 20px 22px; }

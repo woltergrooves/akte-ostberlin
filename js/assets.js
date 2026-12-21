@@ -5,8 +5,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { uniformFig } from "./figs.js";
+import { loadPhotos, PHOTO_N } from "./photo.js";
 
-export const PROPS = ["telefoon", "typemachine", "bureaulamp", "stempel", "asbak", "koffiekop", "trabant601", "trabant601k", "wartburg353", "barkas_b1000", "tatra_kt4d"];
+export const PROPS = ["telefoon", "typemachine", "bureaulamp", "stempel", "asbak", "koffiekop", "trabant601", "trabant601k", "wartburg311", "wartburg353", "barkas_b1000", "tatra_kt4d"];
 // G3: Poly Haven-modellen (CC0, tools/build-ph.mjs), getekend met een kleine textuur zonder filtering
 export const PHM = ["metal_trash_can", "covered_car", "old_tyre", "wooden_crate_01", "wooden_ladder", "trashbag", "vintage_wooden_drawer_01", "office_notepads", "clipboard", "jug_01", "watering_can_metal_01",
   "sofa_03", "dining_table", "painted_wooden_chair_01", "WoodenTable_03", "GothicCabinet_01", "vintage_suitcase", "mantel_clock_01", "potted_plant_02"].map(n => "ph_" + n);
@@ -44,17 +45,18 @@ function ps2(scene, skinned) {
 export function loadModels(onProgress = () => {}) {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const names = [...PROPS, ...FIGURES, ...PHM]; const out = {}; let done = 0;
-  const step = () => onProgress(++done / names.length);
+  const step = () => onProgress(++done / (names.length + PHOTO_N));
   // In de artifact-versie (claude.ai serveert geen .glb) zitten de modellen als base64 in assets/models/bundle.js.
   const B = window.AKTE_MODELS;
   const get = n => B && B[n]
     ? loader.parseAsync(Uint8Array.from(atob(B[n]), c => c.charCodeAt(0)).buffer, "")
     : loader.loadAsync(`assets/models/${n}.glb`);
+  const photos = loadPhotos(step);
   return Promise.all(names.map(n => get(n)
     .then(g => { out[n] = n.startsWith("ph_") ? phMat(g.scene) : ps2(g.scene, n.startsWith("fig_")); })
     .catch(e => { console.warn("Model niet geladen:", n, e && e.message); out[n] = null; })
     .finally(step)))
-    .then(() => out);
+    .then(() => photos).then(() => out);
 }
 
 // Kopie van een model. Figuren hebben een skelet en worden met SkeletonUtils gekloond.

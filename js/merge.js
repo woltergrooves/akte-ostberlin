@@ -8,7 +8,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const col = c => c ? c.getHexString() : "-";
 function matKey(m) {
   return [m.type, col(m.color), col(m.emissive), m.map ? m.map.uuid : "-", m.transparent ? 1 : 0, m.opacity, m.side, m.flatShading ? 1 : 0,
-    m.vertexColors ? 1 : 0, m.visible ? 1 : 0, m.alphaTest, m.depthWrite ? 1 : 0, m.depthTest ? 1 : 0, m.fog ? 1 : 0, m.wireframe ? 1 : 0, m.polygonOffset ? 1 : 0, m.toneMapped ? 1 : 0].join("|");
+    m.vertexColors ? 1 : 0, m.visible ? 1 : 0, m.alphaTest, m.depthWrite ? 1 : 0, m.depthTest ? 1 : 0, m.fog ? 1 : 0, m.wireframe ? 1 : 0, m.polygonOffset ? 1 : 0, m.toneMapped ? 1 : 0, m.userData.photo || "-", m.normalMap ? m.normalMap.uuid : "-"].join("|");
 }
 const ok = o => o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.children.length
   && o.raycast === THREE.Mesh.prototype.raycast && o.geometry && o.geometry.attributes.position && !o.morphTargetInfluences;

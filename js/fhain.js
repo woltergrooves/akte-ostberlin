@@ -67,7 +67,7 @@ export function buildFhain(ctx, o) {
   if (v === 5) { sign(["SANIERUNG?", "WIR BLEIBEN"], 4, 1.4, -2, 5.2, 13.85, Math.PI, "#efe8d4", "#1c1c1c", "bold 70px Arial", 0.2); }
 
   // auto's en trolleybussen? (geen: buslijnen en auto's als achtergrond)
-  const inst = ctx.car; if (inst) (v === 1 ? ["barkas_b1000"] : ["trabant601", "wartburg353", "trabant601k", "barkas_b1000"]).forEach((n, i) => { const c = inst(n); if (!c) return; const dir = i % 2 ? -1 : 1, z = i % 2 ? -17 : -7; c.position.set(i * 23 - 40, 0.02, z); c.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; g().add(c); K.ticks.push(dt => { c.position.x += dir * dt * (6 + i); if (Math.abs(c.position.x) > 90) c.position.x = -dir * 90; }); });
+  const inst = ctx.car; if (inst) (v === 1 ? ["barkas_b1000", "wartburg311"] : ["trabant601", "wartburg353", "trabant601k", "barkas_b1000"]).forEach((n, i) => { const c = inst(n); if (!c) return; const dir = i % 2 ? -1 : 1, z = i % 2 ? -17 : -7; c.position.set(i * 23 - 40, 0.02, z); c.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; g().add(c); K.ticks.push(dt => { c.position.x += dir * dt * (6 + i); if (Math.abs(c.position.x) > 90) c.position.x = -dir * 90; }); });
 
   K.walkers([[-30, 10.5], [-8, 11], [10, 10.6], [32, 10.4], [20, 1.2], [-20, 1.4], [0, 5.5]], v === 1 ? 8 : 11);
   function g() { return K.g; }

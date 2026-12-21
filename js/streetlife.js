@@ -251,7 +251,7 @@ function build3(x) {
     bx(1.3, 0.3, 0.5, 0x6a3f34, X + 3.9, 0.25, MZ - 16.75); bx(1.3, 0.4, 0.12, 0x5e382e, X + 3.9, 0.55, MZ - 16.95); bx(0.04, 1.3, 0.04, 0x8a7a5a, X + 3.35, 0.95, MZ - 16.8); bx(0.26, 0.2, 0.26, 0xd8c08a, X + 3.35, 1.6, MZ - 16.8); blocks.push({ x0: X + 3.2, x1: X + 4.6, z0: MZ - 17.1, z1: MZ - 16.5 });
     fig("fig_burger", X + 1.1, MZ - 16.5, [X + 2.3, MZ - 16.6]); fig("fig_burgeres", X + 3.3, MZ - 15.8, [X + 1.5, MZ - 16.2]); if (!(S.ch === 3 && x.v % 3 === 2)) fig("fig_burgeres", X + 3.9, MZ - 15.75, [X + 2.3, MZ - 16.6], true);
   } else if (x.id === "car") {
-    const c = new THREE.Group(), m = instance(M, S.ch === 1 ? "wartburg353" : "trabant601"); if (m) { m.scale.setScalar(0.5); m.traverse(q => { if (q.isMesh) { q.castShadow = true; if (q.material.userData.paint) q.material.color.set([0x7f9aa8, 0xd9d3b8, 0x9aa87f][x.v % 3]); } }); c.add(m); }
+    const c = new THREE.Group(), m = instance(M, S.ch === 1 ? "wartburg311" : "trabant601"); if (m) { m.scale.setScalar(0.5); m.traverse(q => { if (q.isMesh) { q.castShadow = true; if (q.material.userData.paint) q.material.color.set([0x7f9aa8, 0xd9d3b8, 0x9aa87f][x.v % 3]); } }); c.add(m); }
     else { bx(1.6, 0.4, 0.75, 0x7f9aa8, 0, 0.4, 0, 0, c); bx(0.9, 0.32, 0.7, 0x7f9aa8, -0.1, 0.75, 0, 0, c); }
     const hood = bx(0.42, 0.03, 0.62, 0x7f9aa8, 0.56, 0.72, 0, 0, c); hood.rotation.z = 0.95;   // motorkap omhoog
     c.position.set(-14.25, 0, 1.5); c.rotation.y = Math.PI / 2; g.add(c); o.car = c; o.hood = hood; blocks.push({ x0: -14.7, x1: -13.8, z0: 0.5, z1: 2.5 });
