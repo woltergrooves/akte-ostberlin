@@ -12,6 +12,9 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m
 const pg = await ctx.newPage(); const errs = []; let where = "";
 pg.on("pageerror", e => errs.push(`PAGEERR [${where}] ${e.message}`)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push(`CONSOLE [${where}] ${m.text()}`); });
 const fresh = async ch => { await pg.goto(URL); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, ch); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1200); };
+const DOM = process.env.DOM === "1";   // DOM=1: ook de HTML van wat op het scherm staat (voor een herontwerp)
+const dump = (n, dir) => DOM ? pg.evaluate(() => { const vis = e => e && getComputedStyle(e).display !== "none" && e.getClientRects().length; const b = document.body;
+  return `<body data-mode="${b.dataset.mode || ""}" data-era="${b.dataset.era || ""}" class="${b.className}">\n` + ["#hud", "#nav", "#coach", "#sheet", "#modal", "#kader", "#popup", "#daycard", "#title", "#mini", "#toast", "#leave", "#viewBtn", "#abar"].map(s => document.querySelector(s)).filter(e => vis(e) && (e.id !== "sheet" || e.classList.contains("open"))).map(e => e.outerHTML.replace(/src="data:[^"]{60,}"/g, 'src="data:…"')).join("\n\n") + "\n</body>"; }).then(h => fs.writeFileSync(`${dir}/${n}.html`, h)) : null;
 // controle van wat er nu op het scherm staat
 const check = async tag => {
   where = tag; await pg.waitForTimeout(350);
@@ -28,7 +31,7 @@ const check = async tag => {
     return out;
   });
   r.bad.forEach(x => errs.push(`TEXT [${tag}] ${x}`)); [...new Set(r.wide)].slice(0, 4).forEach(x => errs.push(`WIDE [${tag}] ${x}`)); r.empty.slice(0, 3).forEach(x => errs.push(`EMPTY [${tag}] ${x}`));
-  if (SHOTS) await pg.screenshot({ path: `${OUT}/${tag}.png` });
+  if (SHOTS) await pg.screenshot({ path: `${OUT}/${tag}.png` }); await dump(tag, OUT);
 };
 const ev = (fn, a) => pg.evaluate(fn, a);
 const closeAll = () => ev(async () => { __akg.closeModal(); __akg.closeSheet(); const k = await import("./js/kartei.js"); k.closeKader(); const p = await import("./js/map.js"); if (p.closePlan) p.closePlan(); });

@@ -77,6 +77,7 @@ addEventListener("resize", () => { const h = $("#hud") && $("#hud").getBoundingC
 
 function refresh() {
   if (S && turn()) applyEra(turn().ch);   // R4: namen van gebouwen per hoofdstuk (ook na laden)
+  if (S && turn()) { const y = turn().y || 1976; document.body.dataset.era = y >= 1990 ? "1992" : y >= 1980 ? "1983" : y >= 1970 ? "1976" : "1961"; }   // UI v2: huid per tijdvak (alleen CSS)
   if (!S) return;
   const T = turn();
   renderHud();
