@@ -40,6 +40,7 @@ const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (
 export const sfx = {
   click() { noise(0.03, { f: 3000, g: 0.15 }); },
   stamp() { noise(0.12, { f: 180, q: 0.6, g: 0.9, type: "lowpass" }); tone(70, 0.12, { type: "sine", g: 0.4, slide: 0.5 }); buzz(40); },
+  pencil() { noise(0.07, { f: 2600, q: 1.4, g: 0.16 }); noise(0.08, { f: 3100, q: 1.4, g: 0.16, at: 0.08 }); },
   type(n = 6) { for (let i = 0; i < n; i++) noise(0.025, { f: 2500 + Math.random() * 1500, g: 0.25, at: i * (0.07 + Math.random() * 0.05) }); },
   bell() { noise(0.02, { f: 4000, g: 0.2, at: 0 }); tone(1760, 0.5, { type: "triangle", g: 0.08, at: 0.02 }); },
   telex(n = 10) { for (let i = 0; i < n; i++) { noise(0.02, { f: 1800, q: 2, g: 0.18, at: i * 0.05 }); } tone(800, 0.04, { g: 0.04, at: n * 0.05 }); },

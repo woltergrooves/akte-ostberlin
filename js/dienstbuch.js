@@ -74,6 +74,8 @@ function ownFileHTML() {
       <p class="muted small">${own.guess ? `Your guess: ${esc(KEEPERS[own.guess])}. ` : ""}Optional. ${S.civ ? "You can change your mind until you have read it yourself." : "You can change your mind until 1992."}</p>`;
 }
 function subChips(list, cur, key) { return `<div class="dbsub">${list.map(([k, l, n]) => `<button data-${key}="${k}" class="${k === cur ? "on" : ""}">${l}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div>`; }
+// een blad omslaan bij een ander tabblad
+function turnPage() { const e = $("#sheet"); e.classList.remove("turn"); void e.offsetWidth; e.classList.add("turn"); }
 function dienstbuch(el) {
   const act = qActive(), bd = dbBadges();
   // controleronde: in 1992 is het geen Dienstbuch meer maar je eigen notitieboek, met gewone woorden
@@ -90,7 +92,7 @@ function dienstbuch(el) {
   el.innerHTML = `<div class="dbhead"><div class="kicker">${esc(turn().label)} · ${S.civ ? "Notebook" : "Dienstbuch"}</div><div class="dbtabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === dbTab ? "on" : ""}">${l}${bd[k] ? ` <b>${bd[k]}</b>` : ""}</button>`).join("")}</div>${sub}</div><div class="dbbody"></div>`;
   const hd = el.querySelector(".dbhead"), body = el.querySelector(".dbbody");
   { const on = hd.querySelector(".dbtabs .on"), row = hd.querySelector(".dbtabs"); if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 40); }   // controleronde: de gekozen tab in beeld
-  hd.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.click(); rerender(); });
+  hd.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { dbTab = b.dataset.t; sfx.paper(); rerender(); turnPage(); });
   hd.querySelectorAll("[data-ak]").forEach(b => b.onclick = () => { akSub = b.dataset.ak; sfx.click(); rerender(); });
   hd.querySelectorAll("[data-nr]").forEach(b => b.onclick = () => { nrSub = b.dataset.nr; sfx.paper(); rerender(); });
   hd.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => { if (b.dataset.fs === "kader") return openKader(); fileSub = b.dataset.fs; sfx.click(); rerender(); });
@@ -379,10 +381,10 @@ function guideSections() {
 
 // F2b: paneel nooit onder de infobalk of de strook; meet de onderkant van wat er bovenaan staat
 function fitSheet() {
+  // E3: boven een open boek of map staat niets meer; alleen de hint onderaan telt nog mee
   if (!document.body.classList.contains("sheet-open")) return;
-  let top = 0;
-  for (const id of ["hud", "coach"]) { const e = document.getElementById(id); if (e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden") top = Math.max(top, e.getBoundingClientRect().bottom); }
-  document.documentElement.style.setProperty("--sheetTop", Math.round(top) + "px");
+  const c = document.getElementById("coach"), on = document.body.classList.contains("coach-in");
+  document.documentElement.style.setProperty("--coachH", on && c ? Math.round(c.getBoundingClientRect().height + 10) + "px" : "0px");
 }
 addEventListener("resize", fitSheet);
 let coachStep = null;
@@ -403,7 +405,9 @@ function updateCoach() {
 }
 setInterval(() => {
   document.querySelectorAll(".coachT").forEach(e => e.classList.remove("coachT"));
-  if (coachStep && coachStep.target && !$("#modal").classList.contains("open")) { const t = document.querySelector(coachStep.target); if (t) t.classList.add("coachT"); }
+  let inSheet = false;
+  if (coachStep && coachStep.target && !$("#modal").classList.contains("open")) { const t = document.querySelector(coachStep.target); if (t) { t.classList.add("coachT"); inSheet = !!t.closest("#sheet"); } }
+  if (document.body.classList.contains("coach-in") !== inSheet) { document.body.classList.toggle("coach-in", inSheet); fitSheet(); }
 }, 300);
 
 function showIntro() {

@@ -5,7 +5,7 @@ import { assembleFile, srcTag } from "./onderzoek.js";
 import { needText } from "./netcast.js";
 import { houseTag } from "./passers.js";
 import { skatMate } from "./weekend.js";
-import { BUILDINGS, CHAPTERS, INCIDENTS, LINKS, NEEDS, TRAITS, TURNS, WORKPLACES, applyEra, monthOf, turnIndex, vitaOf } from "./data.js";
+import { RANKS, BUILDINGS, CHAPTERS, INCIDENTS, LINKS, NEEDS, TRAITS, TURNS, WORKPLACES, applyEra, monthOf, turnIndex, vitaOf } from "./data.js";
 import { sfx, startRing, stopRing, unlock as unlockAudio } from "./audio.js";
 import { dailyResult, openDaily, todayKey } from "./daily.js";
 import { ARCHIVE, MEDALS, MODS, medals, unlockedMods } from "./meta.js";
@@ -42,7 +42,10 @@ import { bindOffRecord, freiCard, offRecordHTML } from "./frei.js";
 function bar10(v) { const n = Math.round(clamp(v) / 10); return `<span class="sus3 l10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`; }
 function bar(lbl, v, cls) { const seg = Math.round(v / 10); return `<div class="stat ${cls || ""}"><div class="sl"><span>${lbl}</span><b>${String(v).padStart(3, "0")}</b></div><div class="bar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < seg ? "on" : ""}"></i>`).join("")}</div></div>`; }
 // Bovenbalk: alles komt hier uit S; `syncTick` tekent hem opnieuw zodra de stand verandert, ook als een scherm vergeet refresh() te doen.
-let lastHud = {}, hudRun = null;
+let lastHud = {}, hudRun = null, slipT = 0;
+const DAYN = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
+// het strookje met de meters: ms = hoe lang het blijft hangen, 0 = weg
+function hudSlip(ms) { clearTimeout(slipT); $("#hud").classList.toggle("slipon", ms > 0); if (ms > 0) slipT = setTimeout(() => $("#hud").classList.remove("slipon"), ms); }
 function renderHud() {
   if (!S || !turn()) return;
   const T = turn(), civ = !!S.civ;
@@ -50,27 +53,34 @@ function renderHud() {
   const meters = civ ? [["Conscience", S.geweten, "sc"], ["Family", S.gezin, "sg"]] : [["Favour", S.gunst, "sg"], ["Conscience", S.geweten, "sc"], ["Suspicion", S.dossier, "sd"]];
   const q = S.quota || { res: 0, ims: 0 }, n = imCount(), tile = (k, l, v, max, cls) => `<span class="${cls}" data-k="${k}">${l}<b>${v}/${max}</b></span>`;
   const [dt, pt] = clockOn() ? clockLabel().split(" · ") : [T.label, ""];
-  $("#hud").innerHTML = `<div class="hrow"><span class="date">${esc(dt)}${pt ? `<i>${esc(pt)}</i>` : ""}</span><button class="rk" id="rkBtn">${civ ? "ex-" : ""}${esc(rank().id)}${!civ && points() > 0 ? `<b>+${points()}</b>` : ""}</button><button class="help" id="helpBtn" aria-label="Help">?</button></div>
-   <div class="stats">${meters.map(([l, v, c]) => bar(l, Math.round(v), c)).join("")}</div>${civ ? "" : `
-   <div class="mk">${tile("mk", "Manpower", S.mk, Math.max(S.mk, dayMk()), S.mk ? "" : "nil")}${tile("res", "Results", S.res, q.res, S.res >= q.res ? "ok" : "")}${tile("ims", "Informers", n, q.ims, n >= q.ims ? "ok" : "")}</div>`}`;
+  // E3 · de bovenkant bestaat uit dingen: een scheurkalender, een schouderstuk en een strookje met de meters dat er alleen is als het nodig is
+  const m = /^(?:([A-Za-z]+) )?(\d+)? ?([A-Za-z]+) (\d{4})$/.exec(dt) || [], RI = RANKS.findIndex(r => r.id === rank().id), pips = RI >= 3 ? RI - 2 : RI + 2;
+  $("#hud").innerHTML = `<button class="cal date" id="calBtn" aria-label="${esc(dt)}${pt ? ", " + esc(pt) : ""}. Show the meters"><small>${esc(m[3] ? `${m[3]} ${m[4]}` : dt)}</small><b>${esc(m[2] || (m[3] || "").slice(0, 3))}</b><span>${esc(DAYN[m[1]] || (m[2] ? m[1] || "" : ""))}</span>${pt ? `<i>${esc(pt)}</i>` : ""}</button>
+   <div class="slip"><div class="stats">${meters.map(([l, v, c]) => bar(l, Math.round(v), c)).join("")}</div>${civ ? "" : `<div class="mk">${tile("mk", "Manpower", S.mk, Math.max(S.mk, dayMk()), S.mk ? "" : "nil")}${tile("res", "Results", S.res, q.res, S.res >= q.res ? "ok" : "")}${tile("ims", "Informers", n, q.ims, n >= q.ims ? "ok" : "")}</div>`}</div>
+   <button class="sb${civ ? " civ" : RI >= 3 ? " braid" : ""}" id="rkBtn" aria-label="${civ ? "ex-" : ""}${esc(rank().id)}">${civ ? "" : `<span class="pips p${pips}">${"<i></i>".repeat(pips)}</span>`}<small>${civ ? "ex-" : ""}${esc(rank().id)}</small>${!civ && points() > 0 ? `<b>+${points()}</b>` : ""}</button><button class="help" id="helpBtn" aria-label="Help">?</button>`;
   $("#helpBtn").onclick = showHelp; $("#rkBtn").onclick = () => openKader();
-  $("#hud .stats").onclick = explainMeters; if ($("#hud .mk")) $("#hud .mk").onclick = explainMeters;
+  $("#calBtn").onclick = () => { sfx.paper(); hudSlip($("#hud").classList.contains("slipon") ? 0 : 9000); };
+  $("#hud .slip").onclick = explainMeters;
+  const mpn = $("#sheetMp"); if (mpn) mpn.textContent = civ ? "" : `Manpower ${S.mk} of ${Math.max(S.mk, dayMk())}`;
   // wat veranderde: het verschil stijgt op naast de meter, de tegel licht op
   const now = { mk: S.mk, res: S.res, ims: n }; meters.forEach(m => now[m[2]] = Math.round(m[1]));
   const run = S.seed + ":" + civ + ":" + S.ch; if (hudRun !== run) { hudRun = run; lastHud = {}; }
   meters.forEach(([, , k]) => { const d = now[k] - lastHud[k]; if (!d) return; const e = $(`#hud .stat.${k}`); if (!e || !isFinite(d)) return; e.classList.add(d > 0 ? "pulseUp" : "pulseDown"); e.insertAdjacentHTML("beforeend", `<span class="dl${(k === "sd") === (d > 0) ? " bad" : ""}">${d > 0 ? "+" : "−"}${Math.abs(d)}</span>`); });
   ["mk", "res", "ims"].forEach(k => { if (lastHud[k] !== undefined && lastHud[k] !== now[k]) { const e = $(`#hud [data-k=${k}]`); if (e) e.classList.add("bump"); } });
-  now.part = pt; if (pt && lastHud.part && lastHud.part !== pt) { const e = $("#hud .date i"); if (e) e.classList.add("bump"); }
+  if (["mk", "res", "ims", ...meters.map(m => m[2])].some(k => lastHud[k] !== undefined && isFinite(lastHud[k]) && lastHud[k] !== now[k])) hudSlip(5200);
+  now.part = pt; document.body.dataset.part = clockOn() ? S.day.part : "day"; if (pt && lastHud.part && lastHud.part !== pt) { const e = $("#hud .cal"); if (e) e.classList.add("bump"); }
   lastHud = now;
   const h = $("#hud").getBoundingClientRect().height; if (h) document.documentElement.style.setProperty("--hudH", Math.round(h) + "px");
 }
+// het horloge: de wijzers blijven staan (en draaien), alleen de tekst wisselt
+function setNavEnd() { const e = $("#navEnd"); if (!e) return; if (!e.querySelector(".wt")) e.innerHTML = `<span class="wt"><i class="hh"></i><i class="mh"></i></span><span class="tx"></span>`; const h = navEndHTML(), t = e.querySelector(".tx"); if (t._h !== h) { t._h = h; t.innerHTML = h; } }
 // Eén keer per 0,5 s: klopt wat er op het scherm staat nog met S? Zo niet, dan opnieuw tekenen.
 let sig = "";
 const stateSig = () => S && turn() ? [S.seed, S.t, S.day && S.day.i, S.day && S.day.part, S.gunst, S.geweten, S.dossier, S.gezin, S.mk, S.res, S.quota && S.quota.res, S.quota && S.quota.ims, imCount(), S.rank, points(), S.queue.length, S.inbox.filter(i => !i.read).length, S.track, world && world.getMode(), Object.entries(S.quests || {}).map(([k, v]) => k + v.s + (v.done ? "x" : "")).join()].join("|") : "";
 setInterval(() => {
   if (!S || S.over || !world || document.hidden) return;
   const n = stateSig(); if (n === sig) return; sig = n;
-  renderHud(); updateCoach(); $("#navEnd").innerHTML = navEndHTML(); if (world.setMarks) world.setMarks(questMarks());
+  renderHud(); updateCoach(); setNavEnd(); if (world.setMarks) world.setMarks(questMarks());
 }, 500);
 // de weekmelding wacht tot het scherm vrij is (geen gesprek, kaartje, Dienstbuch, dagovergang)
 setInterval(() => { if (!S || S.over || !(S.weekDue || S.freiDue || diszDue()) || !world || document.hidden || engaged() || dayCardBusy() || $("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || $("#title").classList.contains("open") || $("#kader").classList.contains("open")) return; if (diszDue()) return diszCard(); if (S.freiDue) return freiCard(); weekReport(); }, 700);
@@ -102,10 +112,10 @@ function refresh() {
   world.setPinboard({ cards: S.people.filter(p => !p.secretIM && Object.keys(p.known).length).length, threads: S.links.filter(l => l.found).length });
   if (walkTurn !== wKey()) assignWalkers();
   else walkMap.forEach(w => { const p = w && w.pid && P(w.pid); if (p) { w.name = p.status === "im" ? `IM „${p.code}“` : (Object.keys(p.known).length || p.pages >= 6) ? p.name : null; w.hot = p.status !== "im" && evidence(p); } });
-  $("#navEnd").innerHTML = navEndHTML();
+  setNavEnd();
   if (world.setMarks) world.setMarks(questMarks().map(markFig));
   syncCast();
-  const nb = $("#navDb"); if (nb) { const n = deskItems().length + S.inbox.filter(i => !i.read).length, mp = mainPending(); nb.innerHTML = `${S.civ ? "Notebook" : "Dienstbuch"}${(mp && !notYet(mp)) || n ? `<b>${n || "!"}</b>` : ""}`; }
+  const nb = $("#navDb"); if (nb) { const n = deskItems().length + S.inbox.filter(i => !i.read).length, mp = mainPending(); nb.innerHTML = `<span class="tx">${S.civ ? "Notebook" : "Dienstbuch"}</span>${(mp && !notYet(mp)) || n ? `<b>${n || "!"}</b>` : ""}`; }
   updateCoach();
 }
 
