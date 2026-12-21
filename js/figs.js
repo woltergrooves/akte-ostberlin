@@ -34,9 +34,16 @@ function heights(sm, geo) {
   for (let i = 0; i < p.count; i++) Y[i] = (Y[i] - lo) / (hi - lo);
   YS.set(geo, Y); return Y;
 }
+// R1: mouwen. De Quaternius-burgers dragen een T-shirt; met de regel ["sleeve", kleur] krijgen onder- en bovenarm (niet de hand)
+// de kleur van een trui of jasje. Welke vertex waar hoort, staat in de skingewichten.
+function sleeve(sm, geo, c, hex) {
+  const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight; if (!si || !sm.skeleton) return; const t = lin(hex), arm = sm.skeleton.bones.map(b => /^(UpperArm|LowerArm)[LR]/.test(b.name));
+  for (let i = 0; i < c.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (arm[si.getComponent(i, k)]) w += sw.getComponent(i, k); if (w > 0.6) c.setXYZ(i, t.r, t.g, t.b); }
+}
 function paintGeo(fig, geo, sm, rules) {
   const key = fig + JSON.stringify(rules); if (GEO.has(key)) return GEO.get(key);
   const g = geo.clone(), c = g.attributes.color, P = PART[fig] || {};
+  rules.filter(r => r[0] === "sleeve").forEach(r => sleeve(sm, geo, c, r[1])); rules = rules.filter(r => r[0] !== "sleeve");
   const R = rules.map(([part, to, y0 = -1, y1 = 2]) => ({ s: lin(P[part] ?? part), t: lin(to), y0, y1 }));
   const Y = rules.some(r => r.length > 2) ? heights(sm, geo) : null;
   for (let i = 0; i < c.count; i++) {
@@ -130,7 +137,10 @@ const CAST = {
   grab: { fig_burgeres: { 1: [["top", 0x4a3a4a]], 2: [["top", 0x5a4a5a]], 3: [["top", 0x6a5a6a]] }, fig_vrouw: { 1: [["all", 0x4a3a4a]], 2: [["all", 0x5a4a5a]], 3: [["all", 0x6a5a6a]] } },
   mundt: { fig_burger: { 1: [["top", 0x4a4a3a]], 2: [["top", 0x5a5040]], 3: [["top", 0x5a5a50]] } },
 };
-export function castPaint(id, fig, ch) { const C = CAST[id] && CAST[id][fig]; return (C && C[ch]) || null; }
+export function castPaint(id, fig, ch) { const C = CAST[id] && CAST[id][fig]; const r = (C && C[ch]) || null; return withSleeves(fig, r); }
+// kleur van het bovenstuk → lange mouwen in dezelfde (iets donkerder) kleur; niet voor pakken en uniformen
+const TOP = { fig_burger: "top", fig_burgeres: "top" };
+export function withSleeves(fig, r) { const k = TOP[fig]; if (!k) return r; const q = (r || []).find(x => x[0] === k), col = q ? q[1] : PART[fig][k]; return [...(r || []), ["sleeve", new THREE.Color(col).multiplyScalar(0.9).getHex()]]; }
 
 // ---------- een figuur aankleden ----------
 // o: uitrusting uit OUTFIT/pioneer, of { paint, gear }. Aanroepen vóór de figuur een ouder of schaal krijgt.
@@ -170,11 +180,27 @@ const HMAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: tr
 const HG = new Map(), HN = new Map();   // geometrie per gezicht + hoeveel figuren hem dragen; ongebruikte vallen weg boven de 90
 const hkey = face => face.id + "@" + face.ch + ":" + (face.style || "") + (face.gl || "") + (face.mo || "") + (face.beard || "");
 function hUse(g, d) { HN.set(g, (HN.get(g) || 0) + d); if (d < 0 && HG.size > 90) for (const [k, x] of HG) { if (HG.size <= 70) break; if (!HN.get(x)) { HG.delete(k); HN.delete(x); x.dispose(); } } }
+function mergeHead(face, ex) {
+  const g = buildHead(face, ex); g.updateMatrixWorld(true); const parts = [];
+  g.traverse(o => { if (!o.isMesh) return; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); parts.push(colored(geo, o.material.color.getHex())); });
+  return mergeGeometries(parts);
+}
 export function headGeo(face) {
   const key = hkey(face); if (HG.has(key)) return HG.get(key);
-  const g = buildHead(face); g.updateMatrixWorld(true); const parts = [];
-  g.traverse(o => { if (!o.isMesh) return; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); parts.push(colored(geo, o.material.color.getHex())); });
-  const m = mergeGeometries(parts); m.computeVertexNormals(); m.computeBoundingSphere(); HG.set(key, m); return m;
+  const m = mergeHead(face); m.computeVertexNormals(); m.computeBoundingSphere(); HG.set(key, m); return m;
+}
+// R1 (regie.js): hetzelfde hoofd met uitdrukkingen als morph targets, alleen voor wie in een gesprek in beeld is
+export const EXPR = ["jaw", "blink", "up", "frown", "smile", "sad"];
+const LIVE = new Map();
+export function liveHead(face) {
+  const key = hkey(face); if (LIVE.has(key)) return LIVE.get(key);
+  const m = mergeHead(face), base = m.attributes.position; m.morphAttributes.position = EXPR.map(k => {
+    const v = mergeHead(face, { [k]: 1 }), p = v.attributes.position, a = new Float32Array(base.count * 3);
+    if (p.count === base.count) for (let i = 0; i < a.length; i++) a[i] = p.array[i] - base.array[i];
+    v.dispose(); return new THREE.BufferAttribute(a, 3); });
+  m.morphTargetsRelative = true; m.computeVertexNormals(); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.12, 0), 0.4);
+  if (LIVE.size > 14) { const [k, g] = LIVE.entries().next().value; LIVE.delete(k); g.dispose(); }
+  LIVE.set(key, m); return m;
 }
 export function holderOf(f) {
   const hd = f.getObjectByName("Head"); if (!hd) return null;

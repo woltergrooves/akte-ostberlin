@@ -37,7 +37,7 @@ export function figure(M, name, x, z, ry = 0, h = 1.68, o = {}) {
   const fc = o.face ? (typeof o.face === "string" ? faceFor(o.face, (o.ch || 1)) : o.face) : null;
   if (fc) { const cp = castPaint(fc.id, name, fc.ch); if (cp) paint(f, name, cp); }   // G4: kleding van de cast per Akte
   if (fc) faceOn(f, g, fc);   // Q6a: eigen hoofd
-  g.position.set(x, 0, z); g.rotation.y = ry; return g;
+  g.position.set(x, 0, z); g.rotation.y = ry; g.userData.figName = name; g.userData.faceId = fc ? fc.id : null; return g;   // R1: de regie vindt wie er al staat
 }
 function fallbackFig(x, z, ry, h) {
   const g = new THREE.Group(); const c = mat(0x4a4a52);
@@ -51,6 +51,7 @@ function room(S, { w = 4.4, h = 2.8, d = 4.2, wall = 0xb8ad8c, wallTex, floorTex
   const fl = plane(w, d, floorTex ? tm(floorTex) : mat(0x5a4c3a), 0, 0, 0); fl.rotation.x = -Math.PI / 2; S.add(fl);
   const wm = wallTex ? tm(wallTex) : mat(wall);
   S.add(box(w, h, 0.08, wm, 0, h / 2, -d / 2)); S.add(box(0.08, h, d, wm, -w / 2, h / 2, 0)); S.add(box(0.08, h, d, wm, w / 2, h / 2, 0));
+  { const bw = plane(w, h, wm, 0, h / 2, d / 2 - 0.02, Math.PI); S.add(bw); const dr = plane(0.92, 2.05, mat(0x5a4430), -w * 0.22, 1.03, d / 2 - 0.035, Math.PI); S.add(dr); S.add(plane(0.78, 0.85, mat(0x4c3826), -w * 0.22, 1.45, d / 2 - 0.045, Math.PI)); S.add(plane(0.78, 0.7, mat(0x4c3826), -w * 0.22, 0.52, d / 2 - 0.045, Math.PI)); }   // R1: vierde wand met deur, alleen van binnen te zien (enkelzijdig)
   const c = plane(w, d, mat(ceil), 0, h, 0); c.rotation.x = Math.PI / 2; S.add(c);
   S.userData.room = { w, d, h };
   const L = roomLight(S, { w, d, h, amb, ambI, bulb, bulbI, tl });   // G1: hemi + gloeilamp of TL-buis
@@ -500,7 +501,7 @@ export function buildInterior(kind, data = {}, M = {}) {
   S.updateMatrixWorld(true);
   spots.forEach(s => { if (!s.anchor) s.anchor = new THREE.Vector3().setFromMatrixPosition(s.obj.matrixWorld).add(new THREE.Vector3(0, 0.3, 0)); });
   const out = {
-    scene: S, cam, spots, props, room: S.userData.room || null, free: false, look,
+    kind, op: (data && data.op && data.op.room) || null, scene: S, cam, spots, props, room: S.userData.room || null, free: false, look,
     update(t, dt) { if (!out.free) { cam.position.x = base.x + Math.sin(t * 0.35) * 0.04; cam.position.y = base.y + Math.sin(t * 0.5) * 0.015; cam.lookAt(look); } anim.forEach(f => f(t, dt)); },
     // portret: verder naar achteren tot de kamer (fitW breed) in beeld past
     resize(aspect) {

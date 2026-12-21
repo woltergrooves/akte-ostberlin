@@ -27,6 +27,7 @@ import { back, bar, closeModal, closeSheet, confirmEnd, openBuilding, setMode, s
 import { walkerCard } from "./wijk.js";
 import { endDay } from "./clock.js";
 import { engaged } from "./scene.js";
+import { chapterFilm } from "./prolog.js";   // R1: elke Akte begint met een korte film
 
 // R5: de scènes van het mol-mysterie bij de verhaalscènes voegen
 Object.entries(MOLE_STORY).forEach(([k, a]) => (STORY[k] = STORY[k] || []).push(...a));
@@ -87,7 +88,7 @@ async function boot() {
   startDirector();   // Q6c: muziek en omgeving
   startPlaytime();   // 6c: onzichtbare speeltijdteller
   let fresh = null; try { fresh = sessionStorage.getItem(FRESH); sessionStorage.removeItem(FRESH); } catch (e) { }
-  if (fresh !== null) { let mods = [], ch = 1, o = {}; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; o = { lv: f.lv, free: !!f.free }; } } catch (e) { } clearSave(); newGame(mods, ch, o); save(); setMode(S.civ ? "district" : "office"); lifeIntro(showIntro); }
+  if (fresh !== null) { let mods = [], ch = 1, o = {}; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; o = { lv: f.lv, free: !!f.free }; } } catch (e) { } clearSave(); newGame(mods, ch, o); save(); const go = () => { setMode(S.civ ? "district" : "office"); lifeIntro(showIntro); }; if (o.free) go(); else chapterFilm(ch, go); }
   else showTitle();
 }
 boot();

@@ -140,6 +140,9 @@ export function createWorld(container, H, M = {}) {
   const labelsEl = document.getElementById("labels");
 
   let mode = "office";
+  let RG = null;   // R1: de regie van een gesprek (regie.js) neemt de camera over
+  const talkLight = new THREE.PointLight(0xffe2b8, 0, 4, 1.6);   // R1: sleutellicht in het kantoor (staat er altijd, anders compileren de materialen opnieuw)
+  const rgCam = (dt, t) => { const el = renderer.domElement; return RG.frame(dt, t, Math.max(1, el.clientWidth), Math.max(1, el.clientHeight)); };
   let IN = null, interiorBadges = {}, kasOpen = false, curYear = 0, curEra = 0, curWall = null; let furnKey = "";   // binnenruimte, geldkistje, spandoekjaar
   const clock = new THREE.Clock();
 
@@ -1258,19 +1261,21 @@ export function createWorld(container, H, M = {}) {
 
   const walkInfo = []; let walkSel = null; const AXW = new THREE.Vector3(1, 0, 0);
   // fabrieksrook
-  const smokeD = []; const sMatD = lam({ color: 0xb7b2a6, transparent: true, opacity: 0.35, depthWrite: false });
+  // R1: rook als zachte vlakken naar de camera (waren hoekige bollen die van straatniveau op rotsblokken leken)
+  const puffTex = canvasTex(64, 64, g => { g.clearRect(0, 0, 64, 64); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = Math.sqrt(i / 26) * 17, x = 32 + Math.cos(a) * r, y = 32 + Math.sin(a) * r, q = 9 + (i % 5) * 1.6, gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, "rgba(255,255,255,.3)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x - q, y - q, q * 2, q * 2); } }, 1);
+  const smokeD = []; const sMatD = lam({ color: 0xb7b2a6, map: puffTex, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
   const chim = allChimneys;
   // G6: rook als één InstancedMesh per soort (was ±140 losse meshes met elk een eigen materiaal); stand-ins houden de oude API
   const puff = (o, ud) => ({ position: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1), material: { opacity: o }, visible: true, userData: ud });
   const smokeIM = (geo, m, n) => { const im = new THREE.InstancedMesh(geo, m, Math.max(1, n)); im.userData.noCol = true; im.raycast = () => {}; im.frustumCulled = false; im.count = n; D.add(im); return im; };
   const _sm = new THREE.Matrix4(), _sq = new THREE.Quaternion(), _sv = new THREE.Vector3();
-  function smokeFlush(im, list, base) { list.forEach((p, i) => { const f = p.visible ? Math.min(1, (p.material.opacity / base) * 3) : 0; _sv.copy(p.scale).multiplyScalar(f); _sm.compose(p.position, _sq, _sv); im.setMatrixAt(i, _sm); }); im.instanceMatrix.needsUpdate = true; }
+  function smokeFlush(im, list, base) { _sq.copy((RG ? wCam : walking && !film ? wCam : dCam).quaternion); list.forEach((p, i) => { const f = p.visible ? Math.min(1, (p.material.opacity / base) * 3) : 0; _sv.copy(p.scale).multiplyScalar(f); _sm.compose(p.position, _sq, _sv); im.setMatrixAt(i, _sm); }); im.instanceMatrix.needsUpdate = true; }
   for (let i = 0; i < chim.length * 6; i++) smokeD.push(puff(0.3, { t: (i * 0.37) % 1, c: chim[i % chim.length], big: i % chim.length < 2 }));
-  sMatD.opacity = 0.3; const smokeDIM = smokeIM(new THREE.IcosahedronGeometry(0.5, 0), sMatD, smokeD.length);
+  sMatD.opacity = 0.3; const smokeDIM = smokeIM(new THREE.PlaneGeometry(1.5, 1.5), sMatD, smokeD.length);
 
-  const smokeW = []; const sMatW = lam({ color: 0x9a968c, transparent: true, opacity: 0.3, depthWrite: false });
+  const smokeW = []; const sMatW = lam({ color: 0x9a968c, map: puffTex, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false });
   for (let i = 0; i < winterChims.length * 3; i++) { const p = puff(0.28, { t: (i * 0.31) % 1, c: winterChims[i % winterChims.length] }); p.visible = false; smokeW.push(p); }
-  sMatW.opacity = 0.26; const smokeWIM = smokeIM(new THREE.IcosahedronGeometry(0.35, 0), sMatW, smokeW.length); smokeWIM.visible = false;
+  sMatW.opacity = 0.26; const smokeWIM = smokeIM(new THREE.PlaneGeometry(1.05, 1.05), sMatW, smokeW.length); smokeWIM.visible = false;
   // sneeuw
   const snowN = 1500; const snowGeo = new THREE.BufferGeometry(); const sp = new Float32Array(snowN * 3);
   for (let i = 0; i < snowN; i++) { sp[i * 3] = (Math.random() - 0.5) * 90; sp[i * 3 + 1] = Math.random() * 40; sp[i * 3 + 2] = (Math.random() - 0.5) * 90; }
@@ -1411,6 +1416,9 @@ export function createWorld(container, H, M = {}) {
   viewBtn.addEventListener("click", e => { e.stopPropagation(); sfx.click(); if (walking && H.onMapBtn) { H.onMapBtn(); return; } setWalking(!walking); try { localStorage.setItem("akte-view", walking ? "walk" : "map"); } catch (er) {} if (!walking) camTo(PL.x, PL.z, Math.max(1.3, dCam.zoom), 0.5); });
   function uiBlocked() { return document.body.classList.contains("sheet-open") || document.body.classList.contains("kader-open") || !!document.querySelector("#modal.open") || !!document.querySelector("#title.open"); }
   const _v2 = new THREE.Vector3();
+  // W1b/R1: een boomkruin waar de camera in of vlak achter zit, verdwijnt even (de stam blijft); (tx, tz) = waar de camera naar kijkt
+  function hideCrowns(tx, tz) { const cx = wCam.position.x, cz = wCam.position.z, ex = tx - cx, ez = tz - cz, e2 = Math.max(0.01, ex * ex + ez * ez);
+    treeG.children.forEach(tr => { const dx = tr.position.x - cx, dz = tr.position.z - cz, f = Math.max(0, Math.min(0.85, (dx * ex + dz * ez) / e2)), hide = Math.hypot(dx - ex * f, dz - ez * f) < 1.35 * tr.scale.x; const tp = tr.userData.top; if (tr.userData.hid !== hide) { tr.userData.hid = hide; tp[1].visible = !hide; tp[0].visible = !hide && !winter; } }); }
   function walkTick(dt, t) {
     const blocked = uiBlocked() || film || fly;
     const inp = blocked ? { x: 0, y: 0, run: false } : WI.read();
@@ -1453,8 +1461,8 @@ export function createWorld(container, H, M = {}) {
     wCam.position.lerp(camGoal, Math.min(1, dt * 12)); _v2.set(PL.x - camDir.x * 0.0, 1.45 + py + PL.pitch * 0.3, PL.z); wCam.lookAt(_v2);
     sky.position.copy(wCam.position); skyMat.uniforms.t.value = t;
     // W1b: een boomkruin waar de camera in of vlak achter zit, verdwijnt even (de stam blijft)
-    { const cx = wCam.position.x, cz = wCam.position.z, ex = PL.x - cx, ez = PL.z - cz, e2 = Math.max(0.01, ex * ex + ez * ez);
-      treeG.children.forEach(tr => { const dx = tr.position.x - cx, dz = tr.position.z - cz, f = Math.max(0, Math.min(0.85, (dx * ex + dz * ez) / e2)), hide = Math.hypot(dx - ex * f, dz - ez * f) < 1.35 * tr.scale.x; const tp = tr.userData.top; if (tr.userData.hid !== hide) { tr.userData.hid = hide; tp[1].visible = !hide; tp[0].visible = !hide && !winter; } }); }
+    if (!RG) hideCrowns(PL.x, PL.z);
+
     // schaduwen volgen de speler (scherper dan over de hele wijk)
     snapSun(sun, SUN_OFF, PL.x, PL.z);   // G1: in stappen van één texel, geen trillende randen
     // wat is er dichtbij om mee te doen?
@@ -1766,9 +1774,9 @@ export function createWorld(container, H, M = {}) {
       lidOpen += ((kasOpen ? 1 : 0) - lidOpen) * 0.15; lid.rotation.x = -lidOpen * 1.4;
       postMat.uniforms.night.value = envNight * 0.35; rainSound(rain.visible ? 0.12 : 0);
       if (O.userData.clockHands) { const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, h = (d.getHours() % 12) + m / 60; O.userData.clockHands.pM.rotation.z = -m / 60 * Math.PI * 2; O.userData.clockHands.pH.rotation.z = -h / 12 * Math.PI * 2; }
-      winTick(dt); draw(O, oCam);
+      winTick(dt); draw(O, RG ? rgCam(dt, t) : oCam);
     } else if (mode === "interior" && IN) {
-      interiorTick(dt); IN.update(t, dt); if (opsTicks.size) opsTicks.forEach(f => f(dt, t)); if (IN) draw(IN.scene, IN.cam);
+      interiorTick(dt); IN.update(t, dt); if (opsTicks.size) opsTicks.forEach(f => f(dt, t)); if (IN) draw(IN.scene, RG ? rgCam(dt, t) : IN.cam);
     } else {
       if (camTw) { camTw.t += dt / camTw.dur; const k = Math.min(1, camTw.t), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; const off = new THREE.Vector3().subVectors(dCam.position, controls.target); controls.target.lerpVectors(camTw.a, camTw.b, e); dCam.position.copy(controls.target).add(off); dCam.zoom = camTw.za + (camTw.zb - camTw.za) * e; dCam.updateProjectionMatrix(); if (k >= 1) { const d = camTw.done; camTw = null; if (d) d(); } }
       if (topV) { dCam.position.set(topV.cx, 90, topV.cz + 0.001); dCam.up.set(0, 0, -1); dCam.lookAt(topV.cx, 0, topV.cz); const z = topV.s * (dCam.top - dCam.bottom) / Math.max(1, renderer.domElement.clientHeight); if (Math.abs(dCam.zoom - z) > 1e-4) { dCam.zoom = z; dCam.updateProjectionMatrix(); } controls.target.set(topV.cx, 0, topV.cz); }
@@ -1828,8 +1836,9 @@ export function createWorld(container, H, M = {}) {
       coronas.forEach(c => c.material.opacity = film ? 0.9 : Math.max(envCor, winter ? 0.55 : 0.3));
       if (!film) postMat.uniforms.night.value = envNight;
       if (camOv && walkView) { const o = camOv.obj || walkers[camOv.i]; if (o) { o.getWorldPosition(_fw); const ry = o.rotation.y + (camOv.a || 0); wCam.position.set(_fw.x + Math.sin(ry) * camOv.d, _fw.y + camOv.h, _fw.z + Math.cos(ry) * camOv.d); _fw.y += camOv.h - 0.25; wCam.lookAt(_fw); } }   // G4: testcamera
+      let dc = walkView ? wCam : dCam; if (RG) { dc = rgCam(dt, t); wCam.position.copy(dc.position); wCam.quaternion.copy(dc.quaternion); sky.visible = true; sky.position.copy(dc.position); player.visible = false; const cd = dc.getWorldDirection(_v2); hideCrowns(dc.position.x + cd.x * 3.4, dc.position.z + cd.z * 3.4); }
       faceTick(walkView);   // G4: na de camera van dit beeld
-      draw(D, walkView ? wCam : dCam);
+      draw(D, dc);
     }
     updateLabels(); updatePointer(t);
     requestAnimationFrame(loop);
@@ -2011,6 +2020,18 @@ export function createWorld(container, H, M = {}) {
       fp: () => FP,
       ground(cx, cy) { const r = renderer.domElement.getBoundingClientRect(); ptr.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, wCam); const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -1e-4) return null; const k = -o.y / d.y; return [o.x + d.x * k, o.z + d.z * k]; } }),
     resize,
+    // R1: regie van gesprekken. regieCtx = waar we zijn en wat er al staat; regie(R) = R.frame(dt, t, w, h) geeft voortaan de camera
+    regieCtx() {
+      if (film) return null; if (fly) { postMat.uniforms.fade.value = 0; dCam.zoom = fly.z0; dCam.updateProjectionMatrix(); labelsEl.style.opacity = ""; fly = null; }
+      if (mode === "interior" && IN && IN.scene) return { scene: IN.scene, kind: IN.kind === "op" ? "op:" + IN.op : IN.kind, room: IN.room, u: 1, M, figs: IN.scene.children.filter(o => o.userData.figName), far: 30, kl: 1.5 };
+      if (mode === "office") { if (!talkLight.parent) O.add(talkLight); return { scene: O, kind: "office", room: { w: 4.6, d: 3.5, h: 2.7, open: 0.85 }, u: 1, M, light: talkLight, far: 30, kl: 1.6 }; }
+      if (mode === "district") return { scene: D, kind: "street", u: 0.78, M, at: [PL.x, PL.z], y: PLACE ? PL.y || 0 : 0, player, light: filmLight, far: 420, kl: envNight > 0.3 ? 3.2 : 1.4,
+        clear: (ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.05) return L; return rayClip(new THREE.Vector3(ax, 1.25 + (PLACE ? PL.y || 0 : 0), az), new THREE.Vector3(dx / L, 0, dz / L), L); },
+        standable: (x, z) => { const p = pushOut(x, z); return !p || Math.hypot(p[0] - x, p[1] - z) < 0.05; } };
+      return null;
+    },
+    regie(r) { RG = r || null; document.body.classList.toggle("regie", !!r); if (!r) { lastWalkView = null; player.visible = walking && !film; } },
+    regieNow: () => RG,
   };
   return out;
 }

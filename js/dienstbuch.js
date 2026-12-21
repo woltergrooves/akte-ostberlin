@@ -14,6 +14,7 @@ import { shortItem } from "./short.js";
 import { tripRow } from "./ubahn.js";
 import { goLook, looseHTML, looseRow } from "./loose.js";
 import { TRAITS, TURNS, YOU_BORN, chapterOf } from "./data.js";
+import { filmsOn } from "./prolog.js";
 import { CODE as MOL_CODE, blockNote } from "./mole.js";
 import { sfx } from "./audio.js";
 import { KEEPERS, QUESTS, qDef } from "./quest.js";
@@ -406,6 +407,7 @@ setInterval(() => {
 }, 300);
 
 function showIntro() {
+  if (filmsOn() && !S.free) { updateCoach(); return void setTimeout(() => toast(S.civ ? "Follow the strip at the bottom. <b>Conscience</b> and <b>Family</b> are what is left to count." : "Follow the strip at the bottom. <b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested.", 7000), 600); }   // R1: de film vertelt wie je bent
   const C = chapterOf(S.t), T = turn();
   const fam = C.n === 4 ? "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is sixteen. Your brother <b>Thomas</b> lives in the West, which is now also here." : C.n === 1 ? "You are single and live in your parents' old flat at <b>Kollwitzstraße 12</b>. Your brother <b>Thomas</b> studies engineering." : C.n === 2 ? "You live with <b>Katrin</b> and your baby son <b>Jens</b>. Your brother <b>Thomas</b> is an engineer." : "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is seven.";
   const pages = [

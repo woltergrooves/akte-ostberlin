@@ -32,7 +32,7 @@ export const staging = () => busy;
 export const holdFor = (ms, fn) => { if (busy) return setTimeout(() => holdFor(ms, fn), 200); busy = true; setTimeout(() => { busy = false; fn(); }, ms); };
 // Controleronde: is het scherm bezet? (overgang naar een plek, een gesprek, een kaartje dat een antwoord wil, een 3D-actie)
 // Zolang dat zo is, start de strook niets nieuws: anders sloot een tweede tik het gesprek dat net openging en begon het opnieuw.
-export const engaged = () => { const m = document.querySelector("#modal"); return busy || !!(world && world.acting && world.acting()) || document.body.classList.contains("ops") || !!(m && m.classList.contains("open") && (m.classList.contains("k-talk") || m.dataset.lock === "1")); };
+export const engaged = () => { const m = document.querySelector("#modal"); return busy || document.body.classList.contains("prolog") || !!(world && world.acting && world.acting()) || document.body.classList.contains("ops") || !!(m && m.classList.contains("open") && (m.classList.contains("k-talk") || m.dataset.lock === "1")); };
 export function stage(sc, fn) {
   if (busy) return;
   if (!sc || !world) return fn();

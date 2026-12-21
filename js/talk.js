@@ -22,6 +22,7 @@ import { S, esc, save, world } from "./state.js";
 import { sfx, tick, murmur, speak, speakStop, voiceSetting } from "./audio.js";
 import { figure } from "./interiors.js";
 import { faceId, faceFor, faceKey } from "./faces.js";
+import { regie } from "./regie.js";   // R1: het gesprek als scène in 3D
 
 // stijl per figuur: kleur, beweging, tikgeluid (Hz), tempo (ms per letter)
 const STYLE = {
@@ -130,10 +131,12 @@ function bond(b) { if (!b) return; S.bond = S.bond || {}; for (const k in b) S.b
 export function talk(T0, o = {}) {
   // B2: cast `fig` mag een functie van S zijn, `n` mag {N} enz. bevatten
   const T = { ...T0, cast: Object.fromEntries(Object.entries(T0.cast || {}).map(([k, c]) => [k, { ...c, fig: typeof c.fig === "function" ? c.fig(S) : c.fig, n: sub(c.n || "", o.ctx) }])) };
-  portraits({ ...T.cast, you: YOU });
+  // R1: eerst de regie proberen (echte figuren op de plek zelf); anders de portretten van vroeger
+  let RG = null; const full = { ...T.cast, you: { ...YOU } }; if (!o.flat && !/[?&]portraits\b/.test(location.search)) try { Object.values(full).forEach(faceOf); RG = regie(world, full, { id: o.id, ch: S.ch }); } catch (e) { console.warn("regie", e && e.message); if (world && world.regie) world.regie(null); RG = null; }
+  if (!RG) portraits({ ...T.cast, you: YOU });
   const st = { node: null, lines: [], li: 0, typing: null, e: {}, said: [], timer: null, side: "" };
   const cast = id => id === "nar" ? { n: "" } : id === "you" ? YOU : T.cast[id] || { n: id };
-  modal(`<div class="tk">
+  modal(`<div class="tk${RG ? " rg" : ""}">
       <div class="tkp L"><img alt=""></div><div class="tkp R"><img alt=""></div>
       <div class="tkbox"><div class="tkprev"></div><div class="tkwho"></div><h1 class="tkline"></h1>
         <button class="tknote" hidden>✎ Notieren</button>
@@ -144,6 +147,7 @@ export function talk(T0, o = {}) {
     const L = $(".tkp.L"), Rr = $(".tkp.R"), who = $(".tkwho"), prev = $(".tkprev"), line = $(".tkline"), nb = $(".tknote"), opts = $(".tkopts"), nx = $("#nx"), clk = $(".tkclock");
     const ok = x => !x.if || x.if(S);
     function face(id) {
+      if (RG) return;
       const c = cast(id), right = id === "you";
       const P = right ? Rr : L, Q = right ? L : Rr;
       if (id !== "nar") {
@@ -158,22 +162,23 @@ export function talk(T0, o = {}) {
       prev.textContent = st.last || "";
       face(ln.who);
       if (ln.nr9) nr9Add(ln.nr9, o.ctx); if (ln.ask) witness(ln.ask, true);
-      who.textContent = c.n || ""; who.style.background = ln.who === "nar" ? "transparent" : sty.col;
+      who.textContent = c.n || ""; who.style.background = ln.who === "nar" ? "transparent" : sty.col; who.style.setProperty("--who", sty.col);
       const txt = sub(ln.t, o.ctx); st.last = (c.n ? c.n + ": " : "") + txt;
       line.className = `tkline mo-${sty.mo} t-${ln.tone || "calm"} w-${ln.who}${sty.small ? " small" : ""}${txt.length > 130 ? " xlong" : txt.length > 80 ? " long" : ""}${sty.font ? " f-" + sty.font : ""}`;
       line.style.color = sty.col; line.innerHTML = letters(txt, sty.mo);
+      if (RG) RG.line(ln, txt);
       const V = ln.who === "nar" ? {} : voiceOf(ln.who, c); speakStop(); const spoke = V.sp && speak(txt, V.sp);
       if (ln.tone === "cut") { m.classList.remove("jolt"); void m.offsetWidth; m.classList.add("jolt"); sfx.stamp(); }
       nb.hidden = true; opts.innerHTML = ""; clk.hidden = true; nx.hidden = false;
       const ch = [...line.querySelectorAll("i")]; let k = 0;
       const ms = (ln.tone === "whisper" ? 1.4 : ln.tone === "cut" ? 0.4 : 1) * sty.ms * (o.fast ? 0.2 : 1);
       clearTimeout(st.typing);
-      const done = () => { clearTimeout(st.typing); st.typing = null; ch.forEach(x => x.classList.add("v")); if (ln.note && /^s\d/.test(ln.note.k) && noteDown(ln.note, c.n)) { nb.hidden = false; nb.textContent = "✎ Sample kept"; nb.disabled = true; sfx.type(4); } /* 6c: typemachineproeven = papier dat je meeneemt, altijd bewaard */
+      const done = () => { clearTimeout(st.typing); st.typing = null; if (RG) RG.done(); ch.forEach(x => x.classList.add("v")); if (ln.note && /^s\d/.test(ln.note.k) && noteDown(ln.note, c.n)) { nb.hidden = false; nb.textContent = "✎ Sample kept"; nb.disabled = true; sfx.type(4); } /* 6c: typemachineproeven = papier dat je meeneemt, altijd bewaard */
       else if (ln.note && !(S.notes || []).some(x => x.k === ln.note.k)) { nb.hidden = false; nb.onclick = () => { if (noteDown(ln.note, c.n)) { sfx.type(4); nb.textContent = "✎ Noted"; nb.disabled = true; } }; nb.textContent = "✎ Notieren"; nb.disabled = false; } };
       // letter voor letter; na leestekens een pauze (Thomas laat stiltes vallen, een beletselteken duurt lang)
       const next = () => {
         if (k >= ch.length) return done();
-        const x = ch[k++]; x.classList.add("v");
+        const x = ch[k++]; x.classList.add("v"); if (RG) RG.mouth(x.textContent);
         const vl = ln.tone === "whisper" ? 0.3 : ln.tone === "shake" ? 1.3 : 1;
         if (V.vo && !spoke && voiceSetting() !== "off") murmur(V.vo, x.textContent, vl); else if (!V.vo && sty.hz && k % 2) tick(sty.hz * (0.92 + Math.random() * 0.16), vl);
         const p = x.textContent === "…" ? 9 : /[.?!—]/.test(x.textContent) ? 4 : x.textContent === "," ? 2 : 1;
@@ -195,7 +200,7 @@ export function talk(T0, o = {}) {
       end(null);
     }
     function choose(n) {
-      nx.hidden = true; nb.hidden = true;
+      nx.hidden = true; nb.hidden = true; if (RG) RG.listen(n.clock && !o.fast ? n.clock : 0);
       const list = n.opts.filter(ok);
       opts.innerHTML = list.map((x, i) => `<button class="ch tko" data-i="${i}">${x.v ? `<span class="vb vb-${x.v}">${VERB[x.v]}</span>` : ""}<b>${esc(sub(x.t, o.ctx))}</b></button>`).join("");
       opts.querySelectorAll("button").forEach(b => b.onclick = () => pick(list[+b.dataset.i]));
@@ -213,11 +218,11 @@ export function talk(T0, o = {}) {
       if (x.nr9) nr9Add(x.nr9, o.ctx); if (x.ask) witness(x.ask, true);
       st.said.push(x.t.replace(/[‘’]/g, ""));
       const then = () => x.end ? end(x.end) : goto(x.go);
-      if (x.say) { st.lines = [{ who: "you", t: x.say, tone: x.tone }]; st.li = 0; st.node = { go: x.go, end: x.end }; return step(); }
+      if (x.say) { st.lines = [{ who: "you", t: x.say, tone: x.tone, act: x.act, mood: x.mood, cam: x.cam }]; st.li = 0; st.node = { go: x.go, end: x.end }; return step(); }
       then();
     }
     function end(key) {
-      clearTimeout(st.typing); clearTimeout(st.timer); speakStop();
+      clearTimeout(st.typing); clearTimeout(st.timer); speakStop(); if (RG) { const r = RG; RG = null; r.end(); }
       const en = key && T.ends && T.ends[key];
       if (en) {
         if (en.e) for (const k in en.e) st.e[k] = (st.e[k] || 0) + en.e[k];

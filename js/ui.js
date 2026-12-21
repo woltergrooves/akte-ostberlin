@@ -35,6 +35,7 @@ import { engaged } from "./scene.js";
 import { dayCardBusy } from "./daycard.js";
 import { weekReport } from "./weekrep.js";
 import { diszCard, diszDue } from "./posten.js";
+import { chapterFilm } from "./prolog.js";   // R1
 import { bindOffRecord, freiCard, offRecordHTML } from "./frei.js";
 
 // ===================== UI =====================
@@ -293,9 +294,9 @@ function archiveView() {
 function showTitle() {
   const sv = load(); const f = endings();
   $("#title").classList.add("open"); document.body.classList.add("title-open");
-  $("#title").innerHTML = `<div class="tcard"><div class="kicker">East Berlin · 1961–1992</div>
+  $("#title").classList.add("v3"); $("#title").innerHTML = `<div class="tcard"><div class="kicker">East Berlin · 1961–1992</div>
    <h1 class="logo">AKTE<span>.</span></h1><div class="sub">A Stasi simulator</div>
-   <p>Three Akten and an afterword, one district, thirty-one years. From the night the Wall goes up to the night it falls, and the files that are left.</p>
+   <p>You are a Stasi officer in Prenzlauer Berg. From the night the Wall goes up to the night it falls, and then the day everybody reads the files.</p>
    ${sv && !sv.over && TURNS[sv.t] ? `<button class="next" id="cont">Continue · ${esc(TURNS[sv.t].label)}</button>` : ""}<button class="next${sv && !sv.over ? " ghost" : ""}" id="ng">New game</button>
    <div class="trow"><button class="next ghost" id="dly">Daily Akte${dailyResult(todayKey()) ? " ✓" : ""}</button><button class="next ghost" id="arc">Archive</button><button class="next ghost" id="hbk">Handbook</button></div>
    <p class="muted small">Endings found: ${tally().ends}/${tally().endsN} · truths ${tally().truths}/${tally().truthsN} · decorations ${medals().length}/${Object.keys(MEDALS).length} · fictional people, real history</p></div>`;
@@ -304,7 +305,7 @@ function showTitle() {
   const start = (mods, o = {}) => {
     clearSave();
     if (S) { try { sessionStorage.setItem(FRESH, JSON.stringify({ mods, ch: startCh, ...o })); } catch (e) { } location.reload(); return; }
-    $("#title").classList.remove("open"); document.body.classList.remove("title-open"); newGame(mods, startCh, o); save(); setMode(S.civ ? "district" : "office"); lifeIntro(showIntro);
+    $("#title").classList.remove("open"); document.body.classList.remove("title-open"); newGame(mods, startCh, o); save(); const go = () => { setMode(S.civ ? "district" : "office"); lifeIntro(showIntro); }; if (o.free) go(); else chapterFilm(startCh, go);
   };
   const startCh = 1;   // je begint altijd bij Akte I (wens Sam 6 dec); de oude hoofdstukkeuze is weg
   // Q9: eerst hoe zwaar, dan met of zonder de hoofdlijn; de voorwaarden uit het archief blijven eronder staan

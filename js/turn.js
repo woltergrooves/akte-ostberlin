@@ -30,6 +30,7 @@ import { tapeMonth } from "./opstape.js";
 import { appMonth, appLines } from "./apparat.js";
 import { w4Lines } from "./posten.js";
 import { levenLines, logLife, pickSeed, startLife } from "./leven.js";
+import { FILMS, chapterFilm, filmsOn } from "./prolog.js";
 import { lvOf, settle, yearsConscience } from "./balance.js";
 
 // ===================== SPELVERLOOP =====================
@@ -123,7 +124,7 @@ function interlude(n, done) {
   const pick = YRS.length ? pickYears : next => next();
   card(`<div class="kicker">End of Akte ${P0.roman} · ${esc(last.label)}</div><h1>${esc(P0.title)}</h1><p>${esc(close)}</p>`, `${NUMW[gap] || gap} years later →`, () => pick(() =>
     card(`<div class="kicker">${C.y0} · ${C.civ ? "the years between" : "what became of them"}</div>${lines.map(([a, b]) => `<div class="ep-item"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join("")}`, "Continue →", () =>
-      card(`<div class="kicker">${C.label || `Akte ${C.roman}`} · ${C.years}</div><h1>${esc(C.title)}</h1><p>${esc(C.line)}</p>`, "Begin", done))));
+      FILMS[n] && filmsOn() ? chapterFilm(n, done) : card(`<div class="kicker">${C.label || `Akte ${C.roman}`} · ${C.years}</div><h1>${esc(C.title)}</h1><p>${esc(C.line)}</p>`, "Begin", done))));
 }
 
 function newGame(mods = [], ch = 1, o = {}) {
@@ -193,8 +194,10 @@ function clipTap() {
 const TOD_L = { morning: "Morning", day: "Afternoon", dusk: "Evening", night: "Night" };
 const WX_L = { clear: "clear", cloudy: "overcast", rain: "rain", fog: "fog", snow: "snow" };
 function envFor() {
+  const ck0 = clockOn() ? today() : null;
   const T = turn(), r = makeRng((S.seed || 1) + S.t * 977);
   const spec = { "1989-okt": ["dusk", "cloudy"], "1989-nov4": ["day", "cloudy"], "1989-nov": ["night", "clear"] }[T.key];
+  if (T.key === "1961-aug" && ck0 && ck0.d === "1961-08-13") return { tod: clockTod(), weather: "clear" };   // R1: die zondag was droog en zomers
   if (spec) return { tod: clockTod() || spec[0], weather: spec[1] };
   // X1b: met de klok volgt het dagdeel de kalender en is het weer vast per dag
   const ck = clockOn(), r2 = ck ? makeRng((S.seed || 1) + clockSeed()) : r;

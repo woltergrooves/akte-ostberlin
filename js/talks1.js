@@ -15,11 +15,11 @@ export const TALKS1 = {
     nodes: {
       line: {
         lines: [
-          { who: "nar", t: "It is Sunday morning. Since last night there has been barbed wire right across Berlin. Here the houses are in the East, but the pavement in front of them is in the West." },
-          { who: "nar", t: "A policeman is guarding the front door, so that nobody can walk out. Three floors above his head a woman is letting her suitcase down on a washing line." },
+          { who: "nar", t: "It is Sunday morning. Since last night there has been barbed wire right across Berlin. Here the houses are in the East, but the pavement in front of them is in the West.", cam: "poi:house" },
+          { who: "nar", t: "A policeman is guarding the front door, so that nobody can walk out. Three floors above his head a woman is letting her suitcase down on a washing line.", cam: "poi:window" },
           { who: "thomas", t: "Don't look up like that, little brother. If you look up, he'll look up too.", tone: "whisper" },
-          { who: "nar", t: "It is your brother Thomas. He doesn't take his eyes off the policeman." },
-          { who: "thomas", t: "She needs four minutes to get it down, and he turns round every three. I've been timing him. It isn't going to work.", tone: "shake" },
+          { who: "nar", t: "It is your brother Thomas. He doesn't take his eyes off the policeman.", cam: "poi:cop" },
+          { who: "thomas", t: "She needs four minutes to get it down, and he turns round every three. I've been timing him. It isn't going to work.", tone: "shake", look: "away" },
         ],
         clock: 12, silent: "quiet",
         opts: [
@@ -35,8 +35,8 @@ export const TALKS1 = {
       },
       distract: {
         lines: [
-          { who: "nar", t: "You show the policeman your card and ask him for a light. He is about nineteen. His hand is shaking so much that he needs three matches." },
-          { who: "nar", t: "Behind his back the suitcase comes down a whole floor. When you return, Thomas looks at you as if he had never met you before." },
+          { who: "nar", t: "You show the policeman your card and ask him for a light. He is about nineteen. His hand is shaking so much that he needs three matches.", cam: "poi:cop", ev: "lower" },
+          { who: "nar", t: "Behind his back the suitcase comes down a whole floor. When you return, Thomas looks at you as if he had never met you before.", cam: "poi:case" },
           { who: "thomas", t: "You've just helped her. I saw you do it. What are you going to write about that in your report?" },
         ], go: "rope",
       },
@@ -66,11 +66,11 @@ export const TALKS1 = {
       },
       rope: {
         lines: [
-          { who: "nar", t: "Then the washing line jerks. The suitcase hits the drainpipe and bursts open, and a child's shoe falls on the pavement, right in front of the policeman.", tone: "cut" },
-          { who: "nar", t: "He looks up and sees the woman. He shouts for the two men on the corner, and they start to run." },
+          { who: "nar", t: "Then the washing line jerks. The suitcase hits the drainpipe and bursts open, and a child's shoe falls on the pavement, right in front of the policeman.", tone: "cut", cam: "poi:shoe", ev: "drop" },
+          { who: "nar", t: "He looks up and sees the woman. He shouts for the two men on the corner, and they start to run.", cam: "poi:men", ev: "see" },
           { who: "thomas", t: "They need twenty seconds to that door, or twenty-five if they hold on to their caps. If somebody leans against it, they need a minute.", note: { k: "n61sums", txt: "Thomas times everything. From the corner to the door: ‘twenty seconds, twenty-five if they hold on to their caps’." } },
           { who: "thomas", t: "One minute is enough for her. I'm going over there now. You don't have to help me. You only have to not see me.", tone: "whisper" },
-          { who: "nar", t: "He is already walking. Beside you stands a man in a light coat, with a notebook just like yours. ‘That young man over there,’ he says. ‘Do you know him, Genosse?’", tone: "shake" },
+          { who: "nar", t: "He is already walking. Beside you stands a man in a light coat, with a notebook just like yours. ‘That young man over there,’ he says. ‘Do you know him, Genosse?’", tone: "shake", cam: "mcu", on: "coat", enter: "coat", exit: "thomas", focus: "coat" },
         ],
         clock: 14, silent: "ropeSilent",
         opts: [

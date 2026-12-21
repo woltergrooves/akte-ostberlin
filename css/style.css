@@ -7,7 +7,7 @@
   --paper:#e6dec6;--paper2:#d7cdb0;--paper3:#c9be9c;--ink:#1f1c16;--ink2:#5d5646;
   --red:#c42a1f;--red-d:#8e1b13;--gold:#d8b23e;--amber:#ffb23a;--green:#8fd06a;--lcd:#b8f07a;--tape:#141414;--telex:#efe6b8;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
-  --head:"Oswald","Arial Narrow",sans-serif;--mono:"VT323",ui-monospace,monospace;--body:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;
+  --head:"Oswald","Arial Narrow",sans-serif;--mono:"Akte Mono","IBM Plex Mono",ui-monospace,monospace;--body:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#141611;color:var(--paper);font-family:var(--body);-webkit-text-size-adjust:100%;overscroll-behavior:none;font-size:15px}
@@ -402,7 +402,7 @@ button.act.sk b em{letter-spacing:2px;color:var(--gold)}
 #film .bar{position:absolute;left:0;right:0;height:13vh;background:#000;animation:barIn .5s steps(5) both}
 #film .bar.t{top:0}#film .bar.b{bottom:0}
 @keyframes barIn{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-#film .cap{position:absolute;left:0;right:0;bottom:calc(13vh + 14px);text-align:center;font:400 22px/1.15 var(--mono,'VT323',monospace);color:#f2e9d4;text-shadow:2px 2px 0 #000;letter-spacing:1px;padding:0 16px}
+#film .cap{position:absolute;left:0;right:0;bottom:calc(13vh + 14px);text-align:center;font:400 22px/1.15 var(--mono,monospace);color:#f2e9d4;text-shadow:2px 2px 0 #000;letter-spacing:1px;padding:0 16px}
 #film .cap b{display:block;font:700 14px var(--head,'Oswald',sans-serif);letter-spacing:4px;color:#d8b23e;text-transform:uppercase}
 #film .skip{position:absolute;right:12px;bottom:4vh;font:500 11px var(--head,'Oswald',sans-serif);letter-spacing:2px;color:#8a8478;text-transform:uppercase}
 body.film #hud,body.film #nav,body.film #coach,body.film #labels{visibility:hidden}

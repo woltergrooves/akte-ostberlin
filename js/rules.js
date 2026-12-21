@@ -179,7 +179,7 @@ function openEvent(q) {
   // B2: {N} (het kind), {D} (de dode), {R} (rang) voor gesprekken vanaf Akte II
   if (e.talk && TALKS[e.talk] && S.ch > 1) { const k = KID[kidOf(S)]; q.ctx = { N: k && k.N, D: (S.tunnel || {}).dead, R: rank().id, L: listNames(S), ...(q.ctx || {}) }; }
   // B1c: eerst naar de plek van het gesprek
-  if (e.talk && TALKS[e.talk]) return stage(withFaces(sceneFor(e, q), TALKS[e.talk], q.ctx, S), () => S.queue.includes(q) && talk(TALKS[e.talk], { ctx: q.ctx, done: (key, sum, said, en) => {
+  if (e.talk && TALKS[e.talk]) return stage(withFaces(sceneFor(e, q), TALKS[e.talk], q.ctx, S), () => S.queue.includes(q) && talk(TALKS[e.talk], { id: e.talk, ctx: q.ctx, done: (key, sum, said, en) => {
     // N9: geen keuze met deze key in het kaartje → de keuze komt uit `ends` van het script (gevolgen zitten al in sum)
     // B1: kaartkeuze én `ends` → `ends` geeft de gevolgen (zitten al in sum) en de tekst; het kaartje alleen nog `fx` en de kop
     const cc = choices.find(x => x.key === key);
