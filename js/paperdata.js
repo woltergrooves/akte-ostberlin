@@ -53,10 +53,10 @@ export const INSIDE = {
     "Culture: a DEFA film about a young engineer is recommended to every brigade.",
     "From the capital: a new Kaufhalle opens in Friedrichshain, and the queue is described as orderly.",
     "Weather: changeable, mild for the time of year. The Spree is low."],
-  3: ["Sport: the Oberliga results. BFC Dynamo leads the table, which surprises nobody who reads the table.",
+  3: ["Sport: the Oberliga results. Men in Prenzlauer Berg read the table and keep their opinions about BFC Dynamo to themselves.",
     "Letters to the editor: a woman in Pankow thanks her brigade for a holiday place on the Baltic.",
     "Culture: an exhibition of young painters at the Altes Museum is called mature and optimistic.",
-    "From the capital: the Husemannstraße is being restored for the city's 750th anniversary.",
+    "From the capital: new flats in Hellersdorf, with a photograph of a family carrying a rubber plant into one of them.",
     "Weather: overcast, the air heavy with coal smoke. The paper calls it hazy."],
 };
 
@@ -84,16 +84,16 @@ export const P6 = {
     2: "Vigilance pays: with the help of residents of {street}, {who} has been taken into custody. He is said to have spread writings hostile to the state.",
     3: "Vigilance pays: residents of {street} drew attention to {who}, who has been arrested. He is accused of contacts with hostile centres in the West.",
   },
-  solved: "Cleared up: the case of {case} in Prenzlauer Berg is closed. The paper thanks the alert residents of the district and does not mention anybody else.",
+  solved: "Cleared up: the case of {case} in Prenzlauer Berg is closed. The paper thanks the alert residents of the district. It does not mention anybody else.",
   wrong: "Cleared up: the case of {case} in Prenzlauer Berg is closed. The paper names the culprit's street and thanks his neighbours.",
   none: {
     1: ["The house community of a building in Prenzlauer Berg cleared its yard of rubble on Sunday, without pay.",
       "In Prenzlauer Berg a Konsum shop has new opening hours, for the convenience of shift workers.",
       "A brigade from the gasworks in Dimitroffstraße has adopted a kindergarten in Kollwitzstraße."],
-    2: ["A house in Prenzlauer Berg wins the Golden House Number for its window boxes and its wall newspaper.",
+    2: ["A house in Prenzlauer Berg wins a Mach-mit certificate for its window boxes and its wall newspaper.",
       "The Colosseum cinema on Schönhauser Allee shows a Soviet film for a week, by popular demand.",
       "Volunteers of the Nationale Front plant forty young limes in Prenzlauer Berg."],
-    3: ["The Husemannstraße is to look as it did in 1900. The residents are moved out while it happens.",
+    3: ["The pensioners of a house in Prenzlauer Berg have painted their stairwell themselves, with paint from three different shops.",
       "In Prenzlauer Berg a Kaufhalle has had oranges, and the paper reports it as a success of the plan.",
       "A Subbotnik in Prenzlauer Berg: two hundred residents, three lorries of rubbish, one brass band."],
   },
@@ -108,7 +108,7 @@ export const NOT_IN = {
 // ---------- 1992: de dossiers ----------
 export const DOSS = {
   bz: ["Since 2 January anyone may apply to read their own Stasi file. The Gauck authority has received hundreds of thousands of applications.",
-    "A civil rights campaigner from Pankow has learned from her file that her husband reported on her for years. He has moved out.",
+    "A civil rights campaigner has learned from her file that her husband reported on her for years. He has moved out.",
     "The Brandenburg premier is under pressure over his contacts with the Stasi when he worked for the church. He says they were his duty.",
     "Former officers of the Kreisdienststelle Prenzlauer Berg are meeting once a month in a pub. They would rather not be photographed.",
     "Readers ask the paper whether they should read their files. The paper prints both answers, and the letters keep coming."],
