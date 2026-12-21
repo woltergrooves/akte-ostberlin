@@ -28,7 +28,7 @@ ok(s.d === "1976-04-27", "Skip ahead: datum is die van de afspraak (" + s.d + ")
 ok(/open/.test(s.modal) && s.mode === "office", "het telefoontje speelt op kantoor (modus " + s.mode + ", kop " + s.h1 + ")");
 
 // (2) Treff: dubbel tikken tijdens de overgang
-await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); const S = __akg.S; S.queue = []; const p = S.people.find(p => p.status === "vrij" && !p.family && /^p\d/.test(p.id)); __akg.makeIM(p); window.__im = p.id; S.net.treffs = S.net.treffs.filter(x => x.im !== p.id); S.net.treffs.push({ im: p.id, d: S.days[S.day.i].d, part: S.day.part, place: "linde", st: 0 }); window.__n0 = S.inbox.filter(i => i.k === "im").length; });
+await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); const S = __akg.S; S.queue = []; S.weekDue = null; const p = S.people.find(p => p.status === "vrij" && !p.family && /^p\d/.test(p.id)); __akg.makeIM(p); window.__im = p.id; S.net.treffs = S.net.treffs.filter(x => x.im !== p.id); S.net.treffs.push({ im: p.id, d: S.days[S.day.i].d, part: S.day.part, place: "linde", st: 0 }); window.__n0 = S.inbox.filter(i => i.k === "im").length; });
 for (let i = 0; i < 8; i++) { await pg.evaluate(() => { const S = __akg.S; __akg.net.treffGo(S.net.treffs.find(x => x.im === window.__im && !x.st)); }); await pg.waitForTimeout(110); }
 await pg.waitForTimeout(700);
 let r = await pg.evaluate(() => ({ talk: document.querySelector("#modal").classList.contains("k-talk"), n: __akg.S.inbox.filter(i => i.k === "im").length - window.__n0 }));
