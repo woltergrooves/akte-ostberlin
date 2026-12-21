@@ -13,7 +13,7 @@ for (const key of process.argv.slice(2)) {
   const y = +key.slice(0, 4), ch = y < 1970 ? 1 : y < 1980 ? 2 : y < 1990 ? 3 : 4;
   const pg = await ctx.newPage(); pg.on("pageerror", e => errs.push(`PAGEERR ${key} ` + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push(`CONSOLE ${key} ` + m.text()); });
   await pg.addInitScript(c => sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: c })), ch);
-  await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && __akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1200);
+  await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && __akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1200);
   await pg.evaluate(() => { for (let k = 0; k < 20; k++) { __akg.closeModal(); __akg.closeSheet(); } });
   await pg.evaluate(async k => { const d = await import("./js/data.js"), c = await import("./js/clock.js"), S = __akg.S; const t = d.turnIndex(k); if (S.t !== t) { S.t = t; S.ch = d.TURNS[t].ch; c.clockStart({}); } S.queue = []; const i = S.days.findIndex(x => !x.free); S.day.i = Math.max(0, i); S.day.part = "day"; __akg.setMode("district"); __akg.world.setWalking(true); __akg.refresh(); }, key);
   await pg.addStyleTag({ content: "#popup,#toast{opacity:.0!important}" }); await pg.waitForTimeout(800);

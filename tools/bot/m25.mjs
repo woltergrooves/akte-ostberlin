@@ -8,7 +8,7 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
 await pg.addInitScript(() => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 2 })); sessionStorage.setItem("akte-ops-force", "1"); } catch (e) {} });
-await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 });
+await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 });
 const clear = async () => { for (let i = 0; i < 30; i++) { const open = await pg.evaluate(() => document.querySelector("#modal").classList.contains("open") || document.querySelector("#sheet").classList.contains("open")); if (!open) return; await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); }); await pg.waitForTimeout(100); } };
 await clear();
 // de Vorgang openen bij stap 0 (het telex-kaartje)

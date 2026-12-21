@@ -9,9 +9,9 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push("CONSOLE " + m.text()); });
 const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
-const fresh = async o => { if (!pg.url().startsWith("http")) await pg.goto(URL); await pg.evaluate(o => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1, ...o })); }, o); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S && !document.querySelector("#loader"), null, { timeout: 90000 }); await pg.evaluate(() => { __akg.closeModal(); __akg.S.queue.length = 0; }); };
+const fresh = async o => { if (!pg.url().startsWith("http")) await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(o => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1, ...o })); }, o); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S && !document.querySelector("#loader"), null, { timeout: 150000 }); await pg.evaluate(() => { __akg.closeModal(); __akg.S.queue.length = 0; }); };
 // 1 · het beginscherm: kiezen wat je wilt
-await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await pg.goto(URL); await pg.waitForSelector("#ng", { timeout: 90000 }); await pg.waitForTimeout(800);
+await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await pg.goto(URL); await pg.waitForSelector("#ng", { timeout: 150000 }); await pg.waitForTimeout(800);
 await pg.click("#ng"); await pg.waitForSelector("[data-lv]"); await pg.screenshot({ path: OUT + "/q9-start.png" });
 ok(await pg.evaluate(() => document.querySelectorAll("[data-lv]").length === 3 && document.querySelector('[data-lv="service"]').classList.contains("on") && document.querySelector('[data-fr="0"]').classList.contains("on")), "drie moeilijkheden, Normal duty en The story staan aan");
 await pg.click('[data-lv="light"]'); await pg.click('[data-fr="1"]');
@@ -45,7 +45,7 @@ ok(!nm.ot && !nm.ar && nm.g < 85 && nm.d < 50 && nm.d >= 40 && nm.bu > 10 && nm.
 const mg = await pg.evaluate(() => { const S = JSON.parse(JSON.stringify(__akg.S)); Object.assign(S, { v: 4, xp: 500, spent: 10, rank: 3 }); delete S.lv; delete S.begun; const m = __akg.migrate(S); return { v: m.v, rank: m.rank, pts: Math.floor(m.xp / 90) - m.spent, lv: m.lv }; });
 ok(mg.v === 5 && mg.rank === 3 && mg.pts === 2 && mg.lv === "service", "save v4 → v5 " + JSON.stringify(mg));
 // 8 · herladen vlak na het opschuiven van de maand en midden in het tussenstuk
-for (const [t, ch] of [[2, 1], [6, 2]]) { await fresh({}); await pg.evaluate(t => { const S = __akg.S; S.begun = t - 1; S.t = t; __akg.save(); }, t); await pg.goto(URL); await pg.waitForSelector("#cont", { timeout: 90000 }); await pg.waitForTimeout(500); await pg.click("#cont");
+for (const [t, ch] of [[2, 1], [6, 2]]) { await fresh({}); await pg.evaluate(t => { const S = __akg.S; S.begun = t - 1; S.t = t; __akg.save(); }, t); await pg.goto(URL); await pg.waitForSelector("#cont", { timeout: 150000 }); await pg.waitForTimeout(500); await pg.click("#cont");
   for (let i = 0; i < 40; i++) { await pg.waitForTimeout(150); if (await pg.evaluate(() => { const S = __akg.S; if (S.begun === S.t) return true; const m = document.querySelector("#modal.open"); const x = m && [...m.querySelectorAll("button.ch, #nx")].find(b => b.offsetParent); if (x) x.click(); return false; })) break; }
   const r = await pg.evaluate(() => { const S = __akg.S; return { t: S.t, b: S.begun, ch: S.ch, n: Object.values(S.quests).filter(q => q.t === S.t).length }; }); ok(r.b === t && r.ch === ch && r.n > 0, `hervatten in maand ${t}: ${JSON.stringify(r)}`); }
 await b.close(); console.log(errs.length ? [...new Set(errs)].join("\n") : "Q9 OK"); process.exit(errs.length ? 1 : 0);

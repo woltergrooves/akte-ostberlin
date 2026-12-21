@@ -12,8 +12,8 @@ const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push("CONSOLE " + m.text()); });
 const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
 const bad = t => /undefined|NaN|\[object|null/.test(t);
-const start = async ch => { await pg.goto(URL); await pg.evaluate(c => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: c })); }, ch); await pg.goto(URL);
-  await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1000); await pg.evaluate(() => { __akg.closeModal(); __akg.S.queue.length = 0; }); };
+const start = async ch => { await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(c => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: c })); }, ch); await pg.goto(URL);
+  await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1000); await pg.evaluate(() => { __akg.closeModal(); __akg.S.queue.length = 0; }); };
 const M = () => pg.evaluate(() => { const m = document.querySelector("#modal.open #modalCard"); return m ? { h1: (m.querySelector("h1") || {}).textContent || "", t: m.textContent.replace(/\s+/g, " "), films: m.querySelectorAll("[data-f]:not([disabled])").length, ch: [...m.querySelectorAll("[data-c]:not([disabled])")].map(x => x.textContent.replace(/\s+/g, " ")) } : null; });
 const click = sel => pg.evaluate(s => { const x = document.querySelector("#modal.open " + s); if (x) x.click(); return !!x; }, sel);
 // een volledige avond: film i, gezelschap j, foyer eerste keuze

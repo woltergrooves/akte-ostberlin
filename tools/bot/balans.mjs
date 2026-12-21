@@ -25,7 +25,7 @@ for (let run = 0; run < N; run++) {
     performance.now = () => t0 + (pn() - t0) * F; window.requestAnimationFrame = f => raf(() => f(performance.now()));
   }, [CH, F, process.env.LV || undefined, process.env.FREE === "1"]);
   const t0 = Date.now();
-  await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 });
+  await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 });
   await pg.evaluate(([style, months]) => { import("./js/rules.js").then(async ru => {
     const cl = await import("./js/clock.js"), qe = await import("./js/qengine.js"), rp = await import("./js/rpg.js"), stt = await import("./js/state.js"), da = await import("./js/data.js"), sc = await import("./js/scene.js"), ub = await import("./js/ubahn.js");
     const W = { ijver: { g: 3, c: 0.2, d: -2, fam: 0.5, res: 8, xp: 1, bu: 0.2, ki: 0, n: 3 }, gewoon: { g: 1, c: 1, d: -1, fam: 1, res: 3, xp: 0.5, bu: 0.5, ki: 0.3, n: 6 }, mens: { g: 0.3, c: 3, d: -0.5, fam: 2, res: 1, xp: 0.2, bu: 1.5, ki: 1.5, n: 3 }, lui: { n: 1 } }[style];

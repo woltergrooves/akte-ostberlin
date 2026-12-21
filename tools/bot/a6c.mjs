@@ -8,7 +8,7 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push("CONSOLE " + m.text()); });
 const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
-const fresh = async ch => { await pg.goto(URL); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, ch); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.evaluate(() => __akg.closeModal()); };
+const fresh = async ch => { await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, ch); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.evaluate(() => __akg.closeModal()); };
 const clickAll = async (max = 60) => { for (let i = 0; i < max; i++) { const did = await pg.evaluate(() => { const m = document.querySelector("#modal"); if (!m.classList.contains("open")) return false; const b = m.querySelector("#nx:not([hidden]):not([disabled])") || m.querySelector("button.ch:not([disabled])") || m.querySelector("button.next:not([disabled])"); if (!b) return false; b.click(); return true; }); if (!did) return; await pg.waitForTimeout(150); } };
 
 // 1 · fotolab

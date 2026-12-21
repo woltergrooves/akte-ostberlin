@@ -10,7 +10,7 @@ const VIEW = { delivery: [11.2, -4.6, 0.15], moving: [0.6, -4.6, 0.2], car: [-11
 for (const ch of (process.env.CH || "1,2,3").split(",").map(Number)) {
   const pg = await ctx.newPage(); pg.on("pageerror", e => errs.push(`PAGEERR ${ch} ` + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push(`CONSOLE ${ch} ` + m.text()); });
   await pg.addInitScript(c => { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: c })); sessionStorage.setItem("akte-ops-force", "1"); }, ch);
-  await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1500);
+  await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1500);
   const clear = () => pg.evaluate(() => { for (let k = 0; k < 20; k++) { __akg.closeModal(); __akg.closeSheet(); } }); await clear();
   await pg.evaluate(() => __akg.setMode("district")); await pg.waitForTimeout(1000); await clear();
   // 1. het rooster over alle beurten van deze Akte

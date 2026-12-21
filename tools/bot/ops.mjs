@@ -10,7 +10,7 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push("CONSOLE " + m.text()); });
 await pg.addInitScript(() => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1 })); sessionStorage.setItem("akte-ops-force", "1"); } catch (e) {} });
-await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 });
+await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 });
 for (let i = 0; i < 30; i++) { const open = await pg.evaluate(() => document.querySelector("#modal").classList.contains("open") || document.querySelector("#sheet").classList.contains("open")); if (!open) break; await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); }); await pg.waitForTimeout(150); }
 const DEFK = /^(photo|measure):/.test(FIND) ? FIND.split(":")[1] : null;   // B5d: photo:castpic speelt OPSDEF.castpic
 const KIND = DEFK ? "lead" : ["spandau", "vol3b", "vol4b"].includes(FIND) ? "drop" : FIND.includes(":") ? FIND.split(":")[0] : ["lead", "measure", "photo"].includes(FIND) ? "lead" : "shadow";

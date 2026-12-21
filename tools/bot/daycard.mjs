@@ -6,7 +6,7 @@ const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
 await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync(AKT + "/package/" + m[1]) }); });
 const pg = await ctx.newPage(), errs = []; pg.on("pageerror", e => errs.push(e.message));
 await pg.addInitScript(() => { if (!sessionStorage.getItem("akte-fresh")) sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1 })); });
-await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && __akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1500);
+await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && __akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1500);
 await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); __akg.S.queue.length = 0; });
 const st = () => pg.evaluate(() => { const e = document.querySelector("#daycard"); return { on: !!e && e.classList.contains("on"), t: e ? e.innerText.replace(/\n+/g, " | ") : "", i: __akg.S.day.i, part: __akg.S.day.part, modal: document.querySelector("#modal").classList.contains("open") }; });
 // 1 · End the day

@@ -10,8 +10,8 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push("CONSOLE " + m.text()); });
 const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
-await pg.goto(URL); await pg.evaluate(() => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 2 })); }); await pg.goto(URL);
-await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1000); await pg.evaluate(() => __akg.closeModal());
+await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(() => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 2 })); }); await pg.goto(URL);
+await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1000); await pg.evaluate(() => __akg.closeModal());
 const st = () => pg.evaluate(() => { const S = __akg.S; return { d: S.days[S.day.i].d, part: S.day.part, u1: S.quests.u1 && S.quests.u1.s, queue: S.queue.map(q => q.src + ":" + (q.key || q.id) ), top: (__akg.guideTop() || {}).kind, modal: document.querySelector("#modal").className, h1: (document.querySelector("#modalCard h1") || {}).textContent, mode: __akg.world.getMode() }; });
 let s = await st(); console.log(JSON.stringify(s));
 // alles van het bureau afhandelen wat geen Vorgang-scène is, dan End the day

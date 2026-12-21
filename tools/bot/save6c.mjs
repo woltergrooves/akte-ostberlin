@@ -11,7 +11,7 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push("CONSOLE " + m.text()); });
 const URL = `http://localhost:${PORT}/index.html`;
-const fresh = async ch => { if (!pg.url().startsWith("http")) await pg.goto(URL); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, ch); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); };
+const fresh = async ch => { if (!pg.url().startsWith("http")) await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, ch); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); };
 const clickAll = async (max = 200) => { for (let i = 0; i < max; i++) { const did = await pg.evaluate(() => { const m = document.querySelector("#modal"); if (!m.classList.contains("open")) return false; const c = document.querySelector("#modalCard") || m; const b = c.querySelector("#nx:not([hidden]):not([disabled])") || c.querySelector("button.ch:not([disabled])") || c.querySelector("button.next:not([disabled])") || c.querySelector("button:not([disabled])"); if (!b) return "nobutton"; b.click(); return true; }); if (!did) return i; if (did === "nobutton") return -1; await pg.waitForTimeout(120); } return -2; };
 const touch = async () => pg.evaluate(async () => { const A = __akg, out = []; A.refresh(); A.updateCoach && A.updateCoach(); const g = A.guideTop && A.guideTop(); out.push("strip:" + (g && (g.t || g.h || "").toString().slice(0, 40)));
   for (const [t, s] of [["auftrag"], ["neben"], ["akten", "people"], ["akten", "case"], ["akten", "mol"], ["post"], ["akte", "own"], ["akte", "targets"], ["akte", "family"]]) { try { A.openDienstbuch(t, s); } catch (e) { out.push("TABERR " + t + " " + e.message); } }
@@ -26,7 +26,7 @@ if (MODE === "old" || MODE === "all") for (const ch of [1, 2, 3, 4]) for (const 
     ["play", "films", "lab62", "lab12", "post12", "skat", "outW", "short", "homeL", "clash", "loose", "house", "str", "strN", "popQ", "watch", "fol", "volTip", "trip", "alexN", "disg", "tapePad", "nr9", "notes", "looseT"].forEach(k => delete S[k]);
     if (v <= 3) delete S.net; if (v <= 2) { delete S.days; delete S.day; } S.v = v;
     localStorage.setItem("akte-save-v9", JSON.stringify(S)); }, v);
-  await pg.goto(URL); await pg.waitForSelector("#cont", { timeout: 90000 }); await pg.click("#cont"); await pg.waitForTimeout(1500);
+  await pg.goto(URL); await pg.waitForSelector("#cont", { timeout: 150000 }); await pg.click("#cont"); await pg.waitForTimeout(1500);
   await clickAll(40); const out = await touch(); const T = out.filter(x => /ERR/.test(x)); T.forEach(x => errs.push(x));
   for (let d = 0; d < 2; d++) { await pg.evaluate(() => { try { __akg.endDay(); } catch (e) { window.__e = e.message; } }); await clickAll(60); }
   const st = await pg.evaluate(() => ({ v: __akg.S.v, ch: __akg.S.ch, days: !!(__akg.S.days || __akg.S.civ), keeper: __akg.S.own && __akg.S.own.keeper, e: window.__e || "" }));

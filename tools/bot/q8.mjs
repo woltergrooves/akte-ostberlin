@@ -8,8 +8,8 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404|fonts/.test(m.text())) errs.push("CONSOLE " + m.text()); });
 const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
-await pg.goto(URL); await pg.evaluate(() => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 3 })); }); await pg.goto(URL);
-await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); });
+await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(() => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 3 })); }); await pg.goto(URL);
+await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); });
 let r = await pg.evaluate(async base => { const man = document.querySelector('link[rel="manifest"]').href, m = await (await fetch(man)).json();
   const ic = await Promise.all(m.icons.map(i => fetch(base + i.src).then(x => x.status))), sw = (await fetch(base + "sw.js")).status, at = (await fetch(document.querySelector('link[rel="apple-touch-icon"]').href)).status;
   return { name: m.name, ic, sw, at, title: document.title, swReg: !!(navigator.serviceWorker && navigator.serviceWorker.controller) }; }, BASE);

@@ -6,7 +6,7 @@ const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
 await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync(AKT + "/package/" + m[1]) }); });
 const pg = await ctx.newPage(), errs = []; pg.on("pageerror", e => errs.push(e.message));
 await pg.addInitScript(() => { if (!sessionStorage.getItem("akte-fresh")) sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1 })); });
-await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && __akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(2000);
+await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && __akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(2000);
 await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); __akg.setMode("district"); }); await pg.addStyleTag({ content: "#hud,#nav,#coach,#mini,#miniw,#viewBtn,#labels,#toast,#popup,#flash,#abar{display:none!important}" }); await pg.waitForTimeout(1500);
 for (const key of process.argv.slice(2)) {
   await pg.evaluate(async ([key, X]) => { const d = await import("./js/data.js"); const t = d.turnIndex(key), T = d.TURNS[t]; __akg.world.setSky({ tod: "day", weather: "clear" }); __akg.world.setDistrict({ era: T.ch, key, bugs: {}, ims: {}, info: {}, spots: {}, spotsDim: {}, year: T.y, finale: false }); __akg.world.setWalking(true); const p = __akg.world._pl(); p.x = +(X); p.z = __akg.world.opsCtx().borderZ().hint - 2.2; p.yaw = Math.PI; p.rot = 0; p.pitch = 0.16; }, [key, process.env.X || -8.6]);

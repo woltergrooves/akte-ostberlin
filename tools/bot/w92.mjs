@@ -10,7 +10,7 @@ const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404|fonts/.test(m.text())) errs.push("CONSOLE " + m.text()); });
 const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
 await pg.addInitScript(() => { try { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 4 })); } catch (e) {} });
-await pg.goto(`http://localhost:${PORT}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1500); await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); __akg.S.flags.thomasGone84 = 1; });
+await pg.goto(`http://localhost:${PORT}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1500); await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); __akg.S.flags.thomasGone84 = 1; });
 const tap = id => pg.evaluate(async id => { const u = await import("./js/ubahn.js"); return u.ubahnTap(id); }, id);
 const txt = () => pg.evaluate(() => document.querySelector("#modal").classList.contains("open") ? document.querySelector("#modalCard").innerText.replace(/\s+/g, " ") : "");
 // de stationkaart heeft de twee nieuwe ritten

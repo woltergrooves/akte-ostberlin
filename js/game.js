@@ -3,6 +3,7 @@
 // state.js (spelstaat S, helpers, opslaan) · turn.js (maandverloop, briefing) · rules.js (gebeurtenissen, acties, maand afsluiten)
 // ending.js (einde) · qengine.js (quest-motor) · dienstbuch.js (Dienstbuch + gids) · ui.js (balk, sheet/modal, personen, gebouwen)
 // kartei.js (kartotheek, inbox, Kaderakte) · wijk.js (wijk, verhoor) · interior.js (binnenruimtes, Treff, kantoor) · map.js (vrije tijd, stadsplan, minikaart)
+import "./ding.js";   // E3: aankruisen en stempelen
 import { lifeIntro } from "./leven.js";
 import { castCard, onDoor } from "./residents.js";
 import { startPlaytime } from "./playtime.js";

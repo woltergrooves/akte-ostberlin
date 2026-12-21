@@ -21,7 +21,7 @@ body { --hudH: calc(var(--st) + 112px) !important; --navH: calc(var(--sb) + 104p
 /* ---------- 2 · boven ---------- */
 #hud#hud { position: fixed; left: 0; right: 0; top: 0; height: auto; padding: 0; margin: 0; background: none; border: 0; box-shadow: none; display: block; pointer-events: none; z-index: 12; -webkit-backdrop-filter: none; backdrop-filter: none; }
 #hud#hud::before, #hud#hud::after { display: none; }
-#hud > * { pointer-events: auto; }
+#hud#hud > button { pointer-events: auto; }   /* na „all: unset“ erft een knop de „none“ van #hud */
 #hud .cal { all: unset; box-sizing: border-box; position: absolute; left: 10px; top: calc(var(--st) + 8px); width: 78px; height: 90px; cursor: pointer; background: url("../assets/ui/ding/cal.webp") center/100% 100% no-repeat; text-align: center; color: #2a251d; filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); transform: rotate(-1.6deg); transform-origin: 50% 6%; }
 #hud .cal small { display: block; margin-top: 16px; font: 500 9.5px/1 var(--head); letter-spacing: .03em; color: #5a5040; }
 #hud .cal b { display: block; font: 700 34px/1.04 var(--head); color: var(--red-ink); letter-spacing: -.02em; }
@@ -57,7 +57,7 @@ body { --hudH: calc(var(--st) + 112px) !important; --navH: calc(var(--sb) + 104p
 #hud .slip .mk > span { display: block !important; border: 0 !important; padding: 0 !important; box-shadow: none; text-align: left; width: auto; min-width: 0; font: 400 11px/1.15 var(--typed); letter-spacing: 0; text-transform: none; color: #5a5646; background: none; }
 #hud .slip .mk > span::before { display: none; }
 #hud .slip .mk b { display: block; font: 700 14px/1.2 var(--typed); color: #2c2a24; margin: 0; } #hud .slip .mk .nil b { color: var(--red-ink); } #hud .slip .mk .bump b { text-decoration: underline; }
-body.sheet-open #hud { opacity: 0; pointer-events: none; } body.sheet-open #hud > * { pointer-events: none; }
+body.sheet-open #hud { opacity: 0; pointer-events: none; } body.sheet-open #hud#hud > button { pointer-events: none; }
 
 /* ---------- 3 · onder: wat je bij je hebt ---------- */
 #nav#nav { position: fixed; left: 0; right: 0; bottom: 0; height: auto; padding: 0 10px calc(var(--sb) + 6px); background: none; border: 0; box-shadow: none; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; -webkit-backdrop-filter: none; backdrop-filter: none; }

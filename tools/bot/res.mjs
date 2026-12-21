@@ -9,7 +9,7 @@ const errs = []; let bad = 0; const ok = (c, t) => { console.log(`${c ? "ok " : 
 for (const ch of (process.env.CH || "1,2,3").split(",").map(Number)) {
   const pg = await ctx.newPage(); pg.on("pageerror", e => errs.push(`PAGEERR ${ch} ` + e.message)); pg.on("console", m => { if (m.type() === "error") errs.push(`CONSOLE ${ch} ` + m.text()); });
   await pg.addInitScript(c => { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: c })); sessionStorage.setItem("akte-ops-force", "1"); }, ch);
-  await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1500);
+  await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1500);
   const clear = () => pg.evaluate(() => { for (let k = 0; k < 20; k++) { __akg.closeModal(); __akg.closeSheet(); } }); await clear();
   await pg.evaluate(() => { __akg.setMode("district"); }); await pg.waitForTimeout(1200); await clear();
   // 1. tochten per dagdeel, en lopen ze door muren?

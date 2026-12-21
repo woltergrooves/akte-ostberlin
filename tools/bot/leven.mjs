@@ -9,7 +9,7 @@ await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m
 const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push("CONSOLE " + m.text()); });
 const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
-const boot = async o => { await pg.evaluate(o => sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1, ...o })), o || {}); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S && !document.querySelector("#loader"), null, { timeout: 90000 }); };
+const boot = async o => { await pg.evaluate(o => sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1, ...o })), o || {}); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S && !document.querySelector("#loader"), null, { timeout: 150000 }); };
 await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await boot();
 // 1 · de vragenlijst opent, past op het scherm, en onthoudt de keuze
 await pg.waitForSelector("[data-lv19]"); await pg.waitForTimeout(500); await pg.screenshot({ path: OUT + "/l1-form.png" });

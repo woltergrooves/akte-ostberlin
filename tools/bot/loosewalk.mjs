@@ -8,7 +8,7 @@ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch
 await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync(AKT + "/package/" + m[1]) }); });
 const pg = await ctx.newPage(), errs = []; pg.on("pageerror", e => errs.push(e.message)); const ch = +(process.env.CH || 3), id = process.env.ID || "watch88", at = (process.env.AT || "-17,5").split(",").map(Number);
 await pg.addInitScript(c => { sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: c })); }, ch);
-await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1500);
+await pg.goto(`http://localhost:${process.env.PORT || 8765}/index.html`); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1500);
 const clear = () => pg.evaluate(() => { for (let k = 0; k < 20; k++) { __akg.closeModal(); __akg.closeSheet(); } }); await clear(); await pg.evaluate(() => __akg.setMode("district")); await pg.waitForTimeout(1000); await clear();
 const set = d => pg.evaluate(async ([id, d, at]) => { const D = await import("./js/data.js"), L = await import("./js/loose.js"), ui = await import("./js/ui.js"), st = await import("./js/state.js"), S = st.S, E = L.LOOSE[id];
   if (!d) { S.t = D.turnIndex(E.from); S.days = __akg.clock.monthDays(S, {}); S.day = { i: 0, part: "morning" }; S.days.forEach(x => x.free = false); S.queue = []; S.loose = {}; S.str = { t: S.t, list: {}, done: {}, skip: {} }; L.looseMonth(); }

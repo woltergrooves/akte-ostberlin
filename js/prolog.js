@@ -38,7 +38,7 @@ export function film(shots, done) {
   function clean() { if (!cur) return; cur.acts.forEach(a => a.dispose()); cur.objs.forEach(o => { if (o.parent) o.parent.remove(o); }); if (cur.end) cur.end(); cur = null; }
   function next() {
     if (busy || !on) return; busy = true; clearTimeout(tm); pt.classList.remove("on"); pc.classList.add("on"); if (sh && sh.title) pc.style.transition = "none";
-    setTimeout(() => { pc.style.transition = ""; clean(); i++; sh = shots[i]; if (!sh) return finish(); T = 0;
+    setTimeout(() => { if (!on) return; pc.style.transition = ""; clean(); i++; sh = shots[i]; if (!sh) return finish(); T = 0;
       if (sh.title) { pc.innerHTML = `<h1>${esc(sh.title[0])}</h1><p>${esc(sh.title[1])}</p>`; pc.classList.add("on"); sfx.stamp(); busy = false; tm = setTimeout(next, sh.dur * 1000); return; }
       pc.innerHTML = ""; world.setSky({ tod: sh.tod || "night", weather: sh.wx || "clear" });
       const acts = [], objs = [], D = world._scenes().D; const K = { D, ctx: X0, who: mk(acts), add: o => { D.add(o); objs.push(o); return o; }, model: n => instance(X0.M, n) };
@@ -84,7 +84,7 @@ export const FILMS = {
     { title: ["Akte II", "The Songwriter · East Berlin, 1976"], dur: 3.2 },
   ],
   3: [
-    { cap: ["March 1983 · the border", "The Wall is on its last model now: smooth concrete, with a pipe along the top so that nobody can get a grip."], dur: 8, tod: "day", wx: "cloudy",
+    { cap: ["March 1983 · the border", "They have rebuilt the Wall again: smooth concrete this time, with a pipe along the top so that nobody can get a grip."], dur: 8, tod: "day", wx: "cloudy",
       build(K) { const A = K.who("v", { fig: "fig_vopo", n: "", age: 22 }, X - 1.6, 23.4, 2.4); if (A) A.stance = "back"; return { cam: k => ({ p: V(X + 1.2 - k * 1.2, 1.15 + k * 0.8, 20.4), l: V(X - 0.6 - k * 0.5, 1.6 + k * 0.3, 27), fov: 42 }) }; } },
     { cap: ["Kollwitzstraße 12", "Jens is seven. At school he has to draw what his father does at work, and he wants to know what to draw."], dur: 8, tod: "morning",
       build(K) { const A = K.who("y", { fig: "fig_stasi", n: "You", id: "you" }, -26.5, 3.6, -0.7), B = K.who("j", { fig: "fig_burger", n: "Jens", id: "jens", kid: true }, -27.05, 3.95, 0.8); if (A) { A.stance = "pocket"; A.look = () => B.headPos(new THREE.Vector3()); } if (B) { B.look = () => A.headPos(new THREE.Vector3()); B.mood = { up: 0.5 }; }
@@ -96,7 +96,7 @@ export const FILMS = {
   4: [
     { cap: ["January 1992", "The Wall has gone. Where it stood there is a strip of sand, and people walk their dogs along it."], dur: 8, tod: "day", wx: "cloudy",
       build(K) { const A = K.who("p", { fig: "fig_burgeres", n: "", age: 44 }, X + 0.9, 27.5, -1.2); if (A) A.walk = { x: X - 3, z: 28.4, v: 0.5, s: 0 }; return { cam: k => ({ p: V(X - 0.6 + k * 0.5, 1.2 + k * 0.7, 20.8), l: V(X - 0.4, 1.2, 30), fov: 42 }) }; } },
-    { cap: ["", "The files are open. Since this month everybody who is in them has the right to read them. That includes the people you wrote about."], dur: 8.5, tod: "dusk",
+    { cap: ["", "The files are open. From this month everybody who is in them has the right to read them. That includes the people you wrote about."], dur: 8.5, tod: "dusk",
       build(K) { const A = K.who("y", { fig: "fig_stasi", n: "You", id: "you" }, -26.7, 3.6, 0.2); if (A) { A.stance = "pocket"; A.mood = { sad: 0.4 }; } return { key: [-26.0, 1.9, 4.9, 2.2, 0xffd8a8], cam: k => ({ p: V(-26.2 - k * 0.15, 1.3, 6.2 - k * 1.1), l: V(-26.7, 1.22, 3.6), fov: 34 }) }; } },
     { title: ["Epilogue", "The Reading Room · Berlin, 1992"], dur: 3.2 },
   ],

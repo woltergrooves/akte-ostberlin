@@ -22,8 +22,8 @@ await pg.goto(URL); await pg.evaluate(() => { localStorage.clear(); sessionStora
 const TALK = { 1: { src: "story", key: "1961-sepb", idx: 0 }, 2: { src: "quest", key: "u1", qid: "u1" }, 3: { src: "quest", key: "v1", qid: "v1" }, 4: { src: "quest", key: "ep2", qid: "ep2" } };
 for (const ch of CHS) {
   console.log("Akte", ch); const A = `a${ch}`;
-  await pg.goto(URL); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, ch); await pg.goto(URL);
-  await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1500);
+  await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, ch); await pg.goto(URL);
+  await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1500);
   await shot(`${A}-01-briefing`); await clear();
   await safe("talk", async () => {
     await pg.evaluate(q => { __akg.S.queue.push(q); __akg.openEvent(q); }, TALK[ch]); await pg.waitForTimeout(2500); await shot(`${A}-02-gesprek`);

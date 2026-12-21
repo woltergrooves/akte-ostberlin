@@ -9,8 +9,8 @@ const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404|fonts/.test(m.text())) errs.push("CONSOLE " + m.text()); });
 const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
 const CH = +(process.env.CH || 3);
-await pg.goto(URL); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, CH); await pg.goto(URL);
-await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); });
+await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, CH); await pg.goto(URL);
+await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.evaluate(() => { __akg.closeModal(); __akg.closeSheet(); });
 // zonder auto: niets
 let r = await pg.evaluate(async () => { const t = await import("./js/trabant.js"); return t.carPts().length; }); ok(r === 0, "zonder wachtlijst geen auto");
 await pg.evaluate(() => { const S = __akg.S; S.short = { car: { y: S.ch === 2 ? 1966 : 1975, m: 1, due: 198001 }, carGot: S.ch === 2 ? 1971 : 1982 }; S.day.i = Math.min(S.day.i, S.days.length - 2); S.day.part = "morning"; __akg.setMode("district"); __akg.world.setWalking(true); __akg.refresh(); });

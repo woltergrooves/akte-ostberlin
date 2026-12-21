@@ -7,10 +7,10 @@ export const PHOTO = {};
 const FILES = { street_c: 1, street_n: 0, walk_c: 1, walk_n: 0, roof_c: 1, roof_n: 0, plaster_d: 0, plaster_n: 0, desk_c: 1, boards_c: 1, boards_n: 0 };
 export const PHOTO_N = Object.keys(FILES).length;
 export function loadPhotos(step = () => { }) {
-  const L = new THREE.TextureLoader();
-  return Promise.all(Object.entries(FILES).map(([n, col]) => L.loadAsync(`assets/tex/${n}.webp`).then(t => {
+  const L = new THREE.TextureLoader(), wacht = new Promise(r => setTimeout(r, 15000));   // komt er één niet binnen, dan begint het spel zonder (de getekende versie)
+  return Promise.race([wacht, Promise.all(Object.entries(FILES).map(([n, col]) => L.loadAsync(`assets/tex/${n}.webp`).then(t => {
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (col) t.colorSpace = THREE.SRGBColorSpace; PHOTO[n] = t;
-  }).catch(e => console.warn("Textuur niet geladen:", n, e && e.message)).finally(step)));
+  }).catch(e => console.warn("Textuur niet geladen:", n, e && e.message)).finally(step)))]);
 }
 // kopie met eigen herhaling en draaiing (deelt het beeld)
 export function tiled(n, rx, ry, rot = 0, col = true) {

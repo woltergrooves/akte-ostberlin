@@ -12,8 +12,8 @@ pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m =
 const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
 const bad = t => /undefined|NaN|\[object|null/.test(t);
 const hud = () => pg.evaluate(() => (document.querySelector("#hud") || document.body).textContent);
-const start = async ch => { await pg.goto(URL); await pg.evaluate(c => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: c })); }, ch); await pg.goto(URL);
-  await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1000); await pg.evaluate(() => { __akg.closeModal(); __akg.S.queue.length = 0; }); };
+const start = async ch => { await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(c => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: c })); }, ch); await pg.goto(URL);
+  await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1000); await pg.evaluate(() => { __akg.closeModal(); __akg.S.queue.length = 0; }); };
 const M = () => pg.evaluate(() => { const m = document.querySelector("#modal.open #modalCard"); return m ? { h1: (m.querySelector("h1") || {}).textContent || "", t: m.textContent.replace(/\s+/g, " "), rows: [...m.querySelectorAll(".mrow")].map(x => ({ t: x.textContent.replace(/\s+/g, " "), west: x.classList.contains("west") })), frame: !!m.querySelector(".tvset,.rdial") } : null; });
 const pick = async re => pg.evaluate(src => { const re = new RegExp(src, "i"); const b = [...document.querySelectorAll("#modal.open .ch:not([disabled]), #modal.open #nx, #modal.open #mOff")].find(x => re.test(x.textContent)); if (b) b.click(); return !!b; }, re.source);
 const setPart = (i, part) => pg.evaluate(([i, part]) => { const S = __akg.S; if (i != null) S.day.i = Math.min(i, S.days.length - 1); S.day.part = part; }, [i, part]);

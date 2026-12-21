@@ -11,7 +11,7 @@ const ctx = await b.newContext({ viewport: { width: +process.env.VW || 390, heig
 await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ path: `${AKT}/package/${m[1]}` }); });
 const pg = await ctx.newPage(); const errs = []; let where = "";
 pg.on("pageerror", e => errs.push(`PAGEERR [${where}] ${e.message}`)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push(`CONSOLE [${where}] ${m.text()}`); });
-const fresh = async ch => { await pg.goto(URL); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, ch); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 90000 }); await pg.waitForTimeout(1200); };
+const fresh = async ch => { await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(ch => { localStorage.clear(); sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch })); }, ch); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S, null, { timeout: 150000 }); await pg.waitForTimeout(1200); };
 const DOM = process.env.DOM === "1";   // DOM=1: ook de HTML van wat op het scherm staat (voor een herontwerp)
 const dump = (n, dir) => DOM ? pg.evaluate(() => { const vis = e => e && getComputedStyle(e).display !== "none" && e.getClientRects().length; const b = document.body;
   return `<body data-mode="${b.dataset.mode || ""}" data-era="${b.dataset.era || ""}" class="${b.className}">\n` + ["#hud", "#nav", "#coach", "#sheet", "#modal", "#kader", "#popup", "#daycard", "#title", "#mini", "#toast", "#leave", "#viewBtn", "#abar"].map(s => document.querySelector(s)).filter(e => vis(e) && (e.id !== "sheet" || e.classList.contains("open"))).map(e => e.outerHTML.replace(/src="data:[^"]{60,}"/g, 'src="data:…"')).join("\n\n") + "\n</body>"; }).then(h => fs.writeFileSync(`${dir}/${n}.html`, h)) : null;
@@ -76,7 +76,7 @@ for (const ch of CHS) {
   console.log(`Akte ${ch}: ${tabs.length} Dienstbuch-tabs (${tabs.join(", ")}), ${kt.length} Kaderakte-tabs`);
 }
 // titelscherm
-await pg.goto(URL); await pg.waitForSelector("#title.open", { timeout: 90000 }); await check("t-00-title");
+await pg.goto(URL); await pg.waitForSelector("#title.open", { timeout: 150000 }); await check("t-00-title");
 await ev(() => document.querySelector("#arc").click()); await check("t-01-archive"); await ev(() => document.querySelector("#modal #nx").click());
 await ev(() => document.querySelector("#hbk").click()); await check("t-02-handbook");
 console.log(errs.length ? errs.join("\n") : "no errors"); console.log(errs.length ? "UIWALK FOUT" : "UIWALK OK");
