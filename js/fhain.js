@@ -55,6 +55,15 @@ export function buildFhain(ctx, o) {
     for (let i = 0; i < 9; i++) add(box(0.2, 0.02, 0.12, mat(0xe6dcc2), 26 + R() * 8, 0.04, 11.2 + R() * 1.2, false)); }
   // tribune voor de parade (alleen in oktober van een jubileumjaar; o.parade)
   if (o.parade) { const red = lam({ color: 0xa8261c }); add(box(18, 1.4, 3, mat(0x8a8478), 4, 0.7, -24.6), box(18, 2.4, 0.1, red, 4, 2.6, -26)); sign(o.parade, 14, 1.2, 4, 4.4, -26.1, 0, "#a8261c", "#f2ead2", "bold 60px Arial", 0.3); solid(-5, 13, -26.2, -23.1, 2); spot.parade = [4, -2]; }
+  // spoor D · W6c: het Kino International (Josef Kaiser, geopend 15-11-1963), voorbij de torens van de Strausberger Platz aan de noordkant
+  if (v >= 2) { const kx = -64, kz = -30, glass = lam({ color: 0x8a9aa2, emissive: 0x4a3c22, emissiveIntensity: 0.25 }), wall = mat(v === 5 ? 0xb8b2a4 : 0xcfc9b8);
+    add(box(26, 3.2, 16, mat(0x8a8478), kx, 1.6, kz));                                                   // begane grond, ingetrokken
+    add(box(28, 6.4, 18, [wall, wall, K.roof, K.roof, glass, wall], kx, 6.4, kz));                   // de zaal erboven, glazen voorkant
+    for (let i = -6; i <= 6; i++) add(box(0.12, 6.2, 0.1, mat(0x3a3a36), kx + i * 2.15, 6.4, kz + 9.06));   // stijlen in het glas
+    add(box(28.4, 0.5, 18.4, mat(0xd8d2c2), kx, 9.85, kz));                                          // dakrand
+    sign("INTERNATIONAL", 18, 1.4, kx, 11, kz + 9.3, 0, null, v === 5 ? "#e8e2d2" : "#f2e6c0", "bold 70px Arial", 0.9);
+    [-1, 1].forEach(sx => add(box(0.1, 4.6, 14, mat(0xc2b9a2), kx + sx * 14.06, 6.4, kz)));          // reliëfband op de zijwanden
+    K.solid(kx - 14, kx + 14, kz - 9, kz + 9, 10); spot.kino = [kx + 4, kz + 11]; }
   if (v === 5) { sign(["SANIERUNG?", "WIR BLEIBEN"], 4, 1.4, -2, 5.2, 13.85, Math.PI, "#efe8d4", "#1c1c1c", "bold 70px Arial", 0.2); }
 
   // auto's en trolleybussen? (geen: buslijnen en auto's als achtergrond)

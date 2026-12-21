@@ -6,6 +6,7 @@
 // alleen als je deze maand naar de andere kant hebt geluisterd (frei.radio.m, media.leak).
 // Een stukje van pagina 6 kun je uitknippen (S.paper.cuts); in 1992 liggen ze in een koektrommel, naast Bild en
 // de Berliner Zeitung met de dossiers. Lui in S.paper, geen saveversie.
+import { kinoListing } from "./kino.js";   // spoor D · W6c
 import { S, P, Bd, esc, save, turn } from "./state.js";
 import { applyE, chips } from "./rules.js";
 import { modal, closeModal, refresh } from "./ui.js";
@@ -81,7 +82,7 @@ function build(id, where) {
     const ev = id === "bza";
     B("front", ev ? "This evening" : "Page one", ev ? pickR(D.INSIDE[E3()], 9) : ndFront());
     B("item", "", pickR(D.INSIDE[E3()], ev ? 2 : 6));
-    if (ev) { B("ads", "Small ads", pickN(D.ADS[E3()], 2, 5).join("\n")); const tv = tonight(); if (tv) B("tv", "Television tonight", tv); }
+    if (ev) { B("ads", "Small ads", pickN(D.ADS[E3()], 2, 5).join("\n")); const tv = tonight(); if (tv) B("tv", "Television tonight", tv); const kn = kinoListing(); if (kn) B("tv", "In the cinemas", kn); }
   }
   B("p6", "Page 6 · From the capital", deed ? deed.t : pickR(D.P6.none[E3()], id.length), deed ? "mine" : "");
   if (deed && deed.you) B("you", "", deed.you, "own");

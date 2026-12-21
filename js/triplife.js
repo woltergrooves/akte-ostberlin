@@ -2,6 +2,7 @@
 // Zelfde regels als de Alexanderplatz (alexlife.js): één ding per uitstap (S.trip.act), rondlopen en kijken is gratis.
 // Een plek = een `spot` in fhain.js/bornholm.js + een blok in SIGHTS[dest][v]. Teksten: hele zinnen (WRITERS-ROOM.md).
 // Feiten: BRONNEN.md → X4c en X4d.
+import { kinoNight } from "./kino.js";
 import { FX } from "./fhain.js";
 import { BX } from "./bornholm.js";
 import { PX } from "./pankow.js";
@@ -312,12 +313,14 @@ const M_PALAST = { label: () => S.ch === 1 ? "Marx-Engels-Platz" : "The Palast d
     { t: "Look at the people", d: "Everybody comes here. That is the point of it.", go: talk("palast") },
   ] };
 
+// spoor D · W6c: het Kino International (opent 15-11-1963, dus vanaf Akte II); de avond zelf in kino.js
+const KINO_I = { label: "Kino International", title: "Kino International", open: () => kinoNight("intl", { block: used() ? USED() : null, pay() { S.trip.act = 1; } }) };
 const SIGHTS = {
   fhain: {
     1: { books: BOOKS, cafe: CAFE(() => "The café"), statue: STATUE, west: WEST },
-    2: { books: BOOKS, cafe: CAFE(() => "The café"), fountain: FOUNTAIN },
-    3: { books: BOOKS, cafe: CAFE(() => "The café"), fountain: FOUNTAIN, tiles: TILES, parade: PARADE },
-    5: { books: BOOKS, cafe: CAFE(() => "The café"), fountain: FOUNTAIN, tiles: TILES },
+    2: { books: BOOKS, cafe: CAFE(() => "The café"), fountain: FOUNTAIN, kino: KINO_I },
+    3: { books: BOOKS, cafe: CAFE(() => "The café"), fountain: FOUNTAIN, tiles: TILES, parade: PARADE, kino: KINO_I },
+    5: { books: BOOKS, cafe: CAFE(() => "The café"), fountain: FOUNTAIN, tiles: TILES, kino: KINO_I },
   },
   pankow: {
     1: { villa: RING, castle: CASTLE, park: PANKE },
@@ -365,6 +368,7 @@ let VNOW = {};
 function tripTap(id) {
   if (/^(reg|cam|far):/.test(id)) return regTap(id, nameOf, used, USED, done);
   if (!id.startsWith("trip:")) return false; const [, dest, k] = id.split(":"), s = (SIGHTS[dest][VNOW[dest]] || {})[k]; if (!s) return true;
+  if (s.open) { s.open(); return true; }   // spoor D · W6c
   sfx.click(); const no = used();
   modal(`<div class="kicker">${esc(nameOf(dest))}</div><h1>${esc(lbl(s.title))}</h1><div class="result">${esc(s.text())}</div>
     ${no ? `<p class="note">${esc(USED())}</p>` : `<div class="choices">${chs(s).map((c, i) => `<button class="ch" data-c="${i}"><b>${esc(lbl(c.t))}</b><span>${esc(lbl(c.d))}</span></button>`).join("")}</div>`}<button class="next${no ? "" : " ghost"}" id="nx">Walk on</button>`, m => {

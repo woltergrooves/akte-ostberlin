@@ -8,7 +8,7 @@ De media van de tijd als iets wat je zelf aanzet: wat er die avond op is, met wi
 ## Fases
 - **W6a · televisie en radio thuis** (gedaan, zie *Stand W6a*).
 - **W6b · de krant**: *Neues Deutschland* (en *Berliner Zeitung*, *BZ am Abend*) op kantoor en thuis; je eigen operatie op pagina 6 als „waakzaamheid van de bevolking“; wat er níet in staat naast wat de Westzender zei; 1992 *Berliner Zeitung* en *Bild* met de Stasi-dossiers. Vervangt `newspaperTap` (`interior.js`) via een haakje.
-- **W6c · Kino**: een avond in het Colosseum (Schönhauser Allee, al in de wijk) of het Kino International (KMA): echte films van het tijdvak (DEFA, Sovjet, een enkele uit het Westen), met wie je gaat, wie je ziet, en een verboden film (*Spur der Steine* 1966: in Akte II/III alleen als gerucht).
+- **W6c · Kino** (gedaan, zie *Stand W6c*): een avond in het Colosseum (Schönhauser Allee, al in de wijk) of het Kino International (KMA): echte films van het tijdvak (DEFA, Sovjet, een enkele uit het Westen), met wie je gaat, wie je ziet, en een verboden film (*Spur der Steine* 1966: in Akte II/III alleen als gerucht).
 
 ## Stand W6a (20 dec, branch `D-W6a`)
 - `js/media.js` (motor) en `js/mediadata.js` (programma's per tijdvak). Lui in `S.media`, geen saveversie.
@@ -35,3 +35,17 @@ De media van de tijd als iets wat je zelf aanzet: wat er die avond op is, met wi
 - Test: `node tools/bot/paper.mjs` (PAPER OK, ook in `all.sh`).
 - Regels voor nieuwe code: **nieuwe krant** = regel in `PAPERS[office|home][era]` + inhoud in `build()`; **nieuwe kop per maand** = regel in `ND_MONTH` (`[vanaf dag, kop]`); **nieuw soort eigen werk op pagina 6** = sleutel in `S.wk` (via `deed()`) + tekst in `P6` en een tak in `yourDeed()`.
 - Niet gedaan: West-kranten op kantoor (dat is *Asservate*, Q5); de krant in 3D lezen.
+
+## Stand W6c (21 dec, branch `D-W6c`)
+- `js/kino.js` (motor) en `js/kinodata.js` (films per tijdvak, geruchten, gezelschap). Lui in `S.kino` (`seen`, `rum`, `n`), geen saveversie.
+- **Colosseum** (plek in de wijk): tik → `kinoNight("col")` vanuit `map.js` `spotView` (vóór `spotChoices`; de oude keuzes in `spots.js` zijn alleen nog terugval). Zelfde regel als andere Feierabend-plekken: één avond per dag, op werkdagen pas na het werk, kost een dagdeel.
+- **Kino International** (Karl-Marx-Allee, opent 15-11-1963, dus vanaf Akte II): paviljoen in `fhain.js` (v ≥ 2, voorbij de noordtoren van de Strausberger Platz), plek `kino` in `triplife.js` `SIGHTS.fhain` met veld `open` (opent de avond zelf; telt als het ene ding van de uitstap). Loopgrens daar tot x = −70 (`ubahn.js`, `FAR.fhain.b`).
+- Verloop: programma van vanavond (hoogstens drie films: Kerstmis, nieuw, reprise; herkomst, jaar, „from the West“, „seen“) → met wie (alleen · moeder/Katrin · Jens bij kinderfilms in Akte III en in 1992 · een collega uit `apparat.js`, `rel` +1) → de film (`playFilm`, met *Look at the audience* behalve in 1992) → de foyer (gerucht 70%, anders een bekende uit de wijk met *Ask what they thought* = roddel, anders een regel over de film) → uitslag.
+- **Films**: Akte I Der Fall Gleiwitz, Professor Mamlock, Wenn die Kraniche ziehen, Der schweigende Stern, Die Ballade vom Soldaten, Königskinder · II Paul und Paula, Jakob der Lügner, Indianerfilm, Mama ich lebe, Dersu Usala, Aschenbrödel (december) · III Solo Sunny, Insel der Schwäne, Erscheinen Pflicht, Ete und Ali, Das Haus am Fluß, Geh und sieh (International), Die Alleinseglerin, Beverly Hills Cop, Einer trage des anderen Last, Ödipussi, Dirty Dancing, Aschenbrödel (december) · 1992 Colosseum Terminator 2, Go Trabi Go, Schtonk!, Batmans Rückkehr, Die Schöne und das Biest, Kevin; International Spur der Steine, Coming Out, Der Tangospieler. In 1989-nov4 hangt in het International de affiche voor *Coming Out* (9 november).
+- **Geruchten** (één per Akte, `S.kino.rum`): I de Grenzkinos in Wedding · II en III *Spur der Steine* · vanaf 1989-feb de vijf sovjetfilms na het Sputnik-verbod. Keuzes: *Ask about it* (Gunst +1, Geweten −1, XP), *Write it down later* (Gunst +2, Geweten −2), *Pretend you did not hear* (Geweten +1). Wie het gerucht in II of III hoorde en in 1992 *Spur der Steine* ziet, krijgt een eigen regel.
+- **Krant**: *BZ am Abend* heeft onder *Television tonight* nu *In the cinemas* (`kinoListing`).
+- `leisure.js`: drie scènes erbij (`city`, `dance`, `crane`). CSS: blok *spoor D · W6c* onderaan `style.css`.
+- Historicus + redacteur (één sonnet-agent) verwerkt; bronnen en wat niet bevestigd is: `BRONNEN.md` → *Spoor D · W6c*.
+- Test: `node tools/bot/kino.mjs` (KINO OK, ook in `all.sh`); `trip.mjs` maakt nu ook een schermafdruk van het International (`<beurt>-fhain-d.png`) en slaat plekken met `open` over (ook `mitte.mjs`).
+- Regels voor nieuwe code: **nieuwe film** = één blok in `FILMS` (`from`/`to` = beurtsleutels die bestaan, `v`, `reel` met bestaande scènesoorten); **nieuw gerucht** = blok in `RUMOURS` + tak in `rumour()`.
+- Niet gedaan: de zaal in 3D (de film speelt in het kaartje), een eindschermregel (`kinoLines` bestaat, nog niet aangehaakt).

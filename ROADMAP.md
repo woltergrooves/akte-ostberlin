@@ -188,7 +188,7 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
   - Alles fictief gemarkeerd in het handboek; historicus-pass op de onderwerpen, niet op de verzonnen titels.
 - [ ] **Radio**: DT64, Radio DDR, RIAS en SFB uit het Westen; muziek en presentatoren per Akte (zonder echte songteksten).
 - [ ] **Krant**: *Neues Deutschland* en *Berliner Zeitung* met de nieuwsregels per beurt; je eigen operatie soms als drie regels op pagina 6.
-- [ ] Kino: een echte film van die tijd kijken (wens 6 dec).
+- [x] Kino: een echte film van die tijd kijken (wens 6 dec). **W6c LIVE 21 dec**: `js/kino.js`, Colosseum + Kino International.
 - [ ] Verzamelbaar: *Mosaik*-strips, Ampelmännchen-ansichtkaarten, insignes, je eigen medailles.
 
 ---

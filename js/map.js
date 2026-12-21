@@ -14,6 +14,7 @@ import { TOD_L, envFor } from "./turn.js";
 import { clockOn, spendTime, today } from "./clock.js";
 import { VIEW_KEY, closeModal, closeSheet, modal, openBuilding, personView, refresh, setMode, sheet, toast } from "./ui.js";
 import { GOSSIP } from "./wijk.js";
+import { kinoNight } from "./kino.js";
 
 // ===================== R3: vrije tijd, herkenningspunten, stadsplan, minikaart =====================
 function spotHere(id) { return S.people.filter(p => (free(p) || p.status === "im") && !p.family && !p.secretIM && p.day && TODS.some(t => p.day[t] === id)).sort(() => R() - 0.5).slice(0, 3); }
@@ -69,10 +70,14 @@ function spotView(id) {
   const sp = spotById(id); if (!sp || !S || S.over) return; sfx.paper();
   if (!spotOpen(sp, S, turn())) return modal(`<div class="kicker">Feierabend</div><h1>${esc(sp.name)}</h1><div class="result">${esc(spotClosedLine(sp, turn()))}</div><button class="next" id="nx">Walk on</button>${world.walking() ? "" : wayBtn(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name)}`, m => { m.querySelector("#nx").onclick = closeModal; bindWay(m); });
   // X1b: met de klok één avond (of vrije-dagdeel) per dag; op een werkdag pas na het werk
-  const ck = clockOn(), C = spotChoices(sp, SH), used = ck ? S.day.act : S.used.act;
+  const ck = clockOn(), used = ck ? S.day.act : S.used.act;
+  const tod = envFor().tod, late = ck ? (!today().free && ["morning", "day"].includes(S.day.part)) || S.day.over : tod === "morning";
+  // spoor D · W6c: het Colosseum heeft een eigen avond (kino.js)
+  if (sp.id === "kino") return kinoNight("col", { H: SH, block: used ? `You have already had your evening off ${ck ? "today" : "this turn"}.` : late ? (ck ? (S.day.over ? "The month is over. Type your report." : "It is a working day. The first showing is after work.") : "It is morning. The first showing is after work.") : null,
+    pay() { S.used.act = true; if (ck) S.day.act = true; spendTime(1); } });
+  const C = spotChoices(sp, SH);
   // R4: in 1961 heb je nog geen gezin; Katrin en Jens worden je moeder en je broer
   if (turn().ch === 1) { const fx = t => typeof t === "string" ? t.replace(/Katrin and Jens/g, "your mother and Thomas").replace(/Jens/g, "Thomas").replace(/Katrin/g, "your mother") : t; C.intro = fx(C.intro); C.ch.forEach(c => { c.t = fx(c.t); c.r = fx(c.r); c.d = fx(c.d); }); }
-  const tod = envFor().tod, late = ck ? (!today().free && ["morning", "day"].includes(S.day.part)) || S.day.over : tod === "morning";
   modal(`<div class="kicker">Feierabend · ${esc(TOD_L[tod].toLowerCase())}</div><h1>${esc(sp.name)}</h1><div class="result">${esc(sp.desc)}\n\n${esc(C.intro)}</div>
     ${used ? `<p class="note">You have already had your evening off ${ck ? "today" : "this turn"}. Kessler expects you at your desk.</p>` : late ? `<p class="note">${ck ? (S.day.over ? "The month is over. Type your report." : "It is a working day. Come back after work.") : "It is morning. Come back after work."}</p>` : ""}
     <div class="choices">${C.ch.map((c, k) => `<button class="ch" data-k="${k}" ${used || late || (c.need && !S.inv[c.need]) ? "disabled" : ""}><b>${esc(c.t)} <em class="pct">free</em></b><span>${esc(c.d)}</span></button>`).join("")}</div><button class="next ghost" id="bk">Walk on</button>${world.walking() ? "" : wayBtn(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name)}`, m => {

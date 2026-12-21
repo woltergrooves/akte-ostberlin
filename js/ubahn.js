@@ -149,7 +149,7 @@ const RIDE_FAR = {
   bornholm92: ["One stop north, and then the walk up Bornholmer Straße. Nobody looks at you any more. At the top of the street the bridge is simply a bridge, with traffic on it going both ways."],
 };
 const FAR = {
-  fhain: { ox: FX, build: buildFhain, start: [-32, 5.2, Math.PI], b: () => [-37, 41, -22, 12.8], o: () => ({ v: farV(), stalin: turn().y === 1961, tiles: turn().y >= 1987, parade: turn().key === "1989-okt" ? "40 JAHRE DDR" : null }),
+  fhain: { ox: FX, build: buildFhain, start: [-32, 5.2, Math.PI], b: () => farV() >= 2 ? [-70, 41, -22, 12.8] : [-37, 41, -22, 12.8], o: () => ({ v: farV(), stalin: turn().y === 1961, tiles: turn().y >= 1987, parade: turn().key === "1989-okt" ? "40 JAHRE DDR" : null }),
     stops: () => [here(), "Alexanderplatz", "Schillingstraße", "Strausberger Platz"], kick: () => "Linie A, then Linie E", title: () => "To Strausberger Platz", get: "Get off at Strausberger Platz" },
   bornholm: { ox: BX, build: buildBornholm, start: [-70, 0, Math.PI / 2], b: () => farV() === 5 ? [-74, 56, -3.8, 3.8] : [-74, 6.5, -3.8, 3.8], o: () => ({ v: farV() }),
     stops: () => [here(), "Schönhauser Allee"], kick: () => `Linie A · direction ${turn().y >= 1992 ? "Vinetastraße" : "Pankow"}`, title: () => "One stop north", get: "Walk up Bornholmer Straße" },

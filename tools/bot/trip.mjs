@@ -29,10 +29,10 @@ for (const key of process.argv.slice(2)) {
     await pg.screenshot({ path: `${OUT}/${key}-${dest}-rit.png` }); await pg.evaluate(() => document.querySelector("#nx").click()); await pg.waitForTimeout(1800);
     ok(await pg.evaluate(() => __akg.world.place()) === dest, `${key} at ${dest}`);
     const look = async (n, x, z, yaw, pitch = 0.05) => { await pg.evaluate(([x, z, yaw, pitch]) => { const p = __akg.world._pl(); Object.assign(p, { x, z, yaw, pitch, rot: yaw + Math.PI, lookT: 99, speed: 0 }); }, [ox + x, z, yaw, pitch]); await pg.waitForTimeout(1600); await pg.screenshot({ path: `${OUT}/${key}-${dest}-${n}.png` }); };
-    if (dest === "fhain") { await look("a", -20, 10, -1.6); await look("b", 0, 11, Math.PI * 0.9); await look("c", 20, 8, 1.4); }
+    if (dest === "fhain") { await look("a", -20, 10, -1.6); await look("b", 0, 11, Math.PI * 0.9); await look("c", 20, 8, 1.4); if (y >= 1976) await look("d", -50, 6, 0.45, 0.16); }   // d: het Kino International (W6c)
     else { await look("a", -60, 2, -1.57); await look("b", 0, 2, -1.57); await look("c", y >= 1992 ? 40 : 4, 0, y >= 1992 ? -2.6 : -1.9, 0.25); }
     const r = await pg.evaluate(async ([all, dest]) => { const A = await import("./js/triplife.js"), v = __akg.S.ch >= 4 ? 5 : __akg.S.ch, out = [], S = __akg.S, c = document.querySelector("#modalCard");
-      for (const k of Object.keys(A.SIGHTS[dest][v])) { const n = A.SIGHTS[dest][v][k].ch.length; for (let i = 0; i < (all ? n : 1); i++) { S.trip.act = 0; A.tripTap(`trip:${dest}:${k}`); if (!i) out.push("# " + c.innerText.replace(/\n+/g, " | ")); c.querySelector(`[data-c="${i}"]`).click(); out.push(`   ${i}: ` + c.innerText.replace(/\n+/g, " | ")); __akg.closeModal(); } }
+      for (const k of Object.keys(A.SIGHTS[dest][v]).filter(k => !A.SIGHTS[dest][v][k].open)) { const n = A.SIGHTS[dest][v][k].ch.length; for (let i = 0; i < (all ? n : 1); i++) { S.trip.act = 0; A.tripTap(`trip:${dest}:${k}`); if (!i) out.push("# " + c.innerText.replace(/\n+/g, " | ")); c.querySelector(`[data-c="${i}"]`).click(); out.push(`   ${i}: ` + c.innerText.replace(/\n+/g, " | ")); __akg.closeModal(); } }
       S.trip.act = 1; A.tripTap(`trip:${dest}:` + Object.keys(A.SIGHTS[dest][v])[0]); out.push("gebruikt: " + c.querySelectorAll("[data-c]").length); __akg.closeModal(); return out; }, [!!process.env.ALL, dest]);
     console.log(r.join("\n")); ok(/gebruikt: 0/.test(r[r.length - 1]), `${key} ${dest} one thing per trip`); ok(!r.some(x => /undefined|NaN|\{|\$/.test(x)), `${key} ${dest} no holes in texts`);
     // elke plek heeft een punt in 3D

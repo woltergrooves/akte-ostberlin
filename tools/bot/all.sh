@@ -14,6 +14,7 @@ run mp        t node bot/mp.mjs
 run frei      t node bot/frei.mjs
 run media     t env OUT=/tmp/w6a node bot/media.mjs
 run paper     t env OUT=/tmp/w6b node bot/paper.mjs
+run kino      t env OUT=/tmp/w6c node bot/kino.mjs
 run b26       t node bot/b26.mjs
 run q6        t node bot/q6.mjs
 run sharp     t node bot/sharp.mjs
