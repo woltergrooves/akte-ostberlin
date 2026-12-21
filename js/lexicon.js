@@ -6,6 +6,7 @@ export const RULES = [
   { cat: "Media", items: [
     ["grey", "Watching West German TV, listening to RIAS", "Not a crime. In the 1950s and 60s FDJ groups even turned aerials away from the West. By the 1970s it was tolerated; almost everyone watched. But talking about it at school or at work could go into a file, and children were asked in class what the clock on the TV news looked like."],
     ["no", "Spreading Western publications", "Bringing in or passing on banned books, magazines or leaflets could count as ‘Staatsfeindliche Hetze’ (§106, agitation hostile to the state) or ‘Öffentliche Herabwürdigung’ (§220, publicly disparaging the state). Typing samizdat yourself was the same."],
+    ["no", "Telling a political joke", "It could be prosecuted as agitation against the state. People went to prison for it, mostly in the 1950s and mostly for one to three years. The last sentence that is known was passed in 1972, on three engineers who had told jokes at breakfast. After that a joke went into the file instead."],
     ["grey", "Owning a typewriter or a duplicator", "A typewriter was allowed. Copying machines were registered and controlled; a church duplicator was legal for church use only. That is why the Ministry analysed typefaces."],
   ] },
   { cat: "Speaking out", items: [

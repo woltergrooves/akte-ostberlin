@@ -1690,3 +1690,21 @@ body[data-mode=district]:not(.walking) #viewBtn { top: calc(var(--hudH,130px) + 
 .kprog .kfilm { text-align: left; }
 .kprog .kfilm .kt { display: inline-block; min-width: 3.2em; font-variant-numeric: tabular-nums; color: #8a1a12; }
 .kprog .kfilm .kl { display: block; margin-top: 4px; font-size: .88em; opacity: .85; font-style: italic; }
+
+
+/* ===== spoor D · W6d · de la en het kioskje (collect.js) ===== */
+.dw-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; }
+.dw-g.two { grid-template-columns: repeat(2, 1fr); }
+.dw-t { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; margin: 0; border: 1px solid #b9ae94; background: #e4dbc4; color: #1d1b18; border-radius: 2px; min-width: 0; font: inherit; text-align: center; }
+.dw-t svg { width: 100%; height: auto; max-height: 96px; display: block; }
+.dw-t b { font: 600 11.5px/1.25 system-ui, sans-serif; overflow-wrap: anywhere; }
+.dw-t.off { background: transparent; border-style: dashed; justify-content: center; min-height: 84px; }
+.dw-t.off b { color: #6a6254; font-weight: 500; }
+.dw-t.off i { display: none; }
+.dw-h { display: flex; justify-content: space-between; font: 700 11px/1.3 system-ui, sans-serif; letter-spacing: .05em; margin-top: 10px; padding-bottom: 3px; border-bottom: 1px solid #8a8070; }
+.dw-big { display: flex; justify-content: center; margin: 8px 0; }
+.dw-big svg { width: min(230px, 70%); max-height: 190px; filter: drop-shadow(0 2px 2px #0005); }
+.dw-j > div { border-left: 3px solid #4a7a9a; padding: 2px 0 2px 10px; margin: 0 0 12px; }
+.dw-j p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.42; }
+.dw-m { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; font-size: 13px; }
+.dw-m i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; box-shadow: inset 0 0 0 1px #0004; }

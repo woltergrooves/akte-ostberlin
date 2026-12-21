@@ -14,6 +14,7 @@ import { KID, chooseKeeper, tunnelLines } from "./quest.js";
 import { fallLines } from "./ending.js";
 import { freiMonth } from "./frei.js";
 import { handbook } from "./interior.js";
+import { badgeCheck } from "./collect.js";   // spoor D · W6d
 import { briefOrders, mainsInPlan, questsStart } from "./qengine.js";
 import { applyE, maybeCase, queueEvents } from "./rules.js";
 import { Bd, LH, P, Pron, QUOTA, R, S, addLog, clamp, discoverLinks, mkRefill, esc, free, gainXP, imCount, inbox, invAdd, lifePending, points, pron, rand, rank, rep, save, setS, showPromo, sk, svc, trLabel, turn, whereLabel } from "./state.js";
@@ -160,7 +161,7 @@ function startTurn() {
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); denMonth(); if (!S.free) fxMonth();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); badgeCheck(); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); denMonth(); if (!S.free) fxMonth();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }

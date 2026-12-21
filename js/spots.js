@@ -22,8 +22,11 @@ export const SPOTS = [
     desc: "The Ministry's club. Champions every year since 1979. Half the stand is colleagues; the other half hates you for it." },
   { id: "planet", name: "Zeiss-Großplanetarium", short: "Planetarium", at: [4, -1.68], face: 0, prop: "post", sign: "PLANETARIUM", sub: "Ernst-Thälmann-Park", bg: "#1f3a63", fg: "#e6ecf4",
     desc: "A silver dome in the new Thälmann-Park, the biggest planetarium in the GDR. Opened for the city's 750th birthday." },
+  // spoor D · W6d: het kioskje (collect.js). eve: 0 = geen Feierabend-plek
+  { id: "kiosk", name: "Newspaper kiosk", short: "Kiosk", at: [-2.2, 0.26], face: 0, prop: "kiosk", sign: "ZEITUNGEN", sub: "Deutsche Post", bg: "#e0b030", fg: "#1d1b18", eve: 0,
+    desc: "A green kiosk of the Deutsche Post on Kollwitzplatz. Newspapers, postcards, and once a month the Mosaik." },
 ];
-export const SPOT_ICON = { konnopke: "W", kino: "▶", kegel: "9", eis: "E", dynamo: "B", planet: "*" };
+export const SPOT_ICON = { kiosk: "K", konnopke: "W", kino: "▶", kegel: "9", eis: "E", dynamo: "B", planet: "*" };
 export const spotById = id => SPOTS.find(s => s.id === id);
 
 const FILMS = {

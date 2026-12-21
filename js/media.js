@@ -11,6 +11,8 @@ import { today, dayLabel, clockTod } from "./clock.js";
 import { homeEra } from "./home.js";
 import { awayNow } from "./clash.js";
 import { westTune } from "./frei.js";
+import { condOk, satBody, playPlan } from "./satiretv.js";   // W6d
+import { NOTE_INV } from "./satiretvdata.js";
 import * as D from "./mediadata.js";
 
 export const media = () => { const m = S.media = S.media || {}; m.seen = m.seen || {}; m.leak = m.leak || {}; m.n = m.n || 0; return m; };
@@ -25,7 +27,7 @@ export function when() {
   const wd = (S.t * 3 + 5) % 7; return { d: "t" + S.t, wd, y, part: "evening", label: turn().label, week: S.t * 5 };   // zonder klok
 }
 const pickR = (L, salt = 0) => { if (!L || !L.length) return ""; const w = when(), s = [...(w.d + salt)].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, (S.seed || 7)); return L[s % L.length]; };
-const fits = (p, ch, w) => p.ch.includes(ch) && p.era.includes(era()) && (!p.wd || p.wd.includes(w.wd)) && (!p.part || p.part.includes(w.part)) && (!p.y0 || w.y >= p.y0) && (!p.y1 || w.y <= p.y1) && (!p.every || w.week % p.every === 0);
+const fits = (p, ch, w) => p.ch.includes(ch) && p.era.includes(era()) && (!p.wd || p.wd.includes(w.wd)) && (!p.part || p.part.includes(w.part)) && (!p.y0 || w.y >= p.y0) && (!p.y1 || w.y <= p.y1) && (!p.every || w.week % p.every === 0) && (!p.cond || condOk(p.cond));
 const isWest = ch => D.WEST_CH.has(ch) && era() < 4;
 
 // wat er nu op is: per zender hoogstens drie programma's, op tijd gesorteerd (de gids van vanavond)
@@ -83,6 +85,7 @@ function body(p, ch) {
     case "sfb": return `The evening programme: ${pickR(D.RIAS_MUSIC)}.`;
     case "brf": return eastNews();
   }
+  if (p.inv) return satBody(p.id);   // W6d
   if (p.day) return p.day;
   return p.k === "film" ? "A film you saw last year, shown again. It has not improved." : "Music, then a man who reads out the time and the weather.";
 }
@@ -113,7 +116,7 @@ function watch(tv, row) {
   const leak = leakNow() && row.west && ["tsch", "kennz", "riasnews", "mb", "heute"].includes(p.id);
   let txt = body(p, row.ch); if (leak) txt += "\n\n" + LEAK_TXT;
   if (row.west) {   // verboden zender: Q5-regels (één keer per dag, risico, Geweten)
-    return westTune(tv, { h: `${row.p.t}${row.p.at ? ", " + row.p.at : ""}`, frame: frame(tv, row), body: txt }, ok => { if (ok) { m.seen[key] = p.id; m.n++; if (leak) m.leak[turn().key] = 1; save(); } });
+    return westTune(tv, { h: `${row.p.t}${row.p.at ? ", " + row.p.at : ""}`, frame: frame(tv, row), body: txt + (p.inv ? "\n\n(" + NOTE_INV + ")" : "") }, ok => { if (ok) { m.seen[key] = p.id; m.n++; if (leak) m.leak[turn().key] = 1; save(); } });
   }
   if (m.seen[key] && (era() < 4 || m.seen[key] === p.id)) return show(`${tv ? "Television" : "The radio"}`, `${frame(tv, row)}<div class="result">You have already had ${esc(m.seen[key] === p.id ? p.t : "an evening of it")} this ${w.part}. The set ticks as it cools down.</div>`, null);
   m.seen[key] = p.id; m.n++;
@@ -122,7 +125,9 @@ function watch(tv, row) {
   if ((p.id === "dt64" || p.id === "dt64m") && homeEra() === "k83" && m.wk !== w.week) { m.wk = w.week; e.fam = 1; note = "You let him have the radio. (Family +1, once a week)"; }
   if (p.id === "kanal" && m.kanal !== S.t) { m.kanal = S.t; e.g = 1; note = "Kessler likes officers who can quote it. (Standing +1, once a month)"; }
   const has = Object.keys(e).length; if (has) applyE(e); save(); refresh();
-  show(p.t, `${frame(tv, row)}<div class="result">${esc(txt)}\n\n<i>${esc(famLine(p))}</i></div>${has ? chips(e) : ""}${note ? `<p class="note">${esc(note)}</p>` : ""}`);
+  const end = extra => show(p.t, `${frame(tv, row)}<div class="result">${esc(extra || txt)}\n\n<i>${esc(famLine(p))}</i></div>${has ? chips(e) : ""}${note ? `<p class="note">${esc(note)}</p>` : ""}${p.inv ? `<p class="note">${esc(NOTE_INV)}</p>` : ""}`);
+  if (p.play) return playPlan(frame(tv, row), end);
+  end();
 }
 function show(h, html) { modal(`<h1>${esc(h)}</h1>${html}<button class="next" id="nx">Switch it off</button>`, mm => mm.querySelector("#nx").onclick = closeModal); }
 

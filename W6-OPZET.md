@@ -49,3 +49,14 @@ De media van de tijd als iets wat je zelf aanzet: wat er die avond op is, met wi
 - Test: `node tools/bot/kino.mjs` (KINO OK, ook in `all.sh`); `trip.mjs` maakt nu ook een schermafdruk van het International (`<beurt>-fhain-d.png`) en slaat plekken met `open` over (ook `mitte.mjs`).
 - Regels voor nieuwe code: **nieuwe film** = één blok in `FILMS` (`from`/`to` = beurtsleutels die bestaan, `v`, `reel` met bestaande scènesoorten); **nieuw gerucht** = blok in `RUMOURS` + tak in `rumour()`.
 - Niet gedaan: de zaal in 3D (de film speelt in het kaartje), een eindschermregel (`kinoLines` bestaat, nog niet aangehaakt).
+
+## Stand W6d (21 dec, LIVE)
+- `js/satiretv.js` + `js/satiretvdata.js` (verzonnen programma's, Kneipe, moppen) en `js/collect.js` + `js/collectdata.js` + `js/collectart.js` (kioskje, de la, eigen SVG-tekeningen). Lui in `S.witz` en `S.col`, geen saveversie.
+- **Satire op tv** (regels met `inv: 1` in `TV_EVE`): *Plan erfüllt!* (vrijdag, drie rondes meespelen, `play`), *Unser ABV* (dinsdag), *Kochen mit dem, was da ist* (donderdag, reageert op `S.buck`), *Unsere Straße* (alleen na een arrestatie van jou vorige maand, `cond: "arrest"`), West: reclame (maandag/vrijdag) en *Die Ostexperten* (woensdag, ook 1992). Onder elk programma staat dat het verzonnen is.
+- **Toestel in het Café Mosaik** (`k_tv`): één keer per avond kijken met de stamgasten, daarna een Flüsterwitz: lachen / er zelf een vertellen / opschrijven wie hem vertelde / niets gehoord. 15 moppen, per jaar.
+- **Kioskje op Kollwitzplatz** (plek `kiosk`, prop `kiosk`, `eve: 0` = geen Feierabend-plek; kost geen tijd): de *Mosaik* komt op één dag per maand; daarna alleen onder de toonbank (vanaf vier bezoeken) of met je dienstpas. Eén ansichtkaart per dag (wat erop staat, wat niet). 's Middags ruilen met kinderen: insigne tegen blad of kaart.
+- **De la** thuis (`s_drawer`): Mosaik · Postcards · Badges (+ je onderscheidingen) · Jokes. Verdiende insignes via `badgeCheck()` (subbotnik/huis, Plan, stadion `S.spotN`, huisnummer, planetarium). Alle kaarten + insignes van een Akte = onderscheiding `sammler`. `akte-album-v1` onthoudt over spellen heen wat je ooit had.
+- **1992**: verkopen, aan Jens geven of houden; regel *The drawer* op het eindscherm. Handboek: moppen (strafbaar) en welke programma's verzonnen zijn.
+- Redacteur + historicus (één sonnet-agent) verwerkt. Test `node tools/bot/verzamel.mjs` (VERZAMEL OK, in `all.sh`).
+- Regels voor nieuwe code: **nieuw satireprogramma** = regel in `TV_EVE` met `inv: 1` + `case` in `satBody`; **nieuwe mop** = regel in `JOKES`; **nieuwe kaart/insigne** = regel in `CARDS`/`BADGES` + tekening in `collectart.js` (nooit een bestaand omslag, figuur of logo natekenen). Beurt 0 is een geldige waarde: test op `!= null`, niet op waar/onwaar.
+- Niet gedaan: satire op de radio (Mauerblick bestaat al), test op een echte iPhone.

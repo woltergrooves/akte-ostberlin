@@ -13,6 +13,7 @@ export const MEDALS = {
   rein: { t: "Saubere Hände", d: "Reached the end with a conscience of 70 or more.", col: "#e6dcc0" },
   schweig: { t: "Wer hört mit?", d: "Found the bugs in your own flat.", col: "#5f6a5e" },
   helfer: { t: "Hilfsbereit", d: "Did four favours for residents in one game.", col: "#7a8f3a" },
+  sammler: { t: "Ehrennadel der Sammler", d: "Every postcard and every badge of one Akte in the drawer.", col: "#4a7a9a" },
   daily: { t: "Tagesbefehl", d: "Solved a Daily Akte.", col: "#d8b23e" },
 };
 export function medals() { return get(K.medals, []); }
