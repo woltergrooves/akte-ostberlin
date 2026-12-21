@@ -8,7 +8,7 @@
 // Bronnen: BRONNEN.md → *Spoor C · G4*.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { buildHead, faceFor, faceId, ERA_Y } from "./faces.js";
+import { headParts, faceFor, faceId, ERA_Y } from "./faces.js";
 
 // ---------- kleuren van de figuren (sRGB, gemeten op de .glb's) ----------
 export const PART = {
@@ -180,14 +180,20 @@ const HMAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: tr
 const HG = new Map(), HN = new Map();   // geometrie per gezicht + hoeveel figuren hem dragen; ongebruikte vallen weg boven de 90
 const hkey = face => face.id + "@" + face.ch + ":" + (face.style || "") + (face.gl || "") + (face.mo || "") + (face.beard || "");
 function hUse(g, d) { HN.set(g, (HN.get(g) || 0) + d); if (d < 0 && HG.size > 90) for (const [k, x] of HG) { if (HG.size <= 70) break; if (!HN.get(x)) { HG.delete(k); HN.delete(x); x.dispose(); } } }
-function mergeHead(face, ex) {
-  const g = buildHead(face, ex); g.updateMatrixWorld(true); const parts = [];
-  g.traverse(o => { if (!o.isMesh) return; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); parts.push(colored(geo, o.material.color.getHex())); });
-  return mergeGeometries(parts);
+function mergeHead(face, ex) {   // rechtstreeks in één rij punten en kleuren (geen clones, geen normalen per onderdeel: 5× sneller)
+  const g = headParts(face, ex), ms = []; g.updateMatrixWorld(true); let n = 0, o = 0;
+  g.traverse(m => { if (m.isMesh) { ms.push(m); n += (m.geometry.index || m.geometry.attributes.position).count; } });
+  const P = new Float32Array(n * 3), C = new Float32Array(n * 3);
+  ms.forEach(m => { const ix = m.geometry.index && m.geometry.index.array, p = m.geometry.attributes.position.array, e = m.matrixWorld.elements, c = lin(m.material.color.getHex()), k = ix ? ix.length : p.length / 3;
+    for (let i = 0; i < k; i++, o += 3) { const j = (ix ? ix[i] : i) * 3, x = p[j], y = p[j + 1], z = p[j + 2];
+      P[o] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; C[o] = c.r; C[o + 1] = c.g; C[o + 2] = c.b; } });
+  const N = new Float32Array(n * 3);   // één normaal per driehoek
+  for (let i = 0; i < P.length; i += 9) { const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2]; let x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx; const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l; for (let j = 0; j < 9; j += 3) { N[i + j] = x; N[i + j + 1] = y; N[i + j + 2] = z; } }
+  const r = new THREE.BufferGeometry(); r.setAttribute("position", new THREE.BufferAttribute(P, 3)); r.setAttribute("normal", new THREE.BufferAttribute(N, 3)); r.setAttribute("color", new THREE.BufferAttribute(C, 3)); return r;
 }
 export function headGeo(face) {
   const key = hkey(face); if (HG.has(key)) return HG.get(key);
-  const m = mergeHead(face); m.computeVertexNormals(); m.computeBoundingSphere(); HG.set(key, m); return m;
+  const m = mergeHead(face); m.computeBoundingSphere(); HG.set(key, m); return m;
 }
 // R1 (regie.js): hetzelfde hoofd met uitdrukkingen als morph targets, alleen voor wie in een gesprek in beeld is
 export const EXPR = ["jaw", "blink", "up", "frown", "smile", "sad"];
@@ -198,7 +204,7 @@ export function liveHead(face) {
     const v = mergeHead(face, { [k]: 1 }), p = v.attributes.position, a = new Float32Array(base.count * 3);
     if (p.count === base.count) for (let i = 0; i < a.length; i++) a[i] = p.array[i] - base.array[i];
     v.dispose(); return new THREE.BufferAttribute(a, 3); });
-  m.morphTargetsRelative = true; m.computeVertexNormals(); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.12, 0), 0.4);
+  m.morphTargetsRelative = true; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.12, 0), 0.4);
   if (LIVE.size > 14) { const [k, g] = LIVE.entries().next().value; LIVE.delete(k); g.dispose(); }
   LIVE.set(key, m); return m;
 }
@@ -217,15 +223,19 @@ export function setHead(f, face) {
   const key = face ? face.id + "@" + face.ch + (face.style || "") : "";
   if (h.userData.key === key) return; h.userData.key = key;
   if (h.userData.mesh) { const g = h.userData.mesh.geometry; h.remove(h.userData.mesh); h.userData.mesh = null; hUse(g, -1); }
-  if (face) { const geo = headGeo(face); hUse(geo, 1); const m = new THREE.Mesh(geo, HMAT); m.castShadow = true; m.userData.noCol = true; m.position.y = -0.02; m.scale.setScalar(1.75 / 1.68 * (face.small ? 1.1 : 1)); h.add(m); h.userData.mesh = m; }
-  const nr = h.userData.near !== false; h.userData.near = null; setNear(f, nr);
+  h.userData.face = face || null; const nr = h.userData.near === true; h.userData.near = null; setNear(f, nr);
 }
+// het hoofd zelf komt pas als iemand dichtbij is (een nieuwe Akte bouwt dus niet in één klap alle hoofden van de wijk)
+function putHead(h) {
+  const face = h.userData.face; if (face && !h.userData.mesh) { const geo = headGeo(face); hUse(geo, 1); const m = new THREE.Mesh(geo, HMAT); m.castShadow = true; m.userData.noCol = true; m.position.y = -0.02; m.scale.setScalar(1.75 / 1.68 * (face.small ? 1.1 : 1)); h.add(m); h.userData.mesh = m; }
+}
+export const headDue = f => { const h = f && f.userData.hd && f.userData.hd.userData.holder; return !!(h && h.userData.face && !h.userData.mesh); };   // moet nog gebouwd worden
 export function setNear(f, near) {
   const hd = f && (f.userData.hd || f.getObjectByName("Head")), h = hd && hd.userData.holder; if (!h) return;
-  const on = near && !!h.userData.mesh; if (h.userData.near === near && h.userData.on === on) return; h.userData.near = near; h.userData.on = on;
+  if (near) putHead(h); const on = near && !!h.userData.mesh; if (h.userData.near === near && h.userData.on === on) return; h.userData.near = near; h.userData.on = on;
   hd.scale.setScalar(on ? TINY : 1); h.scale.setScalar(h.userData.base / (on ? TINY : 1)); if (h.userData.mesh) h.userData.mesh.visible = on;
 }
-export const headOf = f => { const hd = f && f.getObjectByName("Head"); return hd && hd.userData.holder && hd.userData.holder.userData.mesh ? hd.userData.holder.userData.key : ""; };
+export const headOf = f => { const hd = f && f.getObjectByName("Head"); return hd && hd.userData.holder && hd.userData.holder.userData.face ? hd.userData.holder.userData.key : ""; };
 
 // ---------- gezichten voor bewoners en voorbijgangers ----------
 const SKIN = [0xd9ac8c, 0xc89878, 0xe2bc9e, 0xb98a6a, 0xd8b48a, 0xdcb092];

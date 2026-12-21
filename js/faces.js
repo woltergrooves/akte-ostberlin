@@ -85,7 +85,7 @@ const lam = c => { if (!MC.has(c)) MC.set(c, new THREE.MeshLambertMaterial({ col
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), Math.max(0, Math.min(1, t))).getHex();
 const darker = (c, k) => new THREE.Color(c).multiplyScalar(k).getHex();
 function mesh(geo, c, x, y, z, sx = 1, sy = 1, sz = 1) { const m = new THREE.Mesh(geo, lam(c)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m; }
-const SPH = (ws = 7, hs = 6, p0 = 0, pl = Math.PI * 2, t0 = 0, tl = Math.PI) => new THREE.SphereGeometry(1, ws, hs, p0, pl, t0, tl);
+const SC = new Map(), SPH = (...a) => { const k = a.join(); if (!SC.has(k)) { const [ws = 7, hs = 6, p0 = 0, pl = Math.PI * 2, t0 = 0, tl = Math.PI] = a; SC.set(k, new THREE.SphereGeometry(1, ws, hs, p0, pl, t0, tl)); } return SC.get(k); };   // gedeeld: dezelfde bol wordt één keer gemaakt
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const X0 = { jaw: 0, blink: 0, up: 0, frown: 0, smile: 0, sad: 0 };
 const gs = (x, m, s) => Math.exp(-((x - m) * (x - m)) / (2 * s * s));
@@ -141,10 +141,11 @@ function sculpt(f, x) {
   };
 }
 
-const HGEO = (tri, col) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(tri, 3)); g.computeVertexNormals(); return new THREE.Mesh(g, lam(col)); };
+const HGEO = (tri, col) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(tri, 3)); return new THREE.Mesh(g, lam(col)); };
 
 // het hoofd in lokale maten (m), oorsprong bij het Head-bot (nekbasis), gezicht naar +z
-export function buildHead(f, ex) {
+export function buildHead(f) { const g = headParts(f); g.traverse(o => { if (o.isMesh && !o.geometry.attributes.normal) o.geometry.computeVertexNormals(); }); return g; }
+export function headParts(f, ex) {   // zonder normalen: figs.js voegt samen en rekent ze zelf uit
   const x = { ...X0, ...(ex || {}) };
   const g = new THREE.Group(); g.name = "Q6Head";
   const age = f.age, w = f.w || 1, fem = !!f.fem;

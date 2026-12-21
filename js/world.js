@@ -22,7 +22,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { mergeStatic, mergeDeep } from "./merge.js";
 import { createPlates, parkCars, tramSign } from "./vehicles.js";
 import { dress } from "./wardrobe.js";
-import { setHead, setNear, holderOf, anonFace, dressAs, paint, pioneer, castPaint, setFigEra, headOf } from "./figs.js";   // G4
+import { setHead, setNear, holderOf, anonFace, dressAs, paint, pioneer, castPaint, setFigEra, headOf, headDue } from "./figs.js";   // G4
 import { faceFor } from "./faces.js";
 import { buildFurniture, drawPosters } from "./furniture.js";
 import { PHOTO, relief, tiled } from "./photo.js";   // E5
@@ -1757,8 +1757,10 @@ export function createWorld(container, H, M = {}) {
   // G4: eigen hoofden alleen dichtbij (≤ 24 m van de camera, ±60 figuren per beeld bekeken); van bovenaf het oude hoofd
   let faceI = 0; const _fw = new THREE.Vector3(); let camOv = null;
   function faceTick(walkView) {
-    const n = FACED.length; if (!n) return; const cam = wCam.position, k = Math.min(n, 60);
-    for (let j = 0; j < k; j++) { const p = FACED[faceI = (faceI + 1) % n]; if (!p.parent) { if (p.userData.hadParent) { FACED.splice(faceI, 1); return; } continue; } p.userData.hadParent = true; if (!p.visible) continue; p.getWorldPosition(_fw); setNear(p.userData.f, walkView && _fw.distanceToSquared(cam) < 576); }
+    const n = FACED.length; if (!n) return; const cam = wCam.position, k = Math.min(n, 60), t0 = performance.now();
+    for (let j = 0; j < k; j++) { const p = FACED[faceI = (faceI + 1) % n]; if (!p.parent) { if (p.userData.hadParent) { FACED.splice(faceI, 1); return; } continue; } p.userData.hadParent = true; if (!p.visible) continue; p.getWorldPosition(_fw); const nr = walkView && _fw.distanceToSquared(cam) < 576;
+      if (nr && headDue(p.userData.f) && performance.now() - t0 > 10) continue;   // hoofden bouwen over een paar beelden verdelen
+      setNear(p.userData.f, nr); }
     setNear(player.userData.f, walkView);
   }
   function loop() {

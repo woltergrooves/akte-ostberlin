@@ -507,7 +507,7 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 | Bordeauxrode bies van het MfS | Disputed | alleen een handelaarspagina (oorlogsspullen.nl) |
 | Een Leutnant met uniform in 1961 | Invented | officieren van het MfS werkten meestal in burger; het schouderstuk is hier een rangteken in de interface |
 | Wartburg 311, 1956–1965, 4300 × 1570 × 1450 mm | Documented | FH Zwickau, Historische Sammlung Kraftfahrzeug (pdf); ADAC (zoekresultaat) |
-| Trabant 601 en Wartburg 353 niet in Akte I | Documented | productie vanaf 1964 en 1966 |
+| Trabant 601 en Wartburg 353 niet in Akte I | Documented | auto-motor-und-sport.de (Trabant P 601, 1964); nordkurier.de (Wartburg 353, juni 1966) (zoekresultaten) |
 | Uitgever stadsplan: VEB Landkartenverlag tot 1976, VEB Tourist Verlag vanaf 1977 | Documented | Noack, dissertatie Univ. Greifswald, inhoudsopgave (zoekresultaat); Deutsche Digitale Bibliothek |
 | Schaal 1 : 7 500 van het stadsplan | Invented | de echte plannen waren 1 : 25 000 |
 

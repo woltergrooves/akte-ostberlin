@@ -18,6 +18,7 @@ Het hele spel bekeken als strenge criticus. Volgorde = hoeveel het een speler op
 | 12 | Lettertypen kwamen van Google: geen spel zonder internet | ✔ in eigen beheer |
 | 13 | Rook uit schoorsteen en asbak waren bolletjes | ✔ |
 | 14 | Tests startten soms niet (wedloop met de eerste pagina) | ✔ 19 tests hersteld |
+| 14b | Een nieuwe Akte haperde: alle ±200 hoofden in één keer gebouwd (nieuw, gevonden door de suite) | ✔ 1,9 → 0,1 s; hoofden komen pas als iemand dichtbij is (`figs.js`, `faceTick`) |
 | 15 | Nooit op een echte iPhone of iPad getest | ☐ **belangrijkste open punt**: snelheid, leesbaarheid, geluid |
 | 16 | De binnenruimtes behalve de woning (kroeg, Kaufhalle, trappenhuis, dienstkamers) hebben nog getekende meubels en muren | ☐ zelfde aanpak als de woning |
 | 17 | De verre plekken (Alexanderplatz, Karl-Marx-Allee, Mitte, Kreuzberg) hebben nog getekende gevels en grond | ☐ |
