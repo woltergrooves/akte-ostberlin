@@ -21,13 +21,14 @@ Het hele spel bekeken als strenge criticus. Volgorde = hoeveel het een speler op
 | 14b | Een nieuwe Akte haperde: alle ±200 hoofden in één keer gebouwd (nieuw, gevonden door de suite) | ✔ 1,9 → 0,1 s; hoofden komen pas als iemand dichtbij is (`figs.js`, `faceTick`) |
 | 14c | Bij Thomas' bezoek om middernacht was het raam daglicht | ✔ donker raam met kozijn (`regie.js`, `interiors.js`) |
 | 15 | Nooit op een echte iPhone of iPad getest | ☐ **belangrijkste open punt**: snelheid, leesbaarheid, geluid |
-| 16 | De binnenruimtes behalve de woning (kroeg, Kaufhalle, trappenhuis, dienstkamers) hebben nog getekende meubels en muren | ☐ zelfde aanpak als de woning |
-| 17 | De verre plekken (Alexanderplatz, Karl-Marx-Allee, Mitte, Kreuzberg) hebben nog getekende gevels en grond | ☐ |
-| 18 | West-Berlijn in 1961 oogt met zijn neon te modern | ☐ |
+| 16 | De binnenruimtes behalve de woning (kroeg, Kaufhalle, trappenhuis, dienstkamers) hebben nog getekende meubels en muren | ✔ alle kamers opnieuw ingericht (22 dec): foto-vloeren en -muren, echte ramen, deuren, lampen, planken met waar (`kamer.js`, `interiors.js`) |
+| 17 | De verre plekken (Alexanderplatz, Karl-Marx-Allee, Mitte, Kreuzberg) hebben nog getekende gevels en grond | ✔ fotogrond, gevels met lijstwerk, nieuwe Bornholmer overgang, Gedächtniskirche, auto's en kramen (`kit3d.js`) |
+| 18 | West-Berlijn in 1961 oogt met zijn neon te modern | ✔ in Akte I geen neon, kermis of dakfeest; grauwe gevels en mensen op trappen die zwaaien (`border.js`, `west.js`) |
+| 18b | De Muur had geen herkenbare poorten; de overgang Bornholmer Straße was kaal (wens Sam) | ✔ dienstpoorten met slagboom, viertalig bord, wachthuisje en post aan het eind van de straten (`grens.js`); overgang met twee slagbomen, dak, barakken, toren |
+| 18c | Wijkkaart: 2D saai, 3D grijs en mistig (wens Sam) | ✔ stadsplan met getekende gebouwen, bomen, grensstrook, windroos (`planart.js`); 3D als maquette met scherptediepte, dakkapellen en antennes |
 | 19 | Veel woorden los in beeld (labels thuis en op kantoor) | ◐ rustiger gezet; alleen tonen wat dichtbij is zou beter zijn |
 | 20 | Balans is alleen met de bot gemeten | ☐ na de speeltest |
 
 ## Open, in deze volgorde
 1. **E6 · speeltest op de iPhone** (punt 15, daarna 20).
-2. **E7 · de rest van de binnenruimtes en de verre plekken** (punt 16–18).
-3. Labels alleen dichtbij (punt 19).
+2. Labels alleen dichtbij (punt 19).

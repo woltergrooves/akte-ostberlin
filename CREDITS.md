@@ -63,13 +63,13 @@ Alle onder de SIL Open Font License 1.1, via Fontsource: EB Garamond, IBM Plex M
 Zelf gemaakt in Blender (`tools/ui/`), met materialen van [ambientCG](https://ambientcg.com) (CC0: Leather030, Fabric030, Paper001) en licht van Poly Haven (CC0: brown_photostudio_02). Klembord en klem: Poly Haven *clipboard* (CC0), merknaam weggehaald.
 
 ## Texturen (`assets/tex/`), Poly Haven (CC0)
-cobblestone_floor_08, patterned_cobblestone, granular_concrete (straat en stoep) · grey_plaster_02, plastered_wall (gevels) · clay_roof_tiles_03 (daken) · walnut_veneer_02 (bureau) · wood_floor_worn.
+cobblestone_floor_08, patterned_cobblestone, granular_concrete (straat en stoep) · grey_plaster_02, plastered_wall (gevels) · clay_roof_tiles_03 (daken) · walnut_veneer_02 (bureau en hout) · wood_floor_worn. E7: old_linoleum_flooring_01, linoleum_brown, terrazzo_tiles, floor_tiles_06, rectangular_parquet, concrete_floor_worn_001 (vloeren) · red_bricks_04, wooden_panels, long_white_tiles (muren) · sparse_grass, gravel_floor_02, concrete_pavement_02, asphalt_02 (grond).
 
 ## Meubels (`assets/models/ph_*.glb`), Poly Haven (CC0)
-sofa_03, dining_table, painted_wooden_chair_01, WoodenTable_03, GothicCabinet_01, vintage_suitcase, mantel_clock_01, potted_plant_02.
+sofa_03, dining_table, painted_wooden_chair_01, WoodenTable_03, GothicCabinet_01, vintage_suitcase, mantel_clock_01, potted_plant_02. E7: CashRegister_01, round_wooden_table_01, wooden_table_02, worn_metal_rack, old_bed_frame, hanging_industrial_lamp, modern_ceiling_lamp_01, plastic_crate_02, cardboard_box_01, wooden_bookshelf_worn, metal_stool_02, wicker_basket_01, vintage_cabinet_01, painted_wooden_bench, wine_bottles_01, russian_food_cans_01, outdoor_table_chair_set_01, metal_office_desk.
 
 ## Wartburg 311
 Zelf gemaakt met `tools/build-w311.py` naar de fabrieksmaten (4300 × 1570 × 1450 mm, wielbasis 2450 mm).
 
 ## Bewegingen (`assets/anim/mocap.json`)
-Lopen, slenteren, rennen, wachten en praten: opnames uit de CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; „The database was created with funding from NSF EIA-0196217“), vrij te gebruiken, ook commercieel. BVH-omzetting: Bruce Hahne (cgspeed.com). Opnames 07_01, 08_01, 07_04, 09_01, 40_10, 41_10, 18_08, 19_08; bewerkt met `tools/build-mocap.py`.
+Lopen, slenteren, rennen, wachten, praten, vegen, dansen en zwaaien: opnames uit de CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; „The database was created with funding from NSF EIA-0196217“), vrij te gebruiken, ook commercieel. BVH-omzetting: Bruce Hahne (cgspeed.com). Opnames 07_01, 08_01, 07_04, 09_01, 40_10, 41_10, 18_08, 19_08; bewerkt met `tools/build-mocap.py`.

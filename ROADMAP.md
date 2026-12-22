@@ -97,7 +97,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 - [x] **X2b (13 dec, branch `fase-X2`)**: `js/vorlauf.js`; werven als Vorlauf (GI-Vorlauf in Akte I, IM-Vorlauf daarna): persoonskaart *Open a Vorlauf* (max 2 tegelijk) → Aufklärung (2 van 4: Abteilung XII, ABV, Kaderakte, observatie 1 MP) → Kontaktgespräch (legende: Rat des Stadtbezirks, Volkspolizei, of open) → Werbung in KW „Linde“ (hefboom kiezen, decknaam, schriftelijk of handdruk). Afspraken in het dagplan; twee keer een gesprek missen = vervallen; weigeren kan uitlekken. Writers' room (dialoog, redacteur) + historicus verwerkt.
 - [x] **X2c (13 dec, branch `fase-X2`)**: `js/netctl.js`; risico krijgt gevolgen: gezien worden op de Treff (bank/café vaker), maandtik (KW koelt af, buren/kerk/1988–89 verhogen), kaartje *Seen* bij ≥ 60 (Lie low / Switch them off / Carry on), opgebrand bij ≥ 85 (echt verlies, huis gewaarschuwd, kans op Ausreiseantrag). Überprüfung via een tweede IM (zo goed als die bron) of observatie van de BV (1 MP), raakt ook je eigen „reliable“ en aangedikte berichten; Auswertung/AKG leest aangedikte Treffberichte na. Afschakelen met Abschlussbericht (Network of op de Treff). Dubbelspel: confrontatie op de Treff (omdraaien / afschakelen / overgeven aan HA II). IMB in Akte III. Oud-IM's in Network. Dialoog + historicus verwerkt.
 - [x] **X2d (13 dec, branch `fase-X2`)**: `js/netcast.js` + `js/talksX2.js`; drie vaste IM's met eigen boog (GI „Schere“ 1961–62, IMS „Korken“ 1976–77, IMB „Lenz“ 1983–89), elk drie Treff-gesprekken met keuzes die terugkomen; doorlopen over de Aktes uit de geschiedenis van het IM (herregistratie 1968/1980); IMV in Akte II; tab *Informers* in 1992. Writers' room + historicus verwerkt. Details: `X2-OPZET.md` → *Stand X2d*.
-- [ ] Treffs (plek, tijd, konspirative Wohnung), betrouwbaarheid, opbranden, ontmaskering. Het netwerk loopt door over de drie Aktes.
+- [x] Treffs (plek, tijd, konspirative Wohnung), betrouwbaarheid, opbranden, ontmaskering. Het netwerk loopt door over de drie Aktes. (X2a–X2d)
 
 ### X3 · Vakmanschap als 3D-minigames
 - [x] **X3a · Post openstomen (18 dec, `fase-W2a`)**: Stelle 12, één keer per maand, half dagdeel; stomen, lezen (Abschrift), dichtplakken (`js/opspost.js`). Opzet `W2-X3-OPZET.md`.
@@ -111,8 +111,8 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 - [x] **X4b · Alexanderplatz (16 dec, `fase-X4`)**: eigen 3D-plek in vijf versies, 20 plekken met keuzes, bewoners die er werken (`js/alex.js`, `js/alexlife.js`).
 - [x] **X4c · Karl-Marx-Allee (18 dec)**: lijn A + E naar Strausberger Platz; de Allee in vier versies (1961 Stalinallee met het beeld, 1976–77 met de fontein, 1983–89 met afvallende tegels en de parade van 7 oktober 1989, 1992), plekken met keuzes (`js/fhain.js`, `js/triplife.js`, `js/kit3d.js`).
 - [x] **X4d · Bornholmer Straße (18 dec)**: één halte noord, te voet tot de slagboom; spookstation in de sleuf, de brug, de toren; in 1992 open en lopend over de Bösebrücke (`js/bornholm.js`).
-- [ ] De eigen Trabant, tram en S-Bahn als rit, Pankow (Majakowskiring, Schloss Schönhausen).
-- [ ] Mitte/Alex, Friedrichshain, Pankow tot Bornholmer Straße; tram en S-Bahn, later je eigen Trabant. De stad verandert per Akte. Eerst één wijk (Mitte), dan de rest.
+- [x] De eigen Trabant, tram en S-Bahn als rit, Pankow (Majakowskiring, Schloss Schönhausen). (`trabant.js`, `pankow.js`)
+- [x] Mitte/Alex, Friedrichshain, Pankow tot Bornholmer Straße; tram en S-Bahn, later je eigen Trabant. De stad verandert per Akte. Eerst één wijk (Mitte), dan de rest. (X4b–X4f)
 
 ### X5 · Langere hoofdlijn
 - [ ] Meer hoofdstukken per Akte, gevolgen die doorlopen tussen de Aktes, vaste personages met eigen bogen.
@@ -162,7 +162,7 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 
 ### W2 · Je eigen leven
 - [x] **W2a · Thuis (18 dec, `fase-W2a`)**: de flat per tijdvak (moeder → Katrin → Katrin en Jens), de tafel per maand, avondeten als kort gesprek (`js/home.js`).
-- [ ] De Kneipe, de datsja, de volkstuin; Skat met vaste spelers.
+- [x] De Kneipe, de datsja, de volkstuin; Skat met vaste spelers. (W2c)
 - [x] Tekorten als spel: ruilen, aansluiten in de rij, *Bückware*, de Trabant-wachtlijst (jaren), de telefoonaanvraag (W2b, 18 dec).
 - [ ] Werk en thuis drukken op elkaar (geweten, gezin, verdenking).
 
@@ -174,7 +174,7 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 - [x] Meer eindes uit dossier, familie, rang en wie over jou schreef.
 
 ### W5 · Het Westen
-- [ ] Dienstreizen naar West-Berlijn als missie (eigen sfeer, eigen risico, terugkomen of niet).
+- [x] Dienstreizen naar West-Berlijn als missie (eigen sfeer, eigen risico, terugkomen of niet). (W5, `westreise.js`)
 
 ### W6 · Media zoals in GTA (televisie, radio, krant)
 - [x] **Televisie thuis en in de Kneipe**, per Akte de echte zenders en formats, met gegenereerde afleveringen die per beurt anders zijn en reageren op wat jij deed:
@@ -267,5 +267,5 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 ## Fase E · kwaliteit (21 dec)
 - [x] E1 keuring · [x] E2 regie en openingsfilms · [x] E3 interface als voorwerpen · [x] E4 uitrol per Akte, woning · [x] E5 graphics en stadsplan
 - [ ] E6 speeltest op de iPhone (snelheid, leesbaarheid, geluid, balans)
-- [ ] E7 binnenruimtes en verre plekken op hetzelfde niveau
+- [x] E7 binnenruimtes en verre plekken op hetzelfde niveau (22 dec; ook grenspoorten, stadsplan en wijkkaart)
 

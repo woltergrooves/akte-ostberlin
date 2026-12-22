@@ -20,10 +20,12 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **E4 uitrol**: alle vier de Aktes; woning met Poly Haven-meubels, daglicht en de familie met hun eigen gezicht.
 - **E5 graphics**: fototexturen met reliëf, contactschaduw, 1180 beeldregels, Wartburg 311 in Akte I, bladerkronen, smeedijzeren balkons, stadsplan opnieuw getekend.
 
+- **E7 kamers, plekken, grens, kaart (22 dec)**: alle binnenruimtes opnieuw ingericht; verre plekken met foto-grond en gevels met lijstwerk; dienstpoorten met slagboom, bord en post aan het eind van de straten; overgang Bornholmer Straße opnieuw gebouwd; West-Berlijn 1961 zonder neon en kermis; stadsplan met getekende gebouwen; wijkkaart van bovenaf als maquette; vegen, dansen en zwaaien als echte opname.
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).
-- 3D: `world.js` (één closure), `interiors.js`, `assets.js`, `faces.js`, `figs.js`, `light.js`, `look.js`, `facades.js`, `furniture.js`, `merge.js`.
+- 3D: `world.js` (één closure), `interiors.js`, `assets.js`, `faces.js`, `figs.js`, `light.js`, `look.js`, `facades.js`, `furniture.js`, `merge.js`. Kamers: `kamer.js` (bouwdelen) + `interiors.js` (indeling). Grens: `border.js` (strook), `grens.js` (poorten, borden, slagbomen), `grensplek.js` (waar ze staan). Verre plekken: `kit3d.js` + één bestand per plek. Kaart: `plan.js` + `planart.js` (tekeningen).
 - Stijl, in laadvolgorde: `fonts.css` · `style.css` · `ui-v2.css` · `ui-v3.css` · **`ui-ding.css`** (wint altijd; hier aanpassen).
 
 ## UI: regels
@@ -42,7 +44,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Meubel neerzetten: `furn(M, naam, { p, r, s, tint, only })` (`assets.js`); nieuw model = regel in `tools/build-ph.mjs` + naam in `PHM`.
 
 ## Beweging en geluid: regels (22 dec)
-- Lopen, rennen, wachten en praten zijn **echte opnames** (CMU, `tools/build-mocap.py` → `assets/anim/mocap.json`), per figuur omgezet in `anim.js`. Nieuwe opname = regel in `CLIPS` + naam in `VARIANT`. „Tempo 1“ hoort bij `REF` (snelheid in de wijk), dan schuiven de voeten niet. Overige clips (`POSES`: zitten, juichen, dansen, vegen) zijn nog berekend.
+- Lopen, rennen, wachten en praten zijn **echte opnames** (CMU, `tools/build-mocap.py` → `assets/anim/mocap.json`), per figuur omgezet in `anim.js`. Nieuwe opname = regel in `CLIPS` + naam in `VARIANT`. „Tempo 1“ hoort bij `REF` (snelheid in de wijk), dan schuiven de voeten niet. Alleen zitten is nog berekend (`POSES`), omdat de handen de krant moeten vasthouden.
 - In gesprekken en films (`regie.js` `actor`) ligt zo'n opname onder benen en romp; armen, hoofd en gezicht stuurt de regie.
 - Buiten geen constante ruis en geen hoge tonen die terugkomen (Sam vond ruis, trambel en trompet irritant).
 - Het briefje (`#coach`) blijft klein; de uitleg staat er 6 s (`data-v`). Handschrift is Kalam; letters in gesprekken bewegen niet, behalve bij toon *shake*/*whisper*.
@@ -51,6 +53,12 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - `photo.js`: `tiled(naam, rx, ry, draai)` voor vlakken met uv, `relief(mat, "plaster" | "roof")` voor muren en daken zonder uv. Nieuwe textuur: `tools/ui/get-tex.py` + `tools/ui/tex-photo.py` → `assets/tex/`, naam in `FILES`.
 - Bomen altijd via `crown(r)` (`boom.js`). Contactschaduw en 1180 regels staan uit in tests (geen videokaart); aan met `?hq` of `HQ=1` bij `lib.mjs`.
 - Voertuigen, uitgevers en merken: eerst het bouwjaar nakijken, dan per tijdvak wisselen (`c.userData.era`).
+
+- **Kamers** (`kamer.js`): `room(S, { wall | wallTex | wallMat, low, floor, lamp, door … }, M)`, `raam()`, `deur()`, `aan(S, ding, "achter" | "links" | "rechts", plek)`, `stelling()`, `ordners()`, `tafel()`, `klaar(groep)` (samenvoegen per meubel, zo blijft de botsing kloppen). Plekken van figuren staan in `SETS` (`regiedata.js`) en `ROOMS`/`EARS` (`opsroom.js`): daar geen meubels zetten.
+- **Foto's die later komen**: `photoMat(naam, rx, ry, { tint, n })` toont eerst een effen kleur en krijgt de foto zodra die er is (`LATE`, `loadLater` na de start). `K.flat(...)` op verre plekken kiest zelf een foto bij de kleur, of geef een naam („street“, „pave“, „grass“, „asph“, „gravel“).
+- **Per Akte wisselen** in de omgeving van de Muur: `SUR.onEra.push(ch => …)`.
+- **Wijkkaart 3D**: scherptediepte = uniform `mini` in de nabewerking, alleen bij `dCam`.
+- Snel ergens kijken: `ubahn._go("bornholm")` zet je op een verre plek, `_ox(plek)` geeft het nulpunt.
 
 ## Vaste valkuilen
 - Nooit code achter een `//` op dezelfde regel; `node --check` op een `.mjs`-kopie vangt het.
@@ -63,8 +71,8 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 2. `sh tools/bot/all.sh [filter]` (alle losse tests, ±1,5 uur; één regel per test, uitvoer in `/tmp/akt-all`). Niets anders zwaars ernaast draaien, dan worden `vl` en `ctl` wankel.
 3. Nieuwe test: gebruik `tools/bot/lib.mjs` (`open()`, `game(akte)`, `clear()`). Bot: `INV=1 PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs <beurten> <akte>`.
 
-## Teststand (21 dec)
-Van `all.sh` zijn de eerste 30 tests (t/m `talk0`) gedraaid: allemaal ok, behalve `q6` (die zocht nog het oude portret; aangepast, dat gesprek met de hand nagekeken). Op wens van Sam live gezet zonder de overige tests: **`nr9` en alles daarna zijn op deze versie niet gedraaid.** Meldt Sam een fout, draai die dan eerst.
+## Teststand (22 dec, versie E7)
+Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`, `kino`, `nr9`, `net`, `vl`, `ctl`, `cast`, `list`, `shred`, `arc`. `g6`: alles binnen het budget behalve de dienstkamer (113 tekenopdrachten, was 31); die kamers zijn nu ingericht, budget verhoogd naar 170 en daarna niet opnieuw gedraaid. Op wens van Sam gestopt; **niet gedraaid op deze versie**: `street`, `loose`, `home`, `short`, `life2`, `onderzoek`, `apparat`, `wijk`, `fuchs`, `form`, `trip`, `tram`, `mitte`, `plekken`, `trabi`, `west76`, `west87`, `w92`, `uiwalk`, `flow`, `mp`, `q9`, `w4`, `media`, `paper`. Meldt Sam een fout, draai die dan eerst. Verre plekken, kamers en grens zijn wel per plek op beeld bekeken (nagebootste browser, geen echt toestel).
 
 ## Volgende fase
-**E6 · speeltest op de iPhone**: Sam speelt de eerste tien minuten op zijn eigen toestel en meldt wat hapert, te klein is of raar oogt; daarna snelheid, leesbaarheid en geluid bijstellen. Lukt dat nog niet, dan **E7 · binnenruimtes en verre plekken** (zie `KEURING.md` → *Open*).
+**E6 · speeltest op de iPhone**: Sam speelt de eerste tien minuten op zijn eigen toestel en meldt wat hapert, te klein is of raar oogt; daarna snelheid, leesbaarheid en geluid bijstellen. Ook nakijken: gaan de kamers en de wijkkaart vloeiend. Daarna **X5 Akte III** (pas als Sam spoor B vrijgeeft) en **L2–L6**.

@@ -346,3 +346,6 @@ body.walking #toast#toast { top: auto; bottom: calc(var(--navH) + 130px); }
 .tk .tkopts .tko .vb.vb { font-size: 12px; letter-spacing: .02em; width: 104px; }
 #hud#hud .slip .stat .sl { font-size: 12.5px; letter-spacing: -.02em; } #hud#hud .slip .mk > span { font-size: 11.5px; letter-spacing: -.03em; } #hud#hud .slip .bar i { margin-right: 5px; }
 #kader#kader .kpaper :is(dt, .ktiles small, .ktiles span, .rep small, .rep b, .krep small, .krep b) { font-size: 13px; }
+/* E7: op de wijkkaart staat de knop „Walk“ onder de filterrij, niet eroverheen */
+body[data-mode=district]:not(.walking) #viewBtn#viewBtn { margin-top: 78px; }
+@media (min-width: 700px) and (min-height: 560px) { body[data-mode=district]:not(.walking) #viewBtn#viewBtn { margin-top: 44px; } }

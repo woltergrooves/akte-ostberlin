@@ -512,3 +512,18 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 | Schaal 1 : 7 500 van het stadsplan | Invented | de echte plannen waren 1 : 25 000 |
 
 Niet door een tweede lezer gecontroleerd.
+
+## E7 · grens van dichtbij, kamers en West-Berlijn 1961 (22 dec 2026)
+| Wat | Label | Bron |
+|---|---|---|
+| Begin van het grensgebied: viertalige borden „Grenzgebiet – Betreten und Befahren verboten“, rood-witte Absperrgeländer en palen | Documented | Landesdenkmalamt Berlin, *Aufbau und Entwicklung* (berlin.de/landesdenkmalamt); een echt bord uit Prenzlauer Berg (Duits, Engels, Frans, Russisch; kunststof 70 × 50 cm, jaren tachtig): Museum Pankow, museum-digital object 833 |
+| Tekst van de drie vertalingen op het bord in het spel | Disputed | de vier talen zijn vast, de precieze woorden niet nagekeken op een foto |
+| Dienstpoorten in de Hinterlandmauer aan het eind van drie straten, met slagboom en wachthuisje | Invented | dat er toegangen voor de Grenztruppen waren staat vast; plek en uitvoering zijn van ons |
+| In Prenzlauer Berg was er langs de Bernauer Straße geen overgang; Bornholmer Straße wel (vanaf 1961). Aan de Eberswalder Straße pas vanaf 11-11-1989, 8 uur | Documented | Wikipedia *Berlin border crossings*, *Bernauer Straße*; wir-waren-so-frei.de (foto's 11-11-1989). Valt tussen twee beurten, dus niet te zien |
+| 13-8-1961: dertien overgangen, vanaf 23-8 zeven in de stad; Bornholmer Straße voor West-Duitsers | Documented | Tätigkeitsbericht West-Berliner Schutzpolizei (chronik-der-mauer.de); berlin.de/mauer |
+| Bornholmer Straße: terrein van de Bösebrücke tot de Malmöer Straße, omsloten door de Hinterlandmauer; slagboom, controle vooraf en achteraf | Documented | berlin.de/mauer, Landesdenkmalamt (*Hinterlandmauer Bornholmer Straße*), bpb APuZ *Grenze* |
+| Dak, barakken, borden „Passkontrolle“ en „Zollkontrolle“, plek van huisjes en masten | Disputed | reconstructie; niet naar een plattegrond gebouwd |
+| Mensen die in 1961 vanaf ladders en stoelen naar het Oosten zwaaien | Documented | bekend beeld van de Bernauer Straße; plekken verzonnen |
+| Wedding in 1961 zonder neon en luifels, met winkelnamen als „Bäckerei“ | Invented | algemene woorden, geen echte winkels |
+| Verpakkingen in Kaufhalle en magazijn („MEHL“, „ZUCKER“ …) | Invented | bewust zonder merknamen |
+| Leeszaal, café, volkstuin, slaapzaal: inrichting | Invented | sfeer, geen bestaande ruimte |
