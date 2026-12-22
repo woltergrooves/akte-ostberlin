@@ -232,7 +232,8 @@ const HELP = {
   tapes: "Type a word, or tap one you have already found. The index shows what was recorded under it.",
 };
 function helpKey(st) { return st.hk || (st.office ? "office" : st.phone ? "phone" : st.tap ? "tap" : st.k); }
-function helpFor(st) { const k = helpKey(st); return S.helpSeen && S.helpSeen[k] ? null : (st.help || HELP[k] || null); }
+function helpFor(st) { const k = helpKey(st); if (S.tut && S.tut.on && /^(go|office|phone|tap|talk)$/.test(k)) return null;   // dat staat op de briefjes (einweisung.js)
+  return S.helpSeen && S.helpSeen[k] ? null : (st.help || HELP[k] || null); }
 // het bovenste punt van de gids
 // ---------- X2a: het dagplan (wens Sam 10 dec) ----------
 // Elke dag heeft een plan per dagdeel: vaste momenten van vandaag op hun dagdeel, één zijmissie zonder datum,
@@ -412,6 +413,7 @@ setInterval(() => {
 }, 300);
 
 function showIntro() {
+  if (S.tut && S.tut.on) return void updateCoach();   // einweisung.js neemt het over
   if (filmsOn() && !S.free) { updateCoach(); return void setTimeout(() => toast(S.civ ? "Follow the note at the bottom. <b>Conscience</b> and <b>Family</b> are what is left to count." : "Follow the note at the bottom. <b>Favour</b> at 0: dismissed. <b>Suspicion</b> at 100: arrested.", 7000), 600); }   // R1: de film vertelt wie je bent
   const C = chapterOf(S.t), T = turn();
   const fam = C.n === 4 ? "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is sixteen. Your brother <b>Thomas</b> lives in the West, which is now also here." : C.n === 1 ? "You are single and live in your parents' old flat at <b>Kollwitzstraße 12</b>. Your brother <b>Thomas</b> studies engineering." : C.n === 2 ? "You live with <b>Katrin</b> and your baby son <b>Jens</b>. Your brother <b>Thomas</b> is an engineer." : "You live at <b>Kollwitzstraße 12</b> with <b>Katrin</b> and <b>Jens</b>, who is seven.";

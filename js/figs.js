@@ -42,7 +42,8 @@ function sleeve(sm, geo, c, hex) {
 }
 function paintGeo(fig, geo, sm, rules) {
   const key = fig + JSON.stringify(rules); if (GEO.has(key)) return GEO.get(key);
-  const g = geo.clone(), c = g.attributes.color, P = PART[fig] || {};
+  const g = new THREE.BufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.attributes[k] = k === "color" ? geo.attributes.color.clone() : geo.attributes[k]; g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox;   // alleen de kleur is eigen, de rest is gedeeld
+  const c = g.attributes.color, P = PART[fig] || {};
   rules.filter(r => r[0] === "sleeve").forEach(r => sleeve(sm, geo, c, r[1])); rules = rules.filter(r => r[0] !== "sleeve");
   const R = rules.map(([part, to, y0 = -1, y1 = 2]) => ({ s: lin(P[part] ?? part), t: lin(to), y0, y1 }));
   const Y = rules.some(r => r.length > 2) ? heights(sm, geo) : null;
@@ -128,7 +129,7 @@ export function pioneer(ch, i, f) {
 const CAST = {
   kessler: { fig_stasi: { 1: [["coat", 0x3a3a34], ["tie", 0x5a2a24]], 2: [["coat", 0x4a4436], ["tie", 0x6a5030], ["shirt", 0xb8b0a0]], 3: [["coat", 0x3c3e42], ["tie", 0x4a2a2a]], 4: [["coat", 0x5a5448], ["shirt", 0xa8a090], ["tie", 0x5a5448]] } },
   fuchs: { fig_stasi: { 2: [["coat", 0x3a6ab8, 0.5], ["coat", 0x34343a], ["shirt", 0x3a6ab8], ["tie", 0x3a6ab8]], 3: [["coat", 0x5a5e60], ["tie", 0x6a2a30], ["shirt", 0xd0ccc0]], 4: [["coat", 0x2a2c34], ["tie", 0x8a2a2a], ["shirt", 0xe0ddd2]] } },
-  you: { fig_stasi: { 4: [["coat", 0x7a6a4a, 0.5], ["coat", 0x3a3e48], ["shirt", 0x8a8a84], ["tie", 0x7a6a4a]] } },
+  you: { fig_stasi: { 1: [["coat", 0x5c564a], ["shirt", 0xc8c2b2], ["tie", 0x5a2c28]], 2: [["coat", 0x6e5c42], ["shirt", 0xcfc09c], ["tie", 0x4a3a28]], 3: [["coat", 0x565b60], ["shirt", 0xb8bcc0], ["tie", 0x3a3e4a]], 4: [["coat", 0x7a6a4a, 0.5], ["coat", 0x3a3e48], ["shirt", 0x8a8a84], ["tie", 0x7a6a4a]] } },
   thomas: { fig_burger: { 1: [["top", 0x4a5058]], 2: [["top", 0x7a5a36], ["legs", 0x3a4a6a]], 3: [["top", 0x5a6a4a], ["legs", 0x3a4a6a]], 4: [["top", 0x4a6a8a], ["legs", 0x3a4a6a]] } },
   katrin: { fig_vrouw: { 1: [["all", 0x5a3e4a], ["blouse", 0xd8d0c0]], 2: [["all", 0x8a6a3a, 0.45], ["all", 0x5a4a34], ["blouse", 0xd8c8a0]], 3: [["all", 0x46546a], ["blouse", 0xc8c8d0]], 4: [["all", 0x8a3a3a, 0.45], ["all", 0x2a2a30], ["blouse", 0xe0d8d0]] },
     fig_burgeres: { 1: [["top", 0x5a3e4a]], 2: [["top", 0x8a6a3a]], 3: [["top", 0x46546a]], 4: [["top", 0x8a3a3a]] } },
@@ -261,6 +262,7 @@ export function anonFace(seed, sex, age, ch, o = {}) {
   const f = { id: "z:" + seed, ch, age: Math.max(5, Math.round(age)), skin, hair, fem: fem ? 1 : 0, w: (fem ? 0.9 : 0.96) + r() * 0.14, jaw: (fem ? 0.84 : 0.95) + r() * 0.2,
     chin: 0.92 + r() * 0.2, nose: (fem ? 0.8 : 0.92) + r() * 0.35, brow: (r() - 0.5) * 0.24, browT: fem ? 0.7 : 0.9 + r() * 0.5, gray: 38 + Math.floor(r() * 14), ears: 0.95 + r() * 0.25 };
   if (o.kid) { Object.assign(f, { kid: 1, small: 1, nose: 0.72 + r() * 0.12, jaw: 0.84, w: 0.95, style: fem ? pick(["pony", "bob", "long"]) : pick(["bowl", "crop", "side"]), gray: 99 }); return f; }
+  if (o.punk) return Object.assign(f, { age: 19, style: "iro", hair: pick([0xb8342a, 0x3a7a4a, 0x1c1a1a, 0xc8a83a]), skin: pick(SKIN), gray: 99 });
   f.style = pick(STY[fem ? "f" : "m"][ch][band]);
   if (o.hat) f.style = fem ? "short" : "crop";
   if (!fem && r() < MO[ch] * (band === 0 && ch === 1 ? 0.3 : 1)) f.mo = pick(ch === 2 || ch === 3 ? ["brush", "walrus", "brush"] : ["brush", "pencil"]);
@@ -275,4 +277,22 @@ export function residentFace(p, ch, o = {}) {
   if (!p) return null; const id = faceId(`${p.fn || ""} ${p.ln || ""}`.trim());
   if (id && KNOWN.has(id)) { const f = faceFor(id, ch); if (f) { if (o.hat) f.style = f.fem ? "short" : "crop"; return f; } }
   return anonFace(p.id, p.sex, p.age || 40, ch, o);
+}
+
+// ---------- 22 dec: iedereen een eigen hoofd en gewone kleren ----------
+// Eén regel voor kamers (interiors.js), portretten (talk.js) en gesprekken (regie.js): zelfde naam = zelfde gezicht.
+const FEMF = { fig_burgeres: 1, fig_vrouw: 1 };
+export const castFace = (c, id, fig, ch) => c.face || anonFace("t:" + (c.n || id) + (c.age || ""), FEMF[fig] ? "f" : "m", c.age || (c.kid ? 11 : /Frau|Herr/.test(c.n || "") ? 52 : 36), ch, { kid: c.kid, punk: fig === "fig_punk", hat: fig === "fig_vopo" || fig === "fig_post" });
+// kleren bij een gezicht: de cast heeft eigen kleren per Akte, ieder ander een vaste set bij zijn gezicht
+export const dressFor = (face, fig, ch) => CAST[face && face.id] && CAST[face.id][fig] ? castPaint(face.id, fig, ch) : civvies(fig, face ? face.id : fig);
+// kleren voor wie geen rol heeft: gedekte kleuren van toen, meestal lange mouwen (k = vaste sleutel, short = mag korte mouwen)
+const CIV = {
+  fig_burger: [["top", [0x5a493b, 0x4a5866, 0x6c6858, 0x8a8270, 0x47504a, 0x5c3a34, 0x74583c]], ["legs", [0x2e3540, 0x4a4438, 0x3a3a3e, 0x565044]]],
+  fig_burgeres: [["top", [0x7a5a49, 0x8c4a44, 0xb0a084, 0x4a5a78, 0x66745a, 0x8c6476]], ["legs", [0x5a495a, 0x3a3c48, 0x54463a]]],
+  fig_vrouw: [["all", [0x5f5a53, 0x484a5a, 0x64483f, 0x48564e, 0x6c5c48]], ["blouse", [0x8a7a6a, 0xc8bca4, 0xa8a8b0]]],
+  fig_arbeider: [["vest", [0x35475f, 0x4a4a42, 0x5a4632]], ["shirt", [0x3b4049, 0x7a7466, 0x5a3e38]], ["legs", [0x3b2a1c, 0x34383e]]],
+};
+export function civvies(fig, k, short) {
+  const C = CIV[fig]; if (!C) return null; const h = hash(fig + k);
+  const r = C.map(([p, a], i) => [p, a[(h >>> (i * 7)) % a.length]]); return short && (h >>> 21) % 4 === 0 ? r : withSleeves(fig, r);
 }

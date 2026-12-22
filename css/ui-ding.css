@@ -349,3 +349,33 @@ body.walking #toast#toast { top: auto; bottom: calc(var(--navH) + 130px); }
 /* E7: op de wijkkaart staat de knop „Walk“ onder de filterrij, niet eroverheen */
 body[data-mode=district]:not(.walking) #viewBtn#viewBtn { margin-top: 78px; }
 @media (min-width: 700px) and (min-height: 560px) { body[data-mode=district]:not(.walking) #viewBtn#viewBtn { margin-top: 44px; } }
+
+/* ---------- 14 · Einweisung (22 dec): briefjes van je leermeester, een kring van rood potlood ---------- */
+#einw { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .28s; }
+#einw.on.in { opacity: 1; visibility: visible; }
+#einw.lees { pointer-events: auto; cursor: pointer; }
+#einw .shade { position: absolute; inset: 0; }
+#einw.doe .shade { opacity: .8; } #einw.helder .shade { opacity: 0; } #einw.helder .slipje { width: min(256px, calc(100vw - 32px)); padding: 13px 15px 10px; } #einw.helder .slipje p { font-size: 17px; }
+#einw svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#einw path { fill: none; stroke: #d5392b; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: .92; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+#einw .lead { stroke-width: 2.4; }
+#einw .ring { stroke-dasharray: 2600; stroke-dashoffset: 2600; } #einw.in .ring { animation: trek 1.1s .12s ease-out forwards; }
+@keyframes trek { to { stroke-dashoffset: 0; } }
+#einw .slipje { position: absolute; left: 0; top: 0; width: min(292px, calc(100vw - 32px)); box-sizing: border-box; padding: 17px 18px 13px; pointer-events: auto; color: #23304f;
+  background: repeating-linear-gradient(transparent 0 15px, rgba(70,110,150,.2) 15px 16px), repeating-linear-gradient(90deg, transparent 0 15px, rgba(70,110,150,.2) 15px 16px), #f3efe0; box-shadow: 0 10px 24px rgba(0,0,0,.55);
+  clip-path: polygon(0 5px, 5% 0, 12% 4px, 20% 0, 29% 5px, 38% 1px, 48% 5px, 58% 0, 68% 4px, 79% 1px, 90% 5px, 100% 1px, 100% 100%, 0 100%); }
+#einw .slipje p { margin: 0; font: 400 18.5px/1.38 var(--hand); color: #23304f; } #einw .slipje b { font-weight: 700; color: #a02a1e; }
+#einw .sig { display: block; margin-top: 7px; font: 400 15px/1 var(--hand); color: #5a6480; }
+#einw .weg { all: unset; cursor: pointer; float: right; margin-top: -17px; padding: 12px 4px 8px 16px; font: 400 13px/1 var(--typed); color: #5c574a; text-decoration: underline; text-underline-offset: 3px; }
+#einw .go { display: none; } #einw.lees .go { display: block; margin-top: 9px; font: 400 13px/1 var(--typed); color: #5c574a; font-style: normal; }
+@media (min-width: 700px) { #einw .slipje { width: 380px; padding: 20px 22px 16px; } #einw .slipje p { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { #einw.in .ring { animation: none; stroke-dashoffset: 0; } }
+
+/* namen in kamers: alleen bij binnenkomst en na een aanraking; wat iets van je wil, blijft staan */
+#labels .lbl3d { transition: color .5s, text-shadow .5s, opacity .5s; }
+body.hush #labels:not([data-mode="district"]) .lbl3d:not(.hot):not(.red):not(.sel):not(.quest):not(.coachT) { color: transparent; text-shadow: none; opacity: .5; pointer-events: none; }
+
+/* de deur: een emaillen bordje, zoals „Map“ */
+#act#act { right: 12px; bottom: calc(var(--navH) + 96px); max-width: 62vw; padding: 13px 20px 13px; background: linear-gradient(165deg, #fbf9f0, #e2ddcb 60%, #d2ccb7); border: 0; border-radius: 5px; color: #1b1a17; font: 500 18px/1.15 var(--head); letter-spacing: .01em; text-transform: none; box-shadow: inset 0 0 0 2px #1b1a17, inset 0 0 0 3px #f6f2e4, 0 5px 12px rgba(0,0,0,.55); }
+#act#act::before { content: none; }
+#act#act:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #1b1a17, inset 0 0 0 3px #f6f2e4, 0 2px 5px rgba(0,0,0,.6); }

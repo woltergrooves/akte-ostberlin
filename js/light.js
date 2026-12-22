@@ -57,7 +57,7 @@ export const BULB = 0xffcf8c, TUBE = 0xeef1e4;
 export function roomLight(S, { w, d, h, amb, ambI, bulb, bulbI, tl }) {
   const sky = new THREE.Color(amb), floor = sky.clone().multiplyScalar(0.5);
   if (tl) sky.lerp(new THREE.Color(TUBE), 0.35);
-  S.add(new THREE.HemisphereLight(sky, floor, ambI * 1.15));
+  S.add(new THREE.HemisphereLight(sky, floor, ambI * 1.6));
   const L = new THREE.PointLight(bulb ?? (tl ? TUBE : BULB), tl ? bulbI * 0.9 : bulbI, tl ? 11 : 9, tl ? 1.1 : 1.3);
   L.position.set(0, h - (tl ? 0.15 : 0.35), -0.2); L.castShadow = true; L.shadow.mapSize.set(512, 512); L.shadow.radius = tl ? 4 : 2; S.add(L);
   return L;

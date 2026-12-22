@@ -4,9 +4,9 @@
 // ORWO-kleurfilm als richting: 1961 koel en hard, 1976 warm en verbleekt, 1983–89 grauw, 1992 zonder filmkorrel.
 export const LOOKS = {
   base: { sat: 1.12, con: 1.06, lift: [0, 0, 0], gain: [1, 1, 1], grain: 0, vig: 0.55 },                         // titelscherm, zoals vóór G2
-  y61: { sat: 0.98, con: 1.13, lift: [0, 0.006, 0.016], gain: [0.97, 1, 1.03], grain: 0.03, vig: 0.66 },          // koel, hard
-  y76: { sat: 0.95, con: 0.97, lift: [0.035, 0.022, 0.008], gain: [1.04, 1, 0.92], grain: 0.028, vig: 0.6 },      // warm, verbleekt
-  y83: { sat: 0.82, con: 1.0, lift: [0.014, 0.018, 0.016], gain: [0.98, 1, 0.97], grain: 0.03, vig: 0.62 },       // grauw
+  y61: { sat: 0.98, con: 1.13, lift: [0, 0.006, 0.016], gain: [1.02, 1.04, 1.05], grain: 0.024, vig: 0.46 },          // koel, hard
+  y76: { sat: 0.95, con: 0.97, lift: [0.035, 0.022, 0.008], gain: [1.09, 1.05, 0.96], grain: 0.024, vig: 0.44 },      // warm, verbleekt
+  y83: { sat: 0.88, con: 1.04, lift: [0.012, 0.015, 0.014], gain: [1.02, 1.04, 1.01], grain: 0.024, vig: 0.46 },       // grauw
   y92: { sat: 1.1, con: 1.05, lift: [0, 0, 0], gain: [1, 1, 1.01], grain: 0, vig: 0.35 },                         // helder, modern
 };
 export function lookFor(year) {

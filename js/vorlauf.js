@@ -16,7 +16,7 @@ import { talk } from "./talk.js";
 import { engaged, stage } from "./scene.js";
 import { closeModal, closeSheet, modal, refresh, rerender, toast } from "./ui.js";
 import { sfx } from "./audio.js";
-import { catFor, figOf, needL, netEnsure } from "./net.js";
+import { catFor, faceP, figOf, needL, netEnsure } from "./net.js";
 
 const VL_MAX = 2;   // hoogstens twee Vorläufe tegelijk
 const ST_L = { auf: "Aufklärung", kontakt: "Kontaktgespräch", werb: "Werbung" };
@@ -103,7 +103,7 @@ function vlGo(v) {
   if (v.st === "auf") return enquire(v, p);
   if (v.st === "kontakt") return pickLegend(v, p);
   if (imCount() >= imCap()) { schedule(v, true); save(); return toast("Your network is full. The Werbung waits."); }
-  stage({ ix: "op", op: { room: "flat", figs: [{ fig: figOf(p), at: [0.5, -1.0], ry: -0.3 }] } }, () => werbung(v, p));
+  stage({ ix: "op", op: { room: "flat", figs: [{ fig: figOf(p), face: faceP(p), at: [0.5, -1.0], ry: -0.3 }] } }, () => werbung(v, p));
 }
 const done = (v, n = 1) => { if (clockOn()) spendTime(n); save(); refresh(); rerender(); };
 
@@ -171,7 +171,7 @@ function pickLegend(v, p) {
     <div class="result">The first conversation decides nothing. It shows whether ${esc(p.fn)} talks, and what about.</div>
     <div class="choices">${Object.entries(LEGEND).map(([k, l]) => `<button class="ch" data-k="${k}"><b>${esc(l.t)}</b><span>${esc(l.s)}</span></button>`).join("")}</div>`, m => {
     m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { sfx.click(); closeModal(); v.legend = b.dataset.k; const l = LEGEND[v.legend];
-      stage({ ix: "op", op: { room: l.room, figs: [{ fig: figOf(p), at: [0.4, -1.1], ry: -0.25 }] } }, () => kontakt(v, p)); });
+      stage({ ix: "op", op: { room: l.room, figs: [{ fig: figOf(p), face: faceP(p), at: [0.4, -1.1], ry: -0.25 }] } }, () => kontakt(v, p)); });
   });
 }
 function kontakt(v, p) {
@@ -185,7 +185,7 @@ function kontakt(v, p) {
     open: [{ who: "nar", t: `You sit in ${N}'s kitchen and show your Ministry card for a second. A second is enough.` }, { who: "c", t: "‘Oh.’", tone: "whisper" }, { who: "c", t: warm0 ? `‘Sit down, then. Coffee? It's only ${era("Muckefuck", "the cheap one", "the cheap one")}.’` : "‘Have I done something wrong?’" }],
   };
   const T = {
-    cast: { c: { n: p.name, fig: figOf(p) } },
+    cast: { c: { n: p.name, fig: figOf(p), face: faceP(p) } },
     start: "open",
     nodes: {
       open: { lines: OPEN[lg], go: "q1" },
@@ -258,7 +258,7 @@ function werbung(v, p) {
     need: [{ who: "c", t: "‘So that's the price. No. Thank you.’" }, { who: "nar", t: `${N} looks at you the way one looks at a man selling brushes at the door.` }],
   };
   const T = {
-    cast: { c: { n: p.name, fig: figOf(p) } },
+    cast: { c: { n: p.name, fig: figOf(p), face: faceP(p) } },
     start: "open",
     nodes: {
       open: { lines: [

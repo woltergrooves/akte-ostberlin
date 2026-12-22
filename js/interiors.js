@@ -3,8 +3,9 @@
 // buildInterior(kind, data, M) → { scene, cam, spots:[{key,label,anchor,obj}], update(t,dt), resize(aspect) }
 import { crown } from "./boom.js";   // E5
 import * as THREE from "three";
-import { faceOn, faceFor } from "./faces.js";
-import { paint, castPaint, anonFace } from "./figs.js";   // G4
+import { faceFor } from "./faces.js";
+import { animate } from "./anim.js";
+import { paint, anonFace, castFace, dressFor, setHead, setNear, figEra } from "./figs.js";   // G4
 import { instance, furn } from "./assets.js";
 import { photoMat } from "./photo.js";   // E7
 import { lam, mat, box, cyl, tex, tm, plane, room, klaar, hout, verf, deur, raam, radiator, aan, lijst, landschap, kalender, pak, blik, pot, fles, pils, kop, rij, ordners, stelling, tafel, stoel, UIT } from "./kamer.js";   // E7: bouwdelen
@@ -17,17 +18,18 @@ function label(text, w = 128, h = 32, bg = "#e6dec6", fg = "#1d1d1d", font = "bo
 // figuur in een binnenruimte, rechtop met armen omlaag
 const AX = new THREE.Vector3(1, 0, 0);
 export function figure(M, name, x, z, ry = 0, h = 1.68, o = {}) {
-  if (o.kid && h === 1.68) h = 1.42;
-  if (o.teen && h === 1.68) h = 1.64;   // B4: Jens in 1992 (16/17): bijna volwassen, hoofd nog iets groter   // B3b: Jens (13 in 1989) is een kind: kleiner, en een relatief groter hoofd
+  if (o.kid && h === 1.68) h = 1.42;   // B3b: Jens (13 in 1989) is een kind
+  if (o.teen && h === 1.68) h = 1.64;   // B4: Jens in 1992 (16/17): bijna volwassen
   const f = instance(M, name); if (!f) return fallbackFig(x, z, ry, h);
+  // 22 dec (Sam: „je ziet soms nog de oude modellen“): altijd een eigen hoofd, gewone kleren en een rustige houding
+  const ch = o.ch || figEra(), key = o.n || name + ":" + x + ":" + z, fc = castFace({ ...o, n: key, face: typeof o.face === "string" ? faceFor(o.face, ch) : o.face, age: o.age || (o.n ? 0 : name === "fig_vrouw" ? 57 : 0) }, key, name, ch);
+  const cp = dressFor(fc, name, ch); if (cp) paint(f, name, cp);   // G4: kleding van de cast per Akte
+  setHead(f, fc); setNear(f, true);
   f.scale.setScalar(h / 1.75);   // Quaternius-figuren zijn ±1,75 m (in de wijk ×0,78)
-  if (o.kid || o.teen) { const hd = f.getObjectByName("Head"); if (hd) hd.scale.multiplyScalar(o.kid ? 1.22 : 1.08); }
-  ["UpperArmL", "UpperArmR"].forEach(n => { const b = f.getObjectByName(n); if (b) b.rotateOnAxis(AX, -1.3); });
   const g = new THREE.Group(); g.add(f);
-  const fc = o.face ? (typeof o.face === "string" ? faceFor(o.face, (o.ch || 1)) : o.face) : null;
-  if (fc) { const cp = castPaint(fc.id, name, fc.ch); if (cp) paint(f, name, cp); }   // G4: kleding van de cast per Akte
-  if (fc) faceOn(f, g, fc);   // Q6a: eigen hoofd
-  g.position.set(x, 0, z); g.rotation.y = ry; g.userData.figName = name; g.userData.faceId = fc ? fc.id : null; return g;   // R1: de regie vindt wie er al staat
+  if (o.still) ["UpperArmL", "UpperArmR"].forEach(n => { const b = f.getObjectByName(n); if (b) b.rotateOnAxis(AX, -1.3); });   // portret
+  else { const A = g.userData.A = animate(f, name); A.play("idle", 0, 0.9 + Math.random() * 0.2); A.update(0.01); }
+  g.position.set(x, 0, z); g.rotation.y = ry; g.userData.figName = name; g.userData.faceId = o.face && fc ? fc.id : null; return g;   // R1: de regie vindt wie er al staat
 }
 function fallbackFig(x, z, ry, h) {
   const g = new THREE.Group(); const c = mat(0x4a4a52);
@@ -436,7 +438,7 @@ export function buildInterior(kind, data = {}, M = {}) {
     const t1 = statafel(-1.5, -0.6);
     S.add(figure(M, "fig_vrouw", -1.95, -0.7, Math.PI / 2)); S.add(figure(M, "fig_burger", -1.05, -0.45, -Math.PI / 2));
     spot(t1, "table1", "Corner table", new THREE.Vector3(-1.5, 2.05, -0.6));
-    const t2 = statafel(-0.3, 0.6); S.add(figure(M, "fig_punk", -0.75, 0.55, Math.PI / 2)); S.add(figure(M, "fig_burgeres", 0.12, 0.7, -Math.PI / 2));
+    const t2 = statafel(-0.3, 0.6); S.add(figure(M, figEra() >= 3 ? "fig_punk" : "fig_arbeider", -0.75, 0.55, Math.PI / 2)); S.add(figure(M, "fig_burgeres", 0.12, 0.7, -Math.PI / 2));
     spot(t2, "table2", "Table by the door", new THREE.Vector3(-0.3, 2.05, 0.6));
     // raam met halve vitrage, foto's, jassen
     aan(S, raam({ w: 1.2, h: 1.15, y: 1.3, view: "gevel", nacht: !dag(data), winter: data.winter, net: "half", koz: 0x5a3c26, gordijn: 0x7a2e22 }), "links", -0.95);
@@ -547,7 +549,7 @@ export function buildInterior(kind, data = {}, M = {}) {
     R.dress && R.dress(S, M, O, data);
     (O.props || []).forEach(pr => { const b = (PROP[pr.type] || PROP.thing)(pr, M); b.g.position.set(pr.at[0], pr.y || 0, pr.at[1]); b.g.rotation.y = pr.ry || 0; S.add(b.g);
       const part = b.part || b.g; props[pr.k] = { g: b.g, part, move: b.move || { p: [0.18, 0, 0.12], r: [0, 0.4, 0] }, home: { p: part.position.clone(), r: part.rotation.clone() }, top: b.top || 1.0 }; });
-    (O.figs || []).forEach(f => S.add(figure(M, f.fig, f.at[0], f.at[1], f.ry || 0, f.h || 1.68, { kid: f.kid, teen: f.teen, face: f.face })));
+    (O.figs || []).forEach(f => S.add(figure(M, f.fig, f.at[0], f.at[1], f.ry || 0, f.h || 1.68, { kid: f.kid, teen: f.teen, face: f.face, n: f.n, age: f.age })));
     camPos.set(0, 1.6, RR.d / 2 + 0.4); look.set(0, 1.1, -1); fitW = RR.w * 0.9;
     if (O.cam) { camPos.set(...O.cam.pos); look.set(...O.cam.look); fitW = O.cam.fitW || fitW; }   // B3b: eigen camera (bijv. de gymzaal)
   }
@@ -557,9 +559,10 @@ export function buildInterior(kind, data = {}, M = {}) {
   const f0 = cam.fov;
   S.updateMatrixWorld(true);
   spots.forEach(s => { if (!s.anchor) s.anchor = new THREE.Vector3().setFromMatrixPosition(s.obj.matrixWorld).add(new THREE.Vector3(0, 0.3, 0)); });
+  let figT = -1, figA = [];   // wie er staat, ademt en verplaatst gewicht
   const out = {
     kind, op: (data && data.op && data.op.room) || null, scene: S, cam, spots, props, room: S.userData.room || null, free: false, look,
-    update(t, dt) { if (!out.free) { cam.position.x = base.x + Math.sin(t * 0.35) * 0.04; cam.position.y = base.y + Math.sin(t * 0.5) * 0.015; cam.lookAt(look); } anim.forEach(f => f(t, dt)); },
+    update(t, dt) { if (!out.free) { cam.position.x = base.x + Math.sin(t * 0.35) * 0.04; cam.position.y = base.y + Math.sin(t * 0.5) * 0.015; cam.lookAt(look); } anim.forEach(f => f(t, dt)); if (t > figT) { figT = t + 0.6; figA = []; S.traverse(o => { if (o.userData.A) figA.push(o); }); } figA.forEach(o => o.visible && o.userData.A.update(dt)); },
     // portret: verder naar achteren tot de kamer (fitW breed) in beeld past
     resize(aspect) {
       cam.aspect = aspect; cam.fov = aspect < 1 ? Math.min(78, f0 + 10) : f0;

@@ -26,9 +26,10 @@ Het hele spel bekeken als strenge criticus. Volgorde = hoeveel het een speler op
 | 18 | West-Berlijn in 1961 oogt met zijn neon te modern | ✔ in Akte I geen neon, kermis of dakfeest; grauwe gevels en mensen op trappen die zwaaien (`border.js`, `west.js`) |
 | 18b | De Muur had geen herkenbare poorten; de overgang Bornholmer Straße was kaal (wens Sam) | ✔ dienstpoorten met slagboom, viertalig bord, wachthuisje en post aan het eind van de straten (`grens.js`); overgang met twee slagbomen, dak, barakken, toren |
 | 18c | Wijkkaart: 2D saai, 3D grijs en mistig (wens Sam) | ✔ stadsplan met getekende gebouwen, bomen, grensstrook, windroos (`planart.js`); 3D als maquette met scherptediepte, dakkapellen en antennes |
-| 19 | Veel woorden los in beeld (labels thuis en op kantoor) | ◐ rustiger gezet; alleen tonen wat dichtbij is zou beter zijn |
+| 19 | Veel woorden los in beeld (labels thuis en op kantoor) | ✔ namen vervagen na een paar tellen en komen terug bij een aanraking (22 dec) |
+| 19b | Oude poppen met tekenfilmhoofd in kamers, o.a. de Trefflocatie (wens Sam) | ✔ iedereen eigen hoofd, kleren en houding |
+| 19c | Geen echte tutorial (wens Sam) | ✔ briefjes van je leermeester (`einweisung.js`) |
 | 20 | Balans is alleen met de bot gemeten | ☐ na de speeltest |
 
 ## Open, in deze volgorde
 1. **E6 · speeltest op de iPhone** (punt 15, daarna 20).
-2. Labels alleen dichtbij (punt 19).

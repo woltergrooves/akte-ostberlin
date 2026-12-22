@@ -22,6 +22,7 @@ import { S, esc, save, world } from "./state.js";
 import { sfx, tick, murmur, speak, speakStop, voiceSetting } from "./audio.js";
 import { figure } from "./interiors.js";
 import { faceId, faceFor, faceKey } from "./faces.js";
+import { castFace } from "./figs.js";
 import { regie } from "./regie.js";   // R1: het gesprek als scène in 3D
 
 // stijl per figuur: kleur, beweging, tikgeluid (Hz), tempo (ms per letter)
@@ -56,7 +57,7 @@ const VERB = { notieren: "Notieren", nachfragen: "Nachfragen", schweigen: "Schwe
 const PORT = {};
 // Q6a: eigen hoofd per castlid (op naam, ouder per Akte); c.face = opgeloste stijl
 const faceOf = c => { if (c.face === undefined || (c.face && c.face.ch !== S.ch)) c.face = c.noFace ? null : faceFor(c.faceId || faceId(c.n), S.ch); return c.face; };
-const pk = c => c.fig + (c.tint || "") + (c.kid ? ":kid" : "") + (c.teen ? ":teen" : "") + (faceOf(c) ? ":" + faceKey(c.face) : "");   // B3b: Jens als kind heeft een eigen portret
+const pk = c => c.fig + (c.tint || "") + (c.kid ? ":kid" : "") + (c.teen ? ":teen" : "") + (faceOf(c) ? ":" + faceKey(c.face) : ":" + (c.n || "") + "@" + S.ch);   // B3b: Jens als kind heeft een eigen portret
 function portraits(cast) {
   const need = Object.entries(cast).filter(([, c]) => c.fig && !PORT[pk(c)]);
   if (!need.length) return;
@@ -67,7 +68,7 @@ function portraits(cast) {
     r.setPixelRatio(1); r.setSize(120, 150); r.outputColorSpace = THREE.SRGBColorSpace;
     for (const [, c] of need) {
       const sc = new THREE.Scene();
-      const f = figure(M, c.fig, 0, 0, c.ry == null ? 0.35 : c.ry, 1.68, { kid: c.kid, teen: c.teen, face: faceOf(c) }); sc.add(f); f.updateMatrixWorld(true);
+      const f = figure(M, c.fig, 0, 0, c.ry == null ? 0.35 : c.ry, 1.68, { kid: c.kid, teen: c.teen, face: faceOf(c) || castFace(c, "", c.fig, S.ch), still: true }); sc.add(f); f.updateMatrixWorld(true);
       const hd = f.getObjectByName("Head"); const hp = new THREE.Vector3(0, 1.5, 0); if (hd) hd.getWorldPosition(hp); if (c.face) hp.y += 0.01;
       // kop en schouders: het Head-bot zit bij de nek, het midden van het hoofd ±10 cm hoger; hoofd in het bovenste derde
       const cam = new THREE.PerspectiveCamera(30, 120 / 150, 0.05, 20);

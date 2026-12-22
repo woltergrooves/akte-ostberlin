@@ -1,7 +1,7 @@
 // Q8 · PWA: het spel werkt ook als app op het beginscherm, en blijft speelbaar met een slechte verbinding.
 // Code en pagina: eerst het netwerk (zo komt elke nieuwe versie meteen binnen), de kopie alleen als er geen netwerk is.
 // Modellen, iconen, three.js en lettertypes: eerst de kopie (die veranderen niet).
-const V = "akte-v7", KEEP = /\/assets\/|cdn\.jsdelivr\.net\/npm\/three@0\.160\.0/;
+const V = "akte-v8", KEEP = /\/assets\/|cdn\.jsdelivr\.net\/npm\/three@0\.160\.0/;
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(["./", "./index.html", "./css/style.css", "./js/game.js"]).catch(() => { }))); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

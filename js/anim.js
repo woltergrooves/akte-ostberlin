@@ -121,7 +121,7 @@ export function relaxHands(root) {
     [2, 3].forEach(j => { const b = root.getObjectByName("Thumb" + j + sd); if (b) todo.push([b, new THREE.Vector3(0.2 * -sg, 0.75, 0.6).normalize(), sg * (j === 2 ? 0.3 : 0.25)]); }); });
   todo.map(([b, ax, a]) => [b, ax.applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).premultiply(rq).invert()).normalize(), a]).forEach(([b, ax, a]) => b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ax, a)));
 }
-const VARIANT = { walk: ["walk", "walk2", "walk"], idle: ["idle", "idle", "idle2"], talk: ["talk"], sweep: ["sweep"], cheer: ["cheer"], dance: ["dance", "dance2"] };   // E7: ook vegen, zwaaien en dansen
+const VARIANT = { walk: ["walk", "walk2", "walk"], idle: ["idle"], talk: ["talk"], sweep: ["sweep"], cheer: ["cheer"], dance: ["dance", "dance2"] };   // E7: ook vegen, zwaaien en dansen
 let vary = 0;
 
 const cache = new Map();

@@ -23,7 +23,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { mergeStatic, mergeDeep } from "./merge.js";
 import { createPlates, parkCars, tramSign } from "./vehicles.js";
 import { dress } from "./wardrobe.js";
-import { setHead, setNear, holderOf, anonFace, dressAs, paint, pioneer, castPaint, setFigEra, headOf, headDue } from "./figs.js";   // G4
+import { setHead, setNear, holderOf, anonFace, dressAs, paint, pioneer, castPaint, setFigEra, headOf, headDue, civvies } from "./figs.js";   // G4
 import { faceFor } from "./faces.js";
 import { buildFurniture, drawPosters } from "./furniture.js";
 import { PHOTO, relief, tiled } from "./photo.js";   // E5
@@ -533,7 +533,7 @@ export function createWorld(container, H, M = {}) {
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
       float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++){ s += a * n(p); p *= 2.03; a *= 0.5; } return s; }
       void main(){ vec3 d = normalize(vD); float y = max(d.y, 0.0);
-        vec3 c = mix(hor, top, pow(y, 0.55));
+        vec3 c = mix(hor, top, pow(y, 0.4));
         float sd = max(dot(d, sunDir), 0.0); c += vec3(1.0, 0.86, 0.6) * (pow(sd, 400.0) * 1.6 + pow(sd, 14.0) * 0.22);
         vec2 uv = d.xz / (y + 0.12) * 1.6 + vec2(t * 0.01, t * 0.004);
         float cl = smoothstep(1.0 - cloud, 1.15 - cloud * 0.5, fbm(uv)); cl *= smoothstep(0.0, 0.25, y);
@@ -1038,7 +1038,7 @@ export function createWorld(container, H, M = {}) {
     sm.userData.noCol = true; sm.raycast = () => {}; sm.frustumCulled = false; sm.count = 0; D.add(sm);
     const byB = {}; BUILDINGS.forEach(b => { const g = bGroups[b.id]; if (!b.res || !g) return; byB[b.id] = []; winSpots.forEach((w, i) => { if ((w.g === g || w.g.parent === g) && w.ry === 0 && !w.mfs) byB[b.id].push(i); }); const L = byB[b.id]; for (let k = L.length - 1; k > 0; k--) { const j = (k * 7919 + b.x * 31 + b.z * 17) % (k + 1); [L[k], L[j]] = [L[j], L[k]]; } });
     return {
-      env(tod, weather) { frac = { morning: 0.22, dusk: 0.42, night: 0.2 }[tod] || (weather === "rain" || weather === "fog" ? 0.04 : 0); mfsFrac = tod === "day" ? 0 : 0.6;
+      env(tod, weather) { const zon = tod === "morning" && !winter && weather === "clear"; frac = zon ? 0.03 : { morning: 0.22, dusk: 0.42, night: 0.2 }[tod] || (weather === "rain" || weather === "fog" ? 0.04 : 0); mfsFrac = tod === "day" ? 0 : zon ? 0.12 : 0.6;
         m.visible = frac > 0 || mfsFrac > 0; for (let i = 0; i < n; i++) set(i, want(i)); },
       update(dt, t, night) { if (!m.visible) return; tick += dt;
         // af en toe gaat er ergens een licht aan of uit
@@ -1121,7 +1121,7 @@ export function createWorld(container, H, M = {}) {
   for (let i = -5; i <= 4; i++) for (let j = -3; j <= 3; j++) { treeSpots.push([(i + 0.5) * CELL + SIDE + 0.75, j * CELL + 1.5]); treeSpots.push([(i + 0.5) * CELL - SIDE - 0.75, j * CELL - 2.4]); }
   const leaves = [];
   const cardGeo = (() => { const gs = []; for (let k = 0; k < 3; k++) { const p = new THREE.PlaneGeometry(2.6, 2.9); p.translate(0, 1.95, 0); p.rotateY(k * Math.PI / 3); gs.push(p); } const top = new THREE.PlaneGeometry(2.2, 2.2); top.rotateX(-Math.PI / 2); top.translate(0, 2.6, 0); gs.push(top); return mergeGeometries(gs); })();
-  treeSpots.forEach(([x, z], k) => { if (z > VZ1 - 1.5 || z < VZ0) return; const t = new THREE.Group(); t.add(cyl(0.09, 0.14, 1.9, trunkMat, 0, 0.95, 0, 7));
+  treeSpots.forEach(([x, z], k) => { if (z > VZ1 - 1.5 || z < VZ0) return; const t = new THREE.Group(); t.add(cyl(0.075, 0.12, 1.9, trunkMat, 0, 0.95, 0, 12));
     const core = new THREE.Mesh(crownGeo(), crownMat()); core.position.y = 2.3; core.scale.set(1.18, 1.02, 1.18); core.rotation.y = k * 1.7; core.castShadow = true; core.userData.noCol = true; t.add(core); leaves.push(core);
     const c = new THREE.Mesh(cardGeo, cardMat); c.castShadow = true; c.userData.noCol = true; c.rotation.y = k; t.add(c);
     t.position.set(x, 0, z); t.scale.setScalar(0.85 + ((k * 37) % 10) / 25); t.userData.top = [core, c]; treeG.add(t); });
@@ -1217,18 +1217,18 @@ export function createWorld(container, H, M = {}) {
   const AX = new THREE.Vector3(1, 0, 0), AZ = new THREE.Vector3(0, 0, 1);
   const SEASON = { summer: [], winter: [] }; let dressSeed = 1989;   // hoeden en tassen (wardrobe.js); bontmutsen alleen in de winter
   // G4: elke figuur krijgt een eigen hoofd (faces.js) met haardracht per tijdvak; ver weg het oude hoofd (LOD, faceTick)
-  const FACED = [], SEXOF = { fig_burger: "m", fig_arbeider: "m", fig_dominee: "m", fig_stasi: "m", fig_vopo: "m", fig_post: "m", fig_burgeres: "f", fig_vrouw: "f" };
+  const FACED = [], SEXOF = { fig_punk: "m", fig_burger: "m", fig_arbeider: "m", fig_dominee: "m", fig_stasi: "m", fig_vopo: "m", fig_post: "m", fig_burgeres: "f", fig_vrouw: "f" };
   let faceSeed = 0;
-  function autoFace(p) { const u = p.userData; if (u.faceFn) return u.faceFn(curEra || 1); return u.fsex ? anonFace(u.fseed, u.fsex, u.fage, curEra || 1, { hat: u.hat, kid: u.kid }) : null; }
+  function autoFace(p) { const u = p.userData; if (u.faceFn) return u.faceFn(curEra || 1); return u.fsex ? anonFace(u.fseed, u.fsex, u.fage, curEra || 1, { hat: u.hat, kid: u.kid, punk: u.punk }) : null; }
   function figure(name, out) {
     const f = instance(M, out && out.fig || name); if (!f) return null;
     const rig = ["UpperLegL", "UpperLegR", "UpperArmL", "UpperArmR"].map(n => { const b = f.getObjectByName(n); return b && { b, q: b.quaternion.clone() }; });
     if (rig.some(r => !r)) return null;
     if (name !== "fig_stasi" && !out) { const o = dress(f, name, () => (dressSeed = (dressSeed * 9301 + 49297) % 233280) / 233280); SEASON.summer.push(...o.summer); SEASON.winter.push(...o.winter); }
-    if (out) dressAs(f, out.fig || name, out);
+    if (out) dressAs(f, out.fig || name, out); else { const cv = civvies(name, "w" + faceSeed, true); if (cv) paint(f, name, cv); }   // 22 dec: niet meer allemaal hetzelfde bruine T-shirt
     const hd = f.getObjectByName("Head"), hat = !!(hd && hd.children.some(c => c.isMesh)); holderOf(f);   // G4: houder vóór de schaal (T-houding)
     const p = new THREE.Group(); f.scale.setScalar(0.78); p.add(f); p.userData.rig = rig; p.userData.f = f; p.userData.hat = hat;
-    const sx = SEXOF[name]; if (sx) { const k = ++faceSeed; Object.assign(p.userData, { fseed: "w" + k, fsex: sx, fage: name === "fig_vrouw" ? 55 + (k * 7) % 18 : 22 + (k * 13) % 36 }); FACED.push(p); setHead(f, autoFace(p)); }
+    const sx = SEXOF[name]; if (sx) { const k = ++faceSeed; Object.assign(p.userData, { fseed: "w" + k, fsex: sx, punk: name === "fig_punk", fage: name === "fig_vrouw" ? 55 + (k * 7) % 18 : 22 + (k * 13) % 36 }); FACED.push(p); setHead(f, autoFace(p)); }
     p.userData.A = animate(f, name); p.userData.A.play("idle", 0, 1, Math.random());   // fase 4: echte clips
     return p;
   }
@@ -1762,11 +1762,11 @@ export function createWorld(container, H, M = {}) {
   function rayClear(ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); return L < 0.5 || rayClip(new THREE.Vector3(ax, 1.6, az), new THREE.Vector3(dx / L, 0, dz / L), L) >= L - 0.9; }
   // Q8: wordt het spel vanzelf licht, dan meteen minder pixels en een kleinere schaduwkaart
   onLite(on => { resize(); const m = on ? 1024 : 2048; sun.shadow.mapSize.set(m, m); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } });
-  // G4: eigen hoofden alleen dichtbij (≤ 24 m van de camera, ±60 figuren per beeld bekeken); van bovenaf het oude hoofd
+  // G4: eigen hoofden tot 45 m van de camera (spaarstand 24 m; 22 dec, Sam zag de oude nog, ±60 figuren per beeld bekeken); van bovenaf het oude hoofd
   let faceI = 0; const _fw = new THREE.Vector3(); let camOv = null;
   function faceTick(walkView) {
     const n = FACED.length; if (!n) return; const cam = wCam.position, k = Math.min(n, 60), t0 = performance.now();
-    for (let j = 0; j < k; j++) { const p = FACED[faceI = (faceI + 1) % n]; if (!p.parent) { if (p.userData.hadParent) { FACED.splice(faceI, 1); return; } continue; } p.userData.hadParent = true; if (!p.visible) continue; p.getWorldPosition(_fw); const nr = walkView && _fw.distanceToSquared(cam) < 576;
+    for (let j = 0; j < k; j++) { const p = FACED[faceI = (faceI + 1) % n]; if (!p.parent) { if (p.userData.hadParent) { FACED.splice(faceI, 1); return; } continue; } p.userData.hadParent = true; if (!p.visible) continue; p.getWorldPosition(_fw); const nr = walkView && _fw.distanceToSquared(cam) < (LITE ? 576 : 2025);
       if (nr && headDue(p.userData.f) && performance.now() - t0 > 10) continue;   // hoofden bouwen over een paar beelden verdelen
       setNear(p.userData.f, nr); }
     setNear(player.userData.f, walkView);
@@ -1877,12 +1877,12 @@ export function createWorld(container, H, M = {}) {
 
   // ======================= fase 5: dagdeel en weer =======================
   const TOD = {
-    morning: { top: 0x8fa6c0, hor: 0xc4beb0, sun: 0xffe0b0, sk: 0.8, hk: 0.95, dir: [-55, 20, 30], night: 0.06, cor: 0.25, win: 0xe8e4f0, lamp: 0x6a5a30 },
-    day: { top: 0x6f8db0, hor: 0xa7a497, sun: 0xfff1d6, sk: 1, hk: 1, dir: [-30, 50, 20], night: 0, cor: 0.2, win: 0xffffff, lamp: 0x6a5a30 },
+    morning: { top: 0x7c9fcb, hor: 0xc9cdc9, sun: 0xffd9a0, sk: 1.0, hk: 1.02, dir: [-55, 20, 30], night: 0.06, cor: 0.25, win: 0xe8e4f0, lamp: 0x6a5a30 },
+    day: { top: 0x5f8cc4, hor: 0xb2c2cd, sun: 0xffeccb, sk: 1.12, hk: 1.04, dir: [-30, 50, 20], night: 0, cor: 0.2, win: 0xffffff, lamp: 0x6a5a30 },
     dusk: { top: 0x3e4468, hor: 0xc98f62, sun: 0xffa868, sk: 0.6, hk: 0.72, dir: [50, 12, -25], night: 0.28, cor: 0.8, win: 0xb88a78, lamp: 0xffd890 },
     night: { top: 0x0b1020, hor: 0x222838, sun: 0x8ea4d8, sk: 0.32, hk: 0.5, dir: [20, 40, 30], night: 0.82, cor: 1, win: 0x3a4466, lamp: 0xfff0b0 },
   };
-  const WX = { clear: { cl: 0.4, sk: 1, hk: 1, grey: 0 }, cloudy: { cl: 0.85, sk: 0.55, hk: 0.95, grey: 0.35 }, rain: { cl: 0.98, sk: 0.3, hk: 0.82, grey: 0.6 }, fog: { cl: 0.9, sk: 0.4, hk: 0.9, grey: 0.55 }, snow: { cl: 0.92, sk: 0.5, hk: 1, grey: 0.45 } };
+  const WX = { clear: { cl: 0.34, sk: 1.3, hk: 1.06, grey: 0 }, cloudy: { cl: 0.85, sk: 0.55, hk: 0.95, grey: 0.35 }, rain: { cl: 0.98, sk: 0.3, hk: 0.82, grey: 0.6 }, fog: { cl: 0.9, sk: 0.4, hk: 0.9, grey: 0.55 }, snow: { cl: 0.92, sk: 0.5, hk: 1, grey: 0.45 } };
   const _c1 = new THREE.Color(), _c2 = new THREE.Color();
   function applyFog(walk) {
     const w = env.weather, f = D.fog;

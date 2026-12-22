@@ -11,7 +11,7 @@
 import * as THREE from "three";
 import { instance } from "./assets.js";
 import { animate } from "./anim.js";
-import { EXPR, withSleeves, castPaint, holderOf, liveHead, paint, anonFace } from "./figs.js";
+import { EXPR, holderOf, liveHead, paint, castFace, dressFor } from "./figs.js";
 import { STAGE, SETS, SPOTS, WAYS, PROPS } from "./regiedata.js";
 import { BUILD } from "./regiescenes.js";
 
@@ -19,7 +19,6 @@ const AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new
 const ROMP = ["Abdomen", "Torso", "Chest"];   // in een gesprek beweegt de romp maar half mee met de opname
 const BONES = ["Hips", "Abdomen", "Torso", "Chest", "Neck", "Head", "UpperArmL", "LowerArmL", "HandL", "UpperArmR", "LowerArmR", "HandR", "UpperLegL", "LowerLegL", "UpperLegR", "LowerLegR"];
 const HM = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-const FEM = { fig_burgeres: 1, fig_vrouw: 1 };
 const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const damp = (k, dt) => 1 - Math.exp(-k * dt);
 
@@ -68,8 +67,8 @@ const MOOD = {
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _m = new THREE.Matrix4();
 export function actor(M, id, c, u, ch) {
   const fig = c.fig, f = instance(M, fig); if (!f) return null;
-  const face = c.face || (fig === "fig_punk" ? null : anonFace("t:" + (c.n || id) + (c.age || ""), FEM[fig] ? "f" : "m", c.age || (/Frau|Herr/.test(c.n || "") ? 52 : 36), ch, { kid: c.kid }));
-  if (c.tint === "coat") paint(f, fig, [["coat", 0xb5a582], ["tie", 0x3a3a34]]); else { const cp = c.face ? castPaint(c.face.id, fig, c.face.ch) : withSleeves(fig, null); if (cp) paint(f, fig, cp); }
+  const face = castFace(c, id, fig, ch);
+  if (c.tint === "coat") paint(f, fig, [["coat", 0xb5a582], ["tie", 0x3a3a34]]); else { const cp = dressFor(face, fig, ch); if (cp) paint(f, fig, cp); }
   const g = new THREE.Group(), rest = {}, bones = {};
   let head = null; const hold = holderOf(f);
   if (face && hold) {

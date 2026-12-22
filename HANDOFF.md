@@ -45,7 +45,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 
 ## Beweging en geluid: regels (22 dec)
 - Lopen, rennen, wachten en praten zijn **echte opnames** (CMU, `tools/build-mocap.py` → `assets/anim/mocap.json`), per figuur omgezet in `anim.js`. Nieuwe opname = regel in `CLIPS` + naam in `VARIANT`. „Tempo 1“ hoort bij `REF` (snelheid in de wijk), dan schuiven de voeten niet. Alleen zitten is nog berekend (`POSES`), omdat de handen de krant moeten vasthouden.
-- **Rustig bewegen (wens Sam, 22 dec)**: wachten is een kalme opname (18_08, 111_28), armen worden naar hun gemiddelde houding gedempt (`demp` in `anim.js`), praten buiten een gesprek is één onderarmgebaar per vijf seconden (`gebaar` in `POSES`). Handen niet boven de borst en onder ±0,8 m/s. In gesprekken (`regie.js`): om de 4,5 tot 8 s een gebaar, romp voor de helft met de opname mee, handen volgen de schouder. Niet weer drukker maken; opname 19_08, 40_10 en 41_10 niet gebruiken (wilde armen).
+- **Rustig bewegen (wens Sam, 22 dec)**: wachten is een kalme opname (18_08; 111_28 gaf gespreide handen en is niet in gebruik), armen worden naar hun gemiddelde houding gedempt (`demp` in `anim.js`), praten buiten een gesprek is één onderarmgebaar per vijf seconden (`gebaar` in `POSES`). Handen niet boven de borst en onder ±0,8 m/s. In gesprekken (`regie.js`): om de 4,5 tot 8 s een gebaar, romp voor de helft met de opname mee, handen volgen de schouder. Niet weer drukker maken; opname 19_08, 40_10 en 41_10 niet gebruiken (wilde armen).
 - In gesprekken en films (`regie.js` `actor`) ligt zo'n opname onder benen en romp; armen, hoofd en gezicht stuurt de regie.
 - Buiten geen constante ruis en geen hoge tonen die terugkomen (Sam vond ruis, trambel en trompet irritant).
 - Het briefje (`#coach`) blijft klein; de uitleg staat er 6 s (`data-v`). Handschrift is Kalam; letters in gesprekken bewegen niet, behalve bij toon *shake*/*whisper*.
@@ -60,6 +60,12 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **Per Akte wisselen** in de omgeving van de Muur: `SUR.onEra.push(ch => …)`.
 - **Wijkkaart 3D**: scherptediepte = uniform `mini` in de nabewerking, alleen bij `dCam`.
 - Snel ergens kijken: `ubahn._go("bornholm")` zet je op een verre plek, `_ox(plek)` geeft het nulpunt.
+
+## Mensen en tutorial: regels (22 dec)
+- **Nooit meer een oud hoofd**: figuren in kamers en op portretten gaan via `figure()` (`interiors.js`), in gesprekken via `actor()` (`regie.js`), op straat via `person()` (`world.js`). Alle drie nemen gezicht en kleren uit `castFace` / `dressFor` / `civvies` (`figs.js`): zelfde naam = zelfde gezicht. Een IM of kandidaat krijgt `face: faceP(p)` (`net.js`), dan is hij op straat, in de Treff en op het portret dezelfde. Eigen hoofden tot 45 m van de camera (spaarstand 24 m).
+- **Tutorial** = `einweisung.js`: briefjes van je leermeester (`S.leven.tr`) met een rode potloodkring, elk op het moment dat iets voor het eerst voorkomt. Nieuwe les = regel in `LESSONS`. Staat in `S.tut`; start in een nieuw spel (Akte I) of via Help → *Tutorial again*. In tests uit, aan met `?tutorial`.
+- **Namen in kamers** staan er 6 s na binnenkomst en 4,5 s na een aanraking (`body.hush`); wat iets van je wil, blijft staan.
+- Licht: een heldere dag is echt zonnig (`TOD`, `WX` in `world.js`), beeldgrading in `look.js`, kamerlicht in `light.js`.
 
 ## Vaste valkuilen
 - Nooit code achter een `//` op dezelfde regel; `node --check` op een `.mjs`-kopie vangt het.
@@ -76,4 +82,4 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`, `kino`, `nr9`, `net`, `vl`, `ctl`, `cast`, `list`, `shred`, `arc`. `g6`: alles binnen het budget behalve de dienstkamer (113 tekenopdrachten, was 31); die kamers zijn nu ingericht, budget verhoogd naar 170 en daarna niet opnieuw gedraaid. Op wens van Sam gestopt; **niet gedraaid op deze versie**: `street`, `loose`, `home`, `short`, `life2`, `onderzoek`, `apparat`, `wijk`, `fuchs`, `form`, `trip`, `tram`, `mitte`, `plekken`, `trabi`, `west76`, `west87`, `w92`, `uiwalk`, `flow`, `mp`, `q9`, `w4`, `media`, `paper`. Meldt Sam een fout, draai die dan eerst. Verre plekken, kamers en grens zijn wel per plek op beeld bekeken (nagebootste browser, geen echt toestel).
 
 ## Volgende fase
-**E6 · speeltest op de iPhone**: Sam speelt de eerste tien minuten op zijn eigen toestel en meldt wat hapert, te klein is of raar oogt; daarna snelheid, leesbaarheid en geluid bijstellen. Ook nakijken: gaan de kamers en de wijkkaart vloeiend. Daarna **X5 Akte III** (pas als Sam spoor B vrijgeeft) en **L2–L6**.
+**E6 · speeltest op de iPhone**: Sam speelt de eerste tien minuten op zijn eigen toestel (met de nieuwe tutorial: Help → Tutorial again, of een nieuw spel) en meldt wat hapert, te klein is of raar oogt; daarna snelheid, leesbaarheid en geluid bijstellen. Ook nakijken: gaan de kamers en de wijkkaart vloeiend. Daarna **X5 Akte III** (pas als Sam spoor B vrijgeeft) en **L2–L6**.

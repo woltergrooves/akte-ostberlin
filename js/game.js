@@ -18,6 +18,7 @@ import { loadModels, loadLater } from "./assets.js";
 import { unlock as unlockAudio } from "./audio.js";
 import { startDirector } from "./music.js";
 import { coachStep, openDienstbuch, showIntro } from "./dienstbuch.js";
+import { startEinweisung } from "./einweisung.js";
 import { handbook, leaveInterior, newspaperTap, onInterior, pinboardView, radioTap, strongboxView } from "./interior.js";
 import { phoneTap } from "./kartei.js";
 import { goAerial, miniTick, openPlan } from "./map.js";
@@ -87,6 +88,7 @@ async function boot() {
   $("#leave").onclick = leaveInterior;
   document.addEventListener("pointerdown", unlockAudio, { once: true });
   startDirector();   // Q6c: muziek en omgeving
+  startEinweisung();   // 22 dec: tutorial en namen in kamers
   startPlaytime();   // 6c: onzichtbare speeltijdteller
   let fresh = null; try { fresh = sessionStorage.getItem(FRESH); sessionStorage.removeItem(FRESH); } catch (e) { }
   if (fresh !== null) { let mods = [], ch = 1, o = {}; try { const f = JSON.parse(fresh) || []; if (Array.isArray(f)) mods = f; else { mods = f.mods || []; ch = f.ch || 1; o = { lv: f.lv, free: !!f.free }; } } catch (e) { } clearSave(); newGame(mods, ch, o); save(); const go = () => { setMode(S.civ ? "district" : "office"); lifeIntro(showIntro); }; if (o.free) go(); else chapterFilm(ch, go); }

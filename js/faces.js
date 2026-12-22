@@ -245,6 +245,7 @@ const HAIRDO = {
   messy: { line: rise(EARS, -0.012), t: 0.021, s: 0.01, n: 0.0062, lift: 0.004 },
   long: { line: over(46, 0.052), t: 0.017, s: 0.013, n: 0.0028, part: 0.4, lift: 0.004 },
   mullet: { line: [[0, 0.18], [40, 0.178], [56, 0.15], [70, 0.122], [82, 0.146], [98, 0.13], [112, 0.05], [180, 0.012]], t: 0.018, s: 0.009, n: 0.004 },
+  iro: { line: EARS, t: 0.003, s: 0.002, n: 0.0008, iro: 1 },   // 22 dec: hanenkam (punk, vanaf de jaren 80)
   bowl: { line: [[0, 0.17], [50, 0.166], [70, 0.138], [110, 0.128], [140, 0.075], [180, 0.066]], t: 0.013, s: 0.01, n: 0.0012 },
   bob: { line: over(50, 0.062, 0.178), t: 0.016, s: 0.018, n: 0.0014 },
   short: { line: [[0, 0.188], [40, 0.186], [58, 0.15], [72, 0.128], [92, 0.13], [120, 0.09], [180, 0.052]], t: 0.018, s: 0.012, n: 0.0036, part: 0.6, lift: 0.004 },
@@ -278,6 +279,7 @@ function hairOn(g, st, c, f) {
   Object.entries(bins).forEach(([k, t]) => g.add(HGEO(t, +k)));
   if (D.tail) { [[0.165, -0.118, 0.02, 0.022], [0.128, -0.137, 0.026, 0.034], [0.085, -0.135, 0.023, 0.034], [0.046, -0.126, 0.014, 0.026]].forEach(([y, z, r, h], i) => g.add(mesh(SPH(7, 5), i % 2 ? dk : c, 0, y, z, r, h, r * 0.85))); g.add(mesh(new THREE.CylinderGeometry(1, 1, 1, 7), 0x7a2a24, 0, 0.17, -0.114, 0.015, 0.012, 0.015)); }
   if (D.bun) { g.add(mesh(SPH(9, 7), c, 0, 0.183, -0.114, 0.04, 0.036, 0.034)); g.add(mesh(new THREE.TorusGeometry(0.026, 0.008, 4, 9), dk, 0, 0.184, -0.138)); }
+  if (D.iro) for (let i = 0; i < 11; i++) { const k = i / 10, a = -0.75 + k * 2.75, h = 0.062 + 0.02 * Math.sin(k * 3.1) + (rnd(i * 5.1) - 0.5) * 0.012, m = mesh(new THREE.ConeGeometry(1, 1, 5), i % 2 ? c : mix(c, 0x000000, 0.18), 0, 0.135 + Math.cos(a) * (0.108 + h * 0.4), 0.004 - Math.sin(a) * (0.104 + h * 0.4), 0.013, h, 0.026); m.rotation.x = -a; g.add(m); }
   if (st === "comb") for (let i = 0; i < 6; i++) { const m = mesh(BOX, i % 2 ? dk : c, 0.004, 0.2395 - Math.abs(i - 2) * 0.0016, 0.055 - i * 0.02, 0.105, 0.0028, 0.008); m.rotation.set(-0.3 + i * 0.12, 0.12, 0.05); g.add(m); }
 }
 
@@ -297,7 +299,7 @@ export function faceOn(fig, root, f) {
 export function withFaces(sc, T, ctx, S) {
   if (!sc || !sc.op || !sc.op.figs || !T || !T.cast) return sc;
   const sub = t => String(t || "").replace(/\{(\w+)\}/g, (m, k) => ctx && ctx[k] != null ? ctx[k] : m);
-  const pool = Object.values(T.cast).map(c => ({ fig: typeof c.fig === "function" ? c.fig(S) : c.fig, id: faceId(sub(c.n)) })).filter(c => c.id && FACES[c.id]);
-  const figs = sc.op.figs.map(fg => { if (fg.face) return fg; const i = pool.findIndex(c => c.fig === fg.fig); if (i < 0) return fg; const id = pool[i].id; pool.splice(i, 1); const f = faceFor(id, S && S.ch); return f ? { ...fg, face: f } : fg; });
+  const pool = Object.values(T.cast).map(c => ({ fig: typeof c.fig === "function" ? c.fig(S) : c.fig, id: faceId(sub(c.n)), n: sub(c.n), age: c.age, face: c.face })).filter(c => c.fig && c.fig !== "fig_stasi" || c.id && FACES[c.id]);
+  const figs = sc.op.figs.map(fg => { if (fg.face) return fg; const i = pool.findIndex(c => c.fig === fg.fig); if (i < 0) return fg; const c = pool[i]; pool.splice(i, 1); const f = c.face || (c.id && FACES[c.id] ? faceFor(c.id, S && S.ch) : null); return f ? { ...fg, face: f } : { ...fg, n: c.n, age: c.age }; });   // 22 dec: ook wie geen eigen hoofd heeft, houdt hetzelfde gezicht in de kamer
   return { ...sc, op: { ...sc.op, figs } };
 }

@@ -130,6 +130,7 @@ function interlude(n, done) {
 function newGame(mods = [], ch = 1, o = {}) {
   const seed = pickSeed(R, !!o.free);   // L1: een ander leven dan de vorige keer (leven.js)
   setS({
+    tut: ch === 1 && (!navigator.webdriver || /[?&]tutorial/.test(location.search)) ? { on: 1, seen: {} } : null,   // einweisung.js; niet in de tests
     mods, lv: o.lv || "service", ...(o.free ? { free: true } : {}), links: [], inv: { dm: 1, kaffee: 1, buck: 0, kas: 1, minox: 0, set: 0 }, xp: 0, spent: 0, sk: { obs: 0, verh: 0, ueb: 0, tech: 0, geh: 0 }, rep: { buurt: 50, kerk: 40 }, errands: [], promo: 0, warned: [], ownLog: [], homeBugs: null, talked: {}, used: {}, shredded: [],
     seed, t: 0, gunst: 50, geweten: 70, onrust: 18, dossier: 5, gezin: 60, fuchs: 0, rank: 0, mk: 0, mkNext: 0, res: 0, resTotal: 0,
     people: generatePeople(seed), bugs: {}, taps: {}, inbox: [], queue: [], case: null, caseN: 0, wrongs: [], flags: {}, fates: {}, fired: {},

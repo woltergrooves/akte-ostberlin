@@ -15,6 +15,7 @@ import { portrait, talk } from "./talk.js";
 import { engaged, stage } from "./scene.js";
 import { bar10, closeModal, closeSheet, modal, refresh, rerender, toast } from "./ui.js";
 import { sfx } from "./audio.js";
+import { residentFace } from "./figs.js";
 import { imReportOne } from "./turn.js";
 import { vlHTML, vlItems, vlMonth, vlRow } from "./vorlauf.js";
 import { arcBeat, arcDone, castGreet, castMonth, catFor as catT, everAdd, files92HTML, needText } from "./netcast.js";
@@ -38,11 +39,13 @@ const label = im => `${im.cat || catFor(S.t)} „${im.code}“`;
 
 // figuur voor het portret en de scène
 function figOf(p) {
-  if (p.sex === "f") return p.age >= 50 ? "fig_burgeres" : "fig_vrouw";
+  if (p.sex === "f") return p.age > 45 ? "fig_vrouw" : "fig_burgeres";
   if (p.work === "kerk") return "fig_dominee";
   if (p.work === "fabriek" || p.work === "bouw") return "fig_arbeider";
   return "fig_burger";
 }
+
+const faceP = p => p && p.id ? residentFace(p, S.ch) : undefined;   // 22 dec: zelfde gezicht als op straat
 
 // ---------- gegevens ----------
 function initIM(im, s) {
@@ -142,8 +145,8 @@ function planRowTreff(it) {
 function sceneOf(tr, im) {
   const fig = figOf(im);
   if (tr.place === "bench") return "kplatz";
-  if (tr.place === "cafe") return { ix: "op", op: { room: "cafe", figs: [{ fig, at: [-0.2, -1.3], ry: 0.2 }] } };
-  return { ix: "op", op: { room: "flat", figs: [{ fig, at: [0.5, -1.0], ry: -0.3 }] } };
+  if (tr.place === "cafe") return { ix: "op", op: { room: "cafe", figs: [{ fig, face: faceP(im), at: [-0.2, -1.3], ry: 0.2 }] } };
+  return { ix: "op", op: { room: "flat", figs: [{ fig, face: faceP(im), at: [0.5, -1.0], ry: -0.3 }] } };
 }
 function treffGo(tr) {
   const im = P(tr.im); if (!im || im.status !== "im" || tr.st || engaged()) return;
@@ -202,7 +205,7 @@ function runTreff(tr, im) {
   const bye = BYE[(im.loyal || 0) >= 60 ? "hi" : (im.loyal || 0) >= 30 ? "mid" : "lo"];
 
   const T = {
-    cast: { im: { n: `${im.name} · ${label(im)}`, fig: figOf(im) } },
+    cast: { im: { n: `${im.name} · ${label(im)}`, fig: figOf(im), face: faceP(im) } },
     start: "open",
     nodes: {
       open: { lines: [{ who: "nar", t: pl.nar }, ...(seen ? [{ who: "nar", t: seen }] : []), ...(worry ? [{ who: "im", t: worry }] : []), ...(missedLast ? [{ who: "im", t: "‘Last time I waited forty minutes for you. I thought something had happened. To me, I mean.’" }] : []), { who: "im", t: castGreet(im) ? `‘${castGreet(im)}’` : (g => typeof g === "function" ? g() : g)((GREET[im.need] || GREET.silence)[ix]) }], go: "rep" },
@@ -316,7 +319,7 @@ function netView(el) {
     ${vlHTML()}
     ${exHTML()}
     ${S.net.treffs.length ? `<div class="kicker dbsec">Treffs this month</div><ul class="aufb">${S.net.treffs.map(tr => { const im = P(tr.im); return im ? `<li class="${tr.st ? "muted" : ""}"><b>${esc(dayLabel({ d: tr.d }))} · ${esc(PART_L[tr.part])}</b> ${esc(label(im))}, ${esc(placeOf(tr.place).n)}${tr.st === 1 ? " · held" : tr.st === -1 ? " · missed" : tr.st === -2 ? " · cancelled" : ""}</li>` : ""; }).join("")}</ul>` : ""}`;
-  el.querySelectorAll("[data-port]").forEach(img => { const im = P(img.dataset.port); const src = im ? portrait({ fig: figOf(im), ry: 0.35, n: im.name }) : ""; if (src) img.src = src; else img.remove(); });
+  el.querySelectorAll("[data-port]").forEach(img => { const im = P(img.dataset.port); const src = im ? portrait({ fig: figOf(im), ry: 0.35, n: im.name, face: faceP(im) }) : ""; if (src) img.src = src; else img.remove(); });
   el.querySelectorAll("[data-meet]").forEach(b => b.onclick = () => treffGo(S.net.treffs[+b.dataset.meet]));
   bindCtl(el, () => netView(el));   // X2c: plek, controle, afschakelen
 }
@@ -332,4 +335,4 @@ function netRepHTML() {
   return `<p class="note">Treffs: <b>${m.held || 0}</b> held${m.missed ? `, <b>${m.missed}</b> missed` : ""}${m.more ? ` · ${m.more} report${m.more > 1 ? "s" : ""} made more of` : ""}${m.out ? ` · ${m.out} left out` : ""}.</p>`;
 }
 
-export { runArc, needL, PLACE, catFor, label as imLabel, figOf, initIM, netEnsure, planTreffs, netMonth, netJoin, netSweep, treffsOn, nextTreff, treffWhen, planItems, planRowTreff, treffGo, netView, netBadge, netBriefHTML, netRepHTML };
+export { runArc, needL, PLACE, catFor, label as imLabel, figOf, faceP, initIM, netEnsure, planTreffs, netMonth, netJoin, netSweep, treffsOn, nextTreff, treffWhen, planItems, planRowTreff, treffGo, netView, netBadge, netBriefHTML, netRepHTML };
