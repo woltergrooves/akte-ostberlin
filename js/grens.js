@@ -4,8 +4,8 @@
 // op welke hoek ze hier staan is verzonnen. In augustus 1961 staan er geverfde houten hekken en een wachthuisje bij het draad.
 import * as THREE from "three";
 import { mergeDeep } from "./merge.js";
+import { POORTEN } from "./grensplek.js";
 
-export const POORTEN = [-23.75, 4.75, 33.25];                                   // x van de dienstpoorten (eind van een zijstraat)
 const STRATEN = [-33.25, -14.25, 14.25, 23.75, 42.75];                          // hier alleen hek en bord
 
 // bouwdelen, ook voor de overgang in de Bornholmer Straße (bornholm.js)

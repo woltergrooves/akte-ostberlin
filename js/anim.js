@@ -62,11 +62,11 @@ const POSES = {
       LowerLegL: [[AX, 0.12 + k(s) * 0.4]], LowerLegR: [[AX, 0.12 + k(-s) * 0.4]], Head: [[AX, s * 0.14]],
     }; } },
   // F5.2: zitten (op een bank): dijen naar voren, knieën 90°, handen voor de buik (krant)
-  sit: { dur: 4.0, pose: ph => { const s2 = Math.sin(ph * TAU * 2);
+  sit: { dur: 9.0, pose: ph => { const a = Math.sin(ph * TAU), b = Math.sin(ph * TAU * 2 + 1), c = Math.sin(ph * TAU * 3);   // E7: benen niet gelijk, romp leunt en ademt, blik dwaalt af en toe
     return {
-      UpperLegL: [[AZ, 1.5]], UpperLegR: [[AZ, -1.5]], LowerLegL: [[AX, 1.5]], LowerLegR: [[AX, 1.5]],
-      UpperArmL: [[AX, -1.25], [AZ, -0.55]], UpperArmR: [[AX, -1.25], [AZ, 0.55]], LowerArmL: [[AZ, -1.0]], LowerArmR: [[AZ, 1.0]],
-      Chest: [[AX, s2 * 0.02]], Head: [[AX, 0.18], [AY, Math.sin(ph * TAU) * 0.12]],
+      UpperLegL: [[AZ, 1.46], [AY, 0.1]], UpperLegR: [[AZ, -1.52], [AY, -0.06]], LowerLegL: [[AX, 1.62]], LowerLegR: [[AX, 1.36]],
+      UpperArmL: [[AX, -1.22 + b * 0.02], [AZ, -0.55 + a * 0.03]], UpperArmR: [[AX, -1.28 - b * 0.02], [AZ, 0.52 + a * 0.02]], LowerArmL: [[AZ, -1.02 + b * 0.03]], LowerArmR: [[AZ, 0.94 + a * 0.04]],
+      Abdomen: [[AX, 0.05 + a * 0.02], [AZ, 0.02 + a * 0.02]], Torso: [[AY, a * 0.05]], Chest: [[AX, 0.03 + c * 0.018]], Head: [[AX, 0.2 - Math.max(0, b) * 0.14], [AY, Math.max(0, a) ** 3 * 0.42 - Math.max(0, -b) ** 3 * 0.24]],
     }; } },
   // vegen (Subbotnik): beide armen naar voren, heen en weer, licht door de knieën
   sweep: { dur: 1.4, pose: ph => { const s = Math.sin(ph * TAU);
@@ -115,7 +115,7 @@ export function relaxHands(root) {
     [2, 3].forEach(j => { const b = root.getObjectByName("Thumb" + j + sd); if (b) todo.push([b, new THREE.Vector3(0.2 * -sg, 0.75, 0.6).normalize(), sg * (j === 2 ? 0.3 : 0.25)]); }); });
   todo.map(([b, ax, a]) => [b, ax.applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).premultiply(rq).invert()).normalize(), a]).forEach(([b, ax, a]) => b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ax, a)));
 }
-const VARIANT = { walk: ["walk", "walk2", "walk"], idle: ["idle2", "idle"], talk: ["talk", "talk2"] };
+const VARIANT = { walk: ["walk", "walk2", "walk"], idle: ["idle2", "idle"], talk: ["talk", "talk2"], sweep: ["sweep"], cheer: ["cheer"], dance: ["dance", "dance2"] };   // E7: ook vegen, zwaaien en dansen
 let vary = 0;
 
 const cache = new Map();
@@ -156,7 +156,7 @@ export function animate(root, kind) {
     if (r) Object.values(clips).forEach(c => c.tracks.push(new THREE.VectorKeyframeTrack("Root.position", [0], r)));   // de getekende clips zetten de heup terug op zijn plek
     Object.entries(M).forEach(([n, c]) => { clips["m:" + n] = c; }); cache.set(kind, clips); }
   relaxHands(root);
-  const nr = vary++, slow = kind === "fig_vrouw", pickOf = n => { if (!MO) return n; if (n === "walk" && slow) return "m:stroll"; if (n === "run") return "m:run"; const V = VARIANT[n]; return V ? "m:" + V[(nr * 7 + (nr >> 2)) % V.length] : n; }, use = {}; ["walk", "run", "idle", "talk"].forEach(n => use[n] = pickOf(n));
+  const nr = vary++, slow = kind === "fig_vrouw", pickOf = n => { if (!MO) return n; if (n === "walk" && slow) return "m:stroll"; if (n === "run") return "m:run"; const V = VARIANT[n]; return V ? "m:" + V[(nr * 7 + (nr >> 2)) % V.length] : n; }, use = {}; ["walk", "run", "idle", "talk", "sweep", "cheer", "dance"].forEach(n => use[n] = pickOf(n));
   const mixer = new THREE.AnimationMixer(root);
   const acts = {}, act = n => { const c = use[n] || n; return acts[c] || (clips[c] ? acts[c] = mixer.clipAction(clips[c]) : null); };
   const A = { mixer, acts, cur: null,
@@ -166,7 +166,7 @@ export function animate(root, kind) {
       if (A.cur === a) return;
       const was = A.cur, gait = was && /walk|run/.test(A.nm || "") && /walk|run/.test(name) ? was.time / was.getClip().duration : null; A.nm = name;
       a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.play();
-      if (gait !== null) phase = gait; if (phase === undefined && (name === "idle" || name === "talk")) phase = Math.random(); if (phase !== undefined) a.time = phase * a.getClip().duration;   // van lopen naar rennen blijft het juiste been voor
+      if (gait !== null) phase = gait; if (phase === undefined && /idle|talk|dance|cheer|sit/.test(name)) phase = Math.random(); if (phase !== undefined) a.time = phase * a.getClip().duration;   // van lopen naar rennen blijft het juiste been voor
       if (A.cur && fade > 0) A.cur.crossFadeTo(a, fade, false); else if (A.cur) A.cur.stop();
       A.cur = a;
     },

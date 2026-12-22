@@ -674,7 +674,7 @@ body.walking #labels .lbl3d{opacity:.92}
 #plan .pbot button{font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:7px 9px}
 #plan .pleg{display:flex;gap:10px;flex-wrap:wrap;padding:4px 8px;font:400 11px var(--mono);color:#3a3020;border-top:1px solid #b99a70;background:#e6dcbd}
 #plan .lg{display:inline-block;width:14px;height:6px;margin-right:4px;vertical-align:middle;border:1px solid #6a5a40}
-#plan .lg.y{background:#f1d35a}#plan .lg.r{background:repeating-linear-gradient(90deg,#b8231a 0 4px,transparent 4px 7px);border:0}#plan .lg.b{background:#1f4f86;border:0}#plan .lg.g{background:#b7cc8a}#plan .lg.w{background:#f2d24a;border-radius:50%;width:8px;height:8px}
+#plan .lg.y{background:#f1d35a}#plan .lg.r{background:repeating-linear-gradient(90deg,#b8231a 0 4px,transparent 4px 7px);border:0}#plan .lg.p{background:repeating-linear-gradient(90deg,#b8231a 0 4px,#f6f1e2 4px 8px)}#plan .lg.b{background:#1f4f86;border:0}#plan .lg.g{background:#b7cc8a}#plan .lg.w{background:#f2d24a;border-radius:50%;width:8px;height:8px}
 body.plan-open #viewBtn,body.plan-open #coach{display:none}
 #miniw{position:fixed;left:8px;top:120px;z-index:11;display:none;pointer-events:auto}
 #mini{display:block;width:136px;height:136px;cursor:pointer;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.45))}

@@ -151,7 +151,7 @@ function openPlan() {
       <div class="pfil">${MAP_FILTERS.map(([k, l]) => `<button data-f="${k}">${l}</button>`).join("")}</div>
       <canvas id="pC"></canvas><div class="pzoom"><button id="pIn">+</button><button id="pOut">−</button></div>
       <div class="pbot"><button id="pWalk">Walk</button><button id="p3d">Tilt · 3D</button><button id="pPaper">Paper map</button></div>
-      <div class="pleg"><span><i class="lg y"></i>main road</span><span><i class="lg r"></i>tram</span><span><i class="lg b"></i>U-Bahn</span><span><i class="lg g"></i>park</span><span><i class="lg w"></i>free time</span></div>`;
+      <div class="pleg"><span><i class="lg y"></i>main road</span><span><i class="lg r"></i>tram</span><span><i class="lg b"></i>U-Bahn</span><span><i class="lg g"></i>park</span><span><i class="lg w"></i>free time</span><span class="lgp"><i class="lg p"></i>border gate</span></div>`;
     el.querySelector("#pX").onclick = closePlan;
     el.querySelector("#pWalk").onclick = () => { closePlan(); world.setWalking(true); try { localStorage.setItem(VIEW_KEY, "walk"); } catch (e) {} };
     el.querySelector("#p3d").onclick = () => { const c = [planV.cx, planV.cz]; goAerial(c[0], c[1]); };
@@ -182,8 +182,8 @@ function drawPlanNow() {
   const cv = $("#pC"); if (!cv || !S) return; const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   $("#pUit").textContent = "Stadtplan 1 : 7 500" + (turn().y < 1977 ? ", VEB Landkartenverlag" : turn().y < 1991 ? ", VEB Tourist Verlag" : "");
-  const pl = world._pl();
-  planHits = drawPlan(g, r.width, r.height, planV, { over: !planPaper, closed: Object.fromEntries(SPOTS.filter(sp => !spotOpen(sp, S, turn())).map(sp => [sp.id, 1])), info: planInfo(), filter: planFilter, planet: S.t >= turnIndex("1987-okt"), gas: turn().y < 1984, player: { x: pl.x, z: pl.z, rot: pl.rot } });
+  $("#plan .lgp").hidden = turn().y >= 1990; const pl = world._pl();
+  planHits = drawPlan(g, r.width, r.height, planV, { y: turn().y, over: !planPaper, closed: Object.fromEntries(SPOTS.filter(sp => !spotOpen(sp, S, turn())).map(sp => [sp.id, 1])), info: planInfo(), filter: planFilter, planet: S.t >= turnIndex("1987-okt"), gas: turn().y < 1984, player: { x: pl.x, z: pl.z, rot: pl.rot } });
   // de 3D-wijk recht van boven, precies onder de kaart: het midden van het canvas = planV.cx/cz
   const st = $("#stage").getBoundingClientRect(); world.topView({ cx: planV.cx - (r.left + r.width / 2 - st.left - st.width / 2) / planV.s, cz: planV.cz - (r.top + r.height / 2 - st.top - st.height / 2) / planV.s, s: planV.s });
   const pp = $("#pPaper"); if (pp) pp.textContent = planPaper ? "From above" : "Paper map";
@@ -226,7 +226,7 @@ function miniTick() {
     const yaw = pl.yaw || 0; if (miniRot == null) miniRot = yaw; let dr = yaw - miniRot; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); miniRot += dr * 0.35;
     const c = Math.cos(miniRot), sn = Math.sin(miniRot), r0 = 10;
     g.clearRect(0, 0, D, D); g.save(); g.beginPath(); g.roundRect ? g.roundRect(0, 0, D, D, 0) : g.rect(0, 0, D, D); g.clip();
-    drawPlan(g, D, D, { cx: pl.x, cz: pl.z, s: sc, rot: miniRot, mini: true }, { info: miniInfo, planet: S.t >= turnIndex("1987-okt"), gas: turn().y < 1984 });
+    drawPlan(g, D, D, { cx: pl.x, cz: pl.z, s: sc, rot: miniRot, mini: true }, { y: turn().y, info: miniInfo, planet: S.t >= turnIndex("1987-okt"), gas: turn().y < 1984 });
     // doel: route of gevolgde Vorgang
     let goal = wayP ? { x: wayP.x, z: wayP.z, label: wayP.label, route: true } : null;
     if (!goal) { const tp = trackedPlace(); if (tp) goal = { x: tp.x, z: tp.z, label: tp.label }; }

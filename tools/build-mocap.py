@@ -16,6 +16,8 @@ TH, SH, HX = 0.433, 0.511, 0.121          # maten van de figuur (m, bij 1,75): d
 CLIPS = {                                  # naam: (opname, soort, [begin, eind] in s of None, beeldjes)
   "walk": ("07_01", "gait", None, 28), "walk2": ("08_01", "gait", None, 28), "stroll": ("07_04", "gait", None, 28), "run": ("09_01", "run", None, 22),
   "idle": ("40_10", "still", None, 96), "idle2": ("41_10", "still", None, 96), "talk": ("18_08", "still", None, 66), "talk2": ("19_08", "still", None, 96),
+  # E7: vegen, dansen, zwaaien met een arm boven het hoofd
+  "sweep": ("13_23", "still", None, 60), "dance": ("60_05", "still", None, 72), "dance2": ("60_08", "still", None, 72), "cheer": ("14_24", "high", None, 54),
 }
 
 def rot(ax, d):
@@ -95,7 +97,7 @@ def build(name, src, kind, win, n):
         m = {b: mat(v) for b, v in q.items()}; F = feet(m); st = int(np.argmax(F[0][0][:, 2] - F[1][0][:, 2]))       # begin: linkervoet voor
         q = {b: np.roll(v, -st, 0) for b, v in q.items()}; p = np.roll(p, -st, 0); p -= p.mean(0)
     else:
-        a, b2 = win_still(pos, M, fps, n / 12.0, name.startswith("talk")); dur = (b2 - a) * dt; Q = {b: quat(m) for b, m in M.items()}
+        a, b2 = win_still(pos, M, fps, n / 12.0, name.startswith("talk"), kind); dur = (b2 - a) * dt; Q = {b: quat(m) for b, m in M.items()}
         # gezicht naar +z: de gemiddelde draaiing van de heup eruit
         f = M["Hips"][a:b2] @ np.array([0, 0, 1.0]); f = f.mean(0); R = rot("Y", np.array([-np.degrees(np.arctan2(f[0], f[2]))]))[0]
         M = {b: R @ m for b, m in M.items()}; Q = {b: quat(m) for b, m in M.items()}; q, p = resample(Q, pos * 0, a, b2, n)
@@ -108,10 +110,10 @@ def build(name, src, kind, win, n):
     m = {b: mat(v) for b, v in q.items()}; F = feet(m); low = np.min([np.minimum(h[:, 1], t[:, 1]) for _, h, t in F], 0); stand = -(TH + SH) - 0.02
     if kind == "run": p[:, 1] = p[:, 1] - (p[:, 1] + low).min() + stand
     else: p[:, 1] = -low + stand
-    if kind == "still": c = -(F[0][0] + F[1][0]) / 2; p[:, 0], p[:, 2] = c[:, 0] - c[:, 0].mean(), c[:, 2] - c[:, 2].mean()
-    print(f"{name:7s} {src} {dur:5.2f}s  {speed:4.2f} m/s  hoogte {p[:,1].min():+.3f}..{p[:,1].max():+.3f}  zij {p[:,0].min():+.3f}..{p[:,0].max():+.3f}" + (f"  lusfout {e:.2f}" if kind != "still" else f"  van {a/fps:.1f}s"))
+    if kind in ("still", "high"): c = -(F[0][0] + F[1][0]) / 2; p[:, 0], p[:, 2] = c[:, 0] - c[:, 0].mean(), c[:, 2] - c[:, 2].mean()
+    print(f"{name:7s} {src} {dur:5.2f}s  {speed:4.2f} m/s  hoogte {p[:,1].min():+.3f}..{p[:,1].max():+.3f}  zij {p[:,0].min():+.3f}..{p[:,0].max():+.3f}" + (f"  lusfout {e:.2f}" if kind in ("gait", "run") else f"  van {a/fps:.1f}s"))
     return {"d": round(dur, 3), "v": round(float(speed), 3), "n": n, "p": [int(round(v * 1000)) for v in p.reshape(-1)], "q": {b: [int(round(v * 9999)) for v in q[b].reshape(-1)] for b in B}}
-def win_still(pos, M, fps, sec, calm=False):       # het rustigste stuk: heup en voeten bewegen het minst van hun plek
+def win_still(pos, M, fps, sec, calm=False, kind=''):       # het rustigste stuk: heup en voeten bewegen het minst van hun plek
     n = int(sec * fps); pos = pos * 0.0566; best = None
     F = feet(M); an = [pos + f[0] for f in F]; m = int(1.5 * fps)
     ha = [M['UpperArm' + q] @ np.array([g * 0.18, 0, 0]) + M['LowerArm' + q] @ np.array([g * 0.24, 0, 0]) for q, g in (('L', 1), ('R', -1))]; hi = np.maximum(ha[0][:, 1], ha[1][:, 1])
@@ -119,6 +121,7 @@ def win_still(pos, M, fps, sec, calm=False):       # het rustigste stuk: heup en
     for a in range(m, len(pos) - n - 2, 12):
         e = sum(np.ptp(x[a:a + n][:, [0, 2]], 0).sum() for x in an) + 0.4 * np.linalg.norm((M["Hips"][a] - M["Hips"][a + n]))
         if calm: e += 1.2 * max(0, hi[a:a + n].max() + 0.12) * 5 + 0.25 * abs(act[a:a + n].mean() - 0.35)      # handen onder de schouders, wel gebaren
+        if kind == 'high': e += 3.0 * max(0, 0.75 - np.sort(hi[a:a + n])[n // 3]) * 4
         if best is None or e < best[0]: best = (e, a)
     return best[1], best[1] + n
 if __name__ == "__main__":

@@ -107,7 +107,7 @@ export function createWorld(container, H, M = {}) {
   const postScene = new THREE.Scene(); const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const postMat = new THREE.ShaderMaterial({
     uniforms: { tDiffuse: { value: rt.texture }, tDepth: { value: rt.depthTexture || null }, nf: { value: new THREE.Vector2(0.1, 400) }, aoR: { value: 0 }, aoP: { value: 1 }, exposure: { value: 1.1 }, fade: { value: 0 }, fadeCol: { value: new THREE.Color(0xd9d3c3) }, night: { value: 0 }, texel: { value: new THREE.Vector2(1 / 512, 1 / 512) }, glow: { value: 0.35 }, grade: { value: new THREE.Color(1.03, 1.0, 0.94) },
-      sat: { value: 1.12 }, con: { value: 1.06 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) }, grain: { value: 0 }, vig: { value: 0.55 }, seed: { value: 0 } },   // G2: filmlook per Akte (look.js)
+      sat: { value: 1.12 }, con: { value: 1.06 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) }, grain: { value: 0 }, vig: { value: 0.55 }, seed: { value: 0 }, mini: { value: 0 } },   // G2: filmlook per Akte (look.js)
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
     fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform vec2 nf; uniform float aoR; uniform float aoP; uniform vec2 texel;
       // omgekeerde diepte is lineair over een vlak: twee punten tegenover elkaar samen dichterbij dan het midden = een hoek of voeg
@@ -116,11 +116,14 @@ export function createWorld(container, H, M = {}) {
         float r = clamp(aoR * w0 * aoP, 0.004, 0.09), an = fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715)))) * 3.14159, oc = 0.0;
         for (int i = 0; i < 6; i++) { float a = an + float(i) * 0.5236, q = r * (0.35 + 0.65 * fract(float(i) * 0.618 + an)); vec2 o = vec2(cos(a) * texel.x / texel.y, sin(a)) * q;
           float e1 = (inv(u + o) * d0 - 1.0) * d0, e2 = (inv(u - o) * d0 - 1.0) * d0; if (max(e1, e2) < aoR * 2.2) oc += clamp((e1 + e2) / (aoR * 0.8) - 0.03, 0.0, 1.0); }
-        return 1.0 - oc / 6.0 * 0.85 * smoothstep(60.0, 20.0, d0); } uniform float exposure; uniform float fade; uniform vec3 fadeCol; uniform float night; uniform float glow; uniform vec3 grade; uniform float sat; uniform float con; uniform vec3 lift; uniform vec3 gain; uniform float grain; uniform float vig; uniform float seed; varying vec2 vUv;
+        return 1.0 - oc / 6.0 * 0.85 * smoothstep(60.0, 20.0, d0); } uniform float mini; uniform float exposure; uniform float fade; uniform vec3 fadeCol; uniform float night; uniform float glow; uniform vec3 grade; uniform float sat; uniform float con; uniform vec3 lift; uniform vec3 gain; uniform float grain; uniform float vig; uniform float seed; varying vec2 vUv;
       float bayer(vec2 p){ p = mod(floor(p), 4.0); float a = mod(p.x,2.0), b = mod(p.y,2.0), c = floor(p.x/2.0), d = floor(p.y/2.0);
         return (4.0*(a*2.0+b*3.0-4.0*a*b) + (c*2.0+d*3.0-4.0*c*d)) / 16.0; }
       void main(){
-        vec3 c = texture2D(tDiffuse, vUv).rgb * exposure; if (aoR > 0.0) c *= ao(vUv, gl_FragCoord.xy);
+        vec3 c = texture2D(tDiffuse, vUv).rgb;
+        // E7: van bovenaf als een maquette: onder- en bovenrand uit focus, de kleuren iets voller
+        if (mini > 0.0) { float f = smoothstep(0.17, 0.52, abs(vUv.y - 0.47)) * mini; if (f > 0.02) { vec3 s = c; float w = 1.0, a0 = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.067, 0.00584)))) * 6.283; for (int i = 0; i < 14; i++) { float r = sqrt((float(i) + 0.5) / 14.0), a = a0 + float(i) * 2.4; vec2 q = vec2(cos(a), sin(a)) * r * texel * 5.6 * f; s += texture2D(tDiffuse, vUv + q).rgb; w += 1.0; } c = s / w; } }
+        c *= exposure; if (aoR > 0.0) c *= ao(vUv, gl_FragCoord.xy);
         // zachte gloed rond heldere delen (zoals de 'trails' van San Andreas)
         vec3 b = vec3(0.0); vec2 o = texel * 3.0;
         b += texture2D(tDiffuse, vUv + vec2( o.x, 0.0)).rgb; b += texture2D(tDiffuse, vUv + vec2(-o.x, 0.0)).rgb;
@@ -131,7 +134,7 @@ export function createWorld(container, H, M = {}) {
         c *= grade;
         c = (c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14);
         c = pow(clamp(c, 0.0, 1.0), vec3(1.0/2.2));
-        float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, sat); c = (c - 0.5) * con + 0.5;
+        float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, sat + mini * 0.16); c = (c - 0.5) * (con + mini * 0.05) + 0.5 + mini * 0.012;
         c = c * gain + lift * (1.0 - c);   // G2: lift tilt het zwart op (met kleur), gain kleurt de hooglichten
         float gn = fract(sin(dot(gl_FragCoord.xy + vec2(seed, seed * 1.7), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
         c = clamp(c + gn * grain * (1.0 - min(1.0, abs(l - 0.5) * 1.4)), 0.0, 1.0);   // korrel, vooral in de middentonen
@@ -147,7 +150,7 @@ export function createWorld(container, H, M = {}) {
   let grainF = 0;
   globalThis.aktePerf = () => ({ ...lastInfo, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures });   // G6: in de console
   renderer.info.autoReset = false; let lastInfo = { calls: 0, triangles: 0 };   // G6: tellen per beeld (scène, zonder de nabewerking)
-  function draw(scene, cam) { const U = postMat.uniforms; if (HQ) { U.nf.value.set(cam.near, cam.far); U.aoP.value = cam.isPerspectiveCamera ? 0.5 / Math.tan(THREE.MathUtils.degToRad(cam.getEffectiveFOV() / 2)) : 0; U.aoR.value = cam.isPerspectiveCamera ? (scene === O ? 0.09 : scene === D ? 0.45 : 0.28) : 0; } postMat.uniforms.seed.value = (grainF = (grainF + 1) % 97) * 3.17; renderer.info.reset(); renderer.setRenderTarget(rt); renderer.render(scene, cam); lastInfo = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
+  function draw(scene, cam) { const U = postMat.uniforms; if (HQ) { U.nf.value.set(cam.near, cam.far); U.aoP.value = cam.isPerspectiveCamera ? 0.5 / Math.tan(THREE.MathUtils.degToRad(cam.getEffectiveFOV() / 2)) : 0; U.aoR.value = cam.isPerspectiveCamera ? (scene === O ? 0.09 : scene === D ? 0.45 : 0.28) : 0; } U.mini.value = scene === D && cam === dCam && !topV ? 1 : 0; postMat.uniforms.seed.value = (grainF = (grainF + 1) % 97) * 3.17; renderer.info.reset(); renderer.setRenderTarget(rt); renderer.render(scene, cam); lastInfo = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
   container.appendChild(renderer.domElement);
   const labelsEl = document.getElementById("labels");
 
@@ -788,6 +791,9 @@ export function createWorld(container, H, M = {}) {
     // dak: laag schilddak met dakpannen-kleur
     const r = new THREE.Mesh(new THREE.CylinderGeometry(0.01, Math.max(wdt, dep) * 0.66, 1.0, 4, 1), relief(mat(0x4a3e36), "roof")); r.rotation.y = Math.PI / 4; r.scale.set(wdt / Math.max(wdt, dep), 1, dep / Math.max(wdt, dep)); r.position.y = H + 0.5; g.add(r);
     for (let k = 0; k < 3; k++) { const cx = (k - 1) * wdt * 0.3, cz = (k % 2 ? 1 : -1) * dep * 0.2; g.add(box(0.35, 1.1, 0.35, chimMat, cx, H + 0.7, cz)); addDetail("dark", g, 0.42, 0.08, 0.42, cx, H + 1.27, cz); if (k === 1) g.userData.chim = [cx, H + 1.3, cz]; }
+    // E7: dakkapellen en antennes: het dak is wat je op de wijkkaart ziet
+    for (let k = 0; k < 4; k++) { const q = k < 2 ? -1 : 1, dx = (k % 2 ? 1 : -1) * wdt * 0.2; if ((seed + k) % 5 === 0) continue; addDetail("sill", g, 0.5, 0.42, 0.62, dx, H + 0.3, q * dep * 0.33); addDetail("dark", g, 0.3, 0.24, 0.04, dx, H + 0.32, q * (dep * 0.33 + 0.32)); addDetail("dark", g, 0.6, 0.06, 0.74, dx, H + 0.53, q * dep * 0.33); }
+    if (seed % 3 !== 1) { const ax = wdt * 0.12, az = -dep * 0.05; addDetail("rail", g, 0.035, 1.3, 0.035, ax, H + 1.45, az); [0.95, 1.2, 1.45, 1.7].forEach((y, i) => addDetail("rail", g, 0.62 - i * 0.1, 0.025, 0.025, ax, H + 0.35 + y, az)); }
     // balkons met smeedijzeren hek
     for (let f = 1; f < floors; f++) if ((seed + f) % 3 === 0) { const bx = wdt * 0.1, by = GF + (f - 1) * 1.15 + 0.12, bz = dep / 2 + 0.24; g.add(box(0.9, 0.08, 0.46, mat(0x5a5650), bx, by, bz)); addDetail("rail", g, 0.9, 0.4, 0.012, bx, by + 0.24, bz + 0.22); addDetail("rail", g, 0.012, 0.4, 0.46, bx - 0.44, by + 0.24, bz); addDetail("rail", g, 0.012, 0.4, 0.46, bx + 0.44, by + 0.24, bz); }
     // stoep voor de voordeur
@@ -1880,10 +1886,10 @@ export function createWorld(container, H, M = {}) {
   const _c1 = new THREE.Color(), _c2 = new THREE.Color();
   function applyFog(walk) {
     const w = env.weather, f = D.fog;
-    if (w === "fog") { f.near = walk ? 4 : 55; f.far = walk ? 42 : 125; }
-    else if (w === "rain" || w === "snow") { f.near = walk ? 18 : 80; f.far = walk ? 95 : 170; }
-    else if (env.tod === "morning") { f.near = walk ? 35 : 90; f.far = walk ? 140 : 180; }
-    else { f.near = 100; f.far = 185; }
+    if (w === "fog") { f.near = walk ? 4 : 78; f.far = walk ? 42 : 190; }
+    else if (w === "rain" || w === "snow") { f.near = walk ? 18 : 100; f.far = walk ? 95 : 250; }
+    else if (env.tod === "morning") { f.near = walk ? 35 : 108; f.far = walk ? 140 : 280; }
+    else { f.near = walk ? 100 : 118; f.far = walk ? 185 : 300; }
   }
   function applyEnv() {
     const T = TOD[env.tod] || TOD.day, W = WX[env.weather] || WX.clear;
@@ -1893,7 +1899,7 @@ export function createWorld(container, H, M = {}) {
     skyMat.uniforms.top.value.setHex(T.top).lerp(grey, W.grey * 0.8); skyMat.uniforms.cloud.value = W.cl;
     SUN_OFF.set(...T.dir); skyMat.uniforms.sunDir.value.set(...T.dir).normalize(); sun.color.setHex(T.sun);
     envK = { hemi: T.hk * W.hk, sun: T.sk * W.sk }; envNight = T.night + (env.weather === "rain" ? 0.08 : 0); envCor = T.cor;
-    if (!film) { const wv = walking && mode === "district"; hemi.intensity = (wv ? 1.6 : 1.1) * envK.hemi; sun.intensity = (wv ? 1.9 : 1.6) * envK.sun; postMat.uniforms.night.value = envNight; applyFog(wv); if (!wv) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
+    if (!film) { const wv = walking && mode === "district"; hemi.intensity = (wv ? 1.6 : 1.2) * envK.hemi; sun.intensity = (wv ? 1.9 : 2.15) * envK.sun; postMat.uniforms.night.value = envNight; applyFog(wv); if (!wv) { sun.target.position.set(0, 0, 0); sun.position.copy(SUN_OFF); } }
     SKYL.update({ sunCol: sun.color, sunK: T.sk * W.sk, skyK: T.hk * W.hk, sat: env.tod === "night" ? 0.35 : 0.6, boost: env.tod === "morning" ? 1.3 : env.tod === "dusk" ? 1.1 : 1 });   // G1: probe opnieuw uit de lucht
     lampHead.emissive.setHex(T.lamp); win.material.color.setHex(T.win);
     if (PLACE && PLACE.env) PLACE.env(env.tod, env.weather, winter);
