@@ -202,10 +202,10 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [x] Stapel gebeurtenissen en zijmissies per maand: je trekt er een paar, geen twee jaren gelijk.
 - [x] Geen terugdraaien binnen een run (maandrapport en arrestaties blijven staan).
 
-### L2 · Het archief als meta-spel (volgende fase, 22 dec)
-- [ ] Na elke run de leeszaal (1992, Q4): wat je ontdekt, gaat op een bord met waarheden over alle runs heen (*Outer Wilds*, *Obra Dinn*). Pas na 5–10 runs het hele plaatje.
-- [ ] Een ontdekte waarheid gaat mee als „vermoeden“ dat je in de volgende run kunt testen.
-- [ ] Eindscherm: je loopbaan samengevat in DDR-ambtenarentaal.
+### L2 · Het archief als meta-spel (LIVE 22 dec)
+- [x] Na elke run de leeszaal (1992, Q4): wat je ontdekt, gaat op een bord met waarheden over alle runs heen (*Outer Wilds*, *Obra Dinn*). Pas na 5–10 runs het hele plaatje.
+- [x] Een ontdekte waarheid gaat mee als „vermoeden“ dat je in de volgende run kunt testen.
+- [x] Eindscherm: je loopbaan samengevat in DDR-ambtenarentaal.
 
 ### L3 · Ontgrendelen (lite)
 - [ ] Nieuwe achtergronden, rollen (Abteilung M, grens, IM; zie W4) en startpunten (beginnen in Akte II of III).

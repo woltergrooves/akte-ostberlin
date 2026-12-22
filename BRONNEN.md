@@ -551,3 +551,11 @@ Niet door een tweede lezer gecontroleerd.
 | Dienstplicht 24-1-1962, 18 tot 26 jaar, 18 maanden | Documented | zie Akte I |
 | Kaffee-Mix, 51 procent koffie | Documented | zie Akte II |
 | De formulieren, het patrouillelogboek, de lijsten van 7-10-1977, de grensbriefjes van Gisela en alle namen daarop | Invented | naar het voorbeeld van echte formulieren, geen echte personen |
+
+## L2 · het bord en de slotbeoordeling (22 dec 2026)
+| Wat | Label | Bron |
+|---|---|---|
+| Amt für Nationale Sicherheit: opvolger van het MfS vanaf 17/18-11-1989; opheffing besloten op 14-12-1989 | Documented | bundesarchiv.de (Bestandsübersicht Leiter AfNS, MfS-Lexikon); stasi-mediathek.de, brief Schwanitz 14-12-1989 (zoekresultaten) |
+| Laatste medewerkers op 31-3-1990 ontslagen | Documented | BStU, Begleitmaterial *Stasi raus – es ist aus* (zoekresultaat) |
+| De Abschlussbeurteilung, haar rubrieken en de eindoordelen „bewährt“ | Invented | naar de toon van echte Beurteilungen, geen bestaand formulier |
+| De proeven bij de vermoedens (tand, Stralsund, verkeerde datum, meterkast) | Invented | |

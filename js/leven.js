@@ -8,6 +8,7 @@
 import { DECK, ORIGIN, Q19, SECRET, TRAINER } from "./levendata.js";
 import { TURNS, generatePeople, makeRng, turnIndex } from "./data.js";
 import { QUESTS, chooseKeeper } from "./quest.js";
+import { startHunch } from "./hunch.js";   // L2
 import { sfx } from "./audio.js";
 import { S, addLog, clamp, esc, inbox, save } from "./state.js";
 import { closeModal, modal, refresh } from "./ui.js";
@@ -87,6 +88,7 @@ export function startLife() {
   // buren die al voor een ander berichten: één tot drie, nooit iemand met een rol in het verhaal
   const r = makeRng((S.seed % 1e9) + 7331), c = shuffle(S.people.filter(p => /^p\d/.test(p.id) && !p.role && !p.haxx && !p.family && !p.cast), r), n = 1 + Math.floor(r() * 3);
   c.slice(0, n).forEach((p, i) => { L.nb[p.id] = (i + S.seed) % 2 ? "k1" : "berlin"; });
+  startHunch();
 }
 // het leven in het lijstje over de spellen heen (na chooseKeeper)
 export function logLife() { const L = S.leven; if (!L) return; putLives([...lives(), { seed: S.seed, org: L.org, sec: L.sec, tr: L.tr, keeper: (S.own || {}).keeper || null, out: Object.keys(L.side).filter(k => L.side[k] === null), ev: [] }]); }

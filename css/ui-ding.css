@@ -382,3 +382,25 @@ body.hush #labels:not([data-mode="district"]) .lbl3d:not(.hot):not(.red):not(.se
 
 /* V1: door de zoeker geen naambordjes over het beeld */
 body.zoeker #labels{visibility:hidden}
+
+/* ---------- 17 · L2: het bord met waarheden, de slotbeoordeling, vermoedens ---------- */
+.modal.k-bord:not(.k-talk) #modalCard { padding: 20px 12px 24px; background: #a98455 radial-gradient(rgba(58,38,18,.34) 1px, transparent 1.6px) 0 0/6px 6px; background-blend-mode: normal; box-shadow: inset 0 0 0 9px #4a3523, inset 0 0 0 10px #2c1e12, inset 0 3px 22px 10px rgba(30,18,6,.45), 0 18px 40px rgba(0,0,0,.6); transform: none; }
+.tb-h { margin: 6px 8px 14px; padding: 12px 14px 11px; background: #ede7d6 var(--sheetpaper); background-size: 384px; background-blend-mode: multiply; box-shadow: 0 3px 6px rgba(0,0,0,.4); transform: rotate(-.6deg); }
+.modal.k-bord:not(.k-talk) #modalCard .tb-h h1 { margin: 0 0 4px; } .modal.k-bord:not(.k-talk) #modalCard .tb-h p { margin: 0; font-size: 14px; line-height: 1.4; }
+.tb { position: relative; padding: 4px 6px 10px; } .tb-s { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; z-index: 0; } .tb-s path { fill: none; stroke: #b3281d; stroke-width: 2; filter: drop-shadow(0 2px 1px rgba(0,0,0,.45)); }
+.tb-g { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; align-items: start; }
+.tb-n { position: relative; z-index: 1; padding: 15px 9px 9px; background: #f3ecd9; box-shadow: 0 3px 6px rgba(0,0,0,.42); transform: rotate(var(--r)); min-width: 0; } .tb-n.no { background: #ddd3bb; }
+.tb .pin { position: absolute; left: 50%; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8d7c, #b3281d 55%, #6d120b); box-shadow: 0 4px 4px rgba(0,0,0,.45); }
+.tb-n small { float: right; font: 400 12px/1.4 var(--typed); color: #5f5a48; } .tb-n b { display: block; font: 700 13.5px/1.25 var(--typed); color: #23211a; margin: 0 0 6px; }
+.modal.k-bord:not(.k-talk) #modalCard .tb-n p { margin: 0 0 5px; font: 400 12.8px/1.36 var(--typed); color: #2b2920; } .tb-n p.blk s { display: block; height: 12px; margin: 5px 0; background: #1c1a16; opacity: .9; text-decoration: none; border-radius: 1px; }
+.tb-l { margin: 24px 0 14px; font: 700 26px/1 var(--head); color: rgba(44,28,12,.72); text-align: center; }
+.tb-c { margin-top: 24px; display: grid; gap: 16px; } .tb-y { position: relative; z-index: 1; margin: 0 8px; padding: 15px 14px 12px; background: #f1e3a4; font: 400 17px/1.42 var(--hand); color: var(--ink-blue); box-shadow: 0 3px 6px rgba(0,0,0,.42); transform: rotate(var(--r)); } .tb-y.all { background: #f7f2e4; transform: rotate(-.8deg); }
+.modal.k-bord:not(.k-talk) #modalCard .tb-w { margin: 0; text-align: center; font: 400 16px/1.4 var(--hand); color: #2c1e12; }
+.modal.open.k-bord:not(.k-talk) #modalCard .next { background: #ede7d6; -webkit-mask: none; mask: none; }
+.slotb { margin: 18px 0 20px; border: 1.5px solid #39362b; } .slotb-h { padding: 10px 11px 9px; border-bottom: 1.5px solid #39362b; } .slotb-h small, .slotb-g small { display: block; font: 400 12.5px/1.4 var(--typed); color: #48432f; } .slotb-h b { display: block; font: 700 19px/1.25 var(--typed); color: #23211a; margin: 3px 0; }
+.modal:not(.k-talk) #modalCard .slotb .lvq small { font: 400 12.5px/1.4 var(--typed); letter-spacing: 0; text-transform: none; color: #48432f; } .modal:not(.k-talk) #modalCard .slotb .lvq p { font: 400 14.8px/1.42 var(--typed); }
+.slotb-g { padding: 11px; border-top: 1.5px solid #39362b; } .slotb-g span { float: right; font: 400 12.5px/1.4 var(--typed); color: #48432f; } .slotb-g b { display: inline-block; font: 700 19px/1.15 var(--head); color: var(--red-ink); border: 2.5px solid var(--red-ink); border-radius: 3px; padding: 5px 9px; transform: rotate(-1.6deg); margin-bottom: 5px; }
+.modal:not(.k-talk) #modalCard .slotb-s { margin: 0; padding: 0 11px 10px; font-size: 13px; color: #48432f; }
+.newtb { margin: 0 0 18px; padding: 11px 13px 8px; background: #f1e3a4; box-shadow: 0 2px 5px rgba(0,0,0,.3); transform: rotate(.5deg); } .modal:not(.k-talk) #modalCard .newtb p { margin: 5px 0; font: 400 16.5px/1.4 var(--hand); color: var(--ink-blue); }
+.hunch { margin-top: 20px; } #sheet#sheet .hunch .ownpin p:first-child { font: 400 17.5px/1.4 var(--hand); color: var(--ink-blue); } #sheet#sheet .hunch .ownpin.out p:first-child { text-decoration: line-through; text-decoration-color: var(--red-ink); }
+@media (min-width: 700px) { .tb-g { grid-template-columns: 1fr 1fr 1fr; gap: 22px 18px; } .modal.k-bord:not(.k-talk) #modalCard .tb-n p { font-size: 14px; } .tb-n b { font-size: 15px; } .tb-c { grid-template-columns: 1fr 1fr; } }

@@ -1,5 +1,6 @@
 // ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
 import { fxRow } from "./fuchs.js";
+import { hunchBind, hunchHTML } from "./hunch.js";   // L2
 import { engaged } from "./scene.js";
 import { streetRow } from "./streetlife.js";
 import { postRow } from "./opspost.js";
@@ -73,7 +74,7 @@ function ownFileHTML() {
       ${known.map(k => { const cs = own.clues.filter(c => c.who === k); return `<div class="ownpin"><b>${esc(KEEPERS[k])}</b>${cs.length ? cs.map(c => `<p>${esc(c.txt)}<small> · ${esc(TURNS[c.t].label)}</small></p>`).join("") : `<p class="muted">Nothing noted.</p>`}</div>`; }).join("")}
       <div class="kicker" style="margin-top:10px">${S.civ ? "Who wrote about you?" : "Who writes about you?"}</div>
       <div class="choices row">${known.map(k => `<button class="ch${own.guess === k ? " on" : ""}" data-g="${k}"><b>${esc(KEEPERS[k].split(" ").pop())}</b></button>`).join("")}</div>
-      <p class="muted small">${own.guess ? `Your guess: ${esc(KEEPERS[own.guess])}. ` : ""}Optional. ${S.civ ? "You can change your mind until you have read it yourself." : "You can change your mind until 1992."}</p>`;
+      <p class="muted small">${own.guess ? `Your guess: ${esc(KEEPERS[own.guess])}. ` : ""}Optional. ${S.civ ? "You can change your mind until you have read it yourself." : "You can change your mind until 1992."}</p>${hunchHTML()}`;
 }
 function subChips(list, cur, key) { return `<div class="dbsub">${list.map(([k, l, n]) => `<button data-${key}="${k}" class="${k === cur ? "on" : ""}">${l}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div>`; }
 // een blad omslaan bij een ander tabblad
@@ -130,7 +131,7 @@ function dienstbuch(el) {
     if (fileSub === "notes") body.innerHTML = notebookHTML();
     else if (fileSub === "targets") calendarView(body);
     else if (fileSub === "family") familyView(body);
-    else { body.innerHTML = ownFileHTML(); body.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); }); }
+    else { body.innerHTML = ownFileHTML(); body.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.own.guess = b.dataset.g; save(); sfx.stamp(); rerender(); }); hunchBind(body); }
   }
 }
 

@@ -32,6 +32,7 @@ import { w4Lines } from "./posten.js";
 import { levenLines, logLife, pickSeed, startLife } from "./leven.js";
 import { FILMS, chapterFilm, filmsOn } from "./prolog.js";
 import { lvOf, settle, yearsConscience } from "./balance.js";
+import { hunchMonth } from "./hunch.js";   // L2
 
 // ===================== SPELVERLOOP =====================
 // Plan: met manpower per dag vraagt Kessler de helft meer resultaten (1 → 2, 2 → 3, 3 → 5, 4 → 6)
@@ -167,7 +168,7 @@ function startTurn() {
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); badgeCheck(); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); denMonth(); if (!S.free) fxMonth();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); badgeCheck(); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); hunchMonth(); denMonth(); if (!S.free) fxMonth();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }

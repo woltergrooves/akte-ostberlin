@@ -3,6 +3,7 @@ import { levenEnd } from "./leven.js";
 import { REAL_MOLE, mole, revealLine } from "./mole.js";
 import { ARCHIVE } from "./meta.js";
 import { record, tally } from "./archive.js";
+import { addCareer, careerHTML } from "./loopbaan.js";   // L2
 import { SKILLS } from "./rpg.js";
 import { KEEPERS, akte3Lines } from "./quest.js";
 import { fillW } from "./rules.js";
@@ -137,19 +138,21 @@ function finish(cause) {
     const txt = { gevangen: `Was held in Hohenschönhausen, then in Bautzen. Rehabilitated in 1990. File: ${p.pages} pages.`, zersetzt: `Lost friends, work and self-confidence without knowing why. Only understood in 1992, on page ${Math.max(3, p.pages - 10)} of ${p.pages}.`, im: `Was IM „${p.code}“. Exposed after 1992 by neighbours reading their own files.`, gevlucht: "Fled via Hungary in 1989 and only came back in 1991 to clear the flat.", uitgereisd: "Was allowed to leave. Only came back to visit after 1990.", vrij: `In 1992 read a file of ${p.pages} pages about themselves.` }[p.status] || "";
     lines.push([p.name, txt]);
   });
-  record(S);   // Q4b: eindes en waarheden in het archief
+  const fresh = record(S); addCareer(S, id);   // Q4b/L2: eindes en waarheden op het bord, de loopbaan in het lijstje
   const found = endings(), ar = tally();
   const st = S.stats;
   modal(`<div class="stamp">${id === "gearresteerd" ? "VERHAFTET" : "AKTE GEÖFFNET"}</div>
     <div class="kicker">${cause === "gearresteerd" || cause === "overgeplaatst" ? esc(turn().label) : "Epilogue · Stasi Records Act, 1992"}</div>
     <h1>${esc(T[0])}</h1>
     <div class="result">${esc(T[1])}${files ? "\n\n" + esc(files) : ""}\n\n${esc(own)}${yrs ? "\n\n" + esc(yrs) : ""}${fam && !flee ? "\n\n" + esc(fam) : ""}${repTxt && !flee ? "\n\n" + esc(repTxt) : ""}${real && !flee ? "\n\n" + esc(real) : ""}${real && !flee && mole(S) ? "\n\n" + esc(REAL_MOLE) : ""}</div>
+    ${careerHTML(S, id)}
+    ${fresh.length ? `<div class="newtb"><div class="kicker">New on the board</div>${fresh.map(([a, b]) => `<p>${a ? `<b>${esc(a)}.</b> ` : ""}${esc(b)}</p>`).join("")}</div>` : ""}
     <div class="kicker" style="margin-top:8px">What became of them</div>
     ${lines.map(([n, t]) => `<div class="ep-item"><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join("")}
     ${b26HTML(S, T[0])}
     <div class="ep-item"><b>Your service record</b><p>Rank ${esc(rank().id)} · ${S.xp} XP · ${Object.keys(SKILLS).map(k => `${SKILLS[k].short} ${sk(k)}`).join(" ")} · conscience ${S.geweten} · ${S.stats.errands || 0} favours done · ${st.recruits} IMs recruited · ${st.arrests} arrests · ${st.zersetzung}× Zersetzung · ${st.solved + st.wrong} cases ‘solved’, ${st.wrong} of them with the wrong culprit</p></div>
     <div class="ep-item"><b>Pinboard</b><p>${S.links.filter(l => l.found).length} of ${S.links.length} connections found · ${S.stats.complete || 0} files complete</p></div>
-    ${epi ? `<div class="ep-item arch"><b>The archive</b><p>Endings ${ar.ends} of ${ar.endsN} · Truths found ${ar.truths} of ${ar.truthsN}. On the title screen, under Archive.</p></div>` : `<div class="ep-item"><b>Endings found: ${found.length} of ${Object.keys(ENDINGS).length}</b><p>${Object.entries(ENDINGS).map(([k, v]) => found.includes(k) ? `✓ ${esc(v)}` : "? ???").join(" · ")}</p></div>`}
+    ${epi ? `<div class="ep-item arch"><b>The archive</b><p>Endings ${ar.ends} of ${ar.endsN} · Truths found ${ar.truths} of ${ar.truthsN}. They hang on the board, on the title screen.</p></div>` : `<div class="ep-item"><b>Endings found: ${found.length} of ${Object.keys(ENDINGS).length}</b><p>${Object.entries(ENDINGS).map(([k, v]) => found.includes(k) ? `✓ ${esc(v)}` : "? ???").join(" · ")}</p></div>`}
     ${ARCHIVE[found.length - 1] ? `<div class="ep-item arch"><b>New in the archive: ${esc(ARCHIVE[found.length - 1][0])}</b><p>${esc(ARCHIVE[found.length - 1][1])}</p></div>` : ""}
     <p class="note"><i>In 1989 the Stasi had some 91,000 full-time staff and almost 190,000 informers. Since 1992 more than three million people have asked to see their files.</i></p>
     <button class="next" id="nx">Play again</button>`,

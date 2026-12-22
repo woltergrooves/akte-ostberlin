@@ -60,6 +60,12 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Buiten blijft het stil: alleen stappen, regen als het regent, en de tram als hij vlak langs je rijdt. De telefoon rinkelt één seconde per vier seconden.
 - Nalopen: `node tools/bot/v5.mjs`.
 
+## L2: regels (het archief als meta-spel, 22 dec)
+- **Het bord** (`archive.js`, titelscherm › *The board*): `TRUTHS` + `END92` = briefjes, gevonden regels getikt, de rest zwartgelakt. `SUMS` = zeven draden die pas verschijnen als waarheden uit meer levens samenkomen; alle zeven = het slotbriefje. Nieuwe waarheid = blok in `TRUTHS` met `get(S)` (sleutel of lijst). Opslag `akte-truths-v1`, los van de save.
+- **Vermoedens** (`hunch.js`): `startHunch()` zet bij een nieuw spel gevonden waarheden om in vermoedens (`S.hunch`). Dienstbuch › *Your file* › *Who writes* › *A feeling*: één proef per Akte, half dagdeel, antwoord de maand erna in de post (laatste maand: meteen). Geeft alleen kennis over dit leven. Akte I vanaf 7 september.
+- **Slotbeoordeling** (`loopbaan.js`): `careerHTML()` bovenaan het eindscherm; `careers()` = lijst van alle loopbanen (`akte-career-v1`, hoogstens 60) met rang, Akte en einde. `bestRank()` en `bestCh()` lezen daaruit.
+- Nalopen: `node tools/bot/l2.mjs` (beelden in `/tmp/l2`).
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).
@@ -129,11 +135,8 @@ Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`
 **V2–V5 (22 dec)**: `v2`, `v3`, `v4` en `v5` ok. Niet gedaan: de grote oude testronde, balans van de kortere Akte III, de nieuwe formulierstappen één voor één, en luisteren op een echt toestel (volumes zijn op cijfers en beeld gekozen, niet op het oor).
 
 ## Volgende fase
-**L2 · Het archief als meta-spel** (`ROADMAP.md`, fase L). Alle V-fases zijn klaar, dus de rem op L2–L6 is eraf.
-1. Na elke run gaat wat je in de leeszaal (1992) ontdekt naar een bord met waarheden over alle runs heen.
-2. Een ontdekte waarheid gaat mee als vermoeden dat je in de volgende run kunt testen.
-3. Het eindscherm vat je loopbaan samen in DDR-ambtenarentaal (Brits Engels met Duitse periodetermen).
-Begin met lezen: `L1-OPZET.md`, `ending.js`, `apparat.js` en de regels van V3 (wat er in 1992 terugkomt). Interface = een voorwerp (*UI: regels*). Nieuwe Vorgänge en gesprekken blijven stilstaan tot Sam ze vrijgeeft.
+**Fase L wordt in één keer gebouwd, in deze volgorde: L2 (klaar), L5, L3, L4, L6** (besluit Sam, 22 dec). Ga verder met de eerste die in `ROADMAP.md` nog niet LIVE is.
+Regels: nieuwe regels in bestaande gesprekken mogen, geen nieuwe gesprekken, Vorgänge of plekken. Beloningen geven andere mogelijkheden, geen extra kracht. Wat over runs heen geldt, staat apart van de save. Eén korte test per fase.
 **E6 (speeltest) vervalt**: Sam test zelf al doorlopend op zijn iPhone en iPad; niet als fase voorstellen. Wat hij van zijn toestel meldt, gaat voor.
 **Namen (wens Sam, 22 dec)**: in het spel heten de tabbladen *Orders* en *Side jobs*, niet Auftrag en Neben. De sleutels in de code (`auftrag`, `neben`) zijn gebleven.
 Openstaand: `cast.mjs` liep vast op een time-out; vermoedelijk verwacht die test het eerste IM nog op dag één (nu 21 augustus 1961), niet uitgezocht.
