@@ -30,7 +30,7 @@ export function film(shots, done) {
   const pt = el.querySelector(".pt"), pc = el.querySelector(".pc"); let i = -1, cur = null, sh = null, t0 = 0, T = 0, busy = false, tm = null; const stop = rumble(0.5);
   world.setMode("district", true); world.setWalking(true);
   const kc = world.regieCtx(), KL = kc && kc.light, klI = KL ? KL.intensity : 0, klC = KL ? KL.color.getHex() : 0;
-  const cam = new THREE.PerspectiveCamera(40, 1, 0.05, 420), mk = (list) => (id, c, x, z, ry, y = 0) => { const A = actor(X0.M, id, { ...c, face: c.id ? faceFor(c.id, S.ch) : null }, 0.78, S.ch); if (!A) return null; world._scenes().D.add(A.g); A.place(x, z, ry, y); list.push(A); return A; };
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.05, 420), mk = (list) => (id, c, x, z, ry, y = 0) => { const A = actor(X0.M, id, { ...c, face: c.id ? faceFor(c.id, S.ch) : c.face || null }, 0.78, S.ch); if (!A) return null; world._scenes().D.add(A.g); A.place(x, z, ry, y); list.push(A); return A; };
   const R = { frame(dt, t, W, H) {
     if (cur) { T += dt; const k = Math.min(1, T / sh.dur); cur.acts.forEach(a => a.g.visible && a.update(dt, t)); if (cur.tick) cur.tick(dt, t, k); const c = cur.cam(ease(k) * 0.35 + k * 0.65, t), asp = W / H; cam.position.copy(c.p); cam.position.x += Math.sin(t * 0.8) * 0.004; cam.position.y += Math.sin(t * 1.1) * 0.003; cam.lookAt(c.l); cam.fov = asp < 0.8 ? Math.min(74, c.fov * 1.28) : c.fov; cam.aspect = asp; cam.setViewOffset(W, H, 0, H * 0.03, W, H); cam.updateProjectionMatrix(); if (KL) { const q = c.key || cur.key; KL.intensity = q ? q[3] : 0; if (q) { KL.position.set(q[0], q[1], q[2]); KL.color.setHex(q[4] || 0xffe2b8); KL.distance = 5; } } }
     return cam; }, state: () => ({ film: i }), end() { } };
@@ -40,7 +40,7 @@ export function film(shots, done) {
     if (busy || !on) return; busy = true; clearTimeout(tm); pt.classList.remove("on"); pc.classList.add("on"); if (sh && sh.title) pc.style.transition = "none";
     setTimeout(() => { if (!on) return; pc.style.transition = ""; clean(); i++; sh = shots[i]; if (!sh) return finish(); T = 0;
       if (sh.title) { pc.innerHTML = `<h1>${esc(sh.title[0])}</h1><p>${esc(sh.title[1])}</p>`; pc.classList.add("on"); sfx.stamp(); busy = false; tm = setTimeout(next, sh.dur * 1000); return; }
-      pc.innerHTML = ""; world.setSky({ tod: sh.tod || "night", weather: sh.wx || "clear" });
+      pc.innerHTML = ""; const now = sh, sky = () => { if (on && sh === now) world.setSky({ tod: now.tod || "night", weather: now.wx || "clear" }); }; sky(); setTimeout(sky, 250); setTimeout(sky, 1300);   // een refresh() van het spel zette soms het daglicht van die dag terug
       const acts = [], objs = [], D = world._scenes().D; const K = { D, ctx: X0, who: mk(acts), add: o => { D.add(o); objs.push(o); return o; }, model: n => instance(X0.M, n) };
       let b = null; try { b = sh.build(K); } catch (e) { console.warn("film", e && e.message); } if (!b) { busy = false; return next(); }
       cur = { ...b, acts, objs }; pt.innerHTML = `${sh.cap[0] ? `<small>${esc(sh.cap[0])}</small>` : ""}${esc(sh.cap[1])}`;
@@ -52,7 +52,7 @@ export function film(shots, done) {
 }
 
 // ---------- decor dat meer films gebruiken ----------
-const wire = (K, x0, x1, z, prog) => { const m = new THREE.MeshLambertMaterial({ color: 0xb4b2aa }), g = new THREE.Group(); [0.35, 0.62, 0.9].forEach(y => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1, 4), m); w.rotation.z = Math.PI / 2; w.position.y = y; g.add(w); }); const barbs = []; for (let i = 0; i < 26; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.006), m); b.rotation.z = i; b.position.set(lerp(x0, x1, (i % 9 + 0.5) / 9), [0.35, 0.62, 0.9][i % 3], 0); g.add(b); barbs.push(b); }
+export const wire = (K, x0, x1, z, prog) => { const m = new THREE.MeshLambertMaterial({ color: 0xb4b2aa }), g = new THREE.Group(); [0.35, 0.62, 0.9].forEach(y => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1, 4), m); w.rotation.z = Math.PI / 2; w.position.y = y; g.add(w); }); const barbs = []; for (let i = 0; i < 26; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.006), m); b.rotation.z = i; b.position.set(lerp(x0, x1, (i % 9 + 0.5) / 9), [0.35, 0.62, 0.9][i % 3], 0); g.add(b); barbs.push(b); }
   for (let i = 0; i <= 4; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.05, 0.07), new THREE.MeshLambertMaterial({ color: 0x6b6458 })); p.position.set(lerp(x0, x1, i / 4), 0.52, 0); p.castShadow = true; g.add(p); }
   g.position.z = z; K.add(g); return k => { const x = lerp(x0, x1, k); g.children.slice(0, 3).forEach(w => { w.scale.y = Math.max(0.01, x - x0); w.position.x = (x0 + x) / 2; }); barbs.forEach(b => b.visible = b.position.x < x); }; };
 const drive = (K, x, z0, z1, tarp, ry = 0) => { const L = lorry(tarp); L.scale.setScalar(0.6); L.rotation.y = ry; L.position.set(x, 0, z0); K.add(L); [-0.68, 0.68].forEach(q => { const b = beam(9, 1.6, 0xffe9b0, 0.2); b.rotation.y = Math.PI; b.position.set(q, 1.0, 3.0); b.rotation.x = 0.05; L.add(b); }); return k => { L.position.z = lerp(z0, z1, 1 - Math.pow(1 - Math.min(1, k * 1.5), 2)); }; };

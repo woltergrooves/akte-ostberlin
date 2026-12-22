@@ -57,7 +57,7 @@ export function buildBornholm(ctx, o) {
     { const p = new THREE.Group(); p.position.set(10.75, 0, -5.4); H.add(p); for (let i = 0; i <= 14; i++) p.add(box(0.05, 2.1, 0.05, staal, 0, 1.15, -i * 0.3)); [0.14, 1.1, 2.2].forEach(y => p.add(box(0.07, 0.09, 4.3, staal, 0, y, -2.1))); H.add(box(0.14, 0.03, 14, grijs, 10.75, 0.03, -3, false)); }
     // eerste slagboom (gaat af en toe open), stopstreep, bakens
     const boom = new THREE.Group(); boom.position.set(9.2, 0.98, -4.1); H.add(boom); { const b = G.balk(boom, 7.9, 0.15, 0.12, 0, 0, 3.75, Math.PI / 2); b.castShadow = true; for (let i = 1; i < 7; i++) boom.add(box(0.025, 0.5, 0.025, G.wit, 0, -0.3, i * 1.05)); boom.add(box(0.3, 0.36, 0.7, grijs, 0, 0, -0.55)); }
-    H.add(box(0.5, 1.15, 0.5, grijs, 9.2, 0.58, -4.35), box(0.24, 1.0, 0.24, grijs, 9.2, 0.5, 4.0)); { let k = 0, w = 6; K.ticks.push(dt => { w -= dt; if (w < 0) { k = k ? 0 : 1; w = k ? 5 : 14 + Math.random() * 12; } boom.rotation.x += ((k ? -1.25 : 0) - boom.rotation.x) * Math.min(1, dt * 1.6); }); }
+    H.add(box(0.5, 1.15, 0.5, grijs, 9.2, 0.58, -4.35), box(0.24, 1.0, 0.24, grijs, 9.2, 0.5, 4.0)); { let k = 0, w = 6; K.ticks.push(dt => { w -= dt; if (w < 0) { k = k ? 0 : 1; w = k ? 5 : 14 + Math.random() * 12; } boom.rotation.x += ((boom.userData.set ?? (k ? -1.25 : 0)) - boom.rotation.x) * Math.min(1, dt * 1.6); }); }
     flat(G.wit, 0.35, 7.6, 8.3, 0, 0.034); [[7.9, -4.7], [7.9, 4.7], [9.9, -4.6], [9.9, 4.6]].forEach(([x, z]) => G.paal(H, x, z, 1.05));
     // borden: grensgebied, stop, de naam van de overgang
     const gz = (x, z) => { const q = new THREE.Group(); q.position.set(x, 0, z); q.rotation.y = Math.PI / 2; H.add(q); G.bord(q, 0, 1.75, 0); }; gz(7.7, 6.3); gz(7.7, -6.3);
@@ -85,7 +85,7 @@ export function buildBornholm(ctx, o) {
       // Spaanse ruiters en een rol draad naast de slagboom
       for (let k = 0; k < 2; k++) { const r = new THREE.Group(); r.position.set(8.6, 0, k ? 7.8 : -7.8); r.add(box(0.1, 0.1, 3, h, 0, 0.75, 0)); [-1.2, 0, 1.2].forEach(q => [0.75, -0.75].forEach(a => { const s = box(0.09, 1.7, 0.09, h, 0, 0.75, q); s.rotation.z = a; r.add(s); })); H.add(r); } }
     K.fig(2, 11.6, 2.6, -Math.PI / 2, ["fig_vopo"]); K.fig(5, 11.9, -2.9, -Math.PI / 2 + 0.3, ["fig_vopo"]); K.fig(7, 13.1, -0.2, -Math.PI / 2, ["fig_vopo"]);
-    spot.gate = [6.2, 0]; spot.tower = [4, 3.6];
+    K.boom = boom; spot.gate = [6.2, 0]; spot.tower = [4, 3.6];
   } else {
     // 1992: de strook is leeg: zand, onkruid, gaten waar de masten stonden
     flat(mat(0x9a9076), 20, 30, 16, 0, 0.025); for (let i = 0; i < 4; i++) flat(mat(0x3a3a34), 0.6, 0.6, 10 + (i % 2) * 14, i < 2 ? 6 : -6, 0.03);
@@ -95,7 +95,7 @@ export function buildBornholm(ctx, o) {
   spot.corner = [-30, -3.2];
 
   K.walkers(open ? [[-60, 3], [-30, 3.2], [0, 2.8], [30, 2.6], [46, -2.6], [10, -3]] : [[-66, 3.2], [-44, 3], [-24, 3.4], [-36, -3.2], [-58, -3]], open ? 10 : 5);
-  return K.done({ v, key: JSON.stringify(o),
+  return K.done({ v, key: JSON.stringify(o), boom: K.boom,
     stand(i, figName) { const L = [[-40, 3.4], [-28, -3.4], [-54, -3.4]]; const [x, z] = L[i % L.length], p = K.fig(i, x, z, Math.atan2(-x, -z), [figName]); p.traverse(m => { m.userData.noCol = true; }); return { p, x, z }; },
     unstand(L) { L.forEach(s => { g.remove(s.p); const i = K.figs.indexOf(s.p); if (i >= 0) K.figs.splice(i, 1); }); } });
 }

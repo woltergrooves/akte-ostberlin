@@ -6,8 +6,9 @@ import { clashLate } from "./clash.js";
 import { TURNS, nextT, monthOf, makeRng } from "./data.js";
 import { QUESTS } from "./quest.js";
 import { S, esc, mkRefill, save, turn } from "./state.js";
-import { weekTurn } from "./weekrep.js";
-import { applyE, openEvent } from "./rules.js";
+import { weekReport, weekTurn } from "./weekrep.js";
+import { applyE, ev, openEvent } from "./rules.js";
+import { STORY_ON } from "./dagen.js";
 import { closeModal, closeSheet, confirmEnd, flash, modal, refresh, toast } from "./ui.js";
 import { sfx } from "./audio.js";
 import { dayCard } from "./daycard.js";
@@ -83,6 +84,7 @@ function monthDays(s, holT) {
   const n = new Date(y, m, 0).getDate(), r = makeRng(1 + s.t * 131 + 7) /* zelfde kalender in elk spel (wens Sam 18 dec) */, ym = iso(y, m, 1).slice(0, 8);
   const fixed = new Map(), add = (d, why, q) => { const f = fixed.get(d) || { why: [], q: [] }; if (why && !f.why.includes(why)) f.why.push(why); if (q) f.q.push(q); fixed.set(d, f); };
   QUESTS.filter(q => q.on && q.on.startsWith(ym) && s.quests && s.quests[q.id] && !s.quests[q.id].done).forEach(q => add(+q.on.slice(8), q.title, q.id));
+  (s.queue || []).forEach(q => { if (q.on && q.on.startsWith(ym)) add(+q.on.slice(8)); });   // verhaalkaartjes op hun eigen dag (dagen.js); geen aankondiging
   for (let d = 1; d <= n; d++) { const h = holiday(new Date(y, m - 1, d, 12)); if (h) add(d, h); }
   { const sd = subbotDay(s.t); if (sd) add(+sd.slice(8), y < 1970 ? "Reconstruction Sunday" : "Subbotnik"); }   // W1b
   const ht = holT && holT[T.key]; if (ht && /^\d+ /.test(ht)) add(parseInt(ht, 10), ht.replace(/^[^:]*:\s*/, "").replace(/^./, c => c.toUpperCase()));
@@ -112,7 +114,24 @@ function whyOf(dy, gone) {
   return known[0] || pub[0] || "";   // 22 dec (wens Sam): nooit aankondigen dat er iets gaat gebeuren
 }
 // nieuwe maand: in startTurn() na questsStart()
-function clockStart(holT) { S.days = monthDays(S, holT); S.day = startDay(S); }
+function clockStart(holT) {
+  const T = turn(), late = T && T.late;
+  if (!late) (S.queue || []).forEach(q => { const on = q.src === "story" && STORY_ON[ev(q).id]; if (on && on.startsWith(`${T.y}-${String(monthOf(T)).padStart(2, "0")}-`)) q.on = on; });
+  S.days = monthDays(S, holT); S.day = startDay(S);
+}
+// na alles wat startTurn() klaarzet: wat geen eigen datum heeft, komt gespreid over de werkdagen binnen (niet alles op de eerste dag)
+function dateDesk() {
+  if (!clockOn() || S.days.length < 2) return;
+  const work = S.days.filter(d => !d.free), W = work.length ? work : S.days, r = makeRng((S.seed || 1) + S.t * 613), at = f => W[Math.min(W.length - 1, Math.max(0, Math.floor(f * W.length)))].d;
+  const loose = (S.queue || []).filter(q => !q.on && q.src !== "story" && q.src !== "quest"); loose.forEach((q, i) => { q.on = at((i + 0.25 + r() * 0.6) / (loose.length + 0.4)); });
+  // bijopdrachten zonder datum: nooit twee op dezelfde dag als het kan; hoort er een verhaalkaartje bij, dan diens dag
+  S.sideD = {}; const side = QUESTS.filter(d => { const s = S.quests && S.quests[d.id]; return s && !s.done && s.t === S.t && !s.s && d.kind === "side" && !d.on; });
+  side.forEach((d, i) => { const q = d.story && (S.queue || []).find(q => q.src === "story" && ev(q).id === d.story); S.sideD[d.id] = q && q.on || at((i + r() * 0.7) / Math.max(side.length, 1) * 0.75); });
+  // post: waarschuwingen en zaken liggen er de eerste dag, de rest druppelt binnen
+  const slow = (S.inbox || []).filter(i => i.t === S.t && !i.read); let k = 0; slow.forEach(i => { i.on = i.k === "warn" || i.k === "case" ? S.days[0].d : at((k++ + r() * 0.5) / Math.max(slow.length, 1) * 0.8); });
+}
+// is dit kaartje van een latere dag?
+const notDue = q => !!(q && q.on && clockOn() && !S.day.over && q.on > today().d);
 
 // --- lezen ---
 const clockOn = () => !!(S && !S.noClock && S.days && S.days.length && S.day);
@@ -167,7 +186,7 @@ const WDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "
 const leafOf = dy => { const dt = dateOf(dy.d); return { wd: WDL[dt.getDay()], n: dt.getDate(), mon: `${MONL[dt.getMonth()]} ${dt.getFullYear()}`, red: dt.getDay() === 0 }; };
 function showDay(from, to) {
   const gap = Math.round((dateOf(to.d) - dateOf(from.d)) / 864e5), w = whyOf(to);
-  dayCard(leafOf(from), leafOf(to), gap > 1 ? `${gap} days later` : "The next day", [w ? `${w}.` : to.free ? "A free day." : "A working day.", S.day.tired ? "You slept through the morning." : ""]);
+  dayCard(leafOf(from), leafOf(to), gap > 1 ? `${gap} days later` : "The next day", [w ? `${w}.` : to.free ? "A free day." : "A working day.", S.day.tired ? "You slept through the morning." : "", (n => n ? n === 1 ? "There is something in the post." : `There are ${n} things in the post.` : "")((S.inbox || []).filter(i => i.on === to.d && !i.read).length)]);
 }
 // 22 dec: wat later vandaag nog gebeurt (de speler weet het niet) en het eerste vaste moment dat nog komt
 const datedOpen = () => clockOn() && !S.day.over ? QUESTS.filter(q => { const s = q.on && S.quests && S.quests[q.id]; return s && !s.done && S.days.some(d => d.d === q.on) && (q.on > today().d || q.on === today().d && PARTS.indexOf(q.part || "morning") > PARTS.indexOf(S.day.part)); }).sort((a, b) => a.on.localeCompare(b.on) || PARTS.indexOf(a.part || "morning") - PARTS.indexOf(b.part || "morning")) : [];
@@ -211,7 +230,9 @@ function endDay() {
   { const w = deskItems(); if (w.length) { toast("Deal with the waiting matters first."); return openEvent(w[0]); } }
   { const l = laterToday(); if (l && l.part !== "night") { closeSheet(); questJump(l); save(); return refresh(); } }   // de dag loopt door tot het moment zelf; vanavond kan nog, dus geen keuze voor de avond
   const fam = famL(), civ = !!S.civ;
-  const go = e => { closeModal(); closeSheet(); if (e) applyE(e); nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); };
+  const go = e => { closeModal(); closeSheet(); if (e) applyE(e); const on = () => { nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); };
+    const l = laterToday(); if (!l && S.days[S.day.i + 1]) weekTurn(today(), S.days[S.day.i + 1]);   // de week is om: eerst de opgave, dan pas het nieuwe blad
+    return S.weekDue && !l ? weekReport(on) : on(); };
   if (S.day.part === "night") return go(null);
   const ev = S.day.part === "evening";
   modal(`<div class="kicker">${esc(clockLabel())}</div><h1>End the day</h1><div class="result">${!civ && S.mk && isOpen("mp") ? `<b>${S.mk} manpower</b> unused today. It does not carry over.\n\n` : ""}${ev ? "The evening is still yours." : civ ? "The rest of the day is yours. They all are, now." : "The rest of the day is still yours. Kessler leaves at six; nobody counts after that."}\n\nNext: <b>${esc(dayLabel(S.days[S.day.i + 1]))}</b>${whyOf(S.days[S.day.i + 1]) ? ` · ${esc(whyOf(S.days[S.day.i + 1]))}` : ""}.</div>
@@ -232,4 +253,4 @@ function agendaHTML() {
 // maandrapport: dagen die je niet gebruikte
 function unusedDays() { if (!clockOn()) return 0; return S.day.over ? 0 : S.days.length - 1 - S.day.i; }
 
-export { subbotDay, PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendHalf, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, laterToday, nextDated, onLabel, endDay, navEndHTML, famL, whyOf, agendaHTML, unusedDays };
+export { dateDesk, notDue, subbotDay, PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendHalf, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, laterToday, nextDated, onLabel, endDay, navEndHTML, famL, whyOf, agendaHTML, unusedDays };

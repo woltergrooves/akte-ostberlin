@@ -30,13 +30,14 @@ import { dueQueue, mainPending, notYet, questMarks } from "./qengine.js";
 import { residentFace, pioneer } from "./figs.js";   // G4
 import { faceId, FACES } from "./faces.js";
 import { ACT, EV_NEED, SEV_TAG, accuse, bestLever, chips, clueText, endTurn, ev, evScore, evidence, openEvent, recruitChance } from "./rules.js";
-import { $, Bd, dayMk, imCap, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
+import { mail, $, Bd, dayMk, imCap, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
 import { TOD_L, envFor, newGame, resumeTurn } from "./turn.js";
 import { clockLabel, clockOn, daysLeft, lastDay, navEndHTML, nextDated, questJump } from "./clock.js";
 import { doErrand, interrogate } from "./wijk.js";
 import { engaged } from "./scene.js";
 import { dayCardBusy } from "./daycard.js";
 import { weekReport } from "./weekrep.js";
+import { raidDue, raidMorning } from "./raid.js";
 import { diszCard, diszDue } from "./posten.js";
 import { chapterFilm, filmBusy } from "./prolog.js";   // R1
 import { soften } from "./woorden.js";   // V1: keuzes in woorden, het getal pas erna
@@ -86,14 +87,14 @@ function bell() {
   const p = S && !S.over && world && dueQueue().some(q => ev(q).via === "telefoon");
   if (p && world.getMode() === "office" && !filmBusy() && !world.holding() && !engaged() && !$("#modal").classList.contains("open") && !$("#title").classList.contains("open")) startRing(); else stopRing();
 }
-const stateSig = () => S && turn() ? [S.seed, S.t, S.day && S.day.i, S.day && S.day.part, S.gunst, S.geweten, S.dossier, S.gezin, S.mk, S.res, S.quota && S.quota.res, S.quota && S.quota.ims, imCount(), S.rank, points(), S.queue.length, S.inbox.filter(i => !i.read).length, S.track, world && world.getMode(), Object.entries(S.quests || {}).map(([k, v]) => k + v.s + (v.done ? "x" : "")).join()].join("|") : "";
+const stateSig = () => S && turn() ? [S.seed, S.t, S.day && S.day.i, S.day && S.day.part, S.gunst, S.geweten, S.dossier, S.gezin, S.mk, S.res, S.quota && S.quota.res, S.quota && S.quota.ims, imCount(), S.rank, points(), S.queue.length, mail().filter(i => !i.read).length, S.track, world && world.getMode(), Object.entries(S.quests || {}).map(([k, v]) => k + v.s + (v.done ? "x" : "")).join()].join("|") : "";
 setInterval(() => {
   bell(); if (!S || S.over || !world || document.hidden) return;
   const n = stateSig(); if (n === sig) return; sig = n;
   renderHud(); updateCoach(); setNavEnd(); if (world.setMarks) world.setMarks(questMarks());
 }, 500);
 // de weekmelding wacht tot het scherm vrij is (geen gesprek, kaartje, Dienstbuch, dagovergang)
-setInterval(() => { if (!S || S.over || !(S.weekDue || S.freiDue || habitDue() || diszDue()) || !world || document.hidden || engaged() || dayCardBusy() || $("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || $("#title").classList.contains("open") || $("#kader").classList.contains("open")) return; if (diszDue()) return diszCard(); if (S.freiDue) return freiCard(); if (habitDue()) return habitCard(); weekReport(); }, 700);
+setInterval(() => { if (!S || S.over || !(raidDue() || S.weekDue || S.freiDue || habitDue() || diszDue()) || !world || document.hidden || engaged() || dayCardBusy() || $("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || $("#title").classList.contains("open") || $("#kader").classList.contains("open")) return; if (raidDue()) return raidMorning(); if (diszDue()) return diszCard(); if (S.freiDue) return freiCard(); if (habitDue()) return habitCard(); weekReport(); }, 700);
 addEventListener("resize", () => { const h = $("#hud") && $("#hud").getBoundingClientRect().height; if (h) document.documentElement.style.setProperty("--hudH", Math.round(h) + "px"); });
 
 function refresh() {
@@ -102,7 +103,7 @@ function refresh() {
   if (!S) return;
   const T = turn();
   renderHud();
-  const unread = S.inbox.filter(i => !i.read).length;
+  const unread = mail().filter(i => !i.read).length;
   const pend = via => dueQueue().filter(q => ev(q).via === via).length;
   const phone = pend("telefoon");
   world.setRinging(phone > 0);
@@ -115,7 +116,7 @@ function refresh() {
   SPOTS.forEach(sp => { const k = "s:" + sp.id; if (!spotOpen(sp, S, T) || (f && f !== "fun" && f !== "now")) spD[k] = 1; if (f === "now") { const n = S.people.filter(p => (free(p) || p.status === "im") && !p.family && !p.secretIM && whereNow(p, tod0) === sp.id).length; if (n) spI[k] = ` <b>${n}</b>`; } });
   mapBar();
   const mo = monthOf(T); const env = envFor(); world.setSky(env);
-  const gone = {}; S.people.forEach(p => { if (GONE.includes(p.status) && !(S.life && S.life.taken[p.id])) gone[p.home] = (gone[p.home] || 0) + 1; });
+  const gone = {}; S.people.forEach(p => { if (GONE.includes(p.status) && !(S.raids || []).some(r => r.pid === p.id) && !(S.life && S.life.taken[p.id])) gone[p.home] = (gone[p.home] || 0) + 1; });
   world.setDistrict({ era: T.ch, key: T.key, spots: spI, spotsDim: spD, gone, planet: S.t >= turnIndex("1987-okt"), info, bugs: S.bugs, ims, winter: !!T.winter, finale: T.key === "1989-nov", year: T.y, festive: !S.civ && (mo === 5 || T.key === "1987-okt" || T.key === "1989-okt"), subbotnik: !S.civ && streetIs("subbotnik"), fdj: !S.civ && (mo === 5 || T.key === "1989-okt" || T.key === "1987-okt"), pioneers: !S.civ && mo === 6, queue: (S.buck || streetIs("delivery") ? 12 : 4) >> (env.weather === "rain" || env.tod === "night" ? 1 : 0), intershop: T.y >= 1984 && T.y < 1990 });
   world.setClip(S.clips && S.clips[T.key] || null);
   world.setNews((T.news.find(n => n[0] === "ND" || n[0] === "AK") || ["", "Plan fulfilled: our factories report record figures."])[1]);
@@ -125,7 +126,7 @@ function refresh() {
   setNavEnd();
   if (world.setMarks) world.setMarks(questMarks().map(markFig));
   syncCast();
-  const nb = $("#navDb"); if (nb) { const n = deskItems().length + S.inbox.filter(i => !i.read).length, mp = mainPending(); nb.innerHTML = `<span class="tx">${S.civ ? "Notebook" : "Dienstbuch"}</span>${(mp && !notYet(mp)) || n ? `<b>${n || "!"}</b>` : ""}`; }
+  const nb = $("#navDb"); if (nb) { const n = deskItems().length + mail().filter(i => !i.read).length, mp = mainPending(); nb.innerHTML = `<span class="tx">${S.civ ? "Notebook" : "Dienstbuch"}</span>${(mp && !notYet(mp)) || n ? `<b>${n || "!"}</b>` : ""}`; }
   updateCoach();
 }
 

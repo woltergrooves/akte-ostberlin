@@ -17,10 +17,10 @@ import { restartLessons } from "./einweisung.js";
 import { handbook } from "./interior.js";
 import { bindShort, shortHTML } from "./short.js";
 import { ACT, accuse, clueText, ev, matchesShown, openEvent, sub } from "./rules.js";
-import { $, Bd, P, S, bugCap, completion, esc, free, imCount, obj, points, pool, rand, rank, repV, save, sk, turn, twOf, world } from "./state.js";
+import { mail, $, Bd, P, S, bugCap, completion, esc, free, imCount, obj, points, pool, rand, rank, repV, save, sk, turn, twOf, world } from "./state.js";
 import { bar, bar10, bindRows, closeModal, closeSheet, hostility, modal, personView, refresh, sheet, toast } from "./ui.js";
 import { appKaderHTML } from "./apparat.js";
-import { famL } from "./clock.js";
+import { dayLabel, famL } from "./clock.js";
 import { call26, can26 } from "./abt26.js";
 import { dueQueue } from "./qengine.js";
 import { repsKaderHTML } from "./geheugen.js";
@@ -88,13 +88,13 @@ function firstLine(t) {
 function msgHTML(i) {
   const f = firstLine(i.text), more = f !== String(i.text || "").trim();
   return `<div class="msg k-${i.k}${i.read ? "" : " unread"}${more ? " fold" : ""}" data-i="${i.id}">
-    <div class="mh"><span class="mlab">${KLAB[i.k] || "Info"}</span><b>${esc(i.title)}</b>${more ? `<span class="mx">+</span>` : ""}</div>
+    <div class="mh"><span class="mlab">${KLAB[i.k] || "Info"}${i.on && i.t === S.t ? ` · ${esc(dayLabel({ d: i.on }))}` : ""}</span><b>${esc(i.title)}</b>${more ? `<span class="mx">+</span>` : ""}</div>
     <div class="mt short">${esc(f)}</div>${more ? `<div class="mt full">${esc(i.text)}</div>` : ""}
     ${i.pid && P(i.pid) ? `<button class="lnk" data-pid="${i.pid}">Open file ${esc(P(i.pid).name)} →</button>` : ""}</div>`;
 }
 function inboxView(el) {
   const pend = dueQueue().filter(q => ev(q).via === "dossier");
-  const nw = S.inbox.filter(i => !i.read), old = S.inbox.filter(i => i.read);
+  const nw = mail().filter(i => !i.read), old = S.inbox.filter(i => i.read);
   const turnsOld = [...new Set(old.map(i => i.t))].sort((a, b) => b - a);
   const todo = pend.length + (S.case ? 1 : 0);
   el.innerHTML = `<div class="kicker">In-tray</div><h2>Post</h2>
@@ -106,8 +106,8 @@ function inboxView(el) {
    ${turnsOld.slice(0, 3).map(t => { const its = old.filter(i => i.t === t); const cur = t === S.t;
      return `<details class="ibt"${cur ? " open" : ""}><summary><span>${esc(TURNS[t].label)}</span><small>${its.length}</small></summary>${its.map(msgHTML).join("")}</details>`; }).join("")}
    ${turnsOld.length > 3 ? (() => { const its = old.filter(i => turnsOld.slice(3).includes(i.t)).slice(0, 30); return `<details class="ibt"><summary><span>Older</span><small>${its.length}</small></summary>${its.map(msgHTML).join("")}</details>`; })() : ""}
-   ${!S.inbox.length && !todo ? "<p class='muted'>Nothing new. IMs and bugs bring in files.</p>" : ""}`;
-  S.inbox.forEach(i => i.read = true);
+   ${!mail().length && !todo ? "<p class='muted'>Nothing new. IMs and bugs bring in files.</p>" : ""}`;
+  mail().forEach(i => i.read = true);
   el.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { b.disabled = true; openEvent(pend[+b.dataset.q]); });
   el.querySelectorAll(".msg.fold").forEach(m => m.onclick = e => { if (e.target.closest(".lnk")) return; m.classList.toggle("open"); });
   const cr = el.querySelector("#caseRow"); if (cr) cr.onclick = () => sheet(caseView);

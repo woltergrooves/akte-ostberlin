@@ -114,7 +114,7 @@ export const STORY = {
   "1976-apr": [{
     id: "intro2", more: S => S.flags.kesslerLetter ? "Kessler's sister still writes from Spandau. The letters arrive. He has never asked how." : S.flags.kesslerReported ? "Your 1962 report about his letter is somewhere in his drawer. He has been a Major for six years, and polite to you for fourteen." : S.flags.kesslerCold ? "‘Forget I asked,’ he said in 1962. He has asked you for nothing since." : "", via: "telefoon", title: "Fourteen years later", who: "Major Horst Kessler — your chief",
     short: "‘Oberleutnant. The Palast der Republik opens today; Prenzlauer Berg has painters in its back courtyards and the Helsinki Final Act in its pockets. You knew some of them as children.’",
-    text: "‘Oberleutnant. The Palast der Republik opens today: marble, a thousand lamps, a bowling alley. Very modern.\n\nPrenzlauer Berg is modern too, in its way. Painters in the back courtyards, poets in the cafés, and since Helsinki everybody has the Final Act in his pocket. You know the district. You knew some of them when they were children.’",
+    text: "‘Oberleutnant. The Palast der Republik has been open since Friday: marble, a thousand lamps, a bowling alley. Very modern.\n\nPrenzlauer Berg is modern too, in its way. Painters in the back courtyards, poets in the cafés, and since Helsinki everybody has the Final Act in his pocket. You know the district. You knew some of them when they were children.’",
     choices: [{ t: "‘Jawohl, Genosse Major.’", e: {}, rs: "The files from 1962 are still in your cupboard. Some of the names are older now. Some are gone." }]
   }],
   "1976-aprb": [{

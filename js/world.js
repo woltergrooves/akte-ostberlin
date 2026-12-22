@@ -2051,6 +2051,15 @@ export function createWorld(container, H, M = {}) {
       fp: () => FP,
       ground(cx, cy) { const r = renderer.domElement.getBoundingClientRect(); ptr.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, wCam); const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -1e-4) return null; const k = -o.y / d.y; return [o.x + d.x * k, o.z + d.z * k]; } }),
     resize,
+    // films (raid.js): voordeur aan de straat van een gebouw, met de ramen in die gevel (x, y, z, breedte, hoogte) en de rijbaan ervoor
+    // geparkeerde auto's uit beeld tijdens een film voor de deur
+    parked(on) { cars.forEach(c => { const u = c.userData; if (!on) { if (u.vis0 === undefined) u.vis0 = c.visible; c.visible = false; } else if (u.vis0 !== undefined) { c.visible = u.vis0; delete u.vis0; } }); [PARK.group, PARK.old.group].forEach((g, i) => { g.visible = on && (i ? curEra === 1 : curEra !== 1); }); },
+    front(bid) {
+      const g = bGroups[bid] || bGroups.kollwitz; if (!g) return null; g.updateMatrixWorld(true); const own = o => { while (o) { if (o === g) return true; o = o.parent; } return false; }, G = g.position;
+      const L = doors.filter(d => own(d.g)).map(d => { const v = d.g.localToWorld(new THREE.Vector3(d.lx, 0, d.lz)); return { x: v.x, z: v.z, d }; }).filter(q => q.z > G.z).sort((a, b) => Math.abs(a.x - G.x) - Math.abs(b.x - G.x))[0];
+      const wins = winSpots.filter(w => w.ry === 0 && own(w.g)).map(w => { const v = w.g.localToWorld(new THREE.Vector3(w.x, w.y, w.z)); return { x: v.x, y: v.y, z: v.z, w: w.w, h: w.h }; });
+      const z = L ? L.z : (wins.length ? Math.max(...wins.map(w => w.z)) + 0.3 : G.z + 2.5); return { x: L ? L.x : G.x, z, road: G.z + CELL / 2 - ROAD / 4, wins: wins.filter(w => Math.abs(w.z - z) < 1), open: s => { if (L) L.d.hold = s; } };
+    },
     // R1: regie van gesprekken. regieCtx = waar we zijn en wat er al staat; regie(R) = R.frame(dt, t, w, h) geeft voortaan de camera
     regieCtx() {
       if (film) return null; if (fly) { postMat.uniforms.fade.value = 0; dCam.zoom = fly.z0; dCam.updateProjectionMatrix(); labelsEl.style.opacity = ""; fly = null; }

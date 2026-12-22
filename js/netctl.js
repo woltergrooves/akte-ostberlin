@@ -4,6 +4,7 @@
 //   in de Treffberichten (rel = „reliable“, inflated = „make more of it“).
 // Afschakelen: met een Abschlussbericht, op de Treff of vanuit Network. Opbranden = echt verlies, met gevolgen in het huis.
 // Per IM: chk {res, t, by}, imEnd {t, k, d} (na afloop), dk (maand van de laatste waarschuwing), dkIgnored, turned, hostN.
+import { orderRaid } from "./raid.js";
 import { popup } from "./popup.js";
 import { TURNS, plusT } from "./data.js";
 import { LH, P, R, S, mpNote, deed, addLog, clamp, esc, free, inbox, pron, rand, save, svc, turn } from "./state.js";
@@ -150,7 +151,7 @@ function switchOffModal(im, after) {
 function handOver(im) {
   if (!im || im.status !== "im") return { e: {} };
   const code = im.code; endIM(im, "handed");
-  im.status = "gevangen"; S.stats.arrests = (S.stats.arrests || 0) + 1; im.pages += 20;
+  orderRaid(im, `Five in the morning. ${im.name} thought at first that it was about the next Treff.`); im.status = "gevangen"; S.stats.arrests = (S.stats.arrests || 0) + 1; im.pages += 20;
   S.people.filter(q => q !== im && free(q) && !q.family && q.home === im.home).forEach(q => { q.dis = Math.min(95, (q.dis || 0) + 6); q.fear = Math.min(100, (q.fear || 0) + 10); });
   addLog(im, `Handed over to Hauptabteilung II as ${kind()} „${code}“ with contacts to the other side`);
   svc("im", `${kind()} „${code}“ (${im.name}) handed over to Hauptabteilung II.`);

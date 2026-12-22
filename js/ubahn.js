@@ -191,6 +191,14 @@ function rideFar() {
   sfx.train(0.6, 4);
 }
 const rideKey = () => DEST === "mitte" ? (S.ch >= 4 ? "mitte92" : "mitte") : DEST === "bornholm" ? (S.ch >= 4 ? "bornholm92" : DEST) : DEST === "pankow" ? (VIA === "s" ? (S.ch >= 4 ? "pankow_s92" : "pankow_s") : "pankow_t") : DEST === "weissensee" ? "weissensee_t" : DEST;
+// een film op een verre plek (film89.js): de plek klaarzetten zonder rit, melding of tochtstaat
+export function filmPlace(dest) {
+  if (!U) build(); const F = FAR[dest], o = F.o(), key = JSON.stringify(o); let X = FARX[dest];
+  if (!X || X.key !== key) { if (X) X.dispose(); X = FARX[dest] = F.build({ ...U.ctx, car: n => { const c = instance(U.ctx.M, n); if (!c) return null; c.scale.setScalar(0.5); c.traverse(q => { q.userData.noCol = true; }); return c; } }, o); }
+  if (world.getMode() !== "district") setMode("district"); X.g.visible = true; const [a, b, c, d] = F.b(), [sx, sz, sr] = F.start;
+  world.setPlace({ id: "film", b: [F.ox + a, F.ox + b, c, d], boxes: X.boxes, at: [F.ox + sx, sz, sr], pitch: 0.1, pts: () => [], tick: X.tick, env: X.env, leave: () => { X.g.visible = false; } });
+  return X;
+}
 function arriveFar(dest) {
   if (!U) build(); U.hold = false; const F = FAR[dest], o = F.o(), key = JSON.stringify(o);
   let X = FARX[dest]; if (!X || X.key !== key) { if (X) X.dispose(); X = FARX[dest] = F.build({ ...U.ctx, car: n => { const c = instance(U.ctx.M, n); if (!c) return null; c.scale.setScalar(0.5); c.traverse(q => { q.userData.noCol = true; }); return c; } }, o); }

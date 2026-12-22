@@ -25,14 +25,14 @@ import { netBadge, netView, planItems, planRowTreff } from "./net.js";
 import { vlOf } from "./vorlauf.js";
 import { calendarView, cartotheek, caseView, familyView, inboxView, molView, openKader } from "./kartei.js";
 import { walkThere, wayP } from "./map.js";
-import { PARTS, PART_L, clockOn, dayLabel, endDay, famL, onLabel, spendTime, today } from "./clock.js";
+import { notDue, PARTS, PART_L, clockOn, dayLabel, endDay, famL, onLabel, spendTime, today } from "./clock.js";
 import { SPOTS, spotOpen } from "./spots.js";
 import { follow, mainPending, notYet, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
 import { NR9_P, nr9 } from "./talk.js";
 import { gated, isOpen, keyDay, keyRow } from "./opening.js";   // V1: sleuteldagen, en systemen één voor één
 import { inWords } from "./woorden.js";
-import { $, S, imCap, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
+import { mail, $, S, imCap, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
 import { closeModal, closeSheet, confirmEnd, modal, personView, refresh, rerender, setMode, sheet, sheetTop, toast } from "./ui.js";
 
 // X2a: tab Network zodra er een IM is (niet in 1992)
@@ -63,7 +63,7 @@ const dbBadges = () => {
     auftrag: act.filter(d => d.kind === "main" && !notYet(d)).length + deskItems().length,
     neben: act.filter(d => d.kind === "side" && !notYet(d)).length,
     akten: S.case ? 1 : 0,
-    post: S.inbox.filter(i => !i.read).length + S.queue.filter(q => ev(q).via === "dossier" && !questScene(q)).length,
+    post: mail().filter(i => !i.read).length + S.queue.filter(q => ev(q).via === "dossier" && !questScene(q) && !notDue(q)).length,
     akte: S.civ ? 0 : points(),
     net: netBadge(),
   };
@@ -198,12 +198,12 @@ function questScene(q) {
   const id = ev(q).id;
   return qActive().some(d => { const st = qStepOf(d.id); return st && st.k === "story" && st.ev === id; });
 }
-const deskItems = () => S && S.queue ? S.queue.filter(q => !questScene(q)) : [];
+const deskItems = () => S && S.queue ? S.queue.filter(q => !questScene(q) && !notDue(q)) : [];
 // vrije tijd: wat je tussen de missies kunt doen (bureaulaag), als korte zijklussen
 function freeItems() {
   const o = [];
   if (keyDay()) return o;   // V1: op een sleuteldag alleen wat bij die dag past
-  const unread = S.inbox.filter(i => !i.read).length;
+  const unread = mail().filter(i => !i.read).length;
   if (unread) o.push({ t: `${unread} new report${unread > 1 ? "s" : ""}`, s: "Read what you found out.", go: () => openDienstbuch("post") });
   if (S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length) o.push(IX && IX.kind === "flat" ? { t: "Search your flat", s: "Tap the objects in your flat to look for bugs." } : { t: "Something is wrong at home", s: "Search your flat: Kollwitzstraße 12, stairwell, your flat.", go: () => enterInterior("flat", "kollwitz") });
   if (points() > 0 && !S.civ) o.push({ t: `${points()} skill point${points() > 1 ? "s" : ""}`, s: "Spend them in your Kaderakte.", go: () => openKader() });
@@ -262,7 +262,7 @@ function buildPlan(dy) {
   const busy = new Set(items.map(i => i.part));
   const open = ["morning", "day", "evening"].filter(p => !busy.has(p));
   // één zijmissie zonder datum, om de beurt (thuis → avond, anders overdag)
-  const sides = keyDay() ? [] : act.filter(d => d.kind === "side" && !d.on && qStepOf(d.id) && qStepOf(d.id).k !== "story");
+  const sides = keyDay() ? [] : act.filter(d => d.kind === "side" && !d.on && !notYet(d) && qStepOf(d.id) && qStepOf(d.id).k !== "story");
   if (sides.length && open.length) {
     const d = sides[S.day.i % sides.length], st = qStepOf(d.id), pref = stAt(st) === "home" ? "evening" : st.office ? "morning" : "day";
     const p = open.includes(pref) ? pref : open[open.length - 1];
@@ -302,7 +302,7 @@ function planRow(it) {
     const dg = disgRow(); if (dg) return dg;   // X3c: de cursus bij Abteilung VIII, een ochtend
     const f = freeItems().find(x => x.go && !/manpower left/.test(x.t));
     if (f) return { t: f.t, s: f.s, go: () => { mark(1); f.go(); } };
-    const un = S.inbox.filter(i => !i.read).length;
+    const un = mail().filter(i => !i.read).length;
     return { t: "Post and telex", s: un ? `${un} new report${un > 1 ? "s" : ""}. Read what came in.` : "The morning post, the telex from Berlin, the Hausbuch extracts. Read them.", go: () => { mark(1); openDienstbuch("post"); } };
   }
   if (it.k === "free" && (it.part === "morning" || it.part === "day")) { const orw = gated("out", outRow); if (orw) return { ...orw, go: () => { it.done = true; save(); orw.go(); } }; }   // W2c: een dag buiten

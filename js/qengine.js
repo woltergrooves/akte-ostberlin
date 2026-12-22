@@ -17,7 +17,7 @@ import { createOps, hasOp, ops3D } from "./ops.js";
 import { monthsToReview } from "./turn.js";
 import { form as formOp } from "./opsform.js";
 import { cm } from "./opsmeasure.js";
-import { PARTS, clockOn, laterToday, onLabel, questJump, stepTime, today, unusedDays } from "./clock.js";
+import { notDue, PARTS, clockOn, laterToday, onLabel, questJump, stepTime, today, unusedDays } from "./clock.js";
 import { talk, witness } from "./talk.js";
 import { netRepHTML } from "./net.js";
 import { TALKS1 } from "./talks1.js";
@@ -100,12 +100,13 @@ function trackedPlace() {
 }
 // Wat nog niet aan de beurt is (latere dag, of later vandaag): niet op de kaart, geen baken, geen titel. Eén regel voor strook, kaart en Dienstbuch.
 function notYet(d) {
+  if (d && !d.on && S.sideD && S.sideD[d.id] && clockOn() && today() && !S.day.over) return S.sideD[d.id] > today().d;   // bijopdracht op zijn eigen dag (clock.js dateDesk)
   if (!d || !d.on || !clockOn() || !today()) return false;
   if (d.on !== today().d) return d.on > today().d;
   return !!d.part && PARTS.indexOf(d.part) > PARTS.indexOf(S.day.part);
 }
 // wat nu echt op je wacht: een scène van een latere dag hoort nog nergens te rinkelen of te liggen
-const dueQueue = () => (S && S.queue || []).filter(q => !(q.src === "story" && qActive().some(d => { const st = qStepOf(d.id); return st && st.k === "story" && st.ev === ev(q).id && notYet(d); })));
+const dueQueue = () => (S && S.queue || []).filter(q => !notDue(q) && !(q.src === "story" && qActive().some(d => { const st = qStepOf(d.id); return st && st.k === "story" && st.ev === ev(q).id && notYet(d); })));
 function questMarks() {
   if (!S || !S.quests) return [];
   return qActive().map(d => { const st = qStepOf(d.id); if (notYet(d) || !st || !stAt(st) || st.k === "story") return null; const pl = PLACES[stAt(st)]; return { id: d.id, x: pl.x, z: pl.z, fig: qVal(st.fig) || null, label: qVal(st.who) || pl.label, main: d.kind === "main" }; }).filter(Boolean);

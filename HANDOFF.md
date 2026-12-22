@@ -108,6 +108,13 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - `js/abt26.js`: Abteilung 26 aan de telefoon (`can26`, `call26`, `pick26`), aangeroepen vanuit `kartei.js` en `turn.js`.
 - **Niets van Verhaal 3.0 en Abt. 26 is gespeeld of getest** (wens Sam: geen tests); alleen syntaxis, knopen en eindes zijn met een script nagelopen.
 
+## Op de goede dag, en de nieuwe films (22 dec, melding Sam)
+- **Niets komt meer standaard op de eerste van de maand.** Verhaalkaartjes met een echte datum: `STORY_ON` in `js/dagen.js` (nieuw kaartje met een datum in de tekst = regel erbij). Losse kaartjes (`q.on`), bijopdrachten (`S.sideD`) en post (`i.on`) spreidt `dateDesk()` in `clock.js` over de werkdagen. Lezen altijd via `mail()` (state.js), `notDue()` (clock.js) en `notYet()` (qengine.js), nooit rechtstreeks uit `S.inbox` of `S.queue`.
+- De weekmelding komt aan het eind van de week, vóór het nieuwe kalenderblad, met de datum van die vrijdag of zaterdag.
+- **Arrestatie** (`js/raid.js`): bevel vandaag, film en bericht de ochtend erna (`S.raids`). Ook bij een opgeloste zaak en bij overdracht aan HA II. Laatste dag van de maand: vóór de nieuwe maand.
+- **9 november** (`js/film89.js`): op de echte plek Bornholmer Straße; het oude filmpje waarin de Muur omviel wordt niet meer gebruikt. Films lopen via `film()` in `prolog.js`; op een verre plek eerst `filmPlace()` (`ubahn.js`). `world.front(gebouw)` geeft voordeur, rijbaan en ramen.
+- Bekeken op een paar stilstaande beelden en de kalender van vier maanden uitgelezen; niet uitgespeeld.
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).

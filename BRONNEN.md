@@ -636,3 +636,10 @@ Kern echt, mensen in ons district, gesprekken en gevolgen verzonnen. Verschoven 
 | Op 13-8-1961 staan een Oost-agent, Thomas en jij op of aan de westelijke stoep van de Bernauer Straße (`line61`) | Disputed | de stoep was West (bpb.de 53114); dat Oost-politie er die ochtend nog overheen liep is niet nagezocht |
 
 Niet gecontroleerd: vestigingsplaats van Hauptabteilung IX, details van Abteilung 26, aan wie de Biermann-brief gericht was.
+
+## Films en datums (22 dec 2026)
+| Wat | Label | Bron |
+|---|---|---|
+| De slagboom aan de Bornholmer Straße ging op 9-11-1989 rond half twaalf open; de Muur zelf viel die avond niet om | Documented | zie Akte III (kroniek 1989-nov) |
+| De dienstdoende officier belde urenlang en kreeg geen duidelijke opdracht | Documented (algemeen bekend, niet opnieuw nagezocht) | |
+| Wat de mensen op de brug van plan waren, en alle beelden van een arrestatie om vijf uur | Invented | |

@@ -21,21 +21,23 @@ export function deedList(d) {
 }
 const monday = iso => { const [y, m, d] = iso.split("-").map(Number), dt = new Date(y, m - 1, d, 12); dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); return dt; };
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// de week eindigt op zaterdag; sinds de vijfdaagse week (28-8-1967) op vrijdag
+const endOf = a => { const e = new Date(a); e.setDate(e.getDate() + (a >= new Date(1967, 7, 28) ? 4 : 5)); return `${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.getDay()]} ${e.getDate()} ${MON[e.getMonth()]}`; };
 // clock.js (nextDay): van `was` naar `dy`. Een nieuwe kalenderweek = de vorige week wordt gemeld.
 export function weekTurn(was, dy) {
   if (!S || S.civ || !was || !dy) return;
   const a = monday(was.d), b = monday(dy.d); if (+a === +b) return;
   const m = mpState();
-  if (m.wAv > 0 && isOpen("week")) S.weekDue = { mon: `${a.getDate()} ${MON[a.getMonth()]}`, av: m.wAv, used: m.wUsed, d: { ...m.dw } };
+  if (m.wAv > 0 && isOpen("week")) S.weekDue = { mon: `${a.getDate()} ${MON[a.getMonth()]}`, end: endOf(a), av: m.wAv, used: m.wUsed, d: { ...m.dw } };
   m.wAv = 0; m.wUsed = 0; m.dw = {};
 }
 // ui.js (elke halve seconde, als het scherm vrij is)
-export function weekReport() {
-  const w = S && S.weekDue; if (!w) return;
+export function weekReport(next) {
+  const w = S && S.weekDue; if (!w) return next && next();
   const list = deedList(w.d), idle = w.av >= 3 && w.used * 3 < w.av;
-  const done = e => { S.weekDue = null; applyE(e); sfx.stamp && sfx.stamp(); save(); refresh(); closeModal(); if (chips(e)) toast(`Weekly return sent. ${chips(e)}`); };
-  modal(`<div class="kicker">Wochenmeldung · week of ${esc(w.mon)}</div><h1>The weekly return</h1>
-    <div class="report">Half a page for Kessler, every Monday before nine. He counts the lines before he reads them.</div>
+  const done = e => { S.weekDue = null; applyE(e); sfx.stamp && sfx.stamp(); save(); refresh(); closeModal(); if (chips(e)) toast(`Weekly return sent. ${chips(e)}`); if (next) next(); };
+  modal(`<div class="kicker">Wochenmeldung · ${esc(w.end || `week of ${w.mon}`)}</div><h1>The weekly return</h1>
+    <div class="report">Half a page for Kessler at the end of every week. He counts the lines before he reads them.</div>
     <p class="note">Manpower: <b>${w.used} of ${w.av}</b> used.${list.length ? ` ${esc(list.join(", ").replace(/^./, c => c.toUpperCase()))}.` : " Nothing that fits a line."}</p>
     ${idle ? `<p class="note">Most of your men sat in the canteen this week. That is also a line, and Kessler can read it.</p>` : ""}
     <div class="choices"><button class="ch" id="as"><b>Send it as it is</b><span>${idle ? "Favour −1." : "The week as it was."}</span></button>

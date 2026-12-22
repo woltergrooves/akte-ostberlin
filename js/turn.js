@@ -23,12 +23,12 @@ import { handbook } from "./interior.js";
 import { badgeCheck } from "./collect.js";   // spoor D · W6d
 import { briefOrders, mainsInPlan, questsStart } from "./qengine.js";
 import { applyE, maybeCase, queueEvents } from "./rules.js";
-import { Bd, LH, P, Pron, QUOTA, R, S, addLog, clamp, discoverLinks, mkRefill, esc, free, gainXP, imCount, inbox, invAdd, lifePending, points, pron, rand, rank, rep, save, setS, showPromo, sk, svc, trLabel, turn, whereLabel } from "./state.js";
+import { Bd, LH, P, Pron, QUOTA, R, S, addLog, clamp, discoverLinks, mkRefill, esc, free, gainXP, imCount, inbox, mail, invAdd, lifePending, points, pron, rand, rank, rep, save, setS, showPromo, sk, svc, trLabel, turn, whereLabel } from "./state.js";
 import { back, closeModal, modal, refresh, setMode, setWalkTurn } from "./ui.js";
 import { openDienstbuch } from "./dienstbuch.js";
 import { netBriefHTML, netMonth } from "./net.js";
 import { castSeed, imCarry } from "./netcast.js";
-import { PART_L, agendaHTML, clockOn, clockSeed, clockStart, clockTod, dayLabel, today } from "./clock.js";
+import { PART_L, agendaHTML, clockOn, clockSeed, clockStart, dateDesk, clockTod, dayLabel, today } from "./clock.js";
 
 import { looseLines, looseMonth } from "./loose.js";
 import { shortLines, shortMonth } from "./short.js";
@@ -183,7 +183,7 @@ function startTurn() {
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); badgeCheck(); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); hunchMonth(); relicMonth(); w4Start(); styleMonth(); heatMonth(); denMonth(); if (!S.free) fxMonth();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); badgeCheck(); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); hunchMonth(); relicMonth(); w4Start(); styleMonth(); heatMonth(); denMonth(); if (!S.free) fxMonth(); dateDesk();   // 22 dec: alles op zijn eigen dag
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }
@@ -231,14 +231,14 @@ function monthsToReview() { const r = reviewT(S.t); let n = 1; if (r < 0) return
 function briefing(before) {
   if (S.civ) return civBriefing();
   if (S.promo) return showPromo(() => briefing(before));
-  const T = turn(); const items = S.inbox.filter(i => i.t === S.t);
+  const T = turn(); const items = mail().filter(i => i.t === S.t);
   const cnt = k => items.filter(i => i.k === k).length;
   const li = [];
   if (cnt("im")) li.push(`<b>${cnt("im")} report${cnt("im") > 1 ? "s" : ""}</b> from your informers ${cnt("im") > 1 ? "are" : "is"} waiting under <b>Post</b>.`);
   if (cnt("bug")) li.push(`<b>${cnt("bug")} bugged conversation${cnt("bug") > 1 ? "s" : ""}</b> waiting under <b>Post</b>.`);
   items.filter(i => i.k === "case").forEach(i => li.push(`<b>New case:</b> ${esc(i.title.replace("Case: ", ""))}. Find the culprit within two months.`));
   items.filter(i => i.k === "warn" || i.k === "info").forEach(i => li.push(`<b>${esc(i.title)}</b> <span class="muted">· under Post</span>`));   // controleronde: een kale titel zei niet waar je het vindt
-  if (S.life && S.life.buzz.length) li.unshift(`<b>In the district:</b> ${esc(S.life.buzz[0])}${S.life.buzz.length > 1 ? ` <span class="muted">(+${S.life.buzz.length - 1} more under Post)</span>` : ""}`);
+  if (S.life && S.life.buzz.length) li.unshift(`<b>In the district:</b> ${esc(S.life.buzz[0])}`);
   if (cnt("life")) li.push(`<b>${cnt("life")} item${cnt("life") > 1 ? "s" : ""} from the district</b> under <b>Post</b>.`);
   if (!cnt("im") && !cnt("bug") && !cnt("life") && !clockOn()) li.push(`<span class="muted">No new information. Recruit informers or order bugs.</span>`);   // met de kalender komen berichten op de Treff: deze regel klopte dan niet meer
   

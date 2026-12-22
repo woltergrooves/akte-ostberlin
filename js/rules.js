@@ -20,7 +20,9 @@ import { auftragOpen, mainPending, monthReport, qRunAuto, questOnChoice } from "
 import { $, A, Bd, imCap, P, Pron, R, S, STATUS_L, ZERS, addLog, bugCap, churchy, clamp, conf, deed, discoverLinks, esc, evCtx, free, gainXP, imCount, inbox, kompromat, makeIM, medal, mpNote, obj, ownNote, pool, pron, rand, rank, rep, rollUp, save, setEvCtx, showPromo, sk, svc, trLabel, turn, twOf, world } from "./state.js";
 import { interlude, mgUI, startTurn } from "./turn.js";
 import { talk } from "./talk.js";
-import { clockOn } from "./clock.js";
+import { clockOn, notDue } from "./clock.js";
+import { orderRaid, runRaids } from "./raid.js";
+import { mauerFilm } from "./film89.js";
 import { listDesk } from "./list89.js";
 import { warnCheck } from "./frei.js";
 import { kesslerCovers, lvOf, planUp, stepOf } from "./balance.js";
@@ -228,15 +230,15 @@ function showChoice(q, c, e) {
         if (c.desk === "list89") return listDesk(() => { save(); refresh(); if (qRunAuto()) return; if (!checkOver()) nextPending(); });   // Q3a
         if (c.end && (c.flag === "shred" || c.flag === "walk")) return shredPicker(c.flag, () => endTurn()); if (c.end) return endTurn(); if (qRunAuto()) return; if (!checkOver()) { nextPending(); if (S.promo) showPromo(); } };
       // fase 4: 9 november, de Muur gaat open
-      if (c.pke89) return pke89(() => { S.flags._mauerFilm = true; save(); world.cinematic("mauer", { caption: "<b>9 November 1989 · 23:30</b>Bornholmer Straße. The barrier goes up." }, go); });   // W4: op dienst aan de slagboom
-      if (e.id === "muur" && !S.flags._mauerFilm) { S.flags._mauerFilm = true; save(); return world.cinematic("mauer", { caption: "<b>9 November 1989 · 23:30</b>Bornholmer Straße. The barrier goes up." }, go); }
+      if (c.pke89) return pke89(() => { S.flags._mauerFilm = true; save(); mauerFilm(go); });   // W4: op dienst aan de slagboom
+      if (e.id === "muur" && !S.flags._mauerFilm) { S.flags._mauerFilm = true; save(); return mauerFilm(go); }
       go(); }, { lock: true, kind: h.k });
 }
 // Q3a: wie van jouw lijst je bij de kerk ziet (hoogstens twee namen)
 function listNames(S) { const t = ((S.tunnel || {}).list89 || {}).took || []; const n = t.filter(x => x !== "Jens"); const w = ["", "one other", "two others", "three others", "four others", "five others", "six others"][n.length - 2] || `${n.length - 2} others`; return n.length > 2 ? `${n[0]}, ${n[1]} and ${w}` : n.join(" and "); }
 // ---------- november 1989: de shredder (Q4a, shredder.js) ----------
 const shredPicker = (mode, done) => shredDesk(mode, done);
-function nextPending() { const q = S.queue.find(q => ev(q).via === "telefoon"); if (q) world.setRinging(true); }
+function nextPending() { const q = S.queue.find(q => ev(q).via === "telefoon" && !notDue(q)); if (q) world.setRinging(true); }
 
 // ---------- acties ----------
 function spend(n) { if (S.mk < n) { toast(clockOn() ? "Not enough manpower today. You get your men back tomorrow morning." : "Not enough manpower this month."); return false; } S.mk -= n; mpNote(n); save(); return true; }   // L1: meteen bewaard, herladen geeft niets terug
@@ -311,11 +313,12 @@ const ACT = {
     if (p.safe != null) return toast(`Berlin says no. ${esc(p.name)} has been named on Western radio.`);   // L3: relics.js
     if (!evidence(p)) return toast(`Not enough evidence: weight ${evScore(p)}/${EV_NEED}. One grave offence is enough; minor ones add up.`);
     if (!spend(2)) return;
-    const hostile = p.dis >= 30; p.status = "gevangen"; p.pages += 20; S.stats.arrests++; deed("arrest", p.id); const named = rollUp(p); addLog(p, "Arrested, taken to Hohenschönhausen"); remember(p, "arrest"); S.flags._arrested = p.name; S.flags._arrestBld = p.home; svc("arrest", `${p.name} arrested, taken to Hohenschönhausen.`); sfx.stamp();
+    const hostile = p.dis >= 30; p.status = "gevangen"; p.pages += 20; S.stats.arrests++; deed("arrest", p.id); const named = rollUp(p); addLog(p, "Arrested, taken to Hohenschönhausen"); remember(p, "arrest"); svc("arrest", `${p.name} arrested, taken to Hohenschönhausen.`); sfx.stamp();
     if (p.family) { S.flags.betray = true; S.fates[p.id] = "Was arrested by his own brother. Spent fourteen months in Bautzen. Never exchanged another word with you."; }
     const nb = nbArrest(p); if (nb) applyE(nb);   // L1: een bron van een ander
     const late = turn().y >= 1988;
-    after(`<h1>Arrest</h1><div class="result">Five in the morning. ${esc(p.name)} is allowed to pack a bag. The neighbours watch through the cracks of their doors.${named.length ? `\n\nIn interrogation ${p.fn} names ${named.length === 1 ? "one person" : named.length + " people"}: ${named.join(", ")}.` : ""}${late ? "\n\nBut by now fear works differently: the following Sunday the church is fuller than ever." : ""}</div>`, { c: hostile ? -8 : -15, g: hostile ? 6 : 2, res: hostile ? 1 : 0, o: late ? 2 : -4, fam: p.family ? -30 : 0, xp: XP.arrest, bu: -5, ki: churchy(p) ? -8 : 0 });
+    orderRaid(p, `Five in the morning. ${p.name} was allowed to pack a bag. The neighbours watched through the cracks of their doors.${named.length ? `\n\nIn interrogation ${p.fn} names ${named.length === 1 ? "one person" : named.length + " people"}: ${named.join(", ")}.` : ""}${late ? "\n\nBut by now fear works differently: the following Sunday the church is fuller than ever." : ""}`);
+    after(`<h1>The order is signed</h1><div class="result">Two men, one car, no uniforms. They will ring ${esc(p.name)}'s bell tomorrow at five.</div>`, { c: hostile ? -8 : -15, g: hostile ? 6 : 2, res: hostile ? 1 : 0, o: late ? 2 : -4, fam: p.family ? -30 : 0, xp: XP.arrest, bu: -5, ki: churchy(p) ? -8 : 0 });
   },
   assign(im, target) { if (!spend(1)) return; im.assign = target.id; addLog(im, `Assignment: ${target.name}`); after(`<h1>Assignment given</h1><div class="result">At the next Treff IM „${esc(im.code)}“ will report on ${esc(target.name)}.</div>`); },
   drop(im) { im.status = "vrij"; addLog(im, "Dropped as an IM"); after(`<h1>IM dropped</h1><div class="result">„${esc(im.code)}“ never hears from you again. The file disappears into the archive.</div>`); },
@@ -348,7 +351,7 @@ function accuse(p) {
   else { S.stats.wrong++; S.wrongs.push({ innocent: p.id, culprit: c.culprit, month: turn().label }); applyE({ g: 4, res: 1, xp: XP.wrong }); }
   save(); refresh();
   const opts = [
-    { t: "Arrest", d: p.safe != null ? "Named on Western radio. Berlin says no." : "Hohenschönhausen. An example.", dis: p.safe != null, f: () => { p.status = "gevangen"; S.stats.arrests++; deed("arrest", p.id); addLog(p, "Arrested"); rollUp(p); return { c: -8, o: turn().y >= 1988 ? 2 : -4, g: 3, bu: -4, ki: churchy(p) ? -6 : 0 }; } },
+    { t: "Arrest", d: p.safe != null ? "Named on Western radio. Berlin says no." : "Hohenschönhausen. An example.", dis: p.safe != null, f: () => { p.status = "gevangen"; S.stats.arrests++; deed("arrest", p.id); addLog(p, "Arrested"); rollUp(p); orderRaid(p, `Five in the morning. ${p.name} asked what it was about, and nobody answered.`); return { c: -8, o: turn().y >= 1988 ? 2 : -4, g: 3, bu: -4, ki: churchy(p) ? -6 : 0 }; } },
     { t: "Recruit as IM", d: imCount() >= imCap() ? "No room in your network." : "Those who are caught sign quickly.", dis: imCount() >= imCap(), f: () => { makeIM(p); return { c: -6 }; } },
     { t: "Let them go", d: "Frighten and release.", f: () => { p.dis = Math.max(0, p.dis - 25); p.fear += 30; return { c: -2, g: -2 }; } },
   ];
@@ -360,7 +363,7 @@ function accuse(p) {
 
 // ---------- maand afsluiten ----------
 function endTurn() {
-  if (world && world.inFilm && world.inFilm()) return;   // Q9: tijdens de Zugriff-film liep een tweede tik een hele maand (en soms het tussenstuk) voorbij
+  if (world && world.inFilm && world.inFilm() || document.body.classList.contains("prolog")) return;   // Q9: tijdens de Zugriff-film liep een tweede tik een hele maand (en soms het tussenstuk) voorbij
   if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
   const mq = mainPending(); if (mq) return auftragOpen(mq);
   if (S.repT !== S.t && !S.civ) return monthReport(() => { S.repT = S.t; save(); endTurn(); });   // controleronde: in de save (was een losse variabele: een nieuw spel in dezelfde sessie sloeg het rapport over)
@@ -376,7 +379,7 @@ function endTurn() {
 function teaser(next) {
   const N = TURNS[nextT(S.t)]; if (!N || S.over || turn().end) return next();
   let hook = "";
-  if (S.flags._arrested) hook = `Zugriff 05:00. Tomorrow at five, a grey Wartburg stops outside ${S.flags._arrested}'s door.`;
+  if (S.raids && S.raids.length) hook = `Zugriff 05:00. Tomorrow at five, a grey Wartburg stops outside ${S.raids[0].name}'s door.`;
   else {
     const e = [...(STORY[N.key] || []), ...(STORY[N.key + "b"] || [])].find(sceneOn);
     const nq = QUESTS.find(d => dueFrom(d) === N.key && d.tease && !(S.free && d.kind === "main"));
@@ -395,9 +398,10 @@ function advance() {
   if (S.t >= TURNS.length) return finish();
   // R4: na de laatste beurt van een hoofdstuk eerst het tussenstuk (tijdsprong)
   const go = () => TURNS[S.t - 1].end ? interlude(TURNS[S.t].ch, () => { startTurn(); if (!S.civ) setMode("office"); }) : startTurn();
-  // fase 4: na een arrestatie eerst het filmpje van vijf uur 's ochtends
-  const zb = S.flags._arrestBld;
-  if (zb) { const nm = S.flags._arrested; S.flags._arrestBld = null; save(); return world.cinematic("zugriff", { bid: zb, caption: `<b>Zugriff · 05:00</b>${esc(nm || "")}` }, () => { setMode("office"); go(); }); }
+  // een arrestatie van de laatste dag van de maand: de ochtend erna (raid.js), vóór de nieuwe maand
+  if (S.flags._arrestBld && !(S.raids || []).length) S.raids = [{ name: S.flags._arrested || "", bid: S.flags._arrestBld, on: null }];   // oude saves
+  S.flags._arrestBld = null;
+  if ((S.raids || []).length) return runRaids(() => { setMode("office"); go(); }, true);
   go();
 }
 function review(next) {
