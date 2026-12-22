@@ -61,6 +61,11 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **Wijkkaart 3D**: scherptediepte = uniform `mini` in de nabewerking, alleen bij `dCam`.
 - Snel ergens kijken: `ubahn._go("bornholm")` zet je op een verre plek, `_ox(plek)` geeft het nulpunt.
 
+## Opdrachten dienen zich aan (22 dec, wens Sam)
+- **Nooit vooraf aankondigen**: geen „An appointment“, geen *Skip ahead*, geen rode dag in de agenda, geen rinkelende telefoon voor een gesprek van later. Wat nog moet komen: `notYet(d)`; wat nu echt wacht: `dueQueue()` (`qengine.js`), niet `S.queue`.
+- Op het moment zelf: `announce()` (telefoon, kloppen of order), pijl en strook wijzen er meteen heen.
+- De klok loopt er vanzelf heen: `timePasses()` als er vandaag verder niets is, `nextDay()` en `endDay()` (*End the day* stopt bij een moment later vandaag), `confirmEnd()` (*End the month* springt eerst naar het volgende vaste moment). Hulp in `clock.js`: `laterToday()`, `nextDated()`.
+
 ## Mensen en tutorial: regels (22 dec)
 - **Nooit meer een oud hoofd**: figuren in kamers en op portretten gaan via `figure()` (`interiors.js`), in gesprekken via `actor()` (`regie.js`), op straat via `person()` (`world.js`). Alle drie nemen gezicht en kleren uit `castFace` / `dressFor` / `civvies` (`figs.js`): zelfde naam = zelfde gezicht. Een IM of kandidaat krijgt `face: faceP(p)` (`net.js`), dan is hij op straat, in de Treff en op het portret dezelfde. Eigen hoofden tot 45 m van de camera (spaarstand 24 m).
 - **Tutorial** = `einweisung.js`: briefjes van je leermeester (`S.leven.tr`) met een rode potloodkring, elk op het moment dat iets voor het eerst voorkomt. Nieuwe les = regel in `LESSONS`. Staat in `S.tut`; start in een nieuw spel (Akte I) of via Help → *Tutorial again*. In tests uit, aan met `?tutorial`.

@@ -5,7 +5,7 @@ import { turnIndex, TURNS } from "./data.js";
 import { sfx, stopRing } from "./audio.js";
 import { eavesdrop } from "./leisure.js";
 import { FORMS, KID, kidOf, OPSDEF, LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
-import { coachStep, helpKey, openDienstbuch } from "./dienstbuch.js";
+import { coachStep, guideTop, helpKey, openDienstbuch } from "./dienstbuch.js";
 import { popup } from "./popup.js";
 import { closePlan, setWayP, walkThere, wayP } from "./map.js";
 import { applyE, chips, ev, openEvent, spend, sub } from "./rules.js";
@@ -15,11 +15,12 @@ import { createOps, hasOp, ops3D } from "./ops.js";
 import { monthsToReview } from "./turn.js";
 import { form as formOp } from "./opsform.js";
 import { cm } from "./opsmeasure.js";
-import { PARTS, clockOn, onLabel, questJump, stepTime, today, unusedDays } from "./clock.js";
+import { PARTS, clockOn, laterToday, onLabel, questJump, stepTime, today, unusedDays } from "./clock.js";
 import { talk, witness } from "./talk.js";
 import { netRepHTML } from "./net.js";
 import { TALKS1 } from "./talks1.js";
-import { stage, staging } from "./scene.js";
+import { engaged, stage, staging } from "./scene.js";
+import { dayCardBusy } from "./daycard.js";
 import { filmIn } from "./opsphoto.js";
 import { mpRepE, mpRepHTML } from "./weekrep.js";
 import { dueFrom } from "./leven.js";
@@ -100,6 +101,8 @@ function notYet(d) {
   if (d.on !== today().d) return d.on > today().d;
   return !!d.part && PARTS.indexOf(d.part) > PARTS.indexOf(S.day.part);
 }
+// wat nu echt op je wacht: een scène van een latere dag hoort nog nergens te rinkelen of te liggen
+const dueQueue = () => (S && S.queue || []).filter(q => !(q.src === "story" && qActive().some(d => { const st = qStepOf(d.id); return st && st.k === "story" && st.ev === ev(q).id && notYet(d); })));
 function questMarks() {
   if (!S || !S.quests) return [];
   return qActive().map(d => { const st = qStepOf(d.id); if (notYet(d) || !st || !stAt(st) || st.k === "story") return null; const pl = PLACES[stAt(st)]; return { id: d.id, x: pl.x, z: pl.z, fig: qVal(st.fig) || null, label: qVal(st.who) || pl.label, main: d.kind === "main" }; }).filter(Boolean);
@@ -138,15 +141,29 @@ function follow(id) {
   if (stAt(st)) { const pl = PLACES[stAt(st)]; return walkThere(pl.x, pl.z, qVal(st.who) || pl.label); }
   questDo(id);
 }
+// 22 dec (wens Sam: „laat de quests opspringen zoals een echte game“): een opdracht dient zich aan op zijn eigen moment.
+// De telefoon gaat, er wordt geklopt, of er komt een order. Vooraf staat er nergens iets over. De pijl wijst er meteen heen.
+function announce(d) {
+  const txt = String(qVal(qStepOf(d.id).txt)), m = txt.match(/^(.+?[.?!])\s+(.+)$/), tel = qStepOf(d.id).phone || /on the (phone|line)/.test(txt), knock = /knocking/.test(txt);
+  if (tel && world.getMode() !== "office" && sfx.ring) sfx.ring(); if (knock) sfx.knock();
+  popup({ k: "quest", kicker: tel ? "Telephone" : knock ? "At the door" : S.civ ? "Something to do" : "New Auftrag", title: m ? m[1] : txt, sub: m ? m[2] : "", stamp: "Neu", ms: 6500, first: 1, go: () => { if (!engaged() && qStepOf(d.id)) follow(d.id); } });
+}
+// alles van nu is gedaan en er komt vandaag nog iets: na een paar tellen loopt de klok vanzelf door tot dat moment
+let idleN = 0;
+function timePasses() {
+  const l = laterToday(), free = l && !engaged() && !dayCardBusy() && !document.hidden && !$("#sheet").classList.contains("open") && !document.body.classList.contains("film") && !(world && world.inFilm && world.inFilm()) && !wayP && !guideTop();
+  if (!free) { idleN = 0; return; }
+  if (++idleN < 4) return; idleN = 0; questJump(l); save(); refresh();
+}
 // Pop-up „nieuwe opdracht“: pas als een Vorgang echt aan de beurt is, één keer (S.popQ), en nooit met een titel die iets verraadt.
 setInterval(() => {
   if (!S || S.over || !S.quests || !turn() || $("#modal").classList.contains("open") || $("#title").classList.contains("open")) return;
   const P = S.popQ = S.popQ || {};
-  const nw = qActive().filter(d => !(d.id in P) && !notYet(d) && qStepOf(d.id)); if (!nw.length) return;   // `in`: in de eerste maand is S.t 0, en dan kwam de melding steeds terug
+  const nw = qActive().filter(d => !(d.id in P) && !notYet(d) && qStepOf(d.id)); if (!nw.length) return timePasses();   // `in`: in de eerste maand is S.t 0, en dan kwam de melding steeds terug
   const old = !Object.keys(P).length && S.t > 0 && !turn().first;   // oude save: wat al liep, niet alsnog melden
   nw.forEach(d => P[d.id] = S.t); save(); if (old) return;
   const m = nw.filter(d => d.kind === "main" && !qState(d.id).s), n = nw.filter(d => d.kind !== "main" && !qState(d.id).s);
-  if (m.length) popup({ k: "quest", kicker: "New Auftrag", title: S.civ ? "Something to do" : "An order for you", sub: qVal(qStepOf(m[0].id).txt), stamp: "Neu" });
+  if (m.length) { S.track = m[0].id; save(); announce(m[0]); refresh(); }
   if (n.length) popup({ k: "quest", kicker: n.length > 1 ? `${n.length} new side matters` : "New side matter", title: n.map(d => d.title).join(" · "), sub: "Dienstbuch, under Neben.", go: () => openDienstbuch("neben") });
 }, 900);
 // aankomst in de loopmodus
@@ -438,9 +455,9 @@ function mainsInPlan() {
 }
 // briefing: wat er deze maand op je wacht
 function briefOrders() {
-  const act = qActive(), nw = act.filter(d => qState(d.id).t === S.t), cont = act.filter(d => qState(d.id).t < S.t), gone = (S.lapsedNow || []).map(qDef).filter(Boolean);
+  const act = qActive().filter(d => !notYet(d)), nw = act.filter(d => qState(d.id).t === S.t), cont = act.filter(d => qState(d.id).t < S.t), gone = (S.lapsedNow || []).map(qDef).filter(Boolean);
   if (!nw.length && !cont.length && !gone.length) return { h: "", n: 0 };
-  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(notYet(d) ? "An appointment" : d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}${clockOn() && d.on ? ` · ${esc(onLabel(d))}` : ""}</span></li>`;
+  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}${clockOn() && d.on ? ` · ${esc(onLabel(d))}` : ""}</span></li>`;
   const contM = cont.filter(d => d.kind === "main"), contS = cont.filter(d => d.kind !== "main"), more = contS.length > 3 ? contS.length - 3 : 0;
   const wait = (S.sideWait || []).filter(id => { const d = qDef(id); return d && (!d.cond || d.cond(S)); }).length;
   return { n: nw.length, h: `<div class="kicker dbsec">This month</div><ul class="aufb">${nw.map(d => row(["New", "new"], d)).join("")}${contM.map(d => row(["Still open", "open"], d)).join("")}${contS.slice(0, 3).map(d => row(["Waiting", "open"], d)).join("")}${more ? `<li class="muted">…and ${more} more side Vorgänge in the Dienstbuch. None of them has a deadline.</li>` : ""}${gone.map(d => row(["Closed, no result", "gone"], d)).join("")}</ul>${wait ? `<p class="note">${wait} more side ${wait > 1 ? "matters are" : "matter is"} on Kessler's desk. ${wait > 1 ? "They come" : "It comes"} to you next month.</p>` : ""}` };
@@ -511,4 +528,4 @@ function monthReport(done) {
 }
 
 
-export { notYet, opsFor, SIDE_MONTHS, SIDE_NEW, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questForm, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };
+export { notYet, dueQueue, opsFor, SIDE_MONTHS, SIDE_NEW, TEAM_K, mainsInPlan, briefOrders, questTeam, monthReport, QST, qState, qStepOf, qActive, qVal, stAt, stEv, storyQueued, QAPI, questsStart, qAdvance, qRunAuto, questOnChoice, mainPending, trackedPlace, questMarks, questDo, questCard, follow, auftragOpen, questListen, questSearch, searchSpot, opsRoom, questTapes, questForm, questDrop, questShadow, opsNow, nightTimer, hhmm, NIGHT_END, NIGHT_E, questNight };

@@ -19,6 +19,7 @@ import { $, Bd, P, S, bugCap, completion, esc, free, imCount, obj, points, pool,
 import { bar, bar10, bindRows, closeModal, closeSheet, hostility, modal, personView, refresh, sheet, toast } from "./ui.js";
 import { appKaderHTML } from "./apparat.js";
 import { famL } from "./clock.js";
+import { dueQueue } from "./qengine.js";
 import { repsKaderHTML } from "./geheugen.js";
 
 // ---------- kartotheek: zoeken, filters met tellers, laden per adres ----------
@@ -89,7 +90,7 @@ function msgHTML(i) {
     ${i.pid && P(i.pid) ? `<button class="lnk" data-pid="${i.pid}">Open file ${esc(P(i.pid).name)} →</button>` : ""}</div>`;
 }
 function inboxView(el) {
-  const pend = S.queue.filter(q => ev(q).via === "dossier");
+  const pend = dueQueue().filter(q => ev(q).via === "dossier");
   const nw = S.inbox.filter(i => !i.read), old = S.inbox.filter(i => i.read);
   const turnsOld = [...new Set(old.map(i => i.t))].sort((a, b) => b - a);
   const todo = pend.length + (S.case ? 1 : 0);
@@ -137,7 +138,7 @@ function caseView(el) {
 }
 
 function familyView(el) {
-  const pend = S.queue.filter(q => ev(q).via === "gezin");
+  const pend = dueQueue().filter(q => ev(q).via === "gezin");
   const g = S.gezin;
   const ch = turn().ch;
   if (ch < 3) {
@@ -172,7 +173,7 @@ function calendarView(el) {
 }
 
 function phoneTap() {
-  const q = S.queue.find(q => ev(q).via === "telefoon");
+  const q = dueQueue().find(q => ev(q).via === "telefoon");
   if (q) { stopRing(); return world.act("phoneUp", () => openEvent(q)); }
   const home = S.ch === 1 ? [famL() === "your mother" ? "Your mother" : "Katrin", "‘Will you be home for supper? There is soup, and it does not keep.’"] : S.ch === 2 ? ["Katrin", "‘Will you be home on time today? Jens has not slept since four, and neither have I.’"] : ["Katrin", "‘Will you be home on time today? Jens has a football match.’"];   // controleronde: Katrin en Jens pas als ze er zijn
   const lines = [["Kessler", "‘I hope you will have something to report at the annual assessment.’"], ["Switchboard", "‘Wrong number.’ Click. Still, a moment of static on the line."], home];

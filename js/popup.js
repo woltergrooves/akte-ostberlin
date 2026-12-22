@@ -27,7 +27,7 @@ const busy = () => !S || dayCardBusy() || has("modal") || has("sheet") || has("p
 export function popup(o) {
   if (!S || !o || !o.title) return;
   if (cur && cur.k === o.k && cur.title === o.title || q.some(x => x.k === o.k && x.title === o.title)) return;   // niet dubbel
-  q.push({ ...o, run: S.seed }); if (q.length > 6) q.splice(0, q.length - 6);
+  if (o.first) q.unshift({ ...o, run: S.seed }); else q.push({ ...o, run: S.seed }); if (q.length > 6) q.splice(0, q.length - 6);
 }
 function hide() { const e = el(); e.classList.remove("on"); clearTimeout(hideT); hideT = 0; setTimeout(() => { cur = null; }, 260); }
 function show(o) {

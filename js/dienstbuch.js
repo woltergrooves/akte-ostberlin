@@ -23,7 +23,7 @@ import { netBadge, netView, planItems, planRowTreff } from "./net.js";
 import { vlOf } from "./vorlauf.js";
 import { calendarView, cartotheek, caseView, familyView, inboxView, molView, openKader } from "./kartei.js";
 import { walkThere, wayP } from "./map.js";
-import { PARTS, PART_L, clockOn, dayLabel, endDay, famL, onLabel, questJump, spendTime, today } from "./clock.js";
+import { PARTS, PART_L, clockOn, dayLabel, endDay, famL, onLabel, spendTime, today } from "./clock.js";
 import { SPOTS, spotOpen } from "./spots.js";
 import { follow, mainPending, notYet, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
@@ -46,7 +46,7 @@ function openDienstbuch(tab, sub) {
 }
 function qCard(d, active) {
   const s = qState(d.id), st = active && qStepOf(d.id), tracked = S.track === d.id;
-  if (active && notYet(d)) return `<div class="vorgang later"><div class="kicker">${esc(onLabel(d))}</div><h3>An appointment</h3><p class="mono dline">You will hear what it is about when the time comes.</p><div class="acts one"><button class="act" data-do="${d.id}"><b>Skip ahead to it</b><span>The days in between pass without you.</span></button></div></div>`;
+  if (active && notYet(d)) return "";   // 22 dec: wat nog moet komen, staat nergens
   const steps = d.steps.map((x, i) => (i < s.s || s.done) && !(s.short && i >= s.s) ? `<li class="ok">${esc(qVal(x.txt))}</li>` : i === s.s && !s.done ? `<li class="now">${esc(qVal(x.txt))}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
   const sa = stAt(st), team = st && TEAM_K.includes(st.k);
   const btns = !st ? "" : `${team ? `<div class="acts one"><button class="act" data-team="${d.id}" ${S.mk ? "" : "disabled"}><b>Send a team · 1 MP</b><span>${S.mk ? "Abteilung VIII does it for you. Less careful, no credit." : "No manpower left today."}</span></button></div>` : ""}<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
@@ -57,7 +57,7 @@ const dbBadges = () => {
   const act = qActive();
   return {
     auftrag: act.filter(d => d.kind === "main" && !notYet(d)).length + deskItems().length,
-    neben: act.filter(d => d.kind === "side").length,
+    neben: act.filter(d => d.kind === "side" && !notYet(d)).length,
     akten: S.case ? 1 : 0,
     post: S.inbox.filter(i => !i.read).length + S.queue.filter(q => ev(q).via === "dossier" && !questScene(q)).length,
     akte: S.civ ? 0 : points(),
@@ -103,7 +103,7 @@ function dienstbuch(el) {
   };
   if (dbTab === "auftrag") {
     const gs = guideSections();
-    body.innerHTML = (act.filter(d => d.kind === "main").map(d => qCard(d, true)).join("") || `<p class="muted">${S.civ ? "Nothing you have to do this month. That still takes getting used to." : "No open orders this month. Kessler is pleased, or busy."}</p>`) + gs.h;
+    body.innerHTML = (act.filter(d => d.kind === "main").map(d => qCard(d, true)).join("") || `<p class="muted">${S.civ ? "Nothing you have to do. That still takes getting used to." : "No open orders. Kessler is pleased, or busy."}</p>`) + gs.h;
     bindQ();
     body.querySelectorAll("[data-desk]").forEach(b => b.onclick = () => { closeSheet(); openEvent(gs.desk[+b.dataset.desk]); });
     body.querySelectorAll("[data-free]").forEach(b => b.onclick = () => { const f = gs.free[+b.dataset.free]; if (f && f.go) f.go(); });
@@ -271,7 +271,7 @@ function planRow(it) {
   if (it.k === "treff" || it.k === "vl") return planRowTreff(it);   // X2b: Vorlauf-afspraak
   if (it.k === "q") {
     const d = qDef(it.id), s = qState(it.id), st = qStepOf(it.id); if (!d || !s || s.done || !st) return null;
-    if (notYet(d)) return { t: "An appointment", s: "You will hear what it is about when the time comes.", main: true, later: d.part, go: () => goLater(it.id) };
+    if (notYet(d)) return { t: "", s: "", later: d.part || "morning" };   // alleen voor de gids: hierna komt er vandaag nog iets (qengine.js timePasses); nooit tonen
     return { t: s.s ? d.title : d.kind === "main" ? "Auftrag" : d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
   }
   const mark = n => { it.done = true; if (n && PI(S.day.part) < PI(it.part)) S.day.part = it.part; if (n) spendTime(n); save(); };
@@ -323,9 +323,6 @@ function nextPlan() {
   for (const it of P.items) { if (PI(it.part) < PI(S.day.part) && it.k !== "q") continue; const r = planRow(it); if (r) return { ...r, part: it.part, it }; }
   return null;
 }
-// later vandaag: de klok gaat door tot het zover is; pas dan staat in de strook wat je moet doen
-const LATER_L = { day: "This afternoon", evening: "This evening", night: "Tonight" };
-function goLater(id) { questJump(qDef(id)); S.track = id; save(); closeSheet(); refresh(); }
 const strip = (step, head, body, h) => `<div class="chd"><span class="step">${step}</span>${head ? esc(head) : ""}</div><div class="cgo">${body}</div>${h ? `<span class="chelp">${esc(h)}</span>` : ""}`;
 function deskStep(q) {
   const e = ev(q), tel = e.via === "telefoon";
@@ -349,7 +346,7 @@ function guideRaw() {
     const mainFirst = n && n.it.k === "q" && n.it.id !== tr && qDef(n.it.id).kind === "main" && !notYet(qDef(n.it.id));
     const tid = tr && !(mainFirst && qDef(tr).kind !== "main") ? tr : n && n.it.k === "q" && !notYet(qDef(n.it.id)) ? n.it.id : null;
     if (tid) return questStep(tid);
-    if (n && n.later) return { kind: "wait", id: n.it.id, text: strip(LATER_L[n.later] || "Later", "An appointment", `Nothing more until then. Tap to go on to ${n.later === "night" ? "the night" : `the ${n.later === "day" ? "afternoon" : n.later}`}.`), go: n.go };
+    if (n && n.later) return null;   // 22 dec: even geen strook; het volgende dient zich vanzelf aan
     if (n) return { kind: "free", text: strip(PART_L[n.part], n.t, esc(n.s)), go: n.go };
     // alleen vandaag: nooit iets van een volgende dag in de strook (wens Sam), dat leest als een opdracht voor nu
     return S.days[S.day.i + 1] ? { kind: "end", text: strip("Today is done", "", "Nothing left to do today. Tap to end the day."), go: () => endDay(), target: "#navEnd" }
@@ -369,7 +366,7 @@ function guideSections() {
   const P = dayPlan();
   if (P) free = free.filter(f => !/new report/.test(f.t));   // controleronde: de post staat al in het dagplan en op het tabblad; niet twee keer met een andere prijs
   if (P) {
-    const rows = P.items.map(it => ({ it, r: planRow(it) })).filter(x => x.r);
+    const rows = P.items.map(it => ({ it, r: planRow(it) })).filter(x => x.r && !x.r.later);
     h += `<div class="kicker dbsec">Today · ${esc(dayLabel(today()))}</div>` + (rows.length ? rows.map((x, i) => `<button class="act dbrow" data-plan="${i}"><b>${esc(PART_L[x.it.part])} · ${esc(x.r.t)}</b><span>${esc(x.r.s)}</span></button>`).join("") : `<p class="muted small">Nothing more today.</p>`);
     guideSections.plan = rows;
   }

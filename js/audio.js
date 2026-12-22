@@ -44,6 +44,8 @@ export const sfx = {
   type(n = 6) { for (let i = 0; i < n; i++) noise(0.025, { f: 2500 + Math.random() * 1500, g: 0.25, at: i * (0.07 + Math.random() * 0.05) }); },
   bell() { noise(0.02, { f: 4000, g: 0.2, at: 0 }); tone(1760, 0.5, { type: "triangle", g: 0.08, at: 0.02 }); },
   telex(n = 10) { for (let i = 0; i < n; i++) { noise(0.02, { f: 1800, q: 2, g: 0.18, at: i * 0.05 }); } tone(800, 0.04, { g: 0.04, at: n * 0.05 }); },
+  ring() { for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) tone(i % 2 ? 1040 : 1120, 0.05, { type: "square", g: 0.03, at: r * 1.7 + i * 0.055 }); },
+  knock() { [0, 0.24, 0.48, 1.25].forEach(at => { noise(0.09, { f: 210, q: 0.8, g: 0.8, type: "lowpass", at }); tone(92, 0.09, { type: "sine", g: 0.3, slide: 0.6, at }); }); },   // drie keer, dan nog één
   paper() { noise(0.18, { f: 5000, q: 0.4, g: 0.12, type: "highpass" }); },
   drawer() { noise(0.25, { f: 400, q: 0.5, g: 0.25, type: "lowpass" }); tone(110, 0.05, { type: "square", g: 0.06, at: 0.24 }); },
   good() { tone(523, 0.09, { g: 0.07 }); tone(784, 0.14, { g: 0.07, at: 0.09 }); },

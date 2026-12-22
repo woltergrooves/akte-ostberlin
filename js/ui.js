@@ -23,13 +23,13 @@ import { imLabel, nextTreff, treffWhen } from "./net.js";
 import { VLN, vlCanOpen, vlOf, vlStart, vlWhen, vlWhy } from "./vorlauf.js";
 import { GONE, openKader, showHelp } from "./kartei.js";
 import { landmarkView, mapBar, openPlan, planFilter, spotView, walkThere } from "./map.js";
-import { mainPending, notYet, questMarks } from "./qengine.js";
+import { dueQueue, mainPending, notYet, questMarks } from "./qengine.js";
 import { residentFace, pioneer } from "./figs.js";   // G4
 import { faceId, FACES } from "./faces.js";
 import { ACT, EV_NEED, SEV_TAG, accuse, bestLever, chips, clueText, endTurn, ev, evScore, evidence, openEvent, recruitChance } from "./rules.js";
 import { $, Bd, dayMk, imCap, ENDINGS, FRESH, INV, P, R, S, STATUS_L, bugCap, clamp, clearSave, completion, endings, esc, free, imCount, lifeRows, linksOf, load, medal, obj, points, pool, rank, save, setS, svc, trLabel, turn, twOf, world } from "./state.js";
 import { TOD_L, envFor, newGame, resumeTurn } from "./turn.js";
-import { clockLabel, clockOn, daysLeft, lastDay, navEndHTML } from "./clock.js";
+import { clockLabel, clockOn, daysLeft, lastDay, navEndHTML, nextDated, questJump } from "./clock.js";
 import { doErrand, interrogate } from "./wijk.js";
 import { engaged } from "./scene.js";
 import { dayCardBusy } from "./daycard.js";
@@ -78,7 +78,7 @@ function setNavEnd() { const e = $("#navEnd"); if (!e) return; if (!e.querySelec
 let sig = "";
 // één plek die beslist of de bel gaat: er is een telefoontje, je bent op kantoor en er loopt geen film, kaartje of titelscherm (elke 0,5 s nagekeken, zodat hij na een kaartje weer begint)
 function bell() {
-  const p = S && !S.over && world && S.queue.some(q => ev(q).via === "telefoon");
+  const p = S && !S.over && world && dueQueue().some(q => ev(q).via === "telefoon");
   if (p && world.getMode() === "office" && !filmBusy() && !world.holding() && !engaged() && !$("#modal").classList.contains("open") && !$("#title").classList.contains("open")) startRing(); else stopRing();
 }
 const stateSig = () => S && turn() ? [S.seed, S.t, S.day && S.day.i, S.day && S.day.part, S.gunst, S.geweten, S.dossier, S.gezin, S.mk, S.res, S.quota && S.quota.res, S.quota && S.quota.ims, imCount(), S.rank, points(), S.queue.length, S.inbox.filter(i => !i.read).length, S.track, world && world.getMode(), Object.entries(S.quests || {}).map(([k, v]) => k + v.s + (v.done ? "x" : "")).join()].join("|") : "";
@@ -98,7 +98,7 @@ function refresh() {
   const T = turn();
   renderHud();
   const unread = S.inbox.filter(i => !i.read).length;
-  const pend = via => S.queue.filter(q => ev(q).via === via).length;
+  const pend = via => dueQueue().filter(q => ev(q).via === via).length;
   const phone = pend("telefoon");
   world.setRinging(phone > 0);
   bell();
@@ -370,7 +370,8 @@ function viewChooser() {
 }
 function confirmEnd() {
   if (!S || S.over) return;
-  if (S.queue.length) { toast("Deal with the waiting matters first."); return openEvent(S.queue[0]); }
+  { const w = dueQueue(); if (w.length) { toast("Deal with the waiting matters first."); return openEvent(w[0]); } }
+  { const f = nextDated(); if (f) { closeSheet(); questJump(f); save(); return refresh(); } }   // de maand is pas om als alles wat moest gebeuren, gebeurd is
   if (S.civ) return modal(`<h1>Let the month go?</h1><div class="result">${clockOn() && !lastDay() ? `${daysLeft()} more day${daysLeft() > 1 ? "s" : ""} that matter${daysLeft() > 1 ? "" : "s"} this month. ${daysLeft() > 1 ? "They pass" : "It passes"} without you.\n\n` : ""}Next comes <b>${esc((TURNS[S.t + 1] || turn()).label)}</b>.</div>
    <div class="choices"><button class="ch" id="y"><b>Let it go</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
     m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); endTurn(); }; m.querySelector("#n").onclick = closeModal; });

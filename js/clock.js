@@ -107,7 +107,7 @@ function startDay(s) { const T = TURNS[s.t]; return { i: 0, part: (T && LATE_PAR
 function whyOf(dy, gone) {
   const t = (dy.q || []).map(id => QUESTS.find(q => q.id === id)).filter(Boolean), known = t.filter(q => { const s = S.quests && S.quests[q.id]; return gone || (today() && dy.d <= today().d && s && (s.s > 0 || s.done)); }).map(q => q.title);
   const pub = dy.why.filter(w => !t.some(q => q.title === w));
-  return known[0] || pub[0] || (t.length ? "An appointment" : "");
+  return known[0] || pub[0] || "";   // 22 dec (wens Sam): nooit aankondigen dat er iets gaat gebeuren
 }
 // nieuwe maand: in startTurn() na questsStart()
 function clockStart(holT) { S.days = monthDays(S, holT); S.day = startDay(S); }
@@ -165,9 +165,14 @@ const WDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "
 const leafOf = dy => { const dt = dateOf(dy.d); return { wd: WDL[dt.getDay()], n: dt.getDate(), mon: `${MONL[dt.getMonth()]} ${dt.getFullYear()}`, red: dt.getDay() === 0 }; };
 function showDay(from, to) {
   const gap = Math.round((dateOf(to.d) - dateOf(from.d)) / 864e5), w = whyOf(to);
-  dayCard(leafOf(from), leafOf(to), gap > 1 ? `${gap} days later` : "The next day", [w === "An appointment" ? "You have an appointment today." : w ? `${w}.` : to.free ? "A free day." : "A working day.", S.day.tired ? "You slept through the morning." : ""]);
+  dayCard(leafOf(from), leafOf(to), gap > 1 ? `${gap} days later` : "The next day", [w ? `${w}.` : to.free ? "A free day." : "A working day.", S.day.tired ? "You slept through the morning." : ""]);
 }
+// 22 dec: wat later vandaag nog gebeurt (de speler weet het niet) en het eerste vaste moment dat nog komt
+const datedOpen = () => clockOn() && !S.day.over ? QUESTS.filter(q => { const s = q.on && S.quests && S.quests[q.id]; return s && !s.done && S.days.some(d => d.d === q.on) && (q.on > today().d || q.on === today().d && PARTS.indexOf(q.part || "morning") > PARTS.indexOf(S.day.part)); }).sort((a, b) => a.on.localeCompare(b.on) || PARTS.indexOf(a.part || "morning") - PARTS.indexOf(b.part || "morning")) : [];
+const laterToday = () => datedOpen().find(q => q.on === today().d) || null;
+const nextDated = () => datedOpen()[0] || null;
 function nextDay(tired) {
+  { const l = !tired && laterToday(); if (l) { jumpTo(l.on, l.part); return; } }   // je wilde gaan slapen: dan klopt er iemand
   if (S.day.i >= S.days.length - 1) { S.day.over = true; S.day.part = "night"; return; }
   const was = today();
   S.day.i++; S.day.act = false; S.day.duty = false; S.day.half = false; S.day.paid = {}; S.home = false; S.talked = {};   // naar huis en praten: per dag
@@ -202,6 +207,7 @@ function endDay() {
   // controleronde: alleen wat nu op je bureau ligt houdt de dag tegen. Een kaartje dat bij een Vorgang hoort (het telefoontje van
   // de 27e) wacht op zijn eigen dag; *End the day* maakte het vroeger open, weken te vroeg.
   { const w = deskItems(); if (w.length) { toast("Deal with the waiting matters first."); return openEvent(w[0]); } }
+  { const l = laterToday(); if (l && l.part !== "night") { closeSheet(); questJump(l); save(); return refresh(); } }   // de dag loopt door tot het moment zelf; vanavond kan nog, dus geen keuze voor de avond
   const fam = famL(), civ = !!S.civ;
   const go = e => { closeModal(); closeSheet(); if (e) applyE(e); nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); };
   if (S.day.part === "night") return go(null);
@@ -219,9 +225,9 @@ function navEndHTML() {
 // briefing: de maand als agenda-strook
 function agendaHTML() {
   if (!clockOn()) return "";
-  return `<div class="kicker dbsec">The days that matter</div><div class="agenda">${S.days.map((dy, k) => `<div class="ag${k === S.day.i ? " now" : ""}${dy.free ? " free" : ""}${dy.q.length ? " fix" : ""}"><b>${esc(dayLabel(dy))}</b><span>${esc(whyOf(dy, k < S.day.i) || (dy.free ? "Free day" : S.civ ? "Weekday" : "Working day"))}</span></div>`).join("")}</div>`;
+  return `<div class="kicker dbsec">The days that matter</div><div class="agenda">${S.days.map((dy, k) => `<div class="ag${k === S.day.i ? " now" : ""}${dy.free ? " free" : ""}${k <= S.day.i && dy.q.length && whyOf(dy, k < S.day.i) ? " fix" : ""}"><b>${esc(dayLabel(dy))}</b><span>${esc(whyOf(dy, k < S.day.i) || (dy.free ? "Free day" : S.civ ? "Weekday" : "Working day"))}</span></div>`).join("")}</div>`;
 }
 // maandrapport: dagen die je niet gebruikte
 function unusedDays() { if (!clockOn()) return 0; return S.day.over ? 0 : S.days.length - 1 - S.day.i; }
 
-export { subbotDay, PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendHalf, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, onLabel, endDay, navEndHTML, famL, whyOf, agendaHTML, unusedDays };
+export { subbotDay, PARTS, PART_L, PART_TOD, LATE_PART, easter, holiday, freeDay, monthDays, startDay, clockStart, clockOn, today, dayLabel, clockLabel, daysLeft, lastDay, clockTod, clockSeed, spendTime, spendHalf, spendNight, dutyCheck, stepTime, nextDay, jumpTo, questJump, laterToday, nextDated, onLabel, endDay, navEndHTML, famL, whyOf, agendaHTML, unusedDays };
