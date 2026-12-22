@@ -9,6 +9,8 @@ import { DECK, ORIGIN, Q19, SECRET, TRAINER } from "./levendata.js";
 import { TURNS, generatePeople, makeRng, turnIndex } from "./data.js";
 import { QUESTS, chooseKeeper } from "./quest.js";
 import { startHunch } from "./hunch.js";   // L2
+import { orgOpen } from "./startform.js";   // L3
+import { startRelics } from "./relics.js";
 import { sfx } from "./audio.js";
 import { S, addLog, clamp, esc, inbox, save } from "./state.js";
 import { closeModal, modal, refresh } from "./ui.js";
@@ -48,9 +50,9 @@ export const dueFrom = d => { const s = S && S.leven && S.leven.side; return s &
 
 // ---------- een leven delen ----------
 const pick = (a, r) => a[Math.floor(r() * a.length)];
-export function dealLife(seed, last) {
+export function dealLife(seed, last, force = {}) {
   const r = makeRng((seed % 1e9) + 40961); for (let i = 0; i < 5; i++) r();
-  const org = pick(Object.keys(ORIGIN), r), sec = pick(Object.keys(SECRET).filter(k => !SECRET[k].not.includes(org)), r), tr = pick(Object.keys(TRAINER), r);
+  const o0 = pick(orgOpen(), r), org = ORIGIN[force.org] ? force.org : o0, sec = pick(Object.keys(SECRET).filter(k => !SECRET[k].not.includes(org)), r), t0 = pick(Object.keys(TRAINER), r), tr = TRAINER[force.tr] ? force.tr : t0;   // L3: zelf gekozen op het formulier
   return { org, sec, tr, st: "hidden", asked: false, log: [], side: dealSide(r, last), plan: planOf(r, org, sec, tr, last), nb: {} };
 }
 // de kaartjes per Akte op de maanden; de tunnelmaand, de eerste maand en de herfst van 1989 blijven vrij
@@ -79,8 +81,8 @@ export function pickSeed(rnd, free) {
   return best;
 }
 // in newGame, na enterChapter: het leven op de spelstand zetten
-export function startLife() {
-  const last = lives().pop() || null, L = S.leven = dealLife(S.seed, last), O = ORIGIN[L.org];
+export function startLife(o = {}) {
+  const last = lives().pop() || null, L = S.leven = dealLife(S.seed, last, o), O = ORIGIN[L.org];
   for (const k in O.rep) S.rep[k] = clamp(S.rep[k] + O.rep[k]);
   for (const k in O.e || {}) S[k] = clamp(S[k] + O.e[k]);
   for (const k in O.inv || {}) S.inv[k] = (S.inv[k] || 0) + O.inv[k];
@@ -88,7 +90,7 @@ export function startLife() {
   // buren die al voor een ander berichten: één tot drie, nooit iemand met een rol in het verhaal
   const r = makeRng((S.seed % 1e9) + 7331), c = shuffle(S.people.filter(p => /^p\d/.test(p.id) && !p.role && !p.haxx && !p.family && !p.cast), r), n = 1 + Math.floor(r() * 3);
   c.slice(0, n).forEach((p, i) => { L.nb[p.id] = (i + S.seed) % 2 ? "k1" : "berlin"; });
-  startHunch();
+  startHunch(); startRelics(o.relic);   // L2, L3
 }
 // het leven in het lijstje over de spellen heen (na chooseKeeper)
 export function logLife() { const L = S.leven; if (!L) return; putLives([...lives(), { seed: S.seed, org: L.org, sec: L.sec, tr: L.tr, keeper: (S.own || {}).keeper || null, out: Object.keys(L.side).filter(k => L.side[k] === null), ev: [] }]); }

@@ -28,11 +28,13 @@ import { looseLines, looseMonth } from "./loose.js";
 import { shortLines, shortMonth } from "./short.js";
 import { tapeMonth } from "./opstape.js";
 import { appMonth, appLines } from "./apparat.js";
-import { w4Lines } from "./posten.js";
+import { w4Lines, w4Start } from "./posten.js";
 import { levenLines, logLife, pickSeed, startLife } from "./leven.js";
 import { FILMS, chapterFilm, filmsOn } from "./prolog.js";
 import { lvOf, settle, yearsConscience } from "./balance.js";
 import { hunchMonth } from "./hunch.js";   // L2
+import { applyCarry, keepCarry, reach } from "./startform.js";   // L3
+import { relicMonth } from "./relics.js";
 
 // ===================== SPELVERLOOP =====================
 // Plan: met manpower per dag vraagt Kessler de helft meer resultaten (1 → 2, 2 → 3, 3 → 5, 4 → 6)
@@ -42,6 +44,7 @@ const HOL_T = { "1961-aug": "13 August: the sector border is closed", "1962-aug"
 const NUMW = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen"];
 // R4: een hoofdstuk beginnen. quiet = nieuw spel (geen tijdsprong). Geeft de regels voor het tussenstuk terug.
 function enterChapter(n, quiet) {
+  if (!quiet) { keepCarry(n); reach(n); }   // L3
   const C = CHAPTERS[n - 1], y = C.y0, r = makeRng(S.seed + n * 977), lines = [];
   const before = new Set(S.people.map(p => p.id));
   applyEra(n); S.films = []; S.watch = {}; S.fol = {}; S.volTip = null; S.str = null; S.strN = {}; S.alexN = 0; delete S.trip; if (S.house) S.house.pts = 0;   // W1a: nieuwe Akte, nieuwe gewoonten
@@ -140,9 +143,10 @@ function newGame(mods = [], ch = 1, o = {}) {
   S.links = makeLinks(S.people, seed);
   S.kids = []; S.t = chapterStart(ch); S.ch = ch;
   if (mods.includes("hase")) { S.rank = 1; S.xp = RANKS[1].xp; S.spent = Math.floor(S.xp / XP_PER_POINT); }
-  enterChapter(ch, true); startLife();
+  enterChapter(ch, true); startLife(o);
   S.service = []; svc("start", ch === 1 ? `Assigned to the MfS district office, Prenzlauer Berg, as ${RANKS[S.rank].id}.` : `Assigned to the Kreisdienststelle Prenzlauer Berg as ${RANKS[S.rank].id}.`);
-  S.quests = {}; S.tunnel = {}; S.own = { keeper: S.free ? null : chooseKeeper(S), clues: [], guess: null }; S.track = null; logLife();
+  S.quests = {}; S.tunnel = {}; if (ch === 2 || ch === 3) applyCarry(ch); if (o.post) S.start = { post: o.post };   // L3
+  S.own = { keeper: S.free ? null : chooseKeeper(S), clues: [], guess: null }; S.track = null; logLife();
   startTurn();
 }
 
@@ -168,7 +172,7 @@ function startTurn() {
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); badgeCheck(); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); hunchMonth(); denMonth(); if (!S.free) fxMonth();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); badgeCheck(); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); hunchMonth(); relicMonth(); w4Start(); denMonth(); if (!S.free) fxMonth();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }

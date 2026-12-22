@@ -404,3 +404,6 @@ body.zoeker #labels{visibility:hidden}
 .newtb { margin: 0 0 18px; padding: 11px 13px 8px; background: #f1e3a4; box-shadow: 0 2px 5px rgba(0,0,0,.3); transform: rotate(.5deg); } .modal:not(.k-talk) #modalCard .newtb p { margin: 5px 0; font: 400 16.5px/1.4 var(--hand); color: var(--ink-blue); }
 .hunch { margin-top: 20px; } #sheet#sheet .hunch .ownpin p:first-child { font: 400 17.5px/1.4 var(--hand); color: var(--ink-blue); } #sheet#sheet .hunch .ownpin.out p:first-child { text-decoration: line-through; text-decoration-color: var(--red-ink); }
 @media (min-width: 700px) { .tb-g { grid-template-columns: 1fr 1fr 1fr; gap: 22px 18px; } .modal.k-bord:not(.k-talk) #modalCard .tb-n p { font-size: 14px; } .tb-n b { font-size: 15px; } .tb-c { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- 18 · L3: kaderaktes over alle levens ---------- */
+.modal:not(.k-talk) #modalCard .kadl { list-style: none; margin: 6px 0 16px; padding: 0; } .modal:not(.k-talk) #modalCard .kadl li { position: relative; padding: 7px 0 7px 34px; border-bottom: 1px dotted rgba(60,56,42,.5); font: 400 14px/1.42 var(--typed); color: #2b2920; } .kadl i { position: absolute; left: 2px; top: 5px; font: 400 18px/1.3 var(--hand); color: var(--red-ink); }

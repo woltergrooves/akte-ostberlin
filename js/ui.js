@@ -8,7 +8,9 @@ import { skatMate } from "./weekend.js";
 import { RANKS, BUILDINGS, CHAPTERS, INCIDENTS, LINKS, NEEDS, TRAITS, TURNS, WORKPLACES, applyEra, monthOf, turnIndex, vitaOf, liveGap, nextT } from "./data.js";
 import { sfx, startRing, stopRing, unlock as unlockAudio } from "./audio.js";
 import { dailyResult, openDaily, todayKey } from "./daily.js";
-import { ARCHIVE, MEDALS, MODS, medals, unlockedMods } from "./meta.js";
+import { ARCHIVE, MEDALS, MODS, medals } from "./meta.js";
+import { careersHTML, pickNew, reach } from "./startform.js";   // L3
+import { bindRelic, relicHTML } from "./relics.js";
 import { boardHTML, boardOpen, boardThreads, tally } from "./archive.js";
 import { codesHTML } from "./b26.js";
 import { whereNow } from "./life.js";
@@ -16,7 +18,6 @@ import { syncCast, walkersNow } from "./residents.js";
 import { streetIs } from "./streetlife.js";
 import { SPOTS, spotOpen } from "./spots.js";
 import { ERRANDS } from "./rpg.js";
-import { LEVELS } from "./balance.js";
 import { openDienstbuch, deskItems, explainMeters, fitSheet, moleBlock, personAdvice, showIntro, updateCoach } from "./dienstbuch.js";
 import { INSIDE, IX, enterInterior, handbook, setIX } from "./interior.js";
 import { imLabel, nextTreff, treffWhen } from "./net.js";
@@ -245,11 +246,11 @@ function personView(el, p) {
    ${recruitable && !S.civ && !clockOn() ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${imCap()}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= imCap() ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
    ${p.secretIM ? "" : `<details class="ibt fold"><summary><span>Connections</span><small>${lkF.length}/${lk.length}</small></summary>${linkHTML.replace(/^<div class="kicker">.*?<\/div>/, "")}</details>`}
    ${memHTML(p)}
-   ${offRecordHTML(p)}
+   ${offRecordHTML(p)}${relicHTML(p)}
    ${p.log.length ? `<details class="ibt fold"><summary><span>Notes</span><small>${p.log.length}</small></summary><ul class="log">${p.log.slice(-6).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}`;
   el.querySelectorAll("[data-b]").forEach(a => a.onclick = () => openBuilding(a.dataset.b));
   el.querySelectorAll("ul.traits a[data-pid]").forEach(a => a.onclick = () => sheet(e => personView(e, P(a.dataset.pid))));
-  bindOffRecord(el, p, () => sheet(e => personView(e, p)));
+  bindOffRecord(el, p, () => sheet(e => personView(e, p))); bindRelic(el, p, rerender);
   el.querySelectorAll("button.act[data-a]").forEach(bt => bt.onclick = () => {
     const a = bt.dataset.a;
     if (a === "accuse") return assembleFile(p, q => { closeSheet(); accuse(q); });   // spoor A · B1: eerst de map
@@ -300,6 +301,7 @@ function setMode(m) {
 function archiveView() {
   const f = endings(), ms = medals();
   modal(`<div class="kicker">Archive · Stasi Records Agency</div><h1>Archive</h1>
+    ${careersHTML(ENDINGS)}
     <div class="kicker">Endings · ${f.length} of ${Object.keys(ENDINGS).length}</div><ul class="traits">${Object.entries(ENDINGS).map(([k, v]) => `<li class="${f.includes(k) ? "" : "muted"}">${f.includes(k) ? esc(v) : "???"}</li>`).join("")}</ul>
     ${codesHTML()}
     <div class="kicker">Documents · one per ending found</div>${ARCHIVE.map(([t, d], i) => i < f.length ? `<details class="rule"><summary><span class="rk dt">No. ${i + 1}</span>${esc(t)}</summary><p>${esc(d)}</p></details>` : `<div class="rule locked">No. ${i + 1} · sealed</div>`).join("")}
@@ -311,7 +313,7 @@ function boardView() {   // L2 · het bord met waarheden over alle levens heen
   sfx.paper(); modal(boardHTML(), m => { boardThreads(m); m.querySelector("#nx").onclick = () => closeModal(); }, { wide: true, kind: "bord" });
 }
 function showTitle() {
-  const sv = load(); const f = endings();
+  const sv = load(); if (sv && sv.ch) reach(sv.ch);
   $("#title").classList.add("open"); document.body.classList.add("title-open");
   $("#title").classList.add("v3"); $("#title").innerHTML = `<div class="tcard"><div class="kicker">East Berlin · 1961–1992</div>
    <h1 class="logo">AKTE<span>.</span></h1><div class="sub">A Stasi simulator</div>
@@ -323,33 +325,14 @@ function showTitle() {
   // (3D-wereld, open schermen, losse variabelen) en daarna direct starten (zie FRESH in boot()).
   const start = (mods, o = {}) => {
     clearSave();
-    if (S) { try { sessionStorage.setItem(FRESH, JSON.stringify({ mods, ch: startCh, ...o })); } catch (e) { } location.reload(); return; }
-    $("#title").classList.remove("open"); document.body.classList.remove("title-open"); newGame(mods, startCh, o); save(); const go = () => { setMode(S.civ ? "district" : "office"); lifeIntro(showIntro); }; if (o.free) go(); else chapterFilm(startCh, go);
-  };
-  const startCh = 1;   // je begint altijd bij Akte I (wens Sam 6 dec); de oude hoofdstukkeuze is weg
-  // Q9: eerst hoe zwaar, dan met of zonder de hoofdlijn; de voorwaarden uit het archief blijven eronder staan
-  const pickNew = () => {
-    unlockAudio(); const um = unlockedMods(), sel = new Set(); let lv = "service", free = false;
-    const pick = (id, on, t, d, dis) => `<button class="ch pick${on ? " on" : ""}" ${id} aria-pressed="${on}"${dis ? " disabled" : ""}><b>${esc(t)}</b><span>${esc(d)}</span></button>`;
-    const html = () => `<div class="kicker">New game</div><h1>Your posting</h1>
-      <div class="kicker dbsec">Difficulty</div><div class="choices">${Object.entries(LEVELS).map(([k, L]) => pick(`data-lv="${k}"`, lv === k, L.t, L.d)).join("")}</div><p class="note">You can change this later under Help.</p>
-      <div class="kicker dbsec">Mode</div><div class="choices">${pick('data-fr="0"', !free, "The story", "Your brother, and one night in 1962 that follows you for thirty years, as far as the reading room.")}${pick('data-fr="1"', free, "Free service", "No main story. The district, your informers, the side jobs and the calendar of history, until the Wall opens.")}</div>
-      ${um.length ? `<div class="kicker dbsec">Conditions</div><div class="choices">${Object.entries(MODS).map(([k, m]) => pick(`data-m="${k}"`, sel.has(k), m.t, um.includes(k) ? m.d : `Unlocks after ${m.need} ending${m.need > 1 ? "s" : ""}.`, !um.includes(k))).join("")}</div>` : ""}
-      <button class="next" id="go">Start</button><button class="next ghost" id="no">Back</button>`;
-    const bind = m => {
-      const again = () => { const y = m.scrollTop; sfx.click(); m.innerHTML = html(); bind(m); m.scrollTop = y; };
-      m.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { lv = b.dataset.lv; again(); });
-      m.querySelectorAll("[data-fr]").forEach(b => b.onclick = () => { free = b.dataset.fr === "1"; again(); });
-      m.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; sel.has(k) ? sel.delete(k) : sel.add(k); again(); });
-      m.querySelector("#go").onclick = () => { closeModal(); start([...sel], { lv, free }); }; m.querySelector("#no").onclick = closeModal;
-    };
-    modal(html(), bind, { lock: true });
+    if (S) { try { sessionStorage.setItem(FRESH, JSON.stringify({ mods, ch: 1, ...o })); } catch (e) { } location.reload(); return; }
+    $("#title").classList.remove("open"); document.body.classList.remove("title-open"); const ch = o.ch || 1; newGame(mods, ch, o); save(); const go = () => { setMode(S.civ ? "district" : "office"); lifeIntro(showIntro); }; if (o.free) go(); else chapterFilm(ch, go);
   };
   $("#ng").onclick = () => {
-    if (!(sv && !sv.over && TURNS[sv.t])) return pickNew();
+    if (!(sv && !sv.over && TURNS[sv.t])) return pickNew(start);
     unlockAudio();
     modal(`<div class="kicker">New game</div><h1>Start over?</h1><div class="result">Your current game (${esc(TURNS[sv.t].label)}) will be deleted for good. Endings, archive and decorations stay.</div><button class="next" id="yes">Delete and start a new game</button><button class="next ghost" id="no">Keep my game</button>`,
-      m => { m.querySelector("#yes").onclick = () => { closeModal(); pickNew(); }; m.querySelector("#no").onclick = closeModal; });
+      m => { m.querySelector("#yes").onclick = () => { closeModal(); pickNew(start); }; m.querySelector("#no").onclick = closeModal; });
   };
   $("#dly").onclick = () => { unlockAudio(); openDaily({ modal, closeModal, toast, sfx, esc, twLabel: t => TRAITS[t].l }, () => { if (dailyResult(todayKey()) && dailyResult(todayKey()).ok) medal("daily"); showTitle(); }); };
   $("#arc").onclick = archiveView; { const b = $("#brd"); if (b) b.onclick = boardView; }

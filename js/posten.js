@@ -15,7 +15,7 @@ import { simpleMissions } from "./ops.js";
 import { stage } from "./scene.js";
 import { sfx } from "./audio.js";
 import { turnIndex } from "./data.js";
-import { S, esc, save, svc, turn } from "./state.js";
+import { S, esc, inbox, save, svc, turn } from "./state.js";
 import { closeModal, closeSheet, modal, refresh } from "./ui.js";
 
 const st4 = () => { const w = S.w4 = S.w4 || {}; w.off = w.off || {}; w.k = w.k || { m: 0, pke: 0 }; w.did = w.did || {}; w.ch = w.ch || {}; return w; };
@@ -54,6 +54,14 @@ function play(id, o) {
   } }));
 }
 
+// L3: op het formulier gekozen (S.start.post): geen aanbod maar een order, vanaf juli 1976 (of juni 1984 bij een start in Akte III)
+export function w4Start() {
+  const o = S.start; if (!o || !o.post || S.ch < 2 || S.ch > 3 || !from(S.ch === 2 ? "1976-jul" : "1984-jun") || from("1989-aug")) return;
+  const w = st4(); S.start = { post: null };
+  if (o.post === "im") { if (!w.im) { w.disz = "done"; w.im = { n: 0, last: null }; } inbox("dienst", "Cadres and Training", "Major Vollmer of Cadres and Training would like to see you once a month, in a flat in Dunckerstraße. It isn't about you, he says. He would only like to hear how the comrades are getting on. He has already thought of a name for you."); return svc("party", "Interview at Cadres and Training. No measures taken."); }
+  if (w.post) return; w.off[S.ch] = o.post; w.post = o.post; svc("party", `On loan to ${POSTS[o.post]}, one shift a month.`);
+  inbox("dienst", `On loan: ${POSTS[o.post]}`, o.post === "m" ? "By order of the Bezirksverwaltung you are on loan to Abteilung M, one shift a month. Report to Frau Sommerfeld at the sorting office. The vans leave at half past seven." : "By order of the Bezirksverwaltung you are on loan to the passport control at Bornholmer Straße, one shift a month. A uniform is ready for you. It belonged to somebody taller.");
+}
 // ---------- de dagplan-regel ----------
 function offerDue() {
   const w = st4(); if (w.off[S.ch] || w.im) return false;

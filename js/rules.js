@@ -305,6 +305,7 @@ const ACT = {
     after(`<h1>Maßnahme: Zersetzung</h1><div class="result">${esc(rand(ZERS))}\n\nWithin a few months ${esc(p.name)} trusts nobody any more. Exactly as intended.</div>`, { c: -12, g: hostile ? 5 : 1, res: hostile ? 1 : 0, o: -2, xp: XP.zers, bu: -2, ki: churchy(p) ? -5 : 0 });
   },
   arrest(p) {
+    if (p.safe != null) return toast(`Berlin says no. ${esc(p.name)} has been named on Western radio.`);   // L3: relics.js
     if (!evidence(p)) return toast(`Not enough evidence: weight ${evScore(p)}/${EV_NEED}. One grave offence is enough; minor ones add up.`);
     if (!spend(2)) return;
     const hostile = p.dis >= 30; p.status = "gevangen"; p.pages += 20; S.stats.arrests++; deed("arrest", p.id); const named = rollUp(p); addLog(p, "Arrested, taken to Hohenschönhausen"); remember(p, "arrest"); S.flags._arrested = p.name; S.flags._arrestBld = p.home; svc("arrest", `${p.name} arrested, taken to Hohenschönhausen.`); sfx.stamp();
@@ -344,7 +345,7 @@ function accuse(p) {
   else { S.stats.wrong++; S.wrongs.push({ innocent: p.id, culprit: c.culprit, month: turn().label }); applyE({ g: 4, res: 1, xp: XP.wrong }); }
   save(); refresh();
   const opts = [
-    { t: "Arrest", d: "Hohenschönhausen. An example.", f: () => { p.status = "gevangen"; S.stats.arrests++; deed("arrest", p.id); addLog(p, "Arrested"); rollUp(p); return { c: -8, o: turn().y >= 1988 ? 2 : -4, g: 3, bu: -4, ki: churchy(p) ? -6 : 0 }; } },
+    { t: "Arrest", d: p.safe != null ? "Named on Western radio. Berlin says no." : "Hohenschönhausen. An example.", dis: p.safe != null, f: () => { p.status = "gevangen"; S.stats.arrests++; deed("arrest", p.id); addLog(p, "Arrested"); rollUp(p); return { c: -8, o: turn().y >= 1988 ? 2 : -4, g: 3, bu: -4, ki: churchy(p) ? -6 : 0 }; } },
     { t: "Recruit as IM", d: imCount() >= imCap() ? "No room in your network." : "Those who are caught sign quickly.", dis: imCount() >= imCap(), f: () => { makeIM(p); return { c: -6 }; } },
     { t: "Let them go", d: "Frighten and release.", f: () => { p.dis = Math.max(0, p.dis - 25); p.fear += 30; return { c: -2, g: -2 }; } },
   ];

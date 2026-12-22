@@ -1,4 +1,5 @@
 // ===================== BINNENRUIMTES, TREFF, KANTOOR, HANDBOEK =====================
+import { relicListHTML } from "./relics.js";   // L3
 import { HOLIDAYS, INCIDENTS, LINKS, NEEDS, NEWS_SRC, TURNS, monthOf } from "./data.js";
 import { RADIO_INTRO, SAT_SRC } from "./satire.js";
 import { radio as radioSound, sfx, stopRing } from "./audio.js";
@@ -229,6 +230,7 @@ function strongboxView(el) {
   el.innerHTML = `<div class="kicker">Strongbox · key on your keyring</div><h2>Strongbox</h2>
     <div class="kicker">Contents</div><ul class="traits">${Object.entries(INV).map(([k, [n, d]]) => `<li><b>${S.inv[k] || 0}×</b> ${esc(n)} <span class="muted small">· ${esc(d)}</span></li>`).join("")}</ul>
     <p class="muted small">Westgeld and coffee pay informers at a Treff (Konspirative Wohnung „Linde“, Lychener Straße 40), or buy a story on the street. New operative funds every January.</p>
+    ${relicListHTML()}
     ${asservHTML()}
     <div class="kicker">Requisition · Abteilung 26 <small class="muted">· once a month, costs Favour</small></div>
     <div class="acts one">${REQ.map(q => { const ok = !S.used.req && q.ok(); return `<button class="act" data-rq="${q.k}" ${ok ? "" : "disabled"}><b>${esc(INV[q.k][0])} <em>Favour −${q.g}</em></b><span>${S.used.req ? "Already requisitioned this month." : esc(q.why())}</span></button>`; }).join("")}</div>

@@ -207,10 +207,10 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [x] Een ontdekte waarheid gaat mee als „vermoeden“ dat je in de volgende run kunt testen.
 - [x] Eindscherm: je loopbaan samengevat in DDR-ambtenarentaal.
 
-### L3 · Ontgrendelen (lite)
-- [ ] Nieuwe achtergronden, rollen (Abteilung M, grens, IM; zie W4) en startpunten (beginnen in Akte II of III).
-- [ ] Eigenschappen als relikwieën, elk met een nadeel (*Darkest Dungeon*): partijboek van je vader, een Westtante, Kesslers Dymo-tang …
-- [ ] Kaderakte over runs heen: rangen geven een paar extra startkeuzes, geen kracht.
+### L3 · Ontgrendelen (LIVE 22 dec)
+- [x] Nieuwe achtergronden, rollen (Abteilung M, grens, IM; zie W4) en startpunten (beginnen in Akte II of III).
+- [x] Eigenschappen als relikwieën, elk met een nadeel (*Darkest Dungeon*): partijboek van je vader, een Westtante, Kesslers Dymo-tang …
+- [x] Kaderakte over runs heen: rangen geven een paar extra startkeuzes, geen kracht.
 
 ### L4 · Builds en het spel dat jou kent
 - [ ] Speelstijlen: carrière-officier (Plan, rang), beschermer (weglaten, waarschuwen, verdenking managen), overloper (contact in het Westen, weg vóór november 1989).

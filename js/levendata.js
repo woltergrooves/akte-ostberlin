@@ -132,6 +132,56 @@ export const ORIGIN = {
         ] },
     ],
   },
+  pow: {
+    lock: 2, t: "The man who came back in 1949", father: "Railwayman. Prisoner of war in the Soviet Union until 1949. ‘Good treatment’, in somebody else's handwriting. Died in 1960.",
+    d: "Older people who have learned to say nothing recognise it in you. Kader has noted that your father never joined the friendship society.", rep: {}, e: { dossier: 3 }, talk: p => (p.by || 1962 - (p.age || 0)) <= 1925 ? 10 : 0, you: "was over there too, or waited for somebody who was",
+    end: "In 1992 a letter came from Moscow, by way of the Red Cross: one index card about your father, in Cyrillic. Under ‘Conduct’ there was a single word, and you had to have it translated. It said: ‘Silent.’",
+    cards: [
+      { via: "dossier", title: "Twenty minutes on friendship", who: "Genosse Dörre, Party secretary", text: "Genosse Dörre needs a speaker for the evening of German-Soviet friendship. ‘Your father was there for five years. He must have told you things.’ Your father told you one thing: that they had been given tea. After that he never drank tea again. Dörre has put you down for twenty minutes.",
+        choices: [
+          { t: "Talk for twenty minutes", d: "About tea.", e: { g: 3, c: -3 }, l: "Spoke at the friendship evening about the father's years in the Soviet Union.", r: "You talk about tea, birch trees and the great distances. There is applause. Afterwards an old man with two fingers missing shakes your hand, and asks you which camp." },
+          { t: "Say what he said", d: "It takes one minute.", e: { c: 4, g: -2, d: 2 }, r: "You tell them about the tea, and you sit down. It is so quiet that you can hear the samovar. Dörre thanks you for being brief." },
+          { t: "Lend them a photograph", d: "Father in 1950, in a coat that is too big.", e: { fam: 2, g: -1 }, r: "They hang it between two tractors. Your mother goes to look at it, and asks whether she can have it back before the end of the evening." },
+        ] },
+      { via: "gezin", title: "Two hundred pages", who: "A visitor from Thuringia, at your door", text: "The old man at your door was in the same barrack as your father for three winters. He has written it all down, two hundred pages, and no publisher has answered him. ‘You work for some ministry or other,’ he says. ‘I thought you would know whom to give it to.’",
+        choices: [
+          { t: "Take it and file it", d: "That is the procedure.", e: { g: 4, c: -5 }, l: "Handed in a private manuscript about captivity. Source: a visitor.", r: "It is given a number, and the man is given a visit, a friendly one. They tell him that his memory isn't what it was. He agrees with them. He has agreed with people before." },
+          { t: "Read it through the night", d: "He sleeps on the sofa.", e: { c: 3, fam: 1, d: 3 }, r: "Your father is on page ninety-one. He swaps his watch for a pair of boots, and then he gives the boots away. At home it was always said that he had lost the watch." },
+          { t: "Tell him to bury it", d: "In a jar, in the garden.", e: { c: 2, d: 2 }, r: "‘That's what your father said,’ he says. ‘In forty-nine, on the train.’ He wraps it up again in the same newspaper." },
+        ] },
+      { via: "dossier", title: "Nine words", who: "IM report, a pensioners' club", text: "An informer writes from a pensioners' club. Somebody there said that your father had been right all along, in 1950, when he said: ‘You can tell how they are by the soup.’ The informer has given his surname, and would like to know who ‘they’ are.",
+        choices: [
+          { t: "Strike it out", d: "All nine of them.", e: { d: 3, c: 2 }, r: "You strike it out so thoroughly that the paper tears. Now there is a hole in the report, and a hole has to be explained." },
+          { t: "Write: ‘The kitchen staff’", d: "It is an answer.", e: { c: 1, g: 1 }, l: "Clarified a remark of the late father's: it had referred to the kitchen staff.", r: "Kessler reads it and nods. ‘The soup,’ he says after a while, ‘was always bad here too.’ It is the most dangerous thing you have ever heard him say." },
+          { t: "Open a card on the speaker", d: "He remembers too much.", e: { g: 3, c: -5, bu: -2 }, r: "He is eighty, and he remembers every word that anybody ever said to him. He offers your man a chair, and begins with 1943." },
+        ] },
+    ],
+  },
+  breslau: {
+    lock: 4, t: "One suitcase from Breslau", father: "Railwayman in Breslau. In 1945 ‘resettled’, with a wife, two sons and one suitcase. Worked at the Ostbahnhof. Died in 1956.",
+    d: "Many families in this country come from somewhere that they are not supposed to miss. They hear it when you say certain words.", rep: { bu: 2 }, talk: p => /^p\d/.test(p.id) && +p.id.slice(1) % 5 === 0 ? 12 : 0, you: "came across the Oder with one suitcase too",
+    end: "In 1991 you went to Wrocław and found the street. A woman with a shopping net let you look in from the doorway. The stove was still there. ‘We came from Lwów,’ she said. ‘With one suitcase.’",
+    cards: [
+      { via: "dossier", title: "Sunday at the zoo", who: "Abteilung V, for information", text: "Once a year people from Silesia meet at the zoo in Leipzig, quite by chance, hundreds of them, in front of the elephants. There are no speeches. They want to see who is still alive. Kessler would like somebody to stroll about there. ‘You know how these people talk,’ he says.",
+        choices: [
+          { t: "Go, and listen", d: "It is a day out.", e: { g: 4, c: -4 }, l: "Deployed at a gathering of former resettlers. Six names.", r: "You write down six names, and what they miss. Mostly it is plums. At the gate a woman looks at you and says the name of your street." },
+          { t: "Go, and talk", d: "The way one talks at home.", e: { c: 4, fam: 2, d: 4 }, r: "You find a man who had the bakery on your corner. He remembers your father's bicycle. For one afternoon you say certain words the way your mother says them." },
+          { t: "‘I've forgotten how.’", d: "You were five.", e: { g: -1 }, r: "‘One doesn't forget that,’ says Kessler. He sends Lüdke, who comes from Magdeburg. Lüdke reports that they all talk about plums." },
+        ] },
+      { via: "telefoon", title: "Place of birth", who: "Kader und Schulung", text: "‘There is a mistake on your form, comrade. Under place of birth it says Breslau. There is no such place. There is Wrocław, in the People's Republic of Poland. But you aren't a Pole. So either you were born somewhere else, or you were born in a mistake. Which would you like?’",
+        choices: [
+          { t: "‘Write Wrocław.’", d: "It is on every map.", e: { g: 2, c: -1 }, l: "Place of birth corrected.", r: "It is typed out afresh. From now on you were born in a city where your mother could not have asked the way." },
+          { t: "‘Write what it was called.’", d: "In brackets, if they must.", e: { c: 3, g: -2, d: 2 }, r: "He writes ‘Breslau (now Wrocław)’. A fortnight later somebody crosses out the brackets. A week after that, somebody crosses out what was in front of them." },
+          { t: "‘Write Berlin.’", d: "Then it's over with.", e: { fam: -2, g: 1 }, r: "That is possible too, it turns out, and it takes two minutes. Your mother finds the new pass in your jacket. She reads it, and puts it back without a word." },
+        ] },
+      { via: "gezin", title: "The key", who: "Jens, at the kitchen table", text: "Jens has found a key in the sewing box, and it doesn't fit anything in the flat. Katrin looks at you. In January 1945 your mother locked the door in Breslau, because one does lock one's door, and she took the key with her. ‘What does it open?’ asks Jens.",
+        choices: [
+          { t: "‘A door in Poland.’", d: "It is the truth, more or less.", e: { c: 4, fam: 3 }, r: "‘Is the door still there?’ he asks. You say that you don't know. He hangs the key on the hook with the others, and nobody takes it down." },
+          { t: "‘The old cellar.’", d: "Then he will stop asking.", e: { c: -3, fam: -1 }, r: "He tries it on every cellar in the building. You hear him going from door to door. It takes him a quarter of an hour, and he doesn't ask again." },
+          { t: "Say nothing", d: "Katrin knows.", e: { fam: -1, c: 1 }, r: "‘It's Grandmother's,’ says Katrin, before the silence gets too long. She is good at that." },
+        ] },
+    ],
+  },
 };
 
 // ---------- wie je in je eerste jaar opleidde, vóór je bij Kessler kwam ----------

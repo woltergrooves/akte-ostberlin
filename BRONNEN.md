@@ -567,3 +567,14 @@ Niet door een tweede lezer gecontroleerd.
 | Wie loog op het formulier, kon worden ontslagen; controle door de Gauck-Behörde duurde lang | Documented | BAG 8 AZR 561/92; 2 AZR 750/96 (vragenlijst april 1991, bericht januari 1994) (zoekresultaten) |
 | Voorlopig aannemen „tot de controle terug is“ | Disputed | de lange wachttijd staat vast, de regeling in het spel is van ons |
 | De schoolconciërge, het kantoor, alle personen en uitspraken; de lijst op de trap | Invented | |
+
+## L3 · twee nieuwe herkomsten en de dingen van huis (22 dec 2026)
+| Wat | Label | Bron |
+|---|---|---|
+| Teruggekeerde krijgsgevangenen moesten in SBZ en DDR zwijgen over hun tijd in de Sovjet-Unie; kritiek kon zwaar bestraft worden | Documented | bpb.de, Deutschland Archiv, *Frankfurt Oder* (548205); politische-bildung-brandenburg.de, *Gefangene und Heimkehrer* (zoekresultaten) |
+| TASS, 4/5-5-1950: de terugkeer van krijgsgevangenen is afgerond | Documented | library.fes.de, Chronik (zoekresultaat) |
+| „Umsiedler“ in plaats van vluchteling of verdrevene; in 1949/50 bijna een kwart van de bevolking; organisaties verboden | Documented | M. Schwartz, VfZ 2008; degruyterbrill.com 9783486713343; germanhistorydocs.org (zoekresultaten) |
+| Jaarlijkse treffen van Silezische en andere verdrevenen in de dierentuin van Leipzig, tot in de jaren tachtig, honderden tot ±2000 mensen, geobserveerd | Documented | H. Amos, *Die Vertriebenenpolitik der SED*; ausstellung-stillgeschwiegen.de (plakkaat 1962, foto juni 1963) (zoekresultaten) |
+| Breslau ontruimd in januari 1945; Polen uit Lwów kwamen er wonen | Documented | algemeen bekend; geen aparte bron geopend |
+| De olifanten, de pruimen, alle personen en uitspraken; de kaart van het Rode Kruis uit 1992 | Invented | |
+| De vijf dingen van huis en wat ze doen; „no measures“ voor wie op RIAS genoemd is | Invented | bekendheid in het Westen gaf vaak bescherming, de regel in het spel is van ons |
