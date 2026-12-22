@@ -14,7 +14,7 @@ export const TALKSX5 = {
     ends: {
       asked: { e: { d: 2 }, flag: "kesAsked61", r: "Kessler fills in the logbook himself, with the true time and both your names. On the drive back he talks about the weather, and at the office he gives you the sandwich." },
       noted: { e: { g: 1 }, flag: "kesNoted61", bond: { kessler: -2 }, r: "‘Good habit,’ he says. He fills in the logbook himself, two hours and twenty minutes, and doesn't speak again until the office." },
-      quiet: { e: { c: -1, d: 1 }, flag: "kesQuiet61", bond: { kessler: 1 }, r: "The logbook goes back to the motor pool with your signature under forty minutes. Kessler thanks you on the stairs, and he never takes you along again." },
+      quiet: { e: { c: -1, d: 1 }, flag: "kesQuiet61", bond: { kessler: 1 }, r: "The logbook goes back to the motor pool with your signature beside the words ‘40 min.’. Kessler thanks you on the stairs, and he never takes you along again." },
     },
     start: "car",
     nodes: {
@@ -57,7 +57,7 @@ export const TALKSX5 = {
         lines: [
           { who: "nar", t: "You write ‘40 min.’ in the logbook and put your name after it. The clipboard behind you says something else." },
           { who: "nar", t: "At half past ten the first Soviet tank reverses, slowly. A little later the Americans follow." },
-          { who: "kessler", t: "Good. Then we can go and have been back for a long time." },
+          { who: "kessler", t: "Good, we can go now. According to the logbook, we've been back since twenty to nine." },
         ],
         end: "quiet",
       },
@@ -87,12 +87,12 @@ export const TALKSX5 = {
           { who: "thomas", t: "It's from both of us. A proper electric bell, so that people stop hammering on your door like the police.", if: S => !S.flags?.thomasRep61 },
           { who: "gerd", t: "It's from both of us. Thomas drew it for me in his letter. The censor crossed out half the drawing, so I've had to guess the rest.", if: S => S.flags?.thomasRep61 },
           { who: "gerd", t: "Eight volts from the transformer. The wire goes behind the skirting board, all the way round, so you won't see any of it." },
-          { who: "gerd", t: "You found the right fuse straight away. The radio downstairs has gone quiet as well. You might have mentioned that.", if: found("bell62", "jbox") },
+          { who: "gerd", t: "You found the right fuse straight away. It has switched off the radio downstairs as well.", if: found("bell62", "jbox") },
           { who: "katrin", t: "I typed the name strip on the office machine today. It has both our names on it, although we're two weeks early." },
           { who: "nar", t: "Gerd presses the button: two short, one long. That is how Thomas has knocked on doors since he was six." },
           { who: "nar", t: "Through the wall you hear Herr Pohl's chair creak, and then his voice. ‘Very good, Herr Leutnant.’" },
           { who: "nar", t: "The roll of wire on the floor is much longer than the hall needs. Gerd sees you looking at it." },
-          { who: "gerd", t: "Thomas has bet me five marks that you'll ask what all that wire is for." },
+          { who: "gerd", t: "Thomas bet me five marks that you'd ask what all the spare wire is for." },
         ],
         clock: 14, silent: "thanks",
         opts: [
@@ -116,7 +116,7 @@ export const TALKSX5 = {
           { who: "katrin", t: "I ordered it from him. It was meant for you to find on the third of February." },
           { who: "nar", t: "She folds the strip with your two names on it, and puts it in her apron pocket." },
           { who: "thomas", t: "That's five marks, Gerd. I'd have been glad to lose them.", if: S => !S.flags?.thomasRep61 },
-          { who: "nar", t: "Thomas doesn't touch the money. He looks at you, and leaves before his glass is empty.", if: S => !S.flags?.thomasRep61 },
+          { who: "nar", t: "Gerd puts five marks on the table. Thomas doesn't touch them, and he leaves before his glass is empty.", if: S => !S.flags?.thomasRep61 },
           { who: "nar", t: "Gerd takes five marks out of his overalls and puts them on the table, in front of the empty chair.", if: S => S.flags?.thomasRep61 },
           { who: "gerd", t: "He wrote that I shouldn't hold it against you.", if: S => S.flags?.thomasRep61 },
         ],
@@ -147,7 +147,7 @@ export const TALKSX5 = {
       in: {
         lines: [
           { who: "nar", t: "Saturday evening in the courtyard of Kollwitzstraße 12. It is the birthday of your neighbour Herr Pohl, a railwayman, and the whole house is sitting at two borrowed tables." },
-          { who: "pohl", t: "I'm forty-six today, the same as the tram. The difference is that I was on time." },
+          { who: "pohl", t: "I'm forty-six today, like the number of our tram. Unlike the tram, I have arrived on time." },
           { who: "pohl", t: "The Herr Leutnant carried in four crates, and nobody had asked him to. I have made a note of it.", if: done4("beer62") },
           { who: "herta", t: "There's plum cake, Herr Leutnant. You were in my cellar on Monday, so I know that you work hard. Take a piece." },
           { who: "nar", t: "Gerd has hung a bulb from the first floor on a long cable. Under it stands a bottle of Nordhäuser with a card: ‘From the office. K.’" },
@@ -200,7 +200,7 @@ export const TALKSX5 = {
     ends: {
       back: { e: { c: 1 }, flag: "pohlBook76", bond: { pohl: 1 }, r: "He can't shake your hand, because his are black, so he nods to you twice. On Monday there is a jar of his gooseberry jam outside your door." },
       read: { e: { fam: -1, d: 1 }, flag: "pohlRead76", r: "Katrin carries Jens up the last flight and doesn't wait for you at the door. At supper Jens says ‘tram’, and nobody answers him." },
-      asked: { e: { fam: -1, c: -1 }, flag: "pohlAsked76", bond: { pohl: -1 }, r: "‘You can ask Lange,’ he says on his way up. ‘He's in Erkner now. He still owes me the night.’ After that he leaves his coal until you are at work." },
+      asked: { e: { fam: -1, c: -1 }, flag: "pohlAsked76", bond: { pohl: -1 }, r: "‘You can ask Lange,’ he says on his way up. ‘He's in Erkner now. He'll remember, because he was paid extra for it.’ After that he leaves his coal until you are at work." },
     },
     start: "stairs",
     nodes: {
@@ -208,7 +208,7 @@ export const TALKSX5 = {
         lines: [
           { who: "nar", t: "Saturday afternoon. Your neighbour Herr Pohl is two steps above you on the stairs, with a full coal bucket in each hand and his cap pushed back." },
           { who: "pohl", t: "You've done four of my buckets, Nachbar. I wanted to carry these two myself.", if: done4("coal76") },
-          { who: "nar", t: "Something small and black falls out of his coat pocket and lands by your shoe, open. It is his shift book, which goes back to 1946." },
+          { who: "nar", t: "Something small and black falls out of his coat pocket and lands by your shoe, open. It is one of his old shift books, the one for 1962." },
           { who: "pohl", t: "Leave it, Nachbar, please. I'll get it in a moment, when I've put these down." },
           { who: "nar", t: "But the stairs are too narrow for that. He stands there with his arms full, and you already have the book in your hand." },
           { who: "nar", t: "Below you the street door bangs. Katrin comes up behind you with your son Jens, who is one year old, on her hip." },
@@ -234,7 +234,7 @@ export const TALKSX5 = {
         lines: [
           { who: "nar", t: "Friday the fourteenth of September: an N, crossed out. Beside it, in the same pencil: ‘getauscht, Lange’. Swapped with Lange.",
             note: { k: "n62pohlswap", txt: "Pohl's shift book: Fri 14.9.62, night shift crossed out, ‘getauscht, Lange’. He was not at work that night." } },
-          { who: "nar", t: "In the margin there is more, in smaller letters. ‘Spoke to nobody.’ ‘Spoke to nobody.’ ‘Frau Katrin asked about my cough.’" },
+          { who: "nar", t: "In the margin there is more, in smaller letters. ‘Spoke to nobody,’ it says, two days running. Under that: ‘Frau Katrin asked about my cough.’" },
           { who: "pohl", t: "It's only trains, Nachbar. The rest isn't meant for reading." },
           { who: "katrin", t: "Give it back to him. He can't even put his hands up.", tone: "whisper" },
         ],
@@ -276,9 +276,9 @@ export const TALKSX5 = {
           { who: "kessler", t: "Sooner or later somebody upstairs asks me about one of my people. I like to have read the answer before they do." },
           { who: "nar", t: "Lüdke's envelope is on top, and it is thin. Yours is third from the end, and it is as thick as a hand." },
           { who: "kessler", t: "You asked me once who was baking on the other side. She isn't in any of these. I wanted you to see that.", if: S => S.flags?.kesAsked61 },
-          { who: "kessler", t: "You wrote down a sentence of mine once, at the Friedrichstraße. I've never asked you where that page went.", if: S => S.flags?.kesNoted61 },
-          { who: "kessler", t: "You signed for forty minutes once, at the Friedrichstraße. The page from the logbook is in yours. It's safer here than in the motor pool.", if: S => S.flags?.kesQuiet61 },
-          { who: "nar", t: "Behind yours lies one with Kessler's own name on it. He straightens it, and then he straightens it again." },
+          { who: "kessler", t: "You once wrote down a sentence of mine, in Friedrichstraße. I've never asked you where that page went.", if: S => S.flags?.kesNoted61 },
+          { who: "kessler", t: "You once signed for forty minutes in Friedrichstraße. That page of the logbook is in your envelope. It's safer here than in the motor pool.", if: S => S.flags?.kesQuiet61 },
+          { who: "nar", t: "Behind yours lies one with Kessler's own name on it. He lines it up with the edge of the desk." },
           { who: "kessler", t: "In that one I've put everything that I could think of. I lie awake over what I couldn't think of.", tone: "whisper" },
           { who: "lue", t: "Comrade Major, it's about my service pass, before the Party meets. Oh. I can come back.", tone: "cut" },
           { who: "nar", t: "Oberleutnant Lüdke stands in the doorway with his cap in his hands. He has seen the envelopes, and he has seen his own name." },
@@ -292,7 +292,7 @@ export const TALKSX5 = {
       },
       ask: {
         lines: [
-          { who: "kessler", t: "What other people have said about you, and what you forgot to tell me yourself. And a receipt for a coffee that you never drank." },
+          { who: "kessler", t: "What other people have said about you, and what you forgot to tell me yourself. There are also a few receipts with your name on them, which you have never seen." },
           { who: "kessler", t: "As long as it's lying here, nobody upstairs will feel the need to start one of their own." },
           { who: "nar", t: "Lüdke is still in the doorway. He looks at your envelope, and then at how thin his is, and he puts his cap back on." },
           { who: "kessler", t: "Wait outside, Lüdke, please. This will not take long." },
@@ -302,7 +302,7 @@ export const TALKSX5 = {
       lue: {
         lines: [
           { who: "kessler", t: "If he takes it home, I can't answer for him any more. Do you both understand that?" },
-          { who: "nar", t: "Lüdke puts out his hand, pulls it back, and then puts it out again. Kessler gives him the envelope without looking at you." },
+          { who: "nar", t: "Lüdke hesitates before he puts out his hand. Kessler gives him the envelope without looking at you." },
           { who: "kessler", t: "Don't open it on the tram, Lüdke." },
         ],
         end: "lue",
@@ -327,13 +327,13 @@ export const TALKSX5 = {
       struck: { e: { c: 2, d: 4 }, flag: "gisStruck88", bond: { kessler: 2 }, r: "That night you type the sheet again, with six lines instead of seven. The original stays at the crossing, and somebody there has numbered the lines." },
       cold: { e: { c: 1, d: 2 }, flag: "gisCold88", bond: { kessler: 1 }, r: "‘19.40. Visitor had a cold.’ You type it yourself, and it looks quite natural. On Monday there is a packet of cough sweets on your desk, with no note." },
       kept: { e: { g: 2, c: -3 }, flag: "gisKept88", bond: { kessler: -2 }, r: "Kessler puts the carbon back under the menu. ‘Correct,’ he says. He walks his sister as far as the doors, and this time he doesn't wait for the train." },
-      told: { e: { c: 2, d: 1 }, flag: "gisTold88", bond: { kessler: 1 }, r: "The line stays in, word for word. Gisela kisses her brother on both cheeks in front of the man in the anorak. Kessler looks for her coat, and it takes him a long time." },
+      told: { e: { c: 2, d: 1 }, flag: "gisTold88", bond: { kessler: 1 }, r: "The line stays in, word for word. Gisela kisses her brother on both cheeks in front of a stranger who is watching them. Kessler looks for her coat, and it takes him a long time." },
     },
     start: "in",
     nodes: {
       in: {
         lines: [
-          { who: "nar", t: "Saturday evening, the restaurant in Friedrichstraße station. Kessler is sitting with his sister, who has to be back in West Berlin by midnight." },
+          { who: "nar", t: "Saturday evening, the restaurant in Friedrichstraße station. Kessler is sitting with his sister, who has to be back in West Berlin by two in the morning." },
           { who: "kessler", t: "This is a colleague of mine. He happened to be passing." },
           { who: "gisela", t: "They always happen to be passing. We've met, Horst. On a bench, with a box. He wasn't allowed to speak to me.", if: S => S.flags?.kesslerParcel },
           { who: "gisela", t: "How do you do. My brother has never mentioned you, so he must think a lot of you.", if: S => !S.flags?.kesslerParcel && !S.flags?.kesslerReported76 },
@@ -343,13 +343,13 @@ export const TALKSX5 = {
           { who: "kessler", t: "Have you eaten? The goulash is off, and so is the fish. I only wanted to ask." },
           { who: "nar", t: "Then he pushes a sheet of paper across the table, under the menu. It is a carbon copy from the border crossing." },
           { who: "nar", t: "‘27 December. Line seven: 19.40. Visitor wept at counter 4. A man in a hat waited until the train had left.’" },
-          { who: "kessler", t: "It goes into the monthly report, and you sign the monthly report. They can keep the hat. I can explain the hat." },
+          { who: "kessler", t: "It goes into the monthly report, and you sign the monthly report. The man in the hat was me, and I can explain that. I can't have her crying in your report." },
           { who: "kessler", t: "I am asking you for one word. She doesn't know that somebody wrote it down." },
         ],
         clock: 14, silent: "silent",
         opts: [
           { t: "Leave the line out.", say: "There were six lines on that sheet, comrade Major. I'll type it again tonight.", end: "struck" },
-          { v: "luegen", t: "Change the word.", say: "She had a cold. Half of Berlin had a cold at Christmas.", end: "cold" },
+          { v: "luegen", t: "Write she had a cold.", say: "She had a cold. Half of Berlin had a cold at Christmas.", end: "cold" },
           { v: "melden", t: "Leave it as it is.", say: "The crossing keeps the original. If I change it, there are two versions, and Fuchs will find both.", end: "kept" },
           { v: "nachfragen", t: "Wait, and ask her.", say: "Then let's ask her. It's her line.", go: "ask" },
         ],
@@ -373,6 +373,7 @@ export const TALKSX5 = {
     ends: {
       fetch: { e: { c: 1, fu: 2 }, flag: "pohlFetch89", bond: { pohl: 1 }, r: "He ties up the other books again, with a space left for the one that is missing. The string is too short, and Katrin fetches him some of hers." },
       asked: { e: { d: 1 }, flag: "pohlAskF89", r: "Herr Pohl eats two plates of soup at your table and hardly speaks. That night you hear him through the wall, moving the books from one shelf to another." },
+      told:  { e: { c: 1 }, bond: { pohl: 1 }, r: "Herr Pohl eats two plates of soup at your table. When he leaves, he tells Katrin the colleague's first name, and nothing else about him." },
       paper: { e: { c: -2 }, flag: "pohlPaper89", bond: { pohl: -1 }, r: "On Monday the collection point weighs thirty-five years of nights and early shifts, and pays by the kilo. He buys a tram ticket with it, and comes home on foot." },
     },
     start: "in",
@@ -411,8 +412,9 @@ export const TALKSX5 = {
         lines: [
           { who: "pohl", t: "His bed was empty on the Thursday. I told myself that they had moved him to another line." },
           { who: "nar", t: "You sit down on the step below him. There is just enough room, between 1953 and 1954." },
+          { who: "katrin", t: "Come upstairs, both of you. There's soup, and Herr Pohl hasn't eaten since this morning." },
         ],
-        go: "soup",
+        end: "told",
       },
       ask: {
         lines: [
@@ -437,8 +439,8 @@ export const TALKSX5 = {
     ends: {
       finish: { e: { c: 2, d: 5, fu: -5 }, flag: "fiveFinish89", r: "Fuchs winds a new sheet into the machine and looks at it for a while. When you leave the building at ten, his light is still on, and you can't hear any typing." },
       took: { e: { c: -3, d: -6, fu: -10 }, flag: "fiveTook89", r: "You read all thirty-one pages on a bench in the park, under a lamp. They are fair. In the margin of page nine he has written in pencil: ‘Ask him?’" },
-      left: { e: { c: 2, fu: 5 }, flag: "fiveLeft89", r: "Fuchs puts the pages into his drawer and locks it. ‘Then we'll both have to wait and see,’ he says. He has never said ‘we’ to you before." },
-      asked: { e: { c: 1, fu: -8 }, flag: "fiveAsked89", r: "He switches off the lamp, and you walk down the stairs together. At the door he holds it open for you, as he did in 1977, and this time you both notice." },
+      left: { e: { c: 2, fu: 5 }, flag: "fiveLeft89", r: "Fuchs puts the pages into his drawer and locks it. ‘Then we'll both have to wait and see,’ he says." },
+      asked: { e: { c: 1, fu: -8 }, flag: "fiveAsked89", r: "He switches off the lamp, and you walk down the stairs together. At the bottom he holds the street door open for you, as he did in 1977." },
       book: { e: { c: 2, fu: 3 }, flag: "bookBack89", bond: { pohl: 1 }, r: "On Saturday the book of 1962 is back in its gap. Herr Pohl opens it at September, takes out a paper clip and gives it to you. ‘This belongs to your office,’ he says." },
     },
     start: "in",
@@ -450,7 +452,7 @@ export const TALKSX5 = {
           { who: "nar", t: "The biscuits lie in a circle on the plate, and none of them is missing." },
           { who: "fuchs", t: "I've rung Berlin three times this week to tell them about this. Nobody rang back. That has never happened to me before." },
           { who: "fuchs", t: "You've been at my desk already, haven't you? I left the pages out. How far did you get?", if: S => (S.tunnel?.f_fdesk89 || []).length > 0 },
-          { who: "fuchs", t: "This is chapter five. It's about who else was awake that night." },
+          { who: "fuchs", t: "This is a new chapter five. It's about who else was awake on the night of the tunnel, in 1962." },
           { who: "fuchs", t: "I have four names, and you've had all four of them at your table. I can't get it down to one.",
             nr9: { p: "fuchs", k: "fivefour", t: "1989. Chapter five: four names, and Fuchs could not get it down to one." } },
           { who: "fuchs", t: "I went to a good deal of trouble over you, and you noticed nearly all of it. You might have said something.", if: S => Object.keys(S.fx?.did || {}).filter(k => ["frage", "klasse", "zeiten", "leser", "mass"].includes(k)).length >= 3 },
@@ -460,7 +462,7 @@ export const TALKSX5 = {
         opts: [
           { t: "Read the first page.", go: "readit" },
           { t: "Tell him to finish it.", say: "Then finish it, Fuchs. Somebody ought to know.", go: "finish" },
-          { v: "nachfragen", t: "Ask for the pages.", say: "How many copies are there?", go: "price" },
+          { v: "nachfragen", t: "Ask about copies.", say: "How many copies are there?", go: "price" },
           { t: "Ask what comes afterwards.", say: "What will you do when nobody needs chapters any more?", go: "after" },
           { t: "Ask for Pohl's book.", say: "That shift book belongs to my neighbour, Herr Pohl. He would like it back.", if: S => !!S.flags?.pohlFetch89, go: "book" },
         ],
@@ -474,7 +476,7 @@ export const TALKSX5 = {
         clock: 13, silent: "silent",
         opts: [
           { t: "Tell him it's good.", say: "It's good, Fuchs. It's how it was.", go: "finish" },
-          { v: "nachfragen", t: "Ask for the pages.", say: "How many copies are there?", go: "price" },
+          { v: "nachfragen", t: "Ask about copies.", say: "How many copies are there?", go: "price" },
         ],
       },
       finish: {
@@ -486,7 +488,7 @@ export const TALKSX5 = {
       },
       price: {
         lines: [
-          { who: "fuchs", t: "One, and no carbon. You would be the only person who has ever read it." },
+          { who: "fuchs", t: "One, and no carbon. Apart from me, you would be the only person who has ever read it." },
           { who: "fuchs", t: "You can have it for one sentence: ‘Oberleutnant Fuchs carried out his duties correctly.’ With your signature, and without a date." },
         ],
         clock: 11, silent: "no",

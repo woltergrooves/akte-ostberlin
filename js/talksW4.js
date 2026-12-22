@@ -17,7 +17,7 @@ export const TALKSW4 = {
     ends: {
       m: { e: { g: 1 }, r: "Kessler signs the form. From next month you spend one morning a month in the back rooms of the sorting office, with Abteilung M. Officially you are ‘learning about paper’." },
       pke: { e: { g: 1 }, r: "Kessler signs the form. From next month you stand one shift a month at the crossing in Bornholmer Straße, in the uniform of the border troops. You don't belong to the border troops, and nobody is supposed to notice." },
-      stay: { e: { fam: 1 }, r: "Kessler tears the form in half and writes his shopping on the back. ‘Good,’ he says. ‘Then I don't have to explain to anybody where you are.’" },
+      stay: { e: { fam: 1 }, r: "Kessler tears the form in half and writes his shopping list on the back. ‘Good,’ he says. ‘Then I don't have to explain to anybody where you are.’" },
     },
     start: S => S.ch === 3 ? "in84" : "in76",
     nodes: {
@@ -73,14 +73,14 @@ export const TALKSW4 = {
     cast: { ...M },
     ends: {
       home: { e: { d: 5, c: 6 }, flag: "w4Sack", r: "You carry out a mail sack in the boot of an office car, under a blanket and a case of beer. At home it goes behind the coal, and you tell Katrin that it is old newspapers." },
-      burn: { e: { g: 2, c: -6 }, flag: "w4Burn", r: "The boiler man opens the door without a word. Letters burn badly in bundles, so you untie them, and that is how you learn how many of them begin with ‘Dear Mother’." },
+      burn: { e: { g: 2, c: -6 }, flag: "w4Burn", r: "The boiler man opens the door without a word. Letters burn badly in bundles, so you have to untie them. A great many of them begin with ‘Dear Mother’." },
       post: { e: { d: 7, c: 9 }, flag: "w4Posted", r: "On the way home you stop at eleven letter boxes. For a week letters arrive that are up to thirteen years old, and the post office receives a great many complaints about the delay." },
     },
     start: "in",
     nodes: {
       in: { lines: [
         { who: "nar", t: "The same back room at the sorting office, 1989. There are three more machines in it, and Sommerfeld has grey hair and a cough from the steam." },
-        { who: "som", t: "The cupboard has to be empty by the end of the month. In all my years here nobody has ever given me an order and forgotten to say why." },
+        { who: "som", t: "The cupboard has to be empty by the end of the month. In all my years here, this is the first order that has come without any reason." },
         { who: "nar", t: "She unlocks a steel cupboard. On the lower shelf lies a mail sack, tied shut, with a label from 1976." },
         { who: "nar", t: "The bundle on top says ‘Pagel, Raumerstraße’. You remember a hat.", if: S => !!(S.flags?.w4PagelPass || S.flags?.w4PagelHold || S.flags?.w4PagelNote) },
         { who: "som", t: "These were held back for comparison. Nobody ever compared them, and after a year you can't deliver a letter without explaining it." },
@@ -156,7 +156,7 @@ export const TALKSW4 = {
   w4p89: {
     cast: { ...P, frau: { n: "Young woman", fig: "fig_vrouw", key: 0xe0c0b0, faceId: "w4frau" }, man: { n: "Man in a parka", fig: "fig_arbeider", key: 0xb8c0a8, faceId: "w4man" }, ...RAD },
     ends: {
-      lift: { e: { c: 6, fam: 4 }, flag: "w4Lift", r: "You put your shoulder under the barrier next to Thieme's. It is much lighter than it looks, because it has a counterweight. For twenty-eight years one man could have lifted it alone." },
+      lift: { e: { c: 6, fam: 4 }, flag: "w4Lift", r: "You put your shoulder under the barrier next to Thieme's. It is much lighter than it looks, because it has a counterweight." },
       booth: { e: { c: -2, g: 1 }, flag: "w4Booth", r: "You stay in the booth with the date stamp in your hand. Several people stop and hold out their identity cards to you, from habit. You stamp them all, on the empty page, with the right date." },
       cross: { e: { c: 3, fam: 6 }, flag: "w4Cross", r: "You hang the jacket on the chair and walk across with the others. A stranger gives you sparkling wine and asks where you are from. ‘From the booth,’ you say, and he hugs you." },
     },

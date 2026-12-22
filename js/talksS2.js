@@ -37,7 +37,7 @@ export const TALKSS2 = {
           { who: "nar", if: keep("pohl"), t: "He dusts the receiver with his sleeve, although there isn't any dust on it." },
           { who: "nar", if: not(keep("pohl")), t: "He dusts the crocheted mat with his sleeve, although there isn't anything on it." },
           { who: "pohl", if: keep("pohl"), t: "In the evenings I pick it up sometimes, just to hear the tone. It's a very reliable tone." },
-          { who: "pohl", if: not(keep("pohl")), t: "I've kept that place free since 1968. I put my own things on the chair." },
+          { who: "pohl", if: not(keep("pohl")), t: "I've kept that place free since 1968. I don't even put my cap down on it." },
         ], go: "how",
       },
       how: {
@@ -305,8 +305,8 @@ export const TALKSS2 = {
       slip: {
         lines: [
           { who: "nar", t: "Under the telex he has pinned a slip of lined paper. It says: ‘10.29. Ball. G. & M.’ Those are your two pensioners on the bench.",
-            note: { k: "n77ball", txt: "Aug 77: the Volunteers reported the ball at 10.29. Two minutes before the Grenztruppen." } },
-          { who: "kessler", t: "They were two minutes faster than an entire regiment. File that under routine, and don't tell anybody about it." },
+            note: { k: "n77ball", txt: "Aug 77: the Volunteers reported the ball at 10.29. Twenty-three minutes before the Grenztruppen." } },
+          { who: "kessler", t: "They were twenty-three minutes faster than an entire regiment. File that under routine, and don't tell anybody about it." },
         ], go: "tape",
       },
       tape: {

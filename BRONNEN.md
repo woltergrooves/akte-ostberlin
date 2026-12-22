@@ -628,3 +628,11 @@ Kern echt, mensen in ons district, gesprekken en gevolgen verzonnen. Verschoven 
 | Kanarie, drie lucifers, de wachtende tram, het fluiten, het traplicht van elf seconden | Invented | |
 | De scènes tussen de Aktes (1962–76, 1977–83, 1989–92) | Invented | |
 | De boodschap van koerier Brauer en de rol van Hauptabteilung IX bij dit rapport | Invented | dat de HA IX onderzoek deed is Documented, zie Akte I |
+| West-Berlijners mochten bij een dagbezoek sinds juni 1982 tot 2 uur 's nachts blijven (`tears88`) | Documented | bpb.de, Deutschland-Chronik 18-6-1982 (via uittreksel gelezen) |
+| Wie zich zelf bij het MfS aanmeldde was verdacht; Fuchs is dus uitgenodigd (`box77`) | Documented | bundesarchiv.de, MfS-Lexikon *Hauptamtlicher Mitarbeiter*; Gieseke, MfS-Handbuch, p. 14 |
+| Familiebanden met het Westen moesten worden verbroken; Katrin en de brieven van tante Gerda (`pool61`) | Documented (praktijk), Invented (Katrin) | Gieseke, MfS-Handbuch, p. 19 |
+| „Overtuiging“ als opgegeven wervingsgrond, vaker genoteerd dan waar (`own92`) | Documented | F. Weil, *Deutsches Ärzteblatt* 2006 |
+| Protest tegen de uitburgering van Biermann kwam van schrijvers, 17-11-1976 (`turbine76`) | Documented | bpb.de, Deutschland-Chronik 16-11-1976 |
+| Op 13-8-1961 staan een Oost-agent, Thomas en jij op of aan de westelijke stoep van de Bernauer Straße (`line61`) | Disputed | de stoep was West (bpb.de 53114); dat Oost-politie er die ochtend nog overheen liep is niet nagezocht |
+
+Niet gecontroleerd: vestigingsplaats van Hauptabteilung IX, details van Abteilung 26, aan wie de Biermann-brief gericht was.

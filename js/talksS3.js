@@ -97,7 +97,7 @@ export const TALKSS3 = {
     },
     ends: {
       hang: { e: { fam: 2, c: -1 }, r: "The Golden House Number is hung over the front door. Within a week somebody has scratched ‘Stasi’ under it, very small. Frau Krautz polishes carefully round it." },
-      back: { e: { c: 3, g: -2 }, r: "There is no form for giving back a Golden House Number, so the district invents one, and number 14 gets the prize. Frau Krautz waits on the landing now until you have gone past." },
+      back: { e: { c: 3, g: -2 }, r: "It takes the district three meetings to accept it back, and then number 14 gets the prize. Frau Krautz waits on the landing now until you have gone past." },
       who:  { e: { d: 2 }, r: "‘Somebody suggested it to us,’ says the chairman. He won't say who it was, but for a moment he looks at the Hausbuch, where every visitor is written down." },
     },
     start: "award",
@@ -159,7 +159,7 @@ export const TALKSS3 = {
         ],
         clock: 12, silent: "photos",
         opts: [
-          { t: "Feed in the paper.", say: "Two sheets and one carbon. You'll have it by three.", end: "feed" },
+          { t: "Type the clean copy.", say: "Two sheets and one carbon. You'll have it by three.", end: "feed" },
           { v: "nachfragen", t: "Ask about the dog's file.", say: "Why does a dog need a file?", go: "why" },
         ],
       },
@@ -168,7 +168,7 @@ export const TALKSS3 = {
           { who: "nar", t: "You look at the photographs. They show a dog, a barrier and a man in a West Berlin police cap. Nobody in them is smiling." },
           { who: "kes", t: "They wrote down what happened to that dog minute by minute. All you have to do is type it out. Can you do that?" },
         ],
-        opts: [{ t: "Feed in the paper.", say: "You'll have it by three.", end: "feed" }],
+        opts: [{ t: "Type the clean copy.", say: "You'll have it by three.", end: "feed" }],
       },
       why: {
         lines: [

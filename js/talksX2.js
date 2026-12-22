@@ -73,7 +73,7 @@ export const TALKSX2 = {
       },
       quiet: {
         lines: [
-          { who: "nar", t: "You leave the book open at the cut. She folds her gloves, and then she unfolds them again." },
+          { who: "nar", t: "You leave the book open at the cut. She takes off her gloves and lays them on the table." },
           { who: "im", t: "All right. It was a girl. Her mother has been coming to me every Friday since 1948.", tone: "whisper" },
         ], go: "page2",
       },
@@ -117,7 +117,7 @@ export const TALKSX2 = {
         ],
         opts: [
           { t: "Promise the salon.", say: "The salon stays yours, Frau Wendland. I'll see to it.", go: "promise" },
-          { t: "Say it's not yours.", say: "I'm sorry, but craft cooperatives are not my department.", end: "no" },
+          { t: "Say you can't help.", say: "I'm sorry, but craft cooperatives are not my department.", end: "no" },
           { v: "luegen", t: "Promise, then forget.", say: "I'll speak to them about it. You can leave it to me.", go: "lie" },
         ],
       },
@@ -199,7 +199,7 @@ export const TALKSX2 = {
           { who: "im", t: "He sang louder than anybody else in the room. You can ask anyone who was there." },
           { who: "nar", t: "The only people who were there are the other eleven on this beer mat." },
           { who: "im", t: "All right. He has owed me sixty marks since July, and he never looks at me when he orders." },
-          { who: "im", t: "Has nobody ever treated you like the furniture? What did you do about it?" },
+          { who: "im", t: "Has anybody ever treated you like part of the furniture? What did you do about it?" },
         ],
         opts: [
           { t: "Take all twelve.", say: "Then I'll take all twelve of them.", flag: "korkenKnew", end: "all" },
@@ -265,7 +265,7 @@ export const TALKSX2 = {
     cast: { im: { n: "Ralf Heider · IMB „Lenz“", fig: "fig_burger", key: 0xd8e8c8 } },
     ends: {
       lie:   { e: { c: -2 }, flag: "lenzLie", fx: S => lo(S, "heider", 10), r: "‘Good,’ he says. ‘That's good.’ You hear him say it again on the stairs, and he goes down them very slowly." },
-      truth: { e: { c: 1, g: -1 }, flag: "lenzKnows", fx: S => { lo(S, "heider", -8); fe(S, "heider", 15); }, r: "‘So somebody up there reads what I write,’ he says. He has wanted that all his life. He puts his hat on and forgets to arrange the next meeting." },
+      truth: { e: { c: 1, g: -1 }, flag: "lenzKnows", fx: S => { lo(S, "heider", -8); fe(S, "heider", 15); }, r: "‘So somebody up there reads what I write,’ he says. He puts his hat on and forgets to arrange the next meeting." },
       quiet: { e: { c: -1 }, flag: "lenzQuiet", fx: S => fe(S, "heider", 10), r: "He leaves without his cigarettes. In 1988 you find a poem of his about two men at a table, and you know the table." },
     },
     start: "in",
@@ -275,7 +275,7 @@ export const TALKSX2 = {
           { who: "nar", t: "Heider doesn't take off his gloves. He looks as if he hasn't slept, or he wants you to think that he hasn't." },
           { who: "im", t: "On Tuesday night your people went into the cellar of the Zionskirche. They took the printing machine away, and they arrested the people who were there." },
           { who: "im", t: "I once told you that the machine was in that cellar. It was only one sentence. Did you go in there because of my sentence?" },
-          { who: "im", t: "They made me tea down there, you know. I told you that as well." },
+          { who: "im", t: "They made me tea down there, because they trusted me. I told you about that as well." },
           { who: "im", if: S => fl(S, "lenzRead"), t: "You once read a poem of mine twice, because you wanted to understand it. So look at my face now, and read that." },
         ],
         clock: 12, silent: "sil",

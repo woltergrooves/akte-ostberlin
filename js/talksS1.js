@@ -95,7 +95,7 @@ export const TALKSS1 = {
       ask: {
         lines: [
           { who: "mother", t: "It comes from my sister in Hanover. She married a man with a car." },
-          { who: "katrin", t: "He knows that, Mutti. His people had her address last October. They had it before he ever carried your shopping." },
+          { who: "katrin", t: "He knows that, Mutti. His office had your sister's address last October. They had it before he ever carried your shopping." },
           { who: "mother", t: "I see. Then I wonder why he asks." },
           { who: "nar", t: "She puts the coffee back into the parcel and folds the paper over it, along the old creases." },
         ], end: "asked",

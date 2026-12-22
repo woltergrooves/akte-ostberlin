@@ -31,7 +31,7 @@ export const TALKS1 = {
       line: {
         lines: [
           { who: "nar", t: "It is Sunday morning. Since last night there has been barbed wire right across Berlin. Here the houses are in the East, but the pavement in front of them is in the West.", cam: "poi:house" },
-          { who: "nar", t: "A young policeman is guarding the front door, so that nobody can walk out. He is about nineteen, and he needs three matches to light one cigarette.", cam: "poi:cop" },
+          { who: "nar", t: "A young policeman of about nineteen is guarding the front door. One step further, and he would be in the West himself. He needs three matches to light one cigarette.", cam: "poi:cop" },
           { who: "nar", t: "Three floors above his head a woman is letting her suitcase down on a washing line.", cam: "poi:window" },
           { who: "thomas", t: "Don't look up like that, little brother. If you look up, he'll look up too.", tone: "whisper" },
           { who: "nar", t: "It is your brother Thomas. He doesn't take his eyes off the policeman.", cam: "poi:cop" },
@@ -67,7 +67,7 @@ export const TALKS1 = {
         ],
         clock: 10, silent: "rope",
         opts: [
-          { t: "‘Your brother.’", say: "I'm your brother. That's why I'm telling you to be careful.", bond: { thomas: 1 }, go: "rope" },
+          { t: "‘Your brother.’", say: "I'm your brother. That's why I'm telling you to be careful. We're standing in the West.", bond: { thomas: 1 }, go: "rope" },
           { t: "‘I'm on duty.’", say: "I'm on duty, Thomas. Please don't make it difficult for me.", e: { g: 1 }, bond: { thomas: -1 }, go: "duty" },
           { t: "Open the camera.", say: "Watch this. I'm opening the back of the camera.", if: S => !!S.tunnel?.pic61 && S.tunnel.pic61 !== "none", e: { c: 3, d: 1 }, bond: { thomas: 2 }, flag: "film61out", go: "film" },
         ],
@@ -81,7 +81,7 @@ export const TALKS1 = {
       },
       duty: {
         lines: [
-          { who: "thomas", t: "You've had that uniform for a few months, and I've been your brother for twenty-one years. But all right, I'll remember it." },
+          { who: "thomas", t: "You've had that card in your pocket for a few months, and I've been your brother for twenty-one years. But all right, I'll remember it." },
         ], go: "rope",
       },
       threat: {
@@ -101,7 +101,7 @@ export const TALKS1 = {
         ],
         clock: 14, silent: "ropeSilent",
         opts: [
-          { v: "melden", t: "Trade the name.", say: "I'll give you his name. But call your two men back from that door first.", go: "trade" },
+          { v: "melden", t: "Offer his name.", say: "I'll give you his name. But call your two men back from that door first.", go: "trade" },
           { v: "luegen", t: "Say you don't know him.", say: "I've never seen him before. I think he's waiting for a tram.", go: "lean" },
           { t: "Call Thomas back.", say: "Thomas! Come home. Mother has made soup.", go: "called" },
         ],
@@ -126,7 +126,7 @@ export const TALKS1 = {
       },
       called: {
         lines: [
-          { who: "nar", t: "Thomas stops halfway to the door and stares at you. Then he goes home, and he looks back twice." },
+          { who: "nar", t: "Thomas stops halfway to the door and stares at you. He is on the western pavement, and nobody is holding him. Then he goes home, for soup." },
           { who: "nar", t: "The two men reach the house. You can hear their boots on the stairs, all the way up to the third floor.", cam: "poi:window" },
         ], end: "home",
       },
@@ -148,7 +148,7 @@ export const TALKS1 = {
         lines: [
           { who: "nar", t: "You are in the office of your chief, Hauptmann Kessler. He is reading your report about Bernauer Straße standing up, at the window." },
           { who: "kessler", t: "Your cover sheet was right in every box. I read it twice, because I'm not used to that.", if: filled("mood61") },
-          { who: "kessler", t: "Under ‘Mood’ you've put the wrong word. They were waiting. I had that from three other people.", if: botched("mood61", "Mood") },
+          { who: "kessler", t: "Under ‘Mood’ you've put the wrong word. The right word was ‘waiting’. I had that from three other people.", if: botched("mood61", "Mood") },
           { who: "kessler", t: "You've written four pages. Berlin reads two of them before lunch, and after lunch it reads nothing at all." },
           { who: "kessler", t: "There are forty names in here. Did you ask yourself what happens to forty names once they've left this room?", if: S => !S.flags?.thomasNamed61 },
           { who: "kessler", t: "And here it says: ‘Student T., sympathetic to provocateurs.’ You've only given me an initial.", if: S => S.flags?.thomasNamed61 },
@@ -188,7 +188,7 @@ export const TALKS1 = {
       },
       key: {
         lines: [
-          { who: "nar", t: "He unlocks the bottom drawer of his desk. Next to a bottle of Nordhäuser lies a small brass key on a loop of string. He puts it in your hand.",
+          { who: "nar", t: "He unlocks the bottom drawer of his desk. Next to a bottle of Nordhäuser lies a spare key to the drawer, on a loop of string. He puts it in your hand.",
             note: { k: "n61key", txt: "Kessler, Aug 1961: gave you the key to his bottom drawer. ‘Fridays and emergencies.’" } },
           { who: "kessler", t: "It opens this drawer, on Fridays and in emergencies. I don't give it to people whom I have to worry about." },
           { who: "nar", t: "Then he takes a pencil and writes a time at the top of your report: 16.20. You had left that box empty.",
@@ -199,9 +199,9 @@ export const TALKS1 = {
           { who: "nar", t: "It was typed on an old Olympia from before the war. The ribbon is so worn that you can hardly read the small letters.",
             note: { k: "n61olympia", txt: "Pohl's letter to the Kreisdienststelle, typed on an old Olympia. The ribbon is so worn that you can hardly read the small letters." } },
           { who: "kessler", t: "Sit down at my typewriter, yours has no ribbon. Have you eaten?" },
-          { who: "nar", t: "He puts half of his own bread next to his Optima. The ribbon is so new that the ink has filled in every small letter.",
+          { who: "nar", t: "He puts half of his own bread next to his typewriter, an Optima. The ribbon is so new that the ink has filled in every small letter.",
             note: { k: "n61optima", txt: "Kessler's Optima. The ribbon is so new that the ink has filled in every small letter." } },
-          { who: "kessler", t: "You can give Berlin the names, or you can give them the adjectives. There isn't room for both." },
+          { who: "kessler", t: "You can give Berlin these people's names, or the adjectives that describe them. There isn't room for both." },
         ],
         clock: 12, silent: "adjSilent",
         opts: [
@@ -472,6 +472,7 @@ export const TALKS1 = {
       applied: {
         lines: [
           { who: "katrin", t: "You've applied to marry me. But you applied to them, and not to me." },
+          { who: "katrin", t: "The man in the grey coat said that some girls stop writing to Hanover before they marry. He said it very kindly. So it's you, or it's Tante Gerda's letters." },
           { who: "katrin", t: "And what did the Ministry say?", tone: "shake" },
         ],
         clock: 10, silent: "quiet",
@@ -500,7 +501,7 @@ export const TALKS1 = {
     ends: {
       sign: { e: { fam: 3, d: 5 }, flag: "gerdOwes", r: "Gerd doesn't thank you, and he doesn't send a message. But one morning in March there is a sack of coal briquettes outside your door." },
       law:  { e: { g: 3, fam: -4 }, flag: "gerdServed", r: "The army calls Gerd up in the autumn and sends him home again by Christmas. Nobody tells you who lifted his mother out of bed in between." },
-      gi:   { e: { g: 6, c: -10 }, flag: "gerdGI", r: "He signs the paper at your kitchen table and chooses a cover name: ‘Sicherung’. ‘It means a fuse,’ he says, and he doesn't laugh." },
+      gi:   { e: { g: 6, c: -10 }, flag: "gerdGI", r: "He signs the paper at your kitchen table and chooses a cover name: „Sicherung“. ‘It means a fuse,’ he says, and he doesn't laugh." },
     },
     start: "table",
     nodes: {
@@ -636,9 +637,9 @@ export const TALKS1 = {
           { who: "nar", t: "Then the ceiling light goes out. When it comes back on, Thomas's friend Gerd is standing on a chair with a hairpin between his teeth." },
           { who: "gerd", t: "It's only a loose contact. It was out for eleven seconds.",
             note: { k: "n62light", txt: "Wedding, Feb 1962: Gerd fixed the light with a hairpin. ‘Eleven seconds, it was out.’" } },
-          { who: "gerd", t: "Thomas owes me five marks, by the way. He always said the office would send for you on your wedding day, and that you'd go." },
+          { who: "gerd", t: "Thomas owes me five marks, by the way. He bet me that your office would call you away before the cake." },
           { who: "gerd", t: "And thank you for signing my form.", if: S => S.flags?.gerdOwes },
-          { who: "nar", t: "He says it to Katrin. He climbs down from the chair on the side where you aren't standing.", if: S => S.flags?.gerdGI },
+          { who: "nar", t: "He says nothing about your form. He climbs down from the chair on the side where you aren't standing.", if: S => S.flags?.gerdGI },
           { who: "nar", t: "On the registrar's table the telegram from Hanover is now lying on top." },
         ], go: "kessler",
       },
@@ -698,7 +699,7 @@ export const TALKS1 = {
   padlock62: {
     cast: { herta: { n: "Herta Schulz", fig: "fig_burgeres", key: 0xe0c8b0 } },
     ends: {
-      gi:     { e: { g: 8, c: -10 }, flag: "hertaIM61", r: "She signs the paper on the lid of a coal bin and chooses the cover name ‘Schlüssel’, the key. The ABV gets nothing more from her. You get everything." },
+      gi:     { e: { g: 8, c: -10 }, flag: "hertaIM61", r: "She signs the paper on the lid of a coal bin and chooses the cover name „Schlüssel“, the key. The ABV gets nothing more from her. You get everything." },
       key:    { e: { g: 2, c: -1 }, flag: "hertaKey62", r: "She lends you the bolt-cutters. ‘Do bring them back,’ she says. ‘They belong to the building.’ On Friday her list of nights goes to the ABV." },
       out:    { e: { c: 2, d: 2, g: -2 }, flag: "hertaOut62", r: "On Friday the ABV comes for her list. She tells him that she has burned it, and he writes down who told her to." },
       praise: { e: { g: 4, c: -3 }, flag: "hertaPraised62", r: "You write ‘reliable’ in her file. That week she buys a second exercise book for the nights, out of her own money." },
@@ -962,7 +963,7 @@ export const TALKS1 = {
       key: {
         lines: [
           { who: "nar", t: "It is 00.40. This time nobody knocks. You hear a key turning in the lock behind you." },
-          { who: "nar", t: "It is Kessler, with his coat still on. He has his own key to flat 3, on a loop of string just like yours.",
+          { who: "nar", t: "It is Kessler, with his coat still on. He has his own key to flat 3, on a loop of string like the key to his drawer.",
             note: { k: "n62key", txt: "15.9.62, 00.40: Kessler let himself into flat 3 with his own key." } },
           { who: "kessler", t: "Don't get up. I happened to be passing by." },
           { who: "nar", t: "He comes and stands behind your chair. He looks at the gap in the curtain, and then through it, at the front door of number nine." },
@@ -1005,7 +1006,7 @@ export const TALKS1 = {
     cast: { gerd: { n: "Gerd", fig: "fig_arbeider", key: 0xffe0a0 } },
     ends: {
       passed: { e: { c: 4, d: 6 }, bond: { gerd: 1 }, flag: "gerdPassed", r: "He goes down the stairs no faster than usual. At the front door he turns round as if he wants to thank you. Then he thinks better of it." },
-      held:   { e: { g: 4, c: -6 }, bond: { gerd: -1 }, flag: "gerdHeld", r: "In the prison at Hohenschönhausen somebody tells Gerd that you put in a word for him, and that this is why he can go home. You hadn't." },
+      held:   { e: { g: 4, c: -6 }, bond: { gerd: -1 }, flag: "gerdHeld", r: "In the prison at Hohenschönhausen somebody tells Gerd that he can go home because you spoke up for him. You never did." },
     },
     start: "stairs",
     nodes: {
@@ -1042,7 +1043,7 @@ export const TALKS1 = {
         ],
         clock: 12, silent: "pass",
         opts: [
-          { t: "Study the fuse box.", go: "pass" },
+          { t: "Turn your back.", go: "pass" },
           { v: "drohen", t: "Hands on the wall.", say: "Put your hands against the wall, Gerd.", go: "wall" },
         ],
       },
@@ -1077,8 +1078,8 @@ export const TALKS1 = {
     nodes: {
       courier: {
         lines: [
-          { who: "nar", t: "It is Sunday morning in the Kreisdienststelle. A young lieutenant from Berlin sits on the chair by the door, with his briefcase on his knees." },
-          { who: "kessler", t: "This is Leutnant Brauer from Hauptabteilung IX, our investigators in Berlin. He'll take your report back with him, and he'll wait while you write it." },
+          { who: "nar", t: "It is Sunday morning at the district office. A young lieutenant from headquarters sits on the chair by the door, with his briefcase on his knees." },
+          { who: "kessler", t: "This is Leutnant Brauer from Hauptabteilung IX, the investigators at headquarters. He'll take your report back with him, and he'll wait while you write it." },
           { who: "nar", t: "Somebody has brought Kessler a Bockwurst from the canteen. It is steaming on his desk, and he is standing at the window with his back to it." },
           { who: "brauer", t: "Just one question before you start, comrade. On Friday night, was anybody else from this office in the building with you?" },
           { who: "nar", t: "Kessler goes on looking at the street. At 00.40 he was standing behind your chair in flat 3." },
@@ -1087,24 +1088,24 @@ export const TALKS1 = {
         opts: [
           { t: "Say nobody else.", say: "No. Only the undersigned was there, from 22.40 until the end.", bond: { kessler: 1 }, flag: "brauerLie62", go: "nobody" },
           { t: "Name Kessler.", say: "Hauptmann Kessler came up to flat 3 at twenty to one.", bond: { kessler: -2 }, flag: "brauerKessler62",
-            nr9: { p: "kessler", k: "brauer", t: "1962. You told Berlin's courier that Kessler was in flat 3 at 00.40." }, go: "named" },
+            nr9: { p: "kessler", k: "brauer", t: "1962. You told the courier from headquarters that Kessler was in flat 3 at 00.40." }, go: "named" },
           { v: "nachfragen", t: "Ask why he's asking.", say: "Why does Berlin want to know who was in the building?", go: "why" },
         ],
       },
       why: {
         lines: [
           { who: "brauer", t: "Because somebody was shot, and Berlin wants to know whose report it was first." },
-          { who: "kessler", t: "Answer the comrade, please. His car to the station is at twelve." },
+          { who: "kessler", t: "Answer the comrade, please. His driver is coming at twelve." },
         ],
         opts: [
           { t: "Say nobody else.", say: "Nobody else. Only the undersigned.", bond: { kessler: 1 }, flag: "brauerLie62", go: "nobody" },
           { t: "Name Kessler.", say: "Hauptmann Kessler was there at twenty to one.", bond: { kessler: -2 }, flag: "brauerKessler62",
-            nr9: { p: "kessler", k: "brauer", t: "1962. You told Berlin's courier that Kessler was in flat 3 at 00.40." }, go: "named" },
+            nr9: { p: "kessler", k: "brauer", t: "1962. You told the courier from headquarters that Kessler was in flat 3 at 00.40." }, go: "named" },
         ],
       },
       nobody: {
         lines: [
-          { who: "brauer", t: "Only you. Good, that makes it simpler for everybody. Berlin likes a report with one name in it." },
+          { who: "brauer", t: "Only you. Good, that makes it simpler for everybody. One name is much less work for my typists." },
           { who: "nar", t: "Kessler moves the plate with the Bockwurst a little to one side, to make room for his hand. He doesn't look at you." },
         ], go: "curtain",
       },
@@ -1139,7 +1140,7 @@ export const TALKS1 = {
       },
       ribbon: {
         lines: [
-          { who: "nar", t: "You put in a new ribbon and three sheets of carbon paper. The Bockwurst on Kessler's desk has gone cold, and he still hasn't touched it." },
+          { who: "nar", t: "You put in a new ribbon and three sheets of carbon paper. Kessler draws up a chair and sits down where he can see the page." },
           { who: "kessler", t: "Two pages. Write down who it was, what happened and when. Don't write down why." },
           { who: "nar", t: "The form is headed: OV „Kellerassel“, incident at number 9. In field seven, ‘Casualties’, you type: one (1). Your finger stays on the key." },
           { who: "nar", t: "Field eight asks for the name of the dead." },
@@ -1180,7 +1181,7 @@ export const TALKS1 = {
       },
       false: {
         lines: [
-          { who: "kessler", t: "‘Agents of the West.’ They'll sign that in Berlin before they go to lunch." },
+          { who: "kessler", t: "‘Agents of the West.’ They'll sign that in Berlin without reading the second page." },
           { who: "nar", t: "He reads the sentence over your shoulder a second time. You can hear him breathing through his nose." },
         ], go: "nine",
       },
@@ -1244,7 +1245,7 @@ export const TALKS1 = {
       ask: {
         lines: [
           { who: "kessler", t: "It's only pencil. If Berlin doesn't like it, they can rub it out." },
-          { who: "nar", t: "He lays the pencil down next to the cold Bockwurst and turns the report round, so that you can reach the line for the signature." },
+          { who: "nar", t: "He lays the pencil down and turns the report round, so that you can reach the line for the signature." },
         ], go: "sign",
       },
       sign: {

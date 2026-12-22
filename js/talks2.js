@@ -70,13 +70,13 @@ export const TALKS2 = {
           { who: "kid", t: "They say that it happened at night, and that there were shots. And they say that somebody was watching from a window.",
             note: { k: "n76watch", txt: "April 1976: {N} has heard ‘someone was watching’ that night. Everybody in the street looks at the same window." }, nr9: { p: "child", k: "know", t: "1976. {N} knows: night, shots, and that ‘someone was watching’." } },
           { who: "kid", t: "Nobody will tell me which window it was. But when I ask, they all look up at the same one." },
-          { who: "nar", t: "‘One child’, it said on the index card downstairs. The child has ink on one finger, and is unfolding a slip of thin grey paper.", if: found("register76", "report") },
+          { who: "nar", t: "‘One child’, it said on the index card downstairs. {N} has ink on one finger, and is unfolding a slip of thin grey paper.", if: found("register76", "report") },
           { who: "kid", t: "Frau Schulz let me have this. Your office sent it to her in 1962, for the house book. ‘Casualties at number nine: one.’" },
           { who: "nar", t: "{N} lays the slip in front of you and puts a finger on the next box. ‘Name’, it says, and the box is empty." },
           { who: "kid", t: "I could have filled it in myself. But I thought it had to be somebody from your office." },
           // §3: wat jij je van de dode herinnert, één keer, niet hardop
           { who: "nar", t: "You remember a militiaman who gave a canary water from the cap of his flask, and showed you a photograph of two little girls. You ask her how she spells Wendt.", if: dead("Horst Wendt") },
-          { who: "nar", t: "You remember a policeman of nineteen who needed three matches to light your cigarette. He told you his name. You ask Sabine how old she is.", if: dead("Achim Lenz") },
+          { who: "nar", t: "You remember a policeman of nineteen who needed three matches to light one cigarette. He told you his name. You ask Sabine how old she is.", if: dead("Achim Lenz") },
           { who: "nar", t: "Ilse Brenner once held the number 46 tram for you, and laughed when you thanked her. You ask the boy whether he came by tram.", if: dead("Ilse Brenner") },
           { who: "nar", t: "Thomas told you once that Bernd Kalinke whistled in the tunnel, so that the others could hear he was still there. You ask the boy if he is cold.", if: dead("Bernd Kalinke") },
           { who: "kid", t: "I only need one page that says what happened. It doesn't have to be a long one.", if: K("monika", "peterE") },
@@ -87,7 +87,7 @@ export const TALKS2 = {
         opts: [
           { v: "luegen", t: "Give the official version.", say: "It was a provocation by agents of the West. It was printed in Neues Deutschland at the time.", end: "lie",
             nr9: { p: "child", k: "you76", t: "1976. You gave {N} the newspaper's version. {N} thanked you." } },
-          { v: "melden", t: "Close it. Then file it.", say: "The matter is closed. You will get a letter about it.", end: "file",
+          { v: "melden", t: "Close the matter.", say: "The matter is closed. You will get a letter about it.", end: "file",
             nr9: { p: "child", k: "you76", t: "1976. ‘The matter is closed.’ {N} was given a card, and didn't know it." } },
           { t: "Meet off the books.", say: "We can't talk here. Come to Kollwitzplatz on Thursday and wait by the sandpit.", end: "meet",
             nr9: { p: "child", k: "you76", t: "1976. You told {N}: not here. Thursday, by the sandpit." } },
@@ -303,7 +303,7 @@ export const TALKS2 = {
           { who: "nar", t: "She is sitting there now, a woman with grey hair and a camel coat. She has Kessler's eyes, and her day visa is folded inside her glove." },
           { who: "nar", t: "On the next bench a man lowers his newspaper. He looks at the box, and then at you, and then he raises it again." },
           { who: "gisela", t: "My brother told me that you wouldn't speak to me. He says that about the people he trusts." },
-          { who: "gisela", t: "He told me you asked him once, at the Friedrichstraße, who lived over here. He liked you for it, and it frightened him.", if: F("kesAsked61") },
+          { who: "gisela", t: "He told me you asked him once, at Friedrichstraße, whether he knew anybody in the West. He liked you for it, and it frightened him.", if: F("kesAsked61") },
           { who: "gisela", t: "He says you write everything down. He said it the way people say that a dog bites.", if: F("kesNoted61") },
           { who: "gisela", t: "He says you are the one who never asks him anything. That is why he sent you and not somebody else.", if: F("kesQuiet61") },
         ],
@@ -330,7 +330,7 @@ export const TALKS2 = {
       sit: {
         lines: [
           { who: "gisela", t: "Tell me, does he still eat standing up, at the window?" },
-          { who: "gisela", t: "In 1945 he asked me every evening if I'd eaten. He only asked when there was nothing." },
+          { who: "gisela", t: "In 1945 he asked me every evening if I'd eaten. He asked even when there was nothing in the house to eat." },
           { who: "gisela", t: "He has written to me about his work only once. That was in September 1962.",
             nr9: { p: "kessler", k: "letter62", t: "1962. Kessler wrote to his sister once about work: September '62." } },
           { who: "gisela", t: "He wrote that he'd had a bad night, that somebody was dead who needn't be, and that he had kept his head.",
@@ -410,7 +410,7 @@ export const TALKS2 = {
         lines: [
           { who: "kessler", t: "He's a man who is very fond of turbines, and not at all fond of your brother." },
           { who: "kessler", t: "He says that this is the only copy. He said that about the last one too, and then Berlin rang me up." },
-          { who: "nar", t: "Kessler finishes his Bockwurst. The whole time he takes care not to look at the list in your hand." },
+          { who: "nar", t: "While he finishes eating, he takes care not to look at the list in your hand." },
         ],
         opts: [
           { v: "melden", t: "Pass it on, complete.", end: "full" },
@@ -427,7 +427,7 @@ export const TALKS2 = {
       friday: {
         lines: [
           { who: "kessler", t: "Friday, then. And I expect the list to be complete." },
-          { who: "nar", t: "He takes the wrapper of his Bockwurst with him up the stairs. You are left holding the list." },
+          { who: "nar", t: "He goes on up the stairs without looking back. You are left holding the list." },
         ], end: "full",
       },
     },
@@ -442,7 +442,7 @@ export const TALKS2 = {
       kid: { n: "{N}", fig: S => KID[kidOf(S)].fig, key: 0xe8e0d0 },
     },
     ends: {
-      off:   { e: { fam: -4, g: 2 }, r: "‘You've never helped me, Herr {R},’ says Thomas. ‘You've only ever managed me.’ He holds the door open until you have gone through it." },
+      off:   { e: { fam: -4, g: 2 }, r: "‘You've never helped me, Herr {R},’ says Thomas. ‘You only came up here to manage me.’ He holds the door open until you have gone through it." },
       deal:  { e: { c: -3, d: 6 }, flag: "thomasDeal", r: "‘Then we have a deal,’ says Thomas, and he shakes your hand. He has never done that before. Then he goes to the sink and washes his." },
       truth: { e: { fam: 5, c: 4, d: 10 }, flag: "thomasTruth", r: "It is dark when you leave. Thomas walks down all four floors with you, and at the street door he asks if you have told Katrin." },
       none:  { e: { fam: -1 }, r: "On the landing you hear the key turn behind you. Then you hear two voices in the kitchen, and one of them is asking questions." },
@@ -454,7 +454,7 @@ export const TALKS2 = {
           { who: "nar", t: "Your brother Thomas lives on the fourth floor of Lychener Straße 40. He is at the kitchen table, drawing a turbine blade to a tenth of a millimetre." },
           { who: "nar", t: "{N} came down the stairs as you went up. {N} is still asking people how {D} died at number nine in 1962." },
           { who: "thomas", t: "{N} was here just now, and told me that you had been ‘very correct’. I laughed. {N} didn't.", if: S => !S.flags?.kidMeet76 },
-          { who: "thomas", t: "{N} was here just now, and told me that you two sit on a bench, and that you talk about the weather.", if: F("kidMeet76") },
+          { who: "thomas", t: "{N} was here just now, and told me that you two once sat on a bench and talked about the weather.", if: F("kidMeet76") },
           { who: "thomas", t: "Frau Schulz gives out my name now. I'm the one who dug that tunnel, so I'm the one they get sent to." },
           { who: "thomas", t: "You've moved my letter by about an inch. There are four lines free at the bottom, if you would like to borrow a pen.", if: found("lychener76", "letters") },
           { who: "thomas", t: "And you've had my old exercise book out. ‘Ask the little one first.’ I never did ask you, did I?", if: S => found("lychener76", "books")(S) && !found("lychener76", "letters")(S) },
@@ -493,7 +493,7 @@ export const TALKS2 = {
       },
       back: {
         lines: [
-          { who: "nar", t: "A floorboard creaks. You never shut the front door behind you. {N} is standing in the hall, holding a pair of gloves that were left on the hook." },
+          { who: "nar", t: "A floorboard creaks. You didn't shut the front door behind you. {N} is standing in the hall, holding a pair of gloves that were left on the hook." },
           { who: "kid", t: "So it was you, and you let me ask everybody else.", tone: "cut",
             nr9: { p: "child", k: "window76", t: "1976. {N} stood in Thomas's hall and heard who was at the window." } },
           { who: "nar", t: "Thomas gets up and pulls out the other chair for {N}. There are only two chairs in his kitchen, and he sits down again on the first." },
@@ -505,9 +505,9 @@ export const TALKS2 = {
       name: {
         lines: [
           { who: "nar", t: "You say that there is no need for {N} to hear all this. The point of Thomas's pencil goes straight through the paper." },
-          { who: "thomas", t: "No need? I have waited for you to come up those stairs and say one word about that night. One. I'd have taken any of them.", tone: "cut" },
+          { who: "thomas", t: "No need? I have waited for you to come up those stairs and say one word about that night. Any word at all would have done.", tone: "cut" },
           { who: "thomas", t: "You ate at this table. You held my cup in your hand, and you asked me how work was. And then {N} has to come and say it for you!", tone: "shake" },
-          { who: "nar", t: "Nobody moves. There is a hole in the blade, right at the edge, where three evenings of work used to be." },
+          { who: "nar", t: "Nobody moves. He has spent three evenings on that drawing, and now there is a hole in it." },
           { who: "thomas", t: "My name stays on that letter, in case that's what they sent you for. Now say what you came to say. {N} is staying.", if: S => !S.flags?.thomasCovered },
           { who: "thomas", t: "And somebody took my name off that list. I signed it, and nobody asked me. Now say what you came to say. {N} is staying.", if: F("thomasCovered") },
         ],
@@ -619,7 +619,7 @@ export const TALKS2 = {
           { who: "nar", t: "Two lists from the turbine shop are clipped into the folder. The shorter one is yours.", if: F("thomasCovered") },
           { who: "nar", t: "The first point is always the same: ‘Who is who?’ For other people it takes you a month. This time you type for ten minutes without stopping." },
           { who: "nar", t: "At the next desk Hauptmann Wenzel, who is getting over the flu, looks up from an informer's report. He has a red pencil in his hand." },
-          { who: "wenzel", t: "My informer „Tresen“ is a waitress at the Café Mosaik. She has a list of everybody who was there on the day the artists' letter went off." },
+          { who: "wenzel", t: "My informer „Tresen“ is a waitress at the Café Mosaik. She has a list of everybody who was there on the day the writers' protest came out." },
           { who: "wenzel", t: "There's a Thomas on it, an engineer, by the window. He has the same surname as you. Is that a relative?" },
         ],
         clock: 12, silent: "wsilent",
@@ -738,11 +738,11 @@ export const TALKS2 = {
           { who: "nar", t: "He pulls the cover off your fuses, looks at them for a long time, and puts it back. He doesn't say what he was looking for.", if: nkeep("gerd") },
           { who: "nar", t: "Then he goes out to the landing and switches on the stair light. You see his lips move. At eleven he switches it off again." },
           { who: "gerd", t: "Eleven seconds. It holds." },
-          { who: "gerd", t: "I'm still owed five marks for those stairs at number nine. The man I had the bet with isn't in a position to pay.", if: F("gerdPassed") },
+          { who: "gerd", t: "I'm still owed five marks for those stairs at number nine. I had the bet with Thomas, and he still hasn't paid me.", if: F("gerdPassed") },
           { who: "gerd", t: "You cost me five marks on those stairs at number nine. I paid up, too, in Westmarks.", if: S => S.flags?.gerdHeld && !S.flags?.gerdPassed },
           { who: "gerd", t: "I put in whatever they ask me to put in. I never ask them what it's for." },
           { who: "nar", t: "He says it into the cupboard, and tightens a screw that was tight already." },
-          { who: "gerd", t: "Thomas showed me half of a letter. He says that his brother has the other half.", if: F("thomasLeave") },
+          { who: "gerd", t: "Thomas showed me half of an application form. He says that his brother has the other half.", if: F("thomasLeave") },
           { who: "gerd", t: "Thomas says that your office has a folder on him. I told him that I don't read folders.", if: S => S.flags?.thomasTruth && !S.flags?.thomasLeave },
         ],
         clock: 12, silent: "quiet",
@@ -802,7 +802,7 @@ export const TALKS2 = {
         ],
         clock: 14, silent: "wait",
         opts: [
-          { v: "nachfragen", t: "Ask what's at stake.", say: "And what will you do when you know?", go: "then" },
+          { v: "nachfragen", t: "Ask what happens then.", say: "And what will you do when you know?", go: "then" },
           { t: "Hold out your cup.", go: "wait" },
         ],
       },
@@ -943,7 +943,7 @@ export const TALKS2 = {
   alex77: {
     cast: { kid: { n: "{N}", fig: S => KID[kidOf(S)].fig, key: 0xe8e0d0 } },
     ends: {
-      freed: { e: { c: 4, d: 8, g: -2 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "freed"; }, r: "Peter is out by the morning, with his belt. An apprentice has his place in the cell. Your name is on both slips, and slips get copied." },
+      freed: { e: { c: 4, d: 8, g: -2 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "freed"; }, r: "Peter is out by the morning, with his belt. An apprentice has his place in the cell. Your name is on both release slips, and Berlin gets a copy of each." },
       court: { e: { g: 4, c: -6 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "court"; }, r: "Peter gets eight months, suspended. The sentence goes with him to every workshop where he asks for an apprenticeship." },
       ban:   { e: { g: 3, c: -4 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "ban"; }, r: "Peter tries to come over twice more and is turned back both times. After that he sends the tulips by post, to number nine, which no longer has a letterbox." },
       free:  { e: { c: 4, d: 6 }, fx: S => { (S.tunnel || (S.tunnel = {})).kidEnd = "free"; }, r: "On his sixth visit Peter leaves the flowers at the sign. A border guard picks them up, looks round, and puts them in a bucket of water." },
@@ -1005,7 +1005,7 @@ export const TALKS2 = {
       thirty: {
         lines: [
           { who: "nar", t: "The duty officer is about your age, and he hasn't slept. He puts his hand over the list when you ask for it." },
-          { who: "nar", t: "The duty officer owes Berlin thirty names. ‘I've got exactly thirty,’ he says. ‘If you take yours, you'll have to leave me another one.’" },
+          { who: "nar", t: "He owes Berlin thirty names by eight o'clock. ‘I've got exactly thirty,’ he says. ‘If you take yours, you'll have to leave me another one.’" },
           { who: "nar", t: "Through the hatch you can see the two apprentices. One of them has fallen asleep with his head on Peter's jacket." },
         ],
         opts: [
@@ -1067,12 +1067,12 @@ export const TALKS2 = {
           { who: "nar", t: "He puts in the photographs of you at the window. Before they go into the box, he counts them twice." },
           { who: "kessler", t: "There are three here, and there used to be four. But never mind.", if: F("photoKept") },
           { who: "kessler", t: "I believe that somebody has typed a copy of your report. I would rather not know where it is.", if: S => S.flags?.folderCopy && !S.flags?.photoKept },
-          { who: "kessler", t: "Last year a woman was turned back at Friedrichstraße, after somebody wrote a report. She was my sister. I thought that you would like to know.", if: F("kesslerReported76") },
+          { who: "kessler", t: "Last year a woman was turned back at Friedrichstraße, after somebody wrote a report. She is my sister. I thought that you would like to know.", if: F("kesslerReported76") },
           { who: "kessler", t: "A young person came to see me and asked what I had been doing at your window that night. I offered some lunch.", if: S => S.flags?.childBlame && !S.flags?.kesslerReported76 },
           { who: "nar", t: "Then he takes a carbon copy out of his inside pocket, folded in four, and puts that in as well. He doesn't tell you what it is." },
           { who: "kessler", t: "I kept it for you, not on you. I would like you to know that.", tone: "calm",
             nr9: { p: "kessler", k: "box", t: "1977. Box 1977/0412. ‘I kept it for you, not on you.’ He will ask." } },
-          { who: "nar", t: "He closes the lid and leaves his hand lying on it. He looks at the box, and not at you." },
+          { who: "nar", t: "He closes the lid and leaves his hand lying on it. It is some time before he takes it away." },
         ],
         clock: 14, silent: "silentK",
         opts: [
@@ -1096,13 +1096,13 @@ export const TALKS2 = {
       },
       silentK: {
         lines: [
-          { who: "nar", t: "You take hold of the box. His hand stays where it is for a moment longer, and you both feel the weight of it." },
+          { who: "nar", t: "You take hold of the box. His hand stays where it is for a moment longer, and then he lets go." },
           { who: "kessler", t: "Take it, then. I don't want anything from you. I only thought that you might say something." },
         ], go: "door",
       },
       door: {
         lines: [
-          { who: "nar", t: "You carry the box into the corridor. A young man is waiting there for a job interview. He stands up and holds the door open for you." },
+          { who: "nar", t: "You carry the box into the corridor. A young man is waiting there, because somebody has invited him for a talk. He stands up and holds the door open for you." },
           { who: "fuchs", t: "Please, let me get that for you. Archives are always so heavy." },
           { who: "nar", t: "He reads the label on the box upside down, and he takes care that it doesn't look like reading." },
           { who: "nar", t: "There is an FDJ badge on his lapel. On the folder under his arm two initials are written in very neat handwriting: R. F.", if: S => fxKnew(S) },
@@ -1117,7 +1117,7 @@ export const TALKS2 = {
         ],
       },
       carry: {
-        lines: [ { who: "fuchs", t: "Thank you, Genosse. My interview isn't for another hour, but I like to see how a place works first." } ],
+        lines: [ { who: "fuchs", t: "Thank you, Genosse. They wrote to me. One doesn't write to them. My talk isn't for another hour, but I like to see how a place works first." } ],
         end: "carry",
       },
       keep: {
