@@ -104,7 +104,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 - [x] Banden uitwerken (X3b, 18 dec).
 - [x] **X3c · Fotolab en vermomming (18 dec, `fase-W2c`)**: donkere kamer (bureau-item, half dagdeel) en cursus bij de Maskenbildnerin van Abt. VIII (Akte II/III, minder opvallen bij schaduwen) (`js/opsphoto.js`).
 - [x] **W2c + W2d (18 dec, `fase-W2c`)**: Skat in de „Gut Holz“, een dag in de volkstuin of datsja (`js/weekend.js`); thuis botsen (`js/clash.js`).
-- [ ] Abteilung 26 aansturen (zelf plaatsen blijft geparkeerd).
+- [x] Abteilung 26 aansturen: bellen met Frau Liebig, waar moeten ze op letten (`js/abt26.js`, 22 dec). Zelf plaatsen blijft geparkeerd.
 
 ### X4 · Meer stad
 - [x] **X4a · U-Bahn (16 dec, `fase-X4`)**: rijdende treinen, perron, rit voor één dagdeel (`js/ubahn.js`).
@@ -138,7 +138,7 @@ Volgorde: G1 + G2 samen (één stap), dan G3, G4, G5; G6 loopt mee bij elke stap
 ### Q3 Akte III hoofdlijn en zijlijnen (klaar)
 - [x] V1–V7, zijlijnen Volunteers 4–6, Golden house number, Contract workers, bandopnames (`tapes`), epiloog.
 - [x] Jouw rapport typen aan het eind van een maand (F3, maandrapport).
-- [ ] Morele keuzes onder tijdsdruk (*Papers, Please*) bij 7 oktober en 9 november 1989. Opzet `Q34-OPZET.md`. **Q3a** (7 oktober, de lijst): LIVE (14 dec, `main` 56d3284). **Q4a** (9 november, de shredder): gebouwd op `fase-Q4`.
+- [x] Morele keuzes onder tijdsdruk (*Papers, Please*) bij 7 oktober en 9 november 1989. Opzet `Q34-OPZET.md`. **Q3a** (7 oktober, de lijst): LIVE (14 dec, `main` 56d3284). **Q4a** (de shredder): LIVE (15 dec).
 - [x] Aanpassen aan het beurtmodel F3 (via X1 en B3).
 
 ### Q4 Finale en epiloog
@@ -156,7 +156,7 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 - [x] **W1b · de straat leeft (15 dec, LIVE)**: acht soorten straatgebeurtenissen (`js/streetlife.js`), vier klusjes in 3D (`js/opschore.js`), de keuring en het gouden huisnummer, loopgrens tot over de Schönhauser Allee.
 - [x] **W1c · losse eindjes (16 dec, LIVE)**: zeven gewoontes die niet kloppen, zelf te ontdekken, met gesprek en gevolg (`js/loose.js`, `js/talksL.js`).
 - [x] Bewoners met dagritmes die je kunt leren, zichtbaar in 3D (wie met wie praat: W1c).
-- [ ] Zelf iets ontdekken zonder opdracht → wordt een zijklus in *Free time*.
+- [x] Zelf iets ontdekken zonder opdracht (W1c, `js/loose.js`; Q5, `js/frei.js`).
 - [x] De vaste cast in de straat (Volunteers op hun bank, de teckel, Pohl aan het raam; gouden huisnummer in W1b).
 - [x] Straatgebeurtenissen: een rij voor de winkel als er iets binnenkomt, Subbotnik, een verhuizing, een kapotte Trabant.
 
@@ -164,7 +164,7 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 - [x] **W2a · Thuis (18 dec, `fase-W2a`)**: de flat per tijdvak (moeder → Katrin → Katrin en Jens), de tafel per maand, avondeten als kort gesprek (`js/home.js`).
 - [x] De Kneipe, de datsja, de volkstuin; Skat met vaste spelers. (W2c)
 - [x] Tekorten als spel: ruilen, aansluiten in de rij, *Bückware*, de Trabant-wachtlijst (jaren), de telefoonaanvraag (W2b, 18 dec).
-- [ ] Werk en thuis drukken op elkaar (geweten, gezin, verdenking).
+- [x] Werk en thuis drukken op elkaar (W2d, `js/clash.js`).
 
 ### W3 · Echte gevallen, tweede ronde
 - [x] De tien uit `claude/akte-zijmissies-echt.md` (vier in F5/X3, de rest hier) en vier nieuwe: `js/echt.js` (22 dec, LIVE).
@@ -242,17 +242,17 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [x] (20 dec, `js/faces.js`) Eigen low-poly hoofden voor ±35 castleden, ouder per Akte (grijs, dunner haar, bril, rimpels); in portretten en in de 3D-scènes van gesprekken.
 - [x] (20 dec) Gebrabbel per figuur (standaard) + browserstem voor Kessler, Thomas, Katrin, Fuchs en Pohl (Help › Voices).
 - [x] (20 dec, `js/music.js`) Muziek per Akte (koper · folk/jazz · synthesizer · klokjes 1992 · puls bij 3D-acties · titel), omgeving per plek (wijk, kantoor, binnen), voetstappen, menugeluiden. Help › Music.
-- [ ] Later: gezichten ook op de wandelaars in de wijk (geanimeerde figuren) en een kleine stemmenset per bijfiguur.
+- [x] Gezichten ook op de wandelaars in de wijk (`residentFace`, `anonFace` in `figs.js`, 22 dec nagekeken). Een eigen stem per bijfiguur is er niet; het gebrabbel verschilt per figuur.
 
 ### Q7 Koppeling Berlin Metro Life
 - [x] Kant Akte (20 dec): eindscherm *Berlin, 2026* (archief Lichtenberg, U5 Magdalenenstraße, U8 onder de Alex) + save-code, formaat in `KOPPELING.md`.
 - [ ] Kant Berlin Metro Life: code inlezen bij het archief, dezelfde mensen in 2026, spookstations op de U8 (niet in dit spoor; besluit Sam 20 dec).
 
 ### Q8 Techniek
-- [ ] Prestaties op oudere iPhones, PWA met app-icoon.
-- [ ] Modellen: kartotheekkast, bandrecorder, televisie (RFT), radio, Kessler/Fuchs/Katrin/Jens als eigen figuren, Ikarus-bus.
-- [ ] Nazorg: Brandt is vaak de mol (pool 28–35 jaar te klein), Hochbahn zonder treinen, labels stadsplan overlappen bij ver uitzoomen, tram van bovenaf controleren, Trabant-boodschap niet era-gebonden.
-- [ ] Map-hotspot op het bureau: handanimatie `openFile` kan blijven hangen (gezien in de headless test); F4 heeft een vangnet van 1,6 s, oorzaak nog uitzoeken.
+- [x] Prestaties op oudere iPhones (G6), PWA met app-icoon (19 dec). Niet gemeten op een echt toestel.
+- [x] (G3, G4) Modellen: kartotheekkast, bandrecorder, televisie (RFT), radio, Kessler/Fuchs/Katrin/Jens als eigen figuren, Ikarus-bus.
+- [x] (19 dec, nagekeken 22 dec) Nazorg: Brandt is vaak de mol (pool 28–35 jaar te klein), Hochbahn zonder treinen, labels stadsplan overlappen bij ver uitzoomen, tram van bovenaf controleren, Trabant-boodschap niet era-gebonden.
+- [x] (opgelost in `hands.js`) Map-hotspot op het bureau: handanimatie `openFile` kan blijven hangen (gezien in de headless test); F4 heeft een vangnet van 1,6 s, oorzaak nog uitzoeken.
 
 ### Q9 Balans (als laatste)
 - [x] Moeilijkheid, kansen, meters, XP-tempo, aantal MP per beurt (21 dec, `js/balance.js`, gemeten met `tools/bot/balans.mjs`).
@@ -272,6 +272,6 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 
 ## Fase E · kwaliteit (21 dec)
 - [x] E1 keuring · [x] E2 regie en openingsfilms · [x] E3 interface als voorwerpen · [x] E4 uitrol per Akte, woning · [x] E5 graphics en stadsplan
-- [ ] E6 speeltest op de iPhone (snelheid, leesbaarheid, geluid, balans)
+- [x] E6 vervalt (Sam test zelf): speeltest op de iPhone (snelheid, leesbaarheid, geluid, balans)
 - [x] E7 binnenruimtes en verre plekken op hetzelfde niveau (22 dec; ook grenspoorten, stadsplan en wijkkaart)
 

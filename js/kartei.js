@@ -21,6 +21,7 @@ import { $, Bd, P, S, bugCap, completion, esc, free, imCount, obj, points, pool,
 import { bar, bar10, bindRows, closeModal, closeSheet, hostility, modal, personView, refresh, sheet, toast } from "./ui.js";
 import { appKaderHTML } from "./apparat.js";
 import { famL } from "./clock.js";
+import { call26, can26 } from "./abt26.js";
 import { dueQueue } from "./qengine.js";
 import { repsKaderHTML } from "./geheugen.js";
 
@@ -177,6 +178,7 @@ function calendarView(el) {
 function phoneTap() {
   const q = dueQueue().find(q => ev(q).via === "telefoon");
   if (q) { stopRing(); return world.act("phoneUp", () => openEvent(q)); }
+  if (can26()) return world.act("phoneUp", call26);   // Abteilung 26 aansturen
   const home = S.ch === 1 ? [famL() === "your mother" ? "Your mother" : "Katrin", "‘Will you be home for supper? There is soup, and it does not keep.’"] : S.ch === 2 ? ["Katrin", "‘Will you be home on time today? Jens has not slept since four, and neither have I.’"] : ["Katrin", "‘Will you be home on time today? Jens has a football match.’"];   // controleronde: Katrin en Jens pas als ze er zijn
   const lines = [["Kessler", "‘I hope you will have something to report at the annual assessment.’"], ["Switchboard", "‘Wrong number.’ Click. Still, a moment of static on the line."], home];
   const [w, t] = rand(lines); toast(`<b>${w}:</b> ${t}`);

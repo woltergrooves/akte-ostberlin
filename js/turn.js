@@ -3,6 +3,7 @@ import { chalStart, heatMonth, heatStart } from "./heat.js";   // L6
 import { imPlan, styleMonth } from "./stijl.js";   // L4
 import { remember, denMonth, memLines } from "./geheugen.js";
 import { fxMonth, fxLines } from "./fuchs.js";
+import { order26, pick26 } from "./abt26.js";
 import { x5Lines2 } from "./quest.js";
 import { imContra, researchMonth } from "./onderzoek.js";
 import { CHAPTERS, FAKEABLE, fakeable, HOLIDAYS, NEWS_SRC, OVERHEARD, RANKS, SLOGANS, TRAITS, TURNS, YOU_BORN, applyEra, chapterStart, eraPerson, generatePeople, makeLinks, makeRng, monthOf, nextT, plusT, reviewT } from "./data.js";
@@ -341,13 +342,14 @@ function overheardLine(t, p) {
 function reveal(p, t, how) { p.known[t] = { s: "zeker" }; return `${how}: ${p.name} — ${trLabel(t)}`; }
 
 function bugReports() {
+  const o26 = order26(); if (o26 === "lose") { if (Object.keys(S.bugs).length + Object.keys(S.taps).length) inbox("bug", "A missing tape", "‘This month's tape has unfortunately been recorded over. Abteilung 26 regrets the loss. Fifty minutes of dance music are enclosed for your information.’"); return; }
   Object.keys(S.bugs).forEach(bid => {
     const ppl = S.people.filter(p => regular(p, bid) && (free(p) || p.status === "im"));
-    const cand = ppl.filter(p => !(p.hide > S.t) && p.traits.some(t => !p.known[t] || p.known[t].s !== "zeker"));
+    const cand = ppl.filter(p => !(p.hide > S.t) && pick26(p.traits).some(t => !p.known[t] || p.known[t].s !== "zeker"));
     const lines = [];
     for (let k = 0; k < 2; k++) {
       const p = rand(cand); if (!p) break;
-      const t = rand(p.traits.filter(t => !p.known[t] || p.known[t].s !== "zeker")); if (!t) continue;
+      const t = rand(pick26(p.traits).filter(t => !p.known[t] || p.known[t].s !== "zeker")); if (!t) continue;
       p.known[t] = { s: "zeker" }; p.pages += 3; gainXP(XP.report);
       lines.push(`${p.name}: ${overheardLine(t, p)}\n→ ${trLabel(t)}`);
     }
@@ -362,10 +364,11 @@ function bugReports() {
   });
 }
 function tapReports() {
+  if (order26() === "lose") return;
   Object.keys(S.taps).forEach(pid => {
     const p = P(pid); if (!p || !free(p)) { delete S.taps[pid]; return; }
     const pref = ["westfam", "ausreise", "affaire", "zwart", "schulden", "vlucht", "samizdat"];
-    const unk = p.traits.filter(t => !p.known[t] || p.known[t].s !== "zeker");
+    const unk = pick26(p.traits).filter(t => !p.known[t] || p.known[t].s !== "zeker");
     if (p.hide > S.t) { inbox("bug", `Phone tap: ${p.name}`, "Talks about the weather. Only the weather, for twenty minutes, as if somebody were listening.\n→ Warned. By whom?", p.id); return; }
     const t = unk.find(t => pref.includes(t)) || rand(unk);
     const gl = p.goal && !p.goal.seen && p.goal.k !== "quiet" ? (p.goal.seen = true, `\n\nAnd, late at night: ${goalText(p, P)}`) : "";
