@@ -16,6 +16,7 @@ import { STAGE, SETS, SPOTS, WAYS, PROPS } from "./regiedata.js";
 import { BUILD } from "./regiescenes.js";
 
 const AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1), UP = AY;
+const ROMP = ["Abdomen", "Torso", "Chest"];   // in een gesprek beweegt de romp maar half mee met de opname
 const BONES = ["Hips", "Abdomen", "Torso", "Chest", "Neck", "Head", "UpperArmL", "LowerArmL", "HandL", "UpperArmR", "LowerArmR", "HandR", "UpperLegL", "LowerLegL", "UpperLegR", "LowerLegR"];
 const HM = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 const FEM = { fig_burgeres: 1, fig_vrouw: 1 };
@@ -30,7 +31,7 @@ export const STANCE = {
   open: {},
   pocket: { R: [0.2, 0.93, 0.1], L: [0.2, 0.93, 0.1], Rp: [0.8, 0.1, -0.7], Lp: [0.8, 0.1, -0.7], hide: 1 },
   back: { R: [0.02, 0.97, -0.19], L: [0.06, 1.0, -0.17], Rp: [0.9, -0.2, -0.5], Lp: [0.9, -0.2, -0.5], b: { Chest: [-0.05, 0, 0] } },
-  cross: { R: [-0.13, 1.17, 0.15], L: [-0.1, 1.2, 0.21], Rp: [0.8, -0.6, 0], Lp: [0.8, -0.6, 0], hideR: 1, b: { Chest: [0.03, 0, 0] } },
+  cross: { R: [-0.1, 1.16, 0.15], L: [-0.07, 1.13, 0.2], Rp: [0.8, -0.6, 0], Lp: [0.8, -0.6, 0], hideR: 1, hideL: 1, b: { Chest: [0.03, 0, 0] } },
   strap: { R: [0.13, 1.33, 0.13], Rp: [0.4, -0.9, 0] },
   fold: { R: [0.03, 1.0, 0.21], L: [0.035, 1.03, 0.19], Rp: [0.8, -0.4, -0.4], Lp: [0.8, -0.4, -0.4] },
   hip: { R: [0.21, 1.03, 0.04], Rp: [1, 0.1, -0.35] },
@@ -47,7 +48,7 @@ export const ACTS = {
   chin: { d: 2.6, R: [0.07, 1.29, 0.21], Rp: [0.5, -0.9, 0.1], b: { Head: [0.05, 0, 0.05] } },
   chest: { d: 1.9, R: [0.06, 1.2, 0.2], Rp: [0.8, -0.5, 0] },
   brow: { d: 1.7, R: [0.12, 1.42, 0.2], Rp: [0.7, -0.6, 0.3], b: { Head: [0.12, 0, 0] } },
-  neck: { d: 2.0, R: [0.09, 1.47, -0.06], Rp: [0.9, 0.3, 0.2], b: { Head: [0.13, 0.08, 0] } },
+  neck: { d: 2.2, b: { Head: [0.16, 0.1, 0], Neck: [0.05, 0, 0] } },
   nod: { d: 0.9, b: { Head: [0.2, 0, 0] } },
   no: { d: 1.1, bw: 11, b: { Head: [0, 0.2, 0] } },
   down: { d: 2.2, b: { Head: [0.36, 0, 0], Neck: [0.1, 0, 0] } },
@@ -87,7 +88,7 @@ export function actor(M, id, c, u, ch) {
   [...UNDER, ...ARMS].forEach(n => { const b = f.getObjectByName(n); if (b) { bone[n] = b; rq[n] = b.quaternion.clone(); base[n] = b.quaternion.clone(); } }); MX.play("idle", 0); let wk = 0, st0 = 1; const rp = new THREE.Vector3();
   BONES.forEach(n => A.cur[n] = [0, 0, 0]); EXPR.forEach(k => A.ex[k] = 0);
   // armen: lengtes en de as waarlangs elk bot wijst (naar zijn kind)
-  const arms = {}; ["R", "L"].forEach(sd => { const up = bones["UpperArm" + sd], lo = bones["LowerArm" + sd], ha = bones["Hand" + sd] || (lo && lo.children.find(x => x.isBone)); if (!up || !lo || !ha) return; const p0 = up.getWorldPosition(new THREE.Vector3()), p1 = lo.getWorldPosition(new THREE.Vector3()), p2 = ha.getWorldPosition(new THREE.Vector3()); arms[sd] = { up, lo, ha, a: p0.distanceTo(p1) / u, b: p1.distanceTo(p2) / u, sg: sd === "L" ? 1 : -1, t: [...HANG], p: [...POLE], hs: ha.scale.x * 0.86, h: 1 }; });
+  const arms = {}; ["R", "L"].forEach(sd => { const up = bones["UpperArm" + sd], lo = bones["LowerArm" + sd], ha = bones["Hand" + sd] || (lo && lo.children.find(x => x.isBone)); if (!up || !lo || !ha) return; const p0 = up.getWorldPosition(new THREE.Vector3()), p1 = lo.getWorldPosition(new THREE.Vector3()), p2 = ha.getWorldPosition(new THREE.Vector3()); arms[sd] = { up, lo, ha, a: p0.distanceTo(p1) / u, b: p1.distanceTo(p2) / u, sg: sd === "L" ? 1 : -1, t: [...HANG], p: [...POLE], s0: g.worldToLocal(p0.clone()), hs: ha.scale.x * 0.86, h: 1 }; });
   ((c.prop && PROPS[c.prop]) ? [c.prop] : []).forEach(k => PROPS[k](THREE, A, hold));
   A.headPos = (v = _v) => { const b = bones.Head; if (b) b.getWorldPosition(v); else v.set(g.position.x, g.position.y + 1.45 * u, g.position.z); v.y += 0.115 * u * (h / 1.75); return v; };
   A.do = (k, speed = 1) => { if (ACTS[k]) { A.act = ACTS[k]; A.actK = k; A.actT = 0; A.actV = speed; } };
@@ -97,21 +98,22 @@ export function actor(M, id, c, u, ch) {
     const s = Math.sin, br = s(t * 1.7 + A.ph), sw = s(t * 0.43 + A.ph * 2), T = {};
     const S0 = STANCE[A.sit ? "sit" : A.stance] || STANCE.open; for (const n of BONES) T[n] = [0, 0, 0]; const add = (b0, k) => { for (const n in b0) for (let i = 0; i < 3; i++) T[n][i] += b0[n][i] * k; }; if (S0.b) add(S0.b, 1);
     if (A.sit) { T.UpperLegL[2] = 1.5; T.UpperLegR[2] = -1.5; T.LowerLegL[0] = T.LowerLegR[0] = 1.5; }
-    const hT = { R: [...(S0.R || HANG)], L: [...(S0.L || HANG)] }, hP = { R: S0.Rp || POLE, L: S0.Lp || POLE }, hide = { R: S0.hide || S0.hideR ? 1 : 0, L: S0.hide ? 1 : 0 };
-    if (A.act) { A.actT += dt * (A.actV || 1); const k = A.actT / A.act.d; if (k >= 1) A.act = null; else { const e = Math.min(1, Math.min(k * 4.5, (1 - k) * 3)), ee = e * e * (3 - 2 * e), osc = A.act.w ? s(A.actT * A.act.w) : 0; if (A.act.b) add(A.act.b, ee * (A.act.bw ? s(A.actT * A.act.bw) : 1));
-      ["R", "L"].forEach(q => { const g0 = A.act[q]; if (!g0) return; hide[q] = 0; for (let i = 0; i < 3; i++) hT[q][i] += (g0[i] - hT[q][i]) * ee + (A.act.wa ? A.act.wa[i] * osc * ee : 0); if (ee > 0.25) hP[q] = A.act[q + "p"] || POLE; }); } }
+    const hT = { R: [...(S0.R || HANG)], L: [...(S0.L || HANG)] }, hP = { R: S0.Rp || POLE, L: S0.Lp || POLE }, hide = { R: S0.hide || S0.hideR ? 1 : 0, L: S0.hide || S0.hideL ? 1 : 0 };
+    if (A.act) { A.actT += dt * (A.actV || 1); const k = A.actT / (A.act.d * 1.45); if (k >= 1) A.act = null; else { const e = Math.min(1, Math.min(k * 3, (1 - k) * 2.6)), ee = e * e * (3 - 2 * e), osc = A.act.w ? s(A.actT * A.act.w * 0.45) * 0.5 : 0;   // 22 dec: rustiger (Sam: „druk, armen alle kanten op“)
+      if (A.act.b) add(A.act.b, ee * (A.act.bw ? s(A.actT * A.act.bw) : 1));
+      ["R", "L"].forEach(q => { const g0 = A.act[q]; if (!g0) return; hide[q] = 0; for (let i = 0; i < 3; i++) hT[q][i] += (g0[i] - hT[q][i]) * ee * 0.86 + (A.act.wa ? A.act.wa[i] * osc * ee : 0); const pa = A.act[q + "p"] || POLE; hP[q] = hP[q].map((v, i) => v + (pa[i] - v) * ee); }); } }
     hT.R[1] += br * 0.003; hT.L[1] += br * 0.003; hT.R[2] += sw * 0.006;
     // ademen, gewicht verplaatsen, praten geeft het hoofd en de romp wat leven
-    T.Chest[0] += br * 0.014; T.Hips[1] += sw * 0.035; T.Torso[1] += -sw * 0.02 + s(t * 2.3 + A.ph) * 0.018 * A.talk; T.Abdomen[0] += A.lean * 0.1; T.Head[0] += s(t * 5.1 + A.ph) * 0.028 * A.talk + s(t * 0.9 + A.ph) * 0.012; T.Head[2] += s(t * 0.6 + A.ph * 3) * 0.02 + (A.way.tilt || 0);
+    T.Chest[0] += br * 0.014; T.Hips[1] += sw * 0.035; T.Torso[1] += -sw * 0.02 + s(t * 2.3 + A.ph) * 0.018 * A.talk; T.Abdomen[0] += A.lean * 0.1; T.Head[0] += s(t * 5.1 + A.ph) * 0.016 * A.talk + s(t * 0.9 + A.ph) * 0.012; T.Head[2] += s(t * 0.6 + A.ph * 3) * 0.02 + (A.way.tilt || 0);
     // blik: hoofd en nek draaien naar het doel, de ogen (oogleden) volgen mee
     let yaw = 0, pitch = 0; if (A.look) { A.headPos(_v); const l = typeof A.look === "function" ? A.look() : A.look; if (l) { const dx = l.x - _v.x, dz = l.z - _v.z; yaw = clamp(wrap(Math.atan2(dx, dz) - g.rotation.y), -1.05, 1.05); pitch = clamp(-Math.atan2(l.y - _v.y, Math.hypot(dx, dz)), -0.5, 0.6); } }
     if (A.away > 0) { A.away -= dt; yaw += (A.awayY || 0.5); pitch += 0.16; }
     T.Neck[1] += yaw * 0.35; T.Head[1] += yaw * 0.6; T.Neck[0] += pitch * 0.3; T.Head[0] += pitch * 0.6;
     if (A.tremble) { T.Head[2] += (Math.random() - 0.5) * 0.03 * A.tremble; T.Chest[0] += (Math.random() - 0.5) * 0.012 * A.tremble; }
-    const k = damp(A.act && A.act.d < 1.3 ? 11 : 7, dt);
-    for (const n in bones) { const c0 = A.cur[n], g0 = T[n]; for (let i = 0; i < 3; i++) c0[i] += (g0[i] - c0[i]) * k; const b = bones[n]; if (UNDER.includes(n)) b.quaternion.slerpQuaternions(rq[n], base[n], st0); else b.quaternion.copy(rest[n]); if (/^UpperArm/.test(n)) b.quaternion.multiply(_q.setFromAxisAngle(AX, -1.3));
+    const k = damp(A.act && A.act.d < 1.3 ? 8 : 5, dt);
+    for (const n in bones) { const c0 = A.cur[n], g0 = T[n]; for (let i = 0; i < 3; i++) c0[i] += (g0[i] - c0[i]) * k; const b = bones[n]; if (UNDER.includes(n)) b.quaternion.slerpQuaternions(rq[n], base[n], ROMP.includes(n) ? st0 * (0.55 + 0.45 * wk) : st0); else b.quaternion.copy(rest[n]); if (/^UpperArm/.test(n)) b.quaternion.multiply(_q.setFromAxisAngle(AX, -1.3));
       if (c0[0]) b.quaternion.multiply(_q.setFromAxisAngle(AX, c0[0])); if (c0[1]) b.quaternion.multiply(_q.setFromAxisAngle(AY, c0[1])); if (c0[2]) b.quaternion.multiply(_q.setFromAxisAngle(A.sit && legs[n] ? legs[n] : AZ, c0[2])); }
-    g.updateMatrixWorld(true); const kh = h / 1.75, ka = damp(A.act ? 9 : 6, dt); for (const q in arms) reach(arms[q], hT[q], hP[q], hide[q], ka, kh);
+    g.updateMatrixWorld(true); const kh = h / 1.75, ka = damp(A.act ? 6 : 4.5, dt); for (const q in arms) reach(arms[q], hT[q], hP[q], hide[q], ka, kh);
     ["FootL", "FootR"].forEach(n => bone[n] && bone[n].quaternion.slerpQuaternions(rq[n], base[n], st0));
     if (wk > 0.01 && !A.act) ARMS.forEach(n => bone[n] && !S0[n.slice(-1)] && !S0.hide && bone[n].quaternion.slerp(base[n], wk));   // wie iets draagt, blijft dragen
     // lopen (opkomen, weggaan)
@@ -128,7 +130,7 @@ export function actor(M, id, c, u, ch) {
   // twee-bots IK: schouder → elleboog → pols, vanuit de hanghouding (zo blijft de draaiing van de arm natuurlijk)
   function reach(R, t, pl, hd, k, kh) {
     for (let i = 0; i < 3; i++) { R.t[i] += (t[i] - R.t[i]) * k; R.p[i] += (pl[i] - R.p[i]) * k; } R.h += ((hd ? 0.02 : 1) - R.h) * Math.min(1, k * 1.6); R.ha.scale.setScalar(R.hs * R.h);
-    const S = R.up.getWorldPosition(new THREE.Vector3()), G = g.matrixWorld, W = new THREE.Vector3(R.t[0] * R.sg * kh, R.t[1] * kh, R.t[2] * kh).applyMatrix4(G), P = new THREE.Vector3(R.p[0] * R.sg, R.p[1], R.p[2]).transformDirection(G);
+    const S = R.up.getWorldPosition(new THREE.Vector3()), G = g.matrixWorld, sl = g.worldToLocal(S.clone()).sub(R.s0), W = new THREE.Vector3(R.t[0] * R.sg * kh + sl.x, R.t[1] * kh + (A.sit ? 0 : sl.y), R.t[2] * kh + sl.z).applyMatrix4(G), P = new THREE.Vector3(R.p[0] * R.sg, R.p[1], R.p[2]).transformDirection(G);
     const a = R.a * u, b = R.b * u, D = W.clone().sub(S); let d = clamp(D.length(), Math.abs(a - b) + 0.01, (a + b) * 0.995); D.normalize(); W.copy(S).addScaledVector(D, d);
     const x = (a * a - b * b + d * d) / (2 * d), y = Math.sqrt(Math.max(0, a * a - x * x)); P.addScaledVector(D, -P.dot(D)).normalize(); const E = S.clone().addScaledVector(D, x).addScaledVector(P, y);
     aim(R.up, R.lo, S, E); aim(R.lo, R.ha, E, W);
@@ -233,7 +235,7 @@ export function regie(world, cast, o = {}) {
     if (ln.exit) R.exit(ln.exit);
     if (who !== "nar" && who !== "you" && A) { focus = who; main = made[main] ? main : who; }
     if (ln.focus && made[ln.focus]) focus = main = ln.focus;
-    speaker = A; tone = ln.tone || "calm"; gestT = rand(0.25, 0.7);
+    speaker = A; tone = ln.tone || "calm"; gestT = Math.random() < 0.55 ? rand(0.6, 1.4) : rand(3, 5);
     if (A) {
       A.vis = true; const md = ln.mood || cue(txt, tone); A.mood = { ...(MOOD[md] || {}) }; if (tone === "shake") A.tremble = 1; if (tone === "whisper") A.lean = 1;
       const tgt = ln.look; A.look = tgt === "away" ? () => { const p = A.headPos(new THREE.Vector3()); return new THREE.Vector3(p.x + Math.sin(A.g.rotation.y + 0.9 * side) * 2, p.y - 0.1, p.z + Math.cos(A.g.rotation.y + 0.9 * side) * 2); } : tgt === "down" ? () => { const p = A.headPos(new THREE.Vector3()); return new THREE.Vector3(p.x + Math.sin(A.g.rotation.y), p.y - 0.9, p.z + Math.cos(A.g.rotation.y)); } : tgt && made[tgt] ? () => made[tgt].headPos(new THREE.Vector3()) : A === YOU ? () => (made[focus] || made[main] || YOU).headPos(new THREE.Vector3()) : () => YOU.headPos(new THREE.Vector3());
@@ -268,9 +270,9 @@ export function regie(world, cast, o = {}) {
     safe += ((R.safeGoal || 0.5) - safe) * damp(9, dt); const hs = Math.max(80, H * safe); R.asp = W / hs;
     for (const k in made) if (made[k].vis) made[k].update(dt, t); extras.forEach(a => { if (a.g.visible) a.update(dt, t); }); if (decor && decor.tick) decor.tick(dt, t);
     // gebaren tijdens het praten
-    if (speaker && speaker.talk && (gestT -= dt) < 0 && !speaker.act) { const P = speaker.way.acts || POOL[tone] || POOL.calm; speaker.do(P[Math.floor(Math.random() * P.length)], 0.85 + Math.random() * 0.3); gestT = rand(1.5, 3.2) * (speaker.way.slow || 1); if (Math.random() < (speaker.way.shy || 0.12)) { speaker.away = rand(0.5, 1.2); speaker.awayY = rand(0.3, 0.7) * (Math.random() < 0.5 ? -1 : 1); } }
+    if (speaker && speaker.talk && (gestT -= dt) < 0 && !speaker.act) { const P = speaker.way.acts || POOL[tone] || POOL.calm; speaker.do(P[Math.floor(Math.random() * P.length)], 0.9 + Math.random() * 0.2); gestT = rand(4.5, 8) * (speaker.way.slow || 1); if (Math.random() < (speaker.way.shy || 0.12)) { speaker.away = rand(0.5, 1.2); speaker.awayY = rand(0.3, 0.7) * (Math.random() < 0.5 ? -1 : 1); } }
     // wie luistert, knikt of kijkt even weg
-    for (const k in made) { const A = made[k]; if (A !== speaker && !A.act && !A.walk && Math.random() < dt * 0.09) { if (Math.random() < 0.5) A.do("nod", 1.1); else { A.away = rand(0.5, 1.3); A.awayY = rand(-0.5, 0.5); } } }
+    for (const k in made) { const A = made[k]; if (A !== speaker && !A.act && !A.walk && Math.random() < dt * 0.04) { if (Math.random() < 0.5) A.do("nod", 1.1); else { A.away = rand(0.5, 1.3); A.awayY = rand(-0.5, 0.5); } } }
     shotT += dt; frame0(shot, frameWho); const kk = damp(glide ? 2.6 : 5, dt); cur.p.lerp(goal.p, kk); cur.l.lerp(goal.l, kk); cur.fov += (goal.fov - cur.fov) * kk;
     // langzaam inschuiven + ademende camera; bij onrust uit de hand
     const pp = push * (waitT ? Math.min(1, shotT / waitT) : 1 - Math.exp(-shotT * 0.22)); const hs2 = (0.004 + hand * 0.011) * u;

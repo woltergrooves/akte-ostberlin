@@ -45,6 +45,9 @@ const POSES = {
       UpperArmR: [[AX, -1.15 + s * 0.1], [AZ, 0.45 + s * 0.12]], LowerArmR: [[AZ, 1.15 + s3 * 0.25]], HandR: [[AY, s3 * 0.4]],
       Head: [[AY, s * 0.18]], Torso: [[AY, s * 0.06]], Abdomen: [[AX, 0.03 + s3 * 0.02]],
     }; } },
+  // 22 dec: het gebaar bij het praten buiten een gesprek: één onderarm komt rustig omhoog en zakt weer; de rest komt uit de opname
+  gebaar: { dur: 5, pose: ph => { const p = (a, b) => { const x = Math.max(0, Math.min(1, (ph - a) / 0.14)), y = Math.max(0, Math.min(1, (b - ph) / 0.18)), e = Math.min(x, y); return e * e * (3 - 2 * e); }, e = p(0.12, 0.62), f = p(0.66, 0.96) * 0.35, w = Math.sin(ph * TAU * 4) * 0.05 * e;
+    return { UpperArmL: [[AX, -1.32]], LowerArmL: [[AZ, -0.16 - f * 0.8]], UpperArmR: [[AX, -1.32 + e * 0.06], [AZ, 0.04 + e * 0.2]], LowerArmR: [[AZ, 0.16 + e * 0.85 + w]] }; } },
   // juichen: armen omhoog, zwaaien
   cheer: { dur: 0.8, pose: ph => { const s = Math.sin(ph * TAU);
     return {
@@ -102,6 +105,9 @@ function mocapClips(root) {
         q.copy(base.invert()).multiply(g[b]); const V = vals[b], n = V.length; if (n && V[n - 4] * q.x + V[n - 3] * q.y + V[n - 2] * q.z + V[n - 1] * q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); V.push(q.x, q.y, q.z, q.w); });
       v.set(C.p[j * 3], C.p[j * 3 + 1], C.p[j * 3 + 2]).multiplyScalar(k / 1000).transformDirection(root.matrixWorld); const len = Math.hypot(C.p[j * 3], C.p[j * 3 + 1], C.p[j * 3 + 2]) * k / 1000 * root.getWorldScale(new THREE.Vector3()).x;
       v.multiplyScalar(len).add(w0); R.parent.worldToLocal(v); pos.push(v.x, v.y, v.z); }
+    // de armen naar hun gemiddelde houding toe: rustiger dan de opname (de acteurs zwaaien ruim)
+    const demp = { walk: 0.35, walk2: 0.45, stroll: 0.3, idle: 0.3, idle2: 0.15 }[name] || 0;
+    if (demp) ["UpperArmL", "UpperArmR", "LowerArmL", "LowerArmR"].forEach(b => { const V = vals[b]; if (!V) return; const m = new THREE.Quaternion(0, 0, 0, 0), x = new THREE.Quaternion(); for (let i = 0; i < V.length; i += 4) { m.x += V[i]; m.y += V[i + 1]; m.z += V[i + 2]; m.w += V[i + 3]; } m.normalize(); for (let i = 0; i < V.length; i += 4) { x.set(V[i], V[i + 1], V[i + 2], V[i + 3]).slerp(m, demp).toArray(V, i); } });
     const tr = MO.bones.filter(b => bones[b]).map(b => new THREE.QuaternionKeyframeTrack(`${b}.quaternion`, times, vals[b])); tr.push(new THREE.VectorKeyframeTrack("Root.position", times, pos));
     ["HandL", "HandR"].forEach(b => { if (bones[b]) tr.push(new THREE.QuaternionKeyframeTrack(`${b}.quaternion`, [0], L[b].toArray())); });
     out[name] = new THREE.AnimationClip(name, dur, tr); });
@@ -111,11 +117,11 @@ function mocapClips(root) {
 // vingers en duim licht gebogen (in de T-houding staan ze stijf gespreid); één keer per figuur, geen enkele clip beweegt ze
 export function relaxHands(root) {
   if (root.userData.relaxed) return; root.userData.relaxed = true; root.updateMatrixWorld(true); const rq = root.getWorldQuaternion(new THREE.Quaternion()).invert(), todo = [];
-  ["L", "R"].forEach(sd => { const sg = sd === "L" ? -1 : 1; ["Index", "Middle", "Ring", "Pinky"].forEach((f, fi) => [2, 3, 4].forEach(j => { const b = root.getObjectByName(f + j + sd); if (b) todo.push([b, new THREE.Vector3(0, 0, 1), sg * ([0.32, 0.5, 0.3][j - 2] + fi * 0.06)]); }));
+  ["L", "R"].forEach(sd => { const sg = sd === "L" ? -1 : 1; ["Index", "Middle", "Ring", "Pinky"].forEach((f, fi) => [2, 3, 4].forEach(j => { const b = root.getObjectByName(f + j + sd); if (b) todo.push([b, new THREE.Vector3(0, 0, 1), sg * ([0.5, 0.72, 0.45][j - 2] + fi * 0.06)]); }));
     [2, 3].forEach(j => { const b = root.getObjectByName("Thumb" + j + sd); if (b) todo.push([b, new THREE.Vector3(0.2 * -sg, 0.75, 0.6).normalize(), sg * (j === 2 ? 0.3 : 0.25)]); }); });
   todo.map(([b, ax, a]) => [b, ax.applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).premultiply(rq).invert()).normalize(), a]).forEach(([b, ax, a]) => b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ax, a)));
 }
-const VARIANT = { walk: ["walk", "walk2", "walk"], idle: ["idle2", "idle"], talk: ["talk", "talk2"], sweep: ["sweep"], cheer: ["cheer"], dance: ["dance", "dance2"] };   // E7: ook vegen, zwaaien en dansen
+const VARIANT = { walk: ["walk", "walk2", "walk"], idle: ["idle", "idle", "idle2"], talk: ["talk"], sweep: ["sweep"], cheer: ["cheer"], dance: ["dance", "dance2"] };   // E7: ook vegen, zwaaien en dansen
 let vary = 0;
 
 const cache = new Map();
@@ -135,7 +141,7 @@ function legAxes(root) {
 function buildClips(rest, legs = {}) {
   const clips = {};
   Object.entries(POSES).forEach(([name, P]) => {
-    const steps = name === "idle" ? 16 : 12; const times = []; const vals = {};
+    const steps = name === "gebaar" ? 40 : name === "idle" ? 16 : 12; const times = []; const vals = {};
     for (let i = 0; i <= steps; i++) {
       const ph = i / steps; times.push(ph * P.dur); const pose = P.pose(ph % 1);
       Object.keys(rest).forEach(bn => {
@@ -154,6 +160,7 @@ export function animate(root, kind) {
   let clips = cache.get(kind);
   if (!clips) { clips = buildClips(restOf(root), legAxes(root)); const M = mocapClips(root), r = M.rest; delete M.rest;
     if (r) Object.values(clips).forEach(c => c.tracks.push(new THREE.VectorKeyframeTrack("Root.position", [0], r)));   // de getekende clips zetten de heup terug op zijn plek
+    if (M.talk) { const arm = /^(Upper|Lower)Arm/, G = clips.gebaar, k = M.talk.duration / G.duration; M.talk.tracks = [...M.talk.tracks.filter(t => !arm.test(t.name)), ...G.tracks.filter(t => arm.test(t.name)).map(t => { const c = t.clone(); c.times = c.times.map(x => x * k); return c; })]; }
     Object.entries(M).forEach(([n, c]) => { clips["m:" + n] = c; }); cache.set(kind, clips); }
   relaxHands(root);
   const nr = vary++, slow = kind === "fig_vrouw", pickOf = n => { if (!MO) return n; if (n === "walk" && slow) return "m:stroll"; if (n === "run") return "m:run"; const V = VARIANT[n]; return V ? "m:" + V[(nr * 7 + (nr >> 2)) % V.length] : n; }, use = {}; ["walk", "run", "idle", "talk", "sweep", "cheer", "dance"].forEach(n => use[n] = pickOf(n));
@@ -170,6 +177,7 @@ export function animate(root, kind) {
       if (A.cur && fade > 0) A.cur.crossFadeTo(a, fade, false); else if (A.cur) A.cur.stop();
       A.cur = a;
     },
+    raw: c => acts[c] || (clips[c] ? acts[c] = mixer.clipAction(clips[c]) : null),   // test: een clip rechtstreeks
     speed(ts) { if (A.cur) A.cur.timeScale = ts; },
     name: () => A.nm || null, phase: () => A.cur ? A.cur.time / A.cur.getClip().duration : 0,
     update(dt) { mixer.update(dt); },

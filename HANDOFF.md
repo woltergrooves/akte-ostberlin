@@ -45,6 +45,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 
 ## Beweging en geluid: regels (22 dec)
 - Lopen, rennen, wachten en praten zijn **echte opnames** (CMU, `tools/build-mocap.py` → `assets/anim/mocap.json`), per figuur omgezet in `anim.js`. Nieuwe opname = regel in `CLIPS` + naam in `VARIANT`. „Tempo 1“ hoort bij `REF` (snelheid in de wijk), dan schuiven de voeten niet. Alleen zitten is nog berekend (`POSES`), omdat de handen de krant moeten vasthouden.
+- **Rustig bewegen (wens Sam, 22 dec)**: wachten is een kalme opname (18_08, 111_28), armen worden naar hun gemiddelde houding gedempt (`demp` in `anim.js`), praten buiten een gesprek is één onderarmgebaar per vijf seconden (`gebaar` in `POSES`). Handen niet boven de borst en onder ±0,8 m/s. In gesprekken (`regie.js`): om de 4,5 tot 8 s een gebaar, romp voor de helft met de opname mee, handen volgen de schouder. Niet weer drukker maken; opname 19_08, 40_10 en 41_10 niet gebruiken (wilde armen).
 - In gesprekken en films (`regie.js` `actor`) ligt zo'n opname onder benen en romp; armen, hoofd en gezicht stuurt de regie.
 - Buiten geen constante ruis en geen hoge tonen die terugkomen (Sam vond ruis, trambel en trompet irritant).
 - Het briefje (`#coach`) blijft klein; de uitleg staat er 6 s (`data-v`). Handschrift is Kalam; letters in gesprekken bewegen niet, behalve bij toon *shake*/*whisper*.
