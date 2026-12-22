@@ -99,5 +99,5 @@ Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`
 ## Volgende fase
 **V2 · Akte III inkorten** (deepdive punt 3): van 29 naar ongeveer 16 speelmaanden, niet opvullen. Vraagt Sam om V2, dan is dat ook zijn akkoord op die 16 maanden. Let op `TURNS`, `dueFrom`, `SAVE_V` (oude saves omzetten), losse gebeurtenissen, IM „Lenz“ en zijmissies die aan een maand hangen.
 Daarna **V3 · Keuzes komen terug** (eerst Sam vragen: nieuwe regels in bestaande gesprekken toegestaan?), **V4 · Elke hoofdmissie een handeling**, **V5 · Geluid** (uitleg in `claude/akte-deepdive.md`). Tot dan geen nieuwe systemen, plekken of L2–L6.
-**E6 (speeltest op de iPhone) is op wens van Sam overgeslagen** (22 dec); niet opnieuw voorstellen. Meldt hij zelf iets van zijn toestel, dan gaat dat voor.
+**E6 (speeltest) vervalt** (22 dec): Sam test zelf al doorlopend op zijn iPhone en iPad; niet als fase voorstellen. Wat hij van zijn toestel meldt, gaat voor.
 Openstaand: `cast.mjs` liep vast op een time-out; vermoedelijk verwacht die test het eerste IM nog op dag één (nu 21 augustus 1961), niet uitgezocht.
