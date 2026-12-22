@@ -16,7 +16,7 @@ export const TALKSW4 = {
     cast: { ...K },
     ends: {
       m: { e: { g: 1 }, r: "Kessler signs the form. From next month you spend one morning a month in the back rooms of the sorting office, with Abteilung M. Officially you are ‘learning about paper’." },
-      pke: { e: { g: 1 }, r: "Kessler signs the form. From next month you stand one shift a month at the crossing in Bornholmer Straße, in the uniform of the border troops. It is the wrong uniform, and that is the point of it." },
+      pke: { e: { g: 1 }, r: "Kessler signs the form. From next month you stand one shift a month at the crossing in Bornholmer Straße, in the uniform of the border troops. You don't belong to the border troops, and nobody is supposed to notice." },
       stay: { e: { fam: 1 }, r: "Kessler tears the form in half and writes his shopping on the back. ‘Good,’ he says. ‘Then I don't have to explain to anybody where you are.’" },
     },
     start: S => S.ch === 3 ? "in84" : "in76",
@@ -54,13 +54,15 @@ export const TALKSW4 = {
     nodes: {
       in: { lines: [
         { who: "nar", t: "A back room in the sorting office, half past five in the morning. Oberleutnant Sommerfeld of Abteilung M has kept one envelope for you." },
-        { who: "som", t: "This is Frau Pagel from Raumerstraße. She is seventy-four, and she writes to her sister in Wedding on the first of every month." },
+        { who: "som", t: "This is Frau Pagel from Raumerstraße. She is seventy-four and can't manage the stairs any more, so she writes to her sister in Wedding on the first of every month." },
         { who: "som", t: "Her handwriting has the same slope as the hand on a leaflet from the spring. So everything she writes goes into the box until somebody has compared them." },
         { who: "you", t: "And has anybody compared them?" },
         { who: "som", t: "The handwriting expert has been on a course since May. We have seven of her letters now, and her sister hasn't received one of them." },
-        { who: "nar", t: "The envelope has already been opened. In the letter Frau Pagel asks, very politely, whether her sister is angry with her." },
+        { who: "nar", t: "The envelope has already been opened. You read: ‘Dear Lene, I have thought about it, and I believe it was what I said about your hat.’" },
+        { who: "nar", t: "‘If it was the hat, then I am sorry. It suited you. Please write to me, even if it is only to say that you are still angry.’" },
+        { who: "som", t: "Last month she thought that it was the birthday card. Is it the belt or the box, comrade? The van leaves at half past seven." },
       ], opts: [
-        { v: "schweigen", t: "Put it back on the belt.", say: "Please put it back on the belt, comrade. I can't see anything in it that would interest us.", end: "pass" },
+        { v: "schweigen", t: "Let the letter go.", say: "Please put it back on the belt, comrade. I can't see anything in it that would interest us.", end: "pass" },
         { v: "melden", t: "Keep to the rule.", say: "A rule is a rule until the expert comes back. Put it with the other seven.", end: "hold" },
         { v: "notieren", t: "Copy down the address.", say: "Put it in the box, but let me write down the address of the sister first.", end: "note" },
       ] },
@@ -80,6 +82,7 @@ export const TALKSW4 = {
         { who: "nar", t: "The same back room at the sorting office, 1989. There are three more machines in it, and Sommerfeld has grey hair and a cough from the steam." },
         { who: "som", t: "The cupboard has to be empty by the end of the month. In all my years here nobody has ever given me an order and forgotten to say why." },
         { who: "nar", t: "She unlocks a steel cupboard. On the lower shelf lies a mail sack, tied shut, with a label from 1976." },
+        { who: "nar", t: "The bundle on top says ‘Pagel, Raumerstraße’. You remember a hat.", if: S => !!(S.flags?.w4PagelPass || S.flags?.w4PagelHold || S.flags?.w4PagelNote) },
         { who: "som", t: "These were held back for comparison. Nobody ever compared them, and after a year you can't deliver a letter without explaining it." },
         { who: "som", t: "There are four hundred and twelve of them. I counted them once at Christmas. I have to sign that they were destroyed, and I would like somebody else to carry them." },
       ], go: "ask" },
@@ -106,7 +109,8 @@ export const TALKSW4 = {
       in: { lines: [
         { who: "nar", t: "The crossing at Bornholmer Straße, a Sunday morning. You sit in the booth in a border-troops jacket that is too tight across the shoulders." },
         { who: "thi", t: "The next one is Rademacher, from Wedding. He comes every month to visit his mother in Schönfließer Straße, four hundred metres from here." },
-        { who: "rad", t: "Good morning. Here is my identity card, here is the permit, and this is a cake. It is only a cake. She is eighty today." },
+        { who: "rad", t: "Good morning. Here is my identity card, here is the permit, and this is a cake. She is eighty today. There is a card in the box, you'll want to read it." },
+        { who: "nar", t: "You read the card: ‘Dear Mutti, this is only the small tin. For your eighty-first I'll bring you the big one. Your Heinz.’" },
         { who: "nar", t: "All his papers are right. But since last night his name has been on the search list, with one word beside it: ‘Einreisesperre’. No entry." },
         { who: "you", t: "Does the list say why he is barred?" },
         { who: "thi", t: "The list never says why. If it did, people would start to have opinions about it, and then we would need a second list." },
@@ -129,7 +133,7 @@ export const TALKSW4 = {
     nodes: {
       again: { lines: [
         { who: "nar", t: "Bornholmer Straße, late in the afternoon. The man in front of your booth has less hair than in the seventies, and this time he has brought no cake." },
-        { who: "rad", t: "Rademacher, from Wedding. You won't remember me. I used to come here with a cake for my mother in Schönfließer Straße." },
+        { who: "rad", t: "Rademacher, from Wedding. You won't remember me. I promised my mother the big cake tin for her eighty-first, and I never got it across this bridge." },
       ], go: "ill" },
       first: { lines: [
         { who: "nar", t: "Bornholmer Straße, late in the afternoon. A man in his fifties puts his papers under the glass, and his hands are not quite steady." },
@@ -153,7 +157,7 @@ export const TALKSW4 = {
     cast: { ...P, frau: { n: "Young woman", fig: "fig_vrouw", key: 0xe0c0b0, faceId: "w4frau" }, man: { n: "Man in a parka", fig: "fig_arbeider", key: 0xb8c0a8, faceId: "w4man" }, ...RAD },
     ends: {
       lift: { e: { c: 6, fam: 4 }, flag: "w4Lift", r: "You put your shoulder under the barrier next to Thieme's. It is much lighter than it looks, because it has a counterweight. For twenty-eight years one man could have lifted it alone." },
-      booth: { e: { c: -2, g: 1 }, flag: "w4Booth", r: "You stay in the booth with the date stamp in your hand. Several people stop and hold out their identity cards to you, from habit. You stamp them all, and it doesn't mean anything any more." },
+      booth: { e: { c: -2, g: 1 }, flag: "w4Booth", r: "You stay in the booth with the date stamp in your hand. Several people stop and hold out their identity cards to you, from habit. You stamp them all, on the empty page, with the right date." },
       cross: { e: { c: 3, fam: 6 }, flag: "w4Cross", r: "You hang the jacket on the chair and walk across with the others. A stranger gives you sparkling wine and asks where you are from. ‘From the booth,’ you say, and he hugs you." },
     },
     start: "in",
@@ -208,7 +212,7 @@ export const TALKSW4 = {
       in: { lines: [
         { who: "nar", t: "A flat in Dunckerstraße with net curtains and a tray of cups. You know it well: you have met your own informers here. Today you are sitting in their chair." },
         { who: "vol", t: "Vollmer, Cadres and Training, disciplinary section. Please help yourself to a peppermint. People are always surprised how easy this is." },
-        { who: "vol", t: "Major Kessler has written that he can no longer use you. The transfer to Bitterfeld is typed. It only needs a date." },
+        { who: "vol", t: "Major Kessler has written that he can no longer use you. He needed a page and a half for it. The transfer to Bitterfeld is typed, and it only needs a date." },
         { who: "vol", t: "But I need somebody in your building. My section looks after the comrades, you see, and nobody ever tells me anything about them." },
         { who: "you", t: "You want me to inform on my own colleagues." },
         { who: "vol", t: "I want you to talk to me once a month. Officially an officer can't be an informer, so there is no form for it. I will have to use the back of another one." },
@@ -240,7 +244,8 @@ export const TALKSW4 = {
       { who: "nar", t: "The flat in Dunckerstraße. Vollmer has put out two cups and laid a pencil exactly parallel to the edge of the table." },
       { who: "vol", t: "Let us begin with Major Kessler. How does he speak about Berlin when Berlin isn't listening?" },
       { who: "nar", t: "You think of the bottle of Nordhäuser in his bottom drawer, and of the sentence that he says every time he pours one." },
-      { who: "vol", t: "Take your time. I always tell people to take their time. The silence belongs to the report as well." },
+      { who: "vol", t: "He was very thorough about you, you know. He even mentioned your son. I would only like to have the other half of the picture." },
+      { who: "nar", t: "He pours your tea, and he pushes the sugar across to you before you have looked for it." },
     ], opts: [
       { v: "melden", t: "Tell him about the bottle.", say: "He drinks at four o'clock. Then he says that Berlin reads nothing after lunch, so nothing after lunch can be wrong.", end: "true" },
       { t: "Tell him something small.", say: "He counts the carbon paper. He can be very hard on people who use a sheet only once.", end: "small" },
@@ -250,7 +255,7 @@ export const TALKSW4 = {
   w4im2: {
     cast: { ...V },
     ends: {
-      true: { e: { g: 3, c: -6 }, flag: "w4ColTold", r: "Two weeks later {C} is called to Cadres for a talk and comes back without a word. He has always shared his sandwiches with you. He goes on doing it, and that is the worst part." },
+      true: { e: { g: 3, c: -6 }, flag: "w4ColTold", r: "Two weeks later {C} is called to Cadres for a talk and comes back without a word. He has always shared his sandwiches with you. The next day he puts half of one on your desk, as usual." },
       warn: { e: { c: 5, d: 5 }, flag: "w4ColWarn", r: "You tell Vollmer that you have noticed nothing. In the corridor you tell {C} that somebody is asking about the canteen. He understands at once, and from then on he talks about football." },
       invent: { e: { g: 1, c: -3, d: 2 }, flag: "w4ColInvent", r: "Vollmer likes the story about the stamp collection. A month later it is in {C}'s file as ‘contacts with collectors abroad’, and somebody is told to look into it." },
     },
@@ -269,7 +274,7 @@ export const TALKSW4 = {
   w4im3: {
     cast: { ...V },
     ends: {
-      true: { e: { c: 4, d: 6 }, flag: "w4SelfTrue", r: "Vollmer writes it all down in your own words. For the first time there is a page about you in the files that is true. You wrote it, and it will be used against you." },
+      true: { e: { c: 4, d: 6 }, flag: "w4SelfTrue", r: "Vollmer writes it all down in your own words and turns the page round for you to sign. You sign with your cover name, and he files it under ‘second source’." },
       praise: { e: { g: 3, d: -4, c: -2 }, flag: "w4SelfPraise", r: "The assessment is excellent. It is initialled in three places, and in the spring you are praised for something that you said about yourself in the third person." },
       pohl: { e: { d: -2, c: 1 }, flag: "w4SelfDull", r: "You describe a man who comes home, carries up his coal and goes to bed. Vollmer reads it through and sighs. ‘What a dull person,’ he says. ‘I almost feel sorry for him.’" },
     },
@@ -278,8 +283,9 @@ export const TALKSW4 = {
       { who: "nar", t: "Vollmer looks uncomfortable today. He has a new folder in front of him, and he has turned it so that you can't read the name." },
       { who: "vol", t: "There is an officer who is under observation because he was almost dismissed. He lives in Kollwitzstraße, at number twelve." },
       { who: "you", t: "Comrade Major, I live in Kollwitzstraße, at number twelve." },
-      { who: "vol", t: "Yes. That is why I am asking you. The regulation wants two sources, and I have only one. You are the person who is closest to him." },
-      { who: "vol", t: "So please tell me, quite objectively: what kind of man is he?" },
+      { who: "vol", t: "Yes. That is why I am asking you. The regulation wants two sources, and I have only one. That is the man who reads the gas meter." },
+      { who: "nar", t: "He reads it out to you: ‘The officer offers me a chair. He himself remains standing until I have left the flat.’" },
+      { who: "vol", t: "That is all that he has written in two years. You are closer to him. Please tell me, quite objectively: what kind of man is he?" },
     ], opts: [
       { t: "Tell the truth about him.", say: "He does his work well, and he has stopped asking what it is for. I don't think that he sleeps much.", end: "true" },
       { v: "luegen", t: "Praise him.", say: "He is a model comrade. I could not name one fault, and I see him every morning in the mirror.", end: "praise" },
@@ -297,8 +303,9 @@ export const TALKSW4 = {
     start: "in",
     nodes: { in: { lines: [
       { who: "nar", t: "Wedding, a third floor. You have carried a bundle of letters up the stairs, tied with post-office string. The label says ‘Pagel, Raumerstraße’." },
-      { who: "niece", t: "Pagel was my aunt in the East. My mother waited for a letter from her for years. She thought that they had quarrelled about something." },
-      { who: "nar", t: "There are nineteen letters, from 1976 and 1977, and in every one of them she asks whether her sister is angry. Both women died in 1985." },
+      { who: "niece", t: "Pagel was my aunt in the East. My mother waited for a letter from her for years. She was sure that it was because of the hat." },
+      { who: "niece", t: "It was a green one. My aunt laughed at it once at Christmas, and my mother laughed back, and then no more letters came." },
+      { who: "nar", t: "There are nineteen letters, from 1976 and 1977. In every one of them she asks if her sister is angry. Both women died in 1985." },
       { who: "niece", t: "Where do these come from, after all this time? Who are you?" },
     ], opts: [
       { t: "Say who you are.", say: "I was with the State Security. These were in our cupboard, and I was one of the people with a key.", end: "tell" },

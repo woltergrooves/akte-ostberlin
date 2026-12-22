@@ -76,7 +76,7 @@ const kid3 = S => KID3[kidOf(S)];
 // ---------- de Vorgänge ----------
 export const QUESTS = [
   { id: "t1", kind: "main", line: "Akte Tunnel", from: "1961-aug", on: "1961-08-13", part: "morning", title: "The mood of the population",
-    dienst: "13.8.61. Report on the mood of the population. Daily. (Telex, Normannenstraße)",
+    dienst: "13.8.61. Report on the mood of the population, daily. Names of students first. (Telex, Normannenstraße)",
     steps: [
       { k: "story", ev: "telex61", phone: true, txt: "The telephone is ringing. Pick it up.", help: "Tap the ringing telephone on your desk. Anything with a label in the office can be tapped." },
       { k: "photo", at: "bernauer", find: "crowd61", time: 0, r: 4.5, txt: "Go to Bernauer Straße. There is one picture left in the office camera.", help: "Tap this strip and an arrow shows the way. Thumb on the left half of the screen to walk, drag on the right half to look around." },
@@ -85,13 +85,13 @@ export const QUESTS = [
       { k: "card", office: true, ev: "t1rep", txt: "Back at the office: type your report on the mood.", help: "Tap the typewriter. Reports are how Berlin sees you. What you write counts." },
     ] },
   { id: "t1b", kind: "main", line: "Akte Tunnel", from: "1961-aug", on: "1961-08-16", part: "morning", title: "Before lunch",
-    dienst: "Kessler wants to see you about your report of 13 August. Before lunch.",
+    dienst: "Kessler has read your report and wants it shorter. Decide beforehand who stays in it.",
     steps: [
       { k: "form", office: true, find: "mood61", time: 0, hk: "form", txt: "Berlin wants a cover sheet with your report. Go to the office and fill it in (typewriter)." },
       { k: "card", office: true, ev: "t1b", txt: "Kessler has your report on his desk. Go to the office.", help: "Conversations: tap to finish a line, tap again for the next. Some answers only appear if you wait." },
     ] },
   { id: "t2", kind: "main", line: "Akte Tunnel", from: "1961-sep", on: "1961-09-15", part: "night", title: "Your brother at midnight",
-    dienst: "Private. Thomas is at the door with a rucksack.",
+    dienst: "Private. Thomas is at the door at midnight, with a rucksack. Find out where he is going before anybody else does.",
     steps: [
       { k: "story", ev: "thomas61", txt: "Somebody is knocking at your door." },
       { k: "search", at: "home", find: "rucksack61", time: 0, auto: true, txt: "He has gone. Look round the kitchen before you put out the light." },
@@ -105,7 +105,7 @@ export const QUESTS = [
     ] },
   { id: "t3", kind: "main", line: "Akte Tunnel", from: "1961-okt", on: "1961-10-12", part: "evening", title: "The back room",
     dienst: "GI report: students meet Thursdays in the back room of the Hufeisen. Subject: soil. Establish who and why.",
-    tease: "A GI report for the morning: students, a back room, Thursdays.",
+    tease: "A GI report for the morning: students, a back room, Thursdays. Your brother is never at home on Thursdays.",
     start: (S, api) => {
       // Kessler-bevestiging (alleen als hij het is) of een gewone kantlijn
       const F = S.flags;
@@ -120,7 +120,7 @@ export const QUESTS = [
       { k: "listen", at: "hufeisen", ev: "t3", txt: "Go to the Kneipe Zum Hufeisen and listen behind the partition." },
     ] },
   { id: "t3b", kind: "main", line: "Akte Tunnel", from: "1961-okt", on: "1961-10-27", part: "evening", title: "The typing pool",
-    dienst: "Private. Katrin, after work. A café on Schönhauser Allee.",
+    dienst: "Private. Katrin, after work. She doesn't know yet that you asked the Ministry whether you may marry her.",
     steps: [
       { k: "listen", at: "konsum", find: "pool61", time: 0, self: 1, txt: "Go to the café by the shop. Katrin will be ten minutes late." },
       { k: "talk", at: "konsum", fig: "fig_vrouw", who: "Katrin", ev: "t3b", txt: "Katrin is waiting at the café by the shop. Go and meet her.", auto: true },
@@ -150,7 +150,7 @@ export const QUESTS = [
       { k: "search", at: "nr9", find: "cellar", txt: "Search the coal cellar of number 9." },
     ] },
   { id: "t5b", kind: "main", line: "Akte Tunnel", from: "1962-aug", on: "1962-08-23", part: "evening", title: "The patrol times",
-    dienst: "Private. Thomas has rung. He is coming round this evening.",
+    dienst: "Private. Thomas is coming round this evening. Decide how much you know about number 9 before he asks.",
     steps: [
       { k: "form", office: true, find: "patrol62", time: 0, hk: "form", txt: "Kessler has sent for the patrol log of the strip behind number 9. Go through it (typewriter, office)." },
       { k: "card", at: "home", ev: "t5", txt: "Go home. You have a visitor." },
@@ -180,13 +180,13 @@ export const QUESTS = [
       { k: "card", ev: "t5a", opt: true, go: "Take the S-Bahn", txt: "Take the S-Bahn out to the Müggelsee." },
     ] },
   { id: "t6", kind: "main", line: "Akte Tunnel", from: "1962-sep", on: "1962-09-14", part: "night", title: "Kellerassel",
-    dienst: "Nr. 9. Friday night. Observation from flat 3, opposite. Act as the situation requires.",
-    tease: "Friday night. A flat opposite number 9, a chair by the window, a black telephone.",
+    dienst: "Nr. 9. Friday night. Observe from flat 3, opposite, alone. Your report will be the only version.",
+    tease: "Friday night, a window opposite number 9. You can see the whole street, and the street can see you.",
     steps: [
       { k: "night", at: "flat3", txt: "Go to flat 3, opposite number 9. Friday, from 22.40." },
       { k: "card", ev: "t6stairs", auto: true, txt: "Go over to number 9 and look at the stairs." },
       { k: "card", ev: "t6morning", auto: true, txt: "Six in the morning." },
-      { k: "card", ev: "t6b", office: true, txt: "Type your report for Kessler (typewriter, office)." },
+      { k: "card", ev: "t6b", office: true, txt: "Type your report. Decide who was there, and who wasn't (typewriter, office)." },
       { k: "card", at: "home", ev: "t6case", opt: true, txt: "Go home and sleep." },
     ] },
 
@@ -250,7 +250,7 @@ export const QUESTS = [
       { k: "talk", at: "lychener", fig: "fig_burger", who: "Thomas", ev: "u3thomas", txt: "Go to Thomas's flat, Lychener Straße 40.", auto: true },
     ] },
   { id: "u4", kind: "main", line: "Akte Tunnel", from: "1976-dec", on: "1976-12-20", part: "day", title: "Turbine",
-    dienst: "OPK „Turbine“ opened by order of Major Kessler. Draft a Maßnahmeplan before Christmas.",
+    dienst: "OPK „Turbine“, by order of Major Kessler. Subject: an engineer with your surname. Draft a Maßnahmeplan before Christmas.",
     tease: "Kessler, on the stairs: ‘A new folder for you tomorrow. Read it sitting down.’",
     steps: [
       { k: "form", office: true, find: "turbine76", time: 0, hk: "form", txt: "There is an opening sheet on your typewriter: OPK „Turbine“ (office)." },
@@ -265,7 +265,7 @@ export const QUESTS = [
       { k: "talk", at: "kplatz", fig: S => KID[kidOf(S)].fig, who: S => KID[kidOf(S)].N, ev: "u5", txt: "Go to the bench by the sandpit, Kollwitzplatz." },
     ] },
   { id: "u5b", kind: "main", line: "Akte Tunnel", from: "1977-aug", on: "1977-08-20", part: "evening", title: "Eingaben",
-    dienst: "Private. Herr Pohl asks you in. He needs ‘a comrade who can type’.",
+    dienst: "Private. Herr Pohl needs ‘a comrade who can type’. He keeps a copy of every letter, and September 1962 is on that shelf.",
     steps: [
       { k: "form", at: "home", find: "eingabe77", time: 0, txt: "Go home. Herr Pohl has pushed a form under your door." },
       { k: "card", at: "home", ev: "u5b", txt: "Knock on Herr Pohl's door, Kollwitzstraße 12.", auto: true },
@@ -312,7 +312,7 @@ export const QUESTS = [
       { k: "story", ev: "alex77", txt: "The Volkspolizei is on the line about Alexanderplatz." },
       { k: "form", office: true, find: "alex77", time: 0, hk: "form", txt: "Check the detention lists for residents of your district (typewriter, office)." },
       { k: "card", ev: S => "u6" + kidOf(S), office: true, txt: "Go through the lists (typewriter, office)." },
-      { k: "card", ev: "u6box", auto: true, txt: "Go and see Kessler." },
+      { k: "card", ev: "u6box", auto: true, txt: "Kessler is sending the folder about number 9 to the archive. See what goes into the box." },
     ] },
   // ================ AKTE III · Akte Tunnel, derde deel (Q3) ================
   { id: "v1", kind: "main", line: "Akte Tunnel", from: "1983-mrt", on: "1983-03-15", part: "day", title: "Return address",
@@ -344,7 +344,7 @@ export const QUESTS = [
       { k: "card", ev: "hn1b", auto: true, txt: "Saturday. The stairwell." },
     ] },
   { id: "v2a", kind: "main", line: "Akte Tunnel", from: "1984-mrt", on: "1984-03-10", part: "day", title: "The application",
-    dienst: "Private. Thomas has asked you round to Lychener Straße. ‘Bring nothing. Most of it's packed.’",
+    dienst: "Private. Thomas has asked you round. ‘Bring nothing. Most of it's packed. There's something about 1962 you should know.’",
     steps: [
       { k: "chore", at: "lychener", find: "boxes84", time: 0, txt: "Go to Lychener Straße 40. Thomas is getting rid of his books." },
       { k: "card", at: "lychener", ev: "v2a", txt: "Go to Thomas's flat, Lychener Straße 40.", auto: true },
@@ -389,7 +389,7 @@ export const QUESTS = [
     dienst: "Private. The district jury of ‘Mach mit!’ inspects Kollwitzstraße 12 on Saturday. Frau Krautz asks you to ‘be visible’.",
     steps: [{ k: "listen", at: "home", find: "jury", ev: "hn2", opt: true, txt: "Stand on the landing and listen to the jury." }] },
   { id: "v3", kind: "main", line: "Akte Tunnel", from: "1987-mrt", on: "1987-03-17", part: "evening", title: "Exemplary case",
-    dienst: "Oberleutnant Fuchs asks for ‘a quiet word, comrade to comrade’. Your office, after six.",
+    dienst: "Oberleutnant Fuchs asks for ‘a quiet word’, after six. He has finished his thesis about your window.",
     steps: [
       { k: "story", ev: "fuchs", txt: "Kessler introduces the new man." },
       { k: "talk", at: "mfs", fig: "fig_burger", who: "Oberleutnant Fuchs", ev: "v3", txt: "After six. Go back to your office." },
@@ -444,11 +444,11 @@ export const QUESTS = [
       { k: "card", office: true, ev: "x5f", txt: "Fuchs is back at his desk, and his door is open.", auto: true },
     ] },
   { id: "v5", kind: "main", line: "Akte Tunnel", from: "1988-jul", on: "1988-07-12", part: "day", title: "Transcripts",
-    dienst: "Abteilung 26, Bezirksverwaltung. One hour with the transcripts of your own line. Frau Liebig is back from lunch at two.",
+    dienst: "Private. Abteilung 26, while Frau Liebig is at lunch. Find out what Fuchs has on you, and who gave it to him.",
     tease: "Frau Liebig of Abteilung 26 takes her lunch at one, sharp. She has left a door unlocked before.",
     steps: [
       { k: "tapes", find: "own", go: "Drive to Abteilung 26", txt: "Read the transcripts of your own line, Abteilung 26." },
-      { k: "card", ev: "v5", auto: true, txt: "Ten to two. Decide what to do with the binder." },
+      { k: "card", ev: "v5", auto: true, txt: "Twenty to two. Decide what to do with the binder." },
     ] },
   { id: "v5b", kind: "main", line: "Akte Tunnel", from: "1988-jul", on: "1988-07-17", part: "day", title: "Gisela",
     dienst: "Oberleutnant Fuchs suggests ‘a walk, Sunday, Weißer See. The ducks are excellent listeners.’",
@@ -486,14 +486,14 @@ export const QUESTS = [
       { k: "story", ev: "alex", txt: "Saturday morning. The office is half empty." },
       { k: "search", find: "kdesk", go: "Open Kessler's door", txt: "Kessler's office is unlocked. Look through his desk." },
       { k: "card", ev: "v7", auto: true, txt: "The grey folder. Decide." },
-      { k: "card", at: "home", ev: "v7home", opt: true, txt: "Go home." },
+      { k: "card", at: "home", ev: "v7home", opt: true, txt: "Go home. One question is left: who was watching you in 1962?" },
     ] },
   // de mol „Rimbaud“: zijlijn, verpakt rond de bestaande scènes (mole.js)
   ...[["molStairs", "1962-sep", "Notes from the stairs"], ["molFile", "1977-aug", "A file for HA XX"], ["molReading", "1984-jun", "A reading in a back courtyard"], ["molWest", "1986-sep", "Postmarked Kreuzberg"], ["molShred", "1989-nov4", "Rimbaud's file"]].map(([ev, from, title]) => (
     { id: "m_" + ev, kind: "side", line: "IM „Rimbaud“", from, title, story: ev, dienst: "HA XX keeps asking about one of your residents. Read what they send.", steps: [{ k: "story", ev, txt: "Read the copy from HA XX." }] })),
   // ---------- B4 · epiloog 1992 (EPILOOG-WR.md, talks92.js). Geen dienst meer: alles is „Private“. ----------
   { id: "ep1", kind: "main", line: "The Reading Room", from: "1992-jan", on: "1992-01-02", part: "morning", title: "The form",
-    dienst: "Private. The radio says anyone may apply from today. Katrin has brought two forms home.",
+    dienst: "Private. From today anyone may apply to read their file. That includes everybody you wrote about.",
     tease: "From 2 January the files are open. Anybody may ask. Katrin already has.",
     steps: [
       { k: "card", at: "home", ev: "ep1", txt: "Go home. The forms are on the kitchen table." },
@@ -571,12 +571,12 @@ const gerdSeed = S => clue(S, "gerd1", "gerd", "Gerd Mahlow smells of solder, an
 
 // de dode, per pad en per seed (Thomas en Gerd sterven nooit)
 export const DEAD = {
-  A: [{ dead: "Horst Wendt", child: "Monika Wendt", text: "At six the cellar smells of cordite and wet sand. Horst Wendt of the Kampfgruppe lies by the coal chute with his cap still on. Nobody in the team will say whose burst it was. His wallet holds a photograph of two girls in Pioneer scarves." },
-      { dead: "Ilse Brenner", child: "Peter Brenner", text: "At six the stairwell smells of cordite. Ilse Brenner lies on the cellar steps with the bundle still in her arms. It is a child's blanket. Peter is with her mother in Pankow. Nobody in the team will say whose burst it was." }],
-  B: [{ dead: "Achim Lenz", child: "Sabine Lenz", text: "Sunday's Neues Deutschland has a black border and a photograph of Unteroffizier Achim Lenz, twenty, ‘murdered by agents of the West’. By Monday his barracks holds a ceremony. Within a year there will be a plaque. Nobody has asked who fired." },
-      { dead: "Bernd Kalinke", child: "Peter Brenner", text: "Monday's RIAS gives a name: Bernd Kalinke, twenty-two, a student from Wedding, shot in a courtyard on the Eastern side on his last trip back. Ilse and Peter are in the West. Nobody is waiting for them." }],
-  C: [{ dead: "Bernd Kalinke", child: "Peter Brenner", text: "Your colleagues find an empty cellar and a hole full of water. Two days later the West Berlin papers print a name, Bernd Kalinke, twenty-two. He went back down to wait for someone." },
-      { dead: "Ilse Brenner", child: "Peter Brenner", text: "Your colleagues find an empty cellar. In the courtyard of number 9 they find Ilse Brenner, who came late with a bundle and ran when she saw the torches. The patrol fired. Peter is twenty months old." }],
+  A: [{ dead: "Horst Wendt", child: "Monika Wendt", text: "At six the cellar smells of cordite and wet sand. Horst Wendt of the Kampfgruppe lies by the coal chute with his cap still on. You know him. Last September he gave a canary water out of the cap of his flask. In his wallet there is a photograph of two girls in Pioneer scarves. Nobody in the team will say whose burst it was." },
+      { dead: "Ilse Brenner", child: "Peter Brenner", text: "At six the stairwell smells of cordite. Ilse Brenner lies on the cellar steps, with the bundle still in her arms. It is a child's blanket. She is the conductress of the 46. She once held the tram for you, because you were running. Her son Peter is with her mother in Pankow. Nobody in the team will say whose burst it was." }],
+  B: [{ dead: "Achim Lenz", child: "Sabine Lenz", text: "Sunday's Neues Deutschland has a black border and a photograph of Unteroffizier Achim Lenz, twenty, ‘murdered by agents of the West’. You know the face. Last August he was guarding a front door in Bernauer Straße, and he needed three matches to light one cigarette. Within a year there will be a plaque. Nobody has asked who fired." },
+      { dead: "Bernd Kalinke", child: "Peter Brenner", text: "Monday's RIAS gives a name: Bernd Kalinke, twenty-two, a student from Wedding, shot in a courtyard on the Eastern side. You never saw him. Thomas told you about him in August: he held the lamp, and he whistled, so that the others could hear that he was still there. Ilse and Peter are in the West, and he had gone back once more." }],
+  C: [{ dead: "Bernd Kalinke", child: "Peter Brenner", text: "Your colleagues find an empty cellar and a hole full of water. Two days later the West Berlin papers print a name, Bernd Kalinke, twenty-two. He had gone back down to wait for somebody who was late. You only know one thing about him, from Thomas. He whistled." },
+      { dead: "Ilse Brenner", child: "Peter Brenner", text: "Your colleagues find an empty cellar. In the courtyard of number 9 they find Ilse Brenner, the conductress of the 46. She came late, with a bundle, and ran when she saw the torches. The patrol fired. She once held the tram for you, because you were running. Her son Peter is twenty months old." }],
 };
 const THOMAS_PATH = {
   A: "Thomas is taken in the cellar, at the foot of the tunnel. Three years.",
@@ -674,7 +674,7 @@ export const QEV = {
     dyn: S => { const t = tw(S); const d = DEAD[t.path || "B"][pick2(S)]; return { text: d.text, X: THOMAS_PATH[t.path || "B"] }; },
     text: "",
     choices: [
-      { t: "Go back to the office", d: "The report is due today.", e: {}, fx: (S, A) => { const t = tw(S); A.log("thomas", { A: "Arrested at the tunnel, three years (1962)", B: "Stayed behind at the tunnel; questioned (1962)", C: "Warned before the tunnel night (1962)" }[t.path || "B"]); }, r: "{X}" },
+      { t: "Go back to the office", d: "The report is due tomorrow, before noon.", e: {}, fx: (S, A) => { const t = tw(S); A.log("thomas", { A: "Arrested at the tunnel, three years (1962)", B: "Stayed behind at the tunnel; questioned (1962)", C: "Warned before the tunnel night (1962)" }[t.path || "B"]); }, r: "{X}" },
     ] },
   t6b: { id: "t6b", via: "dossier", talk: "report62", title: "Report on the night", who: "To Hauptmann Kessler. Today.",
     text: "The typewriter, a fresh ribbon, three carbons. Report, OV „Kellerassel“ / incident number 9. What you write here will be read by people you will never meet, for longer than you think.",
@@ -684,10 +684,10 @@ export const QEV = {
       { key: "false", t: "What Berlin wants", d: "‘Agents of the West attempted a provocation…’", e: { g: 8, c: -8 }, fx: S => { tw(S).report62 = "false"; }, r: "You sign. Kessler reads it twice, which he never does, and puts it in a grey folder with no name on it. ‘Good,’ he says. ‘Now forget it. I won't.’" },
     ] },
   t6case: { id: "t6case", via: "gezin", title: "The typewriter case", who: "Katrin",
-    dyn: S => ({ X: isK(S, "katrin") ? "‘…returned 04.10, clothes smelling of cellar…’ You put it back exactly as it was." : "‘Flour 2 kg. Onions. Ask about shoes for Mother.’ You put it back exactly as it was." }),
+    dyn: S => ({ X: isK(S, "katrin") ? "‘…returned 04.10, clothes smelling of cellar…’ You put it back exactly as it was." : "‘…Tuesday 01.30, Thursday 02.50, Friday not at all. Flour 2 kg. Onions…’ You put it back exactly as it was." }),
     text: "Katrin's typewriter case is open on the kitchen table. On top lies a sheet of carbon paper, used once. She is in the bath. You hold the carbon up to the mirror.",
     choices: [
-      { t: "Read it", d: "Backwards, in the mirror.", e: { d: 1 }, fx: S => clue(S, "katrin2", "katrin", isK(S, "katrin") ? "Katrin's carbon paper, read in the mirror: ‘…returned 04.10, clothes smelling of cellar…’" : "Katrin's carbon paper, read in the mirror: a shopping list."), r: "{X}" },
+      { t: "Read it", d: "Backwards, in the mirror.", e: { d: 1 }, fx: S => clue(S, "katrin2", "katrin", isK(S, "katrin") ? "Katrin's carbon paper, read in the mirror: ‘…returned 04.10, clothes smelling of cellar…’" : "Katrin's carbon paper, read in the mirror: the times when you came home that week, and a shopping list."), r: "{X}" },
       { t: "Close the case", d: "Some things you don't read.", e: { fam: 2 }, r: "The click of the lock is louder than it should be. Katrin calls from the bath: ‘Was that you?’" },
     ] },
 
@@ -961,7 +961,7 @@ export const QEV = {
       { key: "closed", t: "Close the complaint", d: "‘Noise. No findings.’", e: { c: 3, g: -1 }, fx: S => { tw(S).hoa = "closed"; }, r: "‘No findings,’ you write. The machines start again at ten. The neighbour who complained buys a pair in October." },
     ] },
   v4: { id: "v4", via: "gezin", talk: "socket88", title: "The capsule", who: "Your own flat", trace: { find: "flat", e: { fam: -3 }, more: "At five Katrin stops in the doorway, coat on, and looks at the room for a long time. Then she takes the coat off." }, text: "", choices: [] },
-  v5: { id: "v5", via: "dossier", talk: "liebig88", title: "Ten to two", who: "Abteilung 26", scene: { ix: "op", op: { room: "office", figs: [{ fig: "fig_burgeres", at: [0.5, -1.0], ry: -0.3 }] } }, text: "", choices: [] },
+  v5: { id: "v5", via: "dossier", talk: "liebig88", title: "Before she comes back", who: "Abteilung 26", scene: { ix: "op", op: { room: "office", figs: [{ fig: "fig_burgeres", at: [0.5, -1.0], ry: -0.3 }] } }, text: "", choices: [] },
   hv2: { id: "hv2", talk: "hoa88", scene: { ix: "op", op: { room: "dorm", figs: [{ fig: "fig_burgeres", at: [0.9, -1.4], ry: -0.6 }] } }, via: "gezin", title: "The rule", who: "Nguyen Thi Hoa, room 412",
     dyn: S => ({ text: "Hoa, at the window of room 412, her coat buttoned over the baby. ‘The director says: the plane home, or the clinic. That is the agreement, between your country and mine.’ " + ({ taken: "Her sewing machine is still in your evidence room.", customer: "You are wearing her trousers.", closed: "She remembers that you wrote ‘no findings’." }[(S.tunnel || {}).hoa] || "") + " ‘You sign things here. Sign something.’" }),
     text: "",
@@ -1150,7 +1150,7 @@ export const SEARCH = {
   // Q2: Kesslers onderste la (U2). find mag een functie van S zijn.
   folder: { title: "Kessler's bottom drawer", kicker: "Kreisdienststelle · Kessler's office", need: 3, where: "your memory", intro: "The lock hasn't worked since 1971. Inside: a grey folder with no name, a bottle, a key, a pad of Skat scores. Tap what you want to look at.",
     spots: [
-      { k: "report", t: "Your report of 1962", find: S => ({ true: "‘The undersigned was present from 22.40 and…’ Your own words, fourteen years old. Kessler has underlined ‘present’.", edited: "‘Acting on information received, the undersigned…’ In the margin, in green ink: ‘Received from whom?’", false: "‘Agents of the West attempted a provocation…’ In the margin, in green ink, one word: ‘Good.’" })[(S.tunnel || {}).report62] || "Your report isn't here. In its place, a carbon of one you never wrote, with your signature." },
+      { k: "report", t: "Your report of 1962", find: S => ({ true: "‘The undersigned was present from 22.40 and…’ Your own words, fourteen years old. Kessler has underlined ‘present’. Field eight, the name of the dead, is still open.", edited: "‘Acting on information received, the undersigned…’ In the margin, in green ink: ‘Received from whom?’ Field eight, the name of the dead, is still open.", false: "‘Agents of the West attempted a provocation…’ In the margin, in green ink, one word: ‘Good.’ Field eight, the name of the dead, is still open." })[(S.tunnel || {}).report62] || "Your report isn't here. In its place, a carbon of one you never wrote, with your signature." },
       { k: "pm", t: "The post-mortem", find: S => ({ "Horst Wendt": "Post-mortem, H. Wendt: one projectile, 7.62 mm, from a weapon of his own team. The Fluchthelfer carried none. Under ‘cause’, someone has typed: ‘enemy action’.",
         "Ilse Brenner": (S.tunnel || {}).path === "A" ? "Post-mortem, I. Brenner: three projectiles, 7.62 mm, from the team's own rifles. Clipped to it, the death certificate issued later: ‘accident’." : "Post-mortem, I. Brenner: shot by the border patrol in the courtyard of number 9. Clipped to it, the death certificate issued later: ‘accident’.",
         "Achim Lenz": "Post-mortem, A. Lenz: one projectile, 7.62 mm, from a border unit's weapon. The Fluchthelfer carried a pistol. A note, unsigned: ‘Not for the family.’",
@@ -1262,7 +1262,7 @@ export const SHADOW = {
 
 // ---------- de nacht (T6): klok in minuten vanaf middernacht van zaterdag ----------
 export const NIGHT = {
-  start: 22 * 60 + 40, end: 30 * 60, knockUntil: 25 * 60, phoneUntil: 26 * 60, zugriff: 25 * 60,
+  start: 22 * 60 + 40, end: 30 * 60, knockUntil: 25 * 60, phoneUntil: 25 * 60, zugriff: 25 * 60,
   arrivals: [
     [23 * 60, "A man in a coat, no luggage. He doesn't look round."],
     [23 * 60 + 20, "A young woman with a bundle in her arms. You have seen her on the 46: the conductress."],

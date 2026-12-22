@@ -3,6 +3,9 @@ import { chalStart, heatMonth, heatStart } from "./heat.js";   // L6
 import { imPlan, styleMonth } from "./stijl.js";   // L4
 import { remember, denMonth, memLines } from "./geheugen.js";
 import { fxMonth, fxLines } from "./fuchs.js";
+import { TALKST } from "./talksT.js";
+import { talk } from "./talk.js";
+import { stage } from "./scene.js";
 import { order26, pick26 } from "./abt26.js";
 import { x5Lines2 } from "./quest.js";
 import { imContra, researchMonth } from "./onderzoek.js";
@@ -128,7 +131,12 @@ function interlude(n, done) {
   const YRS = YEARS_BETWEEN[n] || [];
   const pickYears = next => modal(`<div class="chap"><div class="kicker">${last.y + 1}–${C.y0 - 1}</div><h1>The years between</h1><p>What did you do with them?</p></div><div class="choices">${YRS.map((y, k) => `<button class="ch" data-y="${k}"><b>${esc(y.t)}</b><span>${esc(y.d)}</span></button>`).join("")}</div>`,
     m => m.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { const y = YRS[+b.dataset.y]; S.flags[y.flag] = true; applyE(y.e); if (y.svc !== "—") svc("start", y.svc); lines.splice(1, 0, ["Those years", y.r]); save(); closeModal(); next(); }), { lock: true });
-  const pick = YRS.length ? pickYears : next => next();
+  // Verhaal 3.0: de sprong is een gesprek (talksT.js); de end-sleutel is de vlag uit YRS. Lukt dat niet, dan het oude lijstje.
+  const T0 = TALKST[{ 2: "gap62", 3: "gap77", 4: "gap89" }[n]], room = { 2: { ix: "flat" }, 3: { ix: "op", op: { room: "gym", figs: [] } }, 4: { ix: "stairs" } }[n];
+  const scene = next => { closeModal(); stage(room, () => talk(T0, { ctx: {}, done: (key, sum) => {
+    const y = YRS.find(k => k.flag === key); if (y) { S.flags[y.flag] = true; applyE(y.e); if (y.svc !== "—") svc("start", y.svc); lines.splice(1, 0, ["Those years", y.r]); } else applyE(sum || {});
+    save(); if (n === 4) setMode("district"); next(); } })); };
+  const pick = T0 && !S.free ? scene : YRS.length ? pickYears : next => next();
   card(`<div class="kicker">End of Akte ${P0.roman} · ${esc(last.label)}</div><h1>${esc(P0.title)}</h1><p>${esc(close)}</p>`, `${NUMW[gap] || gap} years later →`, () => pick(() =>
     card(`<div class="kicker">${C.y0} · ${C.civ ? "the years between" : "what became of them"}</div>${lines.map(([a, b]) => `<div class="ep-item"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join("")}`, "Continue →", () =>
       FILMS[n] && filmsOn() ? chapterFilm(n, done) : card(`<div class="kicker">${C.label || `Akte ${C.roman}`} · ${C.years}</div><h1>${esc(C.title)}</h1><p>${esc(C.line)}</p>`, "Begin", done))));

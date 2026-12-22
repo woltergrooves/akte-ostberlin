@@ -379,10 +379,10 @@ function questMeasure(id, st) {
 let nightTimer = null;
 const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}.${String(m % 60).padStart(2, "0")}`;
 const NIGHT_END = {
-  A: "You lift the receiver. ‘Number 9. Now.’ Four minutes later the courtyard is full of torches, and you are on the stairs with them.",
-  Afix: "01.00. Zugriff. Kessler's men come in from the courtyard, exactly when Thomas thought the patrol would be gone.",
-  B: "You sit until the window turns grey. Somewhere under the street, people are crawling west. You write nothing down at all.",
-  C: "You go down and knock on the cellar door: three short, one long. Then you walk to the phone box and report it. Slowly.",
+  A: "You lift the receiver. ‘Number 9,’ you say. ‘They go in at one,’ says a voice that you don't know. ‘Not before.’ At one the courtyard is full of torches. At ten past there are shots. Afterwards you can hear somebody, for about four minutes, and everybody is waiting for somebody else to go down.",
+  Afix: "01.00. Zugriff. Kessler's men come in from the courtyard, exactly when Thomas thought the patrol would be gone. At ten past there are shots. Afterwards you can hear somebody, for about four minutes. You stay at the window, and so does everybody else.",
+  B: "Somewhere under the street people are crawling west. At ten past one there are shots in the courtyard. Afterwards you can hear somebody, for about four minutes. No light goes on in any window. You sit there until the glass turns grey, and you write nothing down.",
+  C: "You go down and knock on the cellar door: three short, one long. Then you walk to the phone box and report it, slowly. You are still standing in it at ten past one, when you hear the shots. Afterwards you can hear somebody, for about four minutes. You have the receiver in your hand.",
 };
 const NIGHT_E = { A: { g: 10, c: -12, res: 1 }, B: { g: -8, c: 10, d: 10 }, C: { g: 2, c: 4, d: 14 } };
 // B1: de bezoekers van de nacht (writers' room, moment 11): elk een kort gesprek op een vaste tijd, elk een getuige voor „Nr. 9“.
@@ -440,7 +440,7 @@ function questNight(id) {
     const canPhone = now < N.phoneUntil, canKnock = now < N.knockUntil && !fixed;
     modal(`<div class="kicker">Friday night · flat 3, opposite number 9</div><h1 class="clock">${hhmm(now)}</h1>
       <div class="report nightlog">${log.slice(0, 3).map(l => esc(l)).join("\n")}</div>
-      <p class="note">${fixed ? "Kessler's men are waiting in the next courtyard. Zugriff at 01.00." : "Knocking is possible until 01.00, while people still go in. The phone works until 02.00. Doing nothing is also a choice."}</p>
+      <p class="note">${fixed ? "Kessler's men are waiting in the next courtyard. Zugriff at 01.00." : "Until 01.00 you can still go down and knock, or pick up the telephone. You can also stay where you are."}</p>
       <div class="choices">
         <button class="ch" id="ph" ${canPhone ? "" : "disabled"}><b>Pick up the telephone</b><span>The black W48 by the window.</span></button>
         <button class="ch" id="kn" ${canKnock ? "" : "disabled"}><b>Go down and knock</b><span>On the cellar door. Then report it.</span></button>

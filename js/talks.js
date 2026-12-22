@@ -29,13 +29,13 @@ export const TALKS = {
       },
       quiet: {
         lines: [
-          { who: "thomas", t: "You never did say much. All right, then I'll do the talking.", tone: "calm" },
+          { who: "nar", t: "You take his coat, and it is wet through. Thomas lets go of it, but he keeps the rucksack on.", tone: "calm" },
         ], go: "where",
       },
       books: {
         lines: [
           { who: "thomas", t: "Statics, hydraulics and soil mechanics. It's everything I need to finish my degree." },
-          { who: "thomas", t: "They'll never send my diploma over to the West. So I'm taking the books with me instead." },
+          { who: "thomas", t: "They'll never send my diploma over to the West. So I'm taking the books, and they weigh eleven kilos." },
         ], go: "where",
       },
       threat: {
@@ -62,13 +62,13 @@ export const TALKS = {
       },
       silent: {
         lines: [
-          { who: "thomas", t: "You're not saying anything. I suppose that's an answer too." },
+          { who: "nar", t: "You look at the clock over the stove. Thomas pulls the straps of the rucksack tight, first the left one and then the right." },
         ], go: "go",
       },
       lie: {
         lines: [
           { who: "thomas", t: "You've seen papers about it. Of course you have." },
-          { who: "thomas", t: "You've always seen some paper or other that tells you to wait. That's the trouble with you." },
+          { who: "thomas", t: "There's always a paper somewhere that tells you to wait, and you've believed every one of them." },
         ],
         clock: 10, silent: "silent",
         opts: [
@@ -81,6 +81,7 @@ export const TALKS = {
           { who: "thomas", t: "That isn't fair, bringing Mother into it." },
           { who: "thomas", t: "But she would ask you where I was, and then you'd have to lie to her as well." },
           { who: "thomas", t: "All right, you win. I won't go tonight.", tone: "whisper" },
+          { who: "nar", t: "He sits down on your kitchen chair with the rucksack still on his back, and he can't lean against anything." },
           { who: "thomas", t: "But when Mother asks me one day why I'm still here, I'll tell her that you kept me." },
         ], end: "stay",
       },
@@ -127,7 +128,7 @@ export const TALKS = {
       pohlSilent: {
         lines: [
           { who: "nar", t: "You say nothing. The stair light goes out, and for a moment the whole house is dark." },
-          { who: "pohl", t: "No answer, Genosse. On the railway we call that a red signal. I'll note ‘visitor, unknown’ in my book." },
+          { who: "pohl", t: "No answer, Genosse. Then I'll note ‘visitor, unknown’ in my book. I don't like to leave a line empty." },
           { who: "nar", t: "You hear the front door close. Then you go back to bed, and you don't sleep." },
         ], end: "tried",
       },
@@ -144,9 +145,9 @@ export const TALKS = {
           { who: "nar", t: "A man in a work jacket is standing under the lamp. He has smoked his cigarette right down to his fingers." },
           { who: "gerd", t: "I'm Gerd Mahlow. I'm a friend of your brother's.", note: { k: "n61mahlow", txt: "Gerd Mahlow, electrician, about 23. Under the lamp outside No. 12, the night Thomas came." } },
           { who: "gerd", t: "Thomas said you would do one of two things. You'd come with us, or you'd ring your office." },
-          { who: "gerd", t: "You've found his sums. I can see it in your face. He did them for two people, and it wasn't me he meant. I can't swim.", if: found("rucksack61", "letters") },
+          { who: "gerd", t: "You've found his sums, haven't you? He did them for two people, and it wasn't me he meant. I can't swim.", if: found("rucksack61", "letters") },
           { who: "gerd", t: "If you've found a West mark up there, leave it where it is. That's the stake.", if: S => found("rucksack61", "books")(S) && !found("rucksack61", "letters")(S) },
-          { who: "gerd", t: "I bet on you coming with us." },
+          { who: "gerd", t: "I had a mark on you coming with us." },
         ],
         clock: 9, silent: "quiet",
         opts: [
@@ -157,7 +158,7 @@ export const TALKS = {
       },
       quiet: {
         lines: [
-          { who: "gerd", t: "Nobody in your family ever gives a straight answer, do they?" },
+          { who: "nar", t: "He looks up at your window, where the light is still on. Then he moves a little, so that you can stand under the lamp as well." },
         ], go: "pack",
       },
       bet: {

@@ -14,14 +14,14 @@ const tu = (y, m, key, o = {}) => ({ y, label: `${m} ${y}`, key, ...o });
 // Alexanderplatz 7-10-1977, „Die Mauer muss weg“ (chronik-der-mauer.de)
 export const CHAPTERS = [
   { n: 1, roman: "I", title: "The Wall", years: "1961–1962", y0: 1961, start: "1961-aug", age: 21, rank: 0, chief: "Hauptmann Horst Kessler",
-    line: "The border closes overnight. You are twenty-one, and the district is yours." },
+    line: "The border closes overnight. You are twenty-one. Keep your brother out of prison, and keep your place in the office." },
   { n: 2, roman: "II", title: "The Songwriter", years: "1976–1977", y0: 1976, start: "1976-apr", age: 36, rank: 1, chief: "Major Horst Kessler",
-    line: "Fourteen years on. A new palace on the Spree, a new song nobody is allowed to sing." },
+    line: "Fourteen years on, a child has grown up and is asking how somebody died at number 9. Find out who else knows." },
   { n: 3, roman: "III", title: "The Fall", years: "1983–1989", y0: 1983, start: "1983-mrt", age: 43, rank: 2, chief: "Major Horst Kessler",
-    line: "The last years. You don't know yet that they are the last." },
+    line: "The last years, although nobody knows that yet. Somebody watched you in 1962. Find out who, before Fuchs does." },
   // B4: de epiloog (1992). civ = geen dienst meer: geen Plan, geen MP, geen kantoor.
   { n: 4, roman: "IV", label: "Epilogue", title: "The Reading Room", years: "1992", y0: 1992, start: "1992-jan", age: 52, rank: 2, chief: "—", civ: true,
-    line: "The files are open. Everyone can read now. So can you." },
+    line: "The files are open. Tell them yourself, before they read it." },
 ];
 export const YOU_BORN = 1940;
 export const TURNS = [

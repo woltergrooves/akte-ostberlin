@@ -31,8 +31,19 @@ export const TALKSG = {
         ],
         clock: 14, silent: "silent",
         opts: [
-          { t: "Say that it took place.", say: "It took place. I wrote it up from memory, as the report says.", end: "stand" },
-          { t: "Say that everybody padded a report now and then.", say: "I needed one more result that month. Everyone in this office padded a report now and then, and Kessler knew.", go: "own" },
+          { t: "Say that it took place.", say: "It took place. I wrote it up from memory, as the report says.", go: "name" },
+          { t: "Admit that you padded it.", say: "I needed one more result that month. Everyone in this office padded a report now and then, and Kessler knew.", go: "own" },
+        ],
+      },
+      name: {
+        lines: [
+          { who: "mat", t: "Then there was a second person at the table. I need a name for the card. An old one will do. He may well be dead by now." },
+          { who: "nar", t: "He has taken a blank index card out of his pocket, and he is already holding the pencil." },
+        ],
+        clock: 14, silent: "silent",
+        opts: [
+          { t: "Say you've forgotten it.", say: "It was a long time ago. I don't remember his name.", end: "stand" },
+          { t: "Admit that nobody was there.", say: "Put the card away, Matthes. There was nobody at that table. I needed one more result that month.", go: "own" },
         ],
       },
       gap: {
@@ -44,9 +55,9 @@ export const TALKSG = {
         ],
         clock: 14, silent: "silent",
         opts: [
-          { t: "Say that Kessler had it by word of mouth.", say: "Major Kessler had it from me by word of mouth. Some things were not put in writing.", end: "stand" },
-          { t: "Say that you left it out on purpose.", say: "I left it out on purpose. At the time that seemed the right thing to do.", go: "own" },
-          { t: "Offer to write the missing report now.", say: "It was an oversight. I can write the missing page for you this week.", end: "offer" },
+          { t: "Say that Kessler knew.", say: "Major Kessler had it from me by word of mouth. Some things were not put in writing.", end: "stand" },
+          { t: "Admit you left it out.", say: "I left it out on purpose. At the time that seemed the right thing to do.", go: "own" },
+          { t: "Offer the missing page.", say: "It was an oversight. I can write the missing page for you this week.", end: "offer" },
         ],
       },
       rep: {
@@ -58,18 +69,22 @@ export const TALKSG = {
         ],
         clock: 14, silent: "silent",
         opts: [
-          { t: "Say that short reports get read.", say: "Short reports get read, comrade. Long reports get filed.", end: "stand" },
+          { t: "Defend short reports.", say: "Short reports get read, comrade. Long reports get filed.", end: "stand" },
           { t: "Offer to write longer ones.", say: "If the Leutnant wants more words, I can give him more words.", end: "offer" },
         ],
       },
       own: {
         lines: [
-          { who: "mat", t: "That is very honest of you. Honesty is a column on my chart as well, comrade, though it is a short column." },
+          { who: "mat", t: "That is very honest of you, comrade. You are the first one who has said it. I have asked nine." },
+          { who: "nar", t: "He sounds relieved. Then he unscrews his fountain pen, and asks you to say it again more slowly." },
         ],
         end: "own",
       },
       silent: {
-        lines: [{ who: "mat", t: "No answer is also a data point. I have a symbol for it on the chart, a small grey circle." }],
+        lines: [
+          { who: "nar", t: "Matthes waits. Then he turns to his chart and draws a small grey circle in the row with your name." },
+          { who: "mat", t: "That stands for ‘not clarified’. You are not the only one, comrade." },
+        ],
         end: "quiet",
       },
     },
@@ -96,9 +111,9 @@ export const TALKSG = {
         ],
         clock: 14, silent: "silent",
         opts: [
-          { t: "Tell him to leave it as it is.", say: "It is accurate. Leave it as it is.", end: "leave" },
-          { t: "Ask him to take your name out.", say: "Take my name out of it. Call me ‘an officer’, like everyone else in your thesis.", end: "out" },
-          { t: "Tell him why the figures were short.", say: "The figures were short because I left out something real. I put an invented pub conversation in its place.", end: "truth" },
+          { t: "Leave it as it is.", say: "It is accurate. Leave it as it is.", end: "leave" },
+          { t: "Take your name out.", say: "Take my name out of it. Call me ‘an officer’, like everyone else in your thesis.", end: "out" },
+          { t: "Tell him the reason.", say: "The figures were short because I left out something real. I put an invented pub conversation in its place.", go: "truth" },
         ],
       },
       gap: {
@@ -111,9 +126,9 @@ export const TALKSG = {
         ],
         clock: 14, silent: "silent",
         opts: [
-          { t: "Tell him to leave it as it is.", say: "It is accurate. Leave it as it is.", end: "leave" },
-          { t: "Ask him to take your name out.", say: "Take my name out of it. Call me ‘an officer’, like everyone else in your thesis.", end: "out" },
-          { t: "Tell him why you left it out.", say: "I left it out because of what was in it. That is the whole reason.", end: "truth" },
+          { t: "Leave it as it is.", say: "It is accurate. Leave it as it is.", end: "leave" },
+          { t: "Take your name out.", say: "Take my name out of it. Call me ‘an officer’, like everyone else in your thesis.", end: "out" },
+          { t: "Tell him the reason.", say: "I left it out because of what was in it. That is the whole reason.", go: "truth" },
         ],
       },
       rep: {
@@ -126,14 +141,24 @@ export const TALKSG = {
         ],
         clock: 14, silent: "silent",
         opts: [
-          { t: "Tell him to leave it as it is.", say: "It is accurate. Leave it as it is.", end: "leave" },
-          { t: "Ask him to take your name out.", say: "Take my name out of it. Call me ‘an officer’, like everyone else in your thesis.", end: "out" },
-          { t: "Tell him what the attachment left out.", say: "The attachment is not the whole story either. Nothing in that folder is.", end: "truth" },
+          { t: "Leave it as it is.", say: "It is accurate. Leave it as it is.", end: "leave" },
+          { t: "Take your name out.", say: "Take my name out of it. Call me ‘an officer’, like everyone else in your thesis.", end: "out" },
+          { t: "Tell him what's missing.", say: "The attachment is not the whole story either. Nothing in that folder is.", go: "truth" },
         ],
       },
       silent: {
-        lines: [{ who: "fu", t: "You don't have to answer. The footnote doesn't need you to agree with it." }],
+        lines: [
+          { who: "nar", t: "Fuchs has left a space in the margin for your answer. He holds the pencil over it, and then he fills it in himself." },
+          { who: "fu", t: "I've put ‘no objection’. Thank you, that helps me a great deal." },
+        ],
         end: "quiet",
+      },
+      truth: {
+        lines: [
+          { who: "nar", t: "Fuchs forgets to smile. For a moment he looks like a student who has been called on by name." },
+          { who: "fu", t: "That is the first thing you have told me that I hadn't already read. Would you say it once more, please, from the beginning?" },
+        ],
+        end: "truth",
       },
     },
   },

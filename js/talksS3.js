@@ -57,7 +57,7 @@ export const TALKSS3 = {
     cast: { krautz: { n: "Frau Krautz", fig: "fig_vrouw", key: 0xe8d0a0 } },
     ends: {
       two: { e: { fam: 2 }, r: "‘Two-tone,’ says Frau Krautz, and she writes it on the form. Later the jury will call it ‘a bold contrast’." },
-      rep: { e: { g: 2, c: -3 }, r: "The tin goes into a file, but the white paint stays on the walls. Nobody can take the paint off a whole staircase." },
+      rep: { e: { g: 2, c: -3 }, r: "The tin goes into a file, with a question mark after Frau Krautz's name. The white paint stays on the walls. She passes it twice a day." },
     },
     start: "look",
     nodes: {
@@ -76,9 +76,10 @@ export const TALKSS3 = {
       },
       tin: {
         lines: [
-          { who: "nar", t: "It says ‘Alpinaweiß, ten litres’. There was a parcel stamp on the lid, but somebody has scraped half of it off." },
+          { who: "nar", t: "It says ‘Alpinaweiß, ten litres’. There was an address on the lid, but somebody has scraped half of it off." },
           { who: "krautz", t: "It was just standing on the landing. A tin of paint doesn't have to say where it comes from." },
-          { who: "krautz", t: "Nobody asked where the rabbits at number 14 came from either, and that house still won." },
+          { who: "nar", t: "She holds the clipboard with both hands. There is white paint under her thumbnail." },
+          { who: "krautz", t: "We only wanted to be finished before the jury came, Genosse.", tone: "whisper" },
         ],
         opts: [
           { t: "Call it two-tone.", say: "All right, then we'll call it two-tone.", end: "two" },
@@ -96,7 +97,7 @@ export const TALKSS3 = {
     },
     ends: {
       hang: { e: { fam: 2, c: -1 }, r: "The Golden House Number is hung over the front door. Within a week somebody has scratched ‘Stasi’ under it, very small. Frau Krautz polishes carefully round it." },
-      back: { e: { c: 3, g: -2 }, r: "There is no form for giving back a Golden House Number, so the district has to invent one. Then they give it to number 14." },
+      back: { e: { c: 3, g: -2 }, r: "There is no form for giving back a Golden House Number, so the district invents one, and number 14 gets the prize. Frau Krautz waits on the landing now until you have gone past." },
       who:  { e: { d: 2 }, r: "‘Somebody suggested it to us,’ says the chairman. He won't say who it was, but for a moment he looks at the Hausbuch, where every visitor is written down." },
     },
     start: "award",
@@ -118,8 +119,8 @@ export const TALKSS3 = {
       },
       cry: {
         lines: [
-          { who: "nar", t: "Nobody says anything. Frau Krautz is crying quietly onto her clipboard, because she is so happy." },
-          { who: "krautz", t: "The people at number 14 will go green with envy when they see this.", tone: "whisper" },
+          { who: "nar", t: "Frau Krautz is crying onto her clipboard. The names of the whole house begin to run, and she dabs at them with her sleeve." },
+          { who: "krautz", t: "I've lived here since 1951. Nobody has ever given this house anything.", tone: "whisper" },
         ],
         opts: [
           { t: "Hang it up.", say: "You should hang it up, Frau Krautz.", end: "hang" },
@@ -129,7 +130,7 @@ export const TALKSS3 = {
       recount: {
         lines: [
           { who: "chair", t: "You want to give it back? Nobody has ever given one back before." },
-          { who: "krautz", t: "He's only joking. He works in an office, and they like to joke there." },
+          { who: "krautz", t: "He's only joking. He works in an office, and they like to joke there. Please, tell them that you're joking." },
         ],
         opts: [
           { t: "Insist.", say: "I'm not joking. Take it back.", end: "back" },
@@ -154,7 +155,7 @@ export const TALKSS3 = {
           { who: "kes", t: "On the night of the twenty-first a cocker spaniel fell off a viewing platform in West Berlin and landed on our side of the border." },
           { who: "kes", t: "The border troops picked it up and called a vet. At 13.29 on the same day they gave it back to the West." },
           { who: "kes", t: "That crossing is in our district, so the paperwork is ours as well. I need a clean copy of the report by three o'clock." },
-          { who: "kes", t: "You know that Berlin doesn't read anything after lunch. After three o'clock they don't even open the envelope." },
+          { who: "kes", t: "Berlin has telephoned three times about it since this morning. Nobody there asked how the dog was." },
         ],
         clock: 12, silent: "photos",
         opts: [
@@ -191,6 +192,8 @@ export const TALKSS3 = {
       line: {
         lines: [
           { who: "nar", t: "Kessler reads your report about the dog. He follows every line with his pencil." },
+          { who: "kes", t: "You have where it fell and who picked it up, you have the vet, and you have the minute when they gave it back. Not one field is empty." },
+          { who: "nar", t: "There his pencil stops for a moment. He doesn't look at you. Then he turns the page." },
           { who: "kes", t: "There is one line here that I can't sign as it stands. The West Berlin policeman asks us not to take any photographs next time." },
           { who: "kes", t: "He says that he is only ‘a simple police officer’, and that he doesn't speak for the government of West Berlin." },
           { who: "kes", t: "And he said ‘next time’. So he thinks that there will be more dogs." },
@@ -206,7 +209,7 @@ export const TALKSS3 = {
       wait: {
         lines: [
           { who: "nar", t: "Kessler waits for your answer. He taps with his pencil on the photograph of the dog." },
-          { who: "kes", t: "It has to go out at three o'clock, Genosse. Even the dog has already left." },
+          { who: "kes", t: "It has to go out at three o'clock, Genosse. The motorcycle is already downstairs." },
         ],
         opts: [
           { t: "Note it, nothing else.", say: "I'll write one line about it.", end: "note" },
@@ -216,7 +219,7 @@ export const TALKSS3 = {
     },
   },
 
-  // ── Preserved · september 1985 · Kollwitzplatz, de bank ───────────────────────────
+  // ── Preserved · maart 1985 · Kollwitzplatz, de bank ───────────────────────────
   jar85: {
     cast: {
       grab: { n: "Frau Grabowski", fig: "fig_burgeres", key: 0xf0d8e8 },
@@ -238,7 +241,7 @@ export const TALKSS3 = {
         ],
         clock: 12, silent: "lotte",
         opts: [
-          { t: "Take the jar.", say: "Thank you. I'll take the jar to the office.", end: "take" },
+          { t: "Take the jar.", say: "Thank you. I'll take the jar to the office.", go: "book" },
           { v: "nachfragen", t: "Ask how they kept it.", say: "Where have you kept it for twenty-three years?", go: "where" },
           { t: "Say the postman retired.", say: "That postman has retired. He stopped working in 1979.", end: "retired" },
         ],
@@ -246,18 +249,36 @@ export const TALKSS3 = {
       lotte: {
         lines: [
           { who: "nar", t: "Lotte III wakes up and sniffs at the jar through the glass. Then she goes back to sleep." },
-          { who: "mundt", t: "Nobody ever trained her. She's a dachshund, and they're born suspicious." },
+          { who: "grab", t: "She never knew him, of course. The dog who knew him has been dead for years." },
         ], go: "where",
       },
       where: {
         lines: [
           { who: "grab", t: "I kept it in my pantry, between the plum jam and the gherkins, and I put a label on it." },
           { who: "mundt", t: "We only moved it once, in 1971. There were a lot of gherkins that year." },
+        ], go: "book",
+      },
+      // het ene moment dat niet grappig is (Verhaal 3.0): ook zij schreven die nacht een tijd op
+      book: {
+        lines: [
+          { who: "nar", t: "Herr Mundt takes an old notebook out of his coat, in case you need the postman's times for the label. It is the one from 1962." },
+          { who: "nar", t: "He turns one page too many, and then he doesn't turn it back. You read: ‘15.9.62. Ten past one.’ The line after it is empty.", tone: "calm",
+            note: { k: "n85mundt", txt: "March 1985: Mundt's notebook from 1962 has an entry for 15.9.62, 01.10. A time, and an empty line after it." } },
+          { who: "grab", t: "Lotte had to go out again that night, so we were down here. We both heard it, a long way off." },
+          { who: "mundt", t: "I always write the time first. What it was comes after that, when somebody has told us." },
+          { who: "grab", t: "We gave your office every page about the postman. Nobody ever asked us about this one." },
         ],
         opts: [
-          { t: "Take the jar.", say: "I'll take it to the office and have it registered.", end: "take" },
-          { t: "Say the postman retired.", say: "He has retired. He moved to Thuringia in 1979.", end: "retired" },
+          { v: "nachfragen", t: "Tell him to write it.", say: "You know what you heard, Herr Mundt. Write it down.", go: "line" },
+          { t: "Take the jar.", say: "I'll take the jar to the office and have it registered.", end: "take" },
         ],
+      },
+      line: {
+        lines: [
+          { who: "nar", t: "He holds the notebook out to you, open, with the pencil lying in the fold." },
+          { who: "mundt", t: "We only heard it, Genosse. You'd have known what it was." },
+          { who: "nar", t: "You look at the empty line. Then you give him back the pencil, and Frau Grabowski gives you the jar." },
+        ], end: "take",
       },
     },
   },
@@ -272,7 +293,7 @@ export const TALKSS3 = {
     ends: {
       sign:  { e: { c: 1 }, r: "At the door a boy with a mohican lets Frau Grabowski go first. She thanks him, and then she makes a note of what he looks like." },
       leave: { e: { g: 1, fam: -1 }, r: "They are released at six in the morning, in an excellent mood. Mundt has timed every arrest with his stopwatch. He sends you the figures by post." },
-      ask:   { e: { xp: 3 }, r: "‘They shouted that the Wall must go,’ says Frau Grabowski. ‘I'm only telling you what I heard.’ Then she tells you again." },
+      ask:   { e: { xp: 3 }, r: "‘They shouted that the Wall must go,’ says Frau Grabowski. ‘All of them together.’ She says it a second time, rather loudly, and looks at the door." },
     },
     start: "desk",
     nodes: {
@@ -294,7 +315,9 @@ export const TALKSS3 = {
       bench: {
         lines: [
           { who: "nar", t: "You sit down with them on the bench. A boy with a safety pin through his ear gives his shoelace to Lotte III, and she eats it." },
-          { who: "grab", t: "That boy is from Köpenick, and he's seventeen. He told me that himself, and I hadn't even asked him. Can you imagine?" },
+          { who: "grab", t: "That boy is from Köpenick, and he's seventeen. He told me that himself, and I hadn't even asked him." },
+          { who: "nar", t: "At the desk the duty officer stops typing. Then he types two more words." },
+          { who: "grab", t: "I only meant that he has nice manners.", tone: "whisper" },
         ],
         opts: [
           { t: "Sign them out.", say: "I'll sign for them.", end: "sign" },
@@ -403,7 +426,7 @@ export const TALKSS3 = {
     },
     ends: {
       luck: { e: { fam: 1 }, r: "‘We'll be very discreet,’ says Frau Grabowski, and she puts on the veil that she wore in 1962. Everybody in the street looks at it." },
-      stay: { e: { c: 1 }, r: "‘Then you watch the square with Lotte III,’ says Mundt, and he hands you the lead. They leave, and you stay behind with a dachshund." },
+      stay: { e: { c: 1 }, r: "Mundt hands you Lotte III's lead. ‘Then it's you,’ he says. Frau Grabowski shows you which corner to look at, and how often." },
     },
     start: "bench",
     nodes: {
@@ -423,18 +446,20 @@ export const TALKSS3 = {
       },
       thermos: {
         lines: [
-          { who: "nar", t: "You don't answer. Mundt pours some coffee into two lids. It is real coffee, and he doesn't tell you where he got it." },
+          { who: "nar", t: "Mundt pours coffee into two lids and gives you one of them. It is real coffee, and he doesn't tell you where he got it." },
           { who: "mundt", t: "This month thousands of people have run away across the Hungarian border. We are going to take the S-Bahn." },
         ], go: "why",
       },
       why: {
         lines: [
           { who: "grab", t: "Everybody is leaving for the West. We thought that somebody ought to go and see what it's like there first." },
-          { who: "mundt", t: "And we're both over ninety now. At our age you can't put things off until later." },
+          { who: "nar", t: "While she says it she looks at the corner by the letter box, as she does every few minutes." },
+          { who: "grab", t: "I always thought that my boy would come round that corner one day and find nobody here. He went missing in 1945. He'd be sixty-seven." },
+          { who: "mundt", t: "It's one day, I told her. We're both over ninety. If he has waited this long, he can wait until the evening." },
         ],
         opts: [
           { t: "Wish them luck.", say: "Then go and see it. But do come back.", end: "luck" },
-          { t: "Ask who'll watch.", say: "And who is going to watch the square while you're away?", end: "stay" },
+          { t: "Offer to watch.", say: "Go. I'll sit here with the dog until this evening.", end: "stay" },
         ],
       },
     },
@@ -469,8 +494,8 @@ export const TALKSS3 = {
       },
       think: {
         lines: [
-          { who: "nar", t: "You can't think of anything. Kessler takes a form for suggestions out of his drawer and pushes it across to you." },
-          { who: "kes", t: "You can't hand in silence as a suggestion. There's no box for it on the form." },
+          { who: "nar", t: "You can't think of anything. Kessler takes the form for suggestions out of his folder and pushes it across to you." },
+          { who: "kes", t: "Somebody upstairs is keeping a list of the offices that have no ideas. We were on it last year." },
         ],
         opts: [
           { t: "Propose a shopping bag.", say: "Then we'll hide it in a shopping bag.", end: "bag" },

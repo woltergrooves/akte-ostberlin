@@ -25,7 +25,7 @@ export const TALKSA = {
       in: {
         lines: [
           { who: "nar", t: "The Party organisation of the district office meets in the conference room at five. Comrade Dörre is its secretary." },
-          { who: "nar", t: "There are twelve chairs, eleven comrades, and a portrait of Ulbricht that hangs slightly crooked." },
+          { who: "nar", t: "There are twelve chairs and eleven comrades. Nobody mentions the twelfth chair, and nobody takes it away." },
           { who: "doe", t: "Item three on the agenda is criticism and self-criticism. The thirteenth of August showed us who stands firm and who merely stands about." },
           { who: "doe", t: "Comrade Lüdke has already criticised his own punctuality, at some length. Now it is your turn, Genosse." },
           { who: "lue", t: "Say something about your paperwork. Nobody in this building has ever been expelled for paperwork.", tone: "whisper" },
@@ -33,24 +33,38 @@ export const TALKSA = {
         ],
         clock: 14, silent: "silent",
         opts: [
-          { t: "Criticise yourself over your brother.", say: "I have not done enough to correct my brother's views. I will speak to him, and I will report on it.", end: "self" },
-          { t: "Criticise your paperwork, as Lüdke said.", say: "My reports are late and far too long. I criticise myself for that, and I will improve.", go: "paper" },
-          { t: "Say that your brother is his own business.", say: "My brother is a grown man. What he says is his business, not the business of this meeting.", go: "own" },
+          { t: "Criticise yourself over your brother.", say: "I have not done enough to correct my brother's views. I will speak to him, and I will report on it.", go: "self" },
+          { t: "Criticise your paperwork.", say: "My reports are late and far too long. I criticise myself for that, and I will improve.", go: "paper" },
+          { t: "Leave your brother out.", say: "My brother is a grown man. What he says is his business, not the business of this meeting.", go: "own" },
         ],
       },
+      self: {
+        lines: [
+          { who: "doe", t: "Good. And what does he say, exactly? One sentence is enough. The minutes need an example." },
+          { who: "nar", t: "You give him one sentence. At your kitchen table it had been half a joke. Dörre reads it back to you, and it isn't one any more." },
+        ],
+        end: "self",
+      },
       paper: {
-        lines: [{ who: "doe", t: "Paperwork. That is Comrade Lüdke's favourite sin, and now it seems to be catching. We will note it." }],
+        lines: [
+          { who: "doe", t: "Paperwork. That is what Comrade Lüdke says every year. Very well, we will note it." },
+          { who: "nar", t: "He writes it down. Then he leaves two lines free underneath, and moves on to the next item." },
+        ],
         end: "paper",
       },
       own: {
         lines: [
-          { who: "doe", t: "In this Party, Genosse, nothing is anybody's own business. That is rather the point of it." },
+          { who: "doe", t: "‘His brother is his own business.’ That is how it will stand in the minutes, Genosse. I'll give you a moment, if you would like to change it." },
+          { who: "nar", t: "You don't change it. Lüdke moves his chair a little, so that he is no longer sitting quite next to you." },
           { who: "kessler", t: "Noted, comrade secretary. Shall we move on to item four, the Sunday work rota?" },
         ],
         end: "own",
       },
       silent: {
-        lines: [{ who: "doe", t: "Silence is also an answer, Genosse. The minutes will say that you had nothing to add." }],
+        lines: [
+          { who: "nar", t: "Dörre waits with his pen on the paper. The ink makes a small blot, and he looks at it with regret." },
+          { who: "doe", t: "‘The comrade had nothing to add.’ Do I have that right, Genosse? Then we'll go on to item four." },
+        ],
         end: "quiet",
       },
     },
@@ -60,7 +74,7 @@ export const TALKSA = {
   trade61: {
     cast: { ...LUE },
     ends: {
-      give: { e: { res: -1 }, fx: S => { S.mkLater = (S.mkLater || 0) + 2; rel("luedke", 2); appSet("trade61", "give"); }, r: "Lüdke takes the folder and signs the closing report as if he had been on the case from the start. ‘Two men in November. That is the word of an Oberleutnant.’" },
+      give: { e: { res: -1 }, fx: S => { S.mkLater = (S.mkLater || 0) + 2; rel("luedke", 2); appSet("trade61", "give"); }, r: "Lüdke takes the folder and signs the closing report as if he had been on the case from the start. On Monday the apprentice's mother asks for Oberleutnant Lüdke." },
       take: { e: { res: 1 }, fx: S => { rel("luedke", -1); appSet("trade61", "take"); appSet("oweLuedke", 1); }, r: "He pushes his own folder across the desk: the Western aerial on Schönhauser Allee. ‘Yours, then. But I will remember which way this went.’" },
       no: { e: { c: 1 }, fx: S => { rel("luedke", -1); appSet("trade61", "no"); }, r: "Lüdke picks up his coffee beans and leaves. At the door he says, quite kindly, ‘You will be one short yourself one day, and you will remember this.’" },
     },
@@ -71,12 +85,12 @@ export const TALKSA = {
           { who: "nar", t: "Lüdke comes in without knocking, sits on the corner of your desk and puts down a paper bag of real coffee beans. He does not say where they came from." },
           { who: "lue", t: "The annual assessment is on Friday. My figures are one result short, and Kessler counts like a cashier at the HO." },
           { who: "lue", t: "You closed that leaflet business last month. Put my name on the closing report instead of yours, and two of my men work for you in November." },
-          { who: "lue", t: "Nobody checks who closed what. The Plan only checks how many were closed. That is the beauty of the Plan." },
+          { who: "lue", t: "That apprentice's mother still comes to the front desk every Monday and asks for you. With my name on it, she'd ask for me." },
         ],
         clock: 14, silent: "silent",
         opts: [
           { t: "Give him the result.", say: "Take it. But I want those two men on the first of the month, not the fifteenth.", end: "give", if: S => S.res > 0 },
-          { t: "Ask him for one of his instead.", say: "Funny you should come in. I was going to ask you for one of yours.", go: "take" },
+          { t: "Ask for one of his.", say: "Funny you should come in. I was going to ask you for one of yours.", go: "take" },
           { v: "nachfragen", t: "Refuse.", say: "The figures are the figures, Werner. I'm not putting your name on my work.", end: "no" },
         ],
       },
@@ -85,7 +99,10 @@ export const TALKSA = {
         end: "take",
       },
       silent: {
-        lines: [{ who: "lue", t: "Think about it, then. The beans stay here either way. Consider them an advance on our friendship." }],
+        lines: [
+          { who: "nar", t: "You move a folder from one side of your desk to the other. Lüdke watches it all the way across." },
+          { who: "lue", t: "I see. My wife has already told her mother that I'll be a Hauptmann by the spring. But that isn't your problem." },
+        ],
         end: "no",
       },
     },
@@ -97,7 +114,7 @@ export const TALKSA = {
     ends: {
       back: { e: { g: 1 }, fx: S => { rel("matthes", 2); rel("luedke", -1); }, r: "Matthes gives you a short nod across the table, one professional to another. Lüdke draws a small gallows on his notepad." },
       joke: { e: {}, fx: S => { rel("matthes", -1); rel("luedke", 1); }, r: "Half the table laughs. Matthes does not. He writes something down in the margin of his chart, in the green pencil." },
-      ask: { e: { c: 1 }, fx: S => rel("matthes", 1), r: "Matthes thinks about it properly, which surprises you. ‘A good question, comrade. I will put it to my seminar group.’ He has no seminar group any more." },
+      ask: { e: { c: 1 }, fx: S => rel("matthes", 1), r: "Matthes thinks about it properly, which surprises you. ‘I hadn't put that on the chart,’ he says. He finds a place for it, very small, in the bottom corner." },
     },
     start: "in",
     nodes: {
@@ -107,6 +124,7 @@ export const TALKSA = {
           { who: "kessler", t: "This is Leutnant Matthes, straight from the college at Potsdam-Eiche. He has very kindly drawn us a chart of the plan." },
           { who: "mat", t: "The office is at ninety-one per cent on informers and eighty-four on cases. Red is behind, blue is on target, and green is my proposal." },
           { who: "mat", t: "If we count every meeting with an informer as a separate operative activity, the cases column turns blue by October." },
+          { who: "mat", t: "I have used the comrade's district as my example. His index cards are the tidiest in the building. I hope that he will support me." },
           { who: "lue", t: "And if we count every cup of coffee as a meeting, we will be heroes of labour by Christmas.", tone: "whisper" },
           { who: "kessler", t: "Comments, comrades? You have worked this district longer than the chart has existed." },
         ],
@@ -114,11 +132,14 @@ export const TALKSA = {
         opts: [
           { t: "Back the proposal.", say: "It is a sensible way to show work that is being done anyway. I would support it.", end: "back" },
           { t: "Repeat Lüdke's joke, out loud.", say: "If we count the coffee as well, we will make the plan by Christmas.", end: "joke" },
-          { v: "nachfragen", t: "Ask what the informers get out of it.", say: "If we count the meetings, do the informers have to come more often? They have jobs and families too.", end: "ask" },
+          { v: "nachfragen", t: "Ask about the informers.", say: "If we count the meetings, do the informers have to come more often? They have jobs and families too.", end: "ask" },
         ],
       },
       quietM: {
-        lines: [{ who: "kessler", t: "No comments. Then Leutnant Matthes will write it up, and we will see what Berlin says about green." }],
+        lines: [
+          { who: "nar", t: "Everybody looks at the chart. Matthes looks at you, and he turns the green pencil round and round in his fingers." },
+          { who: "kessler", t: "Then Leutnant Matthes will write it up, with our colleague's district as the example, and we'll see what Berlin says." },
+        ],
         end: "back",
       },
     },
@@ -129,7 +150,7 @@ export const TALKSA = {
     cast: MAT("Leutnant Matthes"),
     ends: {
       yes: { e: { res: 1, d: 1 }, fx: S => { rel("matthes", 2); appSet("split76", "yes"); }, r: "Two file numbers, one folder, and Matthes's name as the second officer on both. ‘Rationalisation,’ he says. It is a word from the college." },
-      no: { e: { c: 1 }, fx: S => { rel("matthes", -1); appSet("split76", "no"); }, r: "Matthes takes it well, or looks as if he does. ‘Of course. A matter of style.’ He leaves the chart on your desk, as a reminder." },
+      no: { e: { c: 1 }, fx: S => { rel("matthes", -1); appSet("split76", "no"); }, r: "Matthes takes it well, or looks as if he does. ‘Of course. A matter of style.’ He pulls his paper tabs out of the folder, one by one, and overlooks the last." },
     },
     start: "in",
     nodes: {
@@ -138,12 +159,14 @@ export const TALKSA = {
           { who: "nar", t: "Matthes stands at your desk with your own folder in his hands, the one about the open letter and the names. He has put little paper tabs in it." },
           { who: "mat", t: "This is one case on paper, but it is really two. There is the letter, and there are the people who signed it." },
           { who: "mat", t: "I would open two operative cases, with two numbers and two results for the year. I would only ask to be named as second officer on both." },
+          { who: "mat", t: "One of them has your surname. I would put him in the second folder, and then your signature needn't be on his page.", if: S => S.flags?.thomasListed },
+          { who: "mat", t: "Your copy has twenty-five names, and the informer's has twenty-six. I have put a green tab on that page.", if: S => S.flags?.thomasCovered },
           { who: "mat", t: "Nothing in it is untrue, comrade. We would simply be counting more precisely than before." },
         ],
         clock: 12, silent: "no2",
         opts: [
           { t: "Split it.", say: "All right. Two numbers. You write the second opening report.", end: "yes" },
-          { v: "nachfragen", t: "Ask who reads the second file.", say: "And who reads the second file, Matthes? The same three people who read the first?", go: "who" },
+          { v: "nachfragen", t: "Ask who reads it.", say: "And who reads the second file, Matthes? The same three people who read the first?", go: "who" },
           { t: "Say no.", say: "One letter, one case. I'd rather be short than clever.", end: "no" },
         ],
       },
@@ -154,7 +177,10 @@ export const TALKSA = {
           { t: "Say no.", say: "Then I'd rather the figure was smaller and true.", end: "no" },
         ],
       },
-      no2: { lines: [{ who: "mat", t: "You need time to think. I understand. The chart will be here for some time yet." }], end: "no" },
+      no2: { lines: [
+        { who: "nar", t: "Matthes waits. He straightens one of his tabs, and then the one behind it." },
+        { who: "mat", t: "I'll leave it with you until the thirty-first, comrade. After that the year is closed, and nobody can help us any more." },
+      ], end: "no" },
     },
   },
 
@@ -174,6 +200,7 @@ export const TALKSA = {
           { who: "doe", t: "On the sixth of August, Comrade Lüdke lost his service pass on the S-Bahn, after a retirement party at the Bezirksverwaltung." },
           { who: "doe", t: "A railwayman found it on the floor of the carriage at Pankow and gave it to the transport police. It was lying open, at the photograph." },
           { who: "lue", t: "I have no excuse, comrades. It was a hot evening and a long party. I criticise myself, without reservation." },
+          { who: "nar", t: "He used to do this about his punctuality, and people smiled. Now he looks down the table until he finds you." },
           { who: "doe", t: "The penalties available are a reprimand, a severe reprimand, or expulsion from the Party. I can tell you that the vote will be close." },
           { who: "kessler", t: "He has given twenty-four years to this service. I would only ask the comrades to remember that before they vote." },
         ],
@@ -181,11 +208,14 @@ export const TALKSA = {
         opts: [
           { t: "Vote for expulsion.", say: "A service pass on the floor of a train is not a small thing. I vote for expulsion.", end: "out" },
           { t: "Vote for a severe reprimand.", say: "A severe reprimand. That is serious enough, and it lets him go on working.", end: "strict" },
-          { v: "melden", t: "Speak for him, then vote for a reprimand.", say: "The pass was handed back within the hour, and nothing was copied. I vote for a reprimand.", end: "speak" },
+          { v: "melden", t: "Speak for him.", say: "The pass was handed back within the hour, and nothing was copied. I vote for a reprimand.", end: "speak" },
         ],
       },
       abst: {
-        lines: [{ who: "doe", t: "The comrade is not voting? Then I will record a severe reprimand, as the majority wishes, and an abstention." }],
+        lines: [
+          { who: "nar", t: "Your hands stay on the table. Lüdke looks at them, and then at his glass of water." },
+          { who: "doe", t: "One abstention. Then I record a severe reprimand, as the majority wishes." },
+        ],
         end: "strict",
       },
     },
@@ -209,7 +239,7 @@ export const TALKSA = {
         ],
         clock: 12, silent: "keep",
         opts: [
-          { v: "nachfragen", t: "Ask whether it is in his file.", say: "Did you put that aunt on your questionnaire? Every relative in the West has to go on it.", go: "file" },
+          { v: "nachfragen", t: "Ask if it's declared.", say: "Did you put that aunt on your questionnaire? Every relative in the West has to go on it.", go: "file" },
           { v: "schweigen", t: "Say nothing and eat.", say: "The soup is getting cold. Eat it.", end: "keep" },
         ],
       },
@@ -219,7 +249,7 @@ export const TALKSA = {
           { who: "kle", t: "Does it count? Please tell me honestly, comrade. I've only been here a week." },
         ],
         opts: [
-          { t: "Tell him to declare it, today.", say: "It counts. Declare it today, in writing, before somebody else does it for you.", end: "tell" },
+          { t: "Tell him to declare it.", say: "It counts. Declare it today, in writing, before somebody else does it for you.", end: "tell" },
           { t: "Tell him to forget it.", say: "Forget I asked. And don't eat that jam in the office.", end: "keep" },
         ],
       },
@@ -232,7 +262,7 @@ export const TALKSA = {
     cast: MAT("Hauptmann Matthes"),
     ends: {
       take: { e: { res: 1 }, fx: S => { rel("matthes", 1); appSet("oweMatthes", 1); appSet("trade86", "take"); }, r: "Matthes slides the folder over. ‘You will be asked for something in return one day. Not by me, of course, and not soon.’" },
-      kle: { e: { c: 1 }, fx: S => { rel("kleist", 2); rel("matthes", -1); appSet("trade86", "kle"); }, r: "Kleist gets the folder and a lecture about the Plan that lasts until lunch. He thanks you twice, and Matthes not at all." },
+      kle: { e: { c: 1 }, fx: S => { rel("kleist", 2); rel("matthes", -1); appSet("trade86", "kle"); }, r: "Kleist gets the folder and a lecture about the Plan that lasts until lunch. He thanks you twice. Then he asks you what the man with the number plates was afraid of." },
       no: { e: {}, fx: S => appSet("trade86", "no"), r: "‘Then I shall have to be excellent,’ says Matthes, and sighs, ‘and next year Berlin will expect me to be excellent again.’" },
     },
     start: "in",
@@ -246,11 +276,27 @@ export const TALKSA = {
         clock: 12, silent: "no",
         opts: [
           { t: "Take it.", say: "I'll take it. Thank you, Matthes.", end: "take" },
-          { t: "Tell him to give it to Kleist.", say: "Give it to Kleist. He needs it more than I do, and he'll remember who gave it.", end: "kle" },
-          { t: "Tell him to report all of them.", say: "Report all of them. Let Berlin worry about next year.", end: "no" },
+          { v: "nachfragen", t: "Ask about the number plates.", say: "Why did he keep changing them?", go: "plates" },
+          { t: "Send it to Kleist.", say: "Give it to Kleist. He needs it more than I do, and he'll remember who gave it.", end: "kle" },
+          { t: "Make him report them all.", say: "Report all of them. Let Berlin worry about next year.", end: "no" },
         ],
       },
-      no: { lines: [{ who: "mat", t: "Silence. I'll take that as a no, then. Most people would bite my hand off." }], end: "no" },
+      plates: {
+        lines: [
+          { who: "mat", t: "He said that a car was following him. We looked into it. At that time nobody was." },
+          { who: "mat", t: "After the second set of plates there was one, of course. He noticed it at once. It is all in the folder." },
+          { who: "nar", t: "Matthes turns the folder so that you can read the last page. Two years and four months. He has underlined it in blue." },
+        ],
+        opts: [
+          { t: "Take it.", say: "I'll take it. Thank you, Matthes.", end: "take" },
+          { t: "Send it to Kleist.", say: "Give it to Kleist. He needs it more than I do, and he'll remember who gave it.", end: "kle" },
+          { t: "Make him report them all.", say: "Report all of them. They're yours.", end: "no" },
+        ],
+      },
+      no: { lines: [
+        { who: "nar", t: "Matthes leaves the folder in the middle of your desk for a moment. Then he picks it up and wipes the place with his sleeve." },
+        { who: "mat", t: "As you wish, comrade. I only thought of you because I have seen your figures for 1961. You know what it is like to be short." },
+      ], end: "no" },
     },
   },
 
@@ -275,11 +321,14 @@ export const TALKSA = {
         clock: 14, silent: "quiet",
         opts: [
           { t: "Give the Party's answer.", say: "We discuss our own conditions, Comrade Kleist. Every country builds socialism in its own way, and ours is working.", end: "line" },
-          { v: "nachfragen", t: "Say that what we read, we may discuss.", say: "What the Party prints, the Party can discuss. Otherwise why print it at all?", end: "read" },
+          { v: "nachfragen", t: "Allow the discussion.", say: "What the Party prints, the Party can discuss. Otherwise why print it at all?", end: "read" },
           { t: "Make a joke about wallpaper.", say: "In my flat the wallpaper is from 1962, comrades, and I'm not obliged to change that either.", end: "paper" },
         ],
       },
-      quiet: { lines: [{ who: "doe", t: "No answer. Then I will answer for you, Genosse. We discuss our own conditions here, and nobody else's." }], end: "line" },
+      quiet: { lines: [
+        { who: "nar", t: "Kleist has his pen ready. He looks at you for so long that the others begin to look at him." },
+        { who: "doe", t: "Then I will answer for you, Genosse. We discuss our own conditions here, and nobody else's. Write that down, Comrade Kleist." },
+      ], end: "line" },
     },
   },
 
@@ -289,7 +338,7 @@ export const TALKSA = {
     ends: {
       out: { e: { g: 1, c: -4 }, fx: S => { rel("kleist", -4); appSet("vote89", "out"); }, r: "Expulsion, seven votes to four. Kleist hands over his Party book and then, after a moment, his service pass as well. He has understood what comes next before anyone has said it." },
       strict: { e: { c: -1 }, fx: S => { rel("kleist", -1); appSet("vote89", "strict"); }, r: "A severe reprimand and a transfer to the guard detail at the Bezirksverwaltung. Kleist thanks the comrades for their criticism, in a voice that does not belong to him." },
-      speak: { e: { c: 3, g: -2, d: 2 }, fx: S => { rel("kleist", 3); rel("doerre", -2); appSet("vote89", "speak"); }, r: "A reprimand, six votes to five. In the corridor Kessler stops you. ‘That was either very brave or very stupid, and in this building nobody can tell those two apart any more.’" },
+      speak: { e: { c: 3, g: -2, d: 2 }, fx: S => { rel("kleist", 3); rel("doerre", -2); appSet("vote89", "speak"); }, r: "A reprimand, six votes to five. In the corridor Kessler stops you. ‘You should have let me speak first,’ he says. ‘Now there are two of you in the minutes.’" },
     },
     start: "in",
     nodes: {
@@ -301,7 +350,8 @@ export const TALKSA = {
           { who: "doe", t: "The file also contains an assessment of the comrade from 1984. It was written by you, Genosse, and you are sitting at this table.", if: S => S.app && S.app.kleistB },
           { who: "doe", t: "That assessment states that he has no contacts in the non-socialist abroad. Abteilung XII has found an aunt in Hanover.", if: S => S.app && S.app.kleistB && S.app.kleistB.lie },
           { who: "kle", t: "I said what I thought because the Party asked us to speak openly. I'm still a Communist, comrades. That hasn't changed." },
-          { who: "kessler", t: "The superior officer may speak first, if he wishes. It is his assessment on the table." },
+          { who: "nar", t: "He says it to the table. Then he looks up, at you, the way he did in the canteen when he asked you whether an aunt counted.", if: S => S.app?.did?.kleistAunt === "told" },
+          { who: "kessler", t: "The superior officer may speak first, if he wishes." },
         ],
         clock: 16, silent: "abst",
         opts: [
@@ -310,7 +360,10 @@ export const TALKSA = {
           { v: "melden", t: "Speak for him.", say: "He asked a question in a Party meeting, where questions are supposed to be asked. I vote for a reprimand.", end: "speak" },
         ],
       },
-      abst: { lines: [{ who: "doe", t: "The superior officer does not wish to speak. That will be recorded as well, Genosse. Everything is recorded." }], end: "strict" },
+      abst: { lines: [
+        { who: "nar", t: "Dörre waits for exactly one minute, with his wristwatch in front of him. Kleist closes the top button of his collar." },
+        { who: "doe", t: "The superior officer does not wish to speak. We vote on the severe reprimand." },
+      ], end: "strict" },
     },
   },
 };

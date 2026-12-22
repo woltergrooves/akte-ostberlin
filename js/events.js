@@ -17,7 +17,7 @@ export const STORY = {
   "1961-augb": [{
     id: "telex61", via: "telefoon", title: "A telex from Normannenstraße", who: "The switchboard, reading it out",
     src: "Telex, Ministry for State Security",
-    text: "‘Fernschreiben for you, Genosse. I'll read it.’\n\nIn June, Walter Ulbricht told Western journalists: ‘Niemand hat die Absicht, eine Mauer zu errichten.’ Nobody intends to build a wall.\n\nThis morning's telex, signed by Minister Mielke, wants a report on the mood of the population from every district. Daily. Starting tonight.",
+    text: "The switchboard reads out a telex, signed by Minister Mielke. Every district must report the mood of the population, daily, starting tonight. In June Ulbricht told the Western press that nobody intended to build a wall.\n\n‘They have sent a sample report as well,’ she says. ‘The mood in it is calm.’",
     choices: [
       { t: "‘Understood.’", d: "Hang up. Get your coat.", e: { g: 1 }, r: "The switchboard has already gone. On your way out you sign for the office camera. There is one picture left on the film." },
       { t: "‘What exactly is “mood”?’", d: "Ask the obvious.", e: { c: 1 }, r: "‘It says mood, Genosse. Look at people, write it down. And take the office camera, there is one picture left on the film.’ Click." },
@@ -97,7 +97,7 @@ export const STORY = {
     choices: [
       { t: "Find the painter", d: "Watchers, house books, paint shops.", e: { g: 5, c: -6, res: 1 }, fx: (S, A) => { const p = A.rand(A.people().filter(p => p.status === "vrij" && !p.family && p.age < 35 && p.id.startsWith("p"))); if (p) { p.pages += 6; p.known.vlucht = { s: "zeker" }; if (!p.traits.includes("vlucht")) p.traits.push("vlucht"); A.log(p.id, "Painted a name on the HO shop (1962)"); } }, rs: "A young man with white paint under his nails. He says he knew the boy from the building site." },
       { t: "Just paint it over", d: "By morning nobody saw anything.", e: { g: -2, c: 2 }, rs: "Grey paint, two coats. In the right light you can still read the name for years." },
-      { t: "Write an honest report", d: "‘The population is shaken.’", e: { c: 5, d: 6, g: -3 }, rs: "Kessler sends it back with one line crossed out and another written in: ‘The population is calm.’" },
+      { t: "Write an honest report", d: "‘The population is shaken.’", e: { c: 5, d: 6, g: -3 }, rs: "Kessler crosses out ‘shaken’ and writes ‘calm’. In October Berlin reports that the whole city is calm. It quotes your district." },
     ]
   }],
   "1962-augb": [{
@@ -166,8 +166,8 @@ export const STORY = {
   }],
   "1977-aug": [{
     id: "kaffee", via: "dossier", person: "pohl", title: "Roasted peas", who: "Erich Pohl, 61, railwayman — your neighbour",
-    src: "Party group, Bahnbetriebswerk", short: "Your neighbour Pohl, Party member since 1931, has written an Eingabe about Kaffee-Mix. ‘I did not sit in a camp in 1933 to drink roasted peas.’",
-    text: "The new Kaffee-Mix is half coffee, half roasted rye and peas. Thousands of complaints.\n\nYour neighbour Erich Pohl, Party member since 1931, read his Eingabe aloud at the Party group: ‘I did not sit in a camp in 1933 to drink roasted peas in 1977.’",
+    src: "Party group, Bahnbetriebswerk", short: "Your neighbour Pohl has written an Eingabe about Kaffee-Mix. ‘I did not sit in a camp in 1933 to drink roasted peas.’ The Party group has filed it under ‘Proposals’.",
+    text: "Kaffee-Mix is half coffee, half roasted rye and peas. Your neighbour Erich Pohl read his Eingabe aloud to the Party group: ‘I did not sit in a camp in 1933 to drink roasted peas.’\n\nThe group has filed it under ‘Proposals from the workforce’.",
     choices: [
       { t: "Have the Party group rebuke him", d: "Old comrades must set an example.", e: { g: 4, c: -4 }, flag: "pohl77", fx: (S, A) => { A.p("pohl").dis += 10; A.log("pohl", "Rebuked by the Party group over coffee (1977)"); }, rs: "Pohl takes the rebuke standing up. On the stairs he no longer says good morning." },
       { t: "Bring him real coffee", d: "A pack of Jacobs from the Intershop.", e: { c: 2, fam: 2 }, flag: "pohlCoffee", fx: (S, A) => { A.p("pohl").loyal = Math.min(100, (A.p("pohl").loyal || 0) + 15); }, rs: "Pohl looks at the packet for a long time. ‘So that's what it's come to.’ He keeps it anyway." },
@@ -200,15 +200,15 @@ export const STORY = {
   // ---------------- 1983 ----------------
   "1983-mrt": [{
     id: "intro3", more: S => S.flags.fuchsBlock ? "A name you know is on the transfer list: Rüdiger Fuchs, the boy you advised against in 1977." : "", via: "telefoon", title: "The eighties", who: "Major Horst Kessler — your chief",
-    short: "‘{R}, Prenzlauer Berg has changed: punks, peace badges, pastors with duplicators. Same district, new enemies.’",
-    text: "‘{R}. Twenty-two years you have had this district. It has changed: punks in the church cellars, peace badges on school jackets, pastors with duplicators.\n\nSame rules. Use your manpower, order bugs, recruit IMs. Every year I judge your results.\n\nAnd {R}: everyone is being watched. Us too.’",
+    short: "‘{R}, there are punks in the church cellars now, and we write three times as much as we did in 1962. Berlin asks whether things have got worse. I told them that the reporting has got better.’",
+    text: "‘{R}, you have had this district for twenty-two years. Now there are punks in the church cellars, and we write three times as much as we did in 1962.\n\nBerlin asks whether things have got worse. I told them that the reporting has got better.’",
     choices: [{ t: "‘Jawohl, Genosse Major.’", d: "The line clicks.", e: {}, rs: "Katrin and Jens are asleep at Kollwitzstraße 12. On your desk: a new stack of files." }]
   }],
   "1983-mrtb": [{
     id: "brandt", via: "dossier", person: "brandt", more: S => S.flags.brandtAerial ? "In 1961 he was the boy in the courtyard when you took down his father's aerial." : S.flags.brandt77 ? "He did ten months after Alexanderplatz in 1977. He has not forgotten." : "", title: "The grumbling mechanic", who: "Dieter Brandt, 34, car mechanic — VEB Bergmann-Borsig",
-    src: "IM „Rose“", text: "Brandt tells jokes about the General Secretary in the canteen. {sec:brandt} Said: ‘In ten years none of this will be left.’ Otherwise: good at his job, popular with colleagues.",
+    src: "IM „Rose“", text: "‘Brandt told a joke about the General Secretary in the canteen. Eleven persons laughed. The source also laughed, for reasons of cover. {sec:brandt} He said: “In ten years none of this will be left.” Good at his job, popular. The joke can be supplied on request.’",
     choices: [
-      { t: "File it away", d: "Jokes are not a crime.", e: { g: -4, c: 2 }, flag: "brandtSpared", r: "You put the report at the bottom of the pile. Kessler frowns when he sees the empty column.", fate: ["brandt", "Read his file in 1992: three pages, then nothing. ‘Someone let me go,’ he said."] },
+      { t: "File it away", d: "Jokes are not a crime.", e: { g: -4, c: 2 }, flag: "brandtSpared", r: "You put the report at the bottom of the pile. Kessler asks why the column is empty. Then he shuts the door and asks how the joke goes.", fate: ["brandt", "Read his file in 1992: three pages, then nothing. ‘Someone let me go,’ he said."] },
       { t: "Warning interview", d: "Give him a fright. Small, effective.", e: { g: 3, c: -4, o: -1 }, flag: "brandtWarned", fx: (S, A) => { A.p("brandt").dis -= 10; A.p("brandt").fear += 30; }, r: "Two men in leather coats wait for Brandt at the factory gate. He stops telling jokes.", fate: ["brandt", "Stayed a mechanic. Only told his children about the ‘conversation’ after 1990. Slept badly for years."] },
       { t: "Open an operational case", d: "Full surveillance. Phone, post, colleagues.", e: { g: 8, c: -9, res: 1 }, flag: "brandtOV", fx: (S, A) => { A.pages("brandt", 40); A.know("brandt", "drank"); A.know("brandt", "rias"); }, r: "A new file: OV „Schraube“. Kessler nods his approval.", fate: ["brandt", "Lost his job in 1985 for no stated reason. In 1992 he found his best friend's name in his file, as an informer."] },
     ]
@@ -253,9 +253,9 @@ export const STORY = {
   // ---------------- 1985 ----------------
   "1985-mrt": [{
     id: "gorbi", via: "telefoon", title: "A new man in Moscow", who: "Major Kessler",
-    text: "‘Chernenko is dead. Moscow has a new General Secretary: Gorbachev, fifty-four. In the canteens they say things will change now. Nothing will change here, {R}. I want to know who says it out loud.’",
+    text: "‘Chernenko is dead. Moscow has a new General Secretary, Gorbachev, and he is fifty-four. In the canteens they say that things will change. Nothing will change here, {R}. I want a list of everybody who hopes so, and what they hope for.’",
     choices: [
-      { t: "A list of the hopeful", d: "Your IMs supply names.", e: { g: 5, c: -4 }, fx: (S, A) => { A.people().filter(p => p.status === "vrij" && p.traits.includes("rias")).slice(0, 5).forEach(p => A.pages(p.id, 3)); }, r: "There are more names than you expected. Mostly very ordinary people." },
+      { t: "A list of the hopeful", d: "Your IMs supply names.", e: { g: 5, c: -4 }, fx: (S, A) => { A.people().filter(p => p.status === "vrij" && p.traits.includes("rias")).slice(0, 5).forEach(p => A.pages(p.id, 3)); }, r: "There are more names than you expected. Under ‘hopes for’ it says tiles, a telephone, Rome. Kessler asks which of those is hostile, and you have to pick one." },
       { t: "‘Nobody, Genosse Major.’", d: "Hope is not a crime yet.", e: { g: -2, c: 2 }, r: "Kessler grunts. On his secretary's desk lies a Neues Deutschland with a large photo of the new man. She has cut it out." },
     ]
   }, {
@@ -279,7 +279,7 @@ export const STORY = {
   // ---------------- 1986 ----------------
   "1986-sep": [{
     id: "umweltbib", via: "dossier", person: "kuehn", title: "A library in the cellar", who: "Zion parish, Prenzlauer Berg",
-    src: "IM reporting", text: "Since 2 September an ‘Umwelt-Bibliothek’ has been running in the cellar of the parish hall at the Zionskirche: books on the environment, peace and human rights, talks, an exhibition. Pastor Kühn helped. There is talk of a newsletter of their own.",
+    src: "IM reporting", text: "Since 2 September there has been an ‘Umwelt-Bibliothek’ in the cellar of the Zionskirche parish hall, with books on the environment, peace and human rights. Pastor Kühn helped.\n\nThree of your sources were at the opening. Each of them warns you about the other two.",
     choices: [
       { t: "Let it run, note everything", d: "An open cellar is an open book.", e: { g: 3, c: -2 }, fx: (S, A) => A.workers("kerk").forEach(p => A.pages(p.id, 4)), r: "You put two men on the door. Within a month you have sixty names. Including people who only came to borrow a book about trees." },
       { t: "Lean on the church leadership", d: "A word with the Konsistorium.", e: { g: 6, c: -5, o: 2 }, r: "The church leadership promises ‘talks’. The pastor promises nothing. The library stays open." },
@@ -298,17 +298,17 @@ export const STORY = {
   // ---------------- 1987 ----------------
   "1987-mrt": [{
     id: "fuchs", more: S => S.flags.fuchsVet ? "In 1977 you called him ‘exceptional’. He still has your words by heart." : S.flags.fuchsDoubt ? "‘Ambitious. Watch where.’ Your note of 1977. He has read his file." : S.flags.fuchsBlock ? "In 1977 you advised against him. He smiles at you as if he had forgotten." : "", tease: "In the canteen they say a young Oberleutnant from Potsdam-Eiche is coming to your department.", via: "telefoon", title: "A new colleague", who: "Major Kessler and Oberleutnant Fuchs",
-    text: "Kessler introduces Oberleutnant Rüdiger Fuchs: young and ambitious, with top marks from the college in Potsdam-Eiche. ‘Fuchs will take Greifswalder Straße off your hands, unless you show me you need him.’\n\nFuchs smiles. ‘We can work together. You share your IMs with me, I share my successes.’",
+    text: "Kessler introduces Oberleutnant Rüdiger Fuchs, top marks from the college in Potsdam-Eiche. ‘He takes over Greifswalder Straße, unless you show me that he needn't.’\n\nFuchs smiles. ‘We learned to write reports from yours, comrade. I have been looking forward to this. Shall we work together?’",
     choices: [
       { t: "Work together", d: "He gets access to your network.", e: { g: -2, fu: -20 }, r: "Fuchs is charming. You are not quite sure what he does with your information.", flag: "fuchsAlly" },
-      { t: "Politely decline", d: "Your district is yours.", e: { fu: 15 }, r: "‘Of course,’ says Fuchs. ‘I completely understand.’ He writes something down." },
-      { t: "Put him in his place", d: "‘I've been here four years, Oberleutnant.’", e: { g: 3, fu: 35 }, r: "Kessler laughs. Fuchs does not." },
+      { t: "Politely decline", d: "Your district is yours.", e: { fu: 15 }, r: "‘Of course,’ says Fuchs. ‘I completely understand.’ He leaves the door open when he goes, so that you have to get up and shut it." },
+      { t: "Put him in his place", d: "‘I've been here since before you could write, Oberleutnant.’", e: { g: 3, fu: 35 }, r: "Kessler laughs. Fuchs does not." },
     ]
   }],
   "1987-mrtb": [{
     id: "mielke86", was: "1986-mrt", via: "dossier", title: "A handshake", who: "Normannenstraße, Haus 1",
     cond: S => S.gunst >= 55,
-    text: "For the Ministry's anniversary last month you were called to Normannenstraße with a dozen officers. Minister Mielke walked down the line, pinned on medals, shook hands.\n\nHe is shorter than on television. He read your name off a card and moved on.",
+    text: "For the Ministry's anniversary you stood in line at Normannenstraße with a dozen officers. Minister Mielke pinned on medals and shook hands.\n\nHe read your name off a card. It was the card of the man next to you. Nobody corrected him.",
     choices: [
       { t: "Hang the photo at home", d: "Katrin can look at it.", e: { g: 2, fam: -2 }, r: "Katrin dusts round it. Jens shows it to his friends, once." },
       { t: "Put it in a drawer", d: "Some things are not for the wall.", e: { c: 2 }, r: "The drawer sticks. You never quite manage to close it." },
@@ -333,7 +333,7 @@ export const STORY = {
   }],
   "1987-sep": [{
     id: "palme", via: "telefoon", title: "Honecker in Bonn", who: "Major Kessler",
-    text: "‘From 7 to 11 September the General Secretary is visiting the Federal Republic. At the same time the Olof Palme peace march is crossing our country, and church groups are walking in it too. Permitted, {R}. Not welcome. No pictures the West can use.’",
+    text: "‘From 7 to 11 September the General Secretary is in Bonn. Meanwhile the Olof Palme peace march is crossing our country, with church groups in it. It is permitted, {R}, but it is not welcome.\n\nSo they may all walk, and we write down who believed it.’",
     choices: [
       { t: "Keep familiar faces at home", d: "A week of ‘visitors’ for the most restless.", e: { g: 6, c: -6, o: 1 }, fx: (S, A) => { A.people().filter(p => p.status === "vrij" && p.dis > 45).slice(0, 3).forEach(p => { A.pages(p.id, 5); A.log(p.id, "‘Accompanied’ for a week during the Palme march (Sept. 1987)"); }); }, r: "Three people in your district get a week of visits from ‘friends’ who don't leave. None of them appears in the footage of the march." },
       { t: "Let them march, take photos", d: "See who turns up.", e: { g: 2, c: -1 }, fx: (S, A) => { A.people().filter(p => p.traits.includes("vrede")).forEach(p => A.know(p.id, "vrede")); }, r: "The march passes quietly. One banner says ‘Schwerter zu Pflugscharen’. Nobody intervenes. Your photographers shoot three rolls of film." },
@@ -353,7 +353,7 @@ export const STORY = {
     id: "skins", was: "1987-okt", via: "telefoon", person: "micha", title: "Saturday night at the Zionskirche", who: "Volkspolizei-Inspektion Mitte",
     text: "On 17 October, after a concert in the Zionskirche, around thirty skinheads stormed the church, shouting Nazi slogans and beating concert-goers. Micha Seidel, the punk from Dimitroffstraße, is still at the Poliklinik every other day with his broken nose. The first trial is this month, and the Vopo want to know how the report should read.",
     choices: [
-      { t: "‘Rowdies on both sides’", d: "Officially there are no Nazis in the GDR.", e: { g: 5, c: -8 }, fx: (S, A) => { A.pages("micha", 10); A.log("micha", "Named as a ‘rowdy’ in the Zionskirche report"); }, r: "The report mentions punks and skinheads in the same sentence. Micha never reads it. But at the next check it is him they search, not them." },
+      { t: "‘Rowdies on both sides’", d: "Officially there are no Nazis in the GDR.", e: { g: 5, c: -8 }, fx: (S, A) => { A.pages("micha", 10); A.log("micha", "Named as a ‘rowdy’ in the Zionskirche report"); }, r: "You type ‘rowdies on both sides’. Within a month the Vopo writes it too, without quotation marks. At the next check it is Micha they search." },
       { t: "An honest report", d: "Skinheads, organised, with slogans.", e: { g: -3, c: 6, d: 3 }, r: "Four skinheads stand trial. The sentences are so light that even the Party protests. On appeal they go up." },
       { t: "Visit Micha in the clinic", d: "With oranges from the Delikat shop.", e: { g: 3, c: -2 }, fx: (S, A) => { A.know("micha", "punk"); A.p("micha").loyal += 10; }, r: "‘Why are you being so nice?’ Micha asks. He eats the oranges. And tells you who plays in his band." },
     ]
@@ -361,10 +361,10 @@ export const STORY = {
   // ---------------- 1988 ----------------
   "1988-jan": [{
     id: "llDemo", via: "telefoon", title: "Rosa Luxemburg", who: "Major Kessler",
-    text: "‘On Sunday 17 January there is the annual march for Luxemburg and Liebknecht. Our intelligence says dissidents and exit applicants want to join it with a banner of their own: Freedom is always the freedom of those who think differently. A quote from Rosa herself, the nerve of it.’",
+    text: "‘On Sunday 17 January we march for Rosa Luxemburg. Dissidents want to join in with a banner: “Freedom is always the freedom of those who think differently.”\n\nRosa wrote that herself. Berlin would like us to arrest the banner without mentioning the author.’",
     choices: [
       { t: "Pre-emptive arrests", d: "Anyone with a file stays home on Sunday.", e: { g: 9, c: -10, o: 3, res: 1 }, fx: (S, A) => { A.people().filter(p => p.status === "vrij" && p.dis > 45).slice(0, 3).forEach(p => { A.pages(p.id, 15); A.log(p.id, "Held pre-emptively (January 1988)"); }); }, r: "Dozens are picked up before the banner is unrolled. West German TV shows it that evening. Your district's churches pray for them." },
-      { t: "Just observe", d: "Let them march, take photos.", e: { g: 2, c: -2 }, fx: (S, A) => { A.people().filter(p => p.dis > 45).forEach(p => A.pages(p.id, 4)); }, r: "Your photographers shoot five rolls of film. The banners are gone within thirty seconds." },
+      { t: "Just observe", d: "Let them march, take photos.", e: { g: 2, c: -2 }, fx: (S, A) => { A.people().filter(p => p.dis > 45).forEach(p => A.pages(p.id, 4)); }, r: "Your photographers shoot five rolls. The banners are gone in thirty seconds. You write ‘a quotation with hostile content’, and you don't say whose." },
     ]
   }],
   "1988-janb": [{
@@ -392,7 +392,7 @@ export const STORY = {
   "1988-julb": [{
     id: "fuchs2", via: "telefoon", title: "Fuchs makes his move", who: "Oberleutnant Fuchs",
     cond: S => S.fuchs >= 30,
-    text: "Fuchs is standing in your doorway. ‘I happened to notice that one of your reports never reached the archive. And that the church was warned in '87. A coincidence, of course. Or would you like to talk about it?’",
+    text: "Fuchs is standing in your doorway. ‘I have read everything you have written since 1961. In twenty-seven years you were never once unsure, comrade. I found that very hard to learn.\n\nAnd one report seems to be missing. A coincidence, of course. Or would you like to talk about it?’",
     choices: [
       { t: "Blackmail him back", d: "You know something too: he swaps West marks at the Interhotel bar.", e: { fu: -25, c: -4, d: -6 }, cond: S => S.flags.fuchsDirt, r: "Fuchs goes pale. ‘We understand each other, comrade.’ You have an enemy, but a quiet one." },
       { t: "Tell Kessler yourself", d: "Get ahead of it: admit a small mistake.", e: { g: -6, d: -4, fu: 10 }, r: "Kessler listens and says: ‘I appreciate honesty. Once.’" },
@@ -420,11 +420,11 @@ export const STORY = {
   }],
   "1989-mei": [{
     id: "turvers", via: "dossier", title: "The counters", who: "Citizens at the polling stations — local elections",
-    src: "Own observation", text: "On 7 May, citizens recounted the votes at polling stations in the district. Their count: far more no votes than the official result of 98.85% yes would suggest. They want to file a complaint.",
+    src: "Own observation", text: "On 7 May citizens sat in the polling stations and counted along. The official result is 98.85 per cent yes. They counted far more no votes, and they want to complain.\n\nComplaints about the count are dealt with by the people who did the counting.",
     choices: [
-      { t: "Let them file it", d: "They have the right.", e: { g: -9, c: 6, d: 6, o: 3 }, r: "The complaint is received and disappears into a drawer. But word gets around." },
+      { t: "Let them file it", d: "They have the right.", e: { g: -9, c: 6, d: 6, o: 3 }, r: "The election commission examines the complaint and finds that the election commission counted correctly. But word gets around." },
       { t: "Bring the leaders in", d: "24 hours, no charge.", e: { g: 8, c: -10, o: 6 }, r: "They come back, and they don't keep quiet. On the 7th of every month more people stand on Alexanderplatz." },
-      { t: "Seize their tallies", d: "No evidence, no problem.", e: { g: 5, c: -6, o: 4 }, r: "Your team takes the notebooks. They made copies. Of course they did." },
+      { t: "Seize their tallies", d: "No evidence, no problem.", e: { g: 5, c: -6, o: 4 }, r: "Your team takes the notebooks. The citizens have made carbon copies. They learned that from somebody." },
     ]
   }],
   "1989-sep": [{
@@ -491,9 +491,9 @@ export const CONDITIONAL = [
   {
     id: "dirt", via: "dossier", title: "At the Interhotel bar", who: "Own observation",
     cond: (S, t) => TURNS[t].y >= 1988 && S.flags.fuchsMet && S.fuchs >= 20 && !S.flags.fuchsDirt, chance: 0.5,
-    text: "You see Oberleutnant Fuchs in the bar of the Interhotel. He slides an envelope of West marks across to a man with a Rolex.",
+    text: "At the bar of the Interhotel, Oberleutnant Fuchs is swapping West marks with a man in a very good suit. Then he takes out a notebook and enters the amount.\n\nHe is breaking the currency law, and he is keeping proper records of it.",
     choices: [
-      { t: "Remember it", d: "This could come in handy.", e: {}, flag: "fuchsDirt", r: "You write the date and time on a cigarette packet." },
+      { t: "Remember it", d: "This could come in handy.", e: {}, flag: "fuchsDirt", r: "You write the date and time on a cigarette packet. Then you see that the barman has a pencil too, and that he is looking at you." },
       { t: "Report it at once", d: "He's your rival.", e: { g: 6, fu: 40 }, flag: "fuchsDirt", r: "Kessler reads your report and says: ‘Interesting.’ Fuchs is suspended for a week. He knows who it was." },
     ]
   },
@@ -503,16 +503,16 @@ export const CONDITIONAL = [
     text: "You wake up. Katrin says you were calling out names in your sleep. Names she doesn't know.",
     choices: [
       { t: "‘It's nothing. Go back to sleep.’", d: "", e: { fam: -6 }, r: "She turns over. You lie awake until morning." },
-      { t: "A glass of schnapps", d: "", e: { fam: -3, c: 2 }, r: "It helps for a while. It never helps for long." },
+      { t: "A glass of schnapps", d: "", e: { fam: -3, c: 2 }, r: "Katrin hears the cupboard, and the glass, and the cupboard again." },
     ]
   },
   {
     id: "onderzoek", via: "telefoon", title: "Hauptabteilung Kader", who: "A man you don't know",
     cond: S => S.dossier >= 60,
-    text: "‘{R}, personnel has a few questions. Routine. Your brother. Your contacts. A leak in 1987. We'll be in touch.’",
+    text: "‘{R}, personnel has a few questions about your brother and your contacts. It is purely routine.’\n\nHe puts a questionnaire on your desk. You have used it on other people yourself. Question nine was your own suggestion.",
     choices: [
       { t: "Show extra zeal", d: "A few quick results. Whatever it takes.", e: { g: 6, c: -8, d: -8 }, r: "You work seven days a week for three weeks. The inquiry is ‘provisionally’ suspended." },
-      { t: "Stay calm", d: "They have nothing.", e: { d: 4 }, r: "The man nods and leaves. You see him in the corridor twice more." },
+      { t: "Stay calm", d: "They have nothing.", e: { d: 4 }, r: "He thanks you and leaves. ‘Very short answers,’ he says at the door. ‘That is what question nine is for, isn't it?’" },
     ]
   },
   {
@@ -530,14 +530,14 @@ export const CONDITIONAL = [
     cond: (S, t) => S.gunst >= 70 && TURNS[t].y >= 1986 && TURNS[t].y <= 1989 && !S.civ && S.short && S.short.car && !S.short.carGot && TURNS[t].y - S.short.car.y >= 4,
     dyn: S => { const y = TURNS[S.t].y, n = y - S.short.car.y; return { text: `You put your name down in ${S.short.car.y}. After ${n} years of waiting, sped up thanks to ‘special merit’, your Trabant 601 is ready. Colour: papyrus white.` }; },
     text: "",
-    choices: [{ t: "Collect it", d: "", e: { fam: 10 }, fx: S => { S.short.carGot = TURNS[S.t].y; }, r: "Jens gets to honk the horn. The neighbours watch. {W} writes something down, but you don't see that." }]
+    choices: [{ t: "Collect it", d: "", e: { fam: 10 }, fx: S => { S.short.carGot = TURNS[S.t].y; }, r: "Jens gets to honk the horn. By Friday two neighbours have written to ask how you got a car so quickly. It is a fair question." }]
   },
   {
     id: "westpakket", via: "dossier", title: "A parcel from the West", who: "Abteilung M (postal control)",
     cond: (S, t) => t >= 2, chance: 0.25,
-    text: "A parcel from Cologne for someone in your district: coffee, tights, chocolate and a book by a banned author. Your colleagues in the post department ask what to do with it.",
+    text: "A parcel has come from Cologne for somebody in your district: coffee, tights, chocolate and a banned book. The postal department asks what to do with it.\n\nThey have enclosed a list of the contents. The coffee has already been left off it.",
     choices: [
-      { t: "Send it on, minus the book", d: "", e: { g: 1 }, r: "The parcel arrives, a little lighter." },
+      { t: "Send it on, minus the book", d: "", e: { g: 1 }, r: "The parcel arrives a little lighter. The book goes to the evidence store, where there is a waiting list for it." },
       { t: "Coffee and chocolate for the department", d: "Everybody does it.", e: { c: -3, g: 2 }, r: "The coffee is delicious. The recipient writes a complaint. It ends up on your desk." },
       { t: "Send everything on", d: "The book too.", e: { c: 3, d: 3 }, r: "Somewhere in Prenzlauer Berg, a book is being read that shouldn't be there." },
     ]
@@ -567,7 +567,7 @@ export const CONDITIONAL = [
     cond: (S, t) => TURNS[t].y >= 1987 && S.flags.brandtOV && S.people.some(p => p.id === "brandt" && free(p)), chance: 0.6,
     text: "‘A drunk outside Kollwitzstraße 12, comrade. Dieter Brandt, lost his job in '85. He is shouting that you ruined him. By name. The whole street is at the windows.’",
     choices: [
-      { t: "Have him taken away", d: "A night in the cells.", e: { c: -4, d: -2, g: 1 }, fx: (S, A) => A.log("brandt", "Detained overnight for ‘disturbing the peace’"), r: "Two Vopos lead him off. In the morning your neighbours greet you a little more politely than usual. That is worse." },
+      { t: "Have him taken away", d: "A night in the cells.", e: { c: -4, d: -2, g: 1 }, fx: (S, A) => A.log("brandt", "Detained overnight for ‘disturbing the peace’"), r: "Two Vopos lead him off. In the morning your neighbours greet you a little more politely than usual." },
       { t: "Go down and talk to him", d: "In front of everyone.", e: { c: 4, d: 5 }, r: "You stand in the street in your slippers. Brandt cries. {W} watches from the window and writes something down." },
       { t: "Ignore it", d: "He'll stop eventually.", e: { o: 2, fam: -4 }, r: "He shouts until one in the morning. Jens asks who the man is. You don't answer." },
     ]
@@ -623,7 +623,7 @@ export const CONDITIONAL = [
     text: "Page four of a seized Umweltblätter, at the bottom: ‘Thank you to the friend who phoned in November. You know who you are.’\n\nFuchs has underlined it in red and put it in your tray.",
     choices: [
       { t: "Burn your copy", d: "And act as if nothing happened.", e: { d: 4, fu: 5 }, r: "Fuchs asks about the sheet the next day. ‘Which sheet?’ you say." },
-      { t: "Keep it", d: "In your inside pocket.", e: { d: 6, c: 3 }, r: "You read it again in the tram. You know who you are. That is the problem." },
+      { t: "Keep it", d: "In your inside pocket.", e: { d: 6, c: 3 }, r: "You read it again in the tram. At your stop you are still holding it, and the woman next to you has read it too." },
     ]
   },
   {

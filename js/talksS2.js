@@ -36,7 +36,8 @@ export const TALKSS2 = {
         lines: [
           { who: "nar", if: keep("pohl"), t: "He dusts the receiver with his sleeve, although there isn't any dust on it." },
           { who: "nar", if: not(keep("pohl")), t: "He dusts the crocheted mat with his sleeve, although there isn't anything on it." },
-          { who: "pohl", t: "You're very quiet this evening. The number 46 is quiet like that as well, when it isn't coming." },
+          { who: "pohl", if: keep("pohl"), t: "In the evenings I pick it up sometimes, just to hear the tone. It's a very reliable tone." },
+          { who: "pohl", if: not(keep("pohl")), t: "I've kept that place free since 1968. I put my own things on the chair." },
         ], go: "how",
       },
       how: {
@@ -55,6 +56,7 @@ export const TALKSS2 = {
         lines: [
           { who: "pohl", if: keep("pohl"), t: "Four o'clock would be a good time. I'm always at home at four." },
           { who: "pohl", if: not(keep("pohl")), t: "When I have a telephone, you'll be the first person I ring. The tram company will be the second." },
+          { who: "nar", t: "He takes the calendar off its nail and writes your name in, for Wednesday at four. You didn't say Wednesday." },
         ], end: "ring",
       },
     },
@@ -67,8 +69,8 @@ export const TALKSS2 = {
       mundt: { n: "Herr Mundt", fig: "fig_burger", key: 0xc8e0d0 },
     },
     ends: {
-      on:  { e: { xp: 3 }, r: "Mundt starts his stopwatch, just in case. Lotte II barks at a man who is carrying a long paper bag. It turns out to be full of leeks." },
-      off: { e: { c: 1 }, r: "‘Everything is your department,’ says Frau Grabowski. ‘You told us that yourself in 1962.’ It is true. You did." },
+      on:  { e: { xp: 3 }, r: "Mundt starts his stopwatch, just in case. Lotte II barks at a man with a long paper bag. He stops at once and opens it, to show all of you that it's only leeks." },
+      off: { e: { c: 1 }, r: "‘Everything is your department,’ says Frau Grabowski. ‘You told us that yourself in 1962.’ Mundt finds the place in his notebook and shows you the date." },
     },
     start: "bench",
     nodes: {
@@ -88,7 +90,7 @@ export const TALKSS2 = {
       lotte: {
         lines: [
           { who: "nar", t: "You don't know what to say. The dachshund sits down on your shoe and looks across at the Kaufhalle." },
-          { who: "grab", t: "Lotte knows who did it. She was there on Tuesday. It's a pity that she can't make a statement." },
+          { who: "grab", t: "She knows who did it. She was there on Tuesday, and she barked at him." },
         ], go: "who",
       },
       who: {
@@ -111,7 +113,7 @@ export const TALKSS2 = {
   store76: {
     cast: { mgr: { n: "The manager", fig: "fig_burgeres", key: 0xe0e0c8 } },
     ends: {
-      close:   { e: { g: -4, c: 4 }, flag: "bananaClosed", r: "Next Tuesday all forty-eight boxes are on the shelf, and for one morning everybody in the street has bananas. Kessler's secretary stops speaking to you." },
+      close:   { e: { g: -4, c: 4 }, flag: "bananaClosed", r: "Next Tuesday all forty-eight boxes are on the shelf, and the whole street has bananas. In August the Kaufhalle has a new manager, and Kessler's secretary doesn't speak to you." },
       take:    { e: { g: 2, c: -3 }, r: "You carry a box of bananas back to the office yourself. Kessler takes two of them and looks at you as if you had finally understood something." },
       weather: { e: { c: -1 }, flag: "bananaWeather", r: "‘So it was the weather in Ecuador,’ says Mundt, and he writes it down. Frau Grabowski says nothing. She has seen the Wartburg as well." },
     },
@@ -139,6 +141,8 @@ export const TALKSS2 = {
       crime: {
         lines: [
           { who: "mgr", t: "In that case you should arrest your own secretary first. She's coming to collect your boxes tomorrow at ten." },
+          { who: "nar", t: "She says it bravely. Then she takes the list off its nail and holds it out to you, and the paper is shaking." },
+          { who: "mgr", t: "I only took this job because it's near the crèche. Please don't write down that I was rude." },
         ], go: "choose",
       },
       choose: {
@@ -158,7 +162,7 @@ export const TALKSS2 = {
   brandt77: {
     cast: { brandt: { n: "Dieter Brandt", fig: "fig_arbeider", key: 0xd8e8b0 } },
     ends: {
-      evict: { e: { g: 3, c: -2 }, r: "The housing administration gives the flat to a family from the waiting list. It is already tiled, painted and plumbed. Somebody sends Brandt a bottle of Rotkäppchen without a name on it." },
+      evict: { e: { g: 3, c: -2 }, r: "A family from the waiting list gets the flat, tiled, painted and plumbed. Brandt goes back to his mother's kitchen. In September somebody sends him a bottle of Rotkäppchen, without a name." },
       legal: { e: { c: 2, g: -1 }, flag: "brandtFlat", r: "The housing administration is delighted to have a tenant who pays. A week later it sends Brandt a bill for the tiles, which he bought and laid himself." },
       fine:  { e: { g: 2 }, r: "He pays the fine in coins. Then he pays the rent for August, also in coins, and the housing administration accepts it as it always has." },
     },
@@ -169,7 +173,7 @@ export const TALKSS2 = {
           { who: "nar", t: "In the doorway of flat four stands a man with a bucket of wet plaster. According to the records, nobody has lived here since 1975." },
           { who: "brandt", t: "My name is Brandt, and I'm a mechanic. Are you from the housing office, or are you from the other lot?" },
           { who: "brandt", t: "I do pay my rent, you know. I've paid it every month since 1975, and they've taken it every month." },
-          { who: "brandt", t: "I have twenty-six receipts from them. In my trade we'd call that a guarantee." },
+          { who: "brandt", t: "I have twenty-six receipts from them. Come in, if you like, but mind the threshold. The varnish is still wet." },
         ],
         clock: 12, silent: "bucket",
         opts: [
@@ -179,8 +183,8 @@ export const TALKSS2 = {
       },
       bucket: {
         lines: [
-          { who: "nar", t: "You say nothing for so long that he puts the bucket down at last. He puts it down on his own floor." },
-          { who: "brandt", t: "That bucket is heavy. So is the waiting list for a flat. I was on it for eleven years before I gave up." },
+          { who: "nar", t: "He gets tired of holding the bucket and puts it down. Then he lifts it again and slides a newspaper under it, to protect the boards." },
+          { who: "brandt", t: "I was on the waiting list for six years, and I slept in my mother's kitchen. Then somebody moved out of here, and nobody else moved in." },
         ], go: "receipts",
       },
       receipts: {
@@ -191,12 +195,14 @@ export const TALKSS2 = {
       },
       word: {
         lines: [
-          { who: "brandt", t: "It's called Schwarzwohnen, living in a flat without permission. I know the word. I also know who tiled the bathroom, because it was me." },
+          { who: "brandt", t: "It's called Schwarzwohnen, living in a flat without permission. I know the word." },
+          { who: "nar", t: "He opens the bathroom door for you. The tiles are in three different greens, and every joint is straight." },
+          { who: "brandt", t: "I carried those up here in a rucksack, four at a time. Before that there was only a tap and a bucket." },
         ], go: "choose",
       },
       choose: {
         lines: [
-          { who: "brandt", t: "So which one are you going to take away with you, Genosse? Is it the flat, or is it me?" },
+          { who: "brandt", t: "If I have to go, please tell me before Sunday. My mother is coming to see it, and I'd like to have the ceiling finished." },
         ],
         opts: [
           { t: "Legalise it.", say: "It takes one form and my signature, and then you can keep the flat.", end: "legal" },
@@ -214,7 +220,7 @@ export const TALKSS2 = {
       mundt: { n: "Herr Mundt", fig: "fig_burger", key: 0xc8e0d0 },
     },
     ends: {
-      pay:    { e: { fam: -1 }, r: "You give them a packet of Jacobs from the shelf of seized parcels. Everybody in the building helps himself from that shelf, and now you do too." },
+      pay:    { e: { fam: -1 }, r: "You take a packet of Jacobs from the shelf of seized parcels. There is still a card in it: ‘For Mutti, from Inge.’ You put the card back on the shelf." },
       refuse: { e: { c: 1 } },
     },
     start: "label",
@@ -229,29 +235,45 @@ export const TALKSS2 = {
         clock: 12, silent: "mix",
         opts: [
           { v: "nachfragen", t: "Ask what's wrong with Kaffee-Mix.", say: "There is nothing wrong with Kaffee-Mix. It's perfectly good coffee.", go: "mix" },
-          { v: "drohen", t: "Remind them who they report to.", say: "You report to the Republic, and not to a coffee tin.", go: "threat" },
+          { v: "drohen", t: "Remind them of their duty.", say: "You report to the Republic, and not to a coffee tin.", go: "threat" },
         ],
       },
       mix: {
         lines: [
           { who: "grab", t: "Only half of it is coffee. The other half is roasted peas, rye and sugar beet. It says so on the packet." },
           { who: "mundt", t: "I can taste the peas. She says that it's the rye." },
-        ], go: "choose",
+        ], go: "heinze",
       },
       threat: {
         lines: [
           { who: "grab", t: "No, we report to this bench, Genosse. The bench has been here longer than you have." },
-          { who: "mundt", t: "Lotte doesn't report to anybody, but she has joined the strike as well." },
+          { who: "nar", t: "Lotte II lies down across the note, and Herr Mundt lets her." },
+        ], go: "heinze",
+      },
+      heinze: {
+        lines: [
+          { who: "mundt", t: "That's the coffee. Now tell him the other thing, or you won't sleep again tonight." },
+          { who: "grab", t: "In March we wrote to you about Frau Heinze at number 20. She had a man staying on Thursdays. We'd have written it about anybody." },
+          { who: "grab", t: "In April two gentlemen carried her things down the stairs. Her geranium was on top, still in its pot." },
+          { who: "mundt", t: "It was ten past seven in the morning." },
+          { who: "grab", t: "Where is she now, Genosse?", tone: "calm" },
         ], go: "choose",
       },
       choose: {
         lines: [
-          { who: "nar", t: "You happen to know that the postal department at headquarters has a shelf of parcels seized from the West. Nobody ever counts what is on it." },
+          { who: "nar", t: "You remember the note. You put it in a tray, and somebody else took it out. You don't know where Frau Heinze is." },
+          { who: "nar", t: "You do know where there is coffee. The postal department has a shelf of parcels seized from the West, and nobody ever counts them." },
         ],
         opts: [
-          { t: "Pay them.", say: "You'll find a packet of Jacobs under the bench on Sunday.", end: "pay" },
+          { t: "Pay them.", say: "You'll find a packet of Jacobs under the bench on Sunday.", go: "paid" },
           { t: "Refuse.", say: "The Republic does not pay its people in coffee.", end: "refuse" },
         ],
+      },
+      paid: {
+        lines: [
+          { who: "grab", t: "That isn't what I asked you." },
+          { who: "nar", t: "Herr Mundt puts his hand on her sleeve. She picks up the lead, and after a moment she nods." },
+        ], end: "pay",
       },
     },
   },

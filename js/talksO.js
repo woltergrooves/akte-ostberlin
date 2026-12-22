@@ -19,11 +19,12 @@ export const TALKSO = {
     nodes: {
       desk: {
         lines: [
-          { who: "nar", t: "Kessler has two typed sheets on his desk, side by side, with a paperclip lying between them like a referee." },
+          { who: "nar", t: "Kessler has two typed sheets on his desk, side by side. A single paperclip is lying between them." },
           { who: "kes", t: "Hauptmann Wenzel has the flu, so his informers are yours until Christmas. Both of these came in on Monday." },
           { who: "kes", t: "It is about Wednesday the seventeenth, the day after Biermann's expulsion. A teacher at the EOS, Bernd Ahlers, aged twenty-nine, is involved." },
           { who: "kes", t: "IMS „Tresen“ is a waitress at the Mosaik. She says he read the letter aloud there and collected names for it." },
           { who: "kes", t: "IM „Buche“ is his landlady. She says he was at home all evening, typing his lesson plans, and went to bed at midnight." },
+          { who: "kes", t: "He teaches German to sixteen-year-olds. If it was the way the waitress says, he won't be teaching it after Christmas." },
           { who: "kes", t: "One of them is wrong, and Wenzel trusts them both. I want one status report, a Sachstandsbericht, by the end of the month, not two." },
         ],
         clock: 14, silent: "quiet",
@@ -33,7 +34,10 @@ export const TALKSO = {
         ],
       },
       quiet: {
-        lines: [{ who: "kes", t: "You can look at the paperclip for as long as you like. It will not tell you which of them is lying." }],
+        lines: [
+          { who: "nar", t: "Kessler pushes the two sheets together until the edges meet, and puts the paperclip on them." },
+          { who: "kes", t: "I can send them up like this. Then somebody in Berlin will choose one, and he has never seen either of these women." },
+        ],
         opts: [{ t: "Say you will check both.", say: "Then I'll talk to them both.", go: "check" }],
       },
       check: {
@@ -81,14 +85,15 @@ export const TALKSO = {
           { who: "tre", t: "I told the ABV the same thing, by the way. He comes in for a schnapps on Thursdays and asks what's new." },
         ],
         opts: [
-          { v: "nachfragen", t: "Ask about the sheet of names.", say: "And the sheet of names? Did you see him write on it?", go: "names" },
+          { v: "nachfragen", t: "Ask about the names.", say: "And the sheet of names? Did you see him write on it?", go: "names" },
           { t: "Thank her and pay.", say: "Thank you. A coffee, please, and the bill.", end: "doneT" },
         ],
       },
       names: {
         lines: [
           { who: "tre", t: "I saw a sheet going round. It might have been names, or it might have been the bill. It was a long evening." },
-          { who: "tre", t: "Wenzel likes a report with something in it. You don't need to tell him I said that." },
+          { who: "tre", t: "Wenzel likes a report with something in it. He got me the early shift, because of my boy. I'd like to keep the early shift." },
+          { who: "nar", t: "She takes your cup, although it is still half full, and wipes the bar where it stood." },
         ], end: "doneT",
       },
     },
@@ -128,7 +133,8 @@ export const TALKSO = {
           { who: "bu", t: "He was typing when I came in, and he was still typing at midnight. I heard it through the wall." },
           { who: "bu", t: "This morning I emptied his wastepaper basket. Carbon paper, five sheets, all used. I kept them, for Herr Wenzel." },
           { who: "nar", t: "She takes them out of the bread bin. Held up to the window, the carbons show a letter in reverse: ‘…we ask that the measure be reconsidered…’.", note: { k: "n76zwB", txt: "Nov. 1976, Lychener 40: Ahlers home just before 22.00, typed until midnight. Five used carbons: copies of the letter." } },
-          { who: "bu", t: "I didn't put that in my report. He's a good boy. Lesson plans, I wrote. It's nearly true, isn't it? He's a teacher." },
+          { who: "bu", t: "I didn't put that in my report. Lesson plans, I wrote. It's nearly true, isn't it? He's a teacher." },
+          { who: "bu", t: "He brings up my coal, you know. He's never once let me carry it. And then I sit here and write him down." },
         ], end: "doneB",
       },
     },
@@ -140,7 +146,7 @@ export const TALKSO = {
     ends: {
       tre: { e: { g: 2, c: -3 }, fx: S => zweiEnd(S, "tre"), r: "‘Read aloud and collected signatures.’ Kessler initials it and sends a copy to Abteilung XX. By Christmas the EOS has a new teacher of German." },
       bu: { e: { g: -1, c: 1 }, fx: S => zweiEnd(S, "bu"), r: "‘Was at home all evening.’ Kessler reads it, then reads Wenzel's waitress again, and puts the two sheets in one folder. ‘Closed. For now.’" },
-      both: { e: { g: 1, c: -1, xp: 6 }, fx: S => zweiEnd(S, "both"), r: "You give him two times and five carbons. Kessler reads the page twice. ‘So he listened, and then he went home and became a publisher.’ He initials it." },
+      both: { e: { g: 1, c: -1, xp: 6 }, fx: S => zweiEnd(S, "both"), r: "You give him two times and five carbons. Kessler reads the page twice. ‘Five copies,’ he says. ‘Then I'll need five more names.’ He initials it." },
     },
     start: "desk",
     nodes: {
@@ -151,13 +157,13 @@ export const TALKSO = {
         ],
         clock: 14, silent: "pick",
         opts: [
-          { v: "nachfragen", t: "Point out where the ABV heard it.", if: fl("zwAbv"), say: "The ABV drinks his schnapps at the Mosaik on Thursdays. He heard it from the waitress. That's one source.", go: "one", flag: "zwOne" },
+          { v: "nachfragen", t: "Name the ABV's source.", if: fl("zwAbv"), say: "The ABV drinks his schnapps at the Mosaik on Thursdays. He heard it from the waitress. That's one source.", go: "one", flag: "zwOne" },
           { t: "Write the report.", say: "I have spoken to both of them. This is what I have.", go: "pick" },
         ],
       },
       one: {
         lines: [
-          { who: "kes", t: "One source, written down twice. Wenzel will hate that. Good. Then it's one against one. Write what you can prove." },
+          { who: "kes", t: "One source, written down twice. I would have sent that to Berlin as a majority. Then it's one against one. Write what you can prove." },
         ], go: "pick",
       },
       pick: {

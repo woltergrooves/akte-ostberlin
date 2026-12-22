@@ -35,32 +35,33 @@ export function fallLines(S) {
 function epiLines(S) {
   const t = S.tunnel || {}, e = t.e92 || {}, F = S.flags || {}, L = [], k = KID[kidOf(S)], kn = k.N, kp = (S.own || {}).keeper;
   const kidName = k.who.split(",")[0];
-  const TH = { forgave: "Rings on your birthday. Neither of you mentions May. That is how you know it is mended.",
-    not: "Sends Jens a card every Christmas, addressed to Jens alone. He is careful about that.",
-    never: "Never found your name in his file. Thinks you were lucky, or very good at your job. You let him think it." };
-  const KD = { forgave: `${kn} sends the copy, as promised: one page of ${kn}'s own, filed after your report. You don't move it.`,
-    not: `${kn} applies for the post-mortem again, in ${kn}'s own name. Your report stays behind it.`,
-    never: `${kn} read what there was, and stopped asking. There was not much, and most of it was yours.` };
-  const KA = { forgave: "Stays. On Sundays she writes down the weather, for nobody. It has become a joke between you. Almost.",
-    not: "Comes back from Leipzig at Christmas, for Jens. The copies stay at her sister's.",
-    never: "The copies stay on top of the wardrobe. You both know exactly where." };
-  const KE = { forgave: "Grows roses in Spandau until his knees stop him. Every June a postcard of the citadel, no text. He never wasted a sentence.",
-    not: "You don't see him again. When the authority writes to ask about him, you find you have nothing to add.",
-    never: "You see him twice more and talk about pensions and roses. Sixty-two never comes up. You are both good at it." };
+  const TH = { forgave: "Rings on your birthday, and talks about the weather in his street. The second year he rings on an ordinary Tuesday.",
+    not: "Sends Jens a card every Christmas, addressed to Jens alone. Katrin puts it on the shelf where you can see it.",
+    never: "Never found your name in his file, and told you so with relief. You changed the subject." };
+  const KD = { forgave: `${kn} sends you a copy, as promised: one page in ${kn}'s own words, to be filed behind your report. It begins with a name.`,
+    not: `${kn} applies for the post-mortem again, and gets it. It says ‘at once’. ${kn} doesn't write to you about that.`,
+    never: `${kn} read what there was, and stopped asking. Your report was the longest document in the box.` };
+  const KA = { forgave: "Stays. In the spring she sings in the kitchen again, and stops, and then goes on.",
+    not: "Comes back from Leipzig at Christmas, for Jens. She rings the bell, although she still has her key.",
+    never: "The copies stay on top of the wardrobe. She dusts round them." };
+  const KE = { forgave: "Grows roses in Spandau until his knees stop him. Every June you get a postcard of the citadel. In the last one he asks whether you are eating properly.",
+    not: "You don't see him again. When the authority writes to ask about him, you send back an empty sheet with your signature.",
+    never: "You see him twice more, and you talk about pensions and roses. At the gate he always asks whether there was anything else." };
   if (e.thomas) L.push(["Thomas", TH[e.thomas]]);
   if (e.kid) L.push([kidName, KD[e.kid]]);
   if (e.katrin) L.push(["Katrin", KA[e.katrin]]);
   L.push(["Kessler", KE[e.kessler || "never"]]);
   const who = { pohl: "Herr Pohl, from the flat below", gerd: "Gerd Mahlow, who held the light", kessler: "Kessler himself: a number, no person", katrin: "Katrin, at the typing pool" }[kp];
-  const W = { kind: `IM „Fenster“ was ${who}. You said what there was to say, and it was enough, more or less.`,
-    ask: `IM „Fenster“ was ${who}. You asked about the photographs. You got an answer. It was not the one you wanted.`,
-    quiet: `IM „Fenster“ was ${who}. You never asked. The file says it anyway, to anyone who requests it.` };
+  const W = { kind: `IM „Fenster“ was ${who}. You said what there was to say. The next morning you met on the stairs all the same.`,
+    ask: `IM „Fenster“ was ${who}. You asked about the photographs. You got an answer, and you have been turning it over since.`,
+    quiet: `IM „Fenster“ was ${who}. You never asked. The file says it to anybody who applies.` };
   if (who) L.push(["IM „Fenster“", W[e.writer || "quiet"] + (S.own && S.own.guess && S.own.guess !== kp ? ` In 1989 you had been sure it was ${KEEPERS[S.own.guess]}.` : "")]);
-  const J = { all: "Hands in the worksheet on Friday, two pages over the limit. He gets a three. ‘Too much detail,’ says Herr Brandes.",
-    yours: "Hands in your version and gets a two. In 1996 he requests your file himself, and doesn't tell you.",
-    read: "Reads until two in the morning. At breakfast he asks one question. You answer it.",
+  const J = { all: "Hands in the worksheet on Friday, two pages over the limit. ‘Who is this?’ Herr Köppen asks about the name at the top. Jens tells him.",
+    yours: "Hands in your version and gets a two. In 1996 he applies to see your file himself, and doesn't tell you.",
+    read: "Reads until two in the morning. At breakfast he asks what happened after twenty to one.",
     later: "‘In four years,’ you said. In 1996 Jens is twenty, and comes to collect." };
   if (t.told92) L.push(["Jens", J[t.told92]]);
+  if (t.dead) L.push(F.nameSaid92 ? [t.dead, `Died at number 9, Bernauer Straße, on 15 September 1962, between ten and a quarter past one. The name is in a school exercise book now, in blue ink.`] : ["Field eight", "The box for the name of the dead is still empty. It is on page two of your report, for anybody who applies."]);   // Verhaal 3.0
   return L;
 }
 import { closeModal, modal, showTitle } from "./ui.js";

@@ -28,19 +28,21 @@ export const TALKSS1 = {
       },
       letter: {
         lines: [
-          { who: "pohl", t: "They've written back twice. The first time was in 1954, and the second time they only wrote that they had received my letter." },
+          { who: "pohl", t: "They've written back twice. The second time it was only to say that they had received my letter. I've kept that one as well." },
           { who: "pohl", t: "I always keep a carbon copy. Then nobody can tell me that I never wrote.",
             note: { k: "n62pohlcarbon", txt: "Jan 62: Pohl keeps a carbon of every letter he writes." } },
         ], go: "sugar",
       },
       quiet: {
         lines: [
-          { who: "pohl", t: "You don't say very much, Genosse. That's all right. I'm used to talking in this kitchen without getting an answer." },
+          { who: "nar", t: "He fills up your cup, although you haven't drunk any of it." },
+          { who: "pohl", t: "I usually have the wireless on at this time of day. I switched it off because you were coming." },
         ], go: "sugar",
       },
       sugar: {
         lines: [
-          { who: "pohl", t: "I keep every one of them, from 1931 to 1958. A man should be able to look up where he was." },
+          { who: "pohl", t: "I keep every one of them, from 1931 to 1958. If somebody asks me where a man was on a certain day, I can look it up." },
+          { who: "nar", t: "He stops, and moves the sugar spoon until it lies straight beside your empty saucer." },
           { who: "pohl", t: "You'll want some sugar with that. I'm sure I have some somewhere. Wait a moment." },
           { who: "nar", t: "He goes into the pantry to look for it. The timetable is lying where you can reach it." },
         ],
@@ -61,7 +63,7 @@ export const TALKSS1 = {
     },
     ends: {
       drank: { e: { fam: 4 }, r: "It is real coffee, and you had forgotten what that tastes like. Katrin watches you drink it, and for the first time in weeks she laughs." },
-      asked: { e: { fam: -3, d: -2 }, r: "After that nobody enjoys the afternoon any more, although everybody politely stays until six." },
+      asked: { e: { fam: -3, d: -2 }, r: "Everybody stays politely until six. Nobody opens the pineapple, and on the S-Bahn Katrin carries the bag herself." },
     },
     start: "jetty",
     nodes: {
@@ -80,9 +82,10 @@ export const TALKSS1 = {
       },
       cup: {
         lines: [
-          { who: "nar", t: "The lake is very calm. For once nobody around you is writing anything down." },
-          { who: "katrin", t: "You came home at four in the morning on three nights this week." },
-          { who: "katrin", t: "I'm not asking you where you were. I only want you to know that I can count. Now eat your pineapple." },
+          { who: "nar", t: "The lake is very calm. As far as you can see, nobody around you is writing anything down." },
+          { who: "katrin", t: "You came home at four in the morning on three nights this week. You take your shoes off on the second floor.", tone: "calm" },
+          { who: "nar", t: "She says it without turning her head. Then she pushes the tin of pineapple over to you, with the only fork in it." },
+          { who: "katrin", t: "Eat something. Mutti is looking at us, and I've told her that you have an office job." },
         ],
         opts: [
           { t: "Blame the work.", say: "It was work, Katrin. That's all it ever is.", bond: { katrin: 1 }, end: "drank" },
@@ -92,8 +95,9 @@ export const TALKSS1 = {
       ask: {
         lines: [
           { who: "mother", t: "It comes from my sister in Hanover. She married a man with a car." },
-          { who: "katrin", t: "Mutti, please don't tell him that." },
-          { who: "mother", t: "Why shouldn't I? He asked me. People like him always ask." },
+          { who: "katrin", t: "He knows that, Mutti. His people had her address last October. They had it before he ever carried your shopping." },
+          { who: "mother", t: "I see. Then I wonder why he asks." },
+          { who: "nar", t: "She puts the coffee back into the parcel and folds the paper over it, along the old creases." },
         ], end: "asked",
       },
     },
@@ -103,8 +107,8 @@ export const TALKSS1 = {
   hausbuch61: {
     cast: { pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 } },
     ends: {
-      q:      { e: { g: 1, c: -1 }, r: "You question the student for two hours. He says that he has no idea who wrote it. He spells the name Adenauer correctly every time." },
-      strike: { e: { c: 1 }, r: "Pohl dries the ink with blotting paper and puts his initials next to the line. He puts his initials next to everything." },
+      q:      { e: { g: 1, c: -1 }, r: "You question the student for two hours. He has no idea who wrote it. In November there are curtains in flat four, and they are always closed." },
+      strike: { e: { c: 1 }, r: "Pohl dries the ink with blotting paper. Your name now stands in the Hausbuch next to the Chancellor's, with the date and Pohl's initials." },
       up:     { e: { g: 2 }, r: "The housing administration does not think it is funny. It sends you a form and asks for the visitor's date of birth." },
     },
     start: "landing",
@@ -114,7 +118,8 @@ export const TALKSS1 = {
           { who: "nar", t: "You meet Herr Pohl on the landing. He looks after the Hausbuch, in which every visitor to the building has to be written down. He holds it open like a hymn book." },
           { who: "pohl", t: "Somebody wrote this in on Saturday, for flat four. It's a very careful hand, and I don't recognise it." },
           { who: "nar", t: "You read: ‘Visitor: Adenauer, Konrad. Purpose of visit: social. Length of stay: two nights.’ Adenauer is the Chancellor of West Germany." },
-          { who: "pohl", t: "The rules say that a visitor only has to be registered if he stays for more than three days. I register them from the first day." },
+          { who: "pohl", t: "The rules say that a visitor only has to be registered if he stays for more than three days. I register them from the first hour." },
+          { who: "nar", t: "So he does. On the line above it is your own flat: ‘Visitor: Fräulein Katrin. From 19.40 to 22.15.’" },
           { who: "pohl", t: "I only write down who was here. Whether we believe it is a matter for your department." },
         ],
         clock: 12, silent: "wait",
@@ -126,7 +131,8 @@ export const TALKSS1 = {
       },
       wait: {
         lines: [
-          { who: "pohl", t: "You're still thinking about it. I'll go on holding the book for you. It isn't heavy." },
+          { who: "nar", t: "Herr Pohl goes on holding the book. After a while he licks his thumb and turns back a page, and then another. Your flat is on those as well." },
+          { who: "pohl", t: "If it's only about flat four, Genosse, I can tell you who lives there." },
         ], go: "four",
       },
       four: {
@@ -143,7 +149,8 @@ export const TALKSS1 = {
         lines: [
           { who: "nar", t: "You take Pohl's ruler and draw a neat line through the name of the Chancellor." },
           { who: "pohl", t: "Then I have to write underneath that it was crossed out by the authorities, and on which date." },
-          { who: "pohl", t: "So now it says in the book, officially, that he was in it." },
+          { who: "pohl", t: "And your name has to go beside it, Genosse. That's the rule for everybody who changes anything in this book." },
+          { who: "nar", t: "He holds out his pen. You sign on the line, and he turns the book round to read it." },
         ], end: "strike",
       },
     },
@@ -157,8 +164,8 @@ export const TALKSS1 = {
     },
     ends: {
       test:   { e: { xp: 3 }, r: "Mundt starts his stopwatch, and Frau Grabowski puts on a hat with a veil. Lotte the dachshund is already staring at the postman." },
-      home:   { e: { c: 1 }, r: "‘We see most of it from home anyway,’ says Frau Grabowski. They pick up the dog and leave. They will be back, because they live across the road." },
-      signed: { e: { g: 2, c: -2 }, r: "They sign as GI „Dackel“ and GI „Stoppuhr“, the dachshund and the stopwatch. Mundt asks whether there is a uniform. There isn't one." },
+      home:   { e: { c: 1 }, r: "‘We see most of it from home anyway,’ says Frau Grabowski. They pick up the dog and leave. They will be back, because Frau Grabowski's window looks out on the same corner." },
+      signed: { e: { g: 2, c: -2 }, r: "They sign as GI „Dackel“ and GI „Stoppuhr“. Frau Grabowski asks if an office like yours could look for a missing soldier. You say that you'll ask, and you never do." },
     },
     start: "bench",
     nodes: {
@@ -178,8 +185,8 @@ export const TALKSS1 = {
       },
       show: {
         lines: [
-          { who: "grab", t: "He isn't saying anything. Herr Mundt, would you please time that?" },
-          { who: "mundt", t: "He was silent for nine seconds. I've got it on the watch." },
+          { who: "nar", t: "Herr Mundt presses his stopwatch, looks at you, and presses it again." },
+          { who: "mundt", t: "That was nine seconds, Genosse. I'm sorry, I did it for thirty-one years. Frau Grabowski will tell you what it's about." },
         ], go: "seen",
       },
       seen: {
@@ -187,7 +194,9 @@ export const TALKSS1 = {
           { who: "mundt", t: "It's about the postman. He comes past twice a day, except on the days when he only comes once." },
           { who: "grab", t: "He drinks his coffee in the HO café in forty seconds. Nobody drinks a hot coffee as fast as that." },
           { who: "mundt", t: "It was forty-one seconds, to be exact. I rounded it down in his favour." },
-          { who: "grab", t: "And Lotte doesn't like him. Lotte has never been wrong about anybody." },
+          { who: "nar", t: "Frau Grabowski straightens the dog's collar. She doesn't look at the postman's side of the square while she speaks.", tone: "calm" },
+          { who: "grab", t: "My son was reported missing in 1945. That man has walked past my letter box twice a day ever since, and he has never had anything for me." },
+          { who: "mundt", t: "She likes to sit where she can see the corner. I keep her company, and I do the times.", tone: "whisper" },
         ],
         opts: [
           { t: "Set them a test.", say: "Then follow the postman tomorrow, and write down everything he does.", end: "test" },

@@ -25,7 +25,7 @@ export const TALKSL = {
         { t: "Look at the coats.", go: "coats" },
       ] },
       quiet: { lines: [
-        { who: "nar", t: "You say nothing. You look at the cactus, and {F} looks at the cactus too." },
+        { who: "nar", t: "You look at the cactus, and {F} looks at the cactus too." },
         { who: "a", t: "It doesn't need much water, really." },
       ], go: "who" },
       who: { lines: [
@@ -92,7 +92,7 @@ export const TALKSL = {
   choir76: {
     cast: one,
     ends: {
-      rep: { e: { g: 3, c: -4, ki: -3, xp: 3 }, r: "The Party branch discusses the case for two hours. {A} has to choose between the Party and the choir, and stays in the Party with a reprimand. The {v} have one voice less now. The cantor says that it was the one that was in tune." },
+      rep: { e: { g: 3, c: -4, ki: -3, xp: 3 }, r: "The Party branch discusses the case for two hours. {A} has to choose between the Party and the choir, and stays in the Party with a reprimand. The {v} have one voice less now, and the cantor goes on putting out thirty chairs." },
       hold: { e: { g: 1, c: -3, xp: 5 }, r: "You mention the radishes, and {A} understands you at once. {He} owes you something now. You will both remember it whenever somebody hums." },
       stay: { e: { c: 4, ki: 4, d: 3, xp: 3 }, r: "Somebody hands you the music and a cough sweet. You don't sing, but you turn the page at the right moment, twice. As far as you know, nobody writes down that you were there." },
     },
@@ -107,8 +107,8 @@ export const TALKSL = {
         { t: "Ask how long.", say: "How long have you been singing here?", go: "long" },
       ] },
       quiet: { lines: [
-        { who: "nar", t: "You don't say anything. The cantor thinks that you are a new tenor, and he is visibly moved." },
-        { who: "a", t: "You must forgive him. He has been short of tenors ever since the Wall went up.", tone: "whisper" },
+        { who: "nar", t: "The cantor thinks that you are a new tenor. He hands you a sheet of music and holds on to your hand for a moment." },
+        { who: "a", t: "You must forgive him. Four of our tenors lived in Wedding. Their hymn books are still on the shelf over there.", tone: "whisper" },
       ], go: "long" },
       look: { lines: [{ who: "a", t: "I suppose it looks as if a member of the Party goes to church." }], go: "long" },
       long: { lines: [
@@ -116,7 +116,7 @@ export const TALKSL = {
         { who: "a", t: "They ask me how my garden is doing, so I bring them radishes. I buy those at the greengrocer's." },
         { who: "you", t: "Do you believe in God, then?" },
         { who: "a", t: "No, I don't. I come for the second page of this piece. You'll hear why in a moment." },
-        { who: "nar", t: "Then they reach the second page, and the whole cellar goes quiet. You understand why a man would buy a sackful of radishes for it." },
+        { who: "nar", t: "Then they reach the second page. {A} stops looking at you, opens the glasses case, puts on the glasses and sings." },
       ], opts: [
         { v: "melden", t: "Tell the Party branch.", end: "rep" },
         { v: "drohen", t: "Ask after the allotment.", say: "How are the radishes on your allotment this year?", end: "hold" },
@@ -232,7 +232,7 @@ export const TALKSL = {
         { who: "a", t: "I was the only part of it that they reorganised." },
         { who: "a", t: "My neighbours set their clocks by me, because I leave at ten to seven. They mustn't find out that I've lost my job, so I still leave at ten to seven." },
         { who: "a", t: "If I don't have a job, the police can charge me. I ask for work everywhere, and they all tell me that there isn't any." },
-        { who: "nar", t: "You know how this is done to a person, and you know who thinks of it. It came out of your own building." },
+        { who: "nar", t: "You have seen the plan for a case like this one. It had numbered steps, and ‘employment’ was number three. It came out of your own building." },
       ], opts: [
         { v: "melden", t: "Note: no employment.", end: "rep" },
         { t: "Mention the cemeteries.", end: "cem" },
@@ -245,7 +245,7 @@ export const TALKSL = {
   watch88: {
     cast: one,
     ends: {
-      dict: { e: { d: -5, c: -2, fu: -2, xp: 4 }, r: "You dictate until ten o'clock: you go to bed early, you read Neues Deutschland, and you argued once about coal. {F} has neat handwriting. It is the best report anybody has ever written about you, and you are qualified to judge." },
+      dict: { e: { d: -5, c: -2, fu: -2, xp: 4 }, r: "You dictate until ten o'clock: you go to bed early, you read Neues Deutschland, and you argued once about coal. {F} has neat handwriting. At the end you are asked to spell your own street, and you do." },
       light: { e: { c: 4, d: 3, xp: 3 }, r: "You go upstairs and leave the lamp on, so that {he} doesn't have to spoil {his} eyes. At eleven you switch it off and raise your hand at the window. You see {him} look at {his} watch and write that down too." },
       take: { e: { d: 5, c: -2, xp: 3 }, r: "It is only a thin book. On Monday somebody else is sitting on the wall with a new one. On page one it says: the first book was taken away by the subject." },
     },
@@ -269,7 +269,7 @@ export const TALKSL = {
         { who: "nar", t: "You know one man who pays people compliments about their shoes. His name is Fuchs." },
         { who: "a", t: "My brother wants to go to university. He'll get his place as soon as this book is full." },
         { who: "a", t: "The gentleman said that it was for your own protection." },
-        { who: "nar", t: "You know that sentence well. You have said it to a lot of people yourself, in several different rooms." },
+        { who: "nar", t: "You have said that sentence to a good many people yourself. Most of them thanked you for it, as {F} does now." },
       ], opts: [
         { v: "luegen", t: "Dictate the rest.", say: "You can have a whole week from me. Write this down.", end: "dict" },
         { t: "Leave a light on.", end: "light" },

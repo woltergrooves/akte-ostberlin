@@ -22,6 +22,8 @@ const END92 = [
     v: { kind: "You said what there was to say.", ask: "You asked about the photographs.", quiet: "You never asked." } },
   { id: "jens", y: 1992, t: "Jens", get: S => S.ch === 4 && T(S).told92,
     v: { all: "You told Jens everything.", yours: "You told Jens your version.", read: "You let Jens read it himself.", later: "You told Jens: later." } },
+  { id: "name", y: 1992, t: "Field eight", get: S => S.ch === 4 && T(S).told92 && T(S).dead && (S.flags && S.flags.nameSaid92 ? "said" : "open"),
+    v: { said: "The name of the dead is in a school exercise book.", open: "The box for the name of the dead is still empty." } },
 ];
 
 // waarheden van de hoofdlijn
