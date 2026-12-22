@@ -3,6 +3,7 @@ import { levenEnd } from "./leven.js";
 import { REAL_MOLE, mole, revealLine } from "./mole.js";
 import { ARCHIVE } from "./meta.js";
 import { record, tally } from "./archive.js";
+import { echoEnd } from "./echo.js";   // L5
 import { addCareer, careerHTML } from "./loopbaan.js";   // L2
 import { SKILLS } from "./rpg.js";
 import { KEEPERS, akte3Lines } from "./quest.js";
@@ -126,6 +127,7 @@ function finish(cause) {
   if (S.ch >= 3) lines.splice(Math.min(lines.length, 2), 0, ...akte3Lines(S));
   if (epi) lines.unshift(...epiLines(S));
   lines.push(...levenEnd());   // L1
+  lines.push(...echoEnd());   // L5
   lines.push(...w4Fates());   // W4
   freiLines().forEach(x => lines.push(["Off the record", x]));
   drawerLines().forEach(x => lines.push(["The drawer", x]));

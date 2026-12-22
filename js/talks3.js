@@ -2,6 +2,7 @@
 // Concept: nog niet geïmporteerd. Formaat als talks1.js/talks2.js (`ends`, `nr9`, `wit`).
 // ctx levert {N} (voornaam kind), {D} (de dode), {R} (rang speler). Jens heeft nog geen eigen figuur (bij de bouw: fig_burger, schaal 0.7).
 // Proeven (sporen): `note` met k "s…" = een typemachineproef. De „e“ is alleen scheef op de machine van de keeper.
+import { ECHO } from "./echo.js";   // L5
 import { kidOf } from "./quest.js";
 import { botched, done4, filled, found, heard } from "./acties.js";   // V4: uitkomst van de handeling vóór dit gesprek
 const K = (...ks) => S => ks.includes(kidOf(S));
@@ -900,6 +901,7 @@ export const TALKS3 = {
           { who: "nar", t: "Over by the lorries you see people from the list that you stamped this afternoon: {L}.", if: S => ((S.tunnel?.list89?.took) || []).some(x => x !== "Jens"),
             nr9: { p: "you", k: "list89b", t: "1989. 7 October. At the church, the names from your cards, in person." } },
           { who: "nar", t: "On that list Fuchs had written ‘with candle’ next to Jens's name. He was right about the candle.", if: S => S.tunnel?.list89?.jens === "watch" },
+          ECHO.churchJail(), ECHO.churchFright(), ECHO.churchSaved(),
           { who: "nar", t: "{N} is standing on the church steps, with a candle in a jam jar. {N} sees you and doesn't say anything.",
             if: S => kidOf(S) !== "peterW",
             nr9: { p: "child", k: "candles", t: "1989. {N} on the steps of the Gethsemanekirche, with a candle. Saw you." } },

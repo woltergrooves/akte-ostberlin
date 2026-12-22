@@ -66,6 +66,12 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **Slotbeoordeling** (`loopbaan.js`): `careerHTML()` bovenaan het eindscherm; `careers()` = lijst van alle loopbanen (`akte-career-v1`, hoogstens 60) met rang, Akte en einde. `bestRank()` en `bestCh()` lezen daaruit.
 - Nalopen: `node tools/bot/l2.mjs` (beelden in `/tmp/l2`).
 
+## L5: regels (gevolgen over jaren, 22 dec)
+- `echo.js`: `echo(S, soort, van, tot)` zoekt in de notities van bewoners (`p.log`) wie jij liet oppakken (`jail`), met een waarschuwing liet gaan (`fright`) of stiekem waarschuwde (`saved`). Geen eigen staat, dus het werkt ook in oude saves. **De tekst van die notities daarom niet veranderen** („Arrested“, „Warning interview“, „Named as the culprit“, „Received an anonymous warning call“).
+- `ECHO.<naam>()` levert een kant-en-klare gespreksregel; nu in `alex77`, `candles89`, `thomas92`, `own92` en `katrin92`. Nieuwe terugkeer = regel in `ECHO` + plek in een bestaand gesprek.
+- 1992: vanaf mei zegt wie zijn kopieën las daar iets over op straat (`readLine`), en in het dagplan staat één sollicitatie (`jobRow`, `S.job92`): vraag negentien opnieuw, en wie het formulier leest, kent je naam.
+- Nalopen: `node tools/bot/l5.mjs`.
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).
@@ -135,7 +141,7 @@ Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`
 **V2–V5 (22 dec)**: `v2`, `v3`, `v4` en `v5` ok. Niet gedaan: de grote oude testronde, balans van de kortere Akte III, de nieuwe formulierstappen één voor één, en luisteren op een echt toestel (volumes zijn op cijfers en beeld gekozen, niet op het oor).
 
 ## Volgende fase
-**Fase L wordt in één keer gebouwd, in deze volgorde: L2 (klaar), L5, L3, L4, L6** (besluit Sam, 22 dec). Ga verder met de eerste die in `ROADMAP.md` nog niet LIVE is.
+**Fase L wordt in één keer gebouwd, in deze volgorde: L2 (klaar), L5 (klaar), L3, L4, L6** (besluit Sam, 22 dec). Ga verder met de eerste die in `ROADMAP.md` nog niet LIVE is.
 Regels: nieuwe regels in bestaande gesprekken mogen, geen nieuwe gesprekken, Vorgänge of plekken. Beloningen geven andere mogelijkheden, geen extra kracht. Wat over runs heen geldt, staat apart van de save. Eén korte test per fase.
 **E6 (speeltest) vervalt**: Sam test zelf al doorlopend op zijn iPhone en iPad; niet als fase voorstellen. Wat hij van zijn toestel meldt, gaat voor.
 **Namen (wens Sam, 22 dec)**: in het spel heten de tabbladen *Orders* en *Side jobs*, niet Auftrag en Neben. De sleutels in de code (`auftrag`, `neben`) zijn gebleven.

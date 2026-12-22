@@ -1,4 +1,5 @@
 // ===================== WIJK INTERACTIEF + VERHOOR =====================
+import { readLine } from "./echo.js";   // L5
 import { scentOK, takeJar } from "./onderzoek.js";
 import { FAKEABLE, TRAITS, fakeable, plusT } from "./data.js";
 import { sfx } from "./audio.js";
@@ -72,7 +73,8 @@ function civWalker(p) {
     : avoids(p) ? `${p.fn} sees you coming and crosses the street. Nobody needs a reason for that any more, so it must be you.`
     : warmTo(p) ? `${p.fn} lifts a hand to you from across the street, and means it.`
     : `${p.fn} nods the way neighbours nod. You know more about ${obj(p)} than ${pron(p)} will ever know about you, unless ${pron(p)} applies to read it.`;
-  modal(`<div class="kicker">On the street · ${esc(Bd(p.home).name)}</div><h1>${esc(p.name)}</h1><div class="who">${esc(p.job)}, ${p.age}</div><div class="result">${esc(mood)}</div>
+  const rd = !talked && readLine(p);   // L5: wat er in de kopieën stond
+  modal(`<div class="kicker">On the street · ${esc(Bd(p.home).name)}</div><h1>${esc(p.name)}</h1><div class="who">${esc(p.job)}, ${p.age}</div><div class="result">${esc(rd || mood)}</div>
     <div class="choices"><button class="ch" id="talk" ${talked || avoids(p) ? "disabled" : ""}><b>Say good morning</b><span>${talked ? "Already spoke today." : avoids(p) ? `${esc(p.fn)} is already on the other pavement.` : "Just that. See what comes back."}</span></button>
     <button class="ch" id="fil"><b>What you remember</b><span>${p.pages} pages, once. They are in an archive now.</span></button></div><button class="next ghost" id="nx">Walk on</button>`, m => {
     m.querySelector("#nx").onclick = () => { closeModal(); end(); };

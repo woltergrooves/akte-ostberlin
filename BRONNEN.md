@@ -559,3 +559,11 @@ Niet door een tweede lezer gecontroleerd.
 | Laatste medewerkers op 31-3-1990 ontslagen | Documented | BStU, Begleitmaterial *Stasi raus – es ist aus* (zoekresultaat) |
 | De Abschlussbeurteilung, haar rubrieken en de eindoordelen „bewährt“ | Invented | naar de toon van echte Beurteilungen, geen bestaand formulier |
 | De proeven bij de vermoedens (tand, Stralsund, verkeerde datum, meterkast) | Invented | |
+
+## L5 · 1992: de sollicitatie en de kopieën (22 dec 2026)
+| Wat | Label | Bron |
+|---|---|---|
+| Personeelsvragenlijst na 1990 met een vraag naar werk voor MfS/AfNS; in één echt formulier was dat vraag 19 | Documented | *Kritische Berichte*, journals.ub.uni-heidelberg.de (10326); RdErl. NRW 28-10-1991 (recht.nrw.de) (zoekresultaten) |
+| Wie loog op het formulier, kon worden ontslagen; controle door de Gauck-Behörde duurde lang | Documented | BAG 8 AZR 561/92; 2 AZR 750/96 (vragenlijst april 1991, bericht januari 1994) (zoekresultaten) |
+| Voorlopig aannemen „tot de controle terug is“ | Disputed | de lange wachttijd staat vast, de regeling in het spel is van ons |
+| De schoolconciërge, het kantoor, alle personen en uitspraken; de lijst op de trap | Invented | |

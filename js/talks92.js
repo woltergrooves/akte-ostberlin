@@ -2,6 +2,7 @@
 // B4: geïmporteerd in rules.js. Formaat als talks1/2/3.js (`ends`, `nr9`).
 // ctx levert {N} (voornaam kind), {D} (de dode), {R} (rang speler).
 // Eindes per figuur in S.tunnel.e92 = { thomas, kid, katrin, kessler, writer }: forgave / not / never (writer: kind / ask / quiet).
+import { ECHO } from "./echo.js";   // L5
 import { kidOf } from "./quest.js";
 import { botched, done4, filled, found, heard } from "./acties.js";   // V4: uitkomst van de handeling vóór dit gesprek
 const K = (...ks) => S => ks.includes(kidOf(S));
@@ -50,6 +51,7 @@ export const TALKS92 = {
           { who: "nar", t: "On the oilcloth lie two application forms from the new authority. Neither of you has touched them.", if: keep("katrin") },
           { who: "katrin", t: "I'm not applying for mine. I know what's in it, because I typed half of it myself.", if: keep("katrin"), tone: "whisper" },
           { who: "nar", t: "Through the wall you can hear Pohl's radio. It's the same news again, only a little louder.", if: keep("pohl") },
+          { who: "jens", t: "There's a list on the stairs, for people who want to go to the Records Authority together. Nine flats have signed it. Ours is the only floor that's empty." },
           { who: "jens", t: "On the seventh of October you showed your service card to the police. Is that in your file as well?", if: T("jens89", "found") },
           { who: "jens", t: "On the seventh of October you stood next to me at the church. Is that in there as well?", if: T("jens89", "stood") },
           { who: "jens", t: "Somebody rang our bell for me at seven that morning. Will his name be in your file?", if: T("jens89", "taken") },
@@ -105,6 +107,7 @@ export const TALKS92 = {
           { who: "nar", t: "Frau Lindner from the parish choir comes down the steps with a thin envelope. ‘Twenty-two out, twenty-two back,’ she says as she passes you. She has read your travel report.", if: S => !!S.flags?.lindnerStopped },
           { who: "nar", t: "Further back stands Herta Schulz, who used to have the keys to number nine. She holds up a sheet of paper so that you can read it. The word is ‘reliable’, in your handwriting.", if: S => !!S.flags?.hertaPraised62 },
           { who: "nar", t: S => `${skat92(S)} is in the queue as well. You played Skat together for years. Neither of you raises a hand, because neither of you knows yet what it says in there.`, if: S => !!skat92(S) && !S.flags?.lindnerStopped && !S.flags?.hertaPraised62 },
+          ECHO.queueJail(),
           { who: "nar", t: "Across the road stands a van that says ‘Mahlow, Elektro’, with a ladder tied to the roof.", if: keep("gerd") },
           { who: "nar", t: "At half past eleven your brother Thomas comes out of the building with a carrier bag full of photocopies." },
         ], go: "steps",
@@ -311,6 +314,7 @@ export const TALKS92 = {
           { who: "katrin", t: "My letter to Jens's old teacher, Frau Ziesche, is in there. Somebody at the school made a copy.", if: F("essayKatrin") },
           { who: "katrin", t: "The first page is the telegram from Tante Gerda, for our wedding. I saw you give it to Kessler at the cloakroom. I always thought you'd mention it one day.", if: S => nkeep("katrin")(S) && !!S.flags?.telegramKessler62 },
           { who: "katrin", t: "Every letter from Tante Gerda has a slip pinned to it that says ‘Stelle 12’. You used to come home smelling of glue. I thought it was the office.", if: S => nkeep("katrin")(S) && S.post12 != null },
+          ECHO.upstairs(nkeep("katrin")),
           { who: "katrin", t: "What I want to know isn't in any of these pages. When did you know they were listening?", if: nkeep("katrin"), tone: "cut" },
           // keeper
           { who: "nar", t: "August. Katrin's application form is still behind the bread bin, and still unsigned.", if: keep("katrin") },
@@ -439,6 +443,7 @@ export const TALKS92 = {
           { who: "arch", t: "Anyone who wasn't staff or an informer I've blacked out with a pen. Staff names stay in, and so does yours.", if: S => S.tunnel?.own92 !== "not" },
           { who: "nar", t: "Kessler's own folder on you is missing. You fed it to the shredder yourself on 9 November 1989.", if: S => S.tunnel?.own92 !== "not" && (S.shredded || []).includes("own") },
           { who: "arch", t: "There's a lot of black in yours. You must have known a great many people.", if: S => S.tunnel?.own92 !== "not" },
+          ECHO.ownJail(), ECHO.ownFright(),
           // niet aangevraagd
           { who: "nar", t: "November. A brown envelope lies on your doormat. There is no sender and no letter, only one photocopy.", if: T("own92", "not") },
           { who: "nar", t: "It is a page from somebody else's file, full of somebody else's black bars. Your name is not blacked out.", if: T("own92", "not") },

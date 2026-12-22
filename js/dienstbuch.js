@@ -1,5 +1,6 @@
 // ===================== DIENSTBUCH + F1-GIDS (strook, hulp) =====================
 import { fxRow } from "./fuchs.js";
+import { jobRow } from "./echo.js";   // L5
 import { hunchBind, hunchHTML } from "./hunch.js";   // L2
 import { engaged } from "./scene.js";
 import { streetRow } from "./streetlife.js";
@@ -288,6 +289,7 @@ function planRow(it) {
   if (it.k === "eve") { const cr = clashRow(); if (cr) return { ...cr, go: () => { it.done = true; save(); cr.go(); } }; }   // W2d: thuis wacht iemand op je
   if (["desk", "beat", "free", "eve"].includes(it.k)) { const lr = looseRow(it.part); if (lr) return lr; }   // W1c: wat je zelf ontdekt hebt
   if (it.k === "desk" && S.civ) { const wr = w4Row(); if (wr) return wr; }   // W4: 1992
+  if (it.k === "desk" && S.civ) { const jr = jobRow(); if (jr) return { ...jr, go: () => { mark(1); jr.go(); } }; }   // L5: een sollicitatie
   if (it.k === "desk" && S.civ) return { t: "A morning at home", s: "Coffee, the paper, the job adverts. You read all of them. None of them reads you back.", go: () => { mark(1); closeSheet(); } };
   if (it.k === "desk") {
     const ap = gated("app", () => appRow("desk")); if (ap) return ap;   // spoor A · Apparaat: Dienstbesprechung, collega's, Der Bericht (half dagdeel)

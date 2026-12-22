@@ -2,6 +2,7 @@
 // Concept: nog niet geïmporteerd. Formaat als talks1.js (`ends`, `nr9`, `wit`).
 // Nieuw voor de bouw: cast `n` en `fig` mogen "{N}" / een functie van S zijn (het kind heeft vier varianten);
 // ctx levert {N} (voornaam kind), {D} (de dode), {R} (rang speler).
+import { ECHO } from "./echo.js";   // L5
 import { fxKnew } from "./fuchsplan.js";
 import { KID, kidOf } from "./quest.js";
 import { botched, done4, filled, found, heard } from "./acties.js";   // V4: uitkomst van de handeling vóór dit gesprek
@@ -863,6 +864,7 @@ export const TALKS2 = {
           { who: "nar", t: "The FDJ marched through the district today for the anniversary. Sabine was with them. She is fourteen now, and wears the blue shirt.", if: K("sabine") },
           { who: "nar", t: "Her essay about her father won the competition in May. Her prize is a visit to your office.", if: K("sabine") },
           { who: "kid", t: "They told me that you would give me a pin. I'd rather have that sentence about my father.", if: K("sabine") },
+          ECHO.alexJail(K("monika", "peterE")), ECHO.alexFright(),
           { who: "kid", t: "You told me the truth once, on that bench. I haven't forgotten it, and I'm using it.", if: S => S.flags?.childTruth },
           { who: "kid", t: "You said that it was Kessler at the window, so I asked him. He only asked me if I'd had lunch.", if: S => S.flags?.childBlame },
           { who: "kid", t: "You didn't answer me when I asked you about that night. So I went and looked for myself.", if: S => S.flags?.childSilent },
