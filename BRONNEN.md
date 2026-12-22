@@ -637,6 +637,23 @@ Kern echt, mensen in ons district, gesprekken en gevolgen verzonnen. Verschoven 
 
 Niet gecontroleerd: vestigingsplaats van Hauptabteilung IX, details van Abteilung 26, aan wie de Biermann-brief gericht was.
 
+## Verschlusssachen · zeven kurieuze gevallen en de vitrine (22 dec 2026)
+De kern is echt; de mensen in ons district, de gesprekken, de spellen en de gevolgen zijn verzonnen. Het echte jaar staat in de kroniek (`lexicon.js`).
+| Geval (`kuriosa.js`) | Label | Bron |
+|---|---|---|
+| Luidsprekeroorlog; 1-5-1962: vijftien Oost-luidsprekers tot 105 dB tegen vier West | Documented | boeckler.de |
+| Else Drews, de naam over de Muur, de val van haar man | Invented | |
+| Lipsi, Leipzig 1959, 6/4-maat, tegen de rock-'n-roll | Documented | zdf.de; TIME 1959. De tekening als vluchtroute: Invented |
+| Ernst-Thälmann-Insel, 19-6-1972; bleef Cubaans, nu Sperrgebiet | Documented | fluter.de; berliner-kurier.de. „Cadeau“ is hoe de kranten het brachten. Aanvraag van een schoolklas: Invented |
+| Skatgericht Altenburg, 1963–1990 in de DDR | Documented | Wikipedia; bundesstiftung-aufarbeitung.de. Kesslers brief: Invented |
+| Geheime gebarentaal voor observatie: cursusfoto's | Documented (foto's), **Disputed** (betekenis per gebaar) | lensculture.com (Menner); in het spel zijn de drie signalen die van „ons“ kantoor |
+| Computerclub in het Haus der jungen Talente sinds 22-1-1986; spellenlijst 2-9-1987, ±200 titels | Documented | bundesarchiv.de; stasi-mediathek.de. KOSMONAUT en Falk Reuter: Invented |
+| Verkleedfeest van officieren als bisschop, voetballer, vredesactivist | Documented, jaar onbekend | lensculture.com (Menner). Januari 1988 en de kist met zaaknummers: Invented |
+| Museum in de voormalige dienststelle, de la, de envelop „not claimed“ | Invented | |
+| Daily: dubbelganger van Michael Jackson bij Checkpoint Charlie, 18-6-1988, 14.52–14.58 | Documented | bundesarchiv.de |
+
+Niet opnieuw geopend: Funder over de betekenis van de gebaren.
+
 ## Films en datums (22 dec 2026)
 | Wat | Label | Bron |
 |---|---|---|

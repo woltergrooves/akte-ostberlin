@@ -27,6 +27,9 @@ import { filmIn } from "./opsphoto.js";
 import { mpRepE, mpRepHTML } from "./weekrep.js";
 import { dueFrom } from "./leven.js";
 import { CHORES } from "./acties.js";
+import { play } from "./kurspel.js";   // Verschlusssachen
+import { kurBind, secs } from "./kuriosa.js";
+kurBind(() => S);
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -66,7 +69,7 @@ function questsStart() {
   const begin = d => { QST()[d.id] = { s: 0, t: S.t }; if (d.start) d.start(S, QAPI); };
   fresh.filter(d => !flexD(d)).forEach(begin);
   // flexibele zijmissies: eerst wat al wachtte; een vervolg waarvan het eerste deel nog open staat, wacht ook (binnen de Akte)
-  const flex = [...wait.map(qDef), ...fresh.filter(flexD)];
+  const flex = [...wait.map(qDef), ...fresh.filter(flexD)].sort((a, b) => (b.first ? 1 : 0) - (a.first ? 1 : 0));   // `first`: tekst hoort bij deze maand (kuriosa.js), dus niet laten wachten
   const last = TURNS[nextT(S.t)] ? TURNS[nextT(S.t)].ch !== turn().ch : true;
   S.sideWait = []; let n = 0;
   flex.forEach(d => { if (!ok(d)) { if (!last) S.sideWait.push(d.id); return; } if (n < SIDE_NEW || last) { n++; begin(d); } else S.sideWait.push(d.id); });
@@ -128,6 +131,7 @@ function questDo(id) {
   if (st.k === "form") return questForm(id, st);
   if (st.k === "chore") return questChore(id, st);   // V4
   if (st.k === "measure" || st.k === "photo") return questMeasure(id, st);
+  if (st.k === "play") return questPlay(id, st);
   if (st.k === "west") return import("./westreise.js").then(m => m.westStep(id, st));   // spoor C · W5
 }
 function questCard(id, key) {
@@ -189,6 +193,19 @@ function auftragOpen(d) {
   modal(`<div class="kicker">${S.civ ? "Notebook" : "Dienstbuch · Orders"}</div><h1>${esc(d.title)}</h1><div class="report">${esc(qVal(st.txt))}</div>
     <div class="choices row"><button class="ch" id="fw"><b>${stAt(st) ? "Walk there" : "Go"}</b></button><button class="ch" id="dn"><b>${stAt(st) ? "Go now" : "Do it now"}</b></button></div><button class="next ghost" id="nx">Not yet</button>`,
     m => { m.querySelector("#fw").onclick = () => { closeModal(); follow(d.id); }; m.querySelector("#dn").onclick = () => { closeModal(); questDo(d.id); }; m.querySelector("#nx").onclick = closeModal; });
+}
+// --- Verschlusssachen: één eigen spelvorm per missie (kurspel.js); de uitkomst staat in S.kur[spel] ---
+const PLAYED = {
+  lipsi: o => o.sec >= 4 ? `Danced alone, for ${secs(o.sec)}.` : "Watched the dancers, and danced no longer than necessary.",
+  volume: o => o.out === "quiet" ? "Turned the loudspeaker down until the street was quiet." : o.out === "cup" ? "Operated the loudspeaker. One cup was lost." : "Operated the loudspeaker until ten o'clock.",
+  skat: o => o.out === "won" ? "Played the hand again and won it." : "Played the hand again and lost it.",
+  island: o => o.circle ? "Rang three offices. The third one gave you your own number." : `Rang round, and gave the applicant's name to ${["nobody", "one office", "two offices", "three offices"][o.names]}.`,
+  signals: o => o.sneeze ? "Gave the signals. Some of them were sneezes." : "Gave the signals.",
+  score: o => o.landed ? "Tested the game. No points." : `Tested the game. ${o.score} points.`,
+  dress: o => o.plain ? "Attended the party as yourself." : "Attended the party as ‘Thomas’.",
+};
+function questPlay(id, st) {
+  play(st.play, o => { const n = PLAYED[st.play]; if (n) qNote(id, n(o)); gainXP(4); qAdvance(id); qRunAuto(); }, st.arg ? st.arg() : undefined);
 }
 // --- afluisteren (T3 en later): LISTEN[find], standaard het Hufeisen ---
 function questListen(id, st) {

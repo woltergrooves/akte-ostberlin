@@ -11,6 +11,7 @@
 // `opt` = blokkeert het einde van de beurt niet. Vorgang-veld `once` (F3): aan één maand/datum gebonden, loopt niet door. `auto` = start meteen na de vorige stap.
 
 import { FORMS_E, LISTEN_E, QEV_E, QUESTS_E, SEARCH_E } from "./echt.js";   // W3
+import { QEV_K, QUESTS_K } from "./kuriosa.js";   // Verschlusssachen
 import { FORMS4, LISTEN4, OPSDEF4, SEARCH4 } from "./acties.js";   // V4: elke hoofdmissie een handeling
 // plekken op het raster (x = (i+0.5)·9,5; z = (j+0.5)·9,5; Muur op z ≈ 32)
 export const PLACES = {
@@ -1361,4 +1362,5 @@ export function x5Lines2(S) {
   return L;
 }
 QUESTS.push(...QUESTS_E); Object.assign(QEV, QEV_E); Object.assign(SEARCH, SEARCH_E); Object.assign(LISTEN, LISTEN_E); Object.assign(FORMS, FORMS_E);   // W3 (echt.js)
+QUESTS.push(...QUESTS_K); Object.assign(QEV, QEV_K);   // Verschlusssachen (kuriosa.js)
 Object.assign(SEARCH, SEARCH4); Object.assign(LISTEN, LISTEN4); Object.assign(FORMS, FORMS4); Object.assign(OPSDEF, OPSDEF4);

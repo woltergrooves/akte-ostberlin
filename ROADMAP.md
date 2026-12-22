@@ -235,10 +235,19 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [x] Eindredactie door drie lezers op alle gesprekken.
 - [ ] Eén keer helemaal uitspelen (niet getest, wens Sam).
 
+### Verschlusssachen · zeven kurieuze gevallen (LIVE 22 dec)
+- [x] Lipsi, luidsprekeroorlog, Skatgericht, het Cubaanse eiland, de gebarentaal, het computerspel, het verkleedfeest: elk met een eigen spelvorm (`js/kurspel.js`, `js/kuriosa.js`).
+- [x] Vitrine in december 1992: de kaartjes verbeteren, en de envelop zonder naam.
+- [x] Vijf nieuwe echte gevallen voor de Daily Akte (31 in totaal).
+- [ ] Uitspelen (niet getest, wens Sam).
+
+### Knopgeluid, de goede dag en nieuwe films (LIVE 22 dec)
+- [x] Zachte tik in plaats van de stempelklap; kaartjes, bijopdrachten en post op hun eigen datum; nieuwe film voor een arrestatie en voor 9 november.
+
 ### M1 · Naloop van fase L (voorstel, 22 dec)
 - [ ] Wat Sam op zijn iPhone en iPad tegenkomt.
 - [ ] Balans: de negen voorwaarden, 12 strepen, start in Akte II en III, hoeveelheid post door gewoontes en IM's.
-- [ ] Tweede lezer over de nieuwe teksten en de 26 echte gevallen.
+- [ ] Tweede lezer over de nieuwe teksten en de 31 echte gevallen.
 
 ---
 

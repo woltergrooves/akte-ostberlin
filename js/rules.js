@@ -37,12 +37,13 @@ import { TALKSS1 } from "./talksS1.js";
 import { TALKSS2 } from "./talksS2.js";
 import { TALKSS3 } from "./talksS3.js";
 import { TALKSW } from "./talksW.js";
+import { TALKSK } from "./kuriosa.js";
 import { beurtReview } from "./apparat.js";
 import { TALKSX5 } from "./talksX5.js";
 import { TALKSW4 } from "./talksW4.js";
 import { diszHold, pke89 } from "./posten.js";
 import { dueFrom, levenCard, levenDraw, levenSeen, nbArrest, preferNew } from "./leven.js";
-const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2, ...TALKSS3, ...TALKSW, ...TALKSO, ...TALKSX5, ...TALKSW4 };
+const TALKS = { ...T0, ...TALKS1, ...TALKS2, ...TALKS3, ...TALKS92, ...TALKSS1, ...TALKSS2, ...TALKSS3, ...TALKSW, ...TALKSO, ...TALKSX5, ...TALKSW4, ...TALKSK };
 import { closeModal, flash, modal, refresh, rerender, setMode, toast } from "./ui.js";
 
 // ---------- onderzoeken (puzzels) ----------

@@ -235,6 +235,7 @@ const HELP = {
   chore: "Walk to the ring, pick it up, walk to the other ring, put it down. Nobody is timing you. Somebody is counting.",
   measure: "Stand in the first ring and hold the tape, walk to the second, read it. The tape is exact. You may not be.",
   photo: "Get the subject inside the frame and stand still until it is sharp. Then the shutter.",
+  play: "Read the slip of paper first. It tells you what to do with your hands.",
   tapes: "Type a word, or tap one you have already found. The index shows what was recorded under it.",
 };
 function helpKey(st) { return st.hk || (st.office ? "office" : st.phone ? "phone" : st.tap ? "tap" : st.k); }

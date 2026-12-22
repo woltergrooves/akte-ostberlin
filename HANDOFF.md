@@ -10,7 +10,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **Wens Sam (21 dec): altijd meteen live** na de tests: `git fetch`, rebase op `origin/main`, tests, `--ff-only`, push (`-c push.negotiate=true`). Geen force-push.
 - **Wens Sam (21 dec): alles in het spel.** Interface mag nooit op een website lijken: geen balken, kaarten, chips of ronde knoppen. Zie *UI*.
 - **Wens Sam (21 dec): de beste modellen gebruiken, liefst open source.** Poly Haven, ambientCG en Hugging Face zijn vanuit de werkruimte bereikbaar; Blender werkt via `pip install bpy`.
-- Spoor B (nieuw verhaal, nieuwe Vorgänge of gesprekken) staat stil tot Sam het vrijgeeft. Op 22 dec vrijgegeven voor X5 Akte III, W3 en Verhaal 3.0, daarna weer dicht. Redactie op bestaande tekst mag.
+- Spoor B (nieuw verhaal, nieuwe Vorgänge of gesprekken) staat stil tot Sam het vrijgeeft. Op 22 dec vrijgegeven voor X5 Akte III, W3, Verhaal 3.0 en de Verschlusssachen, daarna weer dicht. Redactie op bestaande tekst mag.
 - Sluit elke chat af met de naam van de volgende fase en een korte prompt die naar dit bestand wijst.
 
 ## Nu live (spoor E, 21 dec)
@@ -97,7 +97,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Drie hoofdmomenten (`x5g`, `x5h`, `x5f`) en vijf zetten van Fuchs (`FPLAN[3]` in `fuchsplan.js`, motor `fuchs.js`). Alles in `X5-OPZET.md` → *Stand Akte III*. Alleen zaadjes: geen bevestiging van wie over je schreef.
 
 ## W3: regels (22 dec)
-- Tien echte gevallen in `js/echt.js` (gegevens): kaartje → handeling → besluit. Nieuw geval = `q()` + twee `c()` + `FORMS_E`/`SEARCH_E`/`LISTEN_E`, een groep in `PILE` (`leven.js`) en het echte jaar in de kroniek (`lexicon.js`). Per leven blijven er 2, 2 en 4 groepen in de la. Test: `tools/bot/w3.mjs`.
+- Tien echte gevallen in `js/echt.js` (gegevens): kaartje → handeling → besluit. Nieuw geval = `q()` + twee `c()` + `FORMS_E`/`SEARCH_E`/`LISTEN_E`, een groep in `PILE` (`leven.js`) en het echte jaar in de kroniek (`lexicon.js`). Per leven blijven er 3, 3 en 6 groepen in de la. Test: `tools/bot/w3.mjs`.
 
 ## Verhaal 3.0: regels (22 dec)
 - **Het hele verhaal is herschreven** met het schrijversteam (Opus 5.6). `VERHAAL-3.md` is de bindende bijbel: kern, draden, canon van de nacht, eerlijke raadsels, schrijfregels. Lees die vóór je een zin verandert; bij tegenspraak wint hij van `WRITERS-ROOM.md` en `HOOFDLIJN-2.md`.
@@ -107,6 +107,13 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Nieuw: `js/talksT.js` (scènes tussen de Aktes, `gap62`, `gap77`, `gap89`, gespeeld door `turn.js`), vlaggen `diedOnce62`, `diedMin62`, `diedOpen62`, `nameSaid92`, nr9-sleutels `eight`, `nine`, `field8`, waarheid `name` op het bord (`archive.js`). Bestaande vlaggen en sleutels zijn gebleven; oude saves lopen door.
 - `js/abt26.js`: Abteilung 26 aan de telefoon (`can26`, `call26`, `pick26`), aangeroepen vanuit `kartei.js` en `turn.js`.
 - **Niets van Verhaal 3.0 en Abt. 26 is gespeeld of getest** (wens Sam: geen tests); alleen syntaxis, knopen en eindes zijn met een script nagelopen.
+
+## Verschlusssachen: regels (22 dec)
+- Zeven zijmissies op echte, kurieuze gevallen plus een vitrine in 1992. Gegevens en gesprekken: `js/kuriosa.js` (laadt niets; de spelstand komt via `kurBind` uit `qengine.js`). Spelvormen: `js/kurspel.js`. Stapsoort `k: "play"` met `play: "<naam>"` → `questPlay` in `qengine.js`; uitkomst in `S.kur[naam]`, keuze in `S.kx[missie]`.
+- Elke missie: gesprek → één eigen handeling (volume, dansen, kiesschijf, Skat, niet krabben, computerspel, verkleden) → gesprek met een keuze die iets kost. **Geen handeling twee keer gebruiken.**
+- Ze zitten in elk leven (niet in `PILE`); daarom blijven er 3, 3 en 6 andere groepen in de la (was 2, 2, 4).
+- `kvit` (18-12-1992, na `ep8`) komt alleen als er minstens één geval gedaan is. Kaartjes: `CARD` in `kuriosa.js`; elke uitkomst heeft zijn eigen kaartje. Vlag `nameCase92` = de naam van de dode staat in de vitrine. Regel op het eindscherm: `kurLines()`.
+- Stijl: blok 20 in `ui-ding.css` (`.modal.k-kur`). Gesprekken en eindes met een script nagelopen, alle spelvormen op één stilstaand beeld bekeken; **niet uitgespeeld** (wens Sam: geen tests).
 
 ## Op de goede dag, en de nieuwe films (22 dec, melding Sam)
 - **Niets komt meer standaard op de eerste van de maand.** Verhaalkaartjes met een echte datum: `STORY_ON` in `js/dagen.js` (nieuw kaartje met een datum in de tekst = regel erbij). Losse kaartjes (`q.on`), bijopdrachten (`S.sideD`) en post (`i.on`) spreidt `dateDesk()` in `clock.js` over de werkdagen. Lezen altijd via `mail()` (state.js), `notDue()` (clock.js) en `notYet()` (qengine.js), nooit rechtstreeks uit `S.inbox` of `S.queue`.
@@ -189,13 +196,13 @@ Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`
 **V2–V5 (22 dec)**: `v2`, `v3`, `v4` en `v5` ok. Niet gedaan: de grote oude testronde, balans van de kortere Akte III, de nieuwe formulierstappen één voor één, en luisteren op een echt toestel (volumes zijn op cijfers en beeld gekozen, niet op het oor).
 
 ## Volgende fase
-**Verhaal 3.0 staat live** (22 dec). Volgende: **M1 · Naloop**, met als eerste punt het nieuwe verhaal één keer uitspelen.
+**Verhaal 3.0 staat live** (22 dec). Volgende: **M1 · Naloop**, met als eerste punt het nieuwe verhaal en de zeven Verschlusssachen één keer uitspelen.
 **Fase L is klaar** (L1 tot en met L6, 22 dec). Er staat geen nieuwe bouwfase vast.
 Voorstel voor de volgende stap: **M1 · Naloop van fase L**. Eerst wat Sam op zijn iPhone en iPad tegenkomt, dan:
 1. Balans meten met `tools/bot/balans.mjs`: elke voorwaarde, de zwaarste stand (12 strepen) en de start in Akte II en III.
 2. Hoe vaak de gewoontes en de berichten van IM's komen (`stijl.js`): niet te veel post per maand.
 3. De oude testronde die sinds E7 openstaat (`sh tools/bot/all.sh`), als Sam dat wil.
-4. Een tweede lezer over de nieuwe teksten van L2 tot en met L6 en de 26 echte gevallen.
+4. Een tweede lezer over de nieuwe teksten van L2 tot en met L6 en de 31 echte gevallen.
 Blijft gelden: nieuwe Vorgänge, gesprekken en plekken pas als Sam ze vrijgeeft.
 **E6 (speeltest) vervalt**: Sam test zelf al doorlopend op zijn iPhone en iPad; niet als fase voorstellen. Wat hij van zijn toestel meldt, gaat voor.
 **Namen (wens Sam, 22 dec)**: in het spel heten de tabbladen *Orders* en *Side jobs*, niet Auftrag en Neben. De sleutels in de code (`auftrag`, `neben`) zijn gebleven.
