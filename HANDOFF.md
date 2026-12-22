@@ -96,6 +96,9 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 ## X5 Akte III: regels (22 dec)
 - Drie hoofdmomenten (`x5g`, `x5h`, `x5f`) en vijf zetten van Fuchs (`FPLAN[3]` in `fuchsplan.js`, motor `fuchs.js`). Alles in `X5-OPZET.md` → *Stand Akte III*. Alleen zaadjes: geen bevestiging van wie over je schreef.
 
+## W3: regels (22 dec)
+- Tien echte gevallen in `js/echt.js` (gegevens): kaartje → handeling → besluit. Nieuw geval = `q()` + twee `c()` + `FORMS_E`/`SEARCH_E`/`LISTEN_E`, een groep in `PILE` (`leven.js`) en het echte jaar in de kroniek (`lexicon.js`). Per leven blijven er 2, 2 en 4 groepen in de la. Test: `tools/bot/w3.mjs`.
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).

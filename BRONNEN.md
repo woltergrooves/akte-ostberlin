@@ -605,3 +605,18 @@ Niet door een tweede lezer gecontroleerd.
 | Dat de grenspost huilen en hoeden noteerde, het blad met zeven regels, Kessler en Gisela | Invented | |
 | Alle zetten van Fuchs (veertig vragen, de klas van Jens, Abteilung VIII bij jouw Treff, de lijst met Sputnik-lezers, het opmeten van je kamer) | Invented | Sputnik van de lijst op 19-11-1988 is Documented (zie Akte III) |
 | Pohls dienstboeken en het vijfde hoofdstuk | Invented | |
+
+## W3 · tien echte gevallen (22 dec 2026)
+Kern echt, mensen in ons district, gesprekken en gevolgen verzonnen. Verschoven datums staan met het echte jaar in de kroniek (`lexicon.js`).
+| Geval (`echt.js`) | Label | Bron |
+|---|---|---|
+| Stalin weggehaald in de nacht van 13 op 14-11-1961; de brigadier hield een oor en een snorpunt | Documented | tagesspiegel.de *Neue Ausstellung …*, berlin.de *Site of former Stalin monument* (zoekresultaten). Bonus voor „tuinwerk“, deurstopper en de bestelbon: Invented |
+| „Puckelrussisches Hängebauchschwein“, Betonwerk Grünau, april 1964, drie makers, map dicht op 12-12-1972; varkens uit Vietnam 28-4-1958 | Documented | bundesarchiv.de, *Puckelrussisches Hängebauchschwein* (gelezen) |
+| Mielke 70 op 28-12-1977: klok uit Ruhla met wild, wandtapijt met reiger (Abt. XIV), blauwe Boheemse vaas | Documented | archiv.berliner-kurier.de; bundesarchiv.de *Der Kiez des kleinen Erich* (zoekresultaten). De drie cadeaus van ons: Invented |
+| Negen „gedichten“ van Fehlfarben, juli 1982, zeven pagina's, sigarenindustrie; namen van twee muzikanten als vermoede schuilnamen | Documented | bundesarchiv.de, *Rätseln über Fehlfarben* (gelezen). De cassette: Invented. Geen songtekst geciteerd |
+| Acht kaartjes tegen BFC Dynamo, 9-12-1979, 21.45 uur, halve envelop | Documented | bundesarchiv.de, *Schild und Schwert des BFC Dynamo* (gelezen). Kinderstempeldoos: vermoeden van de bron. De jongen: Invented |
+| Ballonvlucht 16-9-1979, ±1250 m² stof op meer dan honderd plekken | Documented | stasi-mediathek.de, BV Gera, AOP 564/83 (gelezen). Meldplicht van winkels is niet gevonden: in het spel meldt een verkoopster het uit zichzelf |
+| Bürokratopoly, 1983, met de hand gekopieerd; beoordeling „negativ-feindlich“; nooit vervolgd | Documented | zeitgeschichte-online, Hauptmann en Schaffner 2017 (gelezen); onlineshop.ddr-museum.de |
+| Tabel van jeugdculturen; informatie van 7-7-1986 over skinheads, punks en heavy-metalfans; skinheads golden als gedisciplineerd | Documented | stasi-mediathek.de dok84, dok1787; bundesarchiv.de *Irokese und Sicherheitsnadel*. De kolommen zelf niet kunnen lezen |
+| Gloeilamp in Suhl, 7-10-1987, op een auto in een staatscolonne | Documented | The Guardian (Oltermann) over Springer, *Der Blick der Staatssicherheit* (zoekresultaat). Rondgestuurde map: Invented |
+| „Tschekisten-Marsch“, 18–20-11-1988, 45 deelnemers, nieuwe richtlijnen op 15-2-1989 | Documented | bundesarchiv.de, *Die Poesie als Magd des Staatssicherheitsdienstes* (gelezen). Tekst van de richtlijnen in het spel: Invented |

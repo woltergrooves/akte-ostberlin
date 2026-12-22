@@ -167,7 +167,7 @@ Doel: meer om zelf te doen, buiten de missies om, zoals in GTA, maar alles per A
 - [ ] Werk en thuis drukken op elkaar (geweten, gezin, verdenking).
 
 ### W3 · Echte gevallen, tweede ronde
-- [ ] De tien uit `claude/akte-zijmissies-echt.md` (in F5), daarna nieuw bronnenonderzoek voor nog eens 10.
+- [x] De tien uit `claude/akte-zijmissies-echt.md` (vier in F5/X3, de rest hier) en vier nieuwe: `js/echt.js` (22 dec, LIVE).
 
 ### W4 · Rollen en eindes
 - [x] Tweede loopbaan: Abteilung M (post openen), de grens (Passkontrolle), of zelf IM worden. **LIVE 21 dec** (`W4-OPZET.md`)

@@ -110,9 +110,9 @@ export const SEARCH4 = {
     ] },
 };
 // kamers: dezelfde voorwerpen als in opsroom.js; geheim (`restore`) = eerst een foto, daarna alles terugleggen
-const flat = (o = {}) => ({ room: "flat", restore: 0, props: [
+export const flat = (o = {}) => ({ room: "flat", restore: 0, props: [
   { k: "wardrobe", type: "wardrobe", at: [1.95, 1.0], ry: -W }, { k: "books", type: "books", at: [-2.1, -0.2], ry: W }, { k: "letters", type: "letters", at: [0.15, -0.35] }, { k: "kitchen", type: "kitchen", at: [1.4, -1.85] }], ...o });
-const desk = (keys, o = {}) => { const P = { report: { at: [-0.95, -1.3], col: 0xe8e0c8 }, pm: { at: [-0.45, -1.45], col: 0x8a8a82 }, skat: { at: [0.05, -1.25], s: [0.15, 0.03, 0.2], col: 0xf0ece0 }, list: { at: [-0.42, -1.2], s: [0.3, 0.02, 0.22], col: 0xd8d0b8 }, key: { at: [0.05, -1.45], s: [0.12, 0.06, 0.08], col: 0xb8a878 } };
+export const desk = (keys, o = {}) => { const P = { report: { at: [-0.95, -1.3], col: 0xe8e0c8 }, pm: { at: [-0.45, -1.45], col: 0x8a8a82 }, skat: { at: [0.05, -1.25], s: [0.15, 0.03, 0.2], col: 0xf0ece0 }, list: { at: [-0.42, -1.2], s: [0.3, 0.02, 0.22], col: 0xd8d0b8 }, key: { at: [0.05, -1.45], s: [0.12, 0.06, 0.08], col: 0xb8a878 } };
   return { room: "office", restore: 0, props: [{ k: "_desk", type: "desk", at: [-0.5, -1.35] }, { k: "_side", type: "small", at: [-1.9, 0.3], ry: W, s: [1.2, 0.8, 0.45], col: 0x4a3622 },
     ...keys.map(k => k === "bottle" ? { k, type: "bottle", at: [-1.9, -0.1], y: 0.8 } : k === "calendar" ? { k, type: "calendar", at: [1.5, -1.97] } : { k, type: "small", y: 0.79, ...P[k] })], ...o }; };
 export const ROOMS4 = {

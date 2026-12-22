@@ -30,9 +30,9 @@ export function preferNew(list, idOf = x => x.id) { const b = before(), old = ne
 // Eén groep = wat bij elkaar hoort (deel 2 zonder deel 1 kan niet). Per Akte blijft er een aantal in de la; wat vorige keer in de la
 // bleef, komt nu zeker. Vast blijven: de hoofdlijn, de Volunteers (vol1–vol6) en wat aan een verhaalscène hangt.
 const PILE = {
-  1: { out: 1, g: [["adenauer"], ["pohl"], ["t5a"]] },
-  2: { out: 2, g: [["tel"], ["spandau"], ["brandt"], ["m25"], ["zwei"], ["w76"]] },
-  3: { out: 2, g: [["cast"], ["hn1", "hn2"], ["cocci"], ["w87"], ["hv1", "hv2"]] },
+  1: { out: 2, g: [["adenauer"], ["pohl"], ["t5a"], ["ear"], ["pig"]] },
+  2: { out: 2, g: [["tel"], ["spandau"], ["brandt"], ["m25"], ["zwei"], ["w76"], ["gift"]] },
+  3: { out: 4, g: [["cast"], ["hn1", "hn2"], ["cocci"], ["w87"], ["hv1", "hv2"], ["nine"], ["cards"], ["cloth"], ["dice"], ["youth"], ["bulb"], ["verse"]] },
 };
 // teksten zonder datum mogen een maand schuiven
 const SHIFT = { adenauer: "1962-jan", tel: "1976-jul" };

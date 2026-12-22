@@ -5,6 +5,7 @@
 // De kamer is een binnenruimte uit interiors.js (bestaand: kneipe, kaufhalle, stairs; nieuw: "op" met een indeling hieronder).
 import { hudEl } from "./ops.js";
 import { sfx } from "./audio.js";
+import { EARS_E, ROOMS_E } from "./echt.js";   // W3
 import { EARS4, ROOMS4 } from "./acties.js";   // V4
 
 // ---------- indelingen ----------
@@ -67,7 +68,7 @@ export const EARS = {
     sp: [{ k: "t", fig: "fig_burger", at: [-0.8, -2.95], ry: 0 }, { k: "t", fig: "fig_stasi", at: [0.2, -2.95], ry: 0 }, { k: "t", fig: "fig_burgeres", at: [-3.6, -0.6], ry: W }, { k: "t", fig: "fig_burgeres", at: [1.2, -2.95], ry: 0 },
       { k: "o", fig: "fig_dominee", at: [-3.6, 0.6], ry: W }, { k: "o", fig: "fig_arbeider", at: [3.6, 2.6], ry: -W }, { k: "o", fig: "fig_vrouw", at: [-3.6, 1.6], ry: W }] },
 };
-Object.assign(ROOMS, ROOMS4); Object.assign(EARS, EARS4);
+Object.assign(ROOMS, ROOMS4); Object.assign(EARS, EARS4); Object.assign(ROOMS, ROOMS_E); Object.assign(EARS, EARS_E);
 export const hasRoomOp = (kind, find) => kind === "search" ? !!ROOMS[find] : kind === "listen" ? !!EARS[find || "hufeisen"] : false;
 
 // ---------- gedeeld ----------
