@@ -357,7 +357,7 @@ export const TALKSK = {
     start: "a", nodes: {
       a: { lines: [
         { who: "nar", t: "Frau Kowalke runs the canteen. She has a list with her, and she has shut the door, which she never does." },
-        { who: "ren", t: "It's the Major's birthday today, and there's a party tonight. He doesn't know. Everybody is coming in fancy dress. Don't look at me like that, it was Hauptmann Matthes's idea." },
+        { who: "ren", t: "It's the Major's birthday, and tonight there's a party in fancy dress. Don't look at me like that, it was Hauptmann Matthes's idea." },
         { who: "ren", t: "You come as one of your own cases. There's a chest from the evidence store, so nobody has to buy anything." },
       ], opts: [{ t: "Ask who you are.", say: "And who am I supposed to be?", go: "b" }] },
       b: { lines: [
