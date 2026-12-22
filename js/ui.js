@@ -5,7 +5,7 @@ import { assembleFile, srcTag } from "./onderzoek.js";
 import { needText } from "./netcast.js";
 import { houseTag } from "./passers.js";
 import { skatMate } from "./weekend.js";
-import { RANKS, BUILDINGS, CHAPTERS, INCIDENTS, LINKS, NEEDS, TRAITS, TURNS, WORKPLACES, applyEra, monthOf, turnIndex, vitaOf } from "./data.js";
+import { RANKS, BUILDINGS, CHAPTERS, INCIDENTS, LINKS, NEEDS, TRAITS, TURNS, WORKPLACES, applyEra, monthOf, turnIndex, vitaOf, liveGap, nextT } from "./data.js";
 import { sfx, startRing, stopRing, unlock as unlockAudio } from "./audio.js";
 import { dailyResult, openDaily, todayKey } from "./daily.js";
 import { ARCHIVE, MEDALS, MODS, medals, unlockedMods } from "./meta.js";
@@ -222,12 +222,12 @@ function personView(el, p) {
   if (p.status === "im") {
     const rel = p.known.dubbel ? "Double agent exposed" : p.lies ? `Low: ${p.lies} lie${p.lies > 1 ? "s" : ""} caught` : "Unknown (check reports by observing, or cross-check at a Treff)";
     const targets = S.people.filter(q => q !== p && free(q) && (q.home === p.home || (q.work && q.work === p.work)));
-    imBox = `<div class="box blue"><div class="kicker">Informer „${esc(p.code)}“</div><div class="clue">Reliability: ${esc(rel)}</div><div class="clue">Loyalty: ${bar10(p.loyal || 0)} · Wants: ${esc(NEEDS[p.need] || needText(p.need) || "nothing you know of")}</div>${S.t - (p.lastTreff ?? S.t) > 2 ? `<div class="clue red">No Treff for ${S.t - p.lastTreff} months. Loyalty is dropping.</div>` : ""}${p.assign ? `<div class="clue">Assignment: ${esc(P(p.assign).name)}</div>` : ""}
+    imBox = `<div class="box blue"><div class="kicker">Informer „${esc(p.code)}“</div><div class="clue">Reliability: ${esc(rel)}</div><div class="clue">Loyalty: ${bar10(p.loyal || 0)} · Wants: ${esc(NEEDS[p.need] || needText(p.need) || "nothing you know of")}</div>${liveGap(p.lastTreff ?? S.t, S.t) > 2 ? `<div class="clue red">No Treff for ${S.t - p.lastTreff} months. Loyalty is dropping.</div>` : ""}${p.assign ? `<div class="clue">Assignment: ${esc(P(p.assign).name)}</div>` : ""}
       <label class="sel">Give an assignment (1 MP): <select id="assignSel"><option value="">— choose a neighbour or colleague —</option>${targets.map(q => `<option value="${q.id}">${esc(q.name)}</option>`).join("")}</select></label>
       <div class="clue">Next Treff: ${nextTreff(p) ? esc(treffWhen(nextTreff(p))) : "none planned this month"}</div><div class="acts"><button class="act" data-a="treff"><b>Network</b><span>${esc(imLabel(p))} in your Dienstbuch</span></button><button class="act" data-a="drop"><b>Drop</b><span>0 MP</span></button></div></div>`;
   }
   const er = S.errands.find(x => x.pid === p.id);
-  const erBox = er ? (() => { const E = ERRANDS[er.k], ok = E.need ? (S.inv[E.need] || 0) > 0 : S.mk >= (E.mp || 0); return `<div class="box"><div class="kicker">Favour asked · ${er.due - S.t + 1} month${er.due - S.t ? "s" : ""} left</div><div class="clue">${esc(E.ask)}</div><div class="acts one"><button class="act" data-a="errand" ${ok ? "" : "disabled"}><b>${esc(E.t)} <em>${E.need ? `1×` : `${E.mp} MP`}</em></b><span>${E.need ? `Costs 1 ${esc(INV[E.need][0])} (you have ${S.inv[E.need] || 0}). ` : ""}${ok ? "Do it. They will owe you: easier to recruit, and the district hears about it." : E.need ? `You have no ${esc(INV[E.need][0])}.` : "Not enough manpower."}</span></button></div></div>`; })() : "";
+  const erBox = er ? (() => { const E = ERRANDS[er.k], ok = E.need ? (S.inv[E.need] || 0) > 0 : S.mk >= (E.mp || 0); return `<div class="box"><div class="kicker">Favour asked · ${liveGap(S.t, er.due) + 1} month${er.due > S.t ? "s" : ""} left</div><div class="clue">${esc(E.ask)}</div><div class="acts one"><button class="act" data-a="errand" ${ok ? "" : "disabled"}><b>${esc(E.t)} <em>${E.need ? `1×` : `${E.mp} MP`}</em></b><span>${E.need ? `Costs 1 ${esc(INV[E.need][0])} (you have ${S.inv[E.need] || 0}). ` : ""}${ok ? "Do it. They will owe you: easier to recruit, and the district hears about it." : E.need ? `You have no ${esc(INV[E.need][0])}.` : "Not enough manpower."}</span></button></div></div>`; })() : "";
   const sh = $("#sheet"); sh.classList.add("folder"); sh.dataset.tab = `${p.ln || p.fn} · ${4000 + S.people.indexOf(p) * 37}/85`;
   const stamp = p.complete ? "VOLLSTÄNDIG" : p.status === "vrij" ? "" : (STATUS_L[p.status] || p.status).toUpperCase();
   el.innerHTML = `<div class="fhead"><div class="foto ${p.sex}"><i></i><small>${4000 + S.people.indexOf(p) * 37}</small></div>
@@ -374,10 +374,10 @@ function confirmEnd() {
   if (!S || S.over) return;
   { const w = dueQueue(); if (w.length) { toast("Deal with the waiting matters first."); return openEvent(w[0]); } }
   { const f = nextDated(); if (f) { closeSheet(); questJump(f); save(); return refresh(); } }   // de maand is pas om als alles wat moest gebeuren, gebeurd is
-  if (S.civ) return modal(`<h1>Let the month go?</h1><div class="result">${clockOn() && !lastDay() ? `${daysLeft()} more day${daysLeft() > 1 ? "s" : ""} that matter${daysLeft() > 1 ? "" : "s"} this month. ${daysLeft() > 1 ? "They pass" : "It passes"} without you.\n\n` : ""}Next comes <b>${esc((TURNS[S.t + 1] || turn()).label)}</b>.</div>
+  if (S.civ) return modal(`<h1>Let the month go?</h1><div class="result">${clockOn() && !lastDay() ? `${daysLeft()} more day${daysLeft() > 1 ? "s" : ""} that matter${daysLeft() > 1 ? "" : "s"} this month. ${daysLeft() > 1 ? "They pass" : "It passes"} without you.\n\n` : ""}Next comes <b>${esc((TURNS[nextT(S.t)] || turn()).label)}</b>.</div>
    <div class="choices"><button class="ch" id="y"><b>Let it go</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
     m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); endTurn(); }; m.querySelector("#n").onclick = closeModal; });
-  modal(`<h1>End the month?</h1><div class="result">${clockOn() && !lastDay() ? `${daysLeft()} more day${daysLeft() > 1 ? "s" : ""} that matter${daysLeft() > 1 ? "" : "s"} this month. ${daysLeft() > 1 ? "They pass" : "It passes"} without you.\n\n` : ""}Next comes <b>${esc((TURNS[S.t + 1] || turn()).label)}</b>.${S.case ? `\n\nThe case runs for ${S.case.turns} more month${S.case.turns > 1 ? "s" : ""}.${S.case.turns === 1 ? " After that it is too late." : ""}` : ""}${turn().review ? "\n\nThe annual assessment follows." : ""}</div>
+  modal(`<h1>End the month?</h1><div class="result">${clockOn() && !lastDay() ? `${daysLeft()} more day${daysLeft() > 1 ? "s" : ""} that matter${daysLeft() > 1 ? "" : "s"} this month. ${daysLeft() > 1 ? "They pass" : "It passes"} without you.\n\n` : ""}Next comes <b>${esc((TURNS[nextT(S.t)] || turn()).label)}</b>.${S.case ? `\n\nThe case runs for ${S.case.turns} more month${S.case.turns > 1 ? "s" : ""}.${S.case.turns === 1 ? " After that it is too late." : ""}` : ""}${turn().review ? "\n\nThe annual assessment follows." : ""}</div>
    <div class="choices"><button class="ch" id="y"><b>Type the monthly report</b></button><button class="ch" id="n"><b>Not yet</b></button></div>`,
     m => { m.querySelector("#y").onclick = () => { closeModal(); closeSheet(); if (S.queue.length) return endTurn(); world.act("type", endTurn); }; m.querySelector("#n").onclick = closeModal; });
 }

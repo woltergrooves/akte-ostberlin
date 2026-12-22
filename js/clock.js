@@ -3,7 +3,7 @@
 // (echte datum + dagdeel). MP = wat anderen voor je doen; tijd = wat je zelf doet (missiestappen, avonden).
 // S.days = [{ d: "1961-08-13", free, why: [..], q: [ids] }], S.day = { i, part, act, duty, tired, over }.
 import { clashLate } from "./clash.js";
-import { TURNS, monthOf, makeRng } from "./data.js";
+import { TURNS, nextT, monthOf, makeRng } from "./data.js";
 import { QUESTS } from "./quest.js";
 import { S, esc, mkRefill, save, turn } from "./state.js";
 import { weekTurn } from "./weekrep.js";
@@ -221,7 +221,7 @@ function endDay() {
 // met wie je thuis aan tafel zit: tot de bruiloft (3 februari 1962) je moeder, daarna Katrin, vanaf Akte II ook Jens
 const famL = () => S.ch !== 1 ? "Katrin and Jens" : S.quests && S.quests.t4b && S.quests.t4b.done || turn().y === 1962 && monthOf(turn()) > 2 ? "Katrin" : "your mother";
 function navEndHTML() {
-  if (!clockOn() || lastDay()) { const T = turn(); return `End the month<small>to ${esc((TURNS[S.t + 1] || T).label)}</small>`; }
+  if (!clockOn() || lastDay()) { const T = turn(); return `End the month<small>to ${esc((TURNS[nextT(S.t)] || T).label)}</small>`; }
   return `End the day<small>next: ${esc(dayLabel(S.days[S.day.i + 1]))}</small>`;
 }
 // briefing: de maand als agenda-strook

@@ -1,6 +1,6 @@
 // ===================== WIJK INTERACTIEF + VERHOOR =====================
 import { scentOK, takeJar } from "./onderzoek.js";
-import { FAKEABLE, TRAITS, fakeable } from "./data.js";
+import { FAKEABLE, TRAITS, fakeable, plusT } from "./data.js";
 import { sfx } from "./audio.js";
 import { playMinigame } from "./minigames.js";
 import { ERRANDS, XP, buildStory, errandFor, repWord } from "./rpg.js";
@@ -111,7 +111,7 @@ function talkMenu(p, end) {
         ${offer ? `<div class="box"><div class="kicker">Before you go</div><div class="clue">${esc(ERRANDS[offer].ask)}</div></div><div class="choices"><button class="ch" id="yes"><b>‘I'll see what I can do.’</b><span>A favour (three months). Do it and ${pron(p)} owes you.</span></button><button class="ch" id="no"><b>‘Not my department.’</b></button></div>` : `<button class="next" id="nx">OK</button>`}
         ${g && g.q ? `<button class="next ghost" id="op">Open file ${esc(g.q.name)}</button>` : ""}`, m2 => {
         const nx = m2.querySelector("#nx"); if (nx) nx.onclick = () => { closeModal(); end(); };
-        const y = m2.querySelector("#yes"); if (y) y.onclick = () => { S.errands.push({ pid: p.id, k: offer, due: S.t + 2 }); addLog(p, `Asked a favour: ${ERRANDS[offer].t.toLowerCase()}`); save(); closeModal(); end(); toast(`Favour noted in ${esc(p.name)}'s file. Open the file to do it.`); };
+        const y = m2.querySelector("#yes"); if (y) y.onclick = () => { S.errands.push({ pid: p.id, k: offer, due: plusT(S.t, 2) }); addLog(p, `Asked a favour: ${ERRANDS[offer].t.toLowerCase()}`); save(); closeModal(); end(); toast(`Favour noted in ${esc(p.name)}'s file. Open the file to do it.`); };
         const n = m2.querySelector("#no"); if (n) n.onclick = () => { closeModal(); end(); };
         const o = m2.querySelector("#op"); if (o) o.onclick = () => { closeModal(); end(); sheet(e2 => personView(e2, g.q)); };
       });

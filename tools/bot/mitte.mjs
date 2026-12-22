@@ -1,6 +1,6 @@
-// Spoor C · X4f-test: Unter den Linden (mitte) per beurt (afgeleid van trip.mjs). PORT=8765 node tools/bot/mitte.mjs 1961-sep 1976-jul 1987-okt 1992-mei
+// Spoor C · X4f-test: Unter den Linden (mitte) per beurt (afgeleid van trip.mjs). PORT=8765 node tools/bot/mitte.mjs 1961-sep 1976-jul 1987-nov 1992-mei
 // (oud) X4c/X4d-test: Karl-Marx-Allee (fhain) en Bornholmer Straße (bornholm) per beurt.
-// PORT=8765 node tools/bot/trip.mjs 1961-sep 1962-aug 1976-jul 1987-okt 1989-okt 1992-mei   → /tmp/x4cd/<beurt>-<dest>-*.png
+// PORT=8765 node tools/bot/trip.mjs 1961-sep 1962-aug 1976-jul 1987-nov 1989-okt 1992-mei   → /tmp/x4cd/<beurt>-<dest>-*.png
 // ALL=1 speelt elke keuze van elke plek. Afgeleid van alex.mjs.
 import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
 const fs = await import("fs"), OUT = process.env.OUT || "/tmp/x4f", AKT = process.env.AKT || "/tmp/akt"; fs.mkdirSync(OUT, { recursive: true });

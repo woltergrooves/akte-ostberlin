@@ -60,8 +60,8 @@ ok(PATH === 0 && CH !== 2 || inb >= 0, `appMonth: ${inb} bericht(en)`);
 const row = await pg.evaluate(async () => { const A = await import("/js/apparat.js"), S = __akg.S; A.app().meet = -1; const i = S.days.findIndex((d, j) => j >= 1 && !d.free); if (i < 0) return "geen werkdag"; S.day.i = i; S.day.part = "morning"; const r = A.appRow("desk") || A.appRow("eve"); return r ? r.t : "leeg (alles gedaan)"; });
 console.log("     dagplan:", row);
 // Beurteilung: Kessler over jou (eerste review-maand van deze Akte; in Akte III december 1984 ook Kleist)
-const rk = { 1: "1961-okt", 2: "1976-dec", 3: "1984-dec" }[CH];
-await pg.evaluate(async rk => { const D = await import("/js/data.js"), R = await import("/js/rules.js"); __akg.S.t = D.turnIndex(rk); if (rk === "1984-dec") { const A = await import("/js/apparat.js"); A.appSet("kleistAunt", "kept"); delete A.app().kleistB; delete A.app().did.vote89; } R.review(() => { window.__revDone = 1; }); }, rk);
+const rk = { 1: "1961-okt", 2: "1976-dec", 3: "1984-jun" }[CH];
+await pg.evaluate(async rk => { const D = await import("/js/data.js"), R = await import("/js/rules.js"); __akg.S.t = D.turnIndex(rk); if (rk === "1984-jun") { const A = await import("/js/apparat.js"); A.appSet("kleistAunt", "kept"); delete A.app().kleistB; delete A.app().did.vote89; } R.review(() => { window.__revDone = 1; }); }, rk);
 await pg.waitForTimeout(400); await shot("beurt");
 if (await pg.locator("#bask").count()) { await pg.locator("#bask").click(); await pg.waitForTimeout(200); await shot("beurt-asked"); }
 await pg.locator("#nx").click(); await pg.waitForTimeout(300);

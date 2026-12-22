@@ -1,7 +1,7 @@
 // ===================== KARTOTHEEK, INBOX, DOSSIERS, KADERAKTE =====================
 import { numbersOn, setNumbers } from "./woorden.js";
 import { assembleFile, canCompare, cmpLabel, compareTable, hasJar, scentOK } from "./onderzoek.js";
-import { BUILDINGS, INCIDENTS, RANKS, TURNS, WORKPLACES } from "./data.js";
+import { BUILDINGS, INCIDENTS, RANKS, TURNS, WORKPLACES, liveGap } from "./data.js";
 import { CODE as MOL_CODE, boardHTML, molState } from "./mole.js";
 import { setSound, sfx, soundOn, stopRing, voiceSetting, setVoice, VOICE_NEXT, canSpeak } from "./audio.js";
 import { musicSetting, setMusic } from "./music.js";
@@ -238,7 +238,7 @@ function renderKader() {
   else if (kaderTab === "reps") body = repsKaderHTML();   // spoor A · Wijk (A1)
   else body = `
     <h3>Favours you promised <small>${S.errands.length}/3</small></h3>
-    ${S.errands.map(x => { const p = P(x.pid); return `<button class="row" data-pid="${p.id}"><span class="rn"><b>${esc(p.name)}</b><small>${esc(ERRANDS[x.k].t)}</small></span><span class="rp">${x.due - S.t + 1}<small> mo. left</small></span></button>`; }).join("") || "<p class='kmuted'>None.</p>"}
+    ${S.errands.map(x => { const p = P(x.pid); return `<button class="row" data-pid="${p.id}"><span class="rn"><b>${esc(p.name)}</b><small>${esc(ERRANDS[x.k].t)}</small></span><span class="rp">${liveGap(S.t, x.due) + 1}<small> mo. left</small></span></button>`; }).join("") || "<p class='kmuted'>None.</p>"}
     <h3>Equipment</h3>
     <div class="ktiles">${tile(`${pool()}/${bugCap()}`, "Bugging sets")}${tile(S.inv.kas || 0, "Cassettes")}${tile(S.inv.minox ? "Yes" : "No", "Minox camera")}${tile(S.inv.dm || 0, "Westgeld")}${tile(S.inv.kaffee || 0, "West coffee")}${tile(S.inv.buck || 0, "Bückware")}</div>`;
   $("#kader").innerHTML = `<div class="kpaper">

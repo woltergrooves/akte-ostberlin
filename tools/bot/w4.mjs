@@ -44,7 +44,7 @@ for (const [post, pick, st] of [["m", "Abteilung M", ["back on the belt"]], ["pk
   const L = await S(async () => { const P = await import("/js/posten.js"); return P.w4Lines(3).map(x => x.join(": ")).join("\n"); }); ok(L.length > 60 && !/undefined/.test(L), "regel in het tussenstuk"); ok(await S(() => __akg.S.w4.post) === null, "uitlenen eindigt met de Akte");
 }
 // 2. puzzels zijn eerlijk: goed beantwoorden = alles goed, in beide Aktes
-for (const [ch, key] of [[2, "1976-nov"], [3, "1985-sep"]]) { await start(ch, key);
+for (const [ch, key] of [[2, "1976-nov"], [3, "1985-mrt"]]) { await start(ch, key);
   const r = await S(async () => { const P = await import("/js/posten.js"); const bad = [];
     for (let i = 0; i < 60; i++) { const X = P.mkTravellers(); X.T.forEach(t => {
       const onList = X.list.includes(t.name.split(" ")[1]), date = t.date !== X.D, money = t.paid !== P.dayRate(X.y, X.mo, t.pens), face = t.c.face.id !== t.ph.face.id;
@@ -54,10 +54,10 @@ for (const [ch, key] of [[2, "1976-nov"], [3, "1985-sep"]]) { await start(ch, ke
     return bad.slice(0, 4); });
   ok(!r.length, `Akte ${ch}: elke reiziger/brief heeft precies de bedoelde fout ${r.join(" | ")}`); }
 // 3. met klok: de tijd loopt af en de dienst eindigt
-await start(3, "1984-sep"); await S(async () => { Object.defineProperty(navigator, "webdriver", { get: () => false }); __akg.S.w4 = { post: "pke", off: { 3: "pke" }, k: { m: 0, pke: 0 }, did: {}, ch: {} }; globalThis.__w4Speed = 40; }); await run("shift"); await pg.waitForTimeout(4500);
+await start(3, "1984-jun"); await S(async () => { Object.defineProperty(navigator, "webdriver", { get: () => false }); __akg.S.w4 = { post: "pke", off: { 3: "pke" }, k: { m: 0, pke: 0 }, did: {}, ch: {} }; globalThis.__w4Speed = 40; }); await run("shift"); await pg.waitForTimeout(4500);
 ok(/End of the shift/i.test(await text()), "klok loopt af → einde dienst"); await play();
 // 4. Akte III: beide verhalen, alle keuzes
-for (const [id, post, key, picks] of [["w4m2", "m", "1989-mei", ["Take the sack", "Post every", "Burn it"]], ["w4p2", "pke", "1985-sep", ["Let him in", "Pass on", "Send him"]]]) for (const p of picks) { await start(3, key);
+for (const [id, post, key, picks] of [["w4m2", "m", "1989-mei", ["Take the sack", "Post every", "Burn it"]], ["w4p2", "pke", "1985-mrt", ["Let him in", "Pass on", "Send him"]]]) for (const p of picks) { await start(3, key);
   await S(post => { __akg.S.w4 = { post, off: { 3: post }, k: { m: 1, pke: 1 }, did: {}, ch: { 3: 1 } }; }, post).catch(() => 0);
   await pg.evaluate(post => { __akg.S.w4 = { post, off: { 3: post }, k: { m: 1, pke: 1 }, did: {}, ch: { 3: 1 } }; }, post); await run("shift"); await pg.waitForTimeout(700); await play([p]); ok(await pg.evaluate(id => !!__akg.S.w4.did[id], id), `${id}: ${p}`); }
 // 5. Gunst 0 → Vollmer: ja en nee; drie Treffs en een vraag
@@ -65,7 +65,7 @@ await start(2, "1976-nov"); await S(async () => { const R = await import("/js/ru
 await pg.waitForTimeout(2500); await play(["Ask what", "Nachtdienst"], "vollmer"); ok(await S(() => !!__akg.S.w4.im && __akg.S.gunst > 0 && !__akg.S.over), "bron geworden, Gunst " + await S(() => __akg.S.gunst));
 for (let i = 0; i < 4; i++) { await S(() => { __akg.S.t++; __akg.S.gunst = 40; }); await run("imMeet"); await pg.waitForTimeout(700); await play([], i ? null : "treff"); } ok(await S(() => __akg.S.w4.im.n) === 4, "vier Treffs");
 await S(async () => { const R = await import("/js/rules.js"); __akg.S.gunst = 0; R.checkOver(); }); ok(await S(() => __akg.S.over) === "overgeplaatst", "tweede keer nul = Bitterfeld");
-await start(3, "1985-sep"); await S(async () => { const R = await import("/js/rules.js"); __akg.S.gunst = 0; R.checkOver(); }); await pg.waitForTimeout(2500);
+await start(3, "1985-mrt"); await S(async () => { const R = await import("/js/rules.js"); __akg.S.gunst = 0; R.checkOver(); }); await pg.waitForTimeout(2500);
 for (let i = 0; i < 60 && !(await S(() => __akg.S.over)); i++) { await pg.evaluate(() => { const m = document.querySelector("#modalCard"), c = [...m.querySelectorAll("button.ch")].find(x => /Refuse/i.test(x.innerText)), nx = m.querySelector("#nx"); (c || nx).click(); }); await pg.waitForTimeout(120); }
 ok(await S(() => __akg.S.over) === "overgeplaatst", "weigeren = Bitterfeld"); await pg.waitForTimeout(300); ok(/Bitterfeld/i.test(await text()), "eindscherm Bitterfeld");
 // 6. 9 november aan de slagboom, via het echte kaartje

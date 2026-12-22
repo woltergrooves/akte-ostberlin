@@ -297,7 +297,7 @@ export const QUESTS = [
   { id: "v1b", kind: "main", line: "Akte Tunnel", from: "1983-mrt", on: "1983-03-22", part: "evening", title: "Mein Vati",
     dienst: "Private. Jens's teacher has sent a note home with a drawing. Katrin wants you at the kitchen table, tonight.",
     steps: [{ k: "card", at: "home", ev: "v1b", txt: "Go home. Katrin wants to talk to you." }] },
-  { id: "cast", kind: "side", line: "Neuererwesen", from: "1983-sep", title: "The cast",
+  { id: "cast", kind: "side", line: "Neuererwesen", from: "1984-jun", title: "The cast",
     dienst: "Circular, Neuererwesen: the Bezirksverwaltung wants ideas for concealing a camera, by the 30th. Kessler has volunteered you.",
     steps: [
       { k: "card", office: true, ev: "cast1", txt: "Read the circular. Kessler wants an idea (office)." },
@@ -343,7 +343,7 @@ export const QUESTS = [
       { k: "west", trip: "w87", time: 2, txt: "Friedrichstraße, Saturday morning, with the choir. Back the same night." },
       { k: "card", ev: "w87c", auto: true, txt: "Kessler counts." },
     ] },
-  { id: "vol4", kind: "side", line: "The Volunteers", from: "1985-sep", title: "Preserved",
+  { id: "vol4", kind: "side", line: "The Volunteers", from: "1985-mrt", title: "Preserved",
     dienst: "Citizens Grabowski and Mundt deliver ‘evidence’ to the front desk in a jam jar. The desk officer won't touch it.",
     steps: [
       { k: "talk", at: "kplatz", fig: "fig_vrouw", who: "Frau Grabowski, Herr Mundt and Lotte III", ev: "vol4", opt: true, txt: "They are on the bench, waiting for you. They have been waiting since 1962." },
@@ -392,7 +392,7 @@ export const QUESTS = [
   { id: "v5b", kind: "main", line: "Akte Tunnel", from: "1988-jul", on: "1988-07-17", part: "day", title: "Gisela",
     dienst: "Oberleutnant Fuchs suggests ‘a walk, Sunday, Weißer See. The ducks are excellent listeners.’",
     steps: [{ k: "card", ev: "v5b", go: "Take the tram to Weißer See", txt: "Go to the Weißer See. Somebody has asked to meet you there." }] },
-  { id: "hv2", kind: "side", line: "Contract workers", from: "1988-nov", title: "The rule",
+  { id: "hv2", kind: "side", line: "Contract workers", from: "1989-feb", title: "The rule",
     cond: S => !!(S.quests.hv1 || {}).done && !(S.quests.hv1 || {}).lapsed,
     dienst: "Clothing works, Lichtenberg: a contract worker is pregnant. Under the agreement she is to be sent home. Confirm.",
     steps: [{ k: "talk", at: "wohnheim", fig: "fig_burgeres", who: "Nguyen Thi Hoa", ev: "hv2", opt: true, txt: "Go to the Wohnheim, room 412." }] },
@@ -425,7 +425,7 @@ export const QUESTS = [
       { k: "card", at: "home", ev: "v7home", opt: true, txt: "Go home." },
     ] },
   // de mol „Rimbaud“: zijlijn, verpakt rond de bestaande scènes (mole.js)
-  ...[["molStairs", "1962-sep", "Notes from the stairs"], ["molFile", "1977-aug", "A file for HA XX"], ["molReading", "1984-sep", "A reading in a back courtyard"], ["molWest", "1986-sep", "Postmarked Kreuzberg"], ["molShred", "1989-nov4", "Rimbaud's file"]].map(([ev, from, title]) => (
+  ...[["molStairs", "1962-sep", "Notes from the stairs"], ["molFile", "1977-aug", "A file for HA XX"], ["molReading", "1984-jun", "A reading in a back courtyard"], ["molWest", "1986-sep", "Postmarked Kreuzberg"], ["molShred", "1989-nov4", "Rimbaud's file"]].map(([ev, from, title]) => (
     { id: "m_" + ev, kind: "side", line: "IM „Rimbaud“", from, title, story: ev, dienst: "HA XX keeps asking about one of your residents. Read what they send.", steps: [{ k: "story", ev, txt: "Read the copy from HA XX." }] })),
   // ---------- B4 · epiloog 1992 (EPILOOG-WR.md, talks92.js). Geen dienst meer: alles is „Private“. ----------
   { id: "ep1", kind: "main", line: "The Reading Room", from: "1992-jan", on: "1992-01-02", part: "morning", title: "The form",

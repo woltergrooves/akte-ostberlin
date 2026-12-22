@@ -4,7 +4,7 @@
 // Gebruik: OUT=/tmp/g5 node tools/bot/g5.mjs [beurt …]   (PORT=, AKT= zoals de andere tests)
 import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
 const fs = await import("fs"), OUT = process.env.OUT || "/tmp/g5", AKT = process.env.AKT || "/tmp/akt"; fs.mkdirSync(OUT, { recursive: true });
-const keys = process.argv.slice(2).length ? process.argv.slice(2) : ["1961-sep", "1976-jul", "1985-sep", "1987-okt", "1992-mei"];
+const keys = process.argv.slice(2).length ? process.argv.slice(2) : ["1961-sep", "1976-jul", "1985-mrt", "1987-nov", "1992-mei"];
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
 await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync(AKT + "/package/" + m[1]) }); });
@@ -26,7 +26,7 @@ for (const key of keys) {
   res[key] = st; const ch = st.ch;
   console.log(`  ${key}: stadium ${st.st}${st.hus ? " (Husemann hersteld)" : ""}, ${st.tex} gevelteksturen, setDistrict ${st.ms} ms, Kollwitzstraße 12 #${st.tone.toString(16)}`);
   ok(st.st === ch, `${key}: gevelstadium ${st.st} = Akte ${ch}`);
-  ok(st.hus === (st.y > 1987 || key === "1987-okt"), `${key}: Husemannstraße ${st.hus ? "hersteld" : "nog niet hersteld"}`);
+  ok(st.hus === (st.y > 1987 || key === "1987-nov"), `${key}: Husemannstraße ${st.hus ? "hersteld" : "nog niet hersteld"}`);
   ok(st.scafHus === (ch === 3 && st.y >= 1984 && !st.hus), `${key}: steiger Husemannstraße ${st.scafHus ? "staat" : "weg"}`);
   ok((st.scaf92 === 2) === (ch === 4) && (st.dishes > 0) === (ch === 4), `${key}: 1992-steigers ${st.scaf92}, schotels ${st.dishes}`);
   // straatbeeld: Kollwitzstraße 12 en de buren, Husemannstraße, Plattenbau Greifswalder Straße

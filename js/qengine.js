@@ -1,7 +1,7 @@
 // ===================== QUEST-MOTOR (Q0–Q3) + stap-spellen =====================
 import { repStore } from "./geheugen.js";
 import { SHADOW_ASK, formBack, shadowAsk } from "./onderzoek.js";
-import { turnIndex, TURNS } from "./data.js";
+import { nextT, reviewT, turnIndex, TURNS } from "./data.js";
 import { sfx, stopRing } from "./audio.js";
 import { eavesdrop } from "./leisure.js";
 import { FORMS, KID, kidOf, OPSDEF, LISTEN, NIGHT, PLACES, QEV, QUESTS, SEARCH, SHADOW, TAPES, TUNNEL_DEAD, chooseKeeper, clue, qDef } from "./quest.js";
@@ -64,7 +64,7 @@ function questsStart() {
   fresh.filter(d => !flexD(d)).forEach(begin);
   // flexibele zijmissies: eerst wat al wachtte; een vervolg waarvan het eerste deel nog open staat, wacht ook (binnen de Akte)
   const flex = [...wait.map(qDef), ...fresh.filter(flexD)];
-  const last = TURNS[S.t + 1] ? TURNS[S.t + 1].ch !== turn().ch : true;
+  const last = TURNS[nextT(S.t)] ? TURNS[nextT(S.t)].ch !== turn().ch : true;
   S.sideWait = []; let n = 0;
   flex.forEach(d => { if (!ok(d)) { if (!last) S.sideWait.push(d.id); return; } if (n < SIDE_NEW || last) { n++; begin(d); } else S.sideWait.push(d.id); });
   // verhaalstap waarvan de scène al weg is (bv. na laden): doorschuiven
@@ -449,12 +449,11 @@ function questNight(id) {
 const SIDE_MONTHS = 3;            // (oud) niet meer gebruikt voor verlopen: zijmissies blijven open binnen hun Akte
 const SIDE_NEW = 2;               // zoveel nieuwe zijmissies per maand; de rest wacht een maand
 const TEAM_K = ["listen", "shadow"]; // stappen die je aan Abteilung VIII (Beobachtung) kunt geven
-// hoofdmissies van dit jaar tot en met de jaarbeoordeling: die tellen mee in het Plan
+// hoofdmissies tot en met de beoordeling: die tellen mee in het Plan
 function mainsInPlan() {
   if (S.free) return 0;
-  const y = turn().y, rv = TURNS.findIndex((t, i) => i >= S.t && t.y === y && t.review);
-  if (rv < 0) return 0;
-  return QUESTS.filter(d => d.kind === "main" && TURNS[turnIndex(d.from)] && TURNS[turnIndex(d.from)].y === y && turnIndex(d.from) >= S.t && turnIndex(d.from) <= rv).length;
+  const rv = reviewT(S.t); if (rv < 0) return 0;
+  return QUESTS.filter(d => d.kind === "main" && turnIndex(d.from) >= S.t && turnIndex(d.from) <= rv).length;
 }
 // briefing: wat er deze maand op je wacht
 function briefOrders() {
@@ -500,7 +499,7 @@ function monthReport(done) {
   const canPad = mr && mr <= 2 && S.res < q.res, unused = unusedDays();
   if (!closed.length && !open.length && !rec.length && !canPad && !mpRepHTML()) return done();
   const pick = {}; closed.forEach(d => pick[d.id] = true); let pad = false;
-  const fate = d => d.once ? "Tied to this month. After this it is closed without result." : d.carry ? "Stays open. It can wait, even into the next Akte." : (TURNS[S.t + 1] ? TURNS[S.t + 1].ch !== turn().ch : true) ? "Last month of this Akte. After this it goes to the archive unfinished." : "Stays open. No deadline: it waits until you have time.";
+  const fate = d => d.once ? "Tied to this month. After this it is closed without result." : d.carry ? "Stays open. It can wait, even into the next Akte." : (TURNS[nextT(S.t)] ? TURNS[nextT(S.t)].ch !== turn().ch : true) ? "Last month of this Akte. After this it goes to the archive unfinished." : "Stays open. No deadline: it waits until you have time.";
   const draw = () => modal(`<div class="kicker">Monatsbericht · ${esc(turn().label)}</div><h1>The monthly report</h1>
     <div class="report">Kessler reads these on Monday morning, with a red pencil. What goes in is on record. What stays out is your business, until somebody else writes it down.</div>
     ${closed.length ? `<div class="kicker dbsec">Closed this month · <span id="repn"></span></div><p class="note">Choose for each Vorgang separately.</p>${closed.map(d => `<div class="reprow"><b>${esc(d.title)}</b>${repSum(d)}<div class="choices row"><button class="ch${pick[d.id] ? " on" : ""}" data-r="${d.id}" data-v="1"><b>Report it</b><span>${d.kind === "main" ? "Counts for the Plan: +1 result" : "Kessler likes paperwork"}</span></button><button class="ch${pick[d.id] ? "" : " on"}" data-r="${d.id}" data-v="0"><b>Leave it out</b><span>${d.kind === "main" ? "Gaps get noticed" : "Nobody will miss it"}</span></button></div></div>`).join("")}` : ""}

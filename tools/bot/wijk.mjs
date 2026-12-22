@@ -96,7 +96,7 @@ if (CH >= 2) {
   for (const kind of ["pad", "gap", "rep"]) {
     const got = await pg.evaluate(async ([kind, ch]) => { const G = await import("/js/geheugen.js"), D = await import("/js/data.js"), S = __akg.S;
       S.reps = [{ t: 2, ch: ch - 1, lab: "September 1962", items: [{ id: "t6", title: "Tunnel", main: true, rep: kind === "rep" }], pad: kind === "pad" }];
-      S.repq = {}; S.den = { n: 0, open: null, did: {}, later: [] }; S.t = D.turnIndex(ch === 2 ? "1976-nov" : "1984-sep"); S.ch = ch;
+      S.repq = {}; S.den = { n: 0, open: null, did: {}, later: [] }; S.t = D.turnIndex(ch === 2 ? "1976-nov" : "1984-jun"); S.ch = ch;
       const i = S.days.findIndex((d, j) => j >= 1 && !d.free); S.day.i = i; S.day.part = "morning"; S.day.half = false;
       const r = G.wijkRow(); if (r) r.go(); return r && r.t; }, [kind, CH]);
     ok(!!got, `A1 ${kind}: dagplan „${got}“`);

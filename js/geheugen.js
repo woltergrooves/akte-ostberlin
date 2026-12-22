@@ -6,7 +6,7 @@
 //   S.reps = [{ t, ch, lab, items: [{ id, title, main, rep }], pad }]   (A1)
 //   S.den = { n, open, did: {}, later: [] }   (D2)
 //   S.repq = { 2: key, 3: key }   (A1: de gesprekken van Matthes en Fuchs)
-import { TURNS, TRAITS, FAKEABLE } from "./data.js";
+import { TURNS, TRAITS, FAKEABLE, plusT } from "./data.js";
 import { S, P, R, rand, esc, turn, inbox, svc, addLog, free, pron, obj, Pron, conf, trLabel, save } from "./state.js";
 import { clockOn, today, spendHalf } from "./clock.js";
 import { applyE, chips } from "./rules.js";
@@ -136,9 +136,9 @@ export function repsKaderHTML() {
   if (!rs.length) return head + "<p class='kmuted'>Nothing signed yet. The first report goes in at the end of this month.</p>";
   return head + rs.map(r => `<div class="beurt small"><small>Monatsbericht · ${esc(r.lab)}</small>${r.items.filter(i => i.rep).map(i => `<p>Vorgang „${esc(i.title)}“: concluded. Details attached.</p>`).join("")}${r.pad ? "<p>One further operative result: a conversation in a public house, recorded from memory.</p>" : ""}${r.items.some(i => !i.rep) ? `<p class="rec">${r.items.filter(i => !i.rep).length === r.items.length ? "Nothing further to report this month." : "Nothing further to report."}</p>` : ""}${!r.items.length && !r.pad ? "<p>Nothing to report this month.</p>" : ""}</div>`).join("");
 }
-// gesprekken: Matthes (Akte II, november 1976) en Fuchs (Akte III, september 1984)
+// gesprekken: Matthes (Akte II, november 1976) en Fuchs (Akte III, juni 1984)
 const REPQ = { 2: { key: "1976-nov", talk: "reps76", t: "Matthes and an old report", s: "Leutnant Matthes is drawing a chart of how the office writes its reports. He has started with 1962." },
-  3: { key: "1984-sep", talk: "reps84", t: "Chapter four, footnote twelve", s: "Fuchs has a carbon of his thesis and wants you to check one footnote. It is about you." } };
+  3: { key: "1984-jun", talk: "reps84", t: "Chapter four, footnote twelve", s: "Fuchs has a carbon of his thesis and wants you to check one footnote. It is about you." } };
 function repDue() {
   const R2 = REPQ[S.ch]; if (!R2 || turn().key !== R2.key || (S.repq || {})[S.ch]) return null;
   const q = repQuote(S.ch); if (!q) return null;
@@ -207,8 +207,8 @@ export function denMonth() {
 // een Eingabe die niemand beantwoordde
 function denLapse(o) {
   const w = P(o.w), t = P(o.tg); if (!w || !t) return;
-  if (o.honest) den().later.push({ t: S.t + 1, title: "The ABV's monthly report", text: `Kessler found the letter about ${t.name} in the ABV's monthly report, with nothing done about it. He put it in your tray with a question mark in red pencil.`, e: { g: -1 } });
-  else if (w.traits.includes("klager")) den().later.push({ t: S.t + 1, title: "The same letter, again", text: `${w.name} has written about ${t.name} again, this time to the Rat des Stadtbezirks, with a copy to the Party. Nobody answers that one either.`, e: {} });
+  if (o.honest) den().later.push({ t: plusT(S.t, 1), title: "The ABV's monthly report", text: `Kessler found the letter about ${t.name} in the ABV's monthly report, with nothing done about it. He put it in your tray with a question mark in red pencil.`, e: { g: -1 } });
+  else if (w.traits.includes("klager")) den().later.push({ t: plusT(S.t, 1), title: "The same letter, again", text: `${w.name} has written about ${t.name} again, this time to the Rat des Stadtbezirks, with a copy to the Party. Nobody answers that one either.`, e: {} });
 }
 function denDue() { const d = S.den; if (!d || !d.open || d.open.st === "done" || !clockOn()) return null; const dy = today(); if (!dy || dy.free || S.day.i < 1) return null; return d.open; }
 // dagplan-regel (dienstbuch.js, ochtend): eerst de Eingabe, dan het oude rapport
@@ -253,7 +253,7 @@ function denPick(o, c) {
     r = `${t.name}'s card has one more line on it now, with the source in brackets. Kessler initials it without reading the brackets.`;
     if (o.honest) e = { g: 1, xp: 4 };
     else { e = { g: 1, c: -2 };
-      d.later.push({ t: S.t + 1, title: `${t.name}: what came of it`, pid: t.id, text: `${t.name} was called in by the cadre department at work and asked about a neighbour's letter. ${Pron(t)} denied it, and the denial went into the file as well. ${t.fn} has worked out who wrote the letter, and has stopped speaking to ${w.fn} on the stairs.`, e: { c: -1 } });
+      d.later.push({ t: plusT(S.t, 1), title: `${t.name}: what came of it`, pid: t.id, text: `${t.name} was called in by the cadre department at work and asked about a neighbour's letter. ${Pron(t)} denied it, and the denial went into the file as well. ${t.fn} has worked out who wrote the letter, and has stopped speaking to ${w.fn} on the stairs.`, e: { c: -1 } });
       remember(t, "denT"); t.dis = Math.min(95, (t.dis || 0) + 4); }
     svc("case", `A neighbour's letter about ${t.name} put on the card.`);
   }
@@ -264,7 +264,7 @@ function denPick(o, c) {
   }
   if (c === "file") {
     head = "No action"; r = o.honest ? `You write ‘no action’ across the top and initial it. ${t.name} will never know that the letter existed.` : `You write ‘no action’ across the top and initial it. The letter stays in the file, and so does the quarrel behind it.`;
-    if (o.honest) d.later.push({ t: S.t + 2, title: "The ABV's monthly report", text: `Kessler found the letter about ${t.name} in the ABV's monthly report, with ‘no action’ in your writing. He put it in your tray with a question mark in red pencil.`, e: { g: -1 } });
+    if (o.honest) d.later.push({ t: plusT(S.t, 2), title: "The ABV's monthly report", text: `Kessler found the letter about ${t.name} in the ABV's monthly report, with ‘no action’ in your writing. He put it in your tray with a question mark in red pencil.`, e: { g: -1 } });
     if (!o.honest && o.mot) e = { c: 1 };
   }
   o.st = "done"; d.open = null; d.did[c] = (d.did[c] || 0) + 1; applyE(e); save(); refresh();

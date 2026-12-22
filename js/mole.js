@@ -38,8 +38,8 @@ export const MOLE_STORY = {
     ]
   }],
   // ---------- Akte III: een lezing in een achterhuis ----------
-  "1984-sepb": [{
-    id: "molReading", via: "dossier", title: "A reading in a back courtyard", who: "Copy from HA XX — ‘for information’",
+  "1984-junb": [{
+    id: "molReading", was: "1984-sep", via: "dossier", title: "A reading in a back courtyard", who: "Copy from HA XX — ‘for information’",
     cond: S => { const m = mole(S); return m && m.status === "vrij"; },
     dyn: (S, A) => {
       const m = mole(S), st = molState(S);

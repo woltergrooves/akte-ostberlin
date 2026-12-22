@@ -4,6 +4,7 @@
 // Eén bureau-item per maand (dagplan, ochtend; partijvergaderingen 's avonds): een vaste agenda op sommige maanden
 // (SPECIAL), anders een gewone Dienstbesprechung uit POOL. Kost een half dagdeel.
 // Staat (lui, geen saveversie): S.app = { rel, meet, did, pool, later, beurt, kleistB }.
+import { plusT } from "./data.js";
 import { S, esc, save, turn, inbox, svc } from "./state.js";
 import { clockOn, spendHalf, today } from "./clock.js";
 import { applyE, chips } from "./rules.js";
@@ -24,7 +25,7 @@ export const COLL = {
   luedke: { ch: [1, 2], n: () => "Oberleutnant Lüdke", d: "Werner Lüdke. A long career, a desk by the radiator and a bottle in the bottom drawer. Short of his plan every autumn." },
   doerre: { ch: [1, 2, 3], n: () => "Genosse Dörre", d: "Kurt Dörre, secretary of the office's Party organisation. He reads the minutes back to you, every word, and he keeps every set of minutes." },
   matthes: { ch: [2, 3], n: () => S.ch >= 3 ? "Hauptmann Matthes" : "Leutnant Matthes", d: "Matthes came from the college at Potsdam-Eiche in 1976 with a chart in three colours. He has been climbing ever since, one tidy step at a time." },
-  kleist: { ch: [3], n: () => "Unterleutnant Kleist", d: "Kleist, twenty-three in 1983, from Köpenick. Kessler gave him to you to learn the district. He asks questions, which is a habit the service will cure or punish." },
+  kleist: { ch: [3], n: () => "Unterleutnant Kleist", d: "Kleist, twenty-three in 1984, from Köpenick. Kessler gave him to you to learn the district. He asks questions, which is a habit the service will cure or punish." },
 };
 export const collNow = () => Object.keys(COLL).filter(id => COLL[id].ch.includes(S.ch) && !gone(id));
 function gone(id) {
@@ -43,9 +44,9 @@ export const SPECIAL = {
   "1976-nov": { k: "bericht", id: "b76", t: "A colleague's report", s: "Kessler wants a second pair of eyes on one of Lüdke's Treff reports before it goes to Berlin." },
   "1976-dec": { k: "talk", id: "split76", t: "Matthes and your folder", s: "Leutnant Matthes has your case folder open, with little paper tabs in it.", scene: OFF([F("fig_stasi", 0.6, -1.0, -0.4)]) },
   "1977-aug": { k: "talk", id: "party77", when: "eve", t: "Extraordinary Party meeting", s: "Oberleutnant Lüdke lost his service pass on the S-Bahn. The Party organisation meets at six to decide what that costs.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_burger", 1.0, -1.3, -0.5), F("fig_stasi", 1.6, -0.2, -1.1)]) },
-  "1983-sep": { k: "talk", id: "kleist83", t: "The new man", s: "Kessler has given you a young officer, Unterleutnant Kleist, to learn the district. He follows you into the canteen.", scene: OFF([F("fig_burger", 0.6, -1.0, -0.4)]) },
-  "1985-sep": { k: "bericht", id: "b85", t: "A colleague's report", s: "Hauptmann Matthes wants your signature as second reader on a report. It is the last item he needs for his plan." },
-  "1986-dec": { k: "talk", id: "trade86", t: "Matthes has one too many", s: "Hauptmann Matthes is two results over his plan for the year, and that is a problem too.", scene: OFF([F("fig_stasi", 0.6, -1.0, -0.4)]) },
+  "1984-mrt": { k: "talk", id: "kleist83", t: "The new man", s: "Kessler has given you a young officer, Unterleutnant Kleist, to learn the district. He follows you into the canteen.", scene: OFF([F("fig_burger", 0.6, -1.0, -0.4)]) },
+  "1986-sep": { k: "bericht", id: "b85", t: "A colleague's report", s: "Hauptmann Matthes wants your signature as second reader on a report. It is the last item he needs for his plan." },
+  "1987-nov": { k: "talk", id: "trade86", t: "Matthes has one too many", s: "Hauptmann Matthes is two results over his plan for the year, and that is a problem too.", scene: OFF([F("fig_stasi", 0.6, -1.0, -0.4)]) },
   "1987-jun": { k: "talk", id: "lehr87", when: "eve", t: "Party education year", s: "The last seminar before the summer: the Party's position on developments in the Soviet Union.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_burger", 0.9, -1.2, -0.4)]) },
   "1989-feb": { k: "talk", id: "party89", when: "eve", t: "Party proceedings", s: "Unterleutnant Kleist said in December that the Sputnik ban was a mistake. Tonight the Party organisation decides.", scene: OFF([F("fig_stasi", -0.6, -0.9, 0.3), F("fig_burger", 1.0, -1.3, -0.5), F("fig_stasi", 1.6, -0.2, -1.1)]) },
 };
@@ -198,16 +199,16 @@ const BERICHT = {
     wrong: "You queried the only sentences in it that were true. Lüdke points this out to Kessler, kindly, at some length.",
     later: "Horst Brendel, a tram driver, is questioned at the depot about a car radio. He has no car and no licence, and the interviewer notes this down as evasive. He loses his route and drives the night bus now.",
   },
-  b85: { by: "matthes", byN: "Hauptmann Matthes", im: "IMS „Kurier“", title: "Information, 16 October 1985",
+  b85: { by: "matthes", byN: "Hauptmann Matthes", im: "IMS „Kurier“", title: "Information, 10 September 1986",
     file: [
-      "IM „Orgel“, attendance list, Junge Gemeinde, Gethsemane parish, 14.10.1985: seventeen present. „Kurier“ is not among them.",
-      "Abteilung M, October 1985: one parcel in total for Albers, J., from Wuppertal. Contents: coffee, tights, a hymn book.",
+      "IM „Orgel“, attendance list, Junge Gemeinde, Gethsemane parish, 8.9.1986: seventeen present. „Kurier“ is not among them.",
+      "Abteilung M, September 1986: one parcel in total for Albers, J., from Wuppertal. Contents: coffee, tights, a hymn book.",
       "Card index: Albers, Jörg, born 1959, deacon, Gethsemane parish. Works with the youth of the parish.",
     ],
     lines: [
       "IMS „Kurier“ has known the target for three years, from the same street.",
-      "At the Junge Gemeinde evening on 14 October, Albers said: ‘The Wall is a wound, and calling it protection does not heal it.’ The IM heard this himself.",
-      "In October the target received three parcels from West Germany.",
+      "At the Junge Gemeinde evening on 8 September, Albers said: ‘The Wall is a wound, and calling it protection does not heal it.’ The IM heard this himself.",
+      "In September the target received three parcels from West Germany.",
       "The IM describes the target as calm, friendly and very hard to provoke.",
       "The IM asks for a new bicycle tyre as a reward, size 28 inch.",
       "Recommendation: open an operative case (OV) on Albers. Plan item 4/85.",
@@ -234,10 +235,10 @@ function bericht(id) {
   const done = back => {
     const a = app(), hit = [...pick].filter(i => B.bad.includes(i)).length, miss = pick.size - hit;
     let e, r;
-    if (!back) { e = { g: 1 }; r = "You initial it as second reader. It goes to Berlin on Friday."; a.later.push({ t: S.t + 1, title: `${B.im}: what came of it`, text: B.later, e: { c: -3 } }); rel(B.by, 1); }
+    if (!back) { e = { g: 1 }; r = "You initial it as second reader. It goes to Berlin on Friday."; a.later.push({ t: plusT(S.t, 1), title: `${B.im}: what came of it`, text: B.later, e: { c: -3 } }); rel(B.by, 1); }
     else if (hit === 2 && !miss) { e = { g: 2, xp: 10 }; r = B.good; rel(B.by, -1); }
-    else if (hit >= 1) { e = { g: 1 }; r = B.half; rel(B.by, -1); a.later.push({ t: S.t + 1, title: `${B.im}: what came of it`, text: B.later, e: { c: -1 } }); }
-    else { e = { g: -2 }; r = B.wrong; rel(B.by, -2); a.later.push({ t: S.t + 1, title: `${B.im}: what came of it`, text: B.later, e: { c: -3 } }); }
+    else if (hit >= 1) { e = { g: 1 }; r = B.half; rel(B.by, -1); a.later.push({ t: plusT(S.t, 1), title: `${B.im}: what came of it`, text: B.later, e: { c: -1 } }); }
+    else { e = { g: -2 }; r = B.wrong; rel(B.by, -2); a.later.push({ t: plusT(S.t, 1), title: `${B.im}: what came of it`, text: B.later, e: { c: -3 } }); }
     appSet("ber:" + id, back ? hit : "signed"); applyE(e); spendHalf(); save(); refresh();
     modal(`<div class="kicker">${esc(B.byN)}</div><h1>${back ? "Sent back" : "Signed"}</h1><div class="result">${esc(r)}</div>${chips(e)}<button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); refresh(); }, { lock: true });
   };
@@ -300,14 +301,14 @@ export function beurtReview(c, next) {
       const a = app(); a.beurt.push({ y: Y, t: S.t, lines: txt(), rec: rc });
       if (rc === 2 && !a.did["fer" + S.ch]) { a.did["fer" + S.ch] = 1; e.fam = 4; inbox("info", "A holiday place", "The assessment brought a place at one of the service's holiday homes on the Baltic: two weeks in the summer, for you and your family. Kessler says it was not his idea, which means it was."); }
       applyE(e); save(); refresh(); closeModal();
-      if (turn().key === "1984-dec" && collNow().includes("kleist") && !a.kleistB) return writeKleist(next);
+      if (turn().key === "1984-jun" && collNow().includes("kleist") && !a.kleistB) return writeKleist(next);
       next();
     };
   };
   modal(html(), bind, { lock: true });
 }
 
-// ---------- E1 · zelf een Beurteilung schrijven (Akte III, december 1984: Unterleutnant Kleist) ----------
+// ---------- E1 · zelf een Beurteilung schrijven (Akte III, juni 1984: Unterleutnant Kleist) ----------
 function writeKleist(next) {
   const a = app(), aunt = a.did.kleistAunt;   // "told" | "kept" | undefined
   const F = [
@@ -342,7 +343,7 @@ function writeKleist(next) {
 // ---------- Kaderakte: tabblad *Assessments* (kartei.js) ----------
 export function appKaderHTML() {
   const a = app();
-  const be = (a.beurt || []).slice().reverse().map(b => `<div class="beurt small"><small>Assessment ${b.y}</small>${b.lines.map((l, i) => `<p${i === 4 ? ' class="rec"' : ""}>${esc(l)}</p>`).join("")}</div>`).join("") || "<p class='kmuted'>No assessment yet. Kessler writes one at the end of every year.</p>";
+  const be = (a.beurt || []).slice().reverse().map(b => `<div class="beurt small"><small>Assessment ${b.y}</small>${b.lines.map((l, i) => `<p${i === 4 ? ' class="rec"' : ""}>${esc(l)}</p>`).join("")}</div>`).join("") || "<p class='kmuted'>No assessment yet. Kessler writes one at the end of every plan.</p>";
   const cs = collNow().map(id => { const r = a.rel[id] || 0; return `<div class="row"><span class="rn"><b>${esc(COLL[id].n())}</b><small>${esc(COLL[id].d)}</small></span><span class="rp">${r >= 2 ? "friendly" : r <= -2 ? "cool" : "correct"}</span></div>`; }).join("");
   const kb = a.kleistB ? `<h3>You wrote</h3><div class="beurt small"><small>Unterleutnant Kleist, 1984</small>${a.kleistB.lines.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "";
   return `<h3>Your colleagues</h3>${cs || "<p class='kmuted'>—</p>"}<h3>Assessments</h3>${be}${kb}`;

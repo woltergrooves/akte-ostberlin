@@ -3,7 +3,7 @@ import { remember, denMonth, memLines } from "./geheugen.js";
 import { fxMonth, fxLines } from "./fuchs.js";
 import { x5Lines2 } from "./quest.js";
 import { imContra, researchMonth } from "./onderzoek.js";
-import { CHAPTERS, FAKEABLE, fakeable, HOLIDAYS, NEWS_SRC, OVERHEARD, RANKS, SLOGANS, TRAITS, TURNS, YOU_BORN, applyEra, chapterStart, eraPerson, generatePeople, makeLinks, makeRng, monthOf } from "./data.js";
+import { CHAPTERS, FAKEABLE, fakeable, HOLIDAYS, NEWS_SRC, OVERHEARD, RANKS, SLOGANS, TRAITS, TURNS, YOU_BORN, applyEra, chapterStart, eraPerson, generatePeople, makeLinks, makeRng, monthOf, nextT, plusT, reviewT } from "./data.js";
 import { LEAK_EVENT, SAT_SRC, makeClip } from "./satire.js";
 import { sfx } from "./audio.js";
 import { MINI, playMinigame } from "./minigames.js";
@@ -155,7 +155,7 @@ function resumeTurn() {
 function startTurn() {
   const T = turn(); S.begun = S.t;   // Q9: zie resumeTurn
   if (S.civ) S.quota = S.quota || { res: 0, ims: 0 };
-  else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: planRes(q.res) + mainsInPlan() + (S.planUp || 0) + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off this year's operative funds: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
+  else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: planRes(q.res) + mainsInPlan() + (S.planUp || 0) + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off the operative funds for the new plan: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
   S.mlog = [];
   if (S.t > 0 && S.t !== chapterStart(T.ch) && !S.civ) settle(S);   // Q9: de maand bezinkt (balance.js), vóór S.mp leeg gaat
   freiMonth(); S.mp = null; if (S.mkLater) { S.mkNext = (S.mkNext || 0) + S.mkLater; S.mkLater = 0; } mkRefill(); S.weekDue = null; S.home = false;   // manpower per dag: de eerste dag van de maand
@@ -211,7 +211,7 @@ function envFor() {
 const envLabel = () => { const e = envFor(), dy = today(); return dy ? `${dayLabel(dy)} · ${PART_L[S.day.part]} · ${WX_L[e.weather]}` : `${TOD_L[e.tod]} · ${WX_L[e.weather]}`; };
 
 // ---------- maandoverzicht ----------
-function monthsToReview() { let n = 0; for (let i = S.t; i < TURNS.length; i++) { if (TURNS[i].y !== turn().y) break; n++; if (TURNS[i].review) return n; } return null; }
+function monthsToReview() { const r = reviewT(S.t); let n = 1; if (r < 0) return null; for (let i = S.t; i < r; i = nextT(i)) n++; return n; }
 function briefing(before) {
   if (S.civ) return civBriefing();
   if (S.promo) return showPromo(() => briefing(before));
@@ -234,7 +234,7 @@ function briefing(before) {
   sfx.telex(12);
   modal(`<div class="kicker">New month</div><h1>${esc(T.label)}</h1>${auf.h}${agendaHTML()}${netBriefHTML()}
    ${newsHTML(T)}${clip() ? `<div class="news sat"><div class="nw"><span class="nsrc west">${esc(SAT_SRC[clip().src])}</span>${esc(clip().head)}${clip().leak ? ' <span class="leak">your operation</span>' : ""}</div></div>` : ""}<div class="holi"><b>Outside</b> ${esc(envLabel())}${hol ? ` · ${esc(hol)}` : ""}</div>
-   <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>Annual target (in ${mr} month${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> a day. What you do not use is gone by morning.</li></ul>
+   <ul class="brief">${li.slice(0, 3).map(x => `<li>${x}</li>`).join("")}${mr ? `<li>The Plan, until the assessment (in ${mr} month${mr > 1 ? "s" : ""}): <b>${S.res}/${q.res}</b> results · <b>${imCount()}/${q.ims}</b> informers</li>` : ""}<li><b>${S.mk} manpower</b> a day. What you do not use is gone by morning.</li></ul>
    ${ov ? `<button class="ch ot" id="ot"><b>Überstunden: ${esc(MINI[ov].t)}</b><span>Optional. Success: +1 manpower today.</span></button>` : ""}
    <button class="next" id="nx">${auf.n ? "Open the Dienstbuch" : "Get to work"}</button>${CHRONICLE[T.key] ? `<button class="next ghost" id="hb">What happened? (Handbook)</button>` : ""}`, m => {
     m.querySelector("#nx").onclick = () => { closeModal(); S.lapsedNow = null; save(); setMode("office"); if (auf.n) openDienstbuch("auftrag"); };
@@ -379,9 +379,9 @@ const ESCAPES = [
 function roleFlight() {
   S.people.filter(p => p.role === "flight" && p.status === "vrij").forEach(p => {
     const at = p.flightAt ?? 999;
-    if (S.t === at - 1 && (S.taps[p.id] || S.bugs[p.home] || S.people.some(q => q.status === "im" && q.home === p.home))) inbox("bug", `Overheard: ${p.name}`, `‘Saturday, then. Bring nothing that rattles. And don't tell your mother.’\n→ ${p.fn} is about to go. You have one month.`, p.id);
+    if (S.t < at && nextT(S.t) >= at && (S.taps[p.id] || S.bugs[p.home] || S.people.some(q => q.status === "im" && q.home === p.home))) inbox("bug", `Overheard: ${p.name}`, `‘Saturday, then. Bring nothing that rattles. And don't tell your mother.’\n→ ${p.fn} is about to go. You have one month.`, p.id);
     if (S.t < at) return;
-    if (p.fear >= 50 && !p.flightDelay) { p.flightDelay = 1; p.flightAt = S.t + 3; addLog(p, "Postponed an escape: too scared"); return; }
+    if (p.fear >= 50 && !p.flightDelay) { p.flightDelay = 1; p.flightAt = plusT(S.t, 3); addLog(p, "Postponed an escape: too scared"); return; }
     p.flightAt = 999;
     const [ok, bad] = ESCAPES[(S.seed + p.age) % ESCAPES.length];
     if (turn().y >= 1989 || R() < 0.55) { p.status = "gevlucht"; addLog(p, "Fled to the West"); S.fates[p.id] = S.fates[p.id] || `Got out ${ok}. Sent your office a postcard from West Berlin in 1990. No text, just a picture of the Wall from the other side.`; inbox("info", "Gone", `${p.name} did not turn up for work on Monday. A week later a postcard arrives from West Berlin, unsigned. ${Pron(p)} got out ${ok}.`, p.id); applyE({ g: p.pages >= 15 ? -4 : -1 }); }

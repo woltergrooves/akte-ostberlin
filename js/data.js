@@ -1,7 +1,7 @@
 // ===================== DATA: Akte — East Berlin 1961–1989 =====================
 // All in-game text is English. German only for period terms (IM, Zersetzung, Kaufhalle, ...).
 
-// Beurten: vier per jaar, extra beurten in 1987 en in de herfst van 1989 (32 in totaal).
+// Beurten: vier per jaar, extra beurten in 1987 en in de herfst van 1989.
 // Elke beurt hoort bij een echte gebeurtenis; datums gecontroleerd met webbronnen (zie ROADMAP.md, fase 3).
 // first = begin jaardoel, review = jaarbeoordeling, winter = sneeuw/kachelrook, flight = vluchtgolf, late = geen losse gebeurtenissen
 const tu = (y, m, key, o = {}) => ({ y, label: `${m} ${y}`, key, ...o });
@@ -38,30 +38,30 @@ export const TURNS = [
   tu(1977, "August", "1977-aug", { ch: 2, first: true }),             // Kaffee-Mix
   tu(1977, "October", "1977-okt", { ch: 2, review: true, end: true }), // 7 okt.: Alexanderplatz
   tu(1983, "March", "1983-mrt", { ch: 3, first: true, winter: true }),
-  tu(1983, "September", "1983-sep"),              // 24 sept.: Schwerter zu Pflugscharen in Wittenberg
-  tu(1983, "December", "1983-dec", { review: true, winter: true }), // 12 dec.: arrestatie Bohley en Poppe
-  tu(1984, "March", "1984-mrt", { first: true, winter: true }),     // uitreisgolf, ±40.000 in 1984
-  tu(1984, "June", "1984-jun"),                    // 27 juni: Ständige Vertretung gesloten
-  tu(1984, "September", "1984-sep"),
-  tu(1984, "December", "1984-dec", { review: true, winter: true }),
+  tu(1983, "September", "1983-sep", { skip: true }),              // 24 sept.: Schwerter zu Pflugscharen in Wittenberg
+  tu(1983, "December", "1983-dec", { skip: true, winter: true }), // 12 dec.: arrestatie Bohley en Poppe
+  tu(1984, "March", "1984-mrt", { winter: true }),     // uitreisgolf, ±40.000 in 1984
+  tu(1984, "June", "1984-jun", { review: true }),                    // 27 juni: Ständige Vertretung gesloten
+  tu(1984, "September", "1984-sep", { skip: true }),
+  tu(1984, "December", "1984-dec", { skip: true, winter: true }),
   tu(1985, "March", "1985-mrt", { first: true, winter: true }),     // 11 maart: Gorbatsjov
-  tu(1985, "September", "1985-sep"),
-  tu(1985, "December", "1985-dec", { review: true, winter: true }),
-  tu(1986, "March", "1986-mrt", { first: true, winter: true }),
-  tu(1986, "May", "1986-mei"),                     // 26 april: Tsjernobyl
-  tu(1986, "September", "1986-sep"),               // 2 sept.: Umwelt-Bibliothek in de Zionskirche
-  tu(1986, "December", "1986-dec", { review: true, winter: true }),
+  tu(1985, "September", "1985-sep", { skip: true }),
+  tu(1985, "December", "1985-dec", { skip: true, winter: true }),
+  tu(1986, "March", "1986-mrt", { skip: true, winter: true }),
+  tu(1986, "May", "1986-mei", { skip: true }),                     // 26 april: Tsjernobyl
+  tu(1986, "September", "1986-sep", { review: true }),               // 2 sept.: Umwelt-Bibliothek in de Zionskirche
+  tu(1986, "December", "1986-dec", { skip: true, winter: true }),
   tu(1987, "March", "1987-mrt", { first: true, winter: true }),
   tu(1987, "June", "1987-jun"),                    // 6–8 juni: Concert for Berlin bij de Rijksdag
   tu(1987, "September", "1987-sep"),               // 7–11 sept.: Honecker in de Bondsrepubliek
-  tu(1987, "October", "1987-okt"),                 // 17 okt.: skinheads in de Zionskirche
+  tu(1987, "October", "1987-okt", { skip: true }),                 // 17 okt.: skinheads in de Zionskirche
   tu(1987, "November", "1987-nov", { review: true, winter: true }), // 24/25 nov.: inval Umwelt-Bibliothek
   tu(1988, "January", "1988-jan", { first: true, winter: true }),   // 17 jan.: Liebknecht-Luxemburg
-  tu(1988, "July", "1988-jul"),                    // 19 juli: Springsteen in Weißensee
-  tu(1988, "November", "1988-nov", { review: true, winter: true }), // 19 nov.: Sputnik geschrapt
+  tu(1988, "July", "1988-jul", { review: true }),                    // 19 juli: Springsteen in Weißensee
+  tu(1988, "November", "1988-nov", { skip: true, winter: true }), // 19 nov.: Sputnik geschrapt
   tu(1989, "February", "1989-feb", { first: true, winter: true }),  // 5 feb.: Chris Gueffroy
   tu(1989, "May", "1989-mei"),                     // 7 mei: gemeenteraadsverkiezingen
-  tu(1989, "August", "1989-aug", { flight: true }),  // 19 aug.: Paneuropees picknick
+  tu(1989, "August", "1989-aug", { skip: true, flight: true }),  // 19 aug.: Paneuropees picknick
   tu(1989, "September", "1989-sep", { flight: true }), // 9/10 sept.: Neues Forum, 11 sept.: Hongarije open
   { y: 1989, label: "7 October 1989", key: "1989-okt", late: true },
   { y: 1989, label: "4 November 1989", key: "1989-nov4", late: true, winter: true },
@@ -74,6 +74,13 @@ export const TURNS = [
   tu(1992, "December", "1992-dec", { ch: 4, winter: true }),
 ];
 TURNS.forEach(t => { if (!t.ch) t.ch = 3; });
+// V2 (22 dec): Akte III telt 17 maanden in plaats van 29. Een maand met `skip` wordt niet gespeeld, maar houdt zijn plaats in de rij:
+// zo kloppen alle beurtnummers in oude saves nog. Reken dus nooit met S.t + n, maar met nextT, plusT en liveGap.
+// Een Plan loopt van `first` tot en met `review` (in Akte III soms twee jaren: 1983–84 en 1985–86).
+export const nextT = t => { let i = t + 1; while (TURNS[i] && TURNS[i].skip) i++; return i; };
+export const plusT = (t, n) => { let i = t; for (let k = 0; k < n; k++) i = nextT(i); return i; };
+export const liveGap = (a, b) => { let n = 0; for (let i = a; i < b; i = nextT(i)) n++; return n; };   // speelmaanden van a tot b
+export const reviewT = t => { for (let i = t; i < TURNS.length && TURNS[i].ch === TURNS[t].ch; i = nextT(i)) { if (i > t && TURNS[i].first) return -1; if (TURNS[i].review) return i; } return -1; };
 export const chapterOf = t => CHAPTERS[((TURNS[t] || TURNS[TURNS.length - 1]).ch || 3) - 1];
 export const chapterStart = n => TURNS.findIndex(t => t.ch === n);
 export const turnIndex = key => TURNS.findIndex(t => t.key === key);
@@ -106,7 +113,7 @@ export const NEWS = {
   "1985-dec": [["ND", "Honecker back from a friendship visit to Poland (mid-December)."]],
   "1986-mrt": [["ND", "Preparations for the XI Party Congress of the SED, 17–21 April. Every factory reports its pledges."]],
   "1986-mei": [["ND", "A short TASS report: an accident at the Chernobyl power station (26 April)."], ["ND", "Bonn and East Berlin sign a cultural agreement (6 May)."]],
-  "1986-sep": [["AK", "Factory militia parade for the 25th anniversary of the Wall, 13 August."]],
+  "1986-sep": [["RIAS", "It is five months since the reactor at Chernobyl exploded (26 April). At the time the GDR's media reported it late, and briefly."], ["AK", "Factory militia parade for the 25th anniversary of the Wall, 13 August."]],
   "1986-dec": [["ND", "The Volkskammer passes the Five-Year Plan 1986–1990: more than a million flats to be built or modernised (27 November)."]],
   "1987-mrt": [["ND", "Berlin is 750 years old. Celebrations all year, in both halves of the city."]],
   "1987-jun": [["RIAS", "At the Brandenburg Gate, US President Reagan calls on Gorbachev to tear down this wall (12 June)."]],
@@ -116,10 +123,10 @@ export const NEWS = {
   "1988-jan": [["AK", "Preparations for the annual Liebknecht–Luxemburg march on Sunday 17 January."]],
   "1988-jul": [["RIAS", "The church press is being censored as never before: issue after issue of the Protestant weeklies is held back."], ["ND", "After Honecker's talks with Bishop Leich on 3 March, ND printed only a shortened version of the bishop's speech."], ["ND", "Border adjustment in Berlin: the Lenné triangle passes to West Berlin (1 July)."]],
   "1988-nov": [["ND", "Sputnik, the Soviet digest, has been ‘removed from the postal list’ (19 November)."], ["RIAS", "Four pupils of the Carl von Ossietzky school in Pankow were expelled on 30 September over a wall newspaper."]],
-  "1989-feb": [["AK", "Honecker in January: the Wall will still be standing in 50 and even in 100 years."]],
+  "1989-feb": [["RIAS", "Still off the postal list in the GDR: the Soviet digest Sputnik, removed on 19 November."], ["AK", "Honecker in January: the Wall will still be standing in 50 and even in 100 years."]],
   "1989-mei": [["ARD", "Hungary begins dismantling the fence on its border with Austria (2 May)."], ["ND", "Local elections on Sunday 7 May."]],
   "1989-aug": [["ND", "The Volkskammer approved Beijing's crackdown on Tiananmen Square (8 June)."], ["RIAS", "Hundreds of East Germans walk into Austria at a ‘Pan-European picnic’ near Sopron (19 August)."]],
-  "1989-sep": [["RIAS", "Hungary opens its border to GDR citizens (11 September). Thousands are driving west."]],
+  "1989-sep": [["ARD", "On 19 August hundreds of East Germans walked into Austria at a ‘Pan-European picnic’ near Sopron."], ["RIAS", "Hungary opens its border to GDR citizens (11 September). Thousands are driving west."]],
   "1989-okt": [["ND", "Forty years of the GDR: FDJ torchlight parade on Unter den Linden (6 October)."], ["ARD", "Special trains take the refugees from the Prague embassy across the GDR to the West (1 and 4 October)."]],
   "1989-nov4": [["AK", "Honecker has resigned (18 October). Egon Krenz is the new General Secretary."]],
   "1992-jan": [["TV", "Since 2 January anyone may apply to read the file the Stasi kept on them. The applications arrive by the sackful."]],
@@ -196,8 +203,8 @@ export const RANKS = [
   { id: "Leutnant", mk: 3, ims: 3, bugs: 1, xp: 0 },
   { id: "Oberleutnant", mk: 4, ims: 4, bugs: 2, xp: 150 },
   { id: "Hauptmann", mk: 5, ims: 6, bugs: 3, xp: 600 },
-  { id: "Major", mk: 6, ims: 8, bugs: 4, xp: 1500 },
-  { id: "Oberstleutnant", mk: 7, ims: 10, bugs: 5, xp: 2600 },
+  { id: "Major", mk: 6, ims: 8, bugs: 4, xp: 1150 },
+  { id: "Oberstleutnant", mk: 7, ims: 10, bugs: 5, xp: 1800 },
 ];
 
 // Gebouwen in de wijk (grid x,z), type bepaalt 3D-model

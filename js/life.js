@@ -179,7 +179,7 @@ export function lifeTick(S, h) {
     if (g.k === "protect" && g.tgt) {
       const t = P(g.tgt), snap = (S.life.pg || {})[g.tgt] || 0;
       if (t && free(t) && t.pages - snap >= 3 && (t.hide || 0) <= h.t && h.R() < 0.6) {
-        t.hide = h.t + 2; h.addLog(t, `Warned by ${p.name}`); h.addLog(p, `Warned ${t.name}`);
+        t.hide = h.plus(2); h.addLog(t, `Warned by ${p.name}`); h.addLog(p, `Warned ${t.name}`);
         out.push(`${p.name} was seen on the stairs with ${t.name}, talking quietly. Since then ${t.fn} has been careful.`);
         g.seen = true;
       }
@@ -284,7 +284,7 @@ function reach(S, h, p, out) {
     else { p.status = "gevangen"; h.addLog(p, "Caught at the wire by the border police"); }
     return;
   }
-  if (g.k === "flee") { if (p.role !== "flight" && h.year >= 1987 && p.status === "vrij" && h.R() < 0.5) { p.role = "flight"; p.flightAt = h.t + 2 + Math.floor(h.R() * 3); h.addLog(p, "Made up their mind to go"); } g.prog = 50; return; }
+  if (g.k === "flee") { if (p.role !== "flight" && h.year >= 1987 && p.status === "vrij" && h.R() < 0.5) { p.role = "flight"; p.flightAt = h.plus(2 + Math.floor(h.R() * 3)); h.addLog(p, "Made up their mind to go"); } g.prog = 50; return; }
   g.prog = 0;
 }
 

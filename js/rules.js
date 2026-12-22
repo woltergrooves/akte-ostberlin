@@ -3,7 +3,7 @@ import { withFaces } from "./faces.js";
 import { remember } from "./geheugen.js";
 import { TALKSO } from "./talksO.js";
 import { resolveContra, chainStart, takeJar, dogTest } from "./onderzoek.js";
-import { INCIDENTS, TRAITS, TURNS, TYPEWRITERS, WORKPLACES, chapterStart } from "./data.js";
+import { INCIDENTS, TRAITS, TURNS, TYPEWRITERS, WORKPLACES, chapterStart, nextT } from "./data.js";
 import { CONDITIONAL, ROLE_SCENES, ROLE_TWIST, STORY } from "./events.js";
 import { molNote, molSub } from "./mole.js";
 import { LEAK_EVENT } from "./satire.js";
@@ -81,7 +81,7 @@ function clueText(c, k) {
 function ev(q) { return q.src === "quest" ? QEV[q.key] : q.src === "life" ? LIFE_EVENTS[q.id] : q.src === "sat" ? LEAK_EVENT : q.src === "story" ? STORY[q.key][q.idx] : levenCard(q.id) || CONDITIONAL.find(c => c.id === q.id); }
 // Q9 · vrije modus: de geschiedenis blijft op de kalender, de scènes die bij de hoofdlijn horen (nummer 9, Thomas en de tunnel) niet
 const MAIN_SCENES = new Set(["thomas61", "kessler62", "rummelsburg", "diploma62", "fuchs77"]);
-const sceneOn = e => !(S.free && MAIN_SCENES.has(e.id)) && (!e.cond || e.cond(S));
+const sceneOn = e => !(S.free && MAIN_SCENES.has(e.id)) && !(S.seen5 || []).includes(e.id) && (!e.cond || e.cond(S));
 function queueEvents() {
   const T = turn();
   [T.key, T.key + "b"].forEach(key => (STORY[key] || []).forEach((e, idx) => { if (sceneOn(e)) { const q = { src: "story", key, idx }; if (e.dyn) q.ctx = e.dyn(S, A); S.queue.push(q); } }));
@@ -370,7 +370,7 @@ function endTurn() {
 }
 // cliffhanger: een stukje van de volgende beurt
 function teaser(next) {
-  const N = TURNS[S.t + 1]; if (!N || S.over || turn().end) return next();
+  const N = TURNS[nextT(S.t)]; if (!N || S.over || turn().end) return next();
   let hook = "";
   if (S.flags._arrested) hook = `Zugriff 05:00. Tomorrow at five, a grey Wartburg stops outside ${S.flags._arrested}'s door.`;
   else {
@@ -387,7 +387,7 @@ function teaser(next) {
 function advance() {
   if (checkOver()) return;
   if (S.free && TURNS[S.t].key === "1989-nov") return finish();   // Q9: de vrije modus eindigt met de Muur; de leeszaal van 1992 hoort bij de hoofdlijn
-  S.t++;
+  S.t = nextT(S.t);   // V2: maanden met `skip` worden niet gespeeld
   if (S.t >= TURNS.length) return finish();
   // R4: na de laatste beurt van een hoofdstuk eerst het tussenstuk (tijdsprong)
   const go = () => TURNS[S.t - 1].end ? interlude(TURNS[S.t].ch, () => { startTurn(); if (!S.civ) setMode("office"); }) : startTurn();

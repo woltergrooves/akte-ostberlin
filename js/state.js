@@ -1,6 +1,6 @@
 // ===================== SPELSTAAT + HELPERS =====================
 // S en world zijn live exports: andere modules lezen ze direct, maar wijzigen ze alleen via setS()/setWorld().
-import { BUILDINGS, LINKS, NEEDS, RANKS, TRAITS, TURNS, turnIndex } from "./data.js";
+import { BUILDINGS, LINKS, NEEDS, RANKS, TRAITS, TURNS, nextT, plusT, reviewT, turnIndex } from "./data.js";
 import { molNote } from "./mole.js";
 import { sfx } from "./audio.js";
 import { MEDALS, award } from "./meta.js";
@@ -9,6 +9,7 @@ import { LIFE_EVENTS, TODS, TOD_WORD, goalText, whereNow } from "./life.js";
 import { spotById } from "./spots.js";
 import { XP, XP_PER_POINT } from "./rpg.js";
 import { QUESTS } from "./quest.js";
+import { STORY } from "./events.js";
 import { applyE, spend } from "./rules.js";
 import { HOL_T, envFor } from "./turn.js";
 import { monthDays, startDay } from "./clock.js";
@@ -21,7 +22,7 @@ import { originRow, originTalk } from "./leven.js";
 
 
 const SAVE = "akte-save-v9", ENDS = "akte-endings-v2";
-const QUOTA = { 1961: { res: 1, ims: 1 }, 1962: { res: 2, ims: 1 }, 1976: { res: 2, ims: 1 }, 1977: { res: 2, ims: 2 }, 1983: { res: 1, ims: 1 }, 1984: { res: 2, ims: 1 }, 1985: { res: 2, ims: 2 }, 1986: { res: 3, ims: 2 }, 1987: { res: 4, ims: 3 }, 1988: { res: 4, ims: 3 }, 1989: { res: 4, ims: 3 } };
+const QUOTA = { 1961: { res: 1, ims: 1 }, 1962: { res: 2, ims: 1 }, 1976: { res: 2, ims: 1 }, 1977: { res: 2, ims: 2 }, 1983: { res: 2, ims: 1 }, 1985: { res: 2, ims: 2 }, 1987: { res: 3, ims: 3 }, 1988: { res: 2, ims: 3 }, 1989: { res: 3, ims: 3 } };
 const CODES = ["Rose", "Kranich", "Falke", "Tulpe", "Sonne", "Igel", "Birke", "Anker", "Kompass", "Feder", "Linde", "Pinsel", "Rabe", "Kerze", "Glocke", "Adler", "Uhr", "Heide", "Ostsee", "Stein", "Mohn", "Wolke", "Fichte", "Brücke", "Ahorn", "Taube", "Spiegel", "Distel"];
 const ENDINGS = { overgelopen: "Defected", gearresteerd: "A file of your own", overgeplaatst: "Bitterfeld", nee: "The man who said no", major: "Genosse Major", kantoor: "A small job", werk: "‘I was doing my job’", naam: "A name in everyone's file", westen: "Bahnhof Zoo", bron: "Your own cover name", slagboom: "The man at the barrier", brieven: "Delivered late", tafel: "One table, two writers", paginas: "More pages than anyone", alleen: "A table for one" };
 const ZERS = ["Their post arrives opened, with something missing every time.", "Colleagues receive anonymous letters full of half-truths.", "Furniture in the flat has been moved when they come home. Nothing is stolen.", "The car tyres are flat every week. Again and again.", "Friends are told there is an informer in the group. Suspicion falls on exactly the wrong person."];
@@ -158,7 +159,7 @@ const A = {
   spawnIM: (code, work) => { const c = S.people.filter(p => p.work === work && p.status === "vrij" && !p.family && !p.secretIM && p.id.startsWith("p")); const p = rand(c); if (p) makeIM(p, code.replace("-2", "")); },
   workers: w => S.people.filter(p => p.work === w),
   bd: Bd, recruitRoom: () => imCount() < imCap(), year: () => turn().y,
-  later: (n, id) => S.later.push({ t: S.t + n, id }),
+  later: (n, id) => S.later.push({ t: plusT(S.t, n), id }),
   molNote: t => molNote(S, turn().y, t),
   qEnd: id => { const s = S.quests && S.quests[id]; if (s && !s.done) { s.done = true; s.at = S.t; s.short = true; if (S.track === id) S.track = null; } },
   plantHomeBugs: () => { if (S.homeBugs) return; const sp = ["s_radio", "s_phone", "s_socket", "s_lamp", "s_pic", "s_oven", "s_sofa"].sort(() => R() - 0.5); S.homeBugs = { spots: sp.slice(0, 2), found: [], searched: [], since: S.t }; },
@@ -183,7 +184,7 @@ function lifeRows(p) {
 // R2: helpers voor life.js
 const LH = {
   P, Bd, free, rand, R, inbox: (...a) => inbox(...a), addLog, applyE, Pron, pron, obj,
-  get t() { return S.t; }, get year() { return turn().y; },
+  get t() { return S.t; }, plus: n => plusT(S.t, n), get year() { return turn().y; },
   queue(id, ctx) {
     if (S.queue.some(q => q.src === "life")) { S.life.pend.push({ id, ctx }); return; }
     const e = LIFE_EVENTS[id], c = e.dyn(S, A, ctx), p = P(c.pid); if (p) c.Z = Pron(p);
@@ -194,7 +195,7 @@ function lifePending() { if (!S.life || !S.life.pend.length || S.queue.some(q =>
 
 // ---------- opslaan ----------
 // F0: saves krijgen een versienummer; oude saves worden stap voor stap omgezet (MIGRATE[n] zet n → n+1)
-const SAVE_V = 5;
+const SAVE_V = 6;
 const MIGRATE = {
   // 0 → 1: T1 werd in F2 de tutorial (5 nieuwe stappen). Een lopende T1 van vóór F2 begint opnieuw bij stap 1.
   0: s => { const q = s.quests && s.quests.t1; if (q && !q.done) { q.s = 0; if (s.queue) s.queue = s.queue.filter(x => !(x.src === "quest" && x.qid === "t1")); } },
@@ -208,6 +209,26 @@ const MIGRATE = {
   3: s => { netEnsure(s); if (TURNS[s.t] && s.days) planTreffs(s); },
   // 4 → 5 (Q9): nieuwe XP-schaal (was één punt per 40 XP). Rang en vaardigheden blijven; open punten blijven open.
   4: s => { if (!Number.isFinite(s.xp)) return; const open = Math.max(0, Math.floor(s.xp / 40) - (s.spent || 0)); s.spent = Math.floor(s.xp / XP_PER_POINT) - Math.min(open, 5); s.lv = s.lv || "service"; },
+  // 5 → 6 (V2): Akte III van 29 naar 17 maanden. Beurtnummers blijven gelijk (maanden met `skip`), dus alleen wat verhuisde vraagt werk:
+  // een scène die later kwam te staan en die je al zag, komt niet terug; een scène die eerder kwam te staan en die je zou missen, ligt er nu.
+  5: s => {
+    const T = TURNS[s.t]; if (!T || T.ch !== 3 || (s.ch && s.ch !== 3)) return;
+    s.seen5 = [];
+    // wat nog in de rij ligt, opzoeken op zijn nieuwe plaats (of weg, als de scène vervallen is)
+    const OLD = { "1983-sep": "embleem", "1984-sep": "kuehn", "1984-sepb": "molReading", "1985-mrtb": "lena", "1985-sep": "thomas", "1985-dec": "jens", "1986-meib": "balaton", "1986-mrtb": "mielke86", "1986-sepb": "molWest", "1987-okt": "skins", "1988-nov": "sputnik", "1989-aug": "hongarije" };
+    const spot = id => { for (const [key, L] of Object.entries(STORY)) { const idx = L.findIndex(e => e.id === id); if (idx >= 0) return { key, idx }; } };
+    s.queue = (s.queue || []).map(q => q.src !== "story" ? q : OLD[q.key] ? { ...q, ...spot(OLD[q.key]) } : q).filter(q => q.src !== "story" || (STORY[q.key] && STORY[q.key][q.idx]));
+    for (const [key, L] of Object.entries(STORY)) L.forEach((e, idx) => {
+      const k = turnIndex(key.replace(/(?<=\w)b$/, "")), at = TURNS[k] ? k : turnIndex(key), old = e.was ? turnIndex(e.was) : at;
+      if (e.was && old <= s.t && at > s.t) s.seen5.push(e.id);
+      if (e.was && old > s.t && at <= s.t && !e.cond) s.queue.push({ src: "story", key, idx });
+    });
+    if (s.quests && !s.quests.vol4 && s.t >= turnIndex("1985-mrt") && s.t < turnIndex("1985-sep")) (s.sideWait = s.sideWait || []).push("vol4");
+    // de kaartjes van dit leven (leven.js) die op een vervallen maand lagen, schuiven door naar een vrije maand
+    const P = s.leven && s.leven.plan; if (P) for (let i = s.t + 1; i < TURNS.length && TURNS[i].ch === 3; i++) { const id = P[TURNS[i].key]; if (!id || !TURNS[i].skip) continue; delete P[TURNS[i].key]; for (let n = nextT(i); TURNS[n] && TURNS[n].ch === 3 && !TURNS[n].late; n = nextT(n)) if (!P[TURNS[n].key]) { P[TURNS[n].key] = id; break; } }
+    // het Plan loopt nu soms over twee jaren: tel de hoofdmissies tot de beoordeling die er nu is
+    if (s.quota && reviewT(s.t) < 0 && !TURNS.some((t, i) => i > s.t && t.y === T.y && t.first)) s.quota.res = Math.min(s.quota.res, s.res || 0);
+  },
 };
 function migrate(s) {
   if (!s || typeof s !== "object") return null;

@@ -53,7 +53,7 @@ export function dealLife(seed, last) {
   return { org, sec, tr, st: "hidden", asked: false, log: [], side: dealSide(r, last), plan: planOf(r, org, sec, tr, last), nb: {} };
 }
 // de kaartjes per Akte op de maanden; de tunnelmaand, de eerste maand en de herfst van 1989 blijven vrij
-const MONTHS = { 1: ["1961-sep", "1961-okt", "1962-jan", "1962-aug"], 2: ["1976-jul", "1976-nov", "1976-dec", "1977-aug", "1977-okt"], 3: TURNS.filter(t => t.ch === 3 && !t.late && t.key > "1983-mrt" && t.key !== "1989-sep").map(t => t.key) };
+const MONTHS = { 1: ["1961-sep", "1961-okt", "1962-jan", "1962-aug"], 2: ["1976-jul", "1976-nov", "1976-dec", "1977-aug", "1977-okt"], 3: TURNS.filter(t => t.ch === 3 && !t.late && !t.skip && t.key !== "1983-mrt" && t.key !== "1989-sep").map(t => t.key) };
 function planOf(r, org, sec, tr, last) {
   const plan = {}, old = new Set((last && last.ev) || []);
   for (const ch of [1, 2, 3]) {

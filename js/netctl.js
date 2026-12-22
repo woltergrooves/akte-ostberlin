@@ -5,7 +5,7 @@
 // Afschakelen: met een Abschlussbericht, op de Treff of vanuit Network. Opbranden = echt verlies, met gevolgen in het huis.
 // Per IM: chk {res, t, by}, imEnd {t, k, d} (na afloop), dk (maand van de laatste waarschuwing), dkIgnored, turned, hostN.
 import { popup } from "./popup.js";
-import { TURNS } from "./data.js";
+import { TURNS, plusT } from "./data.js";
 import { LH, P, R, S, mpNote, deed, addLog, clamp, esc, free, inbox, pron, rand, save, svc, turn } from "./state.js";
 import { clockOn, spendTime, today } from "./clock.js";
 import { applyE, chips } from "./rules.js";
@@ -93,7 +93,7 @@ function burnIM(im, why = "street") {
   if (!im || im.status !== "im") return;
   const code = im.code; endIM(im, "burned");
   im.dis = Math.min(95, (im.dis || 0) + 20); im.fear = Math.min(100, (im.fear || 0) + 25); im.loyal = 0;
-  S.people.filter(q => q !== im && free(q) && !q.family && !q.secretIM && q.home === im.home).forEach(q => { q.dis = Math.min(95, (q.dis || 0) + 6); q.hide = Math.max(q.hide || 0, S.t + 2); });
+  S.people.filter(q => q !== im && free(q) && !q.family && !q.secretIM && q.home === im.home).forEach(q => { q.dis = Math.min(95, (q.dis || 0) + 6); q.hide = Math.max(q.hide || 0, plusT(S.t, 2)); });
   S.people.filter(q => q.status === "im" && q.home === im.home).forEach(q => { q.risk = clamp((q.risk || 0) + 10); });
   const leave = turn() && turn().y >= 1976 && R() < 0.4;
   if (leave) { if (!im.traits.includes("ausreise")) im.traits.push("ausreise"); im.goal = { k: "exit", tgt: null, prog: 40, seen: true }; }
@@ -120,7 +120,7 @@ function switchOff(im, why, quiet) {
   let talks = false;
   if ((im.loyal || 0) < 20 && im.pledge !== "write" && R() < 0.25) {
     talks = true;
-    S.people.filter(q => q !== im && free(q) && !q.family && q.home === im.home).forEach(q => { q.hide = Math.max(q.hide || 0, S.t + 1); });
+    S.people.filter(q => q !== im && free(q) && !q.family && q.home === im.home).forEach(q => { q.hide = Math.max(q.hide || 0, plusT(S.t, 1)); });
     lines.push(`Without a signature to be afraid of, ${im.fn} tells a neighbour. Not everything. Enough.`);
   } else if (im.pledge === "write") lines.push("The Verpflichtungserklärung stays in the file. So does the fear of it.");
   endIM(im, "off");

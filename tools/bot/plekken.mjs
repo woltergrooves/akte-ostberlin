@@ -1,5 +1,5 @@
 // Spoor C · plekken met een eigen karakter (19 dec): per beurt en per plek de vaste figuur (reg), de cast (cam) en
-// bewoners uit de wijk (far). PORT=8765 node tools/bot/plekken.mjs 1961-sep 1976-jul 1985-sep 1989-mei 1992-mei
+// bewoners uit de wijk (far). PORT=8765 node tools/bot/plekken.mjs 1961-sep 1976-jul 1985-mrt 1989-mei 1992-mei
 // Schermafdrukken in /tmp/plek. Afgeleid van trip.mjs.
 import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
 const fs = await import("fs"), OUT = process.env.OUT || "/tmp/plek", AKT = process.env.AKT || "/tmp/akt"; fs.mkdirSync(OUT, { recursive: true });

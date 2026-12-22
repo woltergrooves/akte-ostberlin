@@ -3,7 +3,7 @@
 // (Eröffnungsbericht) + gevolgketen, B3 geurmonsters, B4 de vergelijkingstafel, B8 formulieren die terugkomen.
 // *Zwei Wahrheiten* (zijmissie Akte II) staat in quest.js + talksO.js en gebruikt alles hierboven.
 // Geen saveversie nodig: alle velden zijn lui (S.chain, S.jars, S.formBack, c.cmp, c.conf, p.known[t].src).
-import { TRAITS, TYPEWRITERS, WORKPLACES, INCIDENTS } from "./data.js";
+import { TRAITS, TYPEWRITERS, WORKPLACES, INCIDENTS, plusT } from "./data.js";
 import { S, P, Bd, R, rand, esc, turn, addLog, inbox, trLabel, twOf, conf, rep, pron, obj, A } from "./state.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { sfx } from "./audio.js";
@@ -221,7 +221,7 @@ export function chainMonth() {
 export function formBack(F, wrong, id) {
   const back = F.fields.filter(f => f.back && wrong.includes(f.label));
   if (!back.length) return;
-  (S.formBack = S.formBack || []).push({ t: S.t + 2, id, f: back.map(f => f.back), title: F.title });
+  (S.formBack = S.formBack || []).push({ t: plusT(S.t, 2), id, f: back.map(f => f.back), title: F.title });
 }
 export function formMonth() {
   if (!S.formBack || !S.formBack.length) return;
