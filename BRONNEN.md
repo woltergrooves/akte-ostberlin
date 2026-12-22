@@ -620,3 +620,11 @@ Kern echt, mensen in ons district, gesprekken en gevolgen verzonnen. Verschoven 
 | Tabel van jeugdculturen; informatie van 7-7-1986 over skinheads, punks en heavy-metalfans; skinheads golden als gedisciplineerd | Documented | stasi-mediathek.de dok84, dok1787; bundesarchiv.de *Irokese und Sicherheitsnadel*. De kolommen zelf niet kunnen lezen |
 | Gloeilamp in Suhl, 7-10-1987, op een auto in een staatscolonne | Documented | The Guardian (Oltermann) over Springer, *Der Blick der Staatssicherheit* (zoekresultaat). Rondgestuurde map: Invented |
 | „Tschekisten-Marsch“, 18–20-11-1988, 45 deelnemers, nieuwe richtlijnen op 15-2-1989 | Documented | bundesarchiv.de, *Die Poesie als Magd des Staatssicherheitsdienstes* (gelezen). Tekst van de richtlijnen in het spel: Invented |
+
+## Verhaal 3.0 (22 dec 2026)
+| Wat | Label | Bron |
+|---|---|---|
+| De nacht van 14 op 15 september 1962 bij nummer 9, de vier mogelijke doden, het rapport met veld acht en negen, de foto's van het raam | Invented | Tunnel 29 (zelfde nachten, andere kelder) is Documented, zie boven |
+| Kanarie, drie lucifers, de wachtende tram, het fluiten, het traplicht van elf seconden | Invented | |
+| De scènes tussen de Aktes (1962–76, 1977–83, 1989–92) | Invented | |
+| De boodschap van koerier Brauer en de rol van Hauptabteilung IX bij dit rapport | Invented | dat de HA IX onderzoek deed is Documented, zie Akte I |

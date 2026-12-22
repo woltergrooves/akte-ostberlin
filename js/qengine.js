@@ -415,6 +415,7 @@ function questNight(id) {
   const end = (path, fix) => {
     if (over) return; over = true; clearInterval(nightTimer);
     const missed = NIGHT_VIS.filter(([, sc]) => !seen[sc]).map(([, sc]) => { witness(NIGHT_WIT[sc]); return NIGHT_MISSED[sc]; }).filter(Boolean);
+    if (now < 23 * 60 + 20) missed.splice(missed[0] && missed[0].startsWith("23.10") ? 1 : 0, 0, "23.20  You come back up for your coat, and draw the curtain by hand. You leave a gap as wide as your hand.");   // Verhaal 3.0: de foto's bestaan in elke save
     const d = TUNNEL_DEAD[path][(S.seed || 0) % 2];
     Object.assign(t, { path, dead: d.dead, child: d.child, at: hhmm(now) });
     S.flags[{ A: "tunnelSealed", B: "tunnelLet", C: "tunnelTip" }[path]] = true;

@@ -2,11 +2,13 @@
 
 Lees alleen dit bestand en de scène die je krijgt. Ga niet zelf door de repo zoeken; alles wat je nodig hebt staat hier. Antwoord in het Nederlands, kort, met tekstvoorstellen in het Engels.
 
+**Sinds 22 dec 2026 gaat `VERHAAL-3.md` voor** op alles hieronder: kern, canon van de nacht, draden en schrijfregels staan daar.
+
 ## Het spel
 Stasi-simulator in de browser (iPhone eerst). Jij bent MfS-officier in de Kreisdienststelle Prenzlauer Berg, Oost-Berlijn, en woont op Kollwitzstraße 12. Drie Aktes met tijdsprongen: **I · The Wall (1961–62)**, **II · The Songwriter (1976–77)**, **III · The Fall (1983–89)**, plus **epiloog 1992** (de leeszaal, dossiers open). Alles moet historisch kloppen.
 
 ## De kern (Hoofdlijn 2.0)
-**Eén nacht, één doos, één vraag.** De nacht: 15 september 1962, tunnel onder nummer 9. Iemand sterft, en jij schrijft het rapport. De doos: archiefdoos 1977/0412, met jouw rapport, de lijkschouwing en foto's uit flat 3. Op die foto's sta jij aan het raam, en iemand anders heeft ze gemaakt. De vraag: **wie keek er die nacht naar jou?**
+**Eén nacht, één doos, één vraag.** De nacht: vrijdag 14 op zaterdag 15 september 1962, schoten om 01.10, tunnel onder nummer 9. Iemand sterft, en jij schrijft het rapport. De doos: archiefdoos 1977/0412, met jouw rapport, de lijkschouwing en foto's uit flat 3. Op die foto's sta jij aan het raam, en iemand anders heeft ze gemaakt. De vraag: **wie keek er die nacht naar jou?**
 - Thema: **iedereen schreef mee.** Er waren geen paar monsters; een heel land schreef elkaar op.
 - Boog van de speler: in Akte I **schrijf** je over anderen, in Akte II **herschrijf** je je verleden, in Akte III **wordt over jou geschreven**, en in 1992 **lees** je het.
 - Doel van de speler: **houd het verhaal van nr. 9 in je eigen handen.** Dienstbuch-tab „Nr. 9“ toont per persoon wat die denkt dat er gebeurde: jij, Thomas, het kind, Kessler, Fuchs, en een vijfde versie die tot 1989 leeg blijft (die van de schrijver).

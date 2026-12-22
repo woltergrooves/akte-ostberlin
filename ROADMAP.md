@@ -228,6 +228,13 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [x] Daily Akte uitbreiden: één echt geval per dag, voor iedereen gelijk, met een korte uitslag.
 - Anders gebouwd dan hierboven staat: hogere zwaarte opent zes archiefstukken (geen nieuwe eindes); „elk Plan met verzonnen cijfers“ = elk Plan gehaald met minstens één verzonnen resultaat; het partijboek (L3) is van je grootvader, omdat je vader per leven verschilt, en de Westtante werd een nummer bij RIAS.
 
+### Verhaal 3.0 (LIVE 22 dec)
+- [x] Nieuwe bijbel `VERHAAL-3.md`: één kernvraag, canon van de nacht, vier doden met een gezicht vooraf.
+- [x] Alle gesprekken van de hoofdlijn herschreven (Akte I, II, III, 1992), plus de bogen, collega's, volunteers en Einsätze.
+- [x] Drie nieuwe scènes tussen de Aktes; gebeurtenissen, missieteksten, nachtverslag, eindscherm en bord gelijkgetrokken.
+- [x] Eindredactie door drie lezers op alle gesprekken.
+- [ ] Eén keer helemaal uitspelen (niet getest, wens Sam).
+
 ### M1 · Naloop van fase L (voorstel, 22 dec)
 - [ ] Wat Sam op zijn iPhone en iPad tegenkomt.
 - [ ] Balans: de negen voorwaarden, 12 strepen, start in Akte II en III, hoeveelheid post door gewoontes en IM's.

@@ -10,7 +10,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **Wens Sam (21 dec): altijd meteen live** na de tests: `git fetch`, rebase op `origin/main`, tests, `--ff-only`, push (`-c push.negotiate=true`). Geen force-push.
 - **Wens Sam (21 dec): alles in het spel.** Interface mag nooit op een website lijken: geen balken, kaarten, chips of ronde knoppen. Zie *UI*.
 - **Wens Sam (21 dec): de beste modellen gebruiken, liefst open source.** Poly Haven, ambientCG en Hugging Face zijn vanuit de werkruimte bereikbaar; Blender werkt via `pip install bpy`.
-- Spoor B (nieuw verhaal, nieuwe Vorgänge of gesprekken) staat stil tot Sam het vrijgeeft. Op 22 dec vrijgegeven voor X5 Akte III en W3, daarna weer dicht. Redactie op bestaande tekst mag.
+- Spoor B (nieuw verhaal, nieuwe Vorgänge of gesprekken) staat stil tot Sam het vrijgeeft. Op 22 dec vrijgegeven voor X5 Akte III, W3 en Verhaal 3.0, daarna weer dicht. Redactie op bestaande tekst mag.
 - Sluit elke chat af met de naam van de volgende fase en een korte prompt die naar dit bestand wijst.
 
 ## Nu live (spoor E, 21 dec)
@@ -99,6 +99,15 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 ## W3: regels (22 dec)
 - Tien echte gevallen in `js/echt.js` (gegevens): kaartje → handeling → besluit. Nieuw geval = `q()` + twee `c()` + `FORMS_E`/`SEARCH_E`/`LISTEN_E`, een groep in `PILE` (`leven.js`) en het echte jaar in de kroniek (`lexicon.js`). Per leven blijven er 2, 2 en 4 groepen in de la. Test: `tools/bot/w3.mjs`.
 
+## Verhaal 3.0: regels (22 dec)
+- **Het hele verhaal is herschreven** met het schrijversteam (Opus 5.6). `VERHAAL-3.md` is de bindende bijbel: kern, draden, canon van de nacht, eerlijke raadsels, schrijfregels. Lees die vóór je een zin verandert; bij tegenspraak wint hij van `WRITERS-ROOM.md` en `HOOFDLIJN-2.md`.
+- **De kern**: iedereen vraagt wie er naar jóu keek. De echte vraag is of iemand naar beneden ging. Niemand ging, ongeveer vier minuten lang. Veld acht (de naam van de dode) en veld negen (het uur) op je rapport blijven open tot 1992.
+- **Canon van de nacht**: vrijdag 14 op zaterdag 15 september 1962. 23.10 Katrin · 23.20 jij trekt het gordijn dicht tot een handbreed · 23.50 Pohl · 00.20 traplicht, elf seconden (Gerd) · 00.40 Kessler · 01.10 schoten. Rapport getypt op zondag 16 september.
+- **De dode krijgt een gezicht vooraf**, in elke save: Wendt (kanarie, `moving61`), Lenz (drie lucifers, `line61`), Ilse Brenner (de tram, `lunch61`/`pool61`), Kalinke (het fluiten, `times62`).
+- Nieuw: `js/talksT.js` (scènes tussen de Aktes, `gap62`, `gap77`, `gap89`, gespeeld door `turn.js`), vlaggen `diedOnce62`, `diedMin62`, `diedOpen62`, `nameSaid92`, nr9-sleutels `eight`, `nine`, `field8`, waarheid `name` op het bord (`archive.js`). Bestaande vlaggen en sleutels zijn gebleven; oude saves lopen door.
+- `js/abt26.js`: Abteilung 26 aan de telefoon (`can26`, `call26`, `pick26`), aangeroepen vanuit `kartei.js` en `turn.js`.
+- **Niets van Verhaal 3.0 en Abt. 26 is gespeeld of getest** (wens Sam: geen tests); alleen syntaxis, knopen en eindes zijn met een script nagelopen.
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).
@@ -171,6 +180,7 @@ Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`
 **V2–V5 (22 dec)**: `v2`, `v3`, `v4` en `v5` ok. Niet gedaan: de grote oude testronde, balans van de kortere Akte III, de nieuwe formulierstappen één voor één, en luisteren op een echt toestel (volumes zijn op cijfers en beeld gekozen, niet op het oor).
 
 ## Volgende fase
+**Verhaal 3.0 staat live** (22 dec). Volgende: **M1 · Naloop**, met als eerste punt het nieuwe verhaal één keer uitspelen.
 **Fase L is klaar** (L1 tot en met L6, 22 dec). Er staat geen nieuwe bouwfase vast.
 Voorstel voor de volgende stap: **M1 · Naloop van fase L**. Eerst wat Sam op zijn iPhone en iPad tegenkomt, dan:
 1. Balans meten met `tools/bot/balans.mjs`: elke voorwaarde, de zwaarste stand (12 strepen) en de start in Akte II en III.
