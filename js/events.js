@@ -242,7 +242,7 @@ export const STORY = {
     ]
   }],
   "1984-junb": [{
-    id: "kuehn", was: "1984-sep", more: S => S.flags.kuehnFile61 ? "OV „Kanzel“ has been open since 1962. The folder is as thick as a hymn book." : "", via: "dossier", person: "kuehn", title: "The cellar under the church", who: "Pastor Martin Kühn — Zionskirche",
+    id: "kuehn", was: "1984-sep", more: S => S.flags.kuehnFile61 ? "OV „Kanzel“ has been open since 1962. The folder is as thick as a hymn book." : S.flags.kuehnDistrust ? "He has been careful since 1976, when a list disappeared from his church overnight. He still counts the chairs before he speaks." : "", via: "dossier", person: "kuehn", title: "The cellar under the church", who: "Pastor Martin Kühn — Zionskirche",
     src: "IM „Orgel“", text: "A peace circle meets every week in the cellar of the parish hall: young people, a few conscientious objectors, ‘Schwerter zu Pflugscharen’ badges. A stencil duplicator is in use. Kühn says: ‘The church is there for everyone.’",
     choices: [
       { t: "Let it be", d: "It's a church. Too sensitive.", e: { g: -8, c: 3, o: 3, d: 4 }, r: "‘Let it be?’ Kessler gives you a long look. ‘We'll talk about this again, comrade.’", fate: ["kuehn", "In 1986 his cellar became the Umwelt-Bibliothek, a meeting place for the whole opposition."] },
@@ -259,7 +259,7 @@ export const STORY = {
       { t: "‘Nobody, Genosse Major.’", d: "Hope is not a crime yet.", e: { g: -2, c: 2 }, r: "Kessler grunts. On his secretary's desk lies a Neues Deutschland with a large photo of the new man. She has cut it out." },
     ]
   }, {
-    id: "lena", via: "dossier", person: "lena", title: "A letter to the West", who: "Lena Vogt, 41, nurse — Poliklinik",
+    id: "lena", more: S => S.flags.lenaHelped76 ? "In 1976 you put a kind note on her application to leave. It was refused higher up, but she has greeted you on the stairs ever since." : S.flags.lenaWithdrew ? "The application she tore up in front of you in 1976 is still in your cupboard. She has never applied again." : "", via: "dossier", person: "lena", title: "A letter to the West", who: "Lena Vogt, 41, nurse — Poliklinik",
     src: "Postal control, Abteilung M", text: "Intercepted letter to her sister in Cologne: ‘We have no insulin left on the ward. The doctors are ashamed.’ Letter confiscated.",
     choices: [
       { t: "Let the letter go through", d: "She is only telling the truth.", e: { g: -6, c: 7, d: 5 }, flag: "lenaLet", r: "A week later the letter is in Cologne. Nobody notices, you think.", fate: ["lena", "Her sister sent medicine in parcels for years. Some of them arrived."] },

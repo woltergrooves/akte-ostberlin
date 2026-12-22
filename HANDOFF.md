@@ -30,6 +30,19 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **Keuzes in woorden** (`woorden.js`): schrijf in `d:` gewoon „Favour −4“; `modal()`, `sheet()` en de strook maken er woorden van. Het getal staat pas in het resultaat. Uit te zetten via Help → *Consequences*. Kansen in procenten en kosten (MP) staan er nog wel.
 - **De foto** (`OPSDEF.crowd61`, stap 2 van `t1`): zoeker uit eigen ogen (`def.eye`), decor van het gesprek (`tableau()` in `regie.js`), jij kiest het onderwerp (`def.subjects`). Uitkomst `S.tunnel.pic61` = window, door, crowd of none; vlaggen `film61out` (camera geopend bij Thomas) en `pic61kept` (achtergehouden). Komt terug in `line61`, `t1rep` en `lunch61`; nog te gebruiken in V3.
 
+## V2: regels (Akte III korter, 22 dec)
+- Akte III speelt 17 maanden: 83 mrt · 84 mrt, jun · 85 mrt · 86 sep · 87 mrt, jun, sep, nov · 88 jan, jul · 89 feb, mei, sep, 7 okt, 4 nov, 9 nov.
+- De vervallen maanden staan nog in `TURNS` met `skip: true`, zodat beurtnummers in oude saves kloppen. **Nooit `S.t + n`**: gebruik `nextT(t)`, `plusT(t, n)` en `liveGap(a, b)` (`data.js`).
+- Een Plan loopt van `first` tot `review` (`reviewT`), in 1983–84 en 1985–86 over twee jaren. `QUOTA` hoort bij het jaar van `first`.
+- Een verhuisde scène heeft `was: "oude maand"` (`events.js`, `mole.js`); `MIGRATE[5]` (`state.js`, `SAVE_V` 6) gebruikt dat voor oude saves. Vervallen: frauen, hva, tsjernobyl. Major vanaf 1150 XP, Oberstleutnant vanaf 1800.
+- Snel nalopen: `node tools/bot/v2.mjs` (17 s).
+
+## V3: regels (keuzes komen terug, 22 dec)
+- 36 keuzes komen later terug als extra regel met `if` in een bestaand gesprek (`talks2.js`, `talks3.js`, `talks92.js`) of als `more` op een kaartje. Nieuwe terugkeer: regel met `if`, volzin, en laat de speler zelf het verband leggen.
+- Twee deuren blijven dicht: „I had orders“ bij Thomas in 1992 als je hem zelf in Wenzels rapport liet staan, en „It's all there“ bij het kind als je het in 1977 liet tekenen.
+- Vijf zijsystemen in 1992: Skat, Trabant, post openen (Stelle 12), losse eindjes, Kleist. `t` in een gesprek mag nu ook een functie van `S` zijn.
+- Alle regels uitrekenen: `node tools/bot/v3.mjs`.
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).

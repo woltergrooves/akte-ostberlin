@@ -49,6 +49,8 @@ export const TALKS2 = {
       who: {
         lines: [
           { who: "kid", t: "A woman who lives at number nine gave it to me. She's called Herta Schulz, and she keeps the keys to the cellar." },
+          { who: "kid", t: "She says that you once let her forget a noise in that cellar. She would like to know if she may remember it now.", if: S => !!(S.flags?.hertaOut62 || S.flags?.hertaForget62) },
+          { who: "kid", t: "She also says that she lent you her bolt-cutters in 1962, and that they belong to the building.", if: S => !!S.flags?.hertaKey62 },
           { who: "kid", t: "She told me to ask for the officer who wrote it all down. She said that was you.", note: { k: "n76herta", txt: "April 1976: Herta Schulz sent {N} to you. ‘Ask for the one who wrote it down.’" } },
         ], go: "know",
       },
@@ -114,6 +116,7 @@ export const TALKS2 = {
       work: {
         lines: [
           { who: "katrin", t: "Just work, you say. That's what it always is." },
+          { who: "katrin", t: "In 1961 you told me that the man in the grey coat was from the Konsum. ‘Work’ is at least shorter.", if: S => !!S.flags?.katrinLied61 },
           { who: "nar", t: "She turns the shirt over and begins to iron the side that she has already finished." },
         ], end: "work",
       },
@@ -346,6 +349,8 @@ export const TALKS2 = {
           { who: "nar", t: "The writers' letter is at the top. Under it is a column of names from the turbine shop, where your brother Thomas works." },
           { who: "nar", t: "And there he is. The fourth name from the bottom, in the neat capitals of a draughtsman, is your own surname.", tone: "cut",
             nr9: { p: "thomas", k: "signed", t: "1976. Thomas signed for Biermann. Fourth from the bottom, in capitals." } },
+          { who: "kessler", t: "In 1961 you told me straight away that he was your brother. So I won't insult you by asking who this is.", if: S => !!S.flags?.toldKessler61 },
+          { who: "kessler", t: "In 1961 you told me that he was a distant cousin. I looked it up the same afternoon. That's a lot of distance for such a small family.", if: S => !!S.flags?.liedKessler61 },
           { who: "kessler", t: "You've gone as white as that paper. Sit down for a moment, if you need to.", if: S => S.bond?.kessler > 0 },
           { who: "kessler", t: "Is there a problem with that list?", if: S => !(S.bond?.kessler > 0) },
         ],

@@ -18,6 +18,9 @@ const tPage = S => {
 const TP = v => S => tPage(S) === v;
 const hasPage = S => !!tPage(S);
 const noPage = S => !tPage(S);
+// V3 (22 dec): oude keuzes en zijsystemen die hier terugkomen. Skat: iemand van je vaste tafel (S.skat, weekend.js), als hij er nog is.
+const skat92 = S => { const p = ((S.skat || {}).p || []).map(id => (S.people || []).find(q => q.id === id)).find(q => q && q.status !== "gevangen" && q.status !== "gevlucht"); return p ? p.name : ""; };
+const sent61 = S => { const p = S.tunnel?.pic61; return p && p !== "none" && !S.flags?.film61out && !S.flags?.pic61kept ? p : null; };
 // Is de doos 1977/0412 voor het kind te lezen?
 // Keuze bij de schrijver (moment 8), via vlaggen op de opties
 const W = S => S.flags?.writerKind92 ? "kind" : S.flags?.writerAsk92 ? "ask" : "quiet";
@@ -98,6 +101,9 @@ export const TALKS92 = {
           { who: "nar", t: "Your old neighbours Frau Grabowski and Herr Mundt are third in the queue, with a flask and a folding stool.", if: S => !!S.tunnel?.volLast },
           { who: "grabowski", t: "We watched this street for twenty-seven years, and they've nothing on us. Not a single page.", if: S => !!S.tunnel?.volLast },
           { who: "grabowski", t: "So we're filing a complaint with the authority. In triplicate, of course. We know how it's done.", if: S => !!S.tunnel?.volLast },
+          { who: "nar", t: "Frau Lindner from the parish choir comes down the steps with a thin envelope. ‘Twenty-two out, twenty-two back,’ she says as she passes you. She has read your travel report.", if: S => !!S.flags?.lindnerStopped },
+          { who: "nar", t: "Further back stands Herta Schulz, who used to have the keys to number nine. She holds up a sheet of paper so that you can read it. The word is ‘reliable’, in your handwriting.", if: S => !!S.flags?.hertaPraised62 },
+          { who: "nar", t: S => `${skat92(S)} is in the queue as well. You played Skat together for years. Neither of you raises a hand, because neither of you knows yet what it says in there.`, if: S => !!skat92(S) && !S.flags?.lindnerStopped && !S.flags?.hertaPraised62 },
           { who: "nar", t: "Across the road stands a van that says ‘Mahlow, Elektro’, with a ladder tied to the roof.", if: keep("gerd") },
           { who: "nar", t: "At half past eleven your brother Thomas comes out of the building with a carrier bag full of photocopies." },
         ], go: "steps",
@@ -108,6 +114,7 @@ export const TALKS92 = {
           { who: "thomas", t: "They refused my application in eighty-four, because I was a ‘bearer of state secrets’. Very well argued, I thought.", if: F("thomasKept84") },
           { who: "thomas", t: "My file has three hundred and twelve pages. I'm told that's about average for an engineer.",
             if: S => !(S.flags?.thomasGone84 || S.flags?.thomasKept84 || S.flags?.thomasWait84) },
+          { who: "thomas", t: "You waited years for that Trabant, and now you've come on the S-Bahn. People leave them at the kerb these days, with the key still in.", if: S => S.short?.carGot > 0 },
           { who: "thomas", t: "They put me near the front, because I need the file for my rehabilitation claim. So it took five months, not five years." },
           { who: "thomas", t: "Every name in it that isn't staff is blacked out. The neighbours, my colleagues, my friends. Black, black and black again." },
           { who: "thomas", t: "The officers' names they don't black out, though. Nor the informers'. Those they leave exactly as they found them.", tone: "cut", if: hasPage },
@@ -130,13 +137,17 @@ export const TALKS92 = {
           { who: "nar", t: "There is a mood report from Kollwitzstraße, August 1961. It runs to two pages without a single name in it.", if: S => noPage(S) && F("cutNames61")(S) },
           { who: "thomas", t: "The archivist said this one had nothing in it to black out. She seemed almost grateful to you.", if: S => noPage(S) && F("cutNames61")(S) },
           // de vraag
+          { who: "nar", t: "Then a report from the Café Mosaik, November 1976, about one glass of beer. In the margin Hauptmann Wenzel has written: ‘Brother informed. Wishes it to be kept in.’", if: S => hasPage(S) && !!S.flags?.wenzelKept76 },
+          { who: "thomas", t: "One beer, and you wanted it kept in. So nobody above you had to think of that one.", if: S => hasPage(S) && !!S.flags?.wenzelKept76 },
+          { who: "nar", t: "A photograph is clipped to the last page: 13 August 1961, a crowd looking up, and one young man looking at his watch.", if: S => hasPage(S) && sent61(S) === "crowd" },
+          { who: "thomas", t: "That's a good picture of me. There isn't one of you, of course. You were holding the camera.", if: S => hasPage(S) && sent61(S) === "crowd" },
           { who: "thomas", t: "Before I read any further: how many of these did you actually mean? Round it to the nearest ten.", if: hasPage },
           { who: "thomas", t: "There is nothing from you in my file. Not one line. Should I feel insulted by that?", if: noPage },
         ],
         clock: 14, silent: "wait",
         opts: [
           { t: "Tell him all of it.", say: "Before you read any further, Thomas. Let me tell you myself.", go: "tell" },
-          { v: "luegen", t: "Say you had orders.", say: "It came from above, Thomas. I only typed what I was told.", if: hasPage, go: "orders" },
+          { v: "luegen", t: "Say you had orders.", say: "It came from above, Thomas. I only typed what I was told.", if: S => hasPage(S) && !S.flags?.wenzelKept76, go: "orders" },
           { t: "Let him read on.", if: hasPage, go: "read" },
           { v: "schweigen", t: "Say nothing.", if: noPage, go: "nothing" },
         ],
@@ -226,6 +237,8 @@ export const TALKS92 = {
           { who: "kid", t: "In seventy-seven you sent me to Kessler. I've written to him in Spandau, but he doesn't answer.", if: F("childBlame") },
           { who: "kid", t: "You never answered me back then. Now I have it in writing, and there's still no answer.", if: F("childSilent") },
           { who: "kid", t: "In eighty-three you gave me Fuchs's name. I found him. These days he sells insurance.", if: T("kid3", "told") },
+          { who: "kid", t: "There was a card about me as well, under the name „Frage“. You opened it on the day I first came to you. I had only asked you a question.", if: S => !!S.flags?.kidFiled76 },
+          { who: "kid", t: "And there's a second folder, with my own reports in it. Yours is the other signature on the first page. I've brought it with me, but I haven't opened it yet.", if: S => !!S.flags?.kidIM77 },
           { who: "kid", t: "I only wanted one page. How {D} died, and who was there. The rest I don't care about." },
           { who: "kid", t: "Who was standing at that window? That is the one thing no page in here says.", tone: "whisper" },
         ],
@@ -233,7 +246,7 @@ export const TALKS92 = {
         opts: [
           { t: "Tell {N} what you saw.", say: "I was at the window, from 22.40 onwards. I'll tell you what I saw.", go: "tell" },
           { t: "Fetch the box.", say: "Wait here for me. Give me half an hour.", if: T("folder89", "home"), go: "box" },
-          { v: "luegen", t: "Say it's all there.", say: "It's all there in the report. I have nothing to add to it.", go: "lie" },
+          { v: "luegen", t: "Say it's all there.", say: "It's all there in the report. I have nothing to add to it.", if: S => !S.flags?.kidIM77, go: "lie" },
           { v: "schweigen", t: "Say nothing.", go: "gone" },
         ],
       },
@@ -292,6 +305,8 @@ export const TALKS92 = {
           { who: "katrin", t: "You told me it was ‘a routine test’. They typed that too, with a question mark after it.", if: S => nkeep("katrin")(S) && F("saidRoutine88")(S) },
           { who: "katrin", t: "You said ‘theirs’, just that one word. Somebody underlined it twice.", if: S => nkeep("katrin")(S) && F("saidTheirs88")(S) },
           { who: "katrin", t: "My letter to Jens's old teacher, Frau Ziesche, is in there. Somebody at the school made a copy.", if: F("essayKatrin") },
+          { who: "katrin", t: "The first page is the telegram from Tante Gerda, for our wedding. I saw you give it to Kessler at the cloakroom. I always thought you'd mention it one day.", if: S => nkeep("katrin")(S) && !!S.flags?.telegramKessler62 },
+          { who: "katrin", t: "Every letter from Tante Gerda has a slip pinned to it that says ‘Stelle 12’. You used to come home smelling of glue. I thought it was the office.", if: S => nkeep("katrin")(S) && S.post12 != null },
           { who: "katrin", t: "What I want to know isn't in any of these pages. When did you know they were listening?", if: nkeep("katrin"), tone: "cut" },
           // keeper
           { who: "nar", t: "August. Katrin's application form is still behind the bread bin, and still unsigned.", if: keep("katrin") },
@@ -359,6 +374,9 @@ export const TALKS92 = {
           { who: "fuchs", t: "I saw you holding a candle on the seventh. I never told anyone. That has a certain value now.", if: F("stood89") },
           { who: "fuchs", t: "I know about the file you kept on me in eighty-eight. I made a copy before the shredder.", if: F("fuchsDirt") },
           { who: "fuchs", t: "Your box is in our office safe, by the way. 1977/0412. It's fireproof. I could bring it to you.", if: T("folder89", "fuchs") },
+          { who: "fuchs", t: "On the seventh of October you took my address cards home with you, under your sandwiches. I had to write the whole list out again from memory. I mention that at job interviews.", if: S => !!S.flags?.cardsHome89 },
+          { who: "fuchs", t: "Kleist sells the same policies as I do, in Köpenick. I asked him if he remembered you. He said that seven hands went up in that meeting, and that he remembers all seven.", if: S => S.app?.did?.vote89 === "out" },
+          { who: "fuchs", t: "Kleist teaches at a school in Köpenick now. He told me that you once spoke up for him in a Party meeting. He still sounds surprised.", if: S => S.app?.did?.vote89 === "speak" },
           { who: "fuchs", t: "My firm wants a declaration from my old superior: ‘Junior officer, carried out instructions.’" },
           { who: "fuchs", t: "I need your signature, as my superior at the time. It reads well. It's perfectly clean." },
         ],
@@ -430,8 +448,10 @@ export const TALKS92 = {
           { who: "nar", t: "OPK „Assel“, page 88: ‘Confiscated a sewing machine. Exemplary.’ Someone has added in pencil: ‘Suspiciously?’", if: T("hoa", "taken") },
           { who: "nar", t: "OPK „Assel“, page 88: ‘Subject wears trousers of unlicensed manufacture.’", if: T("hoa", "customer") },
           { who: "nar", t: "OPK „Assel“, page 88: ‘Wrote “no findings” in a case with findings.’ Someone underlined it twice.", if: T("hoa", "closed") },
+          { who: "nar", t: "Page 102 is your own travel report from 1987: ‘Twenty-two out, twenty-one back.’ Beside it somebody has written: ‘He can count. So why didn't he look?’", if: S => !!S.flags?.lindnerStayed },
           { who: "nar", t: "The jury minutes from 1986 are copied in: ‘exemplary vigilance’. They're filed under character, not under evidence.", if: T("house", "gold") },
           { who: "nar", t: "In the margin of those minutes there is a small, careful handwriting. It is Pohl's.", if: S => T("house", "gold")(S) && keep("pohl")(S) },
+          { who: "arch", t: "There's also an envelope without a reference number, with doors and habits and times of day. Nobody had ordered any of it from you. We don't know where to file it.", if: S => Object.values(S.loose || {}).some(x => x.s >= 2) },
           { who: "arch", t: "Is that the volunteers' last report in your wallet, from the bench? May I copy it? We have nothing like it.", if: T("volLast", "kept") },
         ], go: "carbon",
       },
@@ -496,6 +516,8 @@ export const TALKS92 = {
           { who: "kessler", t: "The report on her visit went into my stove. It isn't in my file. I looked.", if: F("debtPaid87") },
           { who: "kessler", t: "In my file there are four pages copied out by hand. Your hand. I'd know your sevens anywhere.", if: F("debtCopy87") },
           { who: "kessler", t: "On my slip it says ‘Consulted:’ and then your name. That was correct. I'd have done the same.", if: F("debtRefused87") },
+          { who: "kessler", t: "I hear you told your brother that it all came from above. I was above. You might have rung me first.", if: S => !!S.flags?.orders92 },
+          { who: "kessler", t: "Fuchs telephoned. He says that you've been to the public prosecutor. I told him that I would have checked your spelling for you.", if: S => !!S.flags?.fuchsReported92 },
           { who: "kessler", t: "There's something I'll tell only you, not here and not in front of Gisela. In December I'll come to you.", if: keep("kessler"), tone: "whisper" },
           { who: "kessler", t: "So. What did you tell them? Thomas, the child, your wife. I'd like the figures, please." },
         ],
@@ -646,6 +668,7 @@ export const TALKS92 = {
           { who: "nar", t: "You start with the cellar at number nine. Jens puts his pen down at the very first number.",
             nr9: { p: "you", k: "told92", t: "1992. You told Jens all of it, from the cellar to the box." } },
           { who: "jens", t: "Mutti knew about this? Then I'll ask her too. Tonight.", if: keep("katrin") },
+          { who: "nar", t: "You also give him an old photograph that was never in any file. It is from 13 August 1961. You kept it back at the time, and you still can't say why.", if: S => !!S.flags?.pic61kept },
           { who: "jens", t: "Who got the third carbon? There's always a third, isn't there." },
           { who: "nar", t: "You slide the photocopies across the oilcloth. For once the third copy ends up in the right hands." },
         ],

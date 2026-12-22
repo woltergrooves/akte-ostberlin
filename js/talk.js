@@ -100,7 +100,7 @@ function letters(txt, mo) {
     return `<i style="--d:${d}s;--j:${(Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.6)}" data-n="${i++}">${esc(ch)}</i>`;
   }).join("")}</span>`).join(" ");
 }
-const sub = (t, ctx) => String(t).replace(/\{(\w+)\}/g, (m, k) => ctx && ctx[k] != null ? ctx[k] : m);
+const sub = (t, ctx) => String(typeof t === "function" ? t(S) : t).replace(/\{(\w+)\}/g, (m, k) => ctx && ctx[k] != null ? ctx[k] : m);
 
 // notitieboek: wat je noteert, kan later bewijs of een spoor worden (Hoofdlijn 2.0, tabblad „Nr. 9“)
 export function noteDown(n, who) {
