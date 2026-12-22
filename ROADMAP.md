@@ -226,6 +226,12 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [x] Heat-niveaus zoals *Hades* (strengere chef, minder manpower, Fuchs eerder op je spoor); hogere niveaus geven nieuwe eindes of archiefstukken. Bouwt voort op de bestaande `mods`.
 - [x] Uitdagingen: 1961–1989 zonder arrestatie; elk Plan alleen met verzonnen cijfers; Katrin merkt nooit iets.
 - [x] Daily Akte uitbreiden: één echt geval per dag, voor iedereen gelijk, met een korte uitslag.
+- Anders gebouwd dan hierboven staat: hogere zwaarte opent zes archiefstukken (geen nieuwe eindes); „elk Plan met verzonnen cijfers“ = elk Plan gehaald met minstens één verzonnen resultaat; het partijboek (L3) is van je grootvader, omdat je vader per leven verschilt, en de Westtante werd een nummer bij RIAS.
+
+### M1 · Naloop van fase L (voorstel, 22 dec)
+- [ ] Wat Sam op zijn iPhone en iPad tegenkomt.
+- [ ] Balans: de negen voorwaarden, 12 strepen, start in Akte II en III, hoeveelheid post door gewoontes en IM's.
+- [ ] Tweede lezer over de nieuwe teksten en de 26 echte gevallen.
 
 ---
 

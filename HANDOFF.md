@@ -155,7 +155,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 3. Nieuwe test: gebruik `tools/bot/lib.mjs` (`open()`, `game(akte)`, `clear()`). Bot: `INV=1 PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs <beurten> <akte>`.
 
 ## Teststand fase L (22 dec)
-Per fase één korte test, alle ok: `l2`, `l3`, `l4`, `l5`, `l6`. Daarna nog `leven` (ok, aantal kaartjes nu 57), `v2`, `v3` en een korte bot-run in Akte I (geen fouten). Niet gedaan: hele Aktes uitspelen met de nieuwe systemen, balans, echt toestel.
+Per fase één korte test, alle ok: `l2`, `l3`, `l4`, `l5`, `l6`. Daarna nog `leven` (ok, aantal kaartjes nu 57), `v2`, `v3`, `arc` en een bot-run over alleen de eerste dagen van Akte I (geen fouten; een run van vier maanden haalde de tijdslimiet niet). Niet gedaan: hele Aktes en de overgang tussen Aktes uitspelen met de nieuwe systemen, balans, echt toestel.
 
 ## Teststand (22 dec, versie E7)
 Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`, `kino`, `nr9`, `net`, `vl`, `ctl`, `cast`, `list`, `shred`, `arc`. `g6`: alles binnen het budget behalve de dienstkamer (113 tekenopdrachten, was 31); die kamers zijn nu ingericht, budget verhoogd naar 170 en daarna niet opnieuw gedraaid. Op wens van Sam gestopt; **niet gedraaid op deze versie**: `street`, `loose`, `home`, `short`, `life2`, `onderzoek`, `apparat`, `wijk`, `fuchs`, `form`, `trip`, `tram`, `mitte`, `plekken`, `trabi`, `west76`, `west87`, `w92`, `uiwalk`, `flow`, `mp`, `q9`, `w4`, `media`, `paper`. Meldt Sam een fout, draai die dan eerst. Verre plekken, kamers en grens zijn wel per plek op beeld bekeken (nagebootste browser, geen echt toestel).

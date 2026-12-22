@@ -10,7 +10,7 @@ const pg = await ctx.newPage(); const errs = [];
 pg.on("pageerror", e => errs.push("PAGEERR " + e.message)); pg.on("console", m => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errs.push("CONSOLE " + m.text()); });
 const ok = (c, msg) => { if (!c) errs.push("FAIL " + msg); console.log((c ? "  ok  " : "  FOUT ") + msg); };
 const boot = async o => { await pg.evaluate(o => sessionStorage.setItem("akte-fresh", JSON.stringify({ mods: [], ch: 1, ...o })), o || {}); await pg.goto(URL); await pg.waitForFunction(() => window.__akg && window.__akg.S && !document.querySelector("#loader"), null, { timeout: 150000 }); };
-await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await boot();
+await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(() => localStorage.clear()); await boot();   // niet via het titelscherm: dat pakte soms zelf de startvlag
 // 1 · de vragenlijst opent, past op het scherm, en onthoudt de keuze
 await pg.waitForSelector("[data-lv19]"); await pg.waitForTimeout(500); await pg.screenshot({ path: OUT + "/l1-form.png" });
 ok(await pg.evaluate(() => { const m = document.querySelector("#modalCard"); m.scrollTop = 9999; const r = m.querySelector('[data-lv19="0"]').getBoundingClientRect(); return r.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth && !/undefined|null/.test(m.innerText); }), "vragenlijst bereikbaar op 390×844");
