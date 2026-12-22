@@ -145,6 +145,16 @@ export function actor(M, id, c, u, ch) {
   return A;
 }
 
+// V1: het decor van een scène zonder gesprek (de foto op 13 augustus): zelfde figuren, zelfde plekken, dus het gesprek erna sluit aan.
+// who = extra figuren { id: { c: castlid, at: [x, z], ry } }. Geeft { poi, tick(dt, t), end } of null.
+export function tableau(X, name, who = {}, ch = 1) {
+  if (!X || !BUILD[name]) return null; const SC = X.scene, u = X.u, all = [];
+  const extra = (k, c, at, ry, y = 0) => { const A = actor(X.M, k, c, u, ch); if (!A) return { on: 0, do() {}, hideLegs() {}, headPos: v => v }; SC.add(A.g); A.place(at[0], at[1], ry, (X.y || 0) + y); all.push(A); return A; };
+  const D = BUILD[name]({ SC, u, X, M: X.M, extra, made: {} }), cast = {}; for (const k in who) cast[k] = extra(k, who[k].c, who[k].at, who[k].ry);
+  all.forEach(A => A.g.traverse(o => { o.userData.noCol = true; }));
+  return { poi: D.poi, cast, tick(dt, t) { D.tick(dt, t); all.forEach(A => A.update(dt, t)); }, end() { D.end(); all.forEach(A => A.dispose()); } };
+}
+
 // ---------- de scène ----------
 // world: createWorld-API · cast: { id: { n, fig, face, kid, teen } } (you hoort erbij) · o = { id (gesprek), ch }
 export function regie(world, cast, o = {}) {

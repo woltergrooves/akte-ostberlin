@@ -28,6 +28,8 @@ import { SPOTS, spotOpen } from "./spots.js";
 import { follow, mainPending, notYet, qActive, qState, qStepOf, questDo, questTeam, qVal, stAt, TEAM_K, trackedPlace } from "./qengine.js";
 import { EV_NEED, applyE, ev, evScore, evidence, openEvent } from "./rules.js";
 import { NR9_P, nr9 } from "./talk.js";
+import { gated, isOpen, keyDay, keyRow } from "./opening.js";   // V1: sleuteldagen, en systemen één voor één
+import { inWords } from "./woorden.js";
 import { $, S, imCap, addLog, esc, free, imCount, points, rank, save, sk, trLabel, turn, world } from "./state.js";
 import { closeModal, closeSheet, confirmEnd, modal, personView, refresh, rerender, setMode, sheet, sheetTop, toast } from "./ui.js";
 
@@ -198,12 +200,13 @@ const deskItems = () => S && S.queue ? S.queue.filter(q => !questScene(q)) : [];
 // vrije tijd: wat je tussen de missies kunt doen (bureaulaag), als korte zijklussen
 function freeItems() {
   const o = [];
+  if (keyDay()) return o;   // V1: op een sleuteldag alleen wat bij die dag past
   const unread = S.inbox.filter(i => !i.read).length;
   if (unread) o.push({ t: `${unread} new report${unread > 1 ? "s" : ""}`, s: "Read what you found out.", go: () => openDienstbuch("post") });
   if (S.homeBugs && S.homeBugs.found.length < S.homeBugs.spots.length) o.push(IX && IX.kind === "flat" ? { t: "Search your flat", s: "Tap the objects in your flat to look for bugs." } : { t: "Something is wrong at home", s: "Search your flat: Kollwitzstraße 12, stairwell, your flat.", go: () => enterInterior("flat", "kollwitz") });
   if (points() > 0 && !S.civ) o.push({ t: `${points()} skill point${points() > 1 ? "s" : ""}`, s: "Spend them in your Kaderakte.", go: () => openKader() });
   if (S.case && S.mk > 0) o.push({ t: "Case: find the culprit", s: `${S.case.turns} month${S.case.turns > 1 ? "s" : ""} left.`, go: () => openDienstbuch("akten", "case") });
-  if (S.mk > 0) {
+  if (S.mk > 0 && isOpen("mp")) {
     const lev = S.people.find(p => p.status === "vrij" && !p.family && !p.secretIM && Object.keys(p.known).some(t => TRAITS[t] && TRAITS[t].lev && p.known[t].s === "zeker"));
     if (lev && !vlOf(lev) && imCount() < Math.min(imCap(), S.quota.ims)) o.push({ t: `Leverage on ${lev.name}`, s: clockOn() ? `A candidate. Open a Vorlauf (${imCount()}/${S.quota.ims} IMs).` : `Recruit as an informer (${imCount()}/${S.quota.ims} IMs).`, go: () => sheet(e => personView(e, lev)) });
     const arr = S.people.find(p => p.status === "vrij" && !p.family && evidence(p) && p.dis >= 30);
@@ -256,7 +259,7 @@ function buildPlan(dy) {
   const busy = new Set(items.map(i => i.part));
   const open = ["morning", "day", "evening"].filter(p => !busy.has(p));
   // één zijmissie zonder datum, om de beurt (thuis → avond, anders overdag)
-  const sides = act.filter(d => d.kind === "side" && !d.on && qStepOf(d.id) && qStepOf(d.id).k !== "story");
+  const sides = keyDay() ? [] : act.filter(d => d.kind === "side" && !d.on && qStepOf(d.id) && qStepOf(d.id).k !== "story");
   if (sides.length && open.length) {
     const d = sides[S.day.i % sides.length], st = qStepOf(d.id), pref = stAt(st) === "home" ? "evening" : st.office ? "morning" : "day";
     const p = open.includes(pref) ? pref : open[open.length - 1];
@@ -274,36 +277,40 @@ function planRow(it) {
     if (notYet(d)) return { t: "", s: "", later: d.part || "morning" };   // alleen voor de gids: hierna komt er vandaag nog iets (qengine.js timePasses); nooit tonen
     return { t: s.s ? d.title : d.kind === "main" ? "Auftrag" : d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
   }
+  if (keyDay()) {   // V1: geen Treff, klusje of behang op de dag van de Muur; wat er niet is, staat er niet
+    const kr = keyRow(it.part); if (kr) return kr;
+    return it.k === "eve" ? { t: "An evening at home", s: `Supper with ${famL()}.`, go: () => { it.done = true; save(); endDay(); } } : null;
+  }
   const mark = n => { it.done = true; if (n && PI(S.day.part) < PI(it.part)) S.day.part = it.part; if (n) spendTime(n); save(); };
-  if (it.k === "eve") { const ae = appRow("eve"); if (ae) return { ...ae, go: () => { it.done = true; save(); ae.go(); } }; }   // spoor A · Apparaat: partijvergadering na het werk
+  if (it.k === "eve") { const ae = gated("app", () => appRow("eve")); if (ae) return { ...ae, go: () => { it.done = true; save(); ae.go(); } }; }   // spoor A · Apparaat: partijvergadering na het werk
   if (it.k === "eve") { const cr = clashRow(); if (cr) return { ...cr, go: () => { it.done = true; save(); cr.go(); } }; }   // W2d: thuis wacht iemand op je
   if (["desk", "beat", "free", "eve"].includes(it.k)) { const lr = looseRow(it.part); if (lr) return lr; }   // W1c: wat je zelf ontdekt hebt
   if (it.k === "desk" && S.civ) { const wr = w4Row(); if (wr) return wr; }   // W4: 1992
   if (it.k === "desk" && S.civ) return { t: "A morning at home", s: "Coffee, the paper, the job adverts. You read all of them. None of them reads you back.", go: () => { mark(1); closeSheet(); } };
   if (it.k === "desk") {
-    const ap = appRow("desk"); if (ap) return ap;   // spoor A · Apparaat: Dienstbesprechung, collega's, Der Bericht (half dagdeel)
-    const wr = wijkRow(); if (wr) return wr;   // spoor A · Wijk: een Eingabe over een buur, of een oud rapport (half dagdeel)
+    const ap = gated("app", () => appRow("desk")); if (ap) return ap;   // spoor A · Apparaat: Dienstbesprechung, collega's, Der Bericht (half dagdeel)
+    const wr = gated("wijk", wijkRow); if (wr) return wr;   // spoor A · Wijk: een Eingabe over een buur, of een oud rapport (half dagdeel)
     const w4 = w4Row(); if (w4) return w4;   // spoor C · W4: Abordnung, dienst of Treff met Vollmer (half dagdeel)
     const fr = fxRow(); if (fr) return fr;   // spoor B · X5: R. F. (Fuchs handelt zelf)
-    const pr = postRow(); if (pr) return pr;   // X3a: Stelle 12, een half dagdeel (daarna blijft de rest van de ochtend)
-    const tp = tapeRow(); if (tp) return tp;   // X3b: de banden, een half dagdeel
-    const lb = labRow(); if (lb) return lb;   // X3c: de donkere kamer, een half dagdeel
+    const pr = gated("desk", postRow); if (pr) return pr;   // X3a: Stelle 12, een half dagdeel (daarna blijft de rest van de ochtend)
+    const tp = gated("desk", tapeRow); if (tp) return tp;   // X3b: de banden, een half dagdeel
+    const lb = gated("desk", labRow); if (lb) return lb;   // X3c: de donkere kamer, een half dagdeel
     const dg = disgRow(); if (dg) return dg;   // X3c: de cursus bij Abteilung VIII, een ochtend
     const f = freeItems().find(x => x.go && !/manpower left/.test(x.t));
     if (f) return { t: f.t, s: f.s, go: () => { mark(1); f.go(); } };
     const un = S.inbox.filter(i => !i.read).length;
     return { t: "Post and telex", s: un ? `${un} new report${un > 1 ? "s" : ""}. Read what came in.` : "The morning post, the telex from Berlin, the Hausbuch extracts. Read them.", go: () => { mark(1); openDienstbuch("post"); } };
   }
-  if (it.k === "free" && (it.part === "morning" || it.part === "day")) { const orw = outRow(); if (orw) return { ...orw, go: () => { it.done = true; save(); orw.go(); } }; }   // W2c: een dag buiten
-  if ((it.k === "beat" || it.k === "free") && (it.part === "morning" || it.part === "day")) { const sr = streetRow(); if (sr) return sr; }   // W1b: er is iets te doen op straat
+  if (it.k === "free" && (it.part === "morning" || it.part === "day")) { const orw = gated("out", outRow); if (orw) return { ...orw, go: () => { it.done = true; save(); orw.go(); } }; }   // W2c: een dag buiten
+  if ((it.k === "beat" || it.k === "free") && (it.part === "morning" || it.part === "day")) { const sr = gated("street", streetRow); if (sr) return sr; }   // W1b: er is iets te doen op straat
   if (it.k === "beat" && S.civ) return { t: "A walk through the district", s: "Some corners have new street names. The people on them are the same.", go: () => { mark(1); closeSheet(); setMode("district"); } };   // controleronde: 1992
-  if (it.k === "beat") return S.mk > 0
-    ? { t: "Out in the district", s: `${S.mk} manpower. Observe someone you don't know yet, or listen to the street.`, go: () => { mark(1); closeSheet(); setMode("district"); } }
+  if (it.k === "beat") return S.mk > 0 && isOpen("mp")
+    ? { sys: "mp", t: "Out in the district", s: `${S.mk} manpower. Observe someone you don't know yet, or listen to the street.`, go: () => { mark(1); closeSheet(); setMode("district"); } }
     : { t: "Walk the district", s: "Talk to people in the street. Gossip is free.", go: () => { mark(1); closeSheet(); setMode("district"); } };
-  if ((it.k === "free" && it.part !== "evening") || it.k === "eve") { const wr = shortItem(); if (wr) return wr; }   // W2b: ruilen voor thuis, een half dagdeel
-  if (it.k === "free") { const tr = tripRow(); if (tr) return { ...tr, go: () => { it.done = true; save(); tr.go(); } }; }   // X4: met de U-Bahn naar de Alexanderplatz
+  if ((it.k === "free" && it.part !== "evening") || it.k === "eve") { const wr = gated("wish", shortItem); if (wr) return wr; }   // W2b: ruilen voor thuis, een half dagdeel
+  if (it.k === "free") { const tr = gated("trip", tripRow); if (tr) return { ...tr, go: () => { it.done = true; save(); tr.go(); } }; }   // X4: met de U-Bahn naar de Alexanderplatz
   if (it.k === "free") return { t: "A free day", s: "Nobody counts your hours today. Walk, look around, or go home.", go: () => { mark(1); closeSheet(); setMode("district"); } };
-  if (it.k === "eve") { const kr = skatRow(); if (kr) return { ...kr, go: () => { it.done = true; save(); kr.go(); } }; }   // W2c: Skat in de „Gut Holz“
+  if (it.k === "eve") { const kr = gated("skat", skatRow); if (kr) return { ...kr, go: () => { it.done = true; save(); kr.go(); } }; }   // W2c: Skat in de „Gut Holz“
   if (it.k === "eve") {
     const sp = !S.day.act && spotFor();
     if (sp) return { t: `Feierabend: ${sp.short || sp.name}`, s: sp.desc, go: () => { it.done = true; save(); closeSheet(); setMode("district"); walkThere(sp.at[0] * 9.5, sp.at[1] * 9.5, sp.name); } };
@@ -335,7 +342,7 @@ function questStep(id) {
     target: world.getMode() !== "office" ? null : st.office ? '#labels [data-id="o:typemachine"]' : st.phone ? '#labels [data-id="o:telefoon"]' : null };
 }
 // Controleronde: wat de strook start, start niet terwijl het scherm bezet is (zie scene.engaged)
-function guideTop() { const g = guideRaw(); if (g && g.go) { const go = g.go; g.go = () => { if (!engaged()) go(); }; } return g; }
+function guideTop() { const g = guideRaw(); if (g) g.text = inWords(g.text); if (g && g.go) { const go = g.go; g.go = () => { if (!engaged()) go(); }; } return g; }
 function guideRaw() {
   if (!S || S.over) return null;
   if (S.queue) { const q = deskItems()[0]; if (q && clockOn()) return deskStep(q); }
@@ -347,7 +354,7 @@ function guideRaw() {
     const tid = tr && !(mainFirst && qDef(tr).kind !== "main") ? tr : n && n.it.k === "q" && !notYet(qDef(n.it.id)) ? n.it.id : null;
     if (tid) return questStep(tid);
     if (n && n.later) return null;   // 22 dec: even geen strook; het volgende dient zich vanzelf aan
-    if (n) return { kind: "free", text: strip(PART_L[n.part], n.t, esc(n.s)), go: n.go };
+    if (n) return { kind: "free", sys: n.sys, text: strip(PART_L[n.part], n.t, esc(n.s)), go: n.go };
     // alleen vandaag: nooit iets van een volgende dag in de strook (wens Sam), dat leest als een opdracht voor nu
     return S.days[S.day.i + 1] ? { kind: "end", text: strip("Today is done", "", "Nothing left to do today. Tap to end the day."), go: () => endDay(), target: "#navEnd" }
       : { kind: "end", text: strip("Last day", "", "Nothing more this month. Tap to end it."), go: () => endDay(), target: "#navEnd" };

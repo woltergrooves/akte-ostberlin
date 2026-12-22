@@ -77,8 +77,8 @@ export const QUESTS = [
     dienst: "13.8.61. Report on the mood of the population. Daily. (Telex, Normannenstraße)",
     steps: [
       { k: "story", ev: "telex61", phone: true, txt: "The telephone is ringing. Pick it up.", help: "Tap the ringing telephone on your desk. Anything with a label in the office can be tapped." },
-      { k: "go", at: "bernauer", txt: "Go to Bernauer Straße and look at the crowd.", help: "Tap this strip and an arrow shows the way. Thumb on the left half of the screen to walk, drag on the right half to look around." },
-      { k: "talk", at: "bernauer", fig: "fig_burger", who: "Somebody you know", ev: "t1", tap: true, txt: "You know somebody in this crowd. Tap him.", help: "People with a name above their head can be tapped. Get close and tap the name." },
+      { k: "photo", at: "bernauer", find: "crowd61", time: 0, r: 4.5, txt: "Go to Bernauer Straße. There is one picture left in the office camera.", help: "Tap this strip and an arrow shows the way. Thumb on the left half of the screen to walk, drag on the right half to look around." },
+      { k: "talk", at: "bernauer", fig: "fig_burger", who: "Somebody you know", ev: "t1", tap: true, auto: true, txt: "You know somebody in this crowd. Tap him.", help: "People with a name above their head can be tapped. Get close and tap the name." },
       { k: "card", at: "home", ev: "t1pohl", txt: "Go home to Kollwitzstraße 12.", help: "Your stairwell. Neighbours talk on the landing, and some of them listen." },
       { k: "card", office: true, ev: "t1rep", txt: "Back at the office: type your report on the mood.", help: "Tap the typewriter. Reports are how Berlin sees you. What you write counts." },
     ] },
@@ -521,9 +521,13 @@ export const QEV = {
     ] },
   t1rep: { id: "t1rep", via: "dossier", title: "Mood of the population, 13.8.61", who: "Your report, Prenzlauer Berg",
     text: "The telex wants it by tonight. Bernauer Straße: suitcases on washing lines, a crowd on both pavements, your brother timing the police with his wristwatch.\n\nThe form has one line for ‘mood’.",
+    // V1: de foto (S.tunnel.pic61) hoort bij het rapport, tenzij je hem opzettelijk belicht hebt (film61out)
+    more: S => S.flags.film61out ? "The camera is empty. The form has a box for enclosures, and you put a line through it."
+      : ({ window: "The photograph belongs to it as well: a window, a line, a suitcase. You can make out her face.", door: "The photograph belongs to it as well: a policeman at a front door, looking as if somebody had left him there by mistake.", crowd: "The photograph belongs to it as well. Thirty people are looking up. One of them is looking at his watch, and it is your brother." })[(S.tunnel || {}).pic61] || "",
     choices: [
       { t: "Report what you saw", d: "Fear, queues, suitcases.", e: { c: 3, d: 3, g: -2 }, r: "Your report says people are afraid. The next telex asks again. Daily means daily." },
       { t: "Write what Berlin wants to read", d: "‘Mood: disciplined.’", e: { g: 4, c: -3 }, flag: "moodLie61", r: "‘Mood: disciplined. Isolated provocations.’ You will write that sentence for twenty-eight years." },
+      { t: "Report it, but keep the photograph", d: "Say the film was spoilt.", cond: S => !!(S.tunnel || {}).pic61 && S.tunnel.pic61 !== "none" && !S.flags.film61out, e: { c: 3, d: 4 }, flag: "pic61kept", r: "You write ‘film spoilt’ in the box for enclosures and put the print between two pages of your old school atlas. It is the first thing you have ever kept from them." },
     ] },
   // B1: nieuwe momenten Akte I (writers' room); gevolgen en tekst in `ends` van talks1.js
   x5k: { id: "x5k", via: "dossier", person: "kessler", talk: "kes61", title: "The tanks", who: "Hauptmann Kessler", text: "", choices: [] },
@@ -927,6 +931,16 @@ export const QEV = {
 // F5.5-acties per Vorgang (25 metres). Coördinaten in de grensstrook (Akte II): Hinterlandmauer z 29, Kolonnenweg 33,6, Grenzmauer 38,3.
 // scale: de wijk is ingedikt; 4,9 m in de wereld = ±25 m op het lint.
 export const OPSDEF = {
+  // V1 · 13 augustus 1961: één foto, en jij kiest waarvan. Wat erop staat, komt terug bij Thomas (talks1.js line61), in je rapport (t1rep) en bij Kessler (lunch61).
+  crowd61: { kind: "photo", pick: 1, kicker: "Bernauer Straße · one picture", stage: "line61", eye: true, min: 1.2, max: 14, start: [-28.0, 25.7], look: [-28.3, 22.0],
+    who: { thomas: { c: { n: "Thomas", fig: "fig_burger" }, face: "thomas", at: [-29.4, 23.9], ry: 2.7 } },
+    subjects: [
+      { k: "window", at: [-27.62, 22.0], h: 3.95, label: "The window, third floor", say: "A woman, a washing line, a suitcase. You can make out her face." },
+      { k: "door", at: [-28.4, 22.4], h: 1.15, label: "The policeman at the door", say: "He is about nineteen. In the picture he will look even younger." },
+      { k: "crowd", at: [-30.2, 23.7], h: 1.1, label: "The crowd", say: "Everybody is looking up. Only one of them is looking at his watch, and you know that watch." },
+    ],
+    intro: "One picture is left on the film, and Berlin will want to see something. Look round, stand still until it is sharp, and press the shutter.",
+    card: "One picture is left on the film, and Berlin will want to see something. Above you a woman is letting a suitcase down on a washing line. A young policeman is guarding the door. Behind you the whole street is looking up." },
   m25: { kind: "measure", kicker: "Border strip · the tape", a: [12.8, 37.75], b: [12, 32.9], start: [15.2, 35.4], scale: 5.1, free: true, strip: true, ball: true,
     aLabel: "the foot of the wall", bLabel: "the ball",
     intro: "An Unteroffizier of the Grenztruppen walks you in, on a pass from the HA I liaison, and stays two paces behind. The marking is on the Western side. The tape starts at the wall.",

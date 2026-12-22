@@ -19,8 +19,8 @@ export const STORY = {
     src: "Telex, Ministry for State Security",
     text: "‘Fernschreiben for you, Genosse. I'll read it.’\n\nIn June, Walter Ulbricht told Western journalists: ‘Niemand hat die Absicht, eine Mauer zu errichten.’ Nobody intends to build a wall.\n\nThis morning's telex, signed by Minister Mielke, wants a report on the mood of the population from every district. Daily. Starting tonight.",
     choices: [
-      { t: "‘Understood.’", d: "Hang up. Get your coat.", e: { g: 1 }, r: "The switchboard has already gone. Outside, a lorry full of concrete posts goes past towards Bernauer Straße." },
-      { t: "‘What exactly is “mood”?’", d: "Ask the obvious.", e: { c: 1 }, r: "‘It says mood, Genosse. Look at people, write it down.’ Click." },
+      { t: "‘Understood.’", d: "Hang up. Get your coat.", e: { g: 1 }, r: "The switchboard has already gone. On your way out you sign for the office camera. There is one picture left on the film." },
+      { t: "‘What exactly is “mood”?’", d: "Ask the obvious.", e: { c: 1 }, r: "‘It says mood, Genosse. Look at people, write it down. And take the office camera, there is one picture left on the film.’ Click." },
     ]
   }],
   "1961-sep": [{
@@ -93,7 +93,7 @@ export const STORY = {
   "1962-aug": [{
     id: "fechter", via: "telefoon", title: "A name on a wall", who: "Hauptmann Kessler",
     short: "A boy of eighteen bled to death at the Wall on Zimmerstraße, and someone has painted his name on the HO shop. ‘Find out who.’",
-    text: "‘Peter Fechter, eighteen, bricklayer. He was shot at the Wall on Zimmerstraße this afternoon and lay in the strip for almost an hour. West Berlin is rioting.\n\nIn your district someone has painted his name on the side of the HO shop. In letters a metre high. Find out who.’",
+    text: "‘Peter Fechter, eighteen, bricklayer. He was shot at the Wall on Zimmerstraße on Friday afternoon and lay in the strip for almost an hour. West Berlin has been rioting ever since.\n\nIn your district someone has painted his name on the side of the HO shop. In letters a metre high. Find out who.’",
     choices: [
       { t: "Find the painter", d: "Watchers, house books, paint shops.", e: { g: 5, c: -6, res: 1 }, fx: (S, A) => { const p = A.rand(A.people().filter(p => p.status === "vrij" && !p.family && p.age < 35 && p.id.startsWith("p"))); if (p) { p.pages += 6; p.known.vlucht = { s: "zeker" }; if (!p.traits.includes("vlucht")) p.traits.push("vlucht"); A.log(p.id, "Painted a name on the HO shop (1962)"); } }, rs: "A young man with white paint under his nails. He says he knew the boy from the building site." },
       { t: "Just paint it over", d: "By morning nobody saw anything.", e: { g: -2, c: 2 }, rs: "Grey paint, two coats. In the right light you can still read the name for years." },

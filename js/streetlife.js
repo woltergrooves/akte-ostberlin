@@ -4,6 +4,7 @@
 // Meedoen kost jouw tijd (een dagdeel), geen mankracht. Feiten en bronnen: BRONNEN.md, W1b.
 // S.str = { t, list: { datum: { id, v, who } }, done: { datum: uitkomst }, skip }, S.strN = hoe vaak per soort (per Akte),
 // S.house = { pts, won: { 1: true, .. } } (de Hausgemeinschaft van Kollwitzstraße 12).
+import { isOpen, keyDay } from "./opening.js";
 import { makeRng, monthOf } from "./data.js";
 import { instance } from "./assets.js";
 import { P, Pron, S, addLog, esc, free, save, trLabel, turn, world } from "./state.js";
@@ -178,7 +179,7 @@ function build() {
 }
 // wat er nu op straat staat, of null. Overdag: ochtend en middag.
 function streetNow() {
-  if (!S || S.over || S.civ || !clockOn() || S.day.over) return null;
+  if (!S || S.over || S.civ || !clockOn() || S.day.over || keyDay() || !isOpen("street")) return null;   // V1: niet op een sleuteldag, en in Akte I pas vanaf 24 augustus
   if (!S.str || S.str.t !== S.t) build();
   const d = today().d, x = S.str.list[d]; if (!x || S.str.done[d] || !EV[x.id]) return null;
   if (S.day.part !== "morning" && S.day.part !== "day") return null;

@@ -22,6 +22,14 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 
 - **E7 kamers, plekken, grens, kaart (22 dec)**: alle binnenruimtes opnieuw ingericht; verre plekken met foto-grond en gevels met lijstwerk; dienstpoorten met slagboom, bord en post aan het eind van de straten; overgang Bornholmer Straße opnieuw gebouwd; West-Berlijn 1961 zonder neon en kermis; stadsplan met getekende gebouwen; wijkkaart van bovenaf als maquette; vegen, dansen en zwaaien als echte opname.
 
+- **V1 Het eerste uur (22 dec)**: uit `claude/akte-deepdive.md` (punt 4 en 5). Sleuteldagen, systemen één voor één in Akte I, keuzes in woorden, en één foto op 13 augustus die terugkomt. Zie *V1: regels*.
+
+## V1: regels
+- **Sleuteldagen** (`opening.js`, `DAY`): 13-8, 16-8, 28-10-1961, 3-2, 20-8, 14-9 en 16-9-1962. Daar staat alleen wat bij die dag past: geen Treff, straatklus, zijmissie, behang of „At any time“. Per dagdeel één kaartje met twee keuzes. Nieuwe sleuteldag = regel in `DAY` (alleen dagen die in de kalender van die maand staan).
+- **Eén ding tegelijk** (`OPEN` in `opening.js`): vanaf welke datum een systeem in het dagplan mag, met een aanleiding (pop-up zodra de regel in de strook staat). Manpower 18-8, eerste IM 21-8 (`castLate` in `net.js`), straat 24-8, behang 26-8, weekmelding 7-9, ABV 9-9, volkstuin 17-9, vergaderingen 19-9, U-Bahn 1-10, Skat 20-10. Nieuwe regel in het dagplan van Akte I: `gated("naam", rowFn)`.
+- **Keuzes in woorden** (`woorden.js`): schrijf in `d:` gewoon „Favour −4“; `modal()`, `sheet()` en de strook maken er woorden van. Het getal staat pas in het resultaat. Uit te zetten via Help → *Consequences*. Kansen in procenten en kosten (MP) staan er nog wel.
+- **De foto** (`OPSDEF.crowd61`, stap 2 van `t1`): zoeker uit eigen ogen (`def.eye`), decor van het gesprek (`tableau()` in `regie.js`), jij kiest het onderwerp (`def.subjects`). Uitkomst `S.tunnel.pic61` = window, door, crowd of none; vlaggen `film61out` (camera geopend bij Thomas) en `pic61kept` (achtergehouden). Komt terug in `line61`, `t1rep` en `lunch61`; nog te gebruiken in V3.
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).
@@ -86,5 +94,8 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 ## Teststand (22 dec, versie E7)
 Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`, `kino`, `nr9`, `net`, `vl`, `ctl`, `cast`, `list`, `shred`, `arc`. `g6`: alles binnen het budget behalve de dienstkamer (113 tekenopdrachten, was 31); die kamers zijn nu ingericht, budget verhoogd naar 170 en daarna niet opnieuw gedraaid. Op wens van Sam gestopt; **niet gedraaid op deze versie**: `street`, `loose`, `home`, `short`, `life2`, `onderzoek`, `apparat`, `wijk`, `fuchs`, `form`, `trip`, `tram`, `mitte`, `plekken`, `trabi`, `west76`, `west87`, `w92`, `uiwalk`, `flow`, `mp`, `q9`, `w4`, `media`, `paper`. Meldt Sam een fout, draai die dan eerst. Verre plekken, kamers en grens zijn wel per plek op beeld bekeken (nagebootste browser, geen echt toestel).
 
+**V1**: `v1.mjs` ok (raam volledig; menigte en deur alleen het foto- en gespreksdeel), `flow` en `uiwalk 1` ok. Verder op wens van Sam niet getest.
+
 ## Volgende fase
-**E6 · speeltest op de iPhone**: Sam speelt de eerste tien minuten op zijn eigen toestel (met de nieuwe tutorial: Help → Tutorial again, of een nieuw spel) en meldt wat hapert, te klein is of raar oogt; daarna snelheid, leesbaarheid en geluid bijstellen. Ook nakijken: gaan de kamers en de wijkkaart vloeiend. Daarna **X5 Akte III** (pas als Sam spoor B vrijgeeft) en **L2–L6**.
+**E6 · iPhone en drie spelers** (deepdive punt 8): Sam speelt een nieuw spel, 20 minuten op zijn iPhone: 13 en 16 augustus. Letten op: haperen (de foto heeft tien figuren in beeld), te klein, de zoeker richten met de duim, leesbaarheid, geluid. Daarna drie mensen die het niet kennen, een halfuur, zonder uitleg. Dan bijstellen.
+Daarna **V2 · Akte III inkorten**, **V3 · Keuzes komen terug**, **V4 · Elke hoofdmissie een handeling**, **V5 · Geluid** (volgorde en uitleg in `claude/akte-deepdive.md`). Besluiten die Sam nog moet nemen: Akte III naar ongeveer 16 maanden, en nieuwe regels in bestaande gesprekken voor V3. Tot dan geen nieuwe systemen, plekken of L2–L6.

@@ -349,11 +349,14 @@ function questMeasure(id, st) {
   const rec = (S.tunnel[id] = S.tunnel[id] || {});
   const fin = res => {
     if (def.kind === "measure") { rec.d = res && res.d ? cm(res.d) : null; qNote(id, rec.d ? `Measured from the wall: ${rec.d}.` : "Gave up on the tape."); if (rec.d) gainXP(4); }
+    else if (def.pick) { S.tunnel.pic61 = (res && res.pick) || "none"; const q = def.subjects.find(x => x.k === S.tunnel.pic61); qNote(id, q ? `Photograph: ${q.label.toLowerCase()}.` : "No usable photograph."); if (q) gainXP(3); }
     else { const ok = !!(res && res.framed && res.sharp); rec.pics = (rec.pics || 0) + (ok ? 1 : 0); if (ok) filmIn(st.find); /* 6c: het rolletje wacht in de donkere kamer */ qNote(id, `${def.kicker}: ${ok ? "sharp" : "a grey shape"}.`); if (ok) gainXP(3); if (def.after) toast(esc(def.after)); }
     save(); qAdvance(id); qRunAuto();
   };
   const op = opsFor(def.kind, st.find);
   if (op) return op.run(def.kind, def, fin);
+  if (def.pick) return modal(`<div class="kicker">${esc(def.kicker)}</div><h1>One picture</h1><div class="report">${esc(def.card)}</div><div class="choices">${def.subjects.map(q => `<button class="ch" data-k="${q.k}"><b>${esc(q.label)}</b></button>`).join("")}</div><button class="next ghost" id="nx">Leave the camera in its case</button>`,
+    m => { const go = k => { closeModal(); fin({ pick: k }); }; m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => go(b.dataset.k)); m.querySelector("#nx").onclick = () => go(null); }, { lock: true });
   // zonder 3D (Simple missions): het kaartje
   modal(`<div class="kicker">${esc(def.kicker)}</div><h1>${def.kind === "measure" ? "The tape" : "The camera"}</h1><div class="report">${esc(def.intro)}</div><button class="next" id="nx">${def.kind === "measure" ? "Measure it" : "Take the photograph"}</button>`,
     m => m.querySelector("#nx").onclick = () => { closeModal(); fin(def.kind === "measure" ? { d: 23 + Math.round(R() * 400) / 100 } : { framed: true, sharp: true }); }, { lock: true });

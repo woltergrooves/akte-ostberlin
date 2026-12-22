@@ -11,6 +11,7 @@ import { engaged } from "./scene.js";
 import { sfx } from "./audio.js";
 import { coachStep } from "./dienstbuch.js";
 import { TRAINER } from "./levendata.js";
+import { isOpen } from "./opening.js";
 
 const q = s => document.querySelector(s), B = document.body;
 const vis = e => { if (!e) return null; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 4 && r.height > 4 && c.visibility !== "hidden" && c.display !== "none" && +c.opacity > 0.05 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? e : null; };
@@ -25,7 +26,7 @@ const rings = () => !!(coachStep && coachStep.target === '#labels [data-id="o:te
 const mark = {};   // beginwaarden van de lopende les
 
 const LESSONS = [
-  { k: "tick", when: () => open("#modal") && !talkOpen() && vis(q("#modalCard .ch")), at: () => box("#modalCard .ch"), side: "top", t: "Read, then tick one. The small line says what it costs, or nearly.", done: () => !open("#modal") || !q("#modalCard .ch") },
+  { k: "tick", when: () => open("#modal") && !talkOpen() && vis(q("#modalCard .ch")), at: () => box("#modalCard .ch"), side: "top", t: "Read, then tick one. The small line says where it may lead. What it cost, you hear afterwards.", done: () => !open("#modal") || !q("#modalCard .ch") },
   { k: "desk", when: () => idle() && world.getMode() === "office", at: () => null, t: "Your desk. Drag to look round it. Touch it, and for a moment everything has its name." },
   { k: "phone", when: () => idle() && world.getMode() === "office" && coachStep && coachStep.target === '#labels [data-id="o:telefoon"]' && vis(q(coachStep.target)), at: () => q('#labels [data-id="o:telefoon"]'), t: "It is for you. It is always for you. Tap the telephone.", done: () => open("#modal") || engaged() },
   { k: "line", when: () => talkOpen() && vis(q("#modal .tknext")), at: () => q("#modal .tkbox"), side: "top", t: "Tap to read on. Tap early and they finish the sentence for you.", on: () => { mark.line = q("#modal .tkline").textContent; }, done: () => !talkOpen() || q("#modal .tkline").textContent !== mark.line || !!q("#modal .tko") },
@@ -41,7 +42,7 @@ const LESSONS = [
   { k: "way", when: () => street() && saw("look") && vis(q("#wayArrow")), at: () => q("#wayArrow"), t: "The arrow goes where the note goes. Follow it." },
   { k: "map", when: () => street() && saw("look") && vis(q("#miniw")), at: () => q("#miniw"), t: "Tap the map for the whole plan of the city. The circles are doors that open." },
   { k: "door", when: () => street() && vis(q("#act.on")), at: () => q("#act"), t: "Close enough. Tap it to go in, or to speak.", done: () => !vis(q("#act.on")) },
-  { k: "folk", when: () => street() && saw("look") && vis(q("#labels .lbl3d.nm")), at: () => q("#labels .lbl3d.nm"), t: "Tap a name to see the card. <b>Observe</b> costs one of your men for the day. What he saw goes on the card." },
+  { k: "folk", when: () => street() && isOpen("mp") && saw("look") && vis(q("#labels .lbl3d.nm")), at: () => q("#labels .lbl3d.nm"), t: "Tap a name to see the card. <b>Observe</b> costs one of your men for the day. What he saw goes on the card." },
   { k: "watch", when: () => idle() && coachStep && coachStep.kind === "end" && vis(q("#navEnd")), at: () => q("#navEnd"), t: "Nothing left today. Your watch ends the day. In the morning your men are back; the day is not." },
 ];
 // wie de briefjes schrijft, en zijn eigen eerste regel bij het bureau

@@ -2,6 +2,9 @@
 // Concept: nog niet geïmporteerd. Formaat als talks.js, plus `ends` (concept voor het kaartje) en `nr9`.
 // Hele zinnen, regels 60–140 tekens (WRITERS-ROOM.md). Opties ≤ 5 woorden, werkwoord voorop.
 
+// V1: wat er op de foto staat die bij je rapport zat, of null als je hem niet hebt meegestuurd
+const sent61 = S => { const p = S.tunnel?.pic61; return p && p !== "none" && !S.flags?.film61out && !S.flags?.pic61kept ? p : null; };
+
 export const TALKS1 = {
   // ── 1 · 13 augustus 1961 · Bernauer Straße · Thomas ─────────────────────────────
   line61: {
@@ -20,6 +23,9 @@ export const TALKS1 = {
           { who: "thomas", t: "Don't look up like that, little brother. If you look up, he'll look up too.", tone: "whisper" },
           { who: "nar", t: "It is your brother Thomas. He doesn't take his eyes off the policeman.", cam: "poi:cop" },
           { who: "thomas", t: "She needs four minutes to get it down, and he turns round every three. I've been timing him. It isn't going to work.", tone: "shake", look: "away" },
+          { who: "thomas", t: "And you've just taken her picture. I saw you do it. Whose album is that going into?", if: S => S.tunnel?.pic61 === "window" },
+          { who: "thomas", t: "You took his picture and not hers. Was that kindness, or did you miss?", if: S => S.tunnel?.pic61 === "door" },
+          { who: "thomas", t: "I'm in your picture now, aren't I? Thirty people are looking up, and one idiot is looking at his watch.", if: S => S.tunnel?.pic61 === "crowd" },
         ],
         clock: 12, silent: "quiet",
         opts: [
@@ -50,7 +56,15 @@ export const TALKS1 = {
         opts: [
           { t: "‘Your brother.’", say: "I'm your brother. That's why I'm telling you to be careful.", bond: { thomas: 1 }, go: "rope" },
           { t: "‘I'm on duty.’", say: "I'm on duty, Thomas. Please don't make it difficult for me.", e: { g: 1 }, bond: { thomas: -1 }, go: "duty" },
+          { t: "Open the camera.", say: "Watch this. I'm opening the back of the camera.", if: S => !!S.tunnel?.pic61 && S.tunnel.pic61 !== "none", e: { c: 3, d: 1 }, bond: { thomas: 2 }, flag: "film61out", go: "film" },
         ],
+      },
+      film: {
+        lines: [
+          { who: "nar", t: "You open the back of the camera and hold it up to the sun. A film needs less than a second for that." },
+          { who: "thomas", t: "That was the property of the people, little brother.", tone: "whisper" },
+          { who: "nar", t: "He is nearly smiling. He hasn't looked at you like that since you signed up." },
+        ], go: "rope",
       },
       duty: {
         lines: [
@@ -105,6 +119,11 @@ export const TALKS1 = {
           { who: "kessler", t: "There are forty names in here, and twice as many adjectives. This is a report, not a speech at a wedding.", if: S => !S.flags?.thomasNamed61 },
           { who: "kessler", t: "And here it says: ‘Student T., sympathetic to provocateurs.’ You've only given me an initial.", if: S => S.flags?.thomasNamed61 },
           { who: "kessler", t: "It's your own initial as well, I notice. I don't mind a coincidence, as long as it's in writing.", tone: "calm", if: S => S.flags?.thomasNamed61 },
+          // V1: de foto van 13 augustus, als je die hebt meegestuurd
+          { who: "kessler", t: "The photograph is good. We counted the windows and went up. The flat was empty, and the bed was still made.", if: S => sent61(S) === "window" },
+          { who: "kessler", t: "And you have photographed our own policeman. He looks frightened. He has been given a different door, a long way from here.", if: S => sent61(S) === "door" },
+          { who: "kessler", t: "In your photograph thirty people are looking up, and one young man is looking at his watch. He interests me more than the suitcase.", if: S => sent61(S) === "crowd" },
+          { who: "kessler", t: "You signed for the camera on Sunday, and you brought it back empty. That happens. It happens to everybody once.", if: S => !!S.tunnel?.pic61 && !sent61(S) },
         ],
         clock: 9, silent: "nameSilent",
         opts: [

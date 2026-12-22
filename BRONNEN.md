@@ -527,3 +527,19 @@ Niet door een tweede lezer gecontroleerd.
 | Wedding in 1961 zonder neon en luifels, met winkelnamen als „Bäckerei“ | Invented | algemene woorden, geen echte winkels |
 | Verpakkingen in Kaufhalle en magazijn („MEHL“, „ZUCKER“ …) | Invented | bewust zonder merknamen |
 | Leeszaal, café, volkstuin, slaapzaal: inrichting | Invented | sfeer, geen bestaande ruimte |
+
+## V1 · het eerste uur (22 dec 2026)
+| Wat het spel zegt | Label | Bron |
+|---|---|---|
+| 13-8-1961: beide ingangen van S-Bahnhof Schönhauser Allee dicht, tientallen mensen ervoor | Documented | PdVP Berlin, *Journal der Handlung* 13-8-1961, 05.55 en 06.00 (chronik-der-mauer.de, 56837, geopend) |
+| Twee jongeren die in West-Berlijn werkten, eisten daarheen gebracht te worden | Documented | bpb.de 55855 (geopend); in het spel praten ze met een agent, hun afloop is van ons |
+| Bakker in de Oderberger Straße bakt niet meer zolang politie en Kampfgruppen er staan, en wordt gearresteerd (20.45) | Documented | PdVP-journaal, nr. 102 (geopend). Woorden, oven en ramen: Invented |
+| Sprong op de hoek Bernauer/Ruppiner Straße, 15-8, ±15.40; 19 jaar, helm en machinepistool; collega's hadden zich van de fotografen afgewend | Documented | verslag Conrad Schumann, 16-8-1961 (chronik-der-mauer.de, 58831, geopend). In het spel zonder naam |
+| Draad tot de knie | Disputed | geen maat in de bron |
+| 28-10-1961: de Sovjettanks trekken zich vanaf 10.30 terug | Documented | FRUS 1961–63, XIV, nr. 196 (zoekresultaat); kranten van die dag |
+| Neues Deutschland, 18-8-1962: korte mededeling zonder naam | Documented | bpb.de Deutschlandarchiv 139627 (geopend) |
+| Drie dagen onrust in West-Berlijn na 17-8-1962 | Documented | tt.se, bijschrift; chronik-der-mauer.de: „for days“ (zoekresultaten) |
+| Telefoontje over Fechter speelt op 20-8: „this afternoon“ is „on Friday afternoon“ geworden | hersteld | 17-8-1962 was een vrijdag |
+| De ene foto, de camera, het raam, de buurman op de trap, de koffer in de gang, tram, kantine, avondeten | Invented | |
+
+Niet door een tweede lezer gecontroleerd.

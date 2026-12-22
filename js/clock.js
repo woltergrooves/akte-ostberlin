@@ -13,6 +13,8 @@ import { sfx } from "./audio.js";
 import { dayCard } from "./daycard.js";
 import { homeEvening } from "./home.js";
 import { deskItems } from "./dienstbuch.js";
+import { isOpen } from "./opening.js";
+import { castLate } from "./net.js";
 
 const PARTS = ["morning", "day", "evening", "night"];
 const PART_L = { morning: "Morning", day: "Day", evening: "Evening", night: "Night" };
@@ -179,7 +181,7 @@ function nextDay(tired) {
   const dy = today();
   weekTurn(was, dy); mkRefill();   // manpower per dag; een nieuwe week = de weekmelding
   S.day.tired = !!tired && !dy.free;
-  S.day.part = S.day.tired ? "day" : "morning";
+  S.day.part = S.day.tired ? "day" : "morning"; castLate();
   showDay(was, dy);
 }
 // X1c: een Vorgang met een vaste datum: de dag springt erheen (wat ertussen ligt, gaat voorbij)
@@ -187,7 +189,7 @@ function jumpTo(on, part) {
   if (!clockOn() || !on) return 0;
   const j = S.days.findIndex(d => d.d === on); if (j < 0) return 0;
   const p = part || "morning";
-  if (j > S.day.i) { const n = j - S.day.i, was = today(); S.day.i = j; weekTurn(was, S.days[j]); mkRefill(); S.day.part = p; S.day.act = false; S.day.duty = false; S.day.tired = false; S.day.paid = {}; S.day.half = false; save(); return n; }
+  if (j > S.day.i) { const n = j - S.day.i, was = today(); S.day.i = j; weekTurn(was, S.days[j]); mkRefill(); S.day.part = p; S.day.act = false; S.day.duty = false; S.day.tired = false; S.day.paid = {}; S.day.half = false; castLate(); save(); return n; }
   if (j === S.day.i && PARTS.indexOf(p) > PARTS.indexOf(S.day.part)) { S.day.part = p; save(); }
   return 0;
 }
@@ -212,7 +214,7 @@ function endDay() {
   const go = e => { closeModal(); closeSheet(); if (e) applyE(e); nextDay(false); sfx.paper && sfx.paper(); save(); refresh(); };
   if (S.day.part === "night") return go(null);
   const ev = S.day.part === "evening";
-  modal(`<div class="kicker">${esc(clockLabel())}</div><h1>End the day</h1><div class="result">${!civ && S.mk ? `<b>${S.mk} manpower</b> unused today. It does not carry over.\n\n` : ""}${ev ? "The evening is still yours." : civ ? "The rest of the day is yours. They all are, now." : "The rest of the day is still yours. Kessler leaves at six; nobody counts after that."}\n\nNext: <b>${esc(dayLabel(S.days[S.day.i + 1]))}</b>${whyOf(S.days[S.day.i + 1]) ? ` · ${esc(whyOf(S.days[S.day.i + 1]))}` : ""}.</div>
+  modal(`<div class="kicker">${esc(clockLabel())}</div><h1>End the day</h1><div class="result">${!civ && S.mk && isOpen("mp") ? `<b>${S.mk} manpower</b> unused today. It does not carry over.\n\n` : ""}${ev ? "The evening is still yours." : civ ? "The rest of the day is yours. They all are, now." : "The rest of the day is still yours. Kessler leaves at six; nobody counts after that."}\n\nNext: <b>${esc(dayLabel(S.days[S.day.i + 1]))}</b>${whyOf(S.days[S.day.i + 1]) ? ` · ${esc(whyOf(S.days[S.day.i + 1]))}` : ""}.</div>
    <div class="choices"><button class="ch" id="home"><b>An evening at home</b><span>Supper with ${esc(fam)}. Family +2.</span></button>${civ ? `<button class="ch" id="late"><b>A beer at the corner</b><span>Nobody there asks what you used to do. Family −1.</span></button>` : `<button class="ch" id="late"><b>Stay late at the office</b><span>The light in your window is noticed. Favour +1, family −1.</span></button>`}<button class="ch" id="n"><b>Not yet</b></button></div>`,
     m => { m.querySelector("#home").onclick = () => homeEvening(); /* W2a */ m.querySelector("#late").onclick = () => { clashLate(); go(civ ? { fam: -1 } : { g: 1, fam: -1 }); }; m.querySelector("#n").onclick = closeModal; });
 }

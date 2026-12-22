@@ -8,6 +8,7 @@ import { S, esc, mpState, save } from "./state.js";
 import { applyE, chips } from "./rules.js";
 import { closeModal, modal, refresh, toast } from "./ui.js";
 import { sfx } from "./audio.js";
+import { isOpen } from "./opening.js";
 
 const DEED = { observe: ["observation", "observations"], post: ["post check", "post checks"], warn: ["warning interview", "warning interviews"], verhoor: ["interrogation", "interrogations"], arrest: ["arrest", "arrests"],
   zers: ["Zersetzung measure", "Zersetzung measures"], bug: ["building bugged", "buildings bugged"], tap: ["telephone tapped", "telephones tapped"], team: ["team from Abteilung VIII", "teams from Abteilung VIII"],
@@ -25,7 +26,7 @@ export function weekTurn(was, dy) {
   if (!S || S.civ || !was || !dy) return;
   const a = monday(was.d), b = monday(dy.d); if (+a === +b) return;
   const m = mpState();
-  if (m.wAv > 0) S.weekDue = { mon: `${a.getDate()} ${MON[a.getMonth()]}`, av: m.wAv, used: m.wUsed, d: { ...m.dw } };
+  if (m.wAv > 0 && isOpen("week")) S.weekDue = { mon: `${a.getDate()} ${MON[a.getMonth()]}`, av: m.wAv, used: m.wUsed, d: { ...m.dw } };
   m.wAv = 0; m.wUsed = 0; m.dw = {};
 }
 // ui.js (elke halve seconde, als het scherm vrij is)

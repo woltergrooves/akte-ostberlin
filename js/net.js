@@ -5,6 +5,7 @@
 // Per IM (naast loyal/honesty/fear/lies/doubleAgent/held/need/lastTreff): cat, place, every (ritme in dagen), risk, rel, hist, since, lastD.
 //   rel = jouw oordeel in het Treffbericht (open|rel|doubt), niet de echte betrouwbaarheid (dat blijft honesty, verborgen).
 //   risk = Dekonspiration-risico (X2c geeft het gevolgen); inflated = keren dat je een bericht mooier maakte (X2c).
+import { isKeyDate, isOpen } from "./opening.js";
 import { NEEDS, TURNS, makeRng } from "./data.js";
 import { QUESTS } from "./quest.js";
 import { INV, P, R, S, mpNote, deed, clamp, completion, discoverLinks, esc, free, gainXP, imCap, imCount, inbox, invAdd, pc, rand, save, sk, trLabel, turn } from "./state.js";
@@ -76,7 +77,7 @@ function planTreffs(s, ims) {
   const r = makeRng((s.seed || 1) + s.t * 313 + 11 + (ims ? ims.length * 7 : 0));
   const busy = new Set(net.treffs.filter(x => !x.st).map(x => x.d + "|" + x.part));
   s.days.forEach(dy => (dy.q || []).forEach(id => { const d = QUESTS.find(q => q.id === id); busy.add(dy.d + "|" + ((d && d.part) || "morning")); }));
-  const from = s.day.i + (s.day.part === "morning" ? 0 : 1), days = s.days.slice(from);
+  const from = s.day.i + (s.day.part === "morning" ? 0 : 1), days = s.days.slice(from).filter(d => !isKeyDate(d.d));   // V1: geen Treff op een sleuteldag
   if (!days.length) return;
   (ims || s.people.filter(p => p.status === "im")).forEach(im => {
     const k = im.every <= 14 && days.length >= 4 ? 2 : 1;
@@ -93,12 +94,18 @@ function planTreffs(s, ims) {
   net.treffs.sort((a, b) => (a.d + PARTS.indexOf(a.part)).localeCompare(b.d + PARTS.indexOf(b.part)));
 }
 // nieuwe maand (startTurn, na clockStart): wat nog openstond is gemist, dan opnieuw plannen
+// V1: het eerste IM komt niet op de dag van de Muur maar een week later (opening.js OPEN.treff); clock.js roept dit bij elke nieuwe dag aan
+export function castLate() {
+  if (!S || S.civ || S.ch !== 1 || !clockOn() || !isOpen("treff") || !netEnsure()) return;
+  const was = new Set(S.people.filter(p => p.status === "im").map(p => p.id)); castMonth();
+  const nw = S.people.filter(p => p.status === "im" && !was.has(p.id)); if (nw.length) planTreffs(S, nw);
+}
 function netMonth() {
   const net = netEnsure(); if (!net) return;
   net.treffs.filter(x => !x.st).forEach(x => missTreff(x));
   // X2d: de categorie verandert bij de sprong (netcast.js imCarry), niet elke maand
   S.people.filter(p => p.status === "im" && !p.cat).forEach(im => { im.cat = catFor(S.t); });
-  castMonth();   // X2d: Kessler draagt het vaste IM van deze Akte over
+  if (isOpen("treff")) castMonth();   // X2d: Kessler draagt het vaste IM van deze Akte over (V1: in Akte I pas op 21 augustus, zie castLate)
   checkSweep(true); riskTick();   // X2c: controles van vorige maand, risico-tik (waarschuwing of opgebrand)
   net.treffs = []; net.m = {};
   planTreffs(S);

@@ -8,6 +8,7 @@ run() { name=$1; shift; echo "$name" | grep -q "$F" || return 0
   if [ $rc -ne 0 ] || grep -q -E "PAGEERR|CONSOLE |FAIL|FOUT|STUCK|Error:" "$LOG/$name.log"; then echo "FOUT  $name (rc $rc)  $(grep -m1 -E 'PAGEERR|CONSOLE |FAIL|FOUT|STUCK|Error:' "$LOG/$name.log" | cut -c1-160)"; fail=1; else echo "ok    $name"; fi; }
 t() { timeout "$T" "$@"; }
 run mystery   t node mystery.mjs
+run v1        t node bot/v1.mjs window
 run uiwalk    t env SHOTS=0 node bot/uiwalk.mjs
 run ding      t node bot/ding.mjs
 run bel       t node bot/bel.mjs

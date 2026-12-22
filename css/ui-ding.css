@@ -379,3 +379,6 @@ body.hush #labels:not([data-mode="district"]) .lbl3d:not(.hot):not(.red):not(.se
 #act#act { right: 12px; bottom: calc(var(--navH) + 96px); max-width: 62vw; padding: 13px 20px 13px; background: linear-gradient(165deg, #fbf9f0, #e2ddcb 60%, #d2ccb7); border: 0; border-radius: 5px; color: #1b1a17; font: 500 18px/1.15 var(--head); letter-spacing: .01em; text-transform: none; box-shadow: inset 0 0 0 2px #1b1a17, inset 0 0 0 3px #f6f2e4, 0 5px 12px rgba(0,0,0,.55); }
 #act#act::before { content: none; }
 #act#act:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #1b1a17, inset 0 0 0 3px #f6f2e4, 0 2px 5px rgba(0,0,0,.6); }
+
+/* V1: door de zoeker geen naambordjes over het beeld */
+body.zoeker #labels{visibility:hidden}

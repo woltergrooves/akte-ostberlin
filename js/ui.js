@@ -36,6 +36,8 @@ import { dayCardBusy } from "./daycard.js";
 import { weekReport } from "./weekrep.js";
 import { diszCard, diszDue } from "./posten.js";
 import { chapterFilm, filmBusy } from "./prolog.js";   // R1
+import { soften } from "./woorden.js";   // V1: keuzes in woorden, het getal pas erna
+import { isOpen } from "./opening.js";
 import { bindOffRecord, freiCard, offRecordHTML } from "./frei.js";
 
 // ===================== UI =====================
@@ -56,7 +58,7 @@ function renderHud() {
   // E3 · de bovenkant bestaat uit dingen: een scheurkalender, een schouderstuk en een strookje met de meters dat er alleen is als het nodig is
   const m = /^(?:([A-Za-z]+) )?(\d+)? ?([A-Za-z]+) (\d{4})$/.exec(dt) || [], RI = RANKS.findIndex(r => r.id === rank().id), pips = RI >= 3 ? RI - 2 : RI + 2;
   $("#hud").innerHTML = `<button class="cal date" id="calBtn" aria-label="${esc(dt)}${pt ? ", " + esc(pt) : ""}. Show the meters"><small>${esc(m[3] ? `${m[3]} ${m[4]}` : dt)}</small><b>${esc(m[2] || (m[3] || "").slice(0, 3))}</b><span>${esc(DAYN[m[1]] || (m[2] ? m[1] || "" : ""))}</span>${pt ? `<i>${esc(pt)}</i>` : ""}</button>
-   <div class="slip"><div class="stats">${meters.map(([l, v, c]) => bar(l, Math.round(v), c)).join("")}</div>${civ ? "" : `<div class="mk">${tile("mk", "Manpower", S.mk, Math.max(S.mk, dayMk()), S.mk ? "" : "nil")}${tile("res", "Results", S.res, q.res, S.res >= q.res ? "ok" : "")}${tile("ims", "Informers", n, q.ims, n >= q.ims ? "ok" : "")}</div>`}</div>
+   <div class="slip"><div class="stats">${meters.map(([l, v, c]) => bar(l, Math.round(v), c)).join("")}</div>${civ ? "" : `<div class="mk">${!isOpen("mp") ? "" : tile("mk", "Manpower", S.mk, Math.max(S.mk, dayMk()), S.mk ? "" : "nil")}${tile("res", "Results", S.res, q.res, S.res >= q.res ? "ok" : "")}${tile("ims", "Informers", n, q.ims, n >= q.ims ? "ok" : "")}</div>`}</div>
    <button class="sb${civ ? " civ" : RI >= 3 ? " braid" : ""}" id="rkBtn" aria-label="${civ ? "ex-" : ""}${esc(rank().id)}">${civ ? "" : `<span class="pips p${pips}">${"<i></i>".repeat(pips)}</span>`}<small>${civ ? "ex-" : ""}${esc(rank().id)}</small>${!civ && points() > 0 ? `<b>+${points()}</b>` : ""}</button><button class="help" id="helpBtn" aria-label="Help">?</button>`;
   $("#helpBtn").onclick = showHelp; $("#rkBtn").onclick = () => openKader();
   $("#calBtn").onclick = () => { sfx.paper(); hudSlip($("#hud").classList.contains("slipon") ? 0 : 9000); };
@@ -155,7 +157,7 @@ function assignWalkers() {
 let stack = [];
 function sheet(fn, push = true) {
   if (push) stack.push(fn); const el = $("#sheet"); if (!el.classList.contains("open")) sfx.folder(); else if (push) sfx.paper(); el.classList.add("open"); document.body.classList.add("sheet-open"); fitSheet();
-  el.classList.remove("folder"); el.dataset.tab = ""; const inner = $("#sheetBody"); inner.innerHTML = ""; fn(inner); inner.scrollTop = 0; updateCoach();
+  el.classList.remove("folder"); el.dataset.tab = ""; const inner = $("#sheetBody"); inner.innerHTML = ""; fn(inner); soften(inner); inner.scrollTop = 0; updateCoach();
   $("#sheetBack").style.visibility = stack.length > 1 ? "visible" : "hidden";
 }
 function closeSheet() { stack = []; $("#sheet").classList.remove("open", "folder"); document.body.classList.remove("sheet-open"); world.select(null); world.setKassette(false); updateCoach(); }
@@ -169,7 +171,7 @@ function modal(html, mount, opt = {}) {
   stopRing();
   const m = $("#modal"); if (opt.kind !== "talk" && !m.classList.contains("open")) sfx.card(); m.className = "modal open" + (opt.wide ? " wide" : "") + (opt.kind ? " k-" + opt.kind : ""); m.dataset.lock = opt.lock ? "1" : "";
   m.style.zIndex = $("#title").classList.contains("open") ? "60" : "";   // boven het titelscherm (keuze hoofdstuk, voorwaarden)
-  $("#modalCard").innerHTML = html; $("#modalCard").scrollTop = 0; if (mount) mount($("#modalCard"));
+  $("#modalCard").innerHTML = html; $("#modalCard").scrollTop = 0; if (mount) mount($("#modalCard")); soften($("#modalCard"));
 }
 function closeModal() { $("#modal").className = "modal"; if (world && world.holding()) world.act("phoneDown"); }
 let flashT;

@@ -1449,7 +1449,7 @@ export function createWorld(container, H, M = {}) {
   function walkTick(dt, t) {
     const blocked = uiBlocked() || film || fly;
     const inp = blocked ? { x: 0, y: 0, run: false } : WI.read();
-    const [dy, dp] = WI.takeLook(); if (!blocked && (dy || dp)) { PL.yaw += dy; PL.pitch = Math.max(-0.12, Math.min(1.0, PL.pitch + dp)); PL.lookT = 1.6; }
+    const [dy, dp] = WI.takeLook(); if (!blocked && (dy || dp)) { PL.yaw += dy; PL.pitch = Math.max(PL.eye ? -0.85 : -0.12, Math.min(PL.eye ? 0.5 : 1.0, PL.pitch + dp)); PL.lookT = 1.6; }
     PL.lookT -= dt;
     const mag = Math.min(1, Math.hypot(inp.x, inp.y));
     const fx = -Math.sin(PL.yaw), fz = -Math.cos(PL.yaw), rx = Math.cos(PL.yaw), rz = -Math.sin(PL.yaw);
@@ -1486,6 +1486,7 @@ export function createWorld(container, H, M = {}) {
     const want = PL.dist + PL.speed * 0.25 + (PL.drive ? 2.4 : 0); const tt = Math.max(0.5, rayClip(head, camDir, want) - 0.2);
     camGoal.copy(head).addScaledVector(camDir, tt); camGoal.y = Math.max(0.35 + py, PLACE && PLACE.camY ? Math.min(PLACE.camY, camGoal.y) : camGoal.y);
     wCam.position.lerp(camGoal, Math.min(1, dt * 12)); _v2.set(PL.x - camDir.x * 0.0, 1.45 + py + PL.pitch * 0.3, PL.z); wCam.lookAt(_v2);
+    if (PL.eye) { player.visible = false; wCam.position.set(PL.x, 1.24 + py, PL.z); _v2.copy(wCam.position).sub(camDir); wCam.lookAt(_v2); wCam.updateMatrixWorld(); }   // V1: door de zoeker, uit je eigen ogen (opsmeasure.js, def.eye)
     sky.position.copy(wCam.position); skyMat.uniforms.t.value = t;
     // W1b: een boomkruin waar de camera in of vlak achter zit, verdwijnt even (de stam blijft)
     if (!RG) hideCrowns(PL.x, PL.z);
@@ -2031,7 +2032,7 @@ export function createWorld(container, H, M = {}) {
     facStats: () => ({ st: FS.st, hus: FS.hus, tex: FAC.length, scafHus: SCAF.hus.some(x => x.visible), scaf92: SCAF.y92.filter(x => x.visible).length, dishes: DISH.reduce((n, m) => n + (m.visible ? m.count : 0), 0) }),   // G5: test
     _camAt(o) { camOv = o ? { d: 2.2, h: 1.45, ...o, obj: o.group ? groups[o.group].children[o.k || 0] : o.obj } : null; },   // G4: test (o = { i: wandelaar } of { group, k })
     // F5: klein haakje voor ops.js (geen splitsing van world.js)
-    opsCtx: () => ({ HBAHN, canvasTex, mat, lam, box, cyl, facadeOld: (c, f, co, s, sh) => facadeOld(c, f, co, s, sh, false), facadeWBS: (c, f, co, s, a) => facadeWBS(c, f, co, s, a, false), clipOn: () => { renderer.localClippingEnabled = true; }, THREE, D, cam: wCam, M, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
+    opsCtx: () => ({ regieCtx: () => out.regieCtx(), HBAHN, canvasTex, mat, lam, box, cyl, facadeOld: (c, f, co, s, sh) => facadeOld(c, f, co, s, sh, false), facadeWBS: (c, f, co, s, a) => facadeWBS(c, f, co, s, a, false), clipOn: () => { renderer.localClippingEnabled = true; }, THREE, D, cam: wCam, M, PL, player, walkers, person, bGroups, BUILDINGS, CELL, pushOut,
       onTick: f => opsTicks.add(f), offTick: f => opsTicks.delete(f),
       strip: on => { stripOpen = !!on; }, borderZ: () => SUR.Z,
       // X4e: de tram en zijn halte (tram.js)
