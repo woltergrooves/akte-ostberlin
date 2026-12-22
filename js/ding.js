@@ -13,6 +13,6 @@ document.addEventListener("click", e => {
   held = true;
   unlock();
   const stamp = b.classList.contains("next") && !b.classList.contains("ghost");
-  b.classList.add("ticked"); try { stamp ? sfx.stamp() : sfx.pencil(); } catch (x) { }
+  b.classList.add("ticked"); try { stamp ? sfx.press() : sfx.pencil(); } catch (x) { }
   setTimeout(() => { held = false; b.classList.remove("ticked"); if (!b.isConnected) return; through = true; try { b.click(); } finally { through = false; } }, HOLD);
 }, true);

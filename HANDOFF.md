@@ -136,6 +136,8 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Buiten geen constante ruis en geen hoge tonen die terugkomen (Sam vond ruis, trambel en trompet irritant).
 - Het briefje (`#coach`) blijft klein; de uitleg staat er 6 s (`data-v`). Handschrift is Kalam; letters in gesprekken bewegen niet, behalve bij toon *shake*/*whisper*.
 
+- **Knoppen klinken zacht (wens Sam, 22 dec)**: `sfx.press` (vinger op papier) voor *Continue* en dergelijke; het echte stempel (`sfx.stamp`) klinkt alleen nog bij een besluit, en zacht. Geen harde klap op iets wat je vaak aantikt.
+
 ## Beeld: regels
 - `photo.js`: `tiled(naam, rx, ry, draai)` voor vlakken met uv, `relief(mat, "plaster" | "roof")` voor muren en daken zonder uv. Nieuwe textuur: `tools/ui/get-tex.py` + `tools/ui/tex-photo.py` → `assets/tex/`, naam in `FILES`.
 - Bomen altijd via `crown(r)` (`boom.js`). Contactschaduw en 1180 regels staan uit in tests (geen videokaart); aan met `?hq` of `HQ=1` bij `lib.mjs`.

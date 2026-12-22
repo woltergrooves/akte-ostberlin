@@ -43,7 +43,7 @@ const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (
 
 export const sfx = {
   click() { noise(0.03, { f: 3000, g: 0.15 }); },
-  stamp() { if (R1("stamp", { g: 0.85, rate: 0.95 + Math.random() * 0.1 })) return buzz(40); noise(0.12, { f: 180, q: 0.6, g: 0.9, type: "lowpass" }); tone(70, 0.12, { type: "sine", g: 0.4, slide: 0.5 }); buzz(40); },
+  stamp() { if (R1("stamp", { g: 0.26, lp: 2200, rate: 0.95 + Math.random() * 0.1 })) return buzz(40); noise(0.09, { f: 260, q: 0.6, g: 0.22, type: "lowpass" }); tone(80, 0.08, { type: "sine", g: 0.08, slide: 0.6 }); buzz(40); },
   pencil() { noise(0.07, { f: 2600, q: 1.4, g: 0.16 }); noise(0.08, { f: 3100, q: 1.4, g: 0.16, at: 0.08 }); },
   type(n = 6) { if (R1("key", { g: 0.3 })) { let at = 0; for (let i = 1; i < n; i++) { at += 0.1 + Math.random() * 0.07; R1("key", { g: 0.22 + Math.random() * 0.1, at, rate: 0.95 + Math.random() * 0.1 }); } return; } for (let i = 0; i < n; i++) noise(0.025, { f: 2500 + Math.random() * 1500, g: 0.25, at: i * (0.07 + Math.random() * 0.05) }); },
   bell() { if (R1("bell", { g: 0.3 })) return; noise(0.02, { f: 4000, g: 0.2, at: 0 }); tone(1760, 0.5, { type: "triangle", g: 0.08, at: 0.02 }); },
@@ -200,6 +200,8 @@ export function step(soft = false, v = 1) {
 sfx.card = () => { if (R1("paper", { g: 0.22, i: 1 })) return; noise(0.14, { f: 2600, q: 0.6, g: 0.07, type: "bandpass", decay: 0.12 }); noise(0.05, { f: 500, g: 0.06, at: 0.1, type: "lowpass" }); };
 sfx.folder = () => { if (R1("paper", { g: 0.32, i: 0 })) return; noise(0.22, { f: 900, q: 0.5, g: 0.09, type: "bandpass", decay: 0.2 }); noise(0.05, { f: 300, g: 0.12, at: 0.18, type: "lowpass" }); };
 sfx.soft = () => { noise(0.02, { f: 1800, q: 2, g: 0.06 }); };
+// een knop (Continue e.d.): een vinger op papier, geen stempel (melding Sam 22 dec: de bonk was te hard)
+sfx.press = () => { noise(0.05, { f: 1500, q: 0.7, g: 0.055, decay: 0.045 }); noise(0.03, { f: 420, q: 0.7, g: 0.05, type: "lowpass", at: 0.012 }); };
 sfx.unfold = () => { if (R1("paper", { g: 0.4, i: 2 })) return; for (let i = 0; i < 3; i++) noise(0.12, { f: 3500 - i * 700, q: 0.5, g: 0.06, at: i * 0.09, type: "bandpass" }); };
 sfx.toast = () => { tone(988, 0.06, { type: "triangle", g: 0.03 }); };
 sfx.tram = () => { if (R1("tram", { g: 0.09, lp: 420, max: 11 })) return; noise(3.2, { f: 150, q: 0.5, g: 0.05, type: "lowpass", decay: 3.2 }); };   // een tram in de verte: alleen gerommel (de bel piepte steeds, melding Sam 22 dec)
