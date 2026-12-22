@@ -331,7 +331,7 @@ function showTitle() {
     const pick = (id, on, t, d, dis) => `<button class="ch pick${on ? " on" : ""}" ${id} aria-pressed="${on}"${dis ? " disabled" : ""}><b>${esc(t)}</b><span>${esc(d)}</span></button>`;
     const html = () => `<div class="kicker">New game</div><h1>Your posting</h1>
       <div class="kicker dbsec">Difficulty</div><div class="choices">${Object.entries(LEVELS).map(([k, L]) => pick(`data-lv="${k}"`, lv === k, L.t, L.d)).join("")}</div><p class="note">You can change this later under Help.</p>
-      <div class="kicker dbsec">Mode</div><div class="choices">${pick('data-fr="0"', !free, "The story", "Your brother, and one night in 1962 that follows you for thirty years, as far as the reading room.")}${pick('data-fr="1"', free, "Free service", "No main story. The district, your informers, the side matters and the calendar of history, until the Wall opens.")}</div>
+      <div class="kicker dbsec">Mode</div><div class="choices">${pick('data-fr="0"', !free, "The story", "Your brother, and one night in 1962 that follows you for thirty years, as far as the reading room.")}${pick('data-fr="1"', free, "Free service", "No main story. The district, your informers, the side jobs and the calendar of history, until the Wall opens.")}</div>
       ${um.length ? `<div class="kicker dbsec">Conditions</div><div class="choices">${Object.entries(MODS).map(([k, m]) => pick(`data-m="${k}"`, sel.has(k), m.t, um.includes(k) ? m.d : `Unlocks after ${m.need} ending${m.need > 1 ? "s" : ""}.`, !um.includes(k))).join("")}</div>` : ""}
       <button class="next" id="go">Start</button><button class="next ghost" id="no">Back</button>`;
     const bind = m => {
