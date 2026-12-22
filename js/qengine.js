@@ -76,7 +76,7 @@ function qAdvance(id, quiet, opt) {
   const was = d.steps[s.s]; if (was) (S.helpSeen = S.helpSeen || {})[helpKey(was)] = 1;
   if (!quiet) stepTime(was, opt && opt.team, id);   // X1c: wat je zelf doet, kost een dagdeel
   s.s++;
-  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) (S.mlog = S.mlog || []).push(id); if (!quiet) popup({ k: "done", kicker: d.kind === "main" ? "Auftrag" : "Nebenvorgang", title: d.title, sub: S.civ ? "" : "It goes into this month's report.", stamp: "Erledigt" }); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
+  if (s.s >= d.steps.length) { s.done = true; s.at = S.t; if (!quiet) (S.mlog = S.mlog || []).push(id); if (!quiet) popup({ k: "done", kicker: d.kind === "main" ? (S.civ ? "To do" : "Order") : "Side job", title: d.title, sub: S.civ ? "" : "It goes into this month's report.", stamp: "Erledigt" }); if (S.track === id) S.track = (qActive().find(x => x.kind === "main") || qActive()[0] || {}).id || null; }
   else if (d.steps[s.s].auto) S.qAuto = id;
   if (!quiet) { save(); refresh(); }
 }
@@ -146,7 +146,7 @@ function follow(id) {
 function announce(d) {
   const txt = String(qVal(qStepOf(d.id).txt)), m = txt.match(/^(.+?[.?!])\s+(.+)$/), tel = qStepOf(d.id).phone || /on the (phone|line)/.test(txt), knock = /knocking/.test(txt);
   if (tel && world.getMode() !== "office" && sfx.ring) sfx.ring(); if (knock) sfx.knock();
-  popup({ k: "quest", kicker: tel ? "Telephone" : knock ? "At the door" : S.civ ? "Something to do" : "New Auftrag", title: m ? m[1] : txt, sub: m ? m[2] : "", stamp: "Neu", ms: 6500, first: 1, go: () => { if (!engaged() && qStepOf(d.id)) follow(d.id); } });
+  popup({ k: "quest", kicker: tel ? "Telephone" : knock ? "At the door" : S.civ ? "Something to do" : "New order", title: m ? m[1] : txt, sub: m ? m[2] : "", stamp: "Neu", ms: 6500, first: 1, go: () => { if (!engaged() && qStepOf(d.id)) follow(d.id); } });
 }
 // alles van nu is gedaan en er komt vandaag nog iets: na een paar tellen loopt de klok vanzelf door tot dat moment
 let idleN = 0;
@@ -164,7 +164,7 @@ setInterval(() => {
   nw.forEach(d => P[d.id] = S.t); save(); if (old) return;
   const m = nw.filter(d => d.kind === "main" && !qState(d.id).s), n = nw.filter(d => d.kind !== "main" && !qState(d.id).s);
   if (m.length) { S.track = m[0].id; save(); announce(m[0]); refresh(); }
-  if (n.length) popup({ k: "quest", kicker: n.length > 1 ? `${n.length} new side matters` : "New side matter", title: n.map(d => d.title).join(" · "), sub: "Dienstbuch, under Neben.", go: () => openDienstbuch("neben") });
+  if (n.length) popup({ k: "quest", kicker: n.length > 1 ? `${n.length} new side jobs` : "New side job", title: n.map(d => d.title).join(" · "), sub: S.civ ? "In your notebook, under Aside." : "Dienstbuch, under Side jobs.", go: () => openDienstbuch("neben") });
 }, 900);
 // aankomst in de loopmodus
 setInterval(() => {
@@ -181,7 +181,7 @@ setInterval(() => {
 // einde beurt met een open Auftrag
 function auftragOpen(d) {
   const st = qStepOf(d.id);
-  modal(`<div class="kicker">Dienstbuch · Auftrag</div><h1>${esc(d.title)}</h1><div class="report">${esc(qVal(st.txt))}</div>
+  modal(`<div class="kicker">${S.civ ? "Notebook" : "Dienstbuch · Orders"}</div><h1>${esc(d.title)}</h1><div class="report">${esc(qVal(st.txt))}</div>
     <div class="choices row"><button class="ch" id="fw"><b>${stAt(st) ? "Walk there" : "Go"}</b></button><button class="ch" id="dn"><b>${stAt(st) ? "Go now" : "Do it now"}</b></button></div><button class="next ghost" id="nx">Not yet</button>`,
     m => { m.querySelector("#fw").onclick = () => { closeModal(); follow(d.id); }; m.querySelector("#dn").onclick = () => { closeModal(); questDo(d.id); }; m.querySelector("#nx").onclick = closeModal; });
 }
@@ -460,7 +460,7 @@ function mainsInPlan() {
 function briefOrders() {
   const act = qActive().filter(d => !notYet(d)), nw = act.filter(d => qState(d.id).t === S.t), cont = act.filter(d => qState(d.id).t < S.t), gone = (S.lapsedNow || []).map(qDef).filter(Boolean);
   if (!nw.length && !cont.length && !gone.length) return { h: "", n: 0 };
-  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(d.title)}</b> <span class="muted">${esc(d.kind === "main" ? "Auftrag" : d.line)}${clockOn() && d.on ? ` · ${esc(onLabel(d))}` : ""}</span></li>`;
+  const row = (tag, d) => `<li><span class="atag ${tag[1]}">${tag[0]}</span> <b>${esc(d.title)}</b> <span class="muted">${esc(d.kind === "main" ? (S.civ ? "To do" : "Order") : d.line)}${clockOn() && d.on ? ` · ${esc(onLabel(d))}` : ""}</span></li>`;
   const contM = cont.filter(d => d.kind === "main"), contS = cont.filter(d => d.kind !== "main"), more = contS.length > 3 ? contS.length - 3 : 0;
   const wait = (S.sideWait || []).filter(id => { const d = qDef(id); return d && (!d.cond || d.cond(S)); }).length;
   return { n: nw.length, h: `<div class="kicker dbsec">This month</div><ul class="aufb">${nw.map(d => row(["New", "new"], d)).join("")}${contM.map(d => row(["Still open", "open"], d)).join("")}${contS.slice(0, 3).map(d => row(["Waiting", "open"], d)).join("")}${more ? `<li class="muted">…and ${more} more side Vorgänge in the Dienstbuch. None of them has a deadline.</li>` : ""}${gone.map(d => row(["Closed, no result", "gone"], d)).join("")}</ul>${wait ? `<p class="note">${wait} more side ${wait > 1 ? "matters are" : "matter is"} on Kessler's desk. ${wait > 1 ? "They come" : "It comes"} to you next month.</p>` : ""}` };

@@ -81,7 +81,7 @@ function turnPage() { const e = $("#sheet"); e.classList.remove("turn"); void e.
 function dienstbuch(el) {
   const act = qActive(), bd = dbBadges();
   // controleronde: in 1992 is het geen Dienstbuch meer maar je eigen notitieboek, met gewone woorden
-  const tabs = S.civ ? [["auftrag", "To do"], ["neben", "Aside"], ["akten", "People"], ["post", "Post"], ["akte", "You"], ...(netOpen() ? [["net", "Informers"]] : []), ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])] : [["auftrag", "Auftrag"], ["neben", "Neben"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"], ...(netOpen() ? [["net", S.civ ? "Informers" : "Network"]] : []), ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])];
+  const tabs = S.civ ? [["auftrag", "To do"], ["neben", "Aside"], ["akten", "People"], ["post", "Post"], ["akte", "You"], ...(netOpen() ? [["net", "Informers"]] : []), ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])] : [["auftrag", "Orders"], ["neben", "Side jobs"], ["akten", "Akten"], ["post", "Post"], ["akte", "Your file"], ...(netOpen() ? [["net", S.civ ? "Informers" : "Network"]] : []), ...(nr9Open() ? [["nr9", "Nr. 9"]] : [])];
   if (dbTab === "nr9" && !nr9Open()) dbTab = "auftrag";
   if (dbTab === "net" && !netOpen()) dbTab = "auftrag";
   if (dbTab === "akten" && akSub === "case" && !S.case) akSub = "people";
@@ -275,7 +275,7 @@ function planRow(it) {
   if (it.k === "q") {
     const d = qDef(it.id), s = qState(it.id), st = qStepOf(it.id); if (!d || !s || s.done || !st) return null;
     if (notYet(d)) return { t: "", s: "", later: d.part || "morning" };   // alleen voor de gids: hierna komt er vandaag nog iets (qengine.js timePasses); nooit tonen
-    return { t: s.s ? d.title : d.kind === "main" ? "Auftrag" : d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
+    return { t: s.s ? d.title : d.kind === "main" ? (S.civ ? "To do" : "Order") : d.title, s: qVal(st.txt), main: d.kind === "main", go: () => follow(it.id) };
   }
   if (keyDay()) {   // V1: geen Treff, klusje of behang op de dag van de Muur; wat er niet is, staat er niet
     const kr = keyRow(it.part); if (kr) return kr;
@@ -338,7 +338,7 @@ function deskStep(q) {
 // de titel van een Vorgang staat er pas bij als je eraan begonnen bent; nooit hoeveel stappen er nog komen
 function questStep(id) {
   const d = qDef(id), s = qState(id), st = qStepOf(id);
-  return { kind: "quest", id, text: strip(d.kind === "main" ? "Auftrag" : "Nebenvorgang", s.s || d.kind !== "main" ? d.title : "", esc(qVal(st.txt)), helpFor(st)), go: () => follow(id),
+  return { kind: "quest", id, text: strip(d.kind === "main" ? (S.civ ? "To do" : "Order") : "Side job", s.s || d.kind !== "main" ? d.title : "", esc(qVal(st.txt)), helpFor(st)), go: () => follow(id),
     target: world.getMode() !== "office" ? null : st.office ? '#labels [data-id="o:typemachine"]' : st.phone ? '#labels [data-id="o:telefoon"]' : null };
 }
 // Controleronde: wat de strook start, start niet terwijl het scherm bezet is (zie scene.engaged)

@@ -97,7 +97,12 @@ Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`
 **V1**: `v1.mjs` ok (raam volledig; menigte en deur alleen het foto- en gespreksdeel), `flow` en `uiwalk 1` ok. Verder op wens van Sam niet getest.
 
 ## Volgende fase
-**V2 · Akte III inkorten** (deepdive punt 3): van 29 naar ongeveer 16 speelmaanden, niet opvullen. Vraagt Sam om V2, dan is dat ook zijn akkoord op die 16 maanden. Let op `TURNS`, `dueFrom`, `SAVE_V` (oude saves omzetten), losse gebeurtenissen, IM „Lenz“ en zijmissies die aan een maand hangen.
-Daarna **V3 · Keuzes komen terug** (eerst Sam vragen: nieuwe regels in bestaande gesprekken toegestaan?), **V4 · Elke hoofdmissie een handeling**, **V5 · Geluid** (uitleg in `claude/akte-deepdive.md`). Tot dan geen nieuwe systemen, plekken of L2–L6.
-**E6 (speeltest) vervalt** (22 dec): Sam test zelf al doorlopend op zijn iPhone en iPad; niet als fase voorstellen. Wat hij van zijn toestel meldt, gaat voor.
+**V2 tot en met V5, allemaal in één chat** (wens Sam, 22 dec). Uitleg in `claude/akte-deepdive.md`. Na elke fase meteen live zetten en dit bestand bijwerken, dan is er nooit half werk als de chat vol raakt. Geen lange tests.
+1. **V2 · Akte III inkorten** (punt 3): van 29 naar ongeveer 16 speelmaanden, niet opvullen; akkoord. Let op `TURNS`, `dueFrom`, `SAVE_V` (oude saves omzetten), losse gebeurtenissen, IM „Lenz“ en zijmissies die aan een maand hangen.
+2. **V3 · Keuzes komen terug** (punt 1 en 6): de 20 tot 25 sterkste keuzes in latere gesprekken, vijf zijsystemen een regel in 1992. Sam vroeg om alle V's, dus nieuwe regels in **bestaande** gesprekken mogen; nieuwe Vorgänge en gesprekken niet. Ook `pic61`, `film61out` en `pic61kept` gebruiken.
+3. **V4 · Elke hoofdmissie een handeling** (punt 2): met de bestaande bouwstenen (`ops*.js`), en de uitkomst verandert het gesprek erna. Voorbeeld: `crowd61`.
+4. **V5 · Geluid** (punt 7): opnames met vrije licentie, bron en licentie in `CREDITS.md`. Buiten geen constante ruis of terugkerende hoge tonen.
+Tot dan geen nieuwe systemen, plekken of L2–L6.
+**E6 (speeltest) vervalt**: Sam test zelf al doorlopend op zijn iPhone en iPad; niet als fase voorstellen. Wat hij van zijn toestel meldt, gaat voor.
+**Namen (wens Sam, 22 dec)**: in het spel heten de tabbladen *Orders* en *Side jobs*, niet Auftrag en Neben. De sleutels in de code (`auftrag`, `neben`) zijn gebleven.
 Openstaand: `cast.mjs` liep vast op een time-out; vermoedelijk verwacht die test het eerste IM nog op dag één (nu 21 augustus 1961), niet uitgezocht.
