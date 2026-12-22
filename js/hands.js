@@ -108,7 +108,7 @@ export function createHands(scene, cam, refs, sfx = {}) {
       enter(Lh);
       await Promise.all([leanAt(P0, 0.5), move(Lh, V(P0.x - 0.02, P0.y + 0.12, P0.z + 0.1), 0.45, { curl: 0.2, roll: 0.25 })]);
       await move(Lh, V(P0.x - 0.01, P0.y + 0.035, P0.z + 0.04), 0.16, { curl: 0.85, roll: 0.35 });
-      sfx.click && sfx.click();
+      sfx.hook ? sfx.hook() : sfx.click();
       hsParent = hs.parent; hsLocal = { p: hs.position.clone(), q: hs.quaternion.clone(), s: hs.scale.clone() };
       Lh.hand.attach(hs); held = hs;
       // naar het oor: links van het beeld, dicht bij de camera
@@ -123,7 +123,7 @@ export function createHands(scene, cam, refs, sfx = {}) {
       const hs = held; const tmp = new THREE.Object3D(); hsParent.add(tmp); tmp.position.copy(hsLocal.p); const P0 = wp(tmp); hsParent.remove(tmp);
       await Promise.all([leanAt(P0, 0.5, 0.4), move(Lh, V(P0.x - 0.01, P0.y + 0.035, P0.z + 0.04), 0.42, { roll: 0.35, pitch: 0, arc: 0.06 })]);
       hsParent.attach(hs); hs.position.copy(hsLocal.p); hs.quaternion.copy(hsLocal.q); hs.scale.copy(hsLocal.s); held = null;
-      sfx.click && sfx.click();
+      sfx.hang ? sfx.hang() : sfx.click();
       await Promise.all([leave(Lh, 0.35), unlean(0.5)]);
     });
     cb && cb();

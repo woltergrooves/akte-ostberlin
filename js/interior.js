@@ -40,7 +40,7 @@ function enterInterior(kind, bid, extra) {
   world.enterInterior(kind, data); document.body.dataset.mode = "interior";
   $("#navOffice").classList.remove("on"); $("#navWijk").classList.remove("on");
   $("#leave").innerHTML = `← ${esc({ stairs: bid ? Bd(bid).name : "Stairwell", flat: "Back to the stairwell", kneipe: "Café Mosaik", kaufhalle: "Kaufhalle", kw: "Back to the stairwell", booth: "Phone box", litfass: "Litfaßsäule" }[kind] || "Back to the street")}<small>${kind === "flat" || kind === "kw" ? "leave" : "to the street"}</small>`;
-  interiorBadges(); sfx.drawer(); updateCoach();
+  interiorBadges(); sfx.house(); updateCoach();
 }
 function interiorBadges() {
   if (!IX) return; const b = {};

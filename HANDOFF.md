@@ -23,6 +23,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **E7 kamers, plekken, grens, kaart (22 dec)**: alle binnenruimtes opnieuw ingericht; verre plekken met foto-grond en gevels met lijstwerk; dienstpoorten met slagboom, bord en post aan het eind van de straten; overgang Bornholmer Straße opnieuw gebouwd; West-Berlijn 1961 zonder neon en kermis; stadsplan met getekende gebouwen; wijkkaart van bovenaf als maquette; vegen, dansen en zwaaien als echte opname.
 
 - **V1 Het eerste uur (22 dec)**: uit `claude/akte-deepdive.md` (punt 4 en 5). Sleuteldagen, systemen één voor één in Akte I, keuzes in woorden, en één foto op 13 augustus die terugkomt. Zie *V1: regels*.
+- **V2 tot en met V5 (22 dec)**: Akte III telt 17 speelmaanden (was 29), keuzes en vijf zijsystemen komen terug in latere gesprekken en in 1992, de hoofdmissies kregen elk een handeling, en er zijn echte geluidsopnames. Regels per fase hieronder. Daarmee is `claude/akte-deepdive.md` af.
 
 ## V1: regels
 - **Sleuteldagen** (`opening.js`, `DAY`): 13-8, 16-8, 28-10-1961, 3-2, 20-8, 14-9 en 16-9-1962. Daar staat alleen wat bij die dag past: geen Treff, straatklus, zijmissie, behang of „At any time“. Per dagdeel één kaartje met twee keuzes. Nieuwe sleuteldag = regel in `DAY` (alleen dagen die in de kalender van die maand staan).
@@ -50,6 +51,14 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Een stap erbij in een bestaande Vorgang? Dan een nieuwe `MIGRATE` met de plaats van de stap (zie `MIGRATE[6]`, `SAVE_V` 7).
 - Zonder extra handeling gebleven: `ep3` (alleen als de doos thuis staat).
 - Nalopen met beeld: `node tools/bot/v4.mjs 1 t2,x5b` (beelden in `/tmp/v4`).
+
+## V5: regels (geluid, 22 dec)
+- Opnames (alle CC0, Freesound; tabel in `CREDITS.md`) staan in `assets/snd/`: `los.mp3` (alle losse geluiden achter elkaar) en drie lussen (`kneipe`, `kantoor`, `regen`). Samen ±1 MB; `los.mp3` laadt na de eerste tik, een lus pas als hij nodig is.
+- `opname.js` speelt ze: `rec(c, uit, naam, { g, rate, at, lp, i, max })` en `loop(c, uit, naam, volume)`. In `audio.js` vraagt elk geluid eerst de opname (`R1`); is die er niet, dan klinkt het oude berekende geluid.
+- Nieuw geluid = bron + regel in `tools/snd/knip.py` (maakt ook `opnamedata.js`), regel in `CREDITS.md`, **en `V` in `sw.js` ophogen als een bestaand mp3-bestand verandert** (de kopie op het toestel blijft anders oud).
+- `sfx.house` = huisdeur, `sfx.door` = schuifdeur van trein en tram (berekend). Kroeggeluid per kamer: `PUB` in `music.js`. Binnen hoor je je eigen stappen (hout, of steen in kelder, kerk, trappenhuis en winkel).
+- Buiten blijft het stil: alleen stappen, regen als het regent, en de tram als hij vlak langs je rijdt. De telefoon rinkelt één seconde per vier seconden.
+- Nalopen: `node tools/bot/v5.mjs`.
 
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
@@ -117,13 +126,14 @@ Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`
 
 **V1**: `v1.mjs` ok (raam volledig; menigte en deur alleen het foto- en gespreksdeel), `flow` en `uiwalk 1` ok. Verder op wens van Sam niet getest.
 
+**V2–V5 (22 dec)**: `v2`, `v3`, `v4` en `v5` ok. Niet gedaan: de grote oude testronde, balans van de kortere Akte III, de nieuwe formulierstappen één voor één, en luisteren op een echt toestel (volumes zijn op cijfers en beeld gekozen, niet op het oor).
+
 ## Volgende fase
-**V2 tot en met V5, allemaal in één chat** (wens Sam, 22 dec). Uitleg in `claude/akte-deepdive.md`. Na elke fase meteen live zetten en dit bestand bijwerken, dan is er nooit half werk als de chat vol raakt. Geen lange tests.
-1. **V2 · Akte III inkorten** (punt 3): van 29 naar ongeveer 16 speelmaanden, niet opvullen; akkoord. Let op `TURNS`, `dueFrom`, `SAVE_V` (oude saves omzetten), losse gebeurtenissen, IM „Lenz“ en zijmissies die aan een maand hangen.
-2. **V3 · Keuzes komen terug** (punt 1 en 6): de 20 tot 25 sterkste keuzes in latere gesprekken, vijf zijsystemen een regel in 1992. Sam vroeg om alle V's, dus nieuwe regels in **bestaande** gesprekken mogen; nieuwe Vorgänge en gesprekken niet. Ook `pic61`, `film61out` en `pic61kept` gebruiken.
-3. **V4 · Elke hoofdmissie een handeling** (punt 2): met de bestaande bouwstenen (`ops*.js`), en de uitkomst verandert het gesprek erna. Voorbeeld: `crowd61`.
-4. **V5 · Geluid** (punt 7): opnames met vrije licentie, bron en licentie in `CREDITS.md`. Buiten geen constante ruis of terugkerende hoge tonen.
-Tot dan geen nieuwe systemen, plekken of L2–L6.
+**L2 · Het archief als meta-spel** (`ROADMAP.md`, fase L). Alle V-fases zijn klaar, dus de rem op L2–L6 is eraf.
+1. Na elke run gaat wat je in de leeszaal (1992) ontdekt naar een bord met waarheden over alle runs heen.
+2. Een ontdekte waarheid gaat mee als vermoeden dat je in de volgende run kunt testen.
+3. Het eindscherm vat je loopbaan samen in DDR-ambtenarentaal (Brits Engels met Duitse periodetermen).
+Begin met lezen: `L1-OPZET.md`, `ending.js`, `apparat.js` en de regels van V3 (wat er in 1992 terugkomt). Interface = een voorwerp (*UI: regels*). Nieuwe Vorgänge en gesprekken blijven stilstaan tot Sam ze vrijgeeft.
 **E6 (speeltest) vervalt**: Sam test zelf al doorlopend op zijn iPhone en iPad; niet als fase voorstellen. Wat hij van zijn toestel meldt, gaat voor.
 **Namen (wens Sam, 22 dec)**: in het spel heten de tabbladen *Orders* en *Side jobs*, niet Auftrag en Neben. De sleutels in de code (`auftrag`, `neben`) zijn gebleven.
 Openstaand: `cast.mjs` liep vast op een time-out; vermoedelijk verwacht die test het eerste IM nog op dag één (nu 21 augustus 1961), niet uitgezocht.

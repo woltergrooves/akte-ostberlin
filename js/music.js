@@ -6,9 +6,11 @@
 //   Akte III (1983–89): synthesizer: pad, arpeggiator, zachte drumcomputer
 //   1992: piano-achtige klokjes, veel ruimte
 //   3D-acties: een lage puls; gesprekken: muziek zakt weg
+// V5: opnames in de kroeg en het café (een vol restaurant in Berlijn) en op kantoor (een kantoorzaal anno 1961, achter de muur).
 // Omgeving: de wijk (wind, verkeer, soms een tram of kerkklok), kantoor (wandklok, verre schrijfmachine), binnen (stille kamer).
 // Aan/uit: Help › Music (localStorage akte-music); het hoofdgeluid (Help › Sound) gaat voor.
 import { audioNow, onHush, sfx } from "./audio.js";
+import { loop } from "./opname.js";
 import { S } from "./state.js";
 import { IX } from "./interior.js";
 
@@ -142,9 +144,17 @@ function ambEvents(kind, now) {
     else if (r < 0.7) { hit(A.ctx.currentTime, { f: 260, type: "lowpass", g: 0.18, d: 2.4, out: A.amb }); }          // een auto of Trabant in de verte
     else if (r < 0.85) { for (let i = 0; i < 5; i++) note(A.ctx.currentTime + i * 1.6, 55, 0.05, { w: "sine", g: 0.04, att: 0.01, rel: 1.4, wet: 0.6, out: A.amb }); } // kerkklok
     else hit(A.ctx.currentTime, { f: 420, g: 0.06, d: 0.18, out: A.amb });                                         // een deur
-  } else if (kind === "office") { for (let i = 0; i < 5 + Math.random() * 6; i++) hit(A.ctx.currentTime + i * 0.11, { f: 2600, q: 2, g: 0.025, d: 0.03, out: A.amb }); }   // schrijfmachine op de gang
+  } else if (kind === "office" && !(S && S.day && S.day.part !== "evening" && S.day.part !== "night")) { for (let i = 0; i < 5 + Math.random() * 6; i++) hit(A.ctx.currentTime + i * 0.11, { f: 2600, q: 2, g: 0.025, d: 0.03, out: A.amb }); }   // schrijfmachine op de gang
 }
 
+// V5: wat er in deze kamer te horen is; ook tijdens een 3D-actie binnen (afluisteren), dan zachter zodat de regels de aandacht houden
+const PUB = { kneipe: 0.4, cafe: 0.24, kaufhalle: 0.12, kino: 0.12, authority: 0.12 };
+function rooms(W, ch) {
+  const b = document.body, inRoom = b.dataset.mode === "interior" && !W.title && !b0(), v = inRoom ? PUB[b.dataset.room] || 0 : 0;
+  loop(A.ctx, A.amb, "kneipe", v * (W.ops ? 0.6 : 1), 3800);
+  const work = S && S.day && (S.day.part === "morning" || S.day.part === "day") && !S.civ && !(S.days && S.days[0] && S.days[0].d >= "1989-10");
+  loop(A.ctx, A.amb, "kantoor", !W.title && !b0() && W.md === "office" && work ? 0.1 : 0, 1400);
+}
 // ---------- de regisseur ----------
 function where() {
   const b = document.body, md = b.dataset.mode || "office";
@@ -171,6 +181,7 @@ function tickDirector() {
   // omgeving
   const kind = W.title || b0() ? null : W.ops ? null : W.md === "district" || W.md === "walk" ? "district" : W.md === "office" ? "office" : W.md === "inside" || W.md === "interior" ? "inside" : "away";
   ambBed(kind); level("amb", W.talk ? 0.4 : 1, 0.6); if (kind) ambEvents(kind, now);
+  rooms(W, ch);
   wasOn = true;
 }
 let dirT = null;

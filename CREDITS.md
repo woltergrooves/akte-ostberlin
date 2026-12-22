@@ -56,6 +56,32 @@ node build-figures.mjs  # voetgangers
 - Bewust niet gebruikt (Engelse of Westerse tekst, of niet van die tijd): straatlantaarns, putdeksel „WATER“, verdeelkasten, cassettespeler, sigarettendoos, plastic kratten, bezem (viel weg bij het vereenvoudigen).
 - Eigen low-poly in `js/furniture.js`: fiets, Simson Schwalbe, kolenhoop, brievenbus, emmer; in `world.js`/`interiors.js`: bandrecorders, tv's per tijdvak, kolenkasten.
 
+## Geluid (`assets/snd/`), Freesound (CC0) · V5
+Alle opnames hebben de licentie [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (per pagina nagekeken op 22-12-2026). Geknipt uit de openbare voorbeeldbestanden met `tools/snd/knip.py` (mono, genormaliseerd). `los.mp3` = alle losse geluiden achter elkaar, plaats per geluid in `js/opnamedata.js`; samen ±1 MB, geladen na de eerste tik.
+
+| geluid | opname | maker | bron |
+|---|---|---|---|
+| telefoon (`ring`) | Telephone Ring, een W48 | meisterleise | [332073](https://freesound.org/s/332073/) |
+| hoorn opnemen en neerleggen (`hook`, `hang`) | Phone, old wired handset, pick up hang up | TRP | [616840](https://freesound.org/s/616840/) |
+| huisdeur (`doorin`) | Door opening stairs walking, oud huis in Berlijn | BonnyOrbit | [334143](https://freesound.org/s/334143/) |
+| kloppen (`knock`) | door knock | SubwaySandwitch420 | [540770](https://freesound.org/s/540770/) |
+| stempel (`stamp`) | traditional stamp | I.fekry | [470710](https://freesound.org/s/470710/) |
+| la (`drawer`) | Desk Slide Drawer | SoundsLikeFoley | [421030](https://freesound.org/s/421030/) |
+| papier (`paper`) | Paper Sketchbook Page Flips 1 · Page Turn | OwlStorm · davidbain | [320148](https://freesound.org/s/320148/) · [136778](https://freesound.org/s/136778/) |
+| fototoestel (`shutter`) | Film Camera Click Shutter | drewtait | [676375](https://freesound.org/s/676375/) |
+| schrijfmachine (`key`, `bell`, `carriage`) | Typewriter · Typewriter Bell · Typewriter bell & carriage reset | exterminat · ramsamba · knufds | [164807](https://freesound.org/s/164807/) · [318687](https://freesound.org/s/318687/) · [345955](https://freesound.org/s/345955/) |
+| voetstappen, steen en hout (`stone`, `wood`) | footsteps pavement street · Wood Steps | Yuval · Phil25 | [205817](https://freesound.org/s/205817/) · [208104](https://freesound.org/s/208104/) |
+| kolen (`coal`) | Shoveling coal | jokallset | [395876](https://freesound.org/s/395876/) |
+| papiervernietiger (`shred`) | Paper shredder | giddster | [360488](https://freesound.org/s/360488/) |
+| klok (`tick`) | TicTac of a wall clock | felix.blume | [170445](https://freesound.org/s/170445/) |
+| tram (`tram`) | Berlin Urban Sounds, Tram and Cars, S Greifswalder Straße | qubodup | [177046](https://freesound.org/s/177046/) |
+| trein (`train`) | S-Bahn City Train Passing 5, Berlin Priesterweg | simgo | [380686](https://freesound.org/s/380686/) |
+| regen (`regen.mp3`) | Light rain on street | BonnyOrbit | [380651](https://freesound.org/s/380651/) |
+| kroeg en café (`kneipe.mp3`) | German restaurant with a crowd, Berlijn | BonnyOrbit | [334140](https://freesound.org/s/334140/) |
+| kantoor (`kantoor.mp3`) | Big Office 1961 | meisterleise | [843683](https://freesound.org/s/843683/) |
+
+De overige geluiden (muziek, sirene, trein- en tramdeuren, radio) worden in de browser berekend (`js/audio.js`, `js/music.js`).
+
 ## Lettertypen (in eigen beheer, `assets/fonts/`)
 Alle onder de SIL Open Font License 1.1, via Fontsource: EB Garamond, IBM Plex Mono / Sans / Sans Condensed, Oswald, Roboto Slab, Courier Prime, Kalam.
 

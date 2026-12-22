@@ -52,8 +52,8 @@ export function chore(ctx, def, done) {
       if (def.mode === "sweep") { const p = piles[st.cur]; p.left = Math.max(0, st.busy / 1.5); p.g.scale.set(0.4 + p.left * 0.6, Math.max(0.05, p.left), 0.4 + p.left * 0.6); st.snd -= dt; if (st.snd <= 0) { st.snd = 0.6; sfx.paper && sfx.paper(); } }
       if (st.busy <= 0) { st.hold = null; PL.pose = null;
         if (def.mode === "sweep") { piles[st.cur].left = 0; piles[st.cur].g.visible = false; step(); }
-        else if (st.act === "take") { st.has = true; held = inHand(def.hold || "bucket", def.holdCol || 0x4a4c4e); sfx.click(); if (def.onTake) def.onTake(st.n, N); if (def.pile === "crate") piles[N - 1 - st.n].visible = false; if (def.pile === "coal") piles[0].scale.set(1 - st.n * 0.15, 1 - (st.n + 1) / N * 0.85, 1 - st.n * 0.15); }
-        else { if (def.pile === "crate") { const m = piles[N - 1 - st.n]; m.position.set(def.to[0] + (st.n % 2 ? 0.2 : -0.2), 0.13 + (st.n > 1 ? 0.27 : 0), def.to[1] - 0.5); m.visible = true; } st.has = false; drop(held); held = null; sfx.paper && sfx.paper(); step(); } }
+        else if (st.act === "take") { st.has = true; held = inHand(def.hold || "bucket", def.holdCol || 0x4a4c4e); (def.hold || "bucket") === "bucket" ? sfx.coal() : sfx.click(); if (def.onTake) def.onTake(st.n, N); if (def.pile === "crate") piles[N - 1 - st.n].visible = false; if (def.pile === "coal") piles[0].scale.set(1 - st.n * 0.15, 1 - (st.n + 1) / N * 0.85, 1 - st.n * 0.15); }
+        else { if (def.pile === "crate") { const m = piles[N - 1 - st.n]; m.position.set(def.to[0] + (st.n % 2 ? 0.2 : -0.2), 0.13 + (st.n > 1 ? 0.27 : 0), def.to[1] - 0.5); m.visible = true; } st.has = false; drop(held); held = null; (def.hold || "bucket") === "bucket" ? sfx.coal() : sfx.drawer(); step(); } }
     }
     if (def.mode === "push") {
       // achter de auto staan en blijven lopen: hij rolt mee zolang je duwt

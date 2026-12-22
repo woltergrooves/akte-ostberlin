@@ -69,7 +69,7 @@ function shredDesk(mode, done) {
     if (st.over) return; const now = Date.now(), dt = Math.min(0.5, (now - st.last) / 1000) * speed(); st.last = now; st.t += dt;
     if (st.stall) { st.stall = Math.max(0, st.stall - dt); st.heat = Math.max(0, st.heat - 4 * dt); if (!st.stall) st.heat = 40; }
     else if (st.cur && !st.jammed) {
-      st.prog += dt / st.cur.secs; st.heat += 11 * dt; if ((st.snd = (st.snd || 0) + dt) > 0.6) { st.snd = 0; sfx.type(2); }
+      st.prog += dt / st.cur.secs; st.heat += 11 * dt; if (!st.snd || (st.snd += dt) > 1.7) { st.snd = 0.01; sfx.shred(); }
       if (st.cur.photos && !st.cur.jamDone && st.prog >= 0.5) { st.jammed = true; st.jam = 0; sfx.bad(); }
       if (st.heat >= 100) { st.stall = STALL; sfx.steam(); }
       if (st.prog >= 1) finishCur();
