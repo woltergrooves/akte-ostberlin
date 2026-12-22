@@ -97,5 +97,7 @@ Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`
 **V1**: `v1.mjs` ok (raam volledig; menigte en deur alleen het foto- en gespreksdeel), `flow` en `uiwalk 1` ok. Verder op wens van Sam niet getest.
 
 ## Volgende fase
-**E6 · iPhone en drie spelers** (deepdive punt 8): Sam speelt een nieuw spel, 20 minuten op zijn iPhone: 13 en 16 augustus. Letten op: haperen (de foto heeft tien figuren in beeld), te klein, de zoeker richten met de duim, leesbaarheid, geluid. Daarna drie mensen die het niet kennen, een halfuur, zonder uitleg. Dan bijstellen.
-Daarna **V2 · Akte III inkorten**, **V3 · Keuzes komen terug**, **V4 · Elke hoofdmissie een handeling**, **V5 · Geluid** (volgorde en uitleg in `claude/akte-deepdive.md`). Besluiten die Sam nog moet nemen: Akte III naar ongeveer 16 maanden, en nieuwe regels in bestaande gesprekken voor V3. Tot dan geen nieuwe systemen, plekken of L2–L6.
+**V2 · Akte III inkorten** (deepdive punt 3): van 29 naar ongeveer 16 speelmaanden, niet opvullen. Vraagt Sam om V2, dan is dat ook zijn akkoord op die 16 maanden. Let op `TURNS`, `dueFrom`, `SAVE_V` (oude saves omzetten), losse gebeurtenissen, IM „Lenz“ en zijmissies die aan een maand hangen.
+Daarna **V3 · Keuzes komen terug** (eerst Sam vragen: nieuwe regels in bestaande gesprekken toegestaan?), **V4 · Elke hoofdmissie een handeling**, **V5 · Geluid** (uitleg in `claude/akte-deepdive.md`). Tot dan geen nieuwe systemen, plekken of L2–L6.
+**E6 (speeltest op de iPhone) is op wens van Sam overgeslagen** (22 dec); niet opnieuw voorstellen. Meldt hij zelf iets van zijn toestel, dan gaat dat voor.
+Openstaand: `cast.mjs` liep vast op een time-out; vermoedelijk verwacht die test het eerste IM nog op dag één (nu 21 augustus 1961), niet uitgezocht.
