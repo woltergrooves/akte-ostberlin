@@ -1,4 +1,5 @@
 // ===================== REGELS: onderzoeken, gebeurtenissen, acties, maand afsluiten =====================
+import { chalReview } from "./heat.js";   // L6
 import { imPlan, styleDraw } from "./stijl.js";   // L4
 import { withFaces } from "./faces.js";
 import { remember } from "./geheugen.js";
@@ -408,6 +409,7 @@ function review(next) {
   else { lines.push("\nKessler closes the door. ‘I am beginning to wonder whose side you are on, comrade.’ A note goes into your personnel file."); e = S.mods.includes("kessler") ? { g: -24, d: 16 } : { g: -12, d: 8 }; }
   if (turn().y === 1987 && S.flags.leak) { lines.push("\nAs you leave: ‘Someone warned that church. I will find out who.’"); e.d = (e.d || 0) + 6; }
   if (turn().y === 1988 && S.flags.cover) { lines.push("\nKessler puts a copy on the table. The report about your brother. ‘The original went missing. Strange, isn't it?’"); e.d = (e.d || 0) + 8; e.g = (e.g || 0) - 5; }
+  chalReview(okR && okI);
   S.revT = S.t;   // L1: één beoordeling per jaar, ook na herladen
   const up = okR ? planUp(S.res, q.res) : 0; S.planUp = up;   // Q9: een ruim gehaald Plan wordt volgend jaar een hoger Plan
   if (up && !turn().end) lines.push(`\nThen he does the sum in the margin. ‘${S.res} instead of ${q.res}. Good. That shows the target was too low.’ Next year's target: +${up}.`);

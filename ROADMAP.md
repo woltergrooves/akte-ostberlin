@@ -222,10 +222,10 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [x] Koppeling Berlin Metro Life (Q7): iemand die je verraadde, leest in 2026 je naam (`js/b26.js`, 20 dec).
 - [x] Epiloog 1990–1992: Gauck-Behörde, buren lezen hun dossier, een sollicitatie waar iemand je naam herkent.
 
-### L6 · Moeilijkheid en uitdagingen
-- [ ] Heat-niveaus zoals *Hades* (strengere chef, minder manpower, Fuchs eerder op je spoor); hogere niveaus geven nieuwe eindes of archiefstukken. Bouwt voort op de bestaande `mods`.
-- [ ] Uitdagingen: 1961–1989 zonder arrestatie; elk Plan alleen met verzonnen cijfers; Katrin merkt nooit iets.
-- [ ] Daily Akte uitbreiden: één echt geval per dag, voor iedereen gelijk, met een korte uitslag.
+### L6 · Moeilijkheid en uitdagingen (LIVE 22 dec)
+- [x] Heat-niveaus zoals *Hades* (strengere chef, minder manpower, Fuchs eerder op je spoor); hogere niveaus geven nieuwe eindes of archiefstukken. Bouwt voort op de bestaande `mods`.
+- [x] Uitdagingen: 1961–1989 zonder arrestatie; elk Plan alleen met verzonnen cijfers; Katrin merkt nooit iets.
+- [x] Daily Akte uitbreiden: één echt geval per dag, voor iedereen gelijk, met een korte uitslag.
 
 ---
 

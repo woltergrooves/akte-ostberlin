@@ -1,4 +1,5 @@
 // ===================== QUEST-MOTOR (Q0–Q3) + stap-spellen =====================
+import { chalPad, heatReport } from "./heat.js";   // L6
 import { habit } from "./stijl.js";   // L4
 import { repStore } from "./geheugen.js";
 import { SHADOW_ASK, formBack, shadowAsk } from "./onderzoek.js";
@@ -530,12 +531,12 @@ function monthReport(done) {
     m.querySelector("#nx").onclick = () => {
       const e = { g: 0, c: 0, d: 0, res: 0 }; let gaps = 0;
       closed.forEach(d => { if (pick[d.id]) { if (d.kind === "main") { e.res++; e.g += 1; } else e.g += 2; } else { e.c += d.kind === "main" ? 3 : 1; if (d.kind === "main") { e.d += 3; gaps++; } } });
-      closed.forEach(d => habit(pick[d.id] ? "report" : "omit")); if (pad && short()) habit("pad");   // L4
+      closed.forEach(d => habit(pick[d.id] ? "report" : "omit")); if (pad && short()) { habit("pad"); chalPad(); }   // L4, L6
       repStore(closed, pick, pad && short());   // spoor A · Wijk (A1): het rapport komt terug
       if (pad && short()) { e.res++; e.d += 6; e.c -= 3; }
       { const me = mpRepE(S.res + e.res < q.res); for (const k in me) e[k] = (e[k] || 0) + me[k]; }   // manpower-inzet: wat Kessler ervan vindt
       svc("report", `Monthly report: ${closed.filter(d => pick[d.id]).length} of ${closed.length} Vorgänge reported${pad ? ", figures rounded up" : ""}.`);
-      setEvCtx(pad ? "figures in your monthly report that do not add up" : gaps ? "a gap in your monthly report" : ""); applyE(e); setEvCtx("");
+      heatReport(e); setEvCtx(pad ? "figures in your monthly report that do not add up" : gaps ? "a gap in your monthly report" : ""); applyE(e); setEvCtx("");
       sfx.stamp(); save(); refresh(); closeModal();
       flash(`<h1>Report sent</h1><div class="result">Signed, stamped, in the tray for Monday.</div>` + chips(e)); done();
     };

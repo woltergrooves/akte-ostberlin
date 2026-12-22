@@ -1,4 +1,5 @@
 // ===================== UI: balk, sheet/modal/toast, personen en gebouwen =====================
+import { sealedHTML, strokes } from "./heat.js";   // L6
 import { bindStyle, habitCard, habitDue, imPlan, styleHTML } from "./stijl.js";   // L4
 import { lifeIntro } from "./leven.js";
 import { memHTML, avoids, warmTo } from "./geheugen.js";
@@ -306,8 +307,9 @@ function archiveView() {
     <div class="kicker">Endings · ${f.length} of ${Object.keys(ENDINGS).length}</div><ul class="traits">${Object.entries(ENDINGS).map(([k, v]) => `<li class="${f.includes(k) ? "" : "muted"}">${f.includes(k) ? esc(v) : "???"}</li>`).join("")}</ul>
     ${codesHTML()}
     <div class="kicker">Documents · one per ending found</div>${ARCHIVE.map(([t, d], i) => i < f.length ? `<details class="rule"><summary><span class="rk dt">No. ${i + 1}</span>${esc(t)}</summary><p>${esc(d)}</p></details>` : `<div class="rule locked">No. ${i + 1} · sealed</div>`).join("")}
+    ${sealedHTML()}
     <div class="kicker">Decorations · ${ms.length} of ${Object.keys(MEDALS).length}</div><div class="medals">${Object.entries(MEDALS).map(([k, m]) => `<div class="md${ms.includes(k) ? "" : " off"}"><i style="background:${m.col}"></i><b>${ms.includes(k) ? esc(m.t) : "???"}</b><small>${esc(m.d)}</small></div>`).join("")}</div>
-    <div class="kicker">Conditions for a new game</div><ul class="traits">${Object.values(MODS).map(m => `<li class="${f.length >= m.need ? "" : "muted"}"><b>${esc(m.t)}</b>: ${esc(m.d)} ${f.length >= m.need ? "" : `(after ${m.need} ending${m.need > 1 ? "s" : ""})`}</li>`).join("")}</ul>
+    <div class="kicker">Conditions for a new game</div><ul class="traits">${Object.values(MODS).map(m => `<li class="${f.length >= m.need ? "" : "muted"}"><b>${esc(m.t)}</b> ${strokes(m.h)}: ${esc(m.d)} ${f.length >= m.need ? "" : `(after ${m.need} ending${m.need > 1 ? "s" : ""})`}</li>`).join("")}</ul>
     <button class="next" id="nx">Close</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); }, { wide: true });
 }
 function boardView() {   // L2 · het bord met waarheden over alle levens heen

@@ -18,10 +18,10 @@ const ar = await pg.evaluate(async () => { const a = await import("./js/archive.
   return { t: a.tally(), arch: document.querySelector(".ep-item.arch")?.textContent }; });
 console.log("after finish:", JSON.stringify(ar));
 await pg.screenshot({ path: `${OUT}/0-end.png` });
-await pg.evaluate(async () => { const u = await import("./js/ui.js"); u.closeModal(); document.getElementById("arc") ? document.getElementById("arc").click() : u.showTitle(); });
-await pg.waitForTimeout(300); await pg.evaluate(() => { const b = document.getElementById("arc"); if (b) b.click(); }); await pg.waitForTimeout(400);
+await pg.evaluate(async () => { const u = await import("./js/ui.js"); u.closeModal(); u.showTitle(); });
+await pg.waitForTimeout(300); await pg.evaluate(() => { const b = document.getElementById("brd"); if (b) b.click(); }); await pg.waitForTimeout(400);
 await pg.screenshot({ path: `${OUT}/1-archive.png`, fullPage: false });
-console.log("archive:", await pg.evaluate(() => [...document.querySelectorAll(".arc-g")].map(g => g.textContent.replace(/\s+/g, " ").slice(0, 140)).join("\n")));
+console.log("archive:", await pg.evaluate(() => [...document.querySelectorAll(".tb-n")].map(g => g.textContent.replace(/\s+/g, " ").slice(0, 140)).join("\n")));
 console.log("title:", await pg.evaluate(() => document.querySelector("#title .muted.small")?.textContent));
 console.log(errs.slice(0, 10).join("\n") || "no errors");
 await b.close();

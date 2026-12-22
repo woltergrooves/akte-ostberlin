@@ -30,7 +30,7 @@ const D = await pg.evaluate(async () => { const L = await import("./js/leven.js"
     pl.forEach(([t, id]) => { if (!L.levenCard(id)) bad.push("geen kaart " + id); if (da.turnIndex(t) < 0) bad.push("geen maand " + t); });
     const nb = Object.keys(l.nb).map(x => S.people.find(p => p.id === x) || S.kids.find(p => p.id === x)); if (!nb.length || nb.length > 3 || nb.some(p => !p || p.role || p.haxx)) bad.push("buren");
     prev = cur; } return { bad: bad.slice(0, 8), nbad: bad.length, cnt, keep, n: L.lives().length, all: L.levenCards().length }; });
-ok(!D.nbad, `100 levens achter elkaar ${D.bad.join(" | ")}`); ok(Object.keys(D.cnt).length === 13 && Object.keys(D.keep).length === 4, "alles komt voor " + JSON.stringify(D.cnt) + JSON.stringify(D.keep)); ok(D.n === 6 && D.all === 45, `lijstje van ${D.n} levens, ${D.all} kaartjes`);
+ok(!D.nbad, `100 levens achter elkaar ${D.bad.join(" | ")}`); ok(Object.keys(D.cnt).length === 13 && Object.keys(D.keep).length === 4, "alles komt voor " + JSON.stringify(D.cnt) + JSON.stringify(D.keep)); ok(D.n === 6 && D.all === 57, `lijstje van ${D.n} levens, ${D.all} kaartjes`);
 // 3 · elk kaartje, elke keuze: opent, past, geen gaten in de tekst, gevolgen en regel in de vragenlijst
 const C = await pg.evaluate(async () => { const L = await import("./js/leven.js"), ru = await import("./js/rules.js"), da = await import("./js/data.js"), bad = []; let n = 0; const wait = ms => new Promise(r => setTimeout(r, ms));
   for (const id of L.levenCards()) { const ch = /^(tr:|deck:g(Medal|Lamps|Angel|Lift|Inter))/.test(id) || /:2$/.test(id) ? 2 : /:3$/.test(id) ? 3 : 1;

@@ -1,0 +1,20 @@
+// L6 · voorwaarden, rood potlood, uitdagingen, Daily met een echt geval. node tools/bot/l6.mjs (beelden /tmp/l6)
+import { open, URL } from "./lib.mjs"; import fs from "fs"; fs.mkdirSync("/tmp/l6", { recursive: true });
+const { b, pg, errs, game } = await open({ dpr: 2 }); const shot = n => pg.screenshot({ path: `/tmp/l6/${n}.png` });
+await pg.goto(URL.replace(/index.*/, "css/fonts.css")); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("akte-career-v1", JSON.stringify([1, 2, 3, 4].map(i => ({ seed: i, org: "west", rank: 1, ch: 4, end: "kantoor", at: "December 1992", heat: i + 1, done: true })))); localStorage.setItem("akte-endings-v2", '["kantoor","westen","naam","werk"]'); });
+await pg.goto(URL); await pg.waitForSelector("#ng", { timeout: 60000 }); await pg.waitForTimeout(700);
+await pg.click("#dly"); await pg.waitForTimeout(400); await pg.evaluate(() => document.querySelector("[data-a]").click()); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelector("#nx").click()); await pg.waitForTimeout(400); await shot("daily1");
+await pg.evaluate(() => document.querySelector("[data-r]").click()); await pg.waitForTimeout(400); await shot("daily2"); await pg.evaluate(() => document.querySelector("#nx").click()); await pg.waitForTimeout(300); console.log(await pg.evaluate(() => document.querySelector("#modalCard").innerText)); await pg.evaluate(() => document.querySelector("#ok").click());
+await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelector("#arc").click()); await pg.waitForTimeout(400); await shot("archief"); await pg.evaluate(() => document.querySelector("#nx").click());
+await pg.evaluate(() => { document.querySelector("#ng").click(); document.querySelector("[data-pg]").click(); }); await pg.waitForTimeout(300);
+await pg.evaluate(() => { for (const k of ["arm", "papier", "ohren", "fuchs", "stumm", "kalt"]) document.querySelector(`[data-m="${k}"]`).click(); document.querySelector('[data-cl="clean"]').click(); document.querySelector('[data-m="arm"]').scrollIntoView(); }); await pg.waitForTimeout(300); await shot("form");
+await pg.evaluate(() => { const c = document.querySelector("#modalCard"); c.scrollTop = c.scrollHeight; }); await pg.waitForTimeout(200); await shot("form2");
+await pg.evaluate(() => document.querySelector("#go").click()); await pg.waitForFunction(() => window.__akg && __akg.S, null, { timeout: 60000 }); await pg.waitForTimeout(1500);
+console.log(JSON.stringify(await pg.evaluate(async () => { const S = __akg.S, H = await import("./js/heat.js"), D = await import("./js/dailyreal.js"), out = []; __akg.closeModal(); S.queue.length = 0;
+  out.push([S.mods, H.heatOf(S.mods), H.HEAT_MAX, S.inv, S.fuchs, S.chal]); S.t++; __akg.startTurn(); __akg.closeModal(); out.push(["bugs", !!S.homeBugs, "gezin", S.gezin]);
+  const e = { d: 3 }; H.heatReport(e); out.push(e); const T = await import("./js/state.js"); T.deed("arrest", S.people[5].id); out.push(S.chal, S.inbox[0].text);
+  S.chal = { k: "figures", st: "on", plan: 0 }; H.chalPad(); H.chalReview(true); out.push({ ...S.chal }); H.chalReview(true); out.push({ ...S.chal }); S.chal = { k: "katrin", st: "on" }; S.gezin = 46; H.heatMonth(); out.push({ ...S.chal });
+  S.chal = { k: "clean", st: "on" }; S.ch = 4; out.push(H.chalEnd("kantoor"), JSON.parse(localStorage.getItem("akte-medals-v1")));
+  const seen = new Set(), bad = []; for (let i = 0; i < 26; i++) { const k = new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10), c = D.realOf(k); seen.add(c.no); const o = D.REAL[c.no - 1]; if (c.a[c.ok] !== o.a[o.ok] || c.a.length !== 3) bad.push(k); } out.push(["gevallen", seen.size, D.REAL.length, bad]);
+  return out; }), null, 0));
+console.log(errs.join("\n") || "geen fouten"); await b.close();

@@ -1,4 +1,5 @@
 // ===================== DAILY AKTE: één dossierpuzzel per dag, voor iedereen gelijk =====================
+import { realOf, realResult, realSave, streak } from "./dailyreal.js";   // L6
 import { INCIDENTS, TYPEWRITERS, WORKPLACES, makeRng } from "./data.js";
 
 const FN = ["Uwe", "Petra", "Jörg", "Sabine", "Frank", "Kerstin", "Ralf", "Heike", "Holger", "Birgit", "Steffen", "Ute", "Bernd", "Monika", "Lutz", "Gabi"];
@@ -29,7 +30,7 @@ function saveResult(key, res) { try { localStorage.setItem("akte-daily-" + key, 
 
 export function shareText(d, res) {
   const [y, m, dd] = d.key.split("-");
-  return `AKTE · DAILY ${dd}.${m}.${y}\nCase: ${d.inc.t}\nObserved: ${"■".repeat(res.used)}${"□".repeat(d.max - res.used)} (${res.used}/${d.max})\n${res.ok ? "ERMITTELT ✓" : "WRONG PERSON ✗"}\nakte-ostberlin.vercel.app`;
+  return `AKTE · DAILY ${dd}.${m}.${y}\nCase: ${d.inc.t}\nObserved: ${"■".repeat(res.used)}${"□".repeat(d.max - res.used)} (${res.used}/${d.max})\n${res.ok ? "ERMITTELT ✓" : "WRONG PERSON ✗"}\n${realResult(d.key) ? `From the real files: ${realResult(d.key).ok ? "✓" : "✗"}${streak(d.key) > 1 ? ` · ${streak(d.key)} days running` : ""}\n` : ""}akte-ostberlin.vercel.app`;
 }
 
 // ui = { modal, closeModal, toast, sfx, esc, twLabel }
@@ -39,16 +40,27 @@ export function openDaily(ui, onDone) {
   try { st = JSON.parse(localStorage.getItem("akte-daily-st-" + d.key) || "null") || st; } catch (e) { }
   const keep = () => { try { localStorage.setItem("akte-daily-st-" + d.key, JSON.stringify(st)); } catch (e) { } };
   const paper = WORKPLACES[d.work].paper, twl = ui.twLabel(d.tw);
+  const caseView = res => ui.modal(`<div class="stamp">${res.ok ? "ERMITTELT" : "FALSCH"}</div><div class="kicker">Daily Akte · ${d.key}</div><h1>${res.ok ? "Case closed" : "Wrong person"}</h1><div class="result">${res.ok ? "You found the culprit." : `It was ${ui.esc(d.culprit)}.`} Observations used: ${res.used} of ${d.max}.\n\nThere is a second sheet in the folder. That one is real.</div><button class="next" id="nx">Turn over</button>`, m => m.querySelector("#nx").onclick = realView, { lock: true });
+  // L6 · blad twee: een echt geval, één vraag
+  const realView = () => {
+    const c = realOf(d.key), r = realResult(d.key), next = () => resultView(dailyResult(d.key));
+    if (r) return next();
+    ui.modal(`<div class="kicker">From the real files · ${ui.esc(c.y)}</div><h1>${ui.esc(c.t)}</h1><div class="result">${ui.esc(c.d)}\n\n${ui.esc(c.q)}</div>
+      <div class="choices">${c.a.map((a, i) => `<button class="ch" data-r="${i}"><b>${ui.esc(a)}</b></button>`).join("")}</div>`, m => m.querySelectorAll("[data-r]").forEach(b => b.onclick = () => {
+        const i = +b.dataset.r, ok = i === c.ok; realSave(d.key, { ok, i }); ui.sfx.stamp();
+        ui.modal(`<div class="stamp">${ok ? "RICHTIG" : "FALSCH"}</div><div class="kicker">From the real files · ${ui.esc(c.y)}</div><h1>${ui.esc(c.t)}</h1><div class="result">${ok ? "" : `${ui.esc(c.a[c.ok])}\n\n`}${ui.esc(c.o)}</div><p class="note">This one really happened. ${ui.esc(c.s)}.</p><button class="next" id="nx">Today's result</button>`, x => x.querySelector("#nx").onclick = next, { lock: true });
+      }), { lock: true });
+  };
   const resultView = res => {
     const txt = shareText(d, res);
     ui.modal(`<div class="stamp">${res.ok ? "ERMITTELT" : "FALSCH"}</div><div class="kicker">Daily Akte · ${d.key}</div><h1>${res.ok ? "Case closed" : "Wrong person"}</h1>
-      <div class="result">${res.ok ? "You found the culprit." : `It was ${ui.esc(d.culprit)}.`} Observations used: ${res.used} of ${d.max}.\n\nA new case tomorrow. The same one for everyone.</div>
+      <div class="result">${res.ok ? "You found the culprit." : `It was ${ui.esc(d.culprit)}.`} Observations used: ${res.used} of ${d.max}.\n\n${realResult(d.key) ? `From the real files: ${realResult(d.key).ok ? "right" : "wrong"}.${streak(d.key) > 1 ? ` ${streak(d.key)} days running.` : ""}\n\n` : ""}A new case tomorrow. The same one for everyone.</div>
       <pre class="telexS">${ui.esc(txt)}</pre><button class="next" id="sh">Share result</button><button class="next ghost" id="ok">Close</button>`, m => {
       m.querySelector("#sh").onclick = async () => { try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); ui.toast("Copied to the clipboard."); } } catch (e) { try { await navigator.clipboard.writeText(txt); ui.toast("Copied to the clipboard."); } catch (e2) { } } };
       m.querySelector("#ok").onclick = () => { ui.closeModal(); onDone && onDone(); };
     }, { lock: true });
   };
-  if (prev) return resultView(prev);
+  if (prev) return realView();
   const draw = () => {
     ui.modal(`<div class="stamp">DAILY</div><div class="kicker">Daily Akte · ${d.key} · same case for everyone</div><h1>${ui.esc(d.inc.t)}</h1>
       <div class="report">${ui.esc(d.inc.d)}</div>
@@ -58,7 +70,7 @@ export function openDaily(ui, onDone) {
         <div class="sb">${s ? "" : `<button class="mini" data-o="${i}" ${st.used >= d.max ? "disabled" : ""}>Observe</button>`}<button class="mini red" data-a="${i}">Culprit!</button></div></div>`; }).join("")}
       <p class="muted small">Observe to see who owns which typewriter. Fewer observations is better.</p><button class="next ghost" id="cl">Close (the case waits)</button>`, m => {
       m.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { if (st.used >= d.max) return; st.seen[+b.dataset.o] = true; st.used++; keep(); ui.sfx.shutter(); draw(); });
-      m.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const p = d.people[+b.dataset.a]; const res = { ok: p.name === d.culprit, used: st.used }; saveResult(d.key, res); ui.sfx.stamp(); resultView(res); });
+      m.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const p = d.people[+b.dataset.a]; const res = { ok: p.name === d.culprit, used: st.used }; saveResult(d.key, res); ui.sfx.stamp(); caseView(res); });
       m.querySelector("#cl").onclick = () => { ui.closeModal(); onDone && onDone(); };
     }, { lock: true });
   };

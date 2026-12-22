@@ -1,4 +1,5 @@
 // ===================== SPELVERLOOP: hoofdstukken, beurt starten, briefing, maandtikken =====================
+import { chalStart, heatMonth, heatStart } from "./heat.js";   // L6
 import { imPlan, styleMonth } from "./stijl.js";   // L4
 import { remember, denMonth, memLines } from "./geheugen.js";
 import { fxMonth, fxLines } from "./fuchs.js";
@@ -142,7 +143,7 @@ function newGame(mods = [], ch = 1, o = {}) {
     quota: null, later: [], home: false, stats: { arrests: 0, recruits: 0, zersetzung: 0, solved: 0, wrong: 0, observe: 0, complete: 0 }, codes: [], over: null,
   });
   S.links = makeLinks(S.people, seed);
-  S.kids = []; S.t = chapterStart(ch); S.ch = ch;
+  S.kids = []; S.t = chapterStart(ch); S.ch = ch; heatStart(ch); chalStart(o.chal, ch);   // L6
   if (mods.includes("hase")) { S.rank = 1; S.xp = RANKS[1].xp; S.spent = Math.floor(S.xp / XP_PER_POINT); }
   enterChapter(ch, true); startLife(o);
   S.service = []; svc("start", ch === 1 ? `Assigned to the MfS district office, Prenzlauer Berg, as ${RANKS[S.rank].id}.` : `Assigned to the Kreisdienststelle Prenzlauer Berg as ${RANKS[S.rank].id}.`);
@@ -161,7 +162,7 @@ function resumeTurn() {
 function startTurn() {
   const T = turn(); S.begun = S.t;   // Q9: zie resumeTurn
   if (S.civ) S.quota = S.quota || { res: 0, ims: 0 };
-  else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: planRes(q.res) + mainsInPlan() + (S.planUp || 0) + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off the operative funds for the new plan: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
+  else if (T.first || !S.quota) { const q = QUOTA[T.y]; S.quota = { res: planRes(q.res) + mainsInPlan() + (S.planUp || 0) + (S.mods.includes("kessler") ? 1 : 0), ims: q.ims + (S.mods.includes("hase") ? 1 : 0) }; S.res = 0; if (S.t > 0 && !S.mods.includes("arm")) { invAdd("dm", 2); inbox("info", "Operative funds", `Kessler signs off the operative funds for the new plan: 100 DM in two envelopes, for informers. They are in your strongbox.`); } }
   S.mlog = [];
   if (S.t > 0 && S.t !== chapterStart(T.ch) && !S.civ) settle(S);   // Q9: de maand bezinkt (balance.js), vóór S.mp leeg gaat
   freiMonth(); S.mp = null; if (S.mkLater) { S.mkNext = (S.mkNext || 0) + S.mkLater; S.mkLater = 0; } mkRefill(); S.weekDue = null; S.home = false;   // manpower per dag: de eerste dag van de maand
@@ -173,7 +174,7 @@ function startTurn() {
   const chFirst = S.t === chapterStart(T.ch);
   if (S.t > 0 && !chFirst && !S.civ) { drift(); imTick(); imReports(); bugReports(); tapReports(); fuchsTick(); homeBugTick(); flights(); lifeTick(S, LH).slice(1).forEach(l => inbox("life", "Street talk", l)); maybeCase(); discoverLinks(); }
   if (S.civ) { questsStart(); clockStart(HOL_T); save(); refresh(); if (S.t > 0) briefing(before); return; }   // B4: 1992
-  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); badgeCheck(); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); hunchMonth(); relicMonth(); w4Start(); styleMonth(); denMonth(); if (!S.free) fxMonth();
+  lifePending(); queueEvents(); questsStart(); clockStart(HOL_T); badgeCheck(); netMonth(); looseMonth(); shortMonth(); tapeMonth(); satTick(); researchMonth(); appMonth(); hunchMonth(); relicMonth(); w4Start(); styleMonth(); heatMonth(); denMonth(); if (!S.free) fxMonth();
   save(); refresh();
   if (S.t > 0 && !chFirst) briefing(before);
 }

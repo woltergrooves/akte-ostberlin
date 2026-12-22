@@ -1,5 +1,6 @@
 // ===================== SPELSTAAT + HELPERS =====================
 // S en world zijn live exports: andere modules lezen ze direct, maar wijzigen ze alleen via setS()/setWorld().
+import { chalDeed } from "./heat.js";   // L6
 import { habit } from "./stijl.js";   // L4
 import { BUILDINGS, LINKS, NEEDS, RANKS, TRAITS, TURNS, nextT, plusT, reviewT, turnIndex } from "./data.js";
 import { molNote } from "./mole.js";
@@ -69,7 +70,7 @@ function gainXP(n) {
   if (points() > before) { S.flags._sp = true; popup({ k: "skill", kicker: "Kaderakte", title: "New skill point", sub: "Tap your rank at the top to spend it." }); }
 }
 // kans bij een gesprek: basis + vaardigheid + reputatie − angst/wrok
-function talkChance(p, skill, base = 40) { return pc(base + lvOf(S).ch + originTalk(p) + sk(skill) * 9 + (S.rep.buurt - 50) / 4 + (churchy(p) ? (S.rep.kerk - 50) / 4 : 0) + (p.owes ? 15 : 0) - (p.fear || 0) / 5 - p.dis / 4); }
+function talkChance(p, skill, base = 40) { return pc(base + lvOf(S).ch + originTalk(p) + sk(skill) * 9 + (S.rep.buurt - 50) / 4 + (churchy(p) ? (S.rep.kerk - 50) / 4 : 0) + (p.owes ? 15 : 0) - (p.fear || 0) / 5 - p.dis / 4 - ((S.mods || []).includes("stumm") ? 12 : 0)); }
 function showPromo(next) {
   S.promo = 0; sfx.fanfare(); if (S.rank >= 3) medal("major"); save(); refresh();
   modal(`<div class="promo"><div class="epau"><i></i><i></i><i></i></div><div class="ptxt"><div class="dymo">Beförderung</div><b>${esc(rank().id)}</b><small>Kessler pins the new shoulder boards on you himself.</small></div></div>
@@ -135,7 +136,7 @@ let evCtx = ""; function setEvCtx(v) { evCtx = v; }
 function svc(k, txt) { if (!S) return; if (!S.service) S.service = []; S.service.push({ t: S.t, k, txt }); if (S.service.length > 120) S.service.shift(); }
 function ownNote(txt) { S.ownLog.push(`${turn().label}: ${txt}`); if (S.ownLog.length > 40) S.ownLog.shift(); }
 function addLog(p, text) { if (p) p.log.push(`${turn().label}: ${text}`); }
-function deed(k, x) { if (!S) return; habit(k, k === "arrest" ? P(x) : null); S.wk = S.wk || {}; if (x === undefined) { if (!Array.isArray(S.wk[k])) S.wk[k] = (S.wk[k] || 0) + 1; } else (S.wk[k] = Array.isArray(S.wk[k]) ? S.wk[k] : []).push(x); const m = mpState(); m.dw[k] = (m.dw[k] || 0) + 1; m.dm[k] = (m.dm[k] || 0) + 1; }
+function deed(k, x) { if (!S) return; habit(k, k === "arrest" ? P(x) : null); chalDeed(k); S.wk = S.wk || {}; if (x === undefined) { if (!Array.isArray(S.wk[k])) S.wk[k] = (S.wk[k] || 0) + 1; } else (S.wk[k] = Array.isArray(S.wk[k]) ? S.wk[k] : []).push(x); const m = mpState(); m.dw[k] = (m.dw[k] || 0) + 1; m.dm[k] = (m.dm[k] || 0) + 1; }
 // ---------- Manpower per dag (wens Sam 19 dec: drie per maand was te weinig) ----------
 // Elke speeldag krijg je je mensen terug (dayMk: Leutnant 2, Oberleutnant 3, Hauptmann 3, Major 4); wat je niet inzet, vervalt.
 // S.mp houdt bij wat er beschikbaar was en wat je inzette, per week (weekmelding) en per maand (maandrapport); dw/dm = wat je deed.
@@ -154,7 +155,7 @@ const A = {
   // R1: geheimen zijn per save anders; klopt het verwachte geheim niet, dan komt een ander écht geheim boven
   know: (id, t) => { const p = P(id); if (!p) return; if (!p.traits.includes(t)) { const un = p.traits.filter(x => !p.known[x] && TRAITS[x] && !TRAITS[x].tw); t = un.find(x => (TRAITS[x].dis || 0) > 0) || un[0]; } if (t) p.known[t] = { s: "zeker" }; },
   log: (id, txt) => addLog(P(id), txt),
-  setStatus: (id, st) => { const p = P(id); if (p) { p.status = st; if (st === "gevangen") S.stats.arrests++; } },
+  setStatus: (id, st) => { const p = P(id); if (p) { p.status = st; if (st === "gevangen") { S.stats.arrests++; chalDeed("arrest"); } } },
   makeIM: (id, code) => makeIM(P(id), code),
   burnIM: (id, why) => burnIM(P(id), why), switchOff: (id, why) => switchOff(P(id), why, true),   // X2c
   spawnIM: (code, work) => { const c = S.people.filter(p => p.work === work && p.status === "vrij" && !p.family && !p.secretIM && p.id.startsWith("p")); const p = rand(c); if (p) makeIM(p, code.replace("-2", "")); },

@@ -1,4 +1,5 @@
 // ===================== EINDE =====================
+import { chalEnd, heatOf } from "./heat.js";   // L6
 import { levenEnd } from "./leven.js";
 import { REAL_MOLE, mole, revealLine } from "./mole.js";
 import { ARCHIVE } from "./meta.js";
@@ -140,7 +141,7 @@ function finish(cause) {
     const txt = { gevangen: `Was held in Hohenschönhausen, then in Bautzen. Rehabilitated in 1990. File: ${p.pages} pages.`, zersetzt: `Lost friends, work and self-confidence without knowing why. Only understood in 1992, on page ${Math.max(3, p.pages - 10)} of ${p.pages}.`, im: `Was IM „${p.code}“. Exposed after 1992 by neighbours reading their own files.`, gevlucht: "Fled via Hungary in 1989 and only came back in 1991 to clear the flat.", uitgereisd: "Was allowed to leave. Only came back to visit after 1990.", vrij: `In 1992 read a file of ${p.pages} pages about themselves.` }[p.status] || "";
     lines.push([p.name, txt]);
   });
-  const fresh = record(S); addCareer(S, id);   // Q4b/L2: eindes en waarheden op het bord, de loopbaan in het lijstje
+  const fresh = record(S); const chal = chalEnd(id); addCareer(S, id, { heat: heatOf(S.mods), done: S.ch >= 3 && !["gearresteerd", "overgeplaatst"].includes(id), ...(chal ? { chal: S.chal.k } : {}) });   // Q4b/L2: eindes en waarheden op het bord, de loopbaan in het lijstje
   const found = endings(), ar = tally();
   const st = S.stats;
   modal(`<div class="stamp">${id === "gearresteerd" ? "VERHAFTET" : "AKTE GEÖFFNET"}</div>
@@ -152,6 +153,7 @@ function finish(cause) {
     <div class="kicker" style="margin-top:8px">What became of them</div>
     ${lines.map(([n, t]) => `<div class="ep-item"><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join("")}
     ${b26HTML(S, T[0])}
+    ${chal ? `<div class="ep-item"><b>${esc(chal)}</b><p>From 1961 to 1989, and nobody can say how. There is a decoration for it in the drawer, and a name for it in no regulation.</p></div>` : ""}
     <div class="ep-item"><b>Your service record</b><p>Rank ${esc(rank().id)} · ${S.xp} XP · ${Object.keys(SKILLS).map(k => `${SKILLS[k].short} ${sk(k)}`).join(" ")} · conscience ${S.geweten} · ${S.stats.errands || 0} favours done · ${st.recruits} IMs recruited · ${st.arrests} arrests · ${st.zersetzung}× Zersetzung · ${st.solved + st.wrong} cases ‘solved’, ${st.wrong} of them with the wrong culprit</p></div>
     <div class="ep-item"><b>Pinboard</b><p>${S.links.filter(l => l.found).length} of ${S.links.length} connections found · ${S.stats.complete || 0} files complete</p></div>
     ${epi ? `<div class="ep-item arch"><b>The archive</b><p>Endings ${ar.ends} of ${ar.endsN} · Truths found ${ar.truths} of ${ar.truthsN}. They hang on the board, on the title screen.</p></div>` : `<div class="ep-item"><b>Endings found: ${found.length} of ${Object.keys(ENDINGS).length}</b><p>${Object.entries(ENDINGS).map(([k, v]) => found.includes(k) ? `✓ ${esc(v)}` : "? ???").join(" · ")}</p></div>`}

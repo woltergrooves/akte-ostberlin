@@ -87,6 +87,12 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **IM's** (`GIFTS` + `GO`): elk IM brengt iets mee en kost iets, vast per persoon, hoogstens twee keer per maand een bericht. Staat op de informantenkaart achter *Brings*.
 - Nalopen: `node tools/bot/l4.mjs`.
 
+## L6: regels (rood potlood, uitdagingen, Daily, 22 dec)
+- **Zwaarte** = som van `h` in `MODS` (`meta.js`): negen voorwaarden, samen 12 rode strepen. `heat.js`: wat ze doen (`heatStart`, `heatMonth`, `heatReport`), de zes verzegelde archiefstukken (`SEALED`, echte geschiedenis) en de strepen zelf (`strokes(n)`). Een stuk gaat open als je een leven uitdient (Akte III of verder, niet opgepakt of overgeplaatst) met minstens zoveel strepen.
+- **Uitdagingen** (`CHALS`, `S.chal`): niemand arresteren, elk Plan met minstens één verzonnen resultaat, Gezin nooit onder 45. Alleen bij een start in Akte I met verhaal. Gehaald = onderscheiding. Mislukt = bericht in de post, het spel gaat gewoon door.
+- **Daily Akte**: na de puzzel een tweede blad met één echt geval (`dailyreal.js`, 26 stuks, elk één keer per 26 dagen). Nieuw geval = regel achteraan, met bron in `BRONNEN.md`. Uitslag en reeks staan in de deeltekst.
+- Nalopen: `node tools/bot/l6.mjs`.
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).
@@ -148,6 +154,9 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 2. `sh tools/bot/all.sh [filter]` (alle losse tests, ±1,5 uur; één regel per test, uitvoer in `/tmp/akt-all`). Niets anders zwaars ernaast draaien, dan worden `vl` en `ctl` wankel.
 3. Nieuwe test: gebruik `tools/bot/lib.mjs` (`open()`, `game(akte)`, `clear()`). Bot: `INV=1 PLAN=1 DAYS=1 KEEP=1 TEAM=1 node bot/run.mjs <beurten> <akte>`.
 
+## Teststand fase L (22 dec)
+Per fase één korte test, alle ok: `l2`, `l3`, `l4`, `l5`, `l6`. Daarna nog `leven` (ok, aantal kaartjes nu 57), `v2`, `v3` en een korte bot-run in Akte I (geen fouten). Niet gedaan: hele Aktes uitspelen met de nieuwe systemen, balans, echt toestel.
+
 ## Teststand (22 dec, versie E7)
 Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`, `kino`, `nr9`, `net`, `vl`, `ctl`, `cast`, `list`, `shred`, `arc`. `g6`: alles binnen het budget behalve de dienstkamer (113 tekenopdrachten, was 31); die kamers zijn nu ingericht, budget verhoogd naar 170 en daarna niet opnieuw gedraaid. Op wens van Sam gestopt; **niet gedraaid op deze versie**: `street`, `loose`, `home`, `short`, `life2`, `onderzoek`, `apparat`, `wijk`, `fuchs`, `form`, `trip`, `tram`, `mitte`, `plekken`, `trabi`, `west76`, `west87`, `w92`, `uiwalk`, `flow`, `mp`, `q9`, `w4`, `media`, `paper`. Meldt Sam een fout, draai die dan eerst. Verre plekken, kamers en grens zijn wel per plek op beeld bekeken (nagebootste browser, geen echt toestel).
 
@@ -156,8 +165,13 @@ Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`
 **V2–V5 (22 dec)**: `v2`, `v3`, `v4` en `v5` ok. Niet gedaan: de grote oude testronde, balans van de kortere Akte III, de nieuwe formulierstappen één voor één, en luisteren op een echt toestel (volumes zijn op cijfers en beeld gekozen, niet op het oor).
 
 ## Volgende fase
-**Fase L wordt in één keer gebouwd, in deze volgorde: L2 (klaar), L5 (klaar), L3 (klaar), L4 (klaar), L6** (besluit Sam, 22 dec). Ga verder met de eerste die in `ROADMAP.md` nog niet LIVE is.
-Regels: nieuwe regels in bestaande gesprekken mogen, geen nieuwe gesprekken, Vorgänge of plekken. Beloningen geven andere mogelijkheden, geen extra kracht. Wat over runs heen geldt, staat apart van de save. Eén korte test per fase.
+**Fase L is klaar** (L1 tot en met L6, 22 dec). Er staat geen nieuwe bouwfase vast.
+Voorstel voor de volgende stap: **M1 · Naloop van fase L**. Eerst wat Sam op zijn iPhone en iPad tegenkomt, dan:
+1. Balans meten met `tools/bot/balans.mjs`: elke voorwaarde, de zwaarste stand (12 strepen) en de start in Akte II en III.
+2. Hoe vaak de gewoontes en de berichten van IM's komen (`stijl.js`): niet te veel post per maand.
+3. De oude testronde die sinds E7 openstaat (`sh tools/bot/all.sh`), als Sam dat wil.
+4. Een tweede lezer over de nieuwe teksten van L2 tot en met L6 en de 26 echte gevallen.
+Blijft gelden: nieuwe Vorgänge, gesprekken en plekken pas als Sam ze vrijgeeft.
 **E6 (speeltest) vervalt**: Sam test zelf al doorlopend op zijn iPhone en iPad; niet als fase voorstellen. Wat hij van zijn toestel meldt, gaat voor.
 **Namen (wens Sam, 22 dec)**: in het spel heten de tabbladen *Orders* en *Side jobs*, niet Auftrag en Neben. De sleutels in de code (`auftrag`, `neben`) zijn gebleven.
 Openstaand: `cast.mjs` liep vast op een time-out; vermoedelijk verwacht die test het eerste IM nog op dag één (nu 21 augustus 1961), niet uitgezocht.

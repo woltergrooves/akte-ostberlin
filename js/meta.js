@@ -14,6 +14,9 @@ export const MEDALS = {
   schweig: { t: "Wer hört mit?", d: "Found the bugs in your own flat.", col: "#5f6a5e" },
   helfer: { t: "Hilfsbereit", d: "Did four favours for residents in one game.", col: "#7a8f3a" },
   sammler: { t: "Ehrennadel der Sammler", d: "Every postcard and every badge of one Akte in the drawer.", col: "#4a7a9a" },
+  keiner: { t: "Niemand abgeführt", d: "Served from 1961 to 1989 without one arrest.", col: "#8fa3b0" },
+  papier: { t: "Planerfüller auf Papier", d: "Every Plan met, and every one with an invented result.", col: "#b9a05a" },
+  abendbrot: { t: "Zum Abendbrot zu Hause", d: "Family never below 45, from 1961 to 1989.", col: "#b5654a" },
   daily: { t: "Tagesbefehl", d: "Solved a Daily Akte.", col: "#d8b23e" },
 };
 export function medals() { return get(K.medals, []); }
@@ -31,10 +34,17 @@ export const ARCHIVE = [
   ["The torn files", "Thousands of sacks of torn paper were found. Since the 1990s, archivists have been fitting the scraps back together, page by page."],
 ];
 
+// L6: h = rode strepen (zwaarte, heat.js); need = na hoeveel eindes
 export const MODS = {
-  kessler: { t: "Strenger Kessler", d: "Annual targets one result higher. A failed assessment hurts twice as much.", need: 1 },
-  leine: { t: "Kurze Leine", d: "One man fewer every day.", need: 2 },
-  hase: { t: "Alter Hase", d: "Start as Oberleutnant. Kessler expects one extra informer every year.", need: 3 },
+  kessler: { t: "Strenger Kessler", d: "Annual targets one result higher. A failed assessment hurts twice as much.", need: 1, h: 1 },
+  arm: { t: "Leere Kasse", d: "No Westgeld, no coffee, no cassettes, and no operative funds in January.", need: 1, h: 1 },
+  leine: { t: "Kurze Leine", d: "One man fewer every day.", need: 2, h: 1 },
+  kalt: { t: "Kalte Küche", d: "Every month at home is a little colder than the one before.", need: 2, h: 1 },
+  hase: { t: "Alter Hase", d: "Start as Oberleutnant. Kessler expects one extra informer every year.", need: 3, h: 1 },
+  stumm: { t: "Stille im Treppenhaus", d: "People have stopped talking to you. Every conversation on the street is harder.", need: 3, h: 1 },
+  papier: { t: "Zweiter Leser", d: "Somebody checks your monthly reports. Gaps and rounded figures count twice.", need: 3, h: 2 },
+  ohren: { t: "Die Wände hören mit", d: "In every Akte there are microphones in your flat from the start.", need: 4, h: 2 },
+  fuchs: { t: "Fuchs weiß Bescheid", d: "Fuchs has read your file before you meet him, and he doesn't forget it.", need: 4, h: 2 },
 };
 export function endingsFound() { return get(K.ends, []); }
 export function unlockedMods() { const n = endingsFound().length; return Object.keys(MODS).filter(k => MODS[k].need <= n); }

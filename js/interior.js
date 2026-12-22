@@ -1,4 +1,5 @@
 // ===================== BINNENRUIMTES, TREFF, KANTOOR, HANDBOEK =====================
+import { chalHTML } from "./heat.js";   // L6
 import { habit } from "./stijl.js";   // L4
 import { relicListHTML } from "./relics.js";   // L3
 import { HOLIDAYS, INCIDENTS, LINKS, NEEDS, NEWS_SRC, TURNS, monthOf } from "./data.js";
@@ -239,7 +240,7 @@ function strongboxView(el) {
     <ul class="log">${S.ownLog.slice(-8).reverse().map(l => `<li>${esc(l)}</li>`).join("") || "<li>(nothing yet)</li>"}</ul>
     <div class="kicker">Decorations <small class="muted">· ${ms.length} of ${Object.keys(MEDALS).length}, over all games</small></div>
     <div class="medals">${Object.entries(MEDALS).map(([k, m]) => `<div class="md${ms.includes(k) ? "" : " off"}"><i style="background:${m.col}"></i><b>${ms.includes(k) ? esc(m.t) : "???"}</b><small>${esc(m.d)}</small></div>`).join("")}</div>
-    <p class="muted small">Game no. ${S.seed % 100000}${S.mods.length ? " · " + S.mods.map(m => MODS[m].t).join(", ") : ""}</p>`;
+    <p class="muted small">Game no. ${S.seed % 100000}${S.mods.length ? " · " + S.mods.map(m => MODS[m].t).join(", ") : ""}</p>${chalHTML()}`;
   bindAsserv(el, () => strongboxView(el));
   el.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { const q = REQ.find(x => x.k === b.dataset.rq); if (S.used.req || !q.ok()) return; S.used.req = 1; invAdd(q.k); sfx.drawer(); after(`<h1>Requisitioned</h1><div class="result">A form in triplicate, a signature, a cardboard box. ${esc(INV[q.k][0])}: ${esc(INV[q.k][1])}.</div>`, { g: -q.g }); });
 }

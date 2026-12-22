@@ -581,3 +581,17 @@ Niet door een tweede lezer gecontroleerd.
 
 ## L4 · stijlen, gewoontes, IM's (22 dec 2026)
 Alles in L4 is Invented: de kaartjes, de zes gewoontes, wat een IM meebrengt en de IM's die alleen op papier bestaan (als mogelijkheid voor de speler; het spel zegt niet hoe vaak zoiets voorkwam). Geen echte personen.
+
+## L6 · archiefstukken en de echte gevallen van de Daily Akte (22 dec 2026)
+De meeste gevallen in `dailyreal.js` komen uit feiten die hierboven al met bron staan; de tekst is in eigen woorden.
+| Wat | Label | Bron |
+|---|---|---|
+| Cocci, de bal, de geurpotten, Kaffee-Mix, „Blitz kontra NATO-Sender“, Bernauer Straße, ideeënbus van het MfS, verkiezingen 7-5-1989, „Abteilung 12“, boterlijsten 1961, Hausbuch, Maskierung, S-Bahn tot 9-1-1984, stempel op 9-11-1989, de sprong van 15-8-1961, telefoon in Dresden, de kist van 2 m³, 16.000 zakken, pinksteren 1987, Sputnik, Tunnel 29, Weißensee 1988, Goldene Hausnummer | Documented | zie de secties Akte I–III, Q3, B5, W1b, W2a, W2b, W4, V1 en L3 hierboven |
+| Palast der Republik dicht op 19-9-1990 wegens asbest | Documented | dhm.de (zie X4f); dertien restaurants: algemeen bekend, niet nagezocht |
+| Ständige Vertretung dicht van 27-6 tot en met 31-7-1984 | Documented | bpb.de (zie Akte III) |
+| Weißensee 1988: hekken geopend | Disputed | veel verteld door bezoekers; in het spel „according to many who were there“ |
+| Werner Teske, 26-6-1981, Leipzig, laatste terechtstelling in de DDR | Documented | MfS-Lexikon (zie Q5) |
+| Kaarten F 16 en F 22, gescheiden bewaard | Documented | MfS-Lexikon Abteilung XII (zie Q5) |
+| 111 kilometer akten | Documented | BStU, *Vernichten oder Offenlegen* (zoekresultaat); „drie dagen lopen“ is onze rekensom |
+| De voorwaarden en uitdagingen, en de namen van de drie onderscheidingen | Invented | |
+Niet door een tweede lezer gecontroleerd.
