@@ -1,4 +1,5 @@
 // ===================== KARTOTHEEK, INBOX, DOSSIERS, KADERAKTE =====================
+import { imPlan, styleKaderHTML } from "./stijl.js";   // L4
 import { numbersOn, setNumbers } from "./woorden.js";
 import { assembleFile, canCompare, cmpLabel, compareTable, hasJar, scentOK } from "./onderzoek.js";
 import { BUILDINGS, INCIDENTS, RANKS, TURNS, WORKPLACES, liveGap } from "./data.js";
@@ -165,7 +166,7 @@ function familyView(el) {
 function calendarView(el) {
   const q = S.quota, r = rank(), nr = RANKS[S.rank + 1];
   el.innerHTML = `<div class="kicker">Annual targets ${turn().y}</div><h2>Kessler's expectations</h2>
-   <div class="grid2"><div><small>Results</small>${S.res} / ${q.res}</div><div><small>Active IMs</small>${imCount()} / ${q.ims}</div><div><small>Rank</small>${esc(r.id)}</div><div><small>Next rank</small>${nr ? `${esc(nr.id)} at ${nr.xp} XP` : "—"}</div></div>
+   <div class="grid2"><div><small>Results</small>${S.res} / ${q.res}</div><div><small>Active IMs</small>${imPlan()} / ${q.ims}</div><div><small>Rank</small>${esc(r.id)}</div><div><small>Next rank</small>${nr ? `${esc(nr.id)} at ${nr.xp} XP` : "—"}</div></div>
    <p class="who">You earn results by solving cases, arresting enemies of the state or ‘zersetzing’ them, and through some decisions. At the end of every year comes the annual assessment: meet both targets for a bonus of ${XP.review} XP. Promotion comes with experience (XP).</p>
    <div class="acts one"><button class="act" id="kad"><b>Your Kaderakte <em>${S.xp} XP</em></b><span>Rank, skills, reputation and the favours you promised.</span></button></div>
    <div class="kicker">By rank</div><ul class="traits">${RANKS.map((x, i) => `<li class="${i === S.rank ? "" : "muted"}">${x.id} (${x.xp} XP): ${Math.ceil(x.mk * 0.6)} manpower a day, ${x.ims} IMs, ${x.bugs} bugging sets</li>`).join("")}</ul>
@@ -233,7 +234,7 @@ function renderKader() {
     <div class="kskills">${Object.entries(SKILLS).map(([k, v]) => `<button class="kskill" data-sk="${k}" ${civ || !pts || sk(k) >= SK_MAX ? "disabled" : ""}><span class="kst"><b>${esc(v.t)}</b>${dots(sk(k))}</span><span class="ksd">${esc(v.d)}</span>${pts && !civ && sk(k) < SK_MAX ? `<span class="kplus">+1</span>` : ""}</button>`).join("")}</div>`;
   else if (kaderTab === "record") body = `
     <ol class="ksvc">${svcList.slice(0, 10).map(x => `<li class="k-${x.k}"><span class="kd">${esc((TURNS[x.t] || TURNS[0]).label)}</span><span class="kk">${esc(SVC_L[x.k] || x.k)}</span><span class="kt">${esc(x.txt)}</span></li>`).join("") || "<li><span class='kt'>Nothing yet.</span></li>"}</ol>`;
-  else if (kaderTab === "app") body = appKaderHTML();   // spoor A · Apparaat
+  else if (kaderTab === "app") body = styleKaderHTML() + appKaderHTML();   // spoor A · Apparaat
   else if (kaderTab === "life") body = levenKaderHTML();   // spoor C · L1
   else if (kaderTab === "reps") body = repsKaderHTML();   // spoor A · Wijk (A1)
   else body = `

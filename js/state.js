@@ -1,5 +1,6 @@
 // ===================== SPELSTAAT + HELPERS =====================
 // S en world zijn live exports: andere modules lezen ze direct, maar wijzigen ze alleen via setS()/setWorld().
+import { habit } from "./stijl.js";   // L4
 import { BUILDINGS, LINKS, NEEDS, RANKS, TRAITS, TURNS, nextT, plusT, reviewT, turnIndex } from "./data.js";
 import { molNote } from "./mole.js";
 import { sfx } from "./audio.js";
@@ -134,7 +135,7 @@ let evCtx = ""; function setEvCtx(v) { evCtx = v; }
 function svc(k, txt) { if (!S) return; if (!S.service) S.service = []; S.service.push({ t: S.t, k, txt }); if (S.service.length > 120) S.service.shift(); }
 function ownNote(txt) { S.ownLog.push(`${turn().label}: ${txt}`); if (S.ownLog.length > 40) S.ownLog.shift(); }
 function addLog(p, text) { if (p) p.log.push(`${turn().label}: ${text}`); }
-function deed(k, x) { if (!S) return; S.wk = S.wk || {}; if (x === undefined) { if (!Array.isArray(S.wk[k])) S.wk[k] = (S.wk[k] || 0) + 1; } else (S.wk[k] = Array.isArray(S.wk[k]) ? S.wk[k] : []).push(x); const m = mpState(); m.dw[k] = (m.dw[k] || 0) + 1; m.dm[k] = (m.dm[k] || 0) + 1; }
+function deed(k, x) { if (!S) return; habit(k, k === "arrest" ? P(x) : null); S.wk = S.wk || {}; if (x === undefined) { if (!Array.isArray(S.wk[k])) S.wk[k] = (S.wk[k] || 0) + 1; } else (S.wk[k] = Array.isArray(S.wk[k]) ? S.wk[k] : []).push(x); const m = mpState(); m.dw[k] = (m.dw[k] || 0) + 1; m.dm[k] = (m.dm[k] || 0) + 1; }
 // ---------- Manpower per dag (wens Sam 19 dec: drie per maand was te weinig) ----------
 // Elke speeldag krijg je je mensen terug (dayMk: Leutnant 2, Oberleutnant 3, Hauptmann 3, Major 4); wat je niet inzet, vervalt.
 // S.mp houdt bij wat er beschikbaar was en wat je inzette, per week (weekmelding) en per maand (maandrapport); dw/dm = wat je deed.

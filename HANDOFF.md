@@ -80,6 +80,13 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Twee nieuwe herkomsten (`pow`, `breslau`) in `levendata.js`. Uitlening vanaf de start: `w4Start()` in `posten.js`. Kaderaktes van alle levens: titelscherm › Archive.
 - Nalopen: `node tools/bot/l3.mjs`.
 
+## L4: regels (stijlen, gewoontes, IM's, 22 dec)
+- `stijl.js` (motor) + `stijldata.js` (teksten). `habit("soort", persoon)` telt per Akte wat je doet; haken in `state.js` (`deed`), `frei.js`, `interior.js`, `qengine.js` en `relics.js`. Nieuwe daad = regel in `W` + één aanroep.
+- **Stijl** (`styleOf()`): carrière, beschermer of overloper. Eén kaartje per Akte (`styleDraw`, gaat via de gewone stapel). Aannemen = één manier van werken (`S.stijl.perk`): een zaak sluiten in ruil voor een naam, iemand op papier als IM inschrijven (`p.paper`, telt voor het Plan via `imPlan()`), of de koffer voorbereiden (`S.frei.prep`, +7 per stap).
+- **Gewoontes** (`HABITS`): zes patronen die Kessler, Dörre of Fuchs opvallen. Verschijnt als kaartje zodra het scherm vrij is (`habitDue`). Beterschap beloofd en toch weer = Verdenking +8.
+- **IM's** (`GIFTS` + `GO`): elk IM brengt iets mee en kost iets, vast per persoon, hoogstens twee keer per maand een bericht. Staat op de informantenkaart achter *Brings*.
+- Nalopen: `node tools/bot/l4.mjs`.
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).
@@ -149,7 +156,7 @@ Gedraaid en ok: `ding`, `g3`, `g4`, `g5`, `g12`, `alex`, `wall`, `frei`, `leven`
 **V2–V5 (22 dec)**: `v2`, `v3`, `v4` en `v5` ok. Niet gedaan: de grote oude testronde, balans van de kortere Akte III, de nieuwe formulierstappen één voor één, en luisteren op een echt toestel (volumes zijn op cijfers en beeld gekozen, niet op het oor).
 
 ## Volgende fase
-**Fase L wordt in één keer gebouwd, in deze volgorde: L2 (klaar), L5 (klaar), L3 (klaar), L4, L6** (besluit Sam, 22 dec). Ga verder met de eerste die in `ROADMAP.md` nog niet LIVE is.
+**Fase L wordt in één keer gebouwd, in deze volgorde: L2 (klaar), L5 (klaar), L3 (klaar), L4 (klaar), L6** (besluit Sam, 22 dec). Ga verder met de eerste die in `ROADMAP.md` nog niet LIVE is.
 Regels: nieuwe regels in bestaande gesprekken mogen, geen nieuwe gesprekken, Vorgänge of plekken. Beloningen geven andere mogelijkheden, geen extra kracht. Wat over runs heen geldt, staat apart van de save. Eén korte test per fase.
 **E6 (speeltest) vervalt**: Sam test zelf al doorlopend op zijn iPhone en iPad; niet als fase voorstellen. Wat hij van zijn toestel meldt, gaat voor.
 **Namen (wens Sam, 22 dec)**: in het spel heten de tabbladen *Orders* en *Side jobs*, niet Auftrag en Neben. De sleutels in de code (`auftrag`, `neben`) zijn gebleven.

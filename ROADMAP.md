@@ -212,10 +212,10 @@ Doel: lang leuk blijven doordat elke run een ander leven is, een mysterie over r
 - [x] Eigenschappen als relikwieën, elk met een nadeel (*Darkest Dungeon*): partijboek van je vader, een Westtante, Kesslers Dymo-tang …
 - [x] Kaderakte over runs heen: rangen geven een paar extra startkeuzes, geen kracht.
 
-### L4 · Builds en het spel dat jou kent
-- [ ] Speelstijlen: carrière-officier (Plan, rang), beschermer (weglaten, waarschuwen, verdenking managen), overloper (contact in het Westen, weg vóór november 1989).
-- [ ] IM's als „deck“: elk IM een eigen effect en risico.
-- [ ] Kessler en Fuchs onthouden je gewoontes („Je laat altijd de kerk weg“); te herkenbaar patroon = verdenking.
+### L4 · Builds en het spel dat jou kent (LIVE 22 dec)
+- [x] Speelstijlen: carrière-officier (Plan, rang), beschermer (weglaten, waarschuwen, verdenking managen), overloper (contact in het Westen, weg vóór november 1989).
+- [x] IM's als „deck“: elk IM een eigen effect en risico.
+- [x] Kessler en Fuchs onthouden je gewoontes („Je laat altijd de kerk weg“); te herkenbaar patroon = verdenking.
 
 ### L5 · Gevolgen over jaren (LIVE 22 dec)
 - [x] Wie je in 1962 liet lopen of liet oppakken, komt in 1976 of 1989 terug (bij de demonstratie, in het archief).

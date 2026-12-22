@@ -5,6 +5,7 @@
 // volgende er niet op lijkt (ook een andere schrijver van je dossier en een ander zaadje voor de tunnelnacht).
 // Staat: S.leven = { org, sec, tr, st: hidden|told, asked, log: [{t, txt}], plan: {beurt: kaart}, side: {vorgang: beurt|null}, nb: {pid: k1|berlin} }
 // Oude saves hebben geen S.leven: dan verandert er niets.
+import { STYLE_CARDS } from "./stijldata.js";   // L4
 import { DECK, ORIGIN, Q19, SECRET, TRAINER } from "./levendata.js";
 import { TURNS, generatePeople, makeRng, turnIndex } from "./data.js";
 import { QUESTS, chooseKeeper } from "./quest.js";
@@ -102,6 +103,7 @@ Object.entries(ORIGIN).forEach(([k, o]) => o.cards.forEach((c, i) => card(`org:$
 Object.entries(TRAINER).forEach(([k, o]) => card(`tr:${k}`, o.card));
 Object.entries(SECRET).forEach(([k, o]) => { [1, 2, 3].forEach(n => card(`sec:${k}:${n}`, o["hid" + n])); card(`sec:${k}:1t`, o.told1); });
 Object.values(DECK).flat().forEach(c => card("deck:" + c.id, c));
+STYLE_CARDS.forEach(c => card("stijl:" + c.id, c));   // L4
 export const levenCard = id => CARD[id];
 export const levenCards = () => Object.keys(CARD);
 function note(l) { if (l && S.leven) S.leven.log.push({ t: S.t, txt: l }); }

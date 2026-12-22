@@ -1,4 +1,5 @@
 // ===================== UI: balk, sheet/modal/toast, personen en gebouwen =====================
+import { bindStyle, habitCard, habitDue, imPlan, styleHTML } from "./stijl.js";   // L4
 import { lifeIntro } from "./leven.js";
 import { memHTML, avoids, warmTo } from "./geheugen.js";
 import { assembleFile, srcTag } from "./onderzoek.js";
@@ -54,7 +55,7 @@ function renderHud() {
   const T = turn(), civ = !!S.civ;
   document.body.classList.toggle("civ", civ);   // B4: 1992, geen dienst meer
   const meters = civ ? [["Conscience", S.geweten, "sc"], ["Family", S.gezin, "sg"]] : [["Favour", S.gunst, "sg"], ["Conscience", S.geweten, "sc"], ["Suspicion", S.dossier, "sd"]];
-  const q = S.quota || { res: 0, ims: 0 }, n = imCount(), tile = (k, l, v, max, cls) => `<span class="${cls}" data-k="${k}">${l}<b>${v}/${max}</b></span>`;
+  const q = S.quota || { res: 0, ims: 0 }, n = imPlan(), tile = (k, l, v, max, cls) => `<span class="${cls}" data-k="${k}">${l}<b>${v}/${max}</b></span>`;
   const [dt, pt] = clockOn() ? clockLabel().split(" · ") : [T.label, ""];
   // E3 · de bovenkant bestaat uit dingen: een scheurkalender, een schouderstuk en een strookje met de meters dat er alleen is als het nodig is
   const m = /^(?:([A-Za-z]+) )?(\d+)? ?([A-Za-z]+) (\d{4})$/.exec(dt) || [], RI = RANKS.findIndex(r => r.id === rank().id), pips = RI >= 3 ? RI - 2 : RI + 2;
@@ -91,7 +92,7 @@ setInterval(() => {
   renderHud(); updateCoach(); setNavEnd(); if (world.setMarks) world.setMarks(questMarks());
 }, 500);
 // de weekmelding wacht tot het scherm vrij is (geen gesprek, kaartje, Dienstbuch, dagovergang)
-setInterval(() => { if (!S || S.over || !(S.weekDue || S.freiDue || diszDue()) || !world || document.hidden || engaged() || dayCardBusy() || $("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || $("#title").classList.contains("open") || $("#kader").classList.contains("open")) return; if (diszDue()) return diszCard(); if (S.freiDue) return freiCard(); weekReport(); }, 700);
+setInterval(() => { if (!S || S.over || !(S.weekDue || S.freiDue || habitDue() || diszDue()) || !world || document.hidden || engaged() || dayCardBusy() || $("#modal").classList.contains("open") || $("#sheet").classList.contains("open") || $("#title").classList.contains("open") || $("#kader").classList.contains("open")) return; if (diszDue()) return diszCard(); if (S.freiDue) return freiCard(); if (habitDue()) return habitCard(); weekReport(); }, 700);
 addEventListener("resize", () => { const h = $("#hud") && $("#hud").getBoundingClientRect().height; if (h) document.documentElement.style.setProperty("--hudH", Math.round(h) + "px"); });
 
 function refresh() {
@@ -246,11 +247,11 @@ function personView(el, p) {
    ${recruitable && !S.civ && !clockOn() ? (() => { const how = bestLever(p); const pct = Math.round(recruitChance(p, how) * 100); return `<div class="kicker">Make an informer <small class="muted">· ${imCount()}/${imCap()}</small></div><div class="acts one"><button class="act" data-a="recruit" data-h="${how}" ${S.mk < 1 || imCount() >= imCap() ? "disabled" : ""}><b>Recruit as IM <em>1 MP · ${pct}% chance</em></b><span>${how !== "gunst" ? `Leverage: ${esc(trLabel(how).toLowerCase())}.` : "No leverage yet."}</span></button></div>`; })() : ""}
    ${p.secretIM ? "" : `<details class="ibt fold"><summary><span>Connections</span><small>${lkF.length}/${lk.length}</small></summary>${linkHTML.replace(/^<div class="kicker">.*?<\/div>/, "")}</details>`}
    ${memHTML(p)}
-   ${offRecordHTML(p)}${relicHTML(p)}
+   ${offRecordHTML(p)}${relicHTML(p)}${styleHTML(p)}
    ${p.log.length ? `<details class="ibt fold"><summary><span>Notes</span><small>${p.log.length}</small></summary><ul class="log">${p.log.slice(-6).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}`;
   el.querySelectorAll("[data-b]").forEach(a => a.onclick = () => openBuilding(a.dataset.b));
   el.querySelectorAll("ul.traits a[data-pid]").forEach(a => a.onclick = () => sheet(e => personView(e, P(a.dataset.pid))));
-  bindOffRecord(el, p, () => sheet(e => personView(e, p))); bindRelic(el, p, rerender);
+  bindOffRecord(el, p, () => sheet(e => personView(e, p))); bindRelic(el, p, rerender); bindStyle(el, p, rerender);
   el.querySelectorAll("button.act[data-a]").forEach(bt => bt.onclick = () => {
     const a = bt.dataset.a;
     if (a === "accuse") return assembleFile(p, q => { closeSheet(); accuse(q); });   // spoor A · B1: eerst de map

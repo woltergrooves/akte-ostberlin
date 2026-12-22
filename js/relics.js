@@ -1,6 +1,7 @@
 // ===================== L3 · WAT JE VAN HUIS MEENEEMT: vijf dingen, elk met iets wat niemand anders kan, en een nadeel =====================
 // S.relic = [sleutel], S.relU = { sleutel: Akte waarin je het gebruikte } (één keer per Akte; het spoorwegbiljet één keer per leven).
 // Knoppen staan op de personenkaart, onder *Off the record* (ui.js personView); het biljet zit in de koffer thuis (frei.js caseCard).
+import { habit } from "./stijl.js";   // L4
 import { S, P, addLog, clamp, esc, free, rand, save, svc, trLabel } from "./state.js";
 import { TRAITS } from "./data.js";
 import { applyE, chips } from "./rules.js";
@@ -44,7 +45,7 @@ export function relicHTML(p) {
   return `<details class="ibt fold" open><summary><span>From home</span></summary><p class="muted small">Once in this Akte.</p><div class="acts">${l.map(k => `<button class="act" data-rel="${k}"><b>${esc(DO[k].t)}</b><span>${esc(DO[k].d(p))}</span></button>`).join("")}</div></details>`;
 }
 export function bindRelic(el, p, redraw) {
-  el.querySelectorAll("[data-rel]").forEach(b => b.onclick = () => { const k = b.dataset.rel; if (!has(k) || used(k) || !DO[k].ok(p)) return; use(k); sfx.paper(); const [txt, e] = DO[k].go(p); applyE(e); save(); refresh();
+  el.querySelectorAll("[data-rel]").forEach(b => b.onclick = () => { const k = b.dataset.rel; if (!has(k) || used(k) || !DO[k].ok(p)) return; use(k); if (k !== "watch") habit("vouch", p); sfx.paper(); const [txt, e] = DO[k].go(p); applyE(e); save(); refresh();
     modal(`<h1>${esc(RELICS[k].t)}</h1><div class="result">${esc(txt)}</div>${chips(e)}<button class="next" id="nx">OK</button>`, m => m.querySelector("#nx").onclick = () => { closeModal(); redraw && redraw(); }); });
 }
 // de koffer (frei.js): een weg naar buiten in maanden waarin er geen is

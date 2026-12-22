@@ -1,4 +1,5 @@
 // ===================== REGELS: onderzoeken, gebeurtenissen, acties, maand afsluiten =====================
+import { imPlan, styleDraw } from "./stijl.js";   // L4
 import { withFaces } from "./faces.js";
 import { remember } from "./geheugen.js";
 import { TALKSO } from "./talksO.js";
@@ -86,7 +87,7 @@ function queueEvents() {
   const T = turn();
   [T.key, T.key + "b"].forEach(key => (STORY[key] || []).forEach((e, idx) => { if (sceneOn(e)) { const q = { src: "story", key, idx }; if (e.dyn) q.ctx = e.dyn(S, A); S.queue.push(q); } }));
   if (S.t === chapterStart(T.ch) || T.late) return;
-  const lv = levenDraw(); if (lv) return void S.queue.push({ src: "cond", id: lv });   // L1: het kaartje dat dit leven voor deze maand trok
+  const lv = levenDraw() || styleDraw(); if (lv) return void S.queue.push({ src: "cond", id: lv });   // L1: het kaartje dat dit leven voor deze maand trok
   const list = CONDITIONAL.filter(c => (c.ch || [3]).includes(T.ch) && (!S.fired[c.id] || c.repeat) && c.cond(S, S.t) && (!c.chance || R() < c.chance));
   const c = rand(preferNew(list));
   if (c) { S.fired[c.id] = true; levenSeen(c.id); const q = { src: "cond", id: c.id }; if (c.dyn) { q.ctx = c.dyn(S, A); const p = P(q.ctx.pid); if (p) q.ctx.Z = Pron(p); } S.queue.push(q); }
@@ -305,6 +306,7 @@ const ACT = {
     after(`<h1>Maßnahme: Zersetzung</h1><div class="result">${esc(rand(ZERS))}\n\nWithin a few months ${esc(p.name)} trusts nobody any more. Exactly as intended.</div>`, { c: -12, g: hostile ? 5 : 1, res: hostile ? 1 : 0, o: -2, xp: XP.zers, bu: -2, ki: churchy(p) ? -5 : 0 });
   },
   arrest(p) {
+    if (p.paper != null) return toast(`${esc(p.name)} is on your own books. You would have to arrest your own signature.`);   // L4
     if (p.safe != null) return toast(`Berlin says no. ${esc(p.name)} has been named on Western radio.`);   // L3: relics.js
     if (!evidence(p)) return toast(`Not enough evidence: weight ${evScore(p)}/${EV_NEED}. One grave offence is enough; minor ones add up.`);
     if (!spend(2)) return;
@@ -398,7 +400,7 @@ function advance() {
   go();
 }
 function review(next) {
-  const q = S.quota, ims = imCount(); const okR = S.res >= q.res, okI = ims >= q.ims;
+  const q = S.quota, ims = imPlan(); const okR = S.res >= q.res, okI = ims >= q.ims;
   const lines = [`Results: ${S.res} of ${q.res} ${okR ? "✓" : "✗"}`, `Active IMs: ${ims} of ${q.ims} ${okI ? "✓" : "✗"}`];
   let e = {};
   if (okR && okI) { lines.push(`\nKessler: ‘Excellent. I am putting it in your Kaderakte.’ (+${XP.review} XP)`); e = { g: 8, xp: XP.review }; }

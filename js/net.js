@@ -5,6 +5,7 @@
 // Per IM (naast loyal/honesty/fear/lies/doubleAgent/held/need/lastTreff): cat, place, every (ritme in dagen), risk, rel, hist, since, lastD.
 //   rel = jouw oordeel in het Treffbericht (open|rel|doubt), niet de echte betrouwbaarheid (dat blijft honesty, verborgen).
 //   risk = Dekonspiration-risico (X2c geeft het gevolgen); inflated = keren dat je een bericht mooier maakte (X2c).
+import { giftRow } from "./stijl.js";   // L4
 import { isKeyDate, isOpen } from "./opening.js";
 import { NEEDS, TURNS, makeRng } from "./data.js";
 import { QUESTS } from "./quest.js";
@@ -315,6 +316,7 @@ function netView(el) {
     ${ims.map(im => { const nt = nextTreff(im), lh = lastH(im); return `<div class="imcard"><img alt="" data-port="${im.id}"><div class="imc">
       <div class="kicker">${esc(label(im))} · since ${esc((TURNS[im.since] || turn()).label)}</div><b>${esc(im.name)}</b> <small>${esc(im.job || "")}</small>
       <div class="imrow"><small>Wants</small> ${esc(needL(im.need))}</div>
+      ${giftRow(im)}
       <div class="imrow"><small>Loyalty</small> ${bar10(im.loyal || 0)}</div>
       <div class="imrow"><small>Risk</small> <span class="imrisk r-${RISK_L(im.risk || 0)}">${RISK_L(im.risk || 0)}</span> <small class="muted">· ${esc(placeOf(im.place).n)}</small></div>
       <div class="imrow"><small>Source</small> ${esc(im.known && im.known.dubbel ? "double game exposed" : im.lies ? `${im.lies} lie${im.lies > 1 ? "s" : ""} caught` : REL_L[im.rel] || REL_L.open)}</div>

@@ -578,3 +578,6 @@ Niet door een tweede lezer gecontroleerd.
 | Breslau ontruimd in januari 1945; Polen uit Lwów kwamen er wonen | Documented | algemeen bekend; geen aparte bron geopend |
 | De olifanten, de pruimen, alle personen en uitspraken; de kaart van het Rode Kruis uit 1992 | Invented | |
 | De vijf dingen van huis en wat ze doen; „no measures“ voor wie op RIAS genoemd is | Invented | bekendheid in het Westen gaf vaak bescherming, de regel in het spel is van ons |
+
+## L4 · stijlen, gewoontes, IM's (22 dec 2026)
+Alles in L4 is Invented: de kaartjes, de zes gewoontes, wat een IM meebrengt en de IM's die alleen op papier bestaan (als mogelijkheid voor de speler; het spel zegt niet hoe vaak zoiets voorkwam). Geen echte personen.

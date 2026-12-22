@@ -1,4 +1,5 @@
 // ===================== BINNENRUIMTES, TREFF, KANTOOR, HANDBOEK =====================
+import { habit } from "./stijl.js";   // L4
 import { relicListHTML } from "./relics.js";   // L3
 import { HOLIDAYS, INCIDENTS, LINKS, NEEDS, NEWS_SRC, TURNS, monthOf } from "./data.js";
 import { RADIO_INTRO, SAT_SRC } from "./satire.js";
@@ -195,7 +196,7 @@ function boothCall() {
     ${cand.map(p => `<button class="ch" data-w="${p.id}" ${p.warned === S.t ? "disabled" : ""}><b>Warn ${esc(p.name)}, anonymously</b><span>‘Be careful. They are watching you.’ They become less defiant and harder to catch. Conscience +5, but it is a risk.</span></button>`).join("")}
     <button class="ch" id="no"><b>Hang up</b></button></div>`, m => {
     m.querySelector("#home").onclick = () => { S.used.callHome = 1; closeModal(); after(null, { fam: 2 }); toast(famL() === "your mother" ? "Your mother: ‘Again? I'll keep it warm.’" : "Katrin: ‘Again? Fine.’"); };
-    m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const p = P(b.dataset.w); p.warned = S.t; p.fear += 15; p.dis = Math.max(0, p.dis - 10); Object.keys(p.known).forEach(t => { if (p.known[t].s !== "zeker") delete p.known[t]; }); S.warned.push({ id: p.id, t: S.t }); addLog(p, "Received an anonymous warning call"); closeModal(); setEvCtx("an anonymous call from a phone box"); after(`<h1>Click</h1><div class="result">A short silence on the line. Then: ‘Who is this?’ You hang up.</div>`, { c: 5, d: R() < 0.5 - sk("geh") * 0.08 ? 4 : 0, ki: churchy(p) ? 3 : 0 }); setEvCtx(""); });
+    m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const p = P(b.dataset.w); p.warned = S.t; habit("tip", p); p.fear += 15; p.dis = Math.max(0, p.dis - 10); Object.keys(p.known).forEach(t => { if (p.known[t].s !== "zeker") delete p.known[t]; }); S.warned.push({ id: p.id, t: S.t }); addLog(p, "Received an anonymous warning call"); closeModal(); setEvCtx("an anonymous call from a phone box"); after(`<h1>Click</h1><div class="result">A short silence on the line. Then: ‘Who is this?’ You hang up.</div>`, { c: 5, d: R() < 0.5 - sk("geh") * 0.08 ? 4 : 0, ki: churchy(p) ? 3 : 0 }); setEvCtx(""); });
     m.querySelector("#no").onclick = closeModal;
   });
 }
