@@ -2,7 +2,7 @@
 // Gebruik: node tools/bot/v4.mjs [1|2|3|4] [t2,x5b]   (beelden in /tmp/v4)
 import { open } from "./lib.mjs"; import fs from "fs";
 fs.mkdirSync("/tmp/v4", { recursive: true });
-const ALL = { 1: [["t2", 1], ["t2b", 0], ["t3b", 0], ["x5b", 0], ["x5p", 0]], 2: [["u1", 1], ["u3", 2], ["u5", 0], ["x5r", 0], ["x5d", 0]], 3: [["v1", 1], ["v1b", 0], ["v2a", 0], ["v3b", 0]], 4: [["ep2", 0], ["ep4", 0], ["ep5", 0], ["ep7", 0]] };
+const ALL = { 1: [["t2", 1], ["t2b", 0], ["t3b", 0], ["x5b", 0], ["x5p", 0]], 2: [["u1", 1], ["u3", 2], ["u5", 0], ["x5r", 0], ["x5d", 0]], 3: [["v1", 1], ["v1b", 0], ["v2a", 0], ["v3b", 0], ["x5g", 0], ["x5h", 0], ["x5f", 0]], 4: [["ep2", 0], ["ep4", 0], ["ep5", 0], ["ep7", 0]] };
 const { b, pg, errs, game } = await open();
 for (const ch of (process.argv[2] ? [process.argv[2]] : [1, 2, 3, 4])) {
   await game(+ch); await pg.waitForFunction(() => window.__akg && __akg.S && __akg.world, null, { timeout: 60000 }); await pg.waitForTimeout(1500);

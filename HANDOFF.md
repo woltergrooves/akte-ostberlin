@@ -10,7 +10,7 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **Wens Sam (21 dec): altijd meteen live** na de tests: `git fetch`, rebase op `origin/main`, tests, `--ff-only`, push (`-c push.negotiate=true`). Geen force-push.
 - **Wens Sam (21 dec): alles in het spel.** Interface mag nooit op een website lijken: geen balken, kaarten, chips of ronde knoppen. Zie *UI*.
 - **Wens Sam (21 dec): de beste modellen gebruiken, liefst open source.** Poly Haven, ambientCG en Hugging Face zijn vanuit de werkruimte bereikbaar; Blender werkt via `pip install bpy`.
-- Spoor B (nieuw verhaal, nieuwe Vorgänge of gesprekken) staat stil tot Sam het vrijgeeft. Redactie op bestaande tekst mag.
+- Spoor B (nieuw verhaal, nieuwe Vorgänge of gesprekken) staat stil tot Sam het vrijgeeft. Op 22 dec vrijgegeven voor X5 Akte III en W3, daarna weer dicht. Redactie op bestaande tekst mag.
 - Sluit elke chat af met de naam van de volgende fase en een korte prompt die naar dit bestand wijst.
 
 ## Nu live (spoor E, 21 dec)
@@ -92,6 +92,9 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - **Uitdagingen** (`CHALS`, `S.chal`): niemand arresteren, elk Plan met minstens één verzonnen resultaat, Gezin nooit onder 45. Alleen bij een start in Akte I met verhaal. Gehaald = onderscheiding. Mislukt = bericht in de post, het spel gaat gewoon door.
 - **Daily Akte**: na de puzzel een tweede blad met één echt geval (`dailyreal.js`, 26 stuks, elk één keer per 26 dagen). Nieuw geval = regel achteraan, met bron in `BRONNEN.md`. Uitslag en reeks staan in de deeltekst.
 - Nalopen: `node tools/bot/l6.mjs`.
+
+## X5 Akte III: regels (22 dec)
+- Drie hoofdmomenten (`x5g`, `x5h`, `x5f`) en vijf zetten van Fuchs (`FPLAN[3]` in `fuchsplan.js`, motor `fuchs.js`). Alles in `X5-OPZET.md` → *Stand Akte III*. Alleen zaadjes: geen bevestiging van wie over je schreef.
 
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.

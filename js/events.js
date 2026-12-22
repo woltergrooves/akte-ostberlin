@@ -192,7 +192,7 @@ export const STORY = {
     choices: [
       { t: "‘Exceptional’", d: "A future Chekist.", e: { fu: -10 }, flag: "fuchsVet", r: "He sends you a thank-you card. Nobody in the Ministry sends thank-you cards." },
       { t: "‘Ambitious. Watch where.’", d: "Cautious, on paper.", e: { fu: 10 }, flag: "fuchsDoubt", r: "He is accepted anyway. Your note goes into his file. One day he will read it." },
-      { t: "Advise against", d: "Something about his eyes.", e: { fu: 25, g: -2 }, flag: "fuchsBlock", r: "His father makes one phone call. Fuchs starts at Potsdam-Eiche anyway. He knows who wrote no." },
+      { t: "Advise against", d: "Something about his eyes.", e: { fu: 25, g: -2 }, flag: "fuchsBlock", r: "His father makes one phone call, and Fuchs is taken on anyway. He knows who wrote no." },
     ]
   }],
   // V2: `was` = de maand waarin de scène vóór de inkorting speelde (voor oude saves, zie MIGRATE[5] in state.js).
@@ -298,7 +298,7 @@ export const STORY = {
   // ---------------- 1987 ----------------
   "1987-mrt": [{
     id: "fuchs", more: S => S.flags.fuchsVet ? "In 1977 you called him ‘exceptional’. He still has your words by heart." : S.flags.fuchsDoubt ? "‘Ambitious. Watch where.’ Your note of 1977. He has read his file." : S.flags.fuchsBlock ? "In 1977 you advised against him. He smiles at you as if he had forgotten." : "", tease: "In the canteen they say a young Oberleutnant from Potsdam-Eiche is coming to your department.", via: "telefoon", title: "A new colleague", who: "Major Kessler and Oberleutnant Fuchs",
-    text: "Kessler introduces Oberleutnant Rüdiger Fuchs: young, ambitious, just back from the college in Potsdam-Eiche. ‘Fuchs will take Greifswalder Straße off your hands, unless you show me you need him.’\n\nFuchs smiles. ‘We can work together. You share your IMs with me, I share my successes.’",
+    text: "Kessler introduces Oberleutnant Rüdiger Fuchs: young and ambitious, with top marks from the college in Potsdam-Eiche. ‘Fuchs will take Greifswalder Straße off your hands, unless you show me you need him.’\n\nFuchs smiles. ‘We can work together. You share your IMs with me, I share my successes.’",
     choices: [
       { t: "Work together", d: "He gets access to your network.", e: { g: -2, fu: -20 }, r: "Fuchs is charming. You are not quite sure what he does with your information.", flag: "fuchsAlly" },
       { t: "Politely decline", d: "Your district is yours.", e: { fu: 15 }, r: "‘Of course,’ says Fuchs. ‘I completely understand.’ He writes something down." },

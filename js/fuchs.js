@@ -43,12 +43,12 @@ export function fxRow() {
 }
 export function fxCard(m) {
   sfx.paper(); const half = S.day && S.day.half;
-  modal(`<div class="kicker">${esc(turn().label)} · R. F.</div><h1>${esc(m.tr.t)}</h1><div class="report">${esc(m.card)}</div>
+  modal(`<div class="kicker">${esc(turn().label)} · ${esc(m.who || "R. F.")}</div><h1>${esc(m.tr.t)}</h1><div class="report">${esc(m.card)}</div>
     <div class="choices">${m.opts.map((o, i) => `<button class="ch" data-i="${i}"><b>${esc(o.t)}</b><span>${esc(o.d)}${o.half ? (half ? " The rest of this part of the day." : "") : ""}</span></button>`).join("")}</div>`, el => {
     el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
       const o = m.opts[+b.dataset.i], f = fx(); f.did[m.id] = o.k; if (o.half) spendHalf();
-      applyE(o.e || {}); svc("report", `R. F.: ${o.t.toLowerCase()}.`); save(); refresh();
-      modal(`<div class="kicker">R. F.</div><h1>${esc(o.t)}</h1><div class="result">${esc(o.r)}</div>${chips(o.e || {})}<button class="next" id="nx">OK</button>`, mm => mm.querySelector("#nx").onclick = () => { closeModal(); refresh(); }, { lock: true });
+      applyE(o.e || {}); svc("report", `${m.who || "R. F."}: ${o.t.toLowerCase()}.`); save(); refresh();
+      modal(`<div class="kicker">${esc(m.who || "R. F.")}</div><h1>${esc(o.t)}</h1><div class="result">${esc(o.r)}</div>${chips(o.e || {})}<button class="next" id="nx">OK</button>`, mm => mm.querySelector("#nx").onclick = () => { closeModal(); refresh(); }, { lock: true });
     });
   }, { lock: true });
 }

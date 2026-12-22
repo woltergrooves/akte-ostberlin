@@ -115,7 +115,7 @@ Ruwe verdeling bij 25 uur: hoofdlijn 8 · zijmissies 6 · systemen 6 · stad, vr
 - [x] Mitte/Alex, Friedrichshain, Pankow tot Bornholmer Straße; tram en S-Bahn, later je eigen Trabant. De stad verandert per Akte. Eerst één wijk (Mitte), dan de rest. (X4b–X4f)
 
 ### X5 · Langere hoofdlijn
-- [ ] Meer hoofdstukken per Akte, gevolgen die doorlopen tussen de Aktes, vaste personages met eigen bogen.
+- [x] Meer hoofdstukken per Akte, gevolgen die doorlopen tussen de Aktes, vaste personages met eigen bogen. (Akte I en II 19 dec, Akte III 22 dec)
 - [x] **X5 opzet + Akte I (19 dec)**: `X5-OPZET.md`; Akte I +3 hoofdmomenten (*The tanks*, *The doorbell*, *Forty-six*, `talksX5.js`). Volgende: Akte II met *Fuchs handelt zelf*.
 
 ## Fase G: graphics (wens Sam, 7 dec), plek: stap 9 van de volgorde

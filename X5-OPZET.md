@@ -58,3 +58,11 @@ Projectkopie: `claude/akte-x5-opzet.md`. Writers' room: dramaturg op deze opzet,
 - Tussenstuk 1962 → 1976: `x5Lines` in `quest.js` (via `tunnelLines`).
 - Vlaggen voor Akte II: `kesAsked61`/`kesNoted61`/`kesQuiet61` (→ `spandau76`), `gerdBell62`/`bellAsked62`/`bellChecked62` (→ `wiring76`), `pohlToast62`/`pohlMoscow62`/`pohlLeft62` (→ `pohl77`). Notities `n61kessler`, `n62bell`, `n62moscow`.
 - Volgende: **X5 Akte II** (Fuchs handelt zelf begint; *The drawer*; Pohls spoorboekje; de vlaggen hierboven in `spandau76`/`wiring76`/`pohl77`).
+
+## Stand Akte III (22 dec, LIVE; Sam gaf spoor B vrij voor X5 en W3)
+- Drie hoofdmomenten: `x5g` *The word in line seven* (za 9-1-1988 avond, Kessler en Gisela in het stationsrestaurant; handeling luisteren `hall88`), `x5h` *The gap in the row* (za 16-9-1989, Pohls dienstboeken; sjouwen `paper89`), `x5f` *Chapter five* (vr 29-9-1989 avond, Fuchs; zoeken `fdesk89`). Het slotmoment ligt vóór 7 oktober, omdat de late beurten één dag zijn.
+- Eerlijk mysterie: Fuchs heeft vier namen en geen antwoord, voor elke save gelijk; het boek van 1962 is uitgeleend. Geen bevestigingen. Pohls doos met doorslagen (`door89`) wordt niet genoemd.
+- Vijf zetten in `FPLAN[3]`: `frage` (85-mrt → 86-sep), `klasse` (87-jun → 87-sep), `zeiten` (87-sep → 87-nov), `leser` (89-feb → 89-mei), `mass` (89-mei → 89-sep). Daartussen staan de scriptie, voetnoot twaalf en de OPK.
+- Komt terug in `sister88`, `shred89`, `fuchs92`, `kessler92` (vlaggen `gis*88`, `five*89`, `pohlFetch89`).
+- Fuchs' levensloop: 1977 in dienst, 1980–84 Potsdam-Eiche, 1987 bij jou.
+- Test: `CH=3 PATH_=0|1|2|9 node tools/bot/fuchs.mjs`; `v4.mjs 3 x5g,x5h,x5f`; `CH=3 IDS=x5g,x5h,x5f QID=x5g:x5g:1,x5h:x5h:1,x5f:x5f:1 node tools/bot/b1.mjs 0..3`.

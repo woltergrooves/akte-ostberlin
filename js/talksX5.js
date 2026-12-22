@@ -216,4 +216,154 @@ export const TALKSX5 = {
       silent: { lines: [{ who: "nar", t: "You say nothing. Lüdke closes the door very quietly, and Kessler starts putting the envelopes back." }], end: "quiet" },
     },
   },
+
+  // ===================== X5 Akte III (22 dec) =====================
+  // ── 1988-jan · za 9 jan., avond · The word in line seven (Kessler en Gisela) ───────
+  // Kessler vraagt één woord weg te laten, niet voor zichzelf. Zaadje noch bevestiging: dit gaat alleen over hem en haar.
+  tears88: {
+    cast: { ...K, gisela: { n: "Gisela", fig: "fig_burgeres", key: 0xe0d4c0 } },
+    ends: {
+      struck: { e: { c: 2, d: 4 }, flag: "gisStruck88", bond: { kessler: 2 }, r: "That night you type the sheet again, with six lines instead of seven. The original stays at the crossing, and somebody there has numbered the lines." },
+      cold: { e: { c: 1, d: 2 }, flag: "gisCold88", bond: { kessler: 1 }, r: "‘19.40. Visitor had a cold.’ You type it yourself, and it looks quite natural. On Monday there is a packet of cough sweets on your desk, with no note." },
+      kept: { e: { g: 2, c: -3 }, flag: "gisKept88", bond: { kessler: -2 }, r: "Kessler puts the carbon back under the menu. ‘Correct,’ he says. He walks his sister as far as the doors, and this time he doesn't wait for the train." },
+      told: { e: { c: 2, d: 1 }, flag: "gisTold88", bond: { kessler: 1 }, r: "The line stays in, word for word. Gisela kisses her brother on both cheeks in front of the man in the anorak. Kessler looks as if somebody had read his file aloud." },
+    },
+    start: "in",
+    nodes: {
+      in: {
+        lines: [
+          { who: "nar", t: "Saturday evening, the restaurant in Friedrichstraße station. Kessler is sitting with his sister, who has to be back in West Berlin by midnight." },
+          { who: "kessler", t: "This is a colleague of mine. He happened to be passing." },
+          { who: "gisela", t: "They always happen to be passing. We've met, Horst. On a bench, with a box. He wasn't allowed to speak to me.", if: S => S.flags?.kesslerParcel },
+          { who: "gisela", t: "How do you do. My brother has never mentioned you, so he must think a lot of you.", if: S => !S.flags?.kesslerParcel && !S.flags?.kesslerReported76 },
+          { who: "gisela", t: "How do you do. They turned me back at this station once, for a whole year. Nobody ever told me why.", if: S => S.flags?.kesslerReported76 },
+          { who: "gisela", t: "You were sitting over there for ten minutes, listening to people say goodbye. I used to do that too. It doesn't help.", if: heard("hall88") },
+          { who: "nar", t: "She goes to fetch the coffee. Kessler pushes a sheet of paper across the table, under the menu. It is a carbon copy from the border crossing." },
+          { who: "nar", t: "‘27 December. Line seven: 19.40. Visitor wept at counter 4. A man in a hat waited until the train had left.’" },
+          { who: "kessler", t: "It goes into the monthly report, and you sign the monthly report. They can keep the hat. I can explain the hat." },
+          { who: "kessler", t: "I am asking you for one word. She doesn't know that somebody wrote it down." },
+        ],
+        clock: 14, silent: "silent",
+        opts: [
+          { t: "Leave the line out.", say: "There were six lines on that sheet, comrade Major. I'll type it again tonight.", end: "struck" },
+          { v: "luegen", t: "Change the word.", say: "She had a cold. Half of Berlin had a cold at Christmas.", end: "cold" },
+          { v: "melden", t: "Leave it as it is.", say: "The crossing keeps the original. If I change it, there are two versions, and Fuchs will find both.", end: "kept" },
+          { v: "nachfragen", t: "Wait, and ask her.", say: "Then let's ask her. It's her line.", go: "ask" },
+        ],
+      },
+      ask: {
+        lines: [
+          { who: "nar", t: "Gisela puts down three cups and reads the sheet, holding it at arm's length, because her glasses are in her bag." },
+          { who: "gisela", t: "But I know that they write it down. I always go to counter four. The girl there looks away while I do it." },
+          { who: "gisela", t: "Leave it in, Horst. Then there's at least one piece of paper that says somebody minded." },
+        ],
+        end: "told",
+      },
+      silent: { lines: [{ who: "nar", t: "You say nothing. Gisela comes back with the coffee, and Kessler folds the menu shut over the sheet." }], end: "kept" },
+    },
+  },
+
+  // ── 1989-sep · za 16 sept., middag · The gap in the row (Pohl) ─────────────────────
+  // In elke save hetzelfde: het dienstboek van 1962 is uitgeleend aan „R. F.“. Geen bevestiging, de doos met doorslagen (door89) blijft ongenoemd.
+  row89: {
+    cast: { pohl: { n: "Herr Pohl", fig: "fig_burger", key: 0xd9cfa8 }, katrin: { n: "Katrin", fig: "fig_vrouw", key: 0xf0d8e0 } },
+    ends: {
+      fetch: { e: { c: 1, fu: 2 }, flag: "pohlFetch89", bond: { pohl: 1 }, r: "Pohl ties up the other books again, with a space left for the one that is missing. ‘There is no hurry,’ he says. ‘I'm only seventy-three.’" },
+      asked: { e: { d: 1 }, flag: "pohlAskF89", r: "Pohl shows you the receipt but doesn't let you hold it. That evening you hear him through the wall, moving the row of books from one shelf to another." },
+      paper: { e: { c: -2 }, flag: "pohlPaper89", bond: { pohl: -1 }, r: "On Monday the collection point weighs thirty-five years of nights and early shifts, and pays Pohl for them by the kilo. He buys a tram ticket with it, and comes home on foot." },
+    },
+    start: "in",
+    nodes: {
+      in: {
+        lines: [
+          { who: "nar", t: "Saturday, the stairwell of number 12. Hungary opened its border five days ago. The family on the second floor went to Lake Balaton in August, and their post is sticking out of the letterbox." },
+          { who: "pohl", t: "I used to write down when they came home. I've stopped. One shouldn't keep a timetable for a line that has been closed." },
+          { who: "pohl", t: "You've carried all four parcels, Nachbar. I did tell you to stop at two.", if: done4("paper89") },
+          { who: "nar", t: "On the stairs stands a row of railwayman's shift books, from 1946 to 1981. In the middle there is a gap as wide as a thumb." },
+          { who: "katrin", t: "Sixty-one, sixty-three. Where is sixty-two, Herr Pohl?" },
+          { who: "pohl", t: "I lent it out. A young man came in August and asked for it. He was very polite, and he gave me a receipt." },
+          { who: "nar", t: "The receipt is typed. ‘Received on loan: 1 shift book, 1962.’ It is signed ‘R. F.’" },
+          { who: "pohl", t: "The others can go for waste paper. Nobody is going to ask me again where the trains were." },
+        ],
+        clock: 13, silent: "silent",
+        opts: [
+          { t: "Offer to get it back.", say: "I know the young man, Herr Pohl. I'll get your book back for you.", end: "fetch" },
+          { v: "nachfragen", t: "Ask what else he wanted.", say: "What else did he ask you?", go: "ask" },
+          { t: "Take the books away for him.", say: "Give them to me. I'll take them to the collection point on Monday.", end: "paper" },
+        ],
+      },
+      ask: {
+        lines: [
+          { who: "pohl", t: "He wanted to know who in this house was awake that night. I told him that I'm only responsible for the Reichsbahn." },
+          { who: "pohl", t: "He said that I was the fourth person to tell him that he should ask somebody else. He seemed to enjoy it.",
+            note: { k: "n89fuchsfour", txt: "Sept. 1989: Fuchs borrowed Pohl's shift book for 1962 and asked who was awake that night. Pohl was ‘the fourth person’ to send him on to somebody else." } },
+          { who: "katrin", t: "Come upstairs. The soup won't wait for 1962." },
+        ],
+        end: "asked",
+      },
+      silent: { lines: [{ who: "nar", t: "Nobody says anything. Then Katrin picks up 1946 and 1947, and starts carrying them down." }], end: "paper" },
+    },
+  },
+
+  // ── 1989-sep · vr 29 sept., avond · Chapter five (Fuchs) ───────────────────────────
+  // Het slotmoment tussen Fuchs en jou, vóór de shredder. Hij heeft vier namen en geen antwoord: voor elke save gelijk.
+  five89: {
+    cast: { fuchs: { n: "Fuchs", fig: "fig_burger", key: 0xf4f4f0 } },
+    ends: {
+      finish: { e: { c: 2, d: 5, fu: -5 }, flag: "fiveFinish89", r: "Fuchs winds a new sheet into the machine and looks at it for a while. When you leave the building at ten, his light is still on, and you can't hear any typing." },
+      took: { e: { c: -3, d: -6, fu: -10 }, flag: "fiveTook89", r: "Thirty-one pages, no carbon. You read them on a bench in the park, under a lamp. They are fair. That is the worst thing about them." },
+      left: { e: { c: 2, fu: 5 }, flag: "fiveLeft89", r: "Fuchs puts the pages into his drawer and locks it. ‘Then we'll both have to wait and see,’ he says. It is the first time that he has ever said ‘we’ to you." },
+      asked: { e: { c: 1, fu: -8 }, flag: "fiveAsked89", r: "He switches off the lamp, and you walk down the stairs together. At the door he holds it open for you, as he did in 1977, and this time you both notice." },
+      book: { e: { c: 2, fu: 3 }, flag: "bookBack89", bond: { pohl: 1 }, r: "On Saturday the book of 1962 is back in its gap. Herr Pohl opens it, counts the pages and nods. ‘He has pressed a flower in it,’ he says. ‘No. It's a paper clip.’" },
+    },
+    start: "in",
+    nodes: {
+      in: {
+        lines: [
+          { who: "nar", t: "Friday, half past eight in the evening. Only two lamps are on in the building, yours and Fuchs's. His door is open, which means that you are expected." },
+          { who: "fuchs", t: "Do sit down. It's my chair this time. I've sat in yours, so I think that's fair." },
+          { who: "fuchs", t: "You've been at my desk already. My pencils are in order, and I left them in the wrong order on purpose.", if: S => (S.tunnel?.f_fdesk89 || []).length > 0 },
+          { who: "fuchs", t: "This is chapter five. It's about who else was awake that night. I have four names, and I can't get it down to one." },
+          { who: "fuchs", t: "A wife who types, a chief who waits, a neighbour with a timetable and an electrician with too much wire. Every one of them could have done it.",
+            nr9: { p: "fuchs", k: "fivefour", t: "1989. Chapter five: four names, and Fuchs could not get it down to one." } },
+          { who: "fuchs", t: "I've made a table of everything I did that you noticed. You noticed more than I expected, and you mentioned less.", if: S => Object.keys(S.fx?.did || {}).filter(k => ["frage", "klasse", "zeiten", "leser", "mass"].includes(k)).length >= 3 },
+          { who: "fuchs", t: "I've rung Berlin three times this week to tell them about it. Nobody rang back. That has never happened to me before." },
+        ],
+        clock: 15, silent: "silent",
+        opts: [
+          { t: "Tell him to finish it.", say: "Then finish it, Fuchs. Somebody ought to know.", end: "finish" },
+          { v: "nachfragen", t: "Ask for the pages.", say: "How many copies are there?", go: "price" },
+          { t: "Ask what comes afterwards.", say: "What will you do when nobody needs chapters any more?", go: "after" },
+          { t: "Ask for Herr Pohl's book.", say: "That shift book belongs to my neighbour. He would like it back.", if: S => !!S.flags?.pohlFetch89, go: "book" },
+        ],
+      },
+      price: {
+        lines: [
+          { who: "fuchs", t: "One, and no carbon. That's most unlike me. I must have been unsure of something." },
+          { who: "fuchs", t: "You can have it for one sentence: ‘Oberleutnant Fuchs carried out his duties correctly.’ With your signature, and without a date." },
+        ],
+        clock: 11, silent: "no",
+        opts: [
+          { t: "Sign the sentence.", say: "Give me the pen.", end: "took" },
+          { t: "Leave the pages with him.", say: "No. Keep your chapter.", end: "left" },
+        ],
+      },
+      no: { lines: [{ who: "fuchs", t: "You're thinking about the missing date. So am I." }], end: "left" },
+      after: {
+        lines: [
+          { who: "fuchs", t: "I've thought about that. People will always want to know whom they can rely on. Somebody has to work it out for them." },
+          { who: "fuchs", t: "And you'll sit at a window, I expect. I don't mean that unkindly. You were very good at it." },
+        ],
+        end: "asked",
+      },
+      book: {
+        lines: [
+          { who: "fuchs", t: "Of course. I only needed one page. There's an N, and somebody has crossed it out. Did you know about that?" },
+          { who: "nar", t: "He wraps the book in brown paper, ties a very neat knot, and asks you to sign for it." },
+        ],
+        end: "book",
+      },
+      silent: { lines: [{ who: "fuchs", t: "You've gone quiet. In chapter four I would have known what that means." }], end: "left" },
+    },
+  },
 };

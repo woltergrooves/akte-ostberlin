@@ -367,7 +367,7 @@ Per feit: datum + bron. Feiten in eigen woorden in de game. Nieuwe feiten hier t
 - Reichsbahn: ploegendiensten (N/F) en ruilen plausibel; pensioen mannen 65 (Pohl, geb. 1916 → 1981): DDR-norm, geen bron gevonden.
 - **Spelvrijheid / niet bevestigd**: een FDJ-secretaris die zelf een „Hinweis“ aan het MfS stuurt (waarschijnlijker via de rector of de werver van de KD); een lerares overgeplaatst om Solschenizyn; een muurkrant „Our Chekists“; persoonlijke enveloppen in een kluis (kaderdossiers lagen bij de kaderafdeling).
 - De EOS van Fuchs heet „Heinrich Heine“: de echte Carl-von-Ossietzky-Schule (Pankow) is bekend van de relegaties van 1988. https://www.bundesarchiv.de/themen-entdecken/online-entdecken/themenbeitraege/rausgeschmissen-die-relegation-von-schuelern-der-carl-von-ossietzky-schule/
-- **Open voor X5 Akte III**: JHS-Fernstudium vroeg 25–35 jaar en 3–5 jaar dienst; een Diplomarbeit van Fuchs in 1984 is te vroeg. Voorstel: „Abschlussarbeit“ of hij begint in 1984. https://www.uni-potsdam.de/de/standortgeschichte-golm/mfs-juristische-hochschule/studiengaenge
+- **Opgelost in X5 Akte III (22 dec)**: zie hieronder, *X5 Akte III*.
 
 ## Spoor C · X4f Mitte, Unter den Linden (19 dec)
 - Route: U-Bahn Dimitroffstraße → Alexanderplatz → S-Bahn (Stadtbahn) via Marx-Engels-Platz (sinds 1992 Hackescher Markt) → Friedrichstraße. https://en.wikipedia.org/wiki/Berlin_Hackescher_Markt_station
@@ -595,3 +595,13 @@ De meeste gevallen in `dailyreal.js` komen uit feiten die hierboven al met bron 
 | 111 kilometer akten | Documented | BStU, *Vernichten oder Offenlegen* (zoekresultaat); „drie dagen lopen“ is onze rekensom |
 | De voorwaarden en uitdagingen, en de namen van de drie onderscheidingen | Invented | |
 Niet door een tweede lezer gecontroleerd.
+
+## X5 Akte III (22 dec 2026)
+| Wat | Label | Bron |
+|---|---|---|
+| Fuchs' Diplomarbeit van 1984 klopt als hij na drie jaar dienst (1977–80) het Direktstudium deed: vier jaar, tot 1984 vooral voor mensen die al bij het MfS werkten | Documented | bundesarchiv.de, MfS-Lexikon *Juristische Hochschule* (4 jaar direct, 5½ jaar Fernstudium); uni-potsdam.de, *Studiengänge* (zoekresultaten, niet volledig gelezen). „Eerst 25 worden“ bleek alleen een punt bij het Fernstudium |
+| Hongarije opende de grens op 11-9-1989 | Documented | zie Akte III |
+| Dagbezoek van West-Berlijners eindigde om middernacht | Documented | zie *vol6*, W5 (niet opnieuw nagezocht) |
+| Dat de grenspost huilen en hoeden noteerde, het blad met zeven regels, Kessler en Gisela | Invented | |
+| Alle zetten van Fuchs (veertig vragen, de klas van Jens, Abteilung VIII bij jouw Treff, de lijst met Sputnik-lezers, het opmeten van je kamer) | Invented | Sputnik van de lijst op 19-11-1988 is Documented (zie Akte III) |
+| Pohls dienstboeken en het vijfde hoofdstuk | Invented | |

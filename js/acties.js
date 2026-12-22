@@ -84,6 +84,14 @@ export const SEARCH4 = {
       { k: "bottle", t: "The bottle", nil: "Nordhäuser, a present for your twenty-fifth year of service. It has never been opened, and it has a file number." },
       { k: "pm", t: "The grey folder", nil: "Instructions for the case of a fire. On page two it says that the instructions are to be saved first." },
     ] },
+  fdesk89: { title: "Fuchs's desk", kicker: "Kreisdienststelle · a quarter past eight", need: 2, noNote: true, done: "Go back into the corridor",
+    intro: "The photocopier is at the other end of the corridor, and it takes nine seconds for each sheet. Fuchs has left his lamp on. Tap what you want to look at.",
+    spots: [
+      { k: "report", t: "The pile of typed pages", find: "‘Chapter five: persons awake.’ Thirty-one pages. The last one stops in the middle of a line, and he has never in his life stopped in the middle of a line." },
+      { k: "list", t: "The black shift book", find: "A railwayman's shift book for the year 1962, with a paper clip at September. It belongs to Herr Pohl. The paper clip belongs to the Ministry." },
+      { k: "key", t: "The tin", nil: "Paper clips, sorted by size. There are three sizes." },
+      { k: "calendar", t: "The calendar", nil: "This week he has written ‘rang Berlin’ on three days. Next to each of them stands a small, neat dash." },
+    ] },
   copies92: { title: "The pile on the table", kicker: "Kollwitzstraße 12 · the kitchen", need: 1, noNote: true, done: "Put everything back",
     intro: "Katrin has gone down to the letterbox. Her file lies on the kitchen table, two hundred pages, tied up with one of Jens's shoelaces. She hasn't said that you may, and she hasn't said that you may not. Tap what you want to look at.",
     spots: [
@@ -115,7 +123,7 @@ export const ROOMS4 = {
   register76: { room: "archive", restore: 0, props: [
     { k: "report", type: "small", at: [-0.25, -0.6], y: 0.79, s: [0.15, 0.01, 0.1], col: 0xe8e0c8 }, { k: "list", type: "small", at: [0.25, -0.8], y: 0.79, s: [0.1, 0.01, 0.15], col: 0xc8b890 }, { k: "photos", type: "small", at: [0.7, -0.45], y: 0.79, s: [0.3, 0.01, 0.2], col: 0xd8c890 }, { k: "string", type: "grey", at: [1.4, 0.8] }],
     figs: [{ fig: "fig_burgeres", at: [1.7, -1.6], ry: -0.6 }] },
-  kcab77: desk(["report", "list", "bottle", "calendar"], { restore: 1, tod: "evening" }), desk83: desk(["report", "list", "skat", "bottle"]), cup87: desk(["report", "pm", "key", "bottle"]),
+  kcab77: desk(["report", "list", "bottle", "calendar"], { restore: 1, tod: "evening" }), desk83: desk(["report", "list", "skat", "bottle"]), cup87: desk(["report", "pm", "key", "bottle"]), fdesk89: desk(["report", "list", "key", "calendar"], { restore: 1, tod: "evening" }),
 };
 
 // ---------- luisteren ----------
@@ -123,6 +131,9 @@ export const LISTEN4 = {
   pool61: { kicker: "Schönhauser Allee · the café", title: "Before she comes", intro: "Katrin is ten minutes late. At the other tables they are talking about Friedrichstraße. Tap what matters.",
     lines: [{ t: "‘My brother-in-law counted them. Ten of theirs, ten of ours.’", hit: true }, { t: "‘If it starts, go down into the U-Bahn. That's what it's for.’", hit: true }, { t: "‘They haven't let my nephew out of barracks since Wednesday.’", hit: true }, { t: "‘They ought to let the old people across before it begins.’", hit: true },
       { t: "‘Is that real cream?’ ‘It's white, madam.’" }, { t: "‘One Schnitzl, twice.’" }, { t: "‘He proposed on the tram. Between two stops.’" }, { t: "‘Shut that door, it's October!’" }] },
+  hall88: { kicker: "Friedrichstraße station · the restaurant", title: "The last hour", intro: "Everybody here is waiting for a train that only one of them may take. You are half an hour early. Tap what matters.",
+    lines: [{ t: "‘Don't come out to the doors with me. I can't do it twice.’", hit: true }, { t: "‘Go to counter four. The girl there is kind.’", hit: true }, { t: "‘At Easter, then. If they stamp it.’", hit: true }, { t: "‘That man has been reading the same page since six.’", hit: true },
+      { t: "‘Two coffees and a Bockwurst.’" }, { t: "‘The Stollen was dry, but don't tell her.’" }, { t: "‘Is this chair taken?’" }, { t: "‘They've put the clock right!’" }] },
   queue92: { kicker: "Records Authority · the queue", title: "Ten o'clock, forty people", intro: "Everybody in this queue is about to read something. Until then they talk to strangers. You are a stranger. Tap what matters.",
     lines: [{ t: "‘Mine has eleven pages. I'm almost offended.’", hit: true }, { t: "‘It was the man we went on holiday with. Every summer.’", hit: true }, { t: "‘They tell you the real names if you ask. I'm not sure that I'll ask.’", hit: true }, { t: "‘One of them still lives in our building. He holds the door for me.’", hit: true },
       { t: "‘Is this the queue for pensions?’" }, { t: "‘Who brought a folding stool? That's clever.’" }, { t: "‘They've got a drinks machine inside. One mark fifty!’" }, { t: "‘My feet were in better shape for the banana queues.’" }] },
@@ -133,6 +144,8 @@ export const LISTEN4 = {
 export const EARS4 = {
   pool61: { base: "op", op: { room: "cafe", figs: [] }, start: [0.1, 1.55, 0.0],
     sp: [{ k: "t", fig: "fig_arbeider", at: [-0.85, -1.15], ry: 0.7 }, { k: "t", fig: "fig_burger", at: [0.5, -1.25], ry: -0.7 }, { k: "o", fig: "fig_vrouw", at: [1.75, 0.0], ry: -1.4 }, { k: "o", fig: "fig_burgeres", at: [-1.75, 0.55], ry: 1.4 }] },
+  hall88: { base: "op", op: { room: "cafe", figs: [] }, start: [0.1, 1.55, 0.0],
+    sp: [{ k: "t", fig: "fig_vrouw", at: [-0.85, -1.15], ry: 0.7 }, { k: "t", fig: "fig_burger", at: [0.5, -1.25], ry: -0.7 }, { k: "o", fig: "fig_arbeider", at: [1.75, 0.0], ry: -1.4 }, { k: "o", fig: "fig_burgeres", at: [-1.75, 0.55], ry: 1.4 }] },
   queue92: { base: "op", op: { room: "authority", figs: [] }, start: [0.0, 1.7, 0.0],
     sp: [{ k: "t", fig: "fig_vrouw", at: [-1.2, -0.9], ry: 0.6 }, { k: "t", fig: "fig_burger", at: [0.55, -0.9], ry: -0.5 }, { k: "t", fig: "fig_burgeres", at: [-0.35, -1.45], ry: 0.1 }, { k: "o", fig: "fig_arbeider", at: [-1.7, 0.1], ry: 1.1 }, { k: "o", fig: "fig_burger", at: [1.6, -1.4], ry: -0.4 }] },
   cafe92: { base: "op", op: { room: "cafe", figs: [] }, start: [0.6, 1.55, 0.1],
@@ -282,6 +295,9 @@ export const CHORES = {
   coal76: { mode: "carry", kicker: "Kollwitzstraße 12 · winter coal", mlab: "Cellar", verb: "Fill the bucket", verb2: "Tip it down", from: [-27.0, 2.75], to: [-30.2, 2.35], n: 4, pile: "coal", hold: "bucket", start: [-25.6, 3.0], toL: "The cellar window, left of the door.", fromL: "From the heap by the kerb.",
     intro: "Herr Pohl is sixty, and his coal is lying on the pavement. He hasn't asked anybody. He has only put out a second bucket.", end: "The rest he carries up himself. He insists on it.", says: ["‘In 1962 it was better coal,’ says Herr Pohl. ‘Less of it, but better.’", "‘You needn't fill it to the top, Nachbar. Nobody checks.’ He checks.", "‘Three. My own record is eleven, but I was a younger man.’"],
     card: "Herr Pohl is sixty, and his coal is lying on the pavement. He hasn't asked anybody. He has only put out a second bucket." },
+  paper89: { mode: "carry", kicker: "Kollwitzstraße 12 · before the rain", mlab: "Hallway", verb: "Take a parcel", verb2: "Put it down", from: [-27.0, 2.75], to: [-30.2, 2.35], n: 4, pile: "crate", hold: "crate", holdCol: 0xb09a6a, start: [-25.6, 3.0], toL: "Through the gate, into the dry.", fromL: "The parcels are by the kerb.",
+    intro: "Four parcels of paper, tied with railway string. Herr Pohl has got them down the stairs by himself, and he hasn't got them back up again.", end: "That was the last one. The first drops are falling on the place where it stood.", says: ["‘Thirty-five years,’ says Herr Pohl. ‘It weighs less than I thought.’", "The string is tied in knots that you have to be taught.", "‘You may stop at two, Nachbar. Two is quite enough.’"],
+    card: "Four parcels of paper stand on the pavement, tied with railway string, and it is going to rain. Herr Pohl has got them down the stairs by himself, and he hasn't got them back up again." },
   boxes84: { mode: "carry", kicker: "Lychener Straße 40 · books", mlab: "Handcart", verb: "Take a box", verb2: "Put it on the cart", from: [-28.7, -16.0], to: [-25.6, -16.2], n: 4, pile: "crate", hold: "crate", holdCol: 0xa88a5a, start: [-26.9, -16.3], toL: "The handcart, towards the corner.", fromL: "The boxes are by the front door.",
     intro: "Thomas is selling his books. The dealer has parked his handcart at the corner and is reading. Four boxes, and Jens holds the door.", end: "The dealer counts the boxes, and then the money. He takes longer over the money.", says: ["‘Is Onkel Thomas giving all of them away?’ asks Jens.", "‘Steam tables, 1938,’ says the dealer. ‘Those I'll take for nothing.’", "On the third box it says SOIL MECHANICS, in neat capitals."],
     card: "Thomas is selling his books. The dealer has parked his handcart at the corner. Four boxes, and Jens holds the door." },

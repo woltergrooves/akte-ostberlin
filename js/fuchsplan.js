@@ -39,6 +39,64 @@ export const FPLAN = {
       run: { t: "The wall newspaper", x: "The wall newspaper of the Heine school, ‘Our Chekists’, goes up in the corridor in September. A copy is attached to its author's application to the Ministry.", e: { d: 1 } },
     },
   ],
+  // X5 Akte III (22 dec): de scriptie (v2), voetnoot twaalf (reps84) en de OPK van 1988 (v4) staan al in de hoofdlijn; dit zijn de zetten ertussen.
+  3: [
+    { id: "frage", who: "Leutnant Fuchs", prep: "1985-mrt", at: "1986-sep",
+      tr: { from: "Courier from Potsdam", t: "Forty questions", x: "An envelope from the college in Potsdam-Eiche. ‘For teaching purposes: a questionnaire for Officer X. Answers may be brief.’ There are forty questions, typed without a single mistake.\n\nNumber one is ‘How long did you stand at the window?’ Number forty is ‘Would you do it again?’ The covering note is signed ‘R. F.’" },
+      row: { t: "Something is not right", s: "Potsdam has forty questions for an officer who has no name. The envelope has yours on it." },
+      card: "It is for teaching purposes. Whatever you answer, a room full of young men will copy it down. If you don't answer, they will copy that down as well.",
+      opts: [
+        { k: "answer", t: "Answer all forty", d: "Briefly, as requested.", half: true, e: { g: 1, d: 3, fu: -4 }, r: "You answer all forty questions in one afternoon, thirty-one of them with ‘yes’ or ‘no’. A card comes back: ‘Number nineteen was especially instructive.’ You can't remember what number nineteen was." },
+        { k: "blank", t: "Send it back blank", d: "Officer X has no name, so he has no post either.", e: { fu: 4, c: 1 }, r: "You write ‘Not known at this address’ on the envelope. Potsdam files it. In the seminar, you hear later, they discussed it for an hour." },
+        { k: "kessler", t: "Let Kessler answer", d: "He has always wanted to be asked.", e: { g: 1, fu: 2 }, r: "Kessler fills it in at lunch, in green ink. To the question ‘How long did you stand at the window?’ he has written: ‘Until the soup was cold.’" },
+      ],
+      run: { t: "The questionnaire", x: "You never answered the questionnaire from Potsdam, so the seminar has answered it for you. The most common answer to number forty was ‘yes’.", e: { d: 2 } },
+    },
+    { id: "klasse", who: "Oberleutnant Fuchs", prep: "1987-jun", at: "1987-sep",
+      tr: { from: "Jens's school", t: "A new friend of the class", x: "A note from Jens's teacher, for the parents of the whole class. ‘We are glad to say that a comrade from the security organs has offered to be a friend of our class. In September he will come and talk about vigilance. He has asked for a list of the pupils and what their parents do.’\n\nHe has left his name with the school secretary. She has written down ‘R. F.’" },
+      row: { t: "Something is not right", s: "Fuchs has made friends with a class of eleven-year-olds. It is your son's class." },
+      card: "There is nothing wrong with it on paper. Factories do it, and so does the fire brigade. He only wants to sit in a classroom for an hour and see which boy puts up his hand.",
+      opts: [
+        { k: "self", t: "Offer to do the talk yourself", d: "The class can only have one friend.", half: true, e: { fam: 1, fu: 5 }, r: "You talk to the class about road safety for an hour. Jens looks at his desk all the way through. Afterwards a boy asks whether you have ever been in a car chase, and Jens says, ‘No.’" },
+        { k: "jens", t: "Talk to Jens", d: "He should know who is coming, and what not to say.", e: { fam: 2, c: 1, d: 1 }, r: "Jens listens, and then he asks whether this is a secret or a rule. You say that it's a bit of both. He nods, as if he had been waiting for you to say something like that." },
+        { k: "kessler", t: "Mention it to Kessler", d: "Officers' families are left alone. That is supposed to be a rule.", e: { g: -1, fu: -3 }, r: "Kessler rings the school himself. The talk is cancelled ‘for operational reasons’. Fuchs sends the class a football, with a card." },
+      ],
+      run: { t: "The friend of the class", x: "Fuchs has given his talk about vigilance to Jens's class. He asked who had a telephone at home, and who answered it. Jens didn't put up his hand. Fuchs thanked him for that by name.", e: { fam: -1, d: 2 } },
+    },
+    { id: "zeiten", who: "Oberleutnant Fuchs", prep: "1987-sep", at: "1987-nov",
+      tr: { from: "Abteilung VIII", t: "A bill for four hours", x: "The surveillance department has sent you a sheet by mistake. ‘Object: a meeting with an informer, Tuesday, 16.00 to 20.00. Two men, one car. Requested by: R. F.’\n\nThe meeting was yours. So was the informer." },
+      row: { t: "Something is not right", s: "Two men in a car have been watching your informer, and they were not yours." },
+      card: "Somebody has told Abteilung VIII when and where you meet your people. If they sit there often enough, your people will notice them before you do.",
+      opts: [
+        { k: "move", t: "Change every meeting", d: "New days and new benches, for a month.", half: true, e: { d: -1, fu: 3 }, r: "For a month nobody meets you where they expect to, and twice nobody meets you at all. The two men in the car read a great many newspapers." },
+        { k: "sign", t: "Sign the sheet and send it back", d: "‘Seen and approved.’ It was your meeting, after all.", e: { g: 1, fu: 6 }, r: "Abteilung VIII is pleased to have a signature at last. From now on you get a copy of every sheet, two days late, and so you know exactly where Fuchs thinks you are." },
+        { k: "let", t: "Leave it", d: "Let them sit there. The car isn't heated.", e: {}, r: "You leave it. On the next three Tuesdays there is a grey Wartburg opposite the bench, and your informer asks you whether it is one of yours. You say yes." },
+      ],
+      run: { t: "The grey Wartburg", x: "An informer has asked you to be more careful. For three weeks the same grey Wartburg has been parked opposite the bench. He took down the number for you.", e: { d: 3 } },
+    },
+    { id: "leser", who: "Oberleutnant Fuchs", prep: "1989-feb", at: "1989-mei",
+      tr: { from: "The canteen", t: "A list of readers", x: "On the noticeboard in the canteen, between the menu and the football pools, hangs a sheet of paper. ‘Comrades who used to subscribe to the magazine Sputnik are asked to enter their names, so that they can be informed about the reasons for its removal. R. F.’\n\nSo far there are two names on it. One of them is ‘E. Honecker’, in somebody's left hand." },
+      row: { t: "Something is not right", s: "Fuchs is collecting the names of everybody here who read a Soviet magazine." },
+      card: "Until November you were supposed to read it. Since November you are supposed not to have understood it. Katrin has a whole shelf of it at home.",
+      opts: [
+        { k: "enter", t: "Enter your name", d: "You did read it. Everybody knows that.", e: { c: 3, d: 4 }, r: "You write your name under the other two, in ink. By Friday there are fourteen names on the list. Fuchs takes it down. He had expected a list, not a queue." },
+        { k: "take", t: "Take the sheet down", d: "It covers up Thursday's menu.", e: { c: 1, d: 2, fu: 4 }, r: "You put it into your pocket with the drawing pins. The next morning there is a new sheet, with the same two names on it, copied out very neatly." },
+        { k: "let", t: "Eat your lunch", d: "It is Thursday. There is Soljanka.", e: {}, r: "You eat your soup with your back to the noticeboard. So does everybody else. It is the quietest lunch of the year." },
+      ],
+      run: { t: "The informing of the readers", x: "Fuchs has informed the former readers of Sputnik about the reasons for its removal. It took nine minutes. Nobody asked a question, and he has entered that next to each name.", e: { d: 1 } },
+    },
+    { id: "mass", who: "Oberleutnant Fuchs", prep: "1989-mei", at: "1989-sep",
+      tr: { from: "The caretaker", t: "Three metres forty", x: "The caretaker of the Kreisdienststelle stops you at the stairs. ‘Your office is three metres forty by five metres ten,’ he says. ‘I had to hold the other end of the tape. The comrade Oberleutnant wanted to know whether a second bookcase would fit.’\n\nHe gives you the slip of paper that Fuchs dropped. In the corner it says ‘R. F.’, and next to it, very small: ‘curtains?’" },
+      row: { t: "Something is not right", s: "Fuchs has measured your office. He would like a second bookcase." },
+      card: "Your desk is drawn on the slip, but it is by the other wall. Your chair isn't on it at all.",
+      opts: [
+        { k: "case", t: "Order the bookcase yourself", d: "If there is going to be one, it can be yours.", e: { g: 1, fu: 4 }, r: "You fill in the form for a bookcase. Delivery time: eighteen months. Fuchs congratulates you on it. For the first time neither of you knows who will be there to put it up." },
+        { k: "give", t: "Give him the slip back", d: "‘You dropped this.’", e: { fu: -4, c: 1 }, r: "Fuchs goes red, which you have never seen before. ‘One has to plan ahead,’ he says. You say that by the window there's a draught." },
+        { k: "let", t: "Say nothing", d: "It is a small office. He's welcome to it.", e: {}, r: "You put the slip into your desk drawer. Some evenings you take it out and look at the place where your chair isn't." },
+      ],
+      run: { t: "The second bookcase", x: "A bookcase has been delivered to your office by mistake. It fits exactly. Fuchs has asked you to look after it for him ‘for the time being’.", e: { d: 1 } },
+    },
+  ],
 };
 export const seenTrS = (S, m) => { const id = S.fx && S.fx.tr[m.id]; if (!id) return false; const it = (S.inbox || []).find(i => i.id === id); return !it || it.read; };
 // ---------- gevolgen ----------
@@ -60,5 +118,5 @@ export function fxLinesS(S, n) {
   const d = S.fx.did || {};
   const a = d.hinweis === "cover" ? "Frau Kämmerer still teaches Russian at the Heine school. She never found out why she kept her class." : "Frau Kämmerer teaches at a village school near Strausberg. She was never told who wrote the letter.";
   const b = d.bench === "route" ? "You still come home by the Knaackstraße now and then, out of a habit you never explained to Katrin." : d.bench === "bench" ? "Herr Mundt's book has a page headed ‘R. F.’ with four dates on it. He shows it to you once a year." : "";
-  return [["Frau Kämmerer", a], ...(b ? [["Your way home", b]] : []), ["Rüdiger Fuchs", "Joined the Ministry in the autumn of 1977. By 1983 he is a young officer in your own Kreisdienststelle, the district he once wrote a wall newspaper about."]];
+  return [["Frau Kämmerer", a], ...(b ? [["Your way home", b]] : []), ["Rüdiger Fuchs", "Joined the Ministry in the autumn of 1977. Since 1980 he has been studying at its college in Potsdam-Eiche, and he still writes thank-you cards."]];
 }
