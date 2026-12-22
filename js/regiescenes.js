@@ -24,6 +24,7 @@ export function beam(len = 7, r = 1.5, col = 0xffe9b0, op = 0.1) { const g = new
 export function coil(r = 0.3) { const g = new THREE.Group(), m = lam(0x3b3935); for (let i = 0; i < 5; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 3, 14), m); t.position.z = (i - 2) * 0.05; t.rotation.z = i * 0.7; g.add(t); for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.008, 0.008), m); const a = k * 1.05 + i; b.position.set(Math.cos(a) * r, Math.sin(a) * r, (i - 2) * 0.05); b.rotation.z = a + 0.8; g.add(b); } } return g; }
 
 export const BUILD = {
+  leeg: () => ({ tick() { }, end() { } }),   // V4: geen decor, alleen de figuren uit `who` (foto op het Kollwitzplatz)
   // ---- Akte I · 13 augustus 1961 · de koffer aan de waslijn ----
   line61(K) {
     const { SC, u, extra } = K, objs = [], add = o => { SC.add(o); objs.push(o); return o; };

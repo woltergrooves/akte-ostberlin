@@ -50,7 +50,7 @@ function qCard(d, active) {
   const s = qState(d.id), st = active && qStepOf(d.id), tracked = S.track === d.id;
   if (active && notYet(d)) return "";   // 22 dec: wat nog moet komen, staat nergens
   const steps = d.steps.map((x, i) => (i < s.s || s.done) && !(s.short && i >= s.s) ? `<li class="ok">${esc(qVal(x.txt))}</li>` : i === s.s && !s.done ? `<li class="now">${esc(qVal(x.txt))}${x.opt ? " <i>(optional)</i>" : ""}</li>` : "").join("");
-  const sa = stAt(st), team = st && TEAM_K.includes(st.k);
+  const sa = stAt(st), team = st && TEAM_K.includes(st.k) && !st.self;
   const btns = !st ? "" : `${team ? `<div class="acts one"><button class="act" data-team="${d.id}" ${S.mk ? "" : "disabled"}><b>Send a team · 1 MP</b><span>${S.mk ? "Abteilung VIII does it for you. Less careful, no credit." : "No manpower left today."}</span></button></div>` : ""}<div class="acts${sa || st.office ? "" : " one"}">${sa || st.office ? `<button class="act" data-fw="${d.id}"><b>${tracked ? "Following" : "Follow"}</b><span>${st.office ? "To your typewriter" : "Yellow pointer and beacon"}</span></button>` : ""}<button class="act" data-do="${d.id}"><b>${esc(st.go || (sa ? "Go now" : st.k === "story" ? "Open it" : "Do it"))}</b><span>${sa ? "Skip the walk" : "Straight away"}</span></button></div>`;
   return `<div class="vorgang${tracked && active ? " tracked" : ""}${d.kind === "side" ? " side" : ""}"><div class="kicker">${esc(d.line)}${s.lapsed ? " · closed without result" : active && s.t < S.t ? ` · open since ${esc(TURNS[s.t].label)}` : ""}</div><h3>${esc(d.title)}</h3><p class="mono dline">${esc(qVal(d.dienst))}${d.id === "t6" && S.flags.timesFalse ? " Zugriff 01.00." : ""}</p><ul class="qsteps">${steps}</ul>${btns}</div>`;
 }
@@ -230,6 +230,7 @@ const HELP = {
   shadow: "Stay close and you may be seen. Hang back and you may lose them.",
   drop: "Leave it at the agreed place and walk on.",
   form: "The clock runs. Fill in every field from the notes, then sign. Wrong minutes are worse than late ones, almost.",
+  chore: "Walk to the ring, pick it up, walk to the other ring, put it down. Nobody is timing you. Somebody is counting.",
   measure: "Stand in the first ring and hold the tape, walk to the second, read it. The tape is exact. You may not be.",
   photo: "Get the subject inside the frame and stand still until it is sharp. Then the shutter.",
   tapes: "Type a word, or tap one you have already found. The index shows what was recorded under it.",

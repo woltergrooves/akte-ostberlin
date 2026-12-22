@@ -24,6 +24,7 @@ import { dayCardBusy } from "./daycard.js";
 import { filmIn } from "./opsphoto.js";
 import { mpRepE, mpRepHTML } from "./weekrep.js";
 import { dueFrom } from "./leven.js";
+import { CHORES } from "./acties.js";
 
 // ===================== Q0: QUEST-MOTOR + DIENSTBUCH =====================
 const QST = () => (S.quests = S.quests || {});
@@ -122,6 +123,7 @@ function questDo(id) {
   if (st.k === "night") return questNight(id);
   if (st.k === "tapes") return questTapes(id, st);
   if (st.k === "form") return questForm(id, st);
+  if (st.k === "chore") return questChore(id, st);   // V4
   if (st.k === "measure" || st.k === "photo") return questMeasure(id, st);
   if (st.k === "west") return import("./westreise.js").then(m => m.westStep(id, st));   // spoor C · W5
 }
@@ -332,7 +334,7 @@ function questShadow(id, st) {
 function questForm(id, st) {
   const F = FORMS[st.find]; if (!F) return qAdvance(id);
   const go = () => formOp(F, r => {
-    (S.tunnel.forms = S.tunnel.forms || {})[st.find] = { right: r.right, n: r.n, late: r.late };
+    (S.tunnel.forms = S.tunnel.forms || {})[st.find] = { right: r.right, n: r.n, late: r.late, w: r.wrong || [] };
     applyE(F.civ ? (r.right === r.n && !r.late ? { c: 1 } : {}) : r.late ? { g: -2 } : r.right === r.n ? { g: 3, xp: 6 } : r.right >= r.n - 2 ? { g: 1 } : { g: -2 });
     qNote(id, `${F.what || "Form"}: ${r.right} of ${r.n} correct${r.late ? ", late" : ""}.`);
     formBack(F, r.wrong || [], id);   // spoor A · B8: een fout veld komt later terug
@@ -341,15 +343,25 @@ function questForm(id, st) {
   if (st.office && world.getMode() === "office") return world.act("type", go);
   go();
 }
+// --- V4: sjouwen in een missie (CHORES in acties.js, motor in opschore.js). Uitkomst in S.tunnel.chores[find]: "win" of "skip" ---
+function questChore(id, st) {
+  const def = CHORES[st.find]; if (!def) return qAdvance(id);
+  if (OPS && OPS.active()) return;
+  const fin = how => { (S.tunnel.chores = S.tunnel.chores || {})[st.find] = how === "win" ? "win" : "skip"; if (how === "win") { gainXP(4); applyE({ bu: 1 }); } qNote(id, how === "win" ? "Lent a hand." : "Left it to the others."); save(); qAdvance(id); qRunAuto(); };
+  const op = opsFor("chore", st.find); if (op) return op.run("chore", def, fin);
+  modal(`<div class="kicker">${esc(def.kicker)}</div><h1>Lend a hand?</h1><div class="report">${esc(def.card)}</div><div class="choices row"><button class="ch" id="yes"><b>Carry them</b></button><button class="ch" id="no"><b>Leave it to the others</b></button></div>`,
+    m => { m.querySelector("#yes").onclick = () => { closeModal(); fin("win"); }; m.querySelector("#no").onclick = () => { closeModal(); fin("skip"); }; }, { lock: true });
+}
 // --- F5.5 in een missie: opmeten en fotograferen (OPSDEF in quest.js). Uitkomst in S.tunnel[Vorgang] ---
 function questMeasure(id, st) {
   let def = OPSDEF[st.find]; if (!def) return qAdvance(id);
   if (typeof def.intro === "function") def = { ...def, intro: def.intro(S) };   // B5d: tekst hangt af van een eerdere keuze
   if (OPS && OPS.active()) return;   // er loopt al een actie (bv. de automatische vervolgstap)
+  if (def.pick) def = { ...def, ch: S.ch };
   const rec = (S.tunnel[id] = S.tunnel[id] || {});
   const fin = res => {
     if (def.kind === "measure") { rec.d = res && res.d ? cm(res.d) : null; qNote(id, rec.d ? `Measured from the wall: ${rec.d}.` : "Gave up on the tape."); if (rec.d) gainXP(4); }
-    else if (def.pick) { S.tunnel.pic61 = (res && res.pick) || "none"; const q = def.subjects.find(x => x.k === S.tunnel.pic61); qNote(id, q ? `Photograph: ${q.label.toLowerCase()}.` : "No usable photograph."); if (q) gainXP(3); }
+    else if (def.pick) { const pk = def.key || "pic61"; S.tunnel[pk] = (res && res.pick) || "none"; const q = def.subjects.find(x => x.k === S.tunnel[pk]); qNote(id, q ? `Photograph: ${q.label.toLowerCase()}.` : "No usable photograph."); if (q) gainXP(3); }
     else { const ok = !!(res && res.framed && res.sharp); rec.pics = (rec.pics || 0) + (ok ? 1 : 0); if (ok) filmIn(st.find); /* 6c: het rolletje wacht in de donkere kamer */ qNote(id, `${def.kicker}: ${ok ? "sharp" : "a grey shape"}.`); if (ok) gainXP(3); if (def.after) toast(esc(def.after)); }
     save(); qAdvance(id); qRunAuto();
   };

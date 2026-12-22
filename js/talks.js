@@ -1,4 +1,5 @@
 // ===================== D1 · GESPREKKEN (scriptformaat, zie talk.js) =====================
+import { botched, done4, filled, found, heard } from "./acties.js";   // V4: uitkomst van de handeling vóór dit gesprek
 // Elk gesprek eindigt op de sleutel van een keuze in het kaartje (events.js / quest.js); die keuze draagt de gevolgen.
 // Regels ≤ ±90 tekens. Toon: calm | shake | whisper | cut. Historicus-pass: zie BRONNEN.md (D1).
 
@@ -143,6 +144,8 @@ export const TALKS = {
           { who: "nar", t: "A man in a work jacket is standing under the lamp. He has smoked his cigarette right down to his fingers." },
           { who: "gerd", t: "I'm Gerd Mahlow. I'm a friend of your brother's.", note: { k: "n61mahlow", txt: "Gerd Mahlow, electrician, about 23. Under the lamp outside No. 12, the night Thomas came." } },
           { who: "gerd", t: "Thomas said you would do one of two things. You'd come with us, or you'd ring your office." },
+          { who: "gerd", t: "You've found his sums. I can see it in your face. He did them for two people, and it wasn't me he meant. I can't swim.", if: found("rucksack61", "letters") },
+          { who: "gerd", t: "If you've found a West mark up there, leave it where it is. That's the stake.", if: S => found("rucksack61", "books")(S) && !found("rucksack61", "letters")(S) },
           { who: "gerd", t: "I bet on you coming with us." },
         ],
         clock: 9, silent: "quiet",

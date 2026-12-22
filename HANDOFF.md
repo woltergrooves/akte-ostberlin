@@ -43,6 +43,14 @@ Lees dit bestand eerst; het is kort. Oude fases staan in `HANDOFF-ARCHIEF.md` (r
 - Vijf zijsystemen in 1992: Skat, Trabant, post openen (Stelle 12), losse eindjes, Kleist. `t` in een gesprek mag nu ook een functie van `S` zijn.
 - Alle regels uitrekenen: `node tools/bot/v3.mjs`.
 
+## V4: regels (elke hoofdmissie een handeling, 22 dec)
+- Alle nieuwe gegevens staan in `acties.js`: `SEARCH4` + `ROOMS4` (zoeken), `LISTEN4` + `EARS4` (luisteren), `FORMS4` (formulier), `CHORES` (sjouwen, stapsoort `chore`), `OPSDEF4` (foto). Geen nieuwe motor; `quest.js` en `opsroom.js` voegen ze samen.
+- De stap staat vóór het gesprek (bij `t2` erna, bij de lantaarn) en kost geen dagdeel (`time: 0`). De uitkomst komt terug als regel met `if` via `found`, `heard`, `filled`, `botched`, `done4`.
+- `ROOMS4[..].seed` kiest het behang van het tijdvak: 1 = jaren 50/60, 2 = jaren 70, 0 = jaren 80.
+- Een stap erbij in een bestaande Vorgang? Dan een nieuwe `MIGRATE` met de plaats van de stap (zie `MIGRATE[6]`, `SAVE_V` 7).
+- Zonder extra handeling gebleven: `ep3` (alleen als de doos thuis staat).
+- Nalopen met beeld: `node tools/bot/v4.mjs 1 t2,x5b` (beelden in `/tmp/v4`).
+
 ## Bestanden in één blik
 - `index.html` laadt `js/game.js` (boot). Staat: `state.js` (`S`, `save`, `SAVE_V`). Beurten: `turn.js`, `clock.js`, `rules.js`, `ending.js`. Missies: `quest.js` (gegevens), `qengine.js` (motor). Schermen: `ui.js`, `dienstbuch.js`, `kartei.js`, `map.js`, `popup.js`, `net.js`.
 - Gesprekken: `talk.js` + `talks*.js`; regie: `regie.js` (motor), `regiedata.js` (houdingen, kamers, plekken), `regiescenes.js` (decor), `prolog.js` (films).

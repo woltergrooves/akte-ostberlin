@@ -4,6 +4,7 @@
 // ctx levert {N} (voornaam kind), {D} (de dode), {R} (rang speler).
 import { fxKnew } from "./fuchsplan.js";
 import { KID, kidOf } from "./quest.js";
+import { botched, done4, filled, found, heard } from "./acties.js";   // V4: uitkomst van de handeling vóór dit gesprek
 const K = (...ks) => S => ks.includes(kidOf(S));
 const keep = k => S => S.own?.keeper === k;
 
@@ -60,6 +61,7 @@ export const TALKS2 = {
             note: { k: "n76watch", txt: "April 1976: {N} has heard ‘someone was watching’ that night. Everybody in the street looks at the same window." }, nr9: { p: "child", k: "know", t: "1976. {N} knows: night, shots, and that ‘someone was watching’." } },
           { who: "kid", t: "Nobody will tell me which window it was. But when I ask, everybody in that street looks up at the same one." },
           { who: "kid", t: "The Registry has a form for people who lose their pass. I looked, but it has no form for people who lose their father.", if: K("monika") },
+          { who: "nar", t: "‘One child’, it said on the index card. Now it is standing in front of you, and it has the same way of holding its head as the photograph in the newspaper.", if: found("register76", "report") },
           { who: "kid", t: "I'm not asking for a medal. I'm asking for one page that tells me what happened to him.", if: K("monika", "peterE") },
           { who: "kid", t: "I'm not asking you for papers. I just want to stand in front of that house for five minutes.", if: K("peterW") },
           { who: "kid", t: "I need one sentence about him that is true. The jury can always tell when you've made it up.", if: K("sabine") },
@@ -411,6 +413,8 @@ export const TALKS2 = {
           { who: "thomas", t: "{N} was here just now, and told me that you had been ‘very correct’. I laughed at that. I shouldn't have.", if: S => !S.flags?.kidMeet76 },
           { who: "thomas", t: "{N} was here just now, and told me that you want to meet on Thursday. I didn't ask what about.", if: S => S.flags?.kidMeet76 },
           { who: "thomas", t: "Somebody at number nine passed my name on. I told {N} to ask my brother instead, because he's the one who writes things down." },
+          { who: "thomas", t: "You've moved my letter by about an inch. Never mind. I left four lines free at the bottom, if you would like to borrow a pen.", if: found("lychener76", "letters") },
+          { who: "thomas", t: "And you've had my old exercise book out. ‘Ask the little one first.’ I never did ask you. Perhaps I should have.", if: S => found("lychener76", "books")(S) && !found("lychener76", "letters")(S) },
           { who: "nar", t: "The list with his signature is in your pocket. He doesn't ask about it, because he doesn't know that you have it.", if: S => S.flags?.thomasAsk },
           { who: "thomas", t: "On Monday they called in all twenty-six of us, one after the other. They kept me in there longest.", if: S => S.flags?.thomasListed },
           { who: "thomas", t: "On Monday they called in twenty-five people who signed that letter. They didn't call me, and I sat at my drawing board all day wondering why.", if: S => S.flags?.thomasCovered },
@@ -547,6 +551,8 @@ export const TALKS2 = {
           { who: "kessler", t: "One name was missing from your list, and it wasn't missing from the informer's. I'm not asking you about it. I'm telling you that I know.", if: S => S.flags?.thomasCovered },
           { who: "nar", t: "Beside the Stollen lies a new folder. On the cover he has written OPK „Turbine“ in green ink, and under that your own surname." },
           { who: "kessler", t: "It's a file on your brother. He signed his name for a singer that Berlin has thrown out, and now Berlin wants him watched." },
+          { who: "kessler", t: "You've filled in the opening sheet, I see. ‘Relationship: brother.’ Without being asked, and in black ink.", if: filled("turbine76", "Relationship to the officer") },
+          { who: "kessler", t: "You left something out on the opening sheet. I've put it in for you, in green. It's only one word.", if: botched("turbine76", "Relationship to the officer") },
           { who: "kessler", t: "The rules say that nobody works on his own brother. But Berlin has asked for you by name." },
           { who: "kessler", t: "I need a Maßnahmeplan from you by the twenty-third: what we're going to do to him, and in what order. Slice number six is yours, by the way." },
         ],
@@ -694,6 +700,9 @@ export const TALKS2 = {
       bench: {
         lines: [
           { who: "nar", t: "It is Saturday. {N} is waiting for you on the bench by the sandpit, with a thermos flask and two cups." },
+          { who: "nar", t: "When you sit down, the man with yesterday's newspaper folds it up and walks away. You have his picture in your coat.", if: S => S.tunnel?.pic77 === "man" },
+          { who: "nar", t: "The beat policeman has tied his shoelace and is walking on. You have him in your camera, and he knows it.", if: S => S.tunnel?.pic77 === "vopo" },
+          { who: "kid", t: "You've just photographed the woman at the sandpit. She's my mother's neighbour. She only came along so that I wouldn't be alone with you.", if: S => S.tunnel?.pic77 === "woman" },
           { who: "kid", t: "I've brought us some coffee. It's the new Kaffee-Mix, I'm afraid, so it tastes like a warning." },
           { who: "kid", t: "We sat on this same bench last year. I came back the Thursday after that, but you didn't.", if: S => S.flags?.kidMeet76 },
           { who: "kid", t: "You know me, I'm Monika from the Registry. I've been at that counter for a year and a half now.", if: K("monika") },
@@ -754,6 +763,8 @@ export const TALKS2 = {
           { who: "nar", t: "You are in the kitchen of your neighbour, Herr Pohl. On a shelf stand his grey box files, one for every year from 1949 to 1977." },
           { who: "pohl", t: "I'm writing an Eingabe, a letter of complaint, to the Council of Ministers. It's about the new coffee." },
           { who: "pohl", t: "It's only half coffee, and the other half is peas and rye. I think a man has a right to know which half he's drinking." },
+          { who: "pohl", t: "You filled in the cover sheet without a single mistake, Nachbar. In twenty-eight years nobody from an office has ever managed that.", if: filled("eingabe77") },
+          { who: "pohl", t: "I had to correct your cover sheet. I've kept the old one. It is in the box file under ‘N’, for Nachbar.", if: botched("eingabe77") },
           { who: "pohl", t: "And the number 46 tram was eight minutes late on Tuesday. They've changed the company's name since 1962, but they still have the same trams." },
           { who: "nar", t: "There is a grey telephone on his kitchen wall. He gives it a wipe with his sleeve every time he walks past it.", if: keep("pohl"),
             note: { k: "n77phone", txt: "1977: Pohl has had a telephone since 1976. Eight years of Eingaben, then one inside a week." } },
@@ -902,6 +913,8 @@ export const TALKS2 = {
           { who: "kessler", t: "That folder has been in my drawer for fifteen years, and that's long enough. The archive, Abteilung XII, can look after it now." },
           { who: "nar", t: "He puts in the photographs of you at the window. Before they go into the box, he counts them twice." },
           { who: "nar", t: "Then he takes a carbon copy out of his inside pocket and puts that in as well. He doesn't tell you what it is." },
+          { who: "kessler", t: "Your lists went to Berlin without a correction. They asked me who had typed them. I said that we have a new machine.", if: filled("alex77") },
+          { who: "kessler", t: "Berlin has sent your lists back. They would like to know how a man can be released before he is detained. So would I.", if: botched("alex77", "Error in the lists") },
           { who: "kessler", t: "There are three photographs here, and there used to be four. But never mind.", if: S => S.flags?.photoKept },
           { who: "kessler", t: "I believe that somebody has typed a copy of your report, too. I would rather not know where it is.", if: S => S.flags?.folderCopy },
           { who: "kessler", t: "Somebody has been telling young people on benches that I was the man at that window. I wonder who it was.", if: S => S.flags?.childBlame },

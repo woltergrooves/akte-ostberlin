@@ -23,7 +23,10 @@ export function chore(ctx, def, done) {
     const cols = def.rubble ? [0x8a5a48, 0x9a948a, 0x6a5a4a] : [0x6a5226, 0x8a6a30, 0x5a4a22, 0xb8b0a0];
     def.items.forEach(([x, z], i) => { const g = new THREE.Group(); for (let k = 0; k < 9; k++) { const s = new THREE.Mesh(def.rubble ? new THREE.BoxGeometry(0.14, 0.07, 0.08) : new THREE.PlaneGeometry(0.13, 0.1), LM(cols[(k + i) % cols.length])); if (!def.rubble) s.material.side = THREE.DoubleSide; const an = k * 2.4, r = 0.06 + (k % 4) * 0.08; s.position.set(Math.cos(an) * r, def.rubble ? 0.05 + (k % 3) * 0.05 : 0.04 + (k % 3) * 0.02, Math.sin(an) * r); s.rotation.set(def.rubble ? 0 : -1.4 + (k % 3) * 0.3, an, 0); g.add(s); } g.position.set(x, 0, z); add(g); piles.push({ g, x, z, left: 1 }); });
     held = inHand("broom", 0x8a6a3a); rg = ring(0, 0);
-  } else if (def.mode === "carry") { R1 = ring(...def.from); R2 = ring(...def.to); }
+  } else if (def.mode === "carry") { R1 = ring(...def.from); R2 = ring(...def.to);
+    // V4: wat er ligt (missies): kisten die een voor een verhuizen, of een kolenhoop die kleiner wordt
+    if (def.pile === "crate") for (let i = 0; i < N; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.3), LM(def.holdCol || 0x8a6a3a)); m.castShadow = true; m.position.set(def.from[0] + (i % 2 ? 0.2 : -0.2), 0.13 + (i > 1 ? 0.27 : 0), def.from[1] - 0.75); m.rotation.y = i * 0.12 - 0.15; piles.push(add(m)); }
+    if (def.pile === "coal") { const g = new THREE.Group(); for (let i = 0; i < 40; i++) { const a = i * 2.4, r = 0.55 * Math.sqrt((i % 20) / 20), m = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.08, 0.09), LM(i % 3 ? 0x1c1b1a : 0x2c2a27)); m.position.set(Math.cos(a) * r, Math.max(0.04, 0.42 * (1 - r / 0.6)) * (i > 19 ? 1 : 0.5), Math.sin(a) * r * 0.75); m.rotation.y = a; g.add(m); } g.position.set(def.from[0], 0, def.from[1] - 0.7); piles.push(add(g)); } }
   else rg = ring(0, 0, 0.5);
   { const [sx, sz, look] = def.start, [tx, tz] = look || def.from || def.items?.[0] || [def.car.position.x, def.car.position.z], an = Math.atan2(tx - sx, tz - sz); PL.x = sx; PL.z = sz; PL.rot = an; PL.yaw = an + Math.PI; PL.pitch = 0.3; PL.speed = 0; PL.pose = null; }
   document.body.classList.add("ops"); el.classList.add("on"); mlab.textContent = def.mlab || "Done"; say(def.intro, 8);
@@ -49,8 +52,8 @@ export function chore(ctx, def, done) {
       if (def.mode === "sweep") { const p = piles[st.cur]; p.left = Math.max(0, st.busy / 1.5); p.g.scale.set(0.4 + p.left * 0.6, Math.max(0.05, p.left), 0.4 + p.left * 0.6); st.snd -= dt; if (st.snd <= 0) { st.snd = 0.6; sfx.paper && sfx.paper(); } }
       if (st.busy <= 0) { st.hold = null; PL.pose = null;
         if (def.mode === "sweep") { piles[st.cur].left = 0; piles[st.cur].g.visible = false; step(); }
-        else if (st.act === "take") { st.has = true; held = inHand(def.hold || "bucket", def.holdCol || 0x4a4c4e); sfx.click(); if (def.onTake) def.onTake(st.n, N); }
-        else { st.has = false; drop(held); held = null; sfx.paper && sfx.paper(); step(); } }
+        else if (st.act === "take") { st.has = true; held = inHand(def.hold || "bucket", def.holdCol || 0x4a4c4e); sfx.click(); if (def.onTake) def.onTake(st.n, N); if (def.pile === "crate") piles[N - 1 - st.n].visible = false; if (def.pile === "coal") piles[0].scale.set(1 - st.n * 0.15, 1 - (st.n + 1) / N * 0.85, 1 - st.n * 0.15); }
+        else { if (def.pile === "crate") { const m = piles[N - 1 - st.n]; m.position.set(def.to[0] + (st.n % 2 ? 0.2 : -0.2), 0.13 + (st.n > 1 ? 0.27 : 0), def.to[1] - 0.5); m.visible = true; } st.has = false; drop(held); held = null; sfx.paper && sfx.paper(); step(); } }
     }
     if (def.mode === "push") {
       // achter de auto staan en blijven lopen: hij rolt mee zolang je duwt

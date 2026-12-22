@@ -83,7 +83,7 @@ export function photo(ctx, def, done) {
   const st = { over: false, still: 0, focus: 0, lastYaw: PL.yaw, lastPitch: PL.pitch, shot: false };
   const self = { auto: false, k: 1, finish, stop: () => finish(null), peek: () => ({ focus: +st.focus.toFixed(2), d: +Math.hypot(PL.x - at[0], PL.z - at[1]).toFixed(1), framed: framed() }) };
   if (def.strip && ctx.strip) ctx.strip(true);
-  const TB = def.stage ? tableau(ctx.regieCtx(), def.stage, Object.fromEntries(Object.entries(def.who || {}).map(([k, w]) => [k, { ...w, c: { ...w.c, face: w.face && faceFor(w.face, 1) } }]))) : null; let clock = 0;
+  const TB = def.stage ? tableau(ctx.regieCtx(), def.stage, Object.fromEntries(Object.entries(def.who || {}).map(([k, w]) => [k, { ...w, c: { ...w.c, face: w.face && faceFor(w.face, def.ch || 1) } }])), def.ch || 1) : null; let clock = 0;
   let fig = null; if (def.guard) { fig = guardMesh(THREE); fig.position.set(at[0], 0, at[1]); fig.rotation.y = def.ry || 0; D.add(fig); }
   else if (def.ball) { fig = ballMesh(THREE); fig.position.set(at[0], 0.11, at[1]); D.add(fig); }
   else if (def.fig) { fig = ctx.person(0x3a3e44, 0, def.fig); fig.position.set(at[0], 0, at[1]); fig.rotation.y = def.ry || 0; if (fig.userData.A) fig.userData.A.play("idle", 0); D.add(fig); }

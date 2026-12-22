@@ -195,7 +195,7 @@ function lifePending() { if (!S.life || !S.life.pend.length || S.queue.some(q =>
 
 // ---------- opslaan ----------
 // F0: saves krijgen een versienummer; oude saves worden stap voor stap omgezet (MIGRATE[n] zet n → n+1)
-const SAVE_V = 6;
+const SAVE_V = 7;
 const MIGRATE = {
   // 0 → 1: T1 werd in F2 de tutorial (5 nieuwe stappen). Een lopende T1 van vóór F2 begint opnieuw bij stap 1.
   0: s => { const q = s.quests && s.quests.t1; if (q && !q.done) { q.s = 0; if (s.queue) s.queue = s.queue.filter(x => !(x.src === "quest" && x.qid === "t1")); } },
@@ -229,6 +229,8 @@ const MIGRATE = {
     // het Plan loopt nu soms over twee jaren: tel de hoofdmissies tot de beoordeling die er nu is
     if (s.quota && reviewT(s.t) < 0 && !TURNS.some((t, i) => i > s.t && t.y === T.y && t.first)) s.quota.res = Math.min(s.quota.res, s.res || 0);
   },
+  // 6 → 7 (V4): elke hoofdmissie kreeg er een stap bij. Wie daar al voorbij was, schuift een plaats op.
+  6: s => { const AT = { t1b: 0, t2: 1, t2b: 0, t3b: 0, t4: 0, t4b: 0, t5b: 0, x5k: 0, x5b: 0, x5p: 0, u1: 1, u3: 2, u4: 0, u5: 0, u5b: 0, x5r: 0, x5d: 0, u6: 1, v1: 1, v1b: 0, v2a: 0, v3b: 0, v4b: 0, v5b: 0, ep2: 0, ep4: 0, ep5: 0, ep7: 0, ep8: 0 }; for (const id in AT) { const q = s.quests && s.quests[id]; if (q && !q.done && q.s > AT[id]) q.s++; } },
 };
 function migrate(s) {
   if (!s || typeof s !== "object") return null;

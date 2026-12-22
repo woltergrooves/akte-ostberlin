@@ -5,6 +5,7 @@
 // De kamer is een binnenruimte uit interiors.js (bestaand: kneipe, kaufhalle, stairs; nieuw: "op" met een indeling hieronder).
 import { hudEl } from "./ops.js";
 import { sfx } from "./audio.js";
+import { EARS4, ROOMS4 } from "./acties.js";   // V4
 
 // ---------- indelingen ----------
 // props: { k (= spot uit SEARCH, of decor), type (PROP in interiors.js), at: [x, z], y, ry, s, col }
@@ -66,6 +67,7 @@ export const EARS = {
     sp: [{ k: "t", fig: "fig_burger", at: [-0.8, -2.95], ry: 0 }, { k: "t", fig: "fig_stasi", at: [0.2, -2.95], ry: 0 }, { k: "t", fig: "fig_burgeres", at: [-3.6, -0.6], ry: W }, { k: "t", fig: "fig_burgeres", at: [1.2, -2.95], ry: 0 },
       { k: "o", fig: "fig_dominee", at: [-3.6, 0.6], ry: W }, { k: "o", fig: "fig_arbeider", at: [3.6, 2.6], ry: -W }, { k: "o", fig: "fig_vrouw", at: [-3.6, 1.6], ry: W }] },
 };
+Object.assign(ROOMS, ROOMS4); Object.assign(EARS, EARS4);
 export const hasRoomOp = (kind, find) => kind === "search" ? !!ROOMS[find] : kind === "listen" ? !!EARS[find || "hufeisen"] : false;
 
 // ---------- gedeeld ----------
@@ -159,7 +161,7 @@ export function listen(ctx, THREE, figure, M, def, done) {
 // def: { find, kicker, title, intro, need, spots (SEARCH[find].spots), onSpot(sp) → tekst, found() → aantal }; done(traces, back)
 export function search(ctx, THREE, def, done) {
   const L = ROOMS[def.find], el = hudEl(), B = bits(el), T = talkers(el);
-  enter(ctx, "op", { seed: 5, op: { room: L.room, props: L.props, figs: L.figs || [] } }, [0, 2.75, 0]);
+  enter(ctx, "op", { seed: L.seed ?? 5, tod: L.tod, op: { room: L.room, props: L.props, figs: L.figs || [] } }, [0, 2.75, 0]);
   const IN = ctx.room(), P = IN.props, need = def.need || 3;
   const spots = def.spots.filter(s => P[s.k]).map(s => ({ s, p: P[s.k], seen: false, out: false, a: 0, want: 0 }));
   const st = { over: false, t: 0, phase: L.restore ? "photo" : "search", lastFind: 0, glow: null, ap: 0, apWait: 0 };

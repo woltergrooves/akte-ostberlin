@@ -10,6 +10,7 @@
 //   night  — aankomst op `at` → de nacht van de tunnel (klok loopt)
 // `opt` = blokkeert het einde van de beurt niet. Vorgang-veld `once` (F3): aan één maand/datum gebonden, loopt niet door. `auto` = start meteen na de vorige stap.
 
+import { FORMS4, LISTEN4, OPSDEF4, SEARCH4 } from "./acties.js";   // V4: elke hoofdmissie een handeling
 // plekken op het raster (x = (i+0.5)·9,5; z = (j+0.5)·9,5; Muur op z ≈ 32)
 export const PLACES = {
   bernauer: { x: -23.75, z: 26.2, label: "Bernauer Straße" },
@@ -85,18 +86,21 @@ export const QUESTS = [
   { id: "t1b", kind: "main", line: "Akte Tunnel", from: "1961-aug", on: "1961-08-16", part: "morning", title: "Before lunch",
     dienst: "Kessler wants to see you about your report of 13 August. Before lunch.",
     steps: [
+      { k: "form", office: true, find: "mood61", time: 0, hk: "form", txt: "Berlin wants a cover sheet with your report. Go to the office and fill it in (typewriter)." },
       { k: "card", office: true, ev: "t1b", txt: "Kessler has your report on his desk. Go to the office.", help: "Conversations: tap to finish a line, tap again for the next. Some answers only appear if you wait." },
     ] },
   { id: "t2", kind: "main", line: "Akte Tunnel", from: "1961-sep", on: "1961-09-15", part: "night", title: "Your brother at midnight",
     dienst: "Private. Thomas is at the door with a rucksack.",
     steps: [
       { k: "story", ev: "thomas61", txt: "Somebody is knocking at your door." },
+      { k: "search", at: "home", find: "rucksack61", time: 0, auto: true, txt: "He has gone. Look round the kitchen before you put out the light." },
       { k: "talk", at: "lamp", fig: "fig_arbeider", who: "A man under the lamp", ev: "t2gerd", opt: true, txt: "A man is smoking under the street lamp outside. Go down." },
     ] },
   { id: "t2b", kind: "main", line: "Akte Tunnel", from: "1961-sep", on: "1961-09-24", part: "day", title: "Moving day",
     dienst: "24.9.61. Clearance of the houses on Bernauer Straße. One form per household: ‘political attitude’.",
     steps: [
-      { k: "talk", at: "bernauer", fig: "fig_vrouw", who: "Frau Riedel", ev: "t2b", txt: "Go to Bernauer Straße. Frau Riedel is next on your list." },
+      { k: "search", at: "bernauer", find: "riedel61", time: 0, txt: "Go to Bernauer Straße, third floor. Look at the flat before you fill in the form." },
+      { k: "talk", at: "bernauer", fig: "fig_vrouw", who: "Frau Riedel", ev: "t2b", txt: "Go to Bernauer Straße. Frau Riedel is next on your list.", auto: true },
     ] },
   { id: "t3", kind: "main", line: "Akte Tunnel", from: "1961-okt", on: "1961-10-12", part: "evening", title: "The back room",
     dienst: "GI report: students meet Thursdays in the back room of the Hufeisen. Subject: soil. Establish who and why.",
@@ -117,17 +121,20 @@ export const QUESTS = [
   { id: "t3b", kind: "main", line: "Akte Tunnel", from: "1961-okt", on: "1961-10-27", part: "evening", title: "The typing pool",
     dienst: "Private. Katrin, after work. A café on Schönhauser Allee.",
     steps: [
-      { k: "talk", at: "konsum", fig: "fig_vrouw", who: "Katrin", ev: "t3b", txt: "Katrin is waiting at the café by the shop. Go and meet her." },
+      { k: "listen", at: "konsum", find: "pool61", time: 0, self: 1, txt: "Go to the café by the shop. Katrin will be ten minutes late." },
+      { k: "talk", at: "konsum", fig: "fig_vrouw", who: "Katrin", ev: "t3b", txt: "Katrin is waiting at the café by the shop. Go and meet her.", auto: true },
     ] },
   { id: "t4", kind: "main", line: "Akte Tunnel", from: "1962-jan", on: "1962-01-29", part: "day", title: "Eighteen months for Gerd",
     dienst: "Conscription law, 24.1.62. Check the young men of your district for reliability before the first call-ups.",
     steps: [
+      { k: "form", office: true, find: "muster62", time: 0, hk: "form", txt: "The recruiting office wants a list of the young men in your street (typewriter, office)." },
       { k: "card", at: "home", ev: "t4", txt: S => S.flags.thomasRep61 ? "Go home. Somebody is waiting at your door." : "Go home. Somebody is waiting in your kitchen." },
     ] },
   { id: "t4b", kind: "main", line: "Akte Tunnel", from: "1962-jan", on: "1962-02-03", part: "day", title: "The witness",
     dienst: "Private. Saturday 3 February 1962. Standesamt Prenzlauer Berg, eleven o'clock. Your wedding.",
     steps: [
-      { k: "card", ev: "t4b", go: "Go to the Standesamt", txt: "Go to the Standesamt, Prenzlauer Berg. They are expecting you." },
+      { k: "form", find: "standesamt62", go: "Go to the Standesamt", time: 0, txt: "Go to the Standesamt, Prenzlauer Berg. The registrar is waiting for a form." },
+      { k: "card", ev: "t4b", go: "Go to the Standesamt", txt: "Go to the Standesamt, Prenzlauer Berg. They are expecting you.", auto: true },
     ] },
   { id: "pohl", kind: "side", line: "Neighbours", from: "1962-jan", title: "Muckefuck",
     dienst: "Private. Herr Pohl has asked you in for coffee. Such as it is.",
@@ -144,22 +151,26 @@ export const QUESTS = [
   { id: "t5b", kind: "main", line: "Akte Tunnel", from: "1962-aug", on: "1962-08-23", part: "evening", title: "The patrol times",
     dienst: "Private. Thomas has rung. He is coming round this evening.",
     steps: [
+      { k: "form", office: true, find: "patrol62", time: 0, hk: "form", txt: "Kessler has sent for the patrol log of the strip behind number 9. Go through it (typewriter, office)." },
       { k: "card", at: "home", ev: "t5", txt: "Go home. You have a visitor." },
     ] },
   // spoor B · X5 (19 dec): drie nieuwe hoofdmomenten met eigen bogen (X5-OPZET.md, talksX5.js)
   { id: "x5k", kind: "main", line: "Akte Tunnel", from: "1961-okt", on: "1961-10-28", part: "morning", title: "The tanks",
     dienst: "Kessler: ‘Saturday, eight o'clock. Bring your coat and your pass. We are going to look at something.’",
     steps: [
-      { k: "card", office: true, ev: "x5k", txt: "Kessler is waiting downstairs in the Wartburg. Go to the office." },
+      { k: "form", office: true, find: "tanks61", time: 0, hk: "form", txt: "Kessler wants the situation at Friedrichstraße on one sheet. Go to the office (typewriter)." },
+      { k: "card", office: true, ev: "x5k", txt: "Kessler is waiting downstairs in the Wartburg. Go to the office.", auto: true },
     ] },
   { id: "x5b", kind: "main", line: "Akte Tunnel", from: "1962-jan", on: "1962-01-20", part: "evening", title: "The doorbell",
     dienst: "Private. Thomas and Gerd are coming round with a wedding present. Thomas says it needs a screwdriver.",
     steps: [
-      { k: "card", at: "home", ev: "x5b", txt: "Go home. Thomas and Gerd are on the stairs with a parcel." },
+      { k: "search", at: "home", find: "bell62", time: 0, txt: "Go home. Thomas and Gerd have brought a parcel, and Gerd wants the current off." },
+      { k: "card", at: "home", ev: "x5b", txt: "Go home. Thomas and Gerd are on the stairs with a parcel.", auto: true },
     ] },
   { id: "x5p", kind: "main", line: "Akte Tunnel", from: "1962-aug", on: "1962-08-25", part: "evening", title: "Forty-six",
     dienst: "Private. Herr Pohl is forty-six on Saturday. The whole building is invited into the courtyard.",
     steps: [
+      { k: "chore", at: "home", find: "beer62", time: 0, txt: "The beer for Herr Pohl's birthday is standing on the pavement outside Kollwitzstraße 12." },
       { k: "card", at: "hof12", ev: "x5p", txt: "The courtyard of Kollwitzstraße 12. Go down to the tables." },
     ] },
   { id: "t5a", kind: "side", once: true, line: "Feierabend", from: "1962-aug", on: "1962-08-26", part: "day", title: "Sunday",
@@ -202,6 +213,7 @@ export const QUESTS = [
     start: S => { const t = tw(S); t.kid = kidOf(S); },
     steps: [
       { k: "story", ev: "intro2", txt: "Kessler is on the line." },
+      { k: "search", find: "register76", go: "Go down to the registry", time: 0, txt: "Somebody is asking about September 1962. Look it up in the registry before you say anything." },
       { k: "talk", at: S => KID[kidOf(S)].at, fig: S => KID[kidOf(S)].fig, who: S => KID[kidOf(S)].who, ev: "u1", txt: S => ({ monika: "Go to the Kreisdienststelle. She is waiting at the registry counter.", peterE: "Go to the Kreisdienststelle. He is waiting at the front desk.", peterW: "Go to Bernauer Straße. The patrol car is at the barrier.", sabine: "Go to the school. She is waiting in the Pioneer room." })[kidOf(S)] },
       { k: "card", at: "home", ev: "u1home", opt: true, txt: "Go home." },
     ] },
@@ -233,29 +245,43 @@ export const QUESTS = [
     steps: [
       { k: "story", ev: "biermann", txt: "Kessler wants to know who watched Cologne." },
       { k: "card", office: true, ev: "u3list", txt: "Read the IM's copy of the list (typewriter, office)." },
-      { k: "talk", at: "lychener", fig: "fig_burger", who: "Thomas", ev: "u3thomas", txt: "Go to Thomas's flat, Lychener Straße 40." },
+      { k: "search", at: "lychener", find: "lychener76", time: 0, txt: "Go to Thomas's flat, Lychener Straße 40. The door is open." },
+      { k: "talk", at: "lychener", fig: "fig_burger", who: "Thomas", ev: "u3thomas", txt: "Go to Thomas's flat, Lychener Straße 40.", auto: true },
     ] },
   { id: "u4", kind: "main", line: "Akte Tunnel", from: "1976-dec", on: "1976-12-20", part: "day", title: "Turbine",
     dienst: "OPK „Turbine“ opened by order of Major Kessler. Draft a Maßnahmeplan before Christmas.",
     tease: "Kessler, on the stairs: ‘A new folder for you tomorrow. Read it sitting down.’",
     steps: [
-      { k: "card", office: true, ev: "u4", txt: "Write the Maßnahmeplan (typewriter, office)." },
+      { k: "form", office: true, find: "turbine76", time: 0, hk: "form", txt: "There is an opening sheet on your typewriter: OPK „Turbine“ (office)." },
+      { k: "card", office: true, ev: "u4", txt: "Write the Maßnahmeplan (typewriter, office).", auto: true },
       { k: "card", at: "home", ev: "u4gerd", opt: true, txt: "Go home. Somebody is on your landing." },
     ] },
   { id: "u5", kind: "main", line: "Akte Tunnel", from: "1977-aug", on: "1977-08-13", part: "day", title: "The bench",
     dienst: S => `${KID[kidOf(S)].N} has asked for you by name. Again. Kollwitzplatz, Saturday.`,
     tease: "A message at the front desk, with your name spelt right: ‘Saturday. The bench.’",
-    steps: [{ k: "talk", at: "kplatz", fig: S => KID[kidOf(S)].fig, who: S => KID[kidOf(S)].N, ev: "u5", txt: "Go to the bench by the sandpit, Kollwitzplatz." }] },
+    steps: [
+      { k: "photo", at: "kplatz", r: 4.5, find: "bench77", time: 0, txt: "Go to Kollwitzplatz, ten minutes early. See who else is watching the bench." },
+      { k: "talk", at: "kplatz", fig: S => KID[kidOf(S)].fig, who: S => KID[kidOf(S)].N, ev: "u5", txt: "Go to the bench by the sandpit, Kollwitzplatz." },
+    ] },
   { id: "u5b", kind: "main", line: "Akte Tunnel", from: "1977-aug", on: "1977-08-20", part: "evening", title: "Eingaben",
     dienst: "Private. Herr Pohl asks you in. He needs ‘a comrade who can type’.",
-    steps: [{ k: "card", at: "home", ev: "u5b", txt: "Knock on Herr Pohl's door, Kollwitzstraße 12." }] },
+    steps: [
+      { k: "form", at: "home", find: "eingabe77", time: 0, txt: "Go home. Herr Pohl has pushed a form under your door." },
+      { k: "card", at: "home", ev: "u5b", txt: "Knock on Herr Pohl's door, Kollwitzstraße 12.", auto: true },
+    ] },
   // spoor B · X5 Akte II (19 dec): Pohl en Kessler krijgen elk een eigen moment (X5-OPZET.md, talksX5.js)
   { id: "x5r", kind: "main", line: "Akte Tunnel", from: "1976-nov", on: "1976-11-13", part: "day", title: "The timetable",
     dienst: "Private. Saturday. Herr Pohl is carrying up his winter coal.",
-    steps: [{ k: "card", at: "home", ev: "x5r", txt: "Go home. Herr Pohl is on the stairs with the coal." }] },
+    steps: [
+      { k: "chore", at: "home", find: "coal76", time: 0, txt: "Go home. Herr Pohl's winter coal is lying on the pavement." },
+      { k: "card", at: "home", ev: "x5r", txt: "Go home. Herr Pohl is on the stairs with the coal.", auto: true },
+    ] },
   { id: "x5d", kind: "main", line: "Akte Tunnel", from: "1977-aug", on: "1977-08-17", part: "evening", title: "What Kessler keeps",
     dienst: "Kessler: ‘Stay behind tonight. I want to show you how this office remembers.’",
-    steps: [{ k: "card", office: true, ev: "x5d", txt: "Stay at the office after work. Kessler is waiting." }] },
+    steps: [
+      { k: "search", find: "kcab77", go: "Step up to the desk", time: 0, txt: "Stay at the office after work. Kessler's safe is open, and Kessler is on the telephone." },
+      { k: "card", office: true, ev: "x5d", txt: "Stay at the office after work. Kessler is waiting.", auto: true },
+    ] },
   { id: "brandt", kind: "side", line: "Housing", from: "1977-aug", title: "Brandt's flat",
     dienst: "Complaint from the KWV: flat 4, Lychener Straße 40, empty since 1975, is ‘lived in’. By whom? Inspect.",
     steps: [
@@ -283,6 +309,7 @@ export const QUESTS = [
     dienst: "7.10.77. Lists of persons detained after Alexanderplatz. Check for residents of your district.",
     steps: [
       { k: "story", ev: "alex77", txt: "The Volkspolizei is on the line about Alexanderplatz." },
+      { k: "form", office: true, find: "alex77", time: 0, hk: "form", txt: "Check the detention lists for residents of your district (typewriter, office)." },
       { k: "card", ev: S => "u6" + kidOf(S), office: true, txt: "Go through the lists (typewriter, office)." },
       { k: "card", ev: "u6box", auto: true, txt: "Go and see Kessler." },
     ] },
@@ -292,11 +319,15 @@ export const QUESTS = [
     tease: "Somebody from Potsdam has been reading old files. Somebody else wants you to know.",
     steps: [
       { k: "story", ev: "intro3", txt: "Kessler is on the line." },
+      { k: "search", find: "desk83", go: "Look at the front desk", time: 0, txt: "Somebody from Potsdam has been asking about 1962. He will have had to sign for it at the front desk." },
       { k: "talk", at: S => kid3(S).at, fig: S => kid3(S).fig, who: S => kid3(S).who, ev: "v1", txt: S => kidOf(S) === "peterW" ? "Go to Bernauer Straße, to the sign that says Grenzgebiet." : "Go to the bench by the sandpit, Kollwitzplatz." },
     ] },
   { id: "v1b", kind: "main", line: "Akte Tunnel", from: "1983-mrt", on: "1983-03-22", part: "evening", title: "Mein Vati",
     dienst: "Private. Jens's teacher has sent a note home with a drawing. Katrin wants you at the kitchen table, tonight.",
-    steps: [{ k: "card", at: "home", ev: "v1b", txt: "Go home. Katrin wants to talk to you." }] },
+    steps: [
+      { k: "search", at: "home", find: "bag83", time: 0, txt: "Go home. Katrin and Jens are still down in the courtyard." },
+      { k: "card", at: "home", ev: "v1b", txt: "Go home. Katrin wants to talk to you.", auto: true },
+    ] },
   { id: "cast", kind: "side", line: "Neuererwesen", from: "1984-jun", title: "The cast",
     dienst: "Circular, Neuererwesen: the Bezirksverwaltung wants ideas for concealing a camera, by the 30th. Kessler has volunteered you.",
     steps: [
@@ -313,7 +344,10 @@ export const QUESTS = [
     ] },
   { id: "v2a", kind: "main", line: "Akte Tunnel", from: "1984-mrt", on: "1984-03-10", part: "day", title: "The application",
     dienst: "Private. Thomas has asked you round to Lychener Straße. ‘Bring nothing. Most of it's packed.’",
-    steps: [{ k: "card", at: "lychener", ev: "v2a", txt: "Go to Thomas's flat, Lychener Straße 40." }] },
+    steps: [
+      { k: "chore", at: "lychener", find: "boxes84", time: 0, txt: "Go to Lychener Straße 40. Thomas is getting rid of his books." },
+      { k: "card", at: "lychener", ev: "v2a", txt: "Go to Thomas's flat, Lychener Straße 40.", auto: true },
+    ] },
   { id: "v2", kind: "main", line: "Akte Tunnel", from: "1984-mrt", on: "1984-03-20", part: "day", title: "Diplomarbeit",
     dienst: "Abt. XII: Leutnant R. Fuchs, JHS Potsdam, asks to borrow archive box 1977/0412 for a thesis. Your signature.",
     tease: "A request from Potsdam for the morning, with an archive number you know by heart.",
@@ -362,7 +396,10 @@ export const QUESTS = [
     ] },
   { id: "v3b", kind: "main", line: "Akte Tunnel", from: "1987-mrt", on: "1987-03-24", part: "day", title: "One for me",
     dienst: "Major Kessler: ‘Lunch. My office. One o'clock. Bring your appetite and nothing else.’",
-    steps: [{ k: "card", office: true, ev: "v3b", txt: "One o'clock. Kessler has asked you to lunch in his office." }] },
+    steps: [
+      { k: "search", find: "cup87", go: "Open the cupboard", time: 0, txt: "Fuchs has asked for a list of the filing cabinets. Look through your own before lunch (office)." },
+      { k: "card", office: true, ev: "v3b", txt: "One o'clock. Kessler has asked you to lunch in his office." },
+    ] },
   { id: "vol5", kind: "side", once: true, line: "The Volunteers", from: "1987-jun", on: "1987-06-07", part: "night", title: "Unter den Linden",
     dienst: "Volkspolizei, Unter den Linden: two pensioners and a dachshund detained by the Gate. They gave your name.",
     steps: [{ k: "card", ev: "vol5", opt: true, go: "Take the S-Bahn", txt: "Fetch them from the Volkspolizei on Unter den Linden." }] },
@@ -381,7 +418,10 @@ export const QUESTS = [
     ] },
   { id: "v4b", kind: "main", line: "Akte Tunnel", from: "1988-jan", on: "1988-01-26", part: "evening", title: "Same fuse as ever",
     dienst: "Private. The stair light has been out since Tuesday. Herr Pohl wrote to the KWV. The KWV sent Gerd.",
-    steps: [{ k: "card", at: "home", ev: "v4b", txt: "Go home. Somebody is working on your landing." }] },
+    steps: [
+      { k: "form", at: "home", find: "light88", time: 0, txt: "Go home. The electrician needs a repair slip before he may touch the light." },
+      { k: "card", at: "home", ev: "v4b", txt: "Go home. Somebody is working on your landing.", auto: true },
+    ] },
   { id: "v5", kind: "main", line: "Akte Tunnel", from: "1988-jul", on: "1988-07-12", part: "day", title: "Transcripts",
     dienst: "Abteilung 26, Bezirksverwaltung. One hour with the transcripts of your own line. Frau Liebig is back from lunch at two.",
     tease: "Frau Liebig of Abteilung 26 takes her lunch at one, sharp. She has left a door unlocked before.",
@@ -391,7 +431,10 @@ export const QUESTS = [
     ] },
   { id: "v5b", kind: "main", line: "Akte Tunnel", from: "1988-jul", on: "1988-07-17", part: "day", title: "Gisela",
     dienst: "Oberleutnant Fuchs suggests ‘a walk, Sunday, Weißer See. The ducks are excellent listeners.’",
-    steps: [{ k: "card", ev: "v5b", go: "Take the tram to Weißer See", txt: "Go to the Weißer See. Somebody has asked to meet you there." }] },
+    steps: [
+      { k: "form", find: "gisela88", go: "Ask for the counter slips", time: 0, txt: "Fuchs wants to talk about Kessler's sister. Look at the slips from the crossing first." },
+      { k: "card", ev: "v5b", go: "Take the tram to Weißer See", txt: "Go to the Weißer See. Somebody has asked to meet you there." },
+    ] },
   { id: "hv2", kind: "side", line: "Contract workers", from: "1989-feb", title: "The rule",
     cond: S => !!(S.quests.hv1 || {}).done && !(S.quests.hv1 || {}).lapsed,
     dienst: "Clothing works, Lichtenberg: a contract worker is pregnant. Under the agreement she is to be sent home. Confirm.",
@@ -438,7 +481,10 @@ export const QUESTS = [
   { id: "ep2", kind: "main", line: "The Reading Room", from: "1992-mei", on: "1992-05-12", part: "day", title: "Thomas reads",
     dienst: "Private. A postcard from Thomas: ‘Tuesday, ten o'clock. The queue. Come or don't.’",
     tease: "Thomas has a date at the reading room. He has asked you to stand in the queue with him.",
-    steps: [{ k: "card", ev: "ep2", go: "Take the S-Bahn to the Records Authority", txt: "The queue outside the Records Authority. Thomas is in it." }] },
+    steps: [
+      { k: "listen", find: "queue92", go: "Take the S-Bahn to the Records Authority", time: 0, self: 1, txt: "The queue outside the Records Authority. Thomas is still inside." },
+      { k: "card", ev: "ep2", go: "Take the S-Bahn to the Records Authority", txt: "The queue outside the Records Authority. Thomas is in it.", auto: true },
+    ] },
   { id: "ep3", kind: "main", line: "The Reading Room", from: "1992-mei", on: "1992-05-23", part: "day", title: "One page",
     dienst: S => `Private. A letter from ${kid3(S).who.split(",")[0]}: ‘I have read it. Saturday, the bench by the sandpit.’`,
     steps: [
@@ -448,10 +494,16 @@ export const QUESTS = [
   { id: "ep4", kind: "main", line: "The Reading Room", from: "1992-aug", on: "1992-08-11", part: "evening", title: "The kitchen",
     dienst: "Private. Katrin's letter from the authority came in June. Tonight she has finished reading.",
     tease: "Katrin's file has come. Two hundred pages, and she is reading them at the kitchen table.",
-    steps: [{ k: "card", at: "home", ev: "ep4", txt: "Go home. Katrin has the copies on the kitchen table." }] },
+    steps: [
+      { k: "search", at: "home", find: "copies92", time: 0, if: S => (S.own || {}).keeper !== "katrin", txt: "Go home. Katrin has gone down to the letterbox, and her file is on the kitchen table." },
+      { k: "card", at: "home", ev: "ep4", txt: "Go home. Katrin has the copies on the kitchen table." },
+    ] },
   { id: "ep5", kind: "main", line: "The Reading Room", from: "1992-aug", on: "1992-08-20", part: "day", title: "Risk assessment",
     dienst: "Private. A business card in the letterbox: ‘R. Fuchs. Risk assessment.’ On the back: a café in Schöneberg, Thursday.",
-    steps: [{ k: "card", ev: "ep5", go: "Take the S-Bahn to Schöneberg", txt: "Go to the café in Schöneberg. Somebody has invited you." }] },
+    steps: [
+      { k: "listen", find: "cafe92", go: "Take the S-Bahn to Schöneberg", time: 0, self: 1, txt: "A café in Schöneberg. You are early, and so is he." },
+      { k: "card", ev: "ep5", go: "Take the S-Bahn to Schöneberg", txt: "Go to the café in Schöneberg. Somebody has invited you.", auto: true },
+    ] },
   { id: "ep6", kind: "main", line: "The Reading Room", from: "1992-nov", on: "1992-11-11", part: "day", title: "Your file",
     dienst: S => (S.tunnel || {}).own92 === "not" ? "Private. A brown envelope on the mat. No sender." : "Private. The authority writes: your file may be inspected. Wednesday, the reading room.",
     tease: "Somewhere, a file with your name on the cover is being made ready to read.",
@@ -461,11 +513,17 @@ export const QUESTS = [
     ] },
   { id: "ep7", kind: "main", line: "The Reading Room", from: "1992-nov", on: "1992-11-22", part: "day", title: "Spandau",
     dienst: "Private. Kessler lives in Spandau now, two streets from his sister. Sunday. He has sent the address on a postcard of the citadel.",
-    steps: [{ k: "card", ev: "ep7", go: "Take the S-Bahn to Spandau", txt: "Spandau. A terraced house with one rose in front of it." }] },
+    steps: [
+      { k: "search", find: "spandau92", go: "Take the S-Bahn to Spandau", time: 0, txt: "Spandau, a terraced house. Kessler has gone out to look for his secateurs." },
+      { k: "card", ev: "ep7", go: "Take the S-Bahn to Spandau", txt: "Spandau. A terraced house with one rose in front of it.", auto: true },
+    ] },
   { id: "ep8", kind: "main", line: "The Reading Room", from: "1992-dec", on: "1992-12-16", part: "evening", title: "The fifth version",
     dienst: "Private. Jens has homework for Friday: ‘The GDR: a dictatorship? Ask at home.’",
     tease: "Jens has a worksheet. Somebody else has a version of 1962 you have not heard yet.",
-    steps: [{ k: "card", ev: "ep8", txt: S => ({ pohl: "Go home. Herr Pohl is on the landing with a letter.", gerd: "Schönhauser Allee. Gerd is up a ladder in the new supermarket.", kessler: "Go home. Somebody is waiting on your landing.", katrin: "Go home. Katrin has taken the cover off the typewriter." })[(S.own || {}).keeper] || "Go home." }] },
+    steps: [
+      { k: "form", find: "sheet92", go: "Look at the worksheet", time: 0, txt: "Jens has left his worksheet on the kitchen table. The first half is only facts." },
+      { k: "card", ev: "ep8", txt: S => ({ pohl: "Go home. Herr Pohl is on the landing with a letter.", gerd: "Schönhauser Allee. Gerd is up a ladder in the new supermarket.", kessler: "Go home. Somebody is waiting on your landing.", katrin: "Go home. Katrin has taken the cover off the typewriter." })[(S.own || {}).keeper] || "Go home." },
+    ] },
 
   // spoor A · fase Onderzoek (19 dec): twee bronnen, één leraar. Bronsoorten, tegenspraak, een formulier dat terugkomt.
   { id: "zwei", kind: "side", line: "Sources", from: "1976-nov", title: "Zwei Wahrheiten",
@@ -1278,3 +1336,4 @@ export function x5Lines2(S) {
   else if (F.pohlBook76) L.push(["Herr Pohl", "Retired from the Reichsbahn in 1981. Every autumn there is a jar of gooseberry jam outside your door."]);
   return L;
 }
+Object.assign(SEARCH, SEARCH4); Object.assign(LISTEN, LISTEN4); Object.assign(FORMS, FORMS4); Object.assign(OPSDEF, OPSDEF4);

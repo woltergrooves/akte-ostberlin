@@ -3,6 +3,7 @@
 // ctx levert {N} (voornaam kind), {D} (de dode), {R} (rang speler). Jens heeft nog geen eigen figuur (bij de bouw: fig_burger, schaal 0.7).
 // Proeven (sporen): `note` met k "s…" = een typemachineproef. De „e“ is alleen scheef op de machine van de keeper.
 import { kidOf } from "./quest.js";
+import { botched, done4, filled, found, heard } from "./acties.js";   // V4: uitkomst van de handeling vóór dit gesprek
 const K = (...ks) => S => ks.includes(kidOf(S));
 const keep = k => S => S.own?.keeper === k;
 const nkeep = k => S => S.own?.keeper !== k;
@@ -37,6 +38,8 @@ export const TALKS3 = {
           { who: "nar", t: "Sabine Lenz is sitting on the bench by the sandpit. She is twenty now, and she is home from Leipzig for the weekend.", if: K("sabine") },
           { who: "kid", t: "A young officer came to interview me about my father. He's writing a thesis on ‘heroes of the border’.", if: K("sabine") },
           { who: "kid", t: "He asked me who else was on duty that night. I could tell that he already knew. He only wanted to find out whether I knew it too.", if: K("sabine") },
+          { who: "nar", t: "You could tell {N} his name. It was in the visitors' book, in a very tidy hand: Leutnant R. Fuchs. Purpose of visit: ‘Literature.’", if: found("desk83", "report") },
+          { who: "nar", t: "He has asked for the box as well. The only thing he still needs is a signature, and it is yours.", if: S => found("desk83", "list")(S) && !found("desk83", "report")(S) },
           { who: "kid", t: "You told me the truth once, on this bench. I didn't tell him that you did, and I wanted you to know that.", if: F("childTruth") },
           { who: "kid", t: "In 1977 you told me it was Kessler at that window, so I waited outside his door. Today I've come to yours.", if: F("childBlame") },
           { who: "kid", t: "Six years ago I asked you a question, and you didn't answer it. This man answered questions that I hadn't even asked.", if: F("childSilent") },
@@ -109,6 +112,8 @@ export const TALKS3 = {
           { who: "nar", t: "He has drawn a man at a window with a pair of binoculars. On the other side of the road is a house with the number 9 on it." },
           { who: "nar", t: "His teacher has clipped a note to it. It says ‘Bitte besprechen’: please discuss this at home." },
           { who: "katrin", t: "It's called ‘My Vati at work’. All the children drew their fathers. The other fathers are building something, and they have cranes." },
+          { who: "jens", t: "Did you find your binoculars, Vati? I only borrowed them. You can't see anything from my window, only the coal.", if: found("bag83", "wardrobe") },
+          { who: "katrin", t: "You've looked through his drawing book. You put it back the wrong way up. Eleven of them, I know. I've counted them too.", if: S => found("bag83", "letters")(S) && !found("bag83", "wardrobe")(S) },
           { who: "katrin", t: "Frau Ziesche wants a written answer from us, and we both have to sign it. One copy goes into his school file." },
         ],
         clock: 14, silent: "milk",
@@ -199,6 +204,7 @@ export const TALKS3 = {
         lines: [
           { who: "nar", t: "You are at your brother's flat in Lychener Straße 40. Half of his kitchen is packed in boxes, and he has labelled them in his neat capitals." },
           { who: "nar", t: "It is Saturday, so you have brought your son Jens. He is eight, and he is sitting on a box marked DRAWINGS, swinging his legs." },
+          { who: "thomas", t: "Thank you for carrying the books. He gave me forty marks for thirty years of engineering, and you did it for nothing.", if: done4("boxes84") },
           { who: "thomas", t: "Four families on these stairs have left for the West since February. I counted the empty flats, and then I filled in the form as well." },
           { who: "thomas", t: "I've handed in an application to leave the country. They wanted to know my reason, and I left that line empty." },
           { who: "thomas", t: "The clerk told me that it was the most honest application she had read all week." },
@@ -433,6 +439,8 @@ export const TALKS3 = {
           { who: "kessler", t: "My sister from West Berlin visits me twice a year on a day pass. At Christmas it is about the Stollen, and at Easter about the eggs." },
           { who: "kessler", t: "Every time she comes, the border crossing writes down her name, the time and the purpose of her visit. I am always the purpose." },
           { who: "kessler", t: "You once told me about a student who was writing a thesis. I said that we should let him write. Well, he has written it.", if: T("kid3", "reported") },
+          { who: "kessler", t: "You're wearing that key on your finger. I gave it to you for Fridays and for emergencies. It isn't Friday.", if: found("cup87", "key") },
+          { who: "kessler", t: "I could smell your stove from the corridor this morning. Carbon paper has a smell of its own. I had mine burning as well.", if: S => found("cup87", "report")(S) && !found("cup87", "key")(S) },
           { who: "kessler", t: "In April that man Fuchs is going to check all the files in this district. It was his own idea, and Berlin liked it." },
           { who: "kessler", t: "There is a grey folder about my sister in the registry. It has four pages. I would feel better if it had none." },
           { who: "nar", t: "He pushes a typed order across the desk: ‘Review of filing, 1986.’ He typed it on his own Optima and signed it in green." },
@@ -589,6 +597,8 @@ export const TALKS3 = {
         lines: [
           { who: "nar", t: "The landing outside your flat has been dark since Tuesday. Gerd, the electrician, is standing on a stepladder with a torch under his arm." },
           { who: "gerd", t: "Herr Pohl wrote three pages to the housing office about this light. They gave me the third copy of it." },
+          { who: "gerd", t: "You've written ‘two men from the Post’ on my slip. Now it's on paper, with two copies. That was either very careless or very kind.", if: filled("light88", "Access to the cupboard last week") },
+          { who: "gerd", t: "You haven't written down who was at the cupboard. Herr Pohl has. He gave me the number in brackets as well.", if: botched("light88", "Access to the cupboard last week") },
           { who: "nar", t: "He climbs down and opens the cupboard with the electricity meter. There are seven fuses in it, and one of them is new." },
           { who: "gerd", t: "Somebody has been working in here. It wasn't a man from the Post, because they never use a separate fuse. I always do." },
           { who: "gerd", t: "The box that I put in here in 1976 is still nice and tidy. Theirs isn't.", if: F("gerdWired76") },
@@ -743,6 +753,8 @@ export const TALKS3 = {
         lines: [
           { who: "nar", t: "It is Sunday. Fuchs has asked you to meet him on a bench at the lake, the Weißer See. He is feeding a duck with exactly half a bread roll." },
           { who: "fuchs", t: "I'd like to talk about Kessler's sister Gisela, from Spandau. She comes over twice a year, for the Stollen and for the Easter eggs. She's a lovely woman." },
+          { who: "fuchs", t: "The duty clerk tells me that you looked at the slips today. Four visits, two Stollen, twenty-four eggs. Then we agree on the facts.", if: filled("gisela88") },
+          { who: "fuchs", t: "The duty clerk tells me that you looked at the slips today, and that you put one of them back in the wrong place. I've put it right.", if: botched("gisela88") },
           { who: "fuchs", t: "Last year somebody took her folder out of the registry, and I expect that it was burnt. Paper burns so well.", if: F("debtPaid87") },
           { who: "fuchs", t: "But the border crossing keeps copies of everything. Did nobody ever tell you that?", if: F("debtPaid87") },
           { who: "fuchs", t: "I found her folder when I checked the files last year. There was a slip in it with your name. Kessler asked you for help, and you declined.", if: F("debtRefused87") },

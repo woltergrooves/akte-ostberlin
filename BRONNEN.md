@@ -543,3 +543,11 @@ Niet door een tweede lezer gecontroleerd.
 | De ene foto, de camera, het raam, de buurman op de trap, de koffer in de gang, tram, kantine, avondeten | Invented | |
 
 Niet door een tweede lezer gecontroleerd.
+
+## V4 · handelingen in de hoofdmissies (22 dec 2026)
+| Wat | Label | Bron |
+|---|---|---|
+| 27/28-10-1961: tien Sovjettanks tegenover tien Amerikaanse, ongeveer 100 yard (±100 m) uit elkaar | Documented | FRUS 1961–63 XIV, nr. 196 (history.state.gov); army.mil, *Standoff in Berlin*; stiftung-berliner-mauer.de |
+| Dienstplicht 24-1-1962, 18 tot 26 jaar, 18 maanden | Documented | zie Akte I |
+| Kaffee-Mix, 51 procent koffie | Documented | zie Akte II |
+| De formulieren, het patrouillelogboek, de lijsten van 7-10-1977, de grensbriefjes van Gisela en alle namen daarop | Invented | naar het voorbeeld van echte formulieren, geen echte personen |

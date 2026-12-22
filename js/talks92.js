@@ -3,6 +3,7 @@
 // ctx levert {N} (voornaam kind), {D} (de dode), {R} (rang speler).
 // Eindes per figuur in S.tunnel.e92 = { thomas, kid, katrin, kessler, writer }: forgave / not / never (writer: kind / ask / quiet).
 import { kidOf } from "./quest.js";
+import { botched, done4, filled, found, heard } from "./acties.js";   // V4: uitkomst van de handeling vóór dit gesprek
 const K = (...ks) => S => ks.includes(kidOf(S));
 const keep = k => S => S.own?.keeper === k;
 const nkeep = k => S => S.own?.keeper !== k;
@@ -112,6 +113,7 @@ export const TALKS92 = {
         lines: [
           { who: "thomas", t: "It's forty minutes from Kreuzberg to here. In eight years you sent me one postcard. Hello, brother.", if: F("thomasGone84") },
           { who: "thomas", t: "They refused my application in eighty-four, because I was a ‘bearer of state secrets’. Very well argued, I thought.", if: F("thomasKept84") },
+          { who: "thomas", t: "I could see you from the top of the steps. You were standing sideways, the way you always do when you're listening to other people.", if: heard("queue92") },
           { who: "thomas", t: "My file has three hundred and twelve pages. I'm told that's about average for an engineer.",
             if: S => !(S.flags?.thomasGone84 || S.flags?.thomasKept84 || S.flags?.thomasWait84) },
           { who: "thomas", t: "You waited years for that Trabant, and now you've come on the S-Bahn. People leave them at the kerb these days, with the key still in.", if: S => S.short?.carGot > 0 },
@@ -298,6 +300,8 @@ export const TALKS92 = {
         lines: [
           // niet-keeper
           { who: "nar", t: "August. Katrin sits at the kitchen table with her copies, tied together with one of Jens's shoelaces.", if: nkeep("katrin") },
+          { who: "katrin", t: "You read the top page while I was at the letterbox. I tie a shoelace with two loops, and you tie it with one.", if: S => nkeep("katrin")(S) && found("copies92", "letters")(S) },
+          { who: "katrin", t: "You've seen my list, I think. Three numbers. I'll only ask you about one of them.", if: S => nkeep("katrin")(S) && found("copies92", "kitchen")(S) },
           { who: "katrin", t: "I spent eight months in the queue for these. They told me I'd been lucky.", if: nkeep("katrin") },
           { who: "katrin", t: "Two hundred and eleven pages about our kitchen. It took me four afternoons to read them.", if: nkeep("katrin") },
           { who: "katrin", t: "They listened from January eighty-eight to October eighty-nine. Every Sunday, and they noted the weather too.", if: nkeep("katrin") },
@@ -367,6 +371,7 @@ export const TALKS92 = {
       cafe: {
         lines: [
           { who: "nar", t: "Fuchs, your old junior officer, waits in a café in Schöneberg. He pays in D-Mark without looking at the coins." },
+          { who: "fuchs", t: "You've been sitting behind that pillar for ten minutes. I didn't see you. I recognised the silence.", if: heard("cafe92") },
           { who: "nar", t: "He puts a card on the table: ‘R. Fuchs. Risk assessment.’ It's an insurer you've seen on the side of buses." },
           { who: "fuchs", t: "We assess people here. Who's reliable, who drinks, who has a brother in the West. I had the training for it." },
           { who: "fuchs", t: "{N} rang my office twice. Very persistent. I do wonder who gave them my name.", if: T("kid3", "told") },
@@ -384,6 +389,7 @@ export const TALKS92 = {
         opts: [
           { t: "Sign it.", end: "signed" },
           { t: "Refuse.", say: "No, Fuchs. I won't sign it.", go: "refuse" },
+          { t: "Repeat his own words.", say: "‘In all those years I never saw him not sign.’ That's what you told your client. Have a good look, then.", if: heard("cafe92"), go: "refuse" },
           { v: "melden", t: "Go to the prosecutor.", say: "I'll tell the public prosecutor what you did in eighty-nine.", go: "told" },
           { t: "Ask for the box.", say: "Bring me the box first. Then I'll sign.", if: T("folder89", "fuchs"), go: "box" },
         ],
@@ -508,6 +514,9 @@ export const TALKS92 = {
           { who: "nar", t: "Spandau, a terraced street two streets from his sister's. In Kessler's front garden, one rose, cut back hard." },
           { who: "nar", t: "Gisela opens the door and serves Jacobs coffee in proper cups. Then she leaves you two alone, loudly.", if: nF("kesslerBetrayed88") },
           { who: "nar", t: "Kessler opens the door himself. The table has been laid for one, then quickly for two.", if: F("kesslerBetrayed88") },
+          { who: "kessler", t: "You've had my hat down from the shelf. Keep the telegram. It was always yours. I only looked after it.", if: S => found("spandau92", "wardrobe")(S) && !!S.flags?.telegramKessler62 },
+          { who: "kessler", t: "You've had my hat down from the shelf. You always put things back very well, and never quite perfectly.", if: S => found("spandau92", "wardrobe")(S) && !S.flags?.telegramKessler62 },
+          { who: "kessler", t: "You've found the telephone directory. I never rang. I only wanted to know that I could.", if: S => found("spandau92", "books")(S) && !found("spandau92", "wardrobe")(S) },
           { who: "kessler", t: "They've capped my pension at seventy per cent of the average. I was the system here, locally." },
           { who: "kessler", t: "You've been to the reading room, I hear. Was it well lit? I always said we needed better lamps." },
           { who: "kessler", t: "You signed something in eighty-eight, two sentences about me. I've read them now. They were good sentences.", if: F("kesslerBetrayed88"), tone: "cut" },
@@ -646,6 +655,8 @@ export const TALKS92 = {
         lines: [
           { who: "nar", t: "Later. Jens sits at the kitchen table with a worksheet from school: ‘The GDR: a dictatorship?’" },
           { who: "jens", t: "You stood next to me at the church on the seventh. That's the one thing I'm sure of.", if: T("jens89", "stood") },
+          { who: "jens", t: "You've filled in the line about your job. You pressed so hard that it came through on the other side.", if: filled("sheet92", "Occupation of a parent before 1990") },
+          { who: "jens", t: "You left the line about your job empty, or you wrote something that isn't true. I'd put it in pencil brackets, so that you'd see it.", if: botched("sheet92", "Occupation of a parent before 1990") },
           { who: "jens", t: "Herr Brandes says we should ask at home. The worksheet is due on Friday." },
           { who: "jens", t: "In November eighty-nine you let me sit in the hall and listen. I didn't understand half of it. I'd like to now.", if: F("jensStayed89") },
           { who: "jens", t: "In November eighty-nine you sent me to bed. I listened at the door anyway. I always did.", if: F("jensBed89") },

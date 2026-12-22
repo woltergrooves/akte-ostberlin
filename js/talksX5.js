@@ -1,4 +1,5 @@
 // ===================== Spoor B · X5 · langere hoofdlijn, Akte I (19 dec) =====================
+import { botched, done4, filled, found, heard } from "./acties.js";   // V4: uitkomst van de handeling vóór dit gesprek
 // Drie nieuwe hoofdmomenten met eigen bogen (X5-OPZET.md): Kessler (The tanks, 28-10-1961), Gerd (The doorbell,
 // 20-1-1962), Pohl (Forty-six, 25-8-1962). Alleen zaadjes, voor elke save gelijk; geen nieuwe bevestigingen.
 // Gevolgen in `ends` (vlaggen → Akte II en het tussenstuk, `x5Lines` in quest.js).
@@ -20,6 +21,8 @@ export const TALKSX5 = {
       car: {
         lines: [
           { who: "nar", t: "Saturday, eight in the morning. Kessler, your chief, picks you up in the office Wartburg and drives into Mitte without telling you where." },
+          { who: "kessler", t: "I've read your sheet. Under ‘Intentions’ you put ‘Not known’. That is the best sentence that anybody has sent me all week.", if: filled("tanks61", "Intentions of the adversary") },
+          { who: "kessler", t: "I've changed one box on your sheet. You had given the Americans intentions. Nobody has told us what they are.", if: botched("tanks61", "Intentions of the adversary") },
           { who: "kessler", t: "Berlin wants a report on the tanks before lunch. I want to understand them, which takes longer." },
           { who: "nar", t: "At the corner of Friedrichstraße a Volkspolizist stops the car. He reads both your service passes slowly, and copies the numbers onto a clipboard." },
           { who: "vopo", t: "You can stand at the barrier, comrades. Not past it. And please don't wave at the Americans. Somebody did that yesterday." },
@@ -57,6 +60,7 @@ export const TALKSX5 = {
           { who: "nar", t: "He has a transformer and a roll of wire. Thomas sits at the kitchen table with the beer." },
           { who: "thomas", t: "It's from both of us. A proper electric bell, so that people stop hammering on the door like the police." },
           { who: "gerd", t: "Eight volts from the transformer. The wire goes behind the skirting board, all the way round, so you won't see any of it." },
+          { who: "gerd", t: "You found the right fuse straight away. Most people switch off the neighbours. You've switched off the neighbours as well, but only one of them.", if: found("bell62", "jbox") },
           { who: "nar", t: "The roll of wire is much longer than the hall needs." },
           { who: "katrin", t: "I typed a name strip for the bell today, on the office machine. Nobody counted the paper." },
           { who: "nar", t: "Gerd presses the button: two short, one long. Through the wall you hear Herr Pohl's chair creak, then his voice. ‘Very good, Herr Leutnant.’" },
@@ -104,6 +108,7 @@ export const TALKSX5 = {
           { who: "nar", t: "Gerd has hung a bulb from the first-floor window on a long cable, so the tables have light." },
           { who: "nar", t: "Among the cake plates stands a bottle of Nordhäuser with a card: ‘From the office. K.’" },
           { who: "katrin", t: "I typed his menu at work, two lines, plum cake and Muckefuck. He asked for a copy, naturally." },
+          { who: "pohl", t: "The Herr Leutnant carried up four crates, and nobody had asked him to. I have made a note of it, on the good page.", if: done4("beer62") },
           { who: "pohl", t: "I was in Moscow in thirty-seven. Many were not so lucky. Since then I keep a timetable, and I keep quiet." },
           { who: "pohl", t: "So: to the house, to the railway, and to everyone at this table. I know where every one of you was today." },
         ],
@@ -133,6 +138,7 @@ export const TALKSX5 = {
         lines: [
           { who: "nar", t: "Saturday afternoon. Herr Pohl is two steps above you on the stairs, with a full coal bucket in each hand and his cap pushed back." },
           { who: "nar", t: "Something small and black falls out of his coat pocket and lands by your shoe, open. It is a thick railwayman's shift book, kept since 1946 and worn soft at the corners." },
+          { who: "pohl", t: "You've done four of my buckets, Nachbar. These two are mine. A man should carry the last ones himself.", if: done4("coal76") },
           { who: "pohl", t: "Don't trouble yourself, Nachbar. I'll get it in a moment, when I've put these down." },
           { who: "nar", t: "Below you the street door bangs. Katrin is coming up the stairs with Jens on her hip, and she can see the book in your hand." },
           { who: "nar", t: "It has fallen open at September 1962. Every shift is written in pencil, N for night and F for early, page after page.", if: S => !S.flags?.pohlLeft62 },
@@ -183,6 +189,8 @@ export const TALKSX5 = {
       safe: {
         lines: [
           { who: "nar", t: "Seven in the evening. Kessler's safe is open, and on his desk lies a row of brown envelopes, each with a name written in pencil." },
+          { who: "kessler", t: "You've already counted them, I expect. Yours is the third from the end. I left the door open so that I wouldn't have to tell you.", if: found("kcab77", "report") },
+          { who: "kessler", t: "One of these is the wrong way round now. Let us say that it was the cleaner.", if: S => !!S.tunnel?.traces?.kcab77 },
           { who: "kessler", t: "Everyone in this building keeps something on everyone else. The only difference is that I keep mine in alphabetical order." },
           { who: "kessler", t: "You asked me once who lived on the other side. I have an envelope for that as well, and it is very thin.", if: S => S.flags?.kesAsked61 },
           { who: "kessler", t: "You still carry the notebook, I see. Good. Then you will understand this better than most.", if: S => S.flags?.kesNoted61 },

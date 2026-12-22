@@ -153,7 +153,7 @@ function dutyCheck() {
 // · een Vorgang kost hoogstens één dagdeel per dag voor praten, kaartjes, typen en bellen (de eerste stap van die dag; de rest is gratis)
 // · veldwerk (afluisteren, zoeken, schaduwen, afgeven, opmeten, foto, banden) kost een dagdeel per stap
 // · een nacht kost de nacht; lopen en verhaal niets; een stap met `time` kost precies dat
-const FIELD = new Set(["listen", "search", "shadow", "drop", "measure", "photo", "tapes", "follow"]);
+const FIELD = new Set(["listen", "search", "shadow", "drop", "measure", "photo", "tapes", "follow", "chore"]);
 function stepTime(st, team, id) {
   if (!clockOn() || !st || team) return;
   if (st.k === "story" || st.k === "go") return;

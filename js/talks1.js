@@ -1,4 +1,5 @@
 // ===================== Hoofdlijn 2.0 · Akte I · scripts writers' room (zie AKTE1-WR.md) =====================
+import { botched, done4, form4, filled, found, heard } from "./acties.js";   // V4: uitkomst van de handeling vóór dit gesprek
 // Concept: nog niet geïmporteerd. Formaat als talks.js, plus `ends` (concept voor het kaartje) en `nr9`.
 // Hele zinnen, regels 60–140 tekens (WRITERS-ROOM.md). Opties ≤ 5 woorden, werkwoord voorop.
 
@@ -114,6 +115,8 @@ export const TALKS1 = {
       desk: {
         lines: [
           { who: "nar", t: "Your chief, Hauptmann Kessler, reads your report standing up, the way other men read a menu." },
+          { who: "kessler", t: "Your cover sheet was right in every box. I read it twice, because I'm not used to that.", if: filled("mood61") },
+          { who: "kessler", t: "Under ‘Mood’ you've put the wrong word. They were waiting. I had that from three other people.", if: botched("mood61", "Mood") },
           { who: "kessler", t: "You've written four pages. The people in Berlin only read two before they go to lunch." },
           { who: "kessler", t: "So make sure they can finish it before lunch. After lunch they don't read anything at all." },
           { who: "kessler", t: "There are forty names in here, and twice as many adjectives. This is a report, not a speech at a wedding.", if: S => !S.flags?.thomasNamed61 },
@@ -212,6 +215,8 @@ export const TALKS1 = {
           { who: "nar", t: "You have a form to fill in for each of them. It asks for their name, their rooms, their furniture and their political attitude." },
           { who: "riedel", t: "My name is Martha Riedel, and I've lived here since 1911. You can put that down before anything else." },
           { who: "vp", t: "The lorry leaves at ten o'clock, Grandmother. It'll leave with your sideboard or without it." },
+          { who: "riedel", t: "You've been in my wardrobe, young man. That line is for the washing. I have a great deal of washing.", if: found("riedel61", "wardrobe") },
+          { who: "riedel", t: "You've seen the soup. It was meant to last until Wednesday. Do sit down and have some, there's no sense in moving soup.", if: found("riedel61", "kitchen") },
           { who: "riedel", t: "And the stove has to stay behind? Then I'm staying here with the stove." },
         ],
         clock: 12, silent: "lorry",
@@ -396,6 +401,7 @@ export const TALKS1 = {
         lines: [
           { who: "nar", t: "You are sitting in a café on Schönhauser Allee with your girlfriend Katrin. At the next table somebody says that the Americans have sent tanks to the border." },
           { who: "nar", t: "Nobody looks up. Katrin is correcting the menu with a pencil, because it says ‘Schnitzl’." },
+          { who: "katrin", t: "I watched you through the window for five minutes before I came in. You were writing on your cuff. Nobody orders coffee with that face.", if: heard("pool61") },
           { who: "katrin", t: "If they can't spell it, they can't cook it either. I've never known that to be wrong.", note: { k: "n61pencil", txt: "Katrin corrects spelling in pencil. Menus, letters. Even yours." } },
           { who: "katrin", t: "What are your shifts next week? I'd like to know on which evenings I should be annoyed with you." },
         ],
@@ -474,11 +480,13 @@ export const TALKS1 = {
           { who: "thomas", t: "They're calling up every man between eighteen and twenty-six, for eighteen months.", if: S => !S.flags?.thomasRep61 },
           { who: "thomas", t: "My friend Gerd is twenty-three, so he's right in the middle of it. Gerd is always right in the middle of it.", if: S => !S.flags?.thomasRep61 },
           { who: "thomas", t: "His mother can't get out of bed by herself, and he's the only one who can lift her. If he goes, she's alone.", if: S => !S.flags?.thomasRep61 },
+          { who: "thomas", t: "You had his name on a list today, didn't you? There's ink on your thumb, the purple kind.", if: S => !!form4("muster62")(S) && !S.flags?.thomasRep61 },
           { who: "thomas", t: "You could speak to the district council for him. It would only take one word from you.", tone: "calm", if: S => !S.flags?.thomasRep61 },
           // Thomas in Rummelsburg: Gerd komt zelf
           { who: "nar", t: "Gerd Mahlow is standing in your doorway. He is holding his cap in both hands.", if: S => S.flags?.thomasRep61 },
           { who: "gerd", t: "Thomas would have come himself, but he's still in prison. He has four more months to go.", if: S => S.flags?.thomasRep61 },
           { who: "gerd", t: "It's about the army. My mother can't get up by herself, so I lift her out of bed every morning and back in every night.", if: S => S.flags?.thomasRep61 },
+          { who: "gerd", t: "You'll have had my name on a list today. There's ink on your thumb, the purple kind.", if: S => !!form4("muster62")(S) && !!S.flags?.thomasRep61 },
           { who: "gerd", t: "If you spoke to the district council for me, they'd let me stay at home. That's all I'm asking.", if: S => S.flags?.thomasRep61 },
         ],
         clock: 12, silent: "quiet",
@@ -518,6 +526,7 @@ export const TALKS1 = {
           { who: "gerd", t: "If your people want something from me in return, I've got two good hands. They only have to ask.", if: S => S.flags?.thomasRep61 },
           { who: "thomas", t: "If your people want something from him in return, they'll ask him for it. They always do.", if: S => !S.flags?.thomasRep61 },
           { who: "nar", t: "At the end of the table the typing has stopped. Katrin has her hands in her lap and is looking at the form, not at you." },
+          { who: "nar", t: "You wrote it on the list yourself this afternoon, under ‘Remarks’: sole carer of his mother. So the office already knows that it is true.", if: filled("muster62", "Mahlow, G.: remarks") },
           { who: "katrin", t: "Before you pick up that pen, tell me if it's a favour or a trade. On Saturday I'm marrying the man who picks it up.", tone: "calm" },
         ],
         clock: 14, silent: "lawSilent",
@@ -577,6 +586,8 @@ export const TALKS1 = {
           { who: "nar", t: "It is early February, and you and Katrin have just been married. The registry office has a rubber plant, a plaster bust and eleven chairs." },
           { who: "nar", t: "The registrar read out the official passage about building socialism together twice, because he lost his place." },
           { who: "katrin", t: "He also misspelled my mother's maiden name in the register. I've corrected it for him, and this time I did it in ink." },
+          { who: "katrin", t: "You had it right on the form, with the H. He copied it out wrongly all the same.", if: filled("standesamt62", "Maiden name of the bride's mother") },
+          { who: "katrin", t: "You had it wrong on the form as well, so I can't even blame him. We've been married for four minutes.", if: botched("standesamt62", "Maiden name of the bride's mother") },
           { who: "katrin", t: "I typed the guest list myself, with three carbon copies. One was for us, and one was for the registry office…",
             note: { k: "n62carbon", txt: "Wedding, Feb 1962: Katrin typed the guest list herself, with three carbons." } },
           { who: "katrin", t: "…and the third one isn't where I left it. I've looked twice. Somebody must have taken it." },
@@ -758,6 +769,7 @@ export const TALKS1 = {
         lines: [
           { who: "thomas", t: "I need to know when the patrols pass behind number nine. I don't want to see any plans. I only need the times." },
           { who: "thomas", t: "We still meet on Thursdays, if you were wondering. Fridays weren't any good for moving the sand.", if: S => S.flags?.kellerWarned },
+          { who: "thomas", t: "You know it already. I can see you looking at it, somewhere behind your eyes. You've had the log on your desk.", if: filled("patrol62", "First round after the relief") },
           { who: "thomas", t: "There are two men with one torch. Do they come past every twenty minutes, or every twenty-five? That's all I need.",
             note: { k: "n62patrol", txt: "Aug 1962: Thomas asked for the patrol times behind nr. 9. ‘Twenty minutes, or twenty-five?’" } },
           { who: "nar", t: "He puts a cigarette paper and a pencil on the table in front of you, not in front of himself." },
