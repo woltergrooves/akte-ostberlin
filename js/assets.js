@@ -5,13 +5,20 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { uniformFig } from "./figs.js";
-import { loadPhotos, PHOTO_N } from "./photo.js";
+import { loadPhotos, loadLate, PHOTO_N } from "./photo.js";
 import { loadMotion } from "./anim.js";
 
 export const PROPS = ["telefoon", "typemachine", "bureaulamp", "stempel", "asbak", "koffiekop", "trabant601", "trabant601k", "wartburg311", "wartburg353", "barkas_b1000", "tatra_kt4d"];
 // G3: Poly Haven-modellen (CC0, tools/build-ph.mjs), getekend met een kleine textuur zonder filtering
 export const PHM = ["metal_trash_can", "covered_car", "old_tyre", "wooden_crate_01", "wooden_ladder", "trashbag", "vintage_wooden_drawer_01", "office_notepads", "clipboard", "jug_01", "watering_can_metal_01",
   "sofa_03", "dining_table", "painted_wooden_chair_01", "WoodenTable_03", "GothicCabinet_01", "vintage_suitcase", "mantel_clock_01", "potted_plant_02"].map(n => "ph_" + n);
+// E7: meubels voor de kamers; geladen na de start (loadLater), want ze staan pas achter een deur
+const LATER = ["CashRegister_01", "round_wooden_table_01", "wooden_table_02", "worn_metal_rack", "old_bed_frame", "hanging_industrial_lamp", "modern_ceiling_lamp_01", "plastic_crate_02", "cardboard_box_01", "wooden_bookshelf_worn", "metal_stool_02", "wicker_basket_01", "vintage_cabinet_01", "painted_wooden_bench", "wine_bottles_01", "russian_food_cans_01", "outdoor_table_chair_set_01", "metal_office_desk"].map(n => "ph_" + n);
+export function loadLater(M) {
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const B = window.AKTE_MODELS;
+  return Promise.all([loadLate(), ...LATER.map(n => (B && B[n] ? loader.parseAsync(Uint8Array.from(atob(B[n]), c => c.charCodeAt(0)).buffer, "") : loader.loadAsync(`assets/models/${n}.glb`))
+    .then(g => { M[n] = phMat(g.scene); }).catch(e => console.warn("Model niet geladen:", n, e && e.message)))]);
+}
 export const FIGURES = ["fig_arbeider", "fig_vrouw", "fig_punk", "fig_dominee", "fig_vopo", "fig_stasi", "fig_burger", "fig_burgeres"];
 
 // PS2-materialen: Lambert met facetten en vertexkleuren. "paint" krijgt per exemplaar een eigen kleur, "glow" is onbelicht.
@@ -24,7 +31,7 @@ const PHMAT = new Map();
 function phMat(scene) {
   scene.traverse(o => {
     if (!o.isMesh) return; const src = o.material, map = src.map || null;
-    let m = PHMAT.get(src); if (!m) { if (map) { map.magFilter = THREE.NearestFilter; map.colorSpace = THREE.SRGBColorSpace; } m = new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : (src.color ? src.color.getHex() : 0xcccccc) }); PHMAT.set(src, m); }
+    let m = PHMAT.get(src); if (!m) { if (map) { map.magFilter = THREE.LinearFilter; map.anisotropy = 4; map.colorSpace = THREE.SRGBColorSpace; } m = new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : (src.color ? src.color.getHex() : 0xcccccc) }); PHMAT.set(src, m); }
     o.material = m; o.castShadow = true; o.receiveShadow = true;
   });
   return scene;
@@ -73,11 +80,11 @@ export function instance(M, name) {
   return c;
 }
 
-// E4: een Poly Haven-meubel neerzetten. o: p plek, r draaiing, s schaal (getal of [x,y,z]), tint kleur eroverheen, only = alleen dit onderdeel
+// E4: een Poly Haven-meubel neerzetten. o: p plek, r draaiing, s schaal (getal of [x,y,z]), tint kleur eroverheen, only = alleen dit onderdeel, licht = helderder (bij tint)
 export function furn(M, name, o = {}) {
   const c = instance(M, "ph_" + name); if (!c) return null;
   if (o.only != null) { const ch = []; c.traverse(x => { if (x.isMesh) ch.push(x); }); ch.forEach((x, i) => { if (i !== o.only) x.removeFromParent(); else x.position.set(0, 0, 0); }); }
-  if (o.tint) c.traverse(x => { if (x.isMesh) { const k = "furn" + o.tint; x.material = x.material.userData[k] || (x.material.userData[k] = Object.assign(x.material.clone(), { color: new THREE.Color(o.tint) })); } });
+  if (o.tint) c.traverse(x => { if (x.isMesh) { const k = "furn" + o.tint + (o.licht || ""); x.material = x.material.userData[k] || (x.material.userData[k] = Object.assign(x.material.clone(), { color: new THREE.Color(o.tint).multiplyScalar(o.licht || 1) })); } });
   const g = new THREE.Group(); g.add(c); const s = o.s || 1; Array.isArray(s) ? g.scale.set(...s) : g.scale.setScalar(s);
   if (o.p) g.position.set(...o.p); g.rotation.y = o.r || 0; return g;
 }

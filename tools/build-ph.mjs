@@ -36,6 +36,27 @@ export const PH = {
   vintage_suitcase: [700, 128],
   mantel_clock_01: [600, 128],
   potted_plant_02: [900, 128],
+  // E7 (22 dec): kroeg, Kaufhalle, dienstkamers, volkstuin
+  CashRegister_01: [900, 256],
+  round_wooden_table_01: [500, 128],
+  wooden_table_02: [200, 128],
+  worn_metal_rack: [400, 128],
+  old_bed_frame: [900, 128],
+  hanging_industrial_lamp: [500, 128],
+  modern_ceiling_lamp_01: [400, 64],
+  plastic_crate_02: [600, 128],
+  cardboard_box_01: [300, 128],
+  wooden_bookshelf_worn: [300, 128],
+  metal_stool_02: [400, 64],
+  wicker_basket_01: [500, 128],
+  vintage_cabinet_01: [1300, 256],
+  painted_wooden_bench: [300, 128],
+  wine_bottles_01: [700, 128],
+  russian_food_cans_01: [500, 128],
+  outdoor_table_chair_set_01: [900, 128],
+  metal_office_desk: [700, 128],
+  ArmChair_01: [1100, 256],
+  steel_frame_shelves_03: [500, 128],
 };
 
 async function get(url, file) {

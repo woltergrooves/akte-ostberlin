@@ -14,7 +14,7 @@ import { tripTap } from "./triplife.js";
 import { STORY } from "./events.js";
 import { MOLE_STORY } from "./mole.js";
 import { createWorld } from "./world.js";
-import { loadModels } from "./assets.js";
+import { loadModels, loadLater } from "./assets.js";
 import { unlock as unlockAudio } from "./audio.js";
 import { startDirector } from "./music.js";
 import { coachStep, openDienstbuch, showIntro } from "./dienstbuch.js";
@@ -38,7 +38,7 @@ async function boot() {
   // laadscherm: modellen ophalen (fase 2)
   const ld = $("#loader"), bar = $("#loader .lbar i"), pct = $("#loader .lpct");
   const models = await loadModels(f => { const p = Math.round(f * 100); bar.style.width = p + "%"; pct.textContent = String(p).padStart(3, "0") + " %"; });
-  ld.classList.add("done"); setTimeout(() => ld.remove(), 450);
+  ld.classList.add("done"); setTimeout(() => ld.remove(), 450); loadLater(models);   // E7
   setWorld(createWorld($("#stage"), {
     onOffice: k => {
       if (!S || S.over) return;
