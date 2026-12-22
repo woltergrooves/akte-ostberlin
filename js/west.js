@@ -228,11 +228,16 @@ export function buildWest(D, K, SUR, P) {
 
   // ====================== update ======================
   let flick = 0;
+  // E7: in 1961–62 is er aan de overkant geen kermis en geen neon; er staan mensen op trappen en stoelen te zwaaien
+  const g61 = new THREE.Group(), kijk = []; D.add(g61);
+  if (P.person) [[-20.4, 0], [-19.6, 1], [-6.3, 2], [7.6, 3], [8.5, 0], [26, 1]].forEach(([x, i]) => { const p = P.person([0x5a5048, 0x44505a, 0x6a5a48, 0x3f4a40][i], 60 + i, ["fig_burger", "fig_burgeres", "fig_vrouw", "fig_arbeider"][i]), y = 1.9 + (i % 2) * 0.25, z = SUR.Z.wall + 1.5; p.position.set(x, y, z); p.rotation.y = Math.PI + (i - 1.5) * 0.15; g61.add(p); kijk.push(p); if (p.userData.A) p.userData.A.play(i % 2 ? "idle" : "talk", 0, 1, i * 0.27);
+    const h = mat(0x6a5238); [-0.28, 0.28].forEach(k => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, y + 0.1, 0.06), h); l.position.set(x + k, y / 2, z + 0.12); g61.add(l); }); for (let s = 0.3; s < y; s += 0.32) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.16), h); t.position.set(x, s, z + 0.1); g61.add(t); } const pl = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.4), h); pl.position.set(x, y - 0.02, z); g61.add(pl); });
+  noCol(g61); SUR.onEra.push(ch => { root.visible = ch >= 2; g61.visible = ch < 2; });
   return {
     group: root,
     // geeft het aantal vuurwerkknallen in dit frame terug (voor het geluid)
     update(dt, t) {
-      if (!root.visible) return 0;
+      if (!root.visible) { if (g61.visible) kijk.forEach(p => p.userData.A && p.userData.A.update(dt)); return 0; }
       spinners.forEach(f => f(dt, t));
       people.forEach(o => { const A = o.p.userData.A; if (!A) return;
         if (o.kind === "dance") o.p.position.y = o.y0 + Math.abs(Math.sin(t * 6.4 + o.ph)) * 0.06;

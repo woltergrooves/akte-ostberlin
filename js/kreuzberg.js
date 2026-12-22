@@ -5,6 +5,7 @@
 // v 2 = 1976 · 3 = 1987 · 5 = 1992 (de Muur is weg: een kale strook, drie losse platen, een vlooienmarkt).
 // Ligt in de wijk-scène op x = KX. Feiten en spelvrijheid: BRONNEN.md → *Spoor C · W5b*.
 import { kit } from "./kit3d.js";
+import { crown } from "./boom.js";
 export const KX = 2400;
 
 export function buildKreuzberg(ctx, o) {
@@ -21,8 +22,7 @@ export function buildKreuzberg(ctx, o) {
   while (x < 50) { const w = 9 + R() * 5, h = 15 + R() * 4, m = facade(4, 5, { wall: walls[i % walls.length], frame: "#2e2a24", lit: 0.35, band: "rgba(0,0,0,.18)" }); block(w, h, 6, m, x + w / 2, -9.5); x += w + 0.05; i++; }
   // de groenteman
   sign(v === 2 ? "OBST · GEMÜSE" : "OBST GEMÜSE · MEYVE SEBZE", 6, 0.8, -14, 3.4, -6.45, 0, "#2a5a2a", "#f2ead2", "bold 46px Arial", 0.6);
-  for (let k = 0; k < 4; k++) add(box(1.1, 0.5, 0.7, mat([0xd88a2a, 0xc8b030, 0x6a9a3a, 0xb8261c][k]), -16 + k * 1.3, 0.75, -5.6));
-  add(box(5.6, 0.5, 0.9, mat(0x6a5038), -14, 0.25, -5.6)); spot.grocer = [-14, -3.6];
+  K.kraam(-14, -5.7, 5.4, 0.9, "fruit", 0x3a5a3a, 0x2f6a3a); spot.grocer = [-14, -3.6];
   // de Kneipe
   sign("ZUM GOLDENEN HAHN", 6, 0.7, 8, 3.4, -6.45, 0, "#3a1e14", "#e8c878", "bold 50px Arial", 0.9); spot.pub = [8, -3.6];
   // een kraakpand-spandoek in 1987
@@ -32,7 +32,7 @@ export function buildKreuzberg(ctx, o) {
   // U-Bahn Kottbusser Tor (west)
   spot.ubahn = K.ubahn(-46, -4.2, 0);
   K.lamp(-30, 6.1); K.lamp(-6, 6.1); K.lamp(18, 6.1); K.lamp(40, 6.1);
-  K.tree(-22, 5.6); K.tree(2, 5.6, true); K.tree(34, 5.6);
+  K.tree(-22, 5.6); K.tree(2, 5.6); K.tree(34, 5.6);
 
   // ---------- zuidkant: de Muur, van de westkant gezien ----------
   if (v < 5) {
@@ -74,7 +74,9 @@ export function buildKreuzberg(ctx, o) {
     flat(mat(0xb8a880), 108, 24, 0, 19, 0.012);
     const seg = mat(0xb8b4aa); [[-30, 9, 0.2], [-27.2, 9.3, -0.1], [36, 12, 0.6]].forEach(([a, b, r]) => { const s = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.6, 0.3), seg); s.position.set(a, 1.8, b); s.rotation.y = r; g.add(s); solid(a - 0.7, a + 0.7, b - 0.4, b + 0.4, 3.6); });
     const cloth = [0x8a3a3a, 0x3a5a8a, 0x6a7a3a, 0x9a7a3a];
-    for (let k = 0; k < 6; k++) { add(box(2.2, 0.75, 1, mat(0x6a5038), -10 + k * 4, 0.38, 11)); add(box(2, 0.12, 0.9, mat(cloth[k % 4]), -10 + k * 4, 0.82, 11)); solid(-11.1 + k * 4, -8.9 + k * 4, 10.5, 11.5, 0.8); }
+    for (let k = 0; k < 6; k++) K.kraam(-10 + k * 4, 11, 2.2, 0.95, "van alles", cloth[k % 4], k % 3 === 1 ? 0xc8c0a8 : null);
+    for (let k = 0; k < 46; k++) { const a = -50 + R() * 100, b = 8.5 + R() * 22; if (b < 13 && a > -13 && a < 13) continue; const c = crown(0.16 + R() * 0.2, k); c.scale.y *= 0.8; c.position.set(a, 0.08, b); g.add(c); }   // onkruid op de strook
+    [[-20, 24], [22, 26], [44, 20], [-44, 22]].forEach(([a, b]) => K.tree(a, b)); for (let k = 0; k < 9; k++) block(11.4, 13 + (k * 5 % 4), 6, facade(5, 4, { wall: walls[k % 5], frame: "#2e2a24", lit: 0.35 }), -46 + k * 11.5, 36);
     spot.wall = [-28.6, 7.6]; spot.market = [0, 9.2];
   }
 

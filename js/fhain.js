@@ -12,7 +12,7 @@ export function buildFhain(ctx, o) {
   const zb = cols => facade(cols, 8, { wall: cream, frame: "#6a6050", g0: "#a2aeb0", g1: "#4a5452", gx: 0.2, gy: 0.22, band: "#cfc2a2", mull: true, arch: true, tile: 1 + dmg, lit: 0.3 });
 
   // ---------- grond: stoep, gazon, rijbaan ----------
-  { const t = K.tex(128, 128, c => { c.fillStyle = "#9c978a"; c.fillRect(0, 0, 128, 128); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const k = 146 + R() * 20; c.fillStyle = `rgb(${k},${k - 3},${k - 12})`; c.fillRect(i * 32 + 1, j * 32 + 1, 30, 30); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 12); flat(lam({ map: t }), 200, 40, 0, 6, 0); }
+  flat("pave", 200, 40, 0, 6, 0, 0xe8e6de);   // E7: foto
   flat(mat(0x45433f), 200, 22, 0, -12, 0.012);                                                     // rijbaan
   flat(mat(0xb9b4a6), 200, 0.3, 0, -0.9, 0.03); flat(mat(0xb9b4a6), 200, 0.3, 0, -23.1, 0.03);
   for (let x = -96; x < 96; x += 6) flat(mat(0xd8d4c4), 2.4, 0.16, x, -12, 0.03);                   // middenstreep

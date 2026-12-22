@@ -12,7 +12,7 @@ export function buildMitte(ctx, o) {
   const sand = v === 5 ? "#cfc6b0" : v === 3 ? "#bdb49c" : "#c8bfa6", grey = "#a9a496";
 
   // ---------- grond: twee rijbanen, de middenpromenade, stoepen ----------
-  { const t = K.tex(128, 128, c => { c.fillStyle = "#9a968a"; c.fillRect(0, 0, 128, 128); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const k = 142 + R() * 18; c.fillStyle = `rgb(${k},${k - 2},${k - 10})`; c.fillRect(i * 32 + 1, j * 32 + 1, 30, 30); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(70, 16); flat(lam({ map: t }), 220, 50, 0, 0, 0); }
+  flat("pave", 220, 50, 0, 0, 0, 0xe4e2da);   // E7: foto
   [-6.5, 6.5].forEach(z => flat(mat(0x46443f), 220, 7, 0, z, 0.012));                              // rijbanen
   flat(mat(0xb4ad98), 200, 5.2, 0, 0, 0.02);                                                        // middenpromenade (grind)
   for (let x = -62; x <= 58; x += 6) [-2.1, 2.1].forEach(z => K.tree(x + (z > 0 ? 3 : 0), z, false));   // lindes

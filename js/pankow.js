@@ -9,7 +9,7 @@ export function buildPankow(ctx, o) {
   const { THREE, mat, lam, box, cyl } = ctx, v = o.v, K = kit(ctx, PX, 733 + v), { add, solid, flat, facade, block, sign, spot } = K, R = K.R, g = K.g;
 
   // ---------- grond: zandweg/asfalt, stoepen, gras ----------
-  { const t = K.tex(128, 128, c => { c.fillStyle = "#5f6a48"; c.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { const k = R(); c.fillStyle = k < 0.5 ? "rgba(40,60,30,.25)" : "rgba(150,160,110,.2)"; c.fillRect(R() * 128, R() * 128, 2, 2); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 14); flat(lam({ map: t }), 160, 70, -10, 0, 0); }
+  flat("grass", 160, 70, -10, 0, 0, 0xf0f4e0);   // E7: foto
   flat(mat(0x55534d), 120, 5, -30, 0, 0.012);                                                     // de Majakowskiring, smal en stil
   [-2.9, 2.9].forEach(z => flat(mat(0x9d998c), 120, 1.4, -30, z, 0.02));                         // stoepen
   for (let x = -86; x <= 22; x += 7) [-4.2, 4.2].forEach((z, i) => { if ((x + i * 3) % 14) K.tree(x + i * 3, z, false); });
@@ -25,7 +25,7 @@ export function buildPankow(ctx, o) {
     add(box(1.6, 0.15, 1.2, mat(0x8a8272), x, 0.08, z + Math.sign(z) * -0.2));                  // stoep voor de deur
     // hek langs de stoep, met een poort
     const fm = mat(v === 5 ? 0x4a4a44 : 0x2e3a32), sz = Math.sign(z) * 3.75;
-    [[x - 8, x - 1.2], [x + 1.2, x + 8]].forEach(([a, b]) => { add(box(b - a, 1.2, 0.05, new THREE.MeshLambertMaterial({ color: fm.color, transparent: true, opacity: 0.8 }), (a + b) / 2, 0.6, sz)); solid(a, b, sz - 0.1, sz + 0.1, 1.2); });
+    [[x - 8, x - 1.2], [x + 1.2, x + 8]].forEach(([a, b]) => { K.spijlen(b - a, 1.25, (a + b) / 2, sz, 0, fm.color.getHex()); add(box(b - a, 0.22, 0.14, mat(0x8a8272), (a + b) / 2, 0.11, sz)); solid(a, b, sz - 0.1, sz + 0.1, 1.2); });
     [x - 1.2, x + 1.2].forEach(px => add(box(0.25, 1.5, 0.25, mat(0x8a8272), px, 0.75, sz)));
   };
   [[-64, 1], [-46, 2], [-28, 3], [-10, 4]].forEach(([x, n]) => { villa(x, 7.5, n); villa(x + 6, -7.5, n + 1); });
@@ -41,7 +41,7 @@ export function buildPankow(ctx, o) {
     // smeedijzeren hek met een poort in het midden
     const iron = mat(0x2a2a28); for (let z = -22; z <= 22; z += 0.6) if (Math.abs(z) > 2.2) add(box(0.04, 1.8, 0.04, iron, P0, 0.9, z)); add(box(0.06, 0.08, 44, iron, P0, 1.75, 0), box(0.06, 0.08, 44, iron, P0, 0.25, 0));
     [-2.4, 2.4].forEach(z => add(box(0.6, 2.4, 0.6, mat(0xd8d0bc), P0, 1.2, z), new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), mat(0xd8d0bc))) && g.children[g.children.length - 1].position.set(P0, 2.7, z));
-    const gate = o.open ? null : add(box(0.05, 1.9, 4.4, new THREE.MeshLambertMaterial({ color: 0x2a2a28, transparent: true, opacity: 0.7 }), P0, 0.95, 0));
+    const gate = o.open ? null : K.spijlen(4.4, 1.9, P0, 0, Math.PI / 2, 0x2a2a28);
     solid(P0 - 0.2, P0 + 0.2, -22, o.open ? -2.2 : 22); if (o.open) solid(P0 - 0.2, P0 + 0.2, 2.2, 22);
     // het slot: twee verdiepingen, mansardedak, middenrisaliet
     const SX = P0 + 26, wall = v === 5 ? "#ddd6c2" : v === 1 ? "#e2dac4" : "#ebe4d0";

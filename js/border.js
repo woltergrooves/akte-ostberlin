@@ -3,11 +3,14 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
+import { relief, photoMat } from "./photo.js";   // E7
+
 const rng = seed => { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
 
 // K = gereedschap uit world.js: { canvasTex, mat, lam, facadeOld, facadeWBS, CELL }
 export function buildSurroundings(D, K) {
   const { canvasTex, mat, lam, CELL } = K;
+  const era = [];   // E7: wat er per Akte wisselt: ch => …
   const out = { roofMats: [], groundMats: [], segs: [], gapSegs: [], lamps: [], WALL_Z: 3.4 * CELL };
 
   // ---------- straatraster op de grond, tot in de mist ----------
@@ -33,14 +36,17 @@ export function buildSurroundings(D, K) {
   for (let i = 0; i < 6; i++) eastTex.push(mat(0xffffff, { map: K.facadeOld(eastCols[i], 4 + (i % 3), 5, 2000 + i * 41, i % 3 === 0 ? ["HO", "FRISEUR", "KOHLEN"][i % 3] : null) }));
   const wbsTex = [mat(0xffffff, { map: K.facadeWBS(0xbdb6a2, 11, 6, 501, "#b8642e") }), mat(0xffffff, { map: K.facadeWBS(0xa9ae9e, 11, 6, 777, "#6f8a4a") })];
   const westCols = ["#e7d8b0", "#c9d6df", "#e4c4b0", "#d0d9c0", "#f0e4cc", "#d9c8d8"];
-  const westTex = westCols.map((c, i) => mat(0xffffff, { map: facadeWest(canvasTex, c, 4 + (i % 3), 3100 + i * 17) }));
+  const westTex = westCols.map((c, i) => mat(0xffffff, { map: facadeWest(canvasTex, c, 4 + (i % 3), 3100 + i * 17, true) }));
+  { const later = westTex.map(m => m.map), toen = ["#b9ae98", "#a8a498", "#b0a08c", "#a9a894", "#bdb4a0", "#a69c94"].map((c, i) => facadeWest(canvasTex, c, 4 + (i % 3), 3100 + i * 17, false)); era.push(ch => westTex.forEach((m, i) => { m.map = ch < 2 ? toen[i] : later[i]; m.needsUpdate = true; })); }   // E7: Wedding in 1961: grauw stucwerk, kleine winkels, geen luifels en geen neon
   const parts = new Map(); // materiaal -> [geometrie]
-  const add = (m, geo) => { if (!parts.has(m)) parts.set(m, []); parts.get(m).push(geo); };
+  const parts1 = new Map(), parts2 = new Map();   // E7: 1 = alleen Akte I, 2 = vanaf Akte II
+  const add = (m, geo, P = parts) => { if (!P.has(m)) P.set(m, []); P.get(m).push(geo); };
   const tmp = new THREE.Object3D();
-  function block(x, z, w, d, h, m, rotY = 0) {
+  function block(x, z, w, d, h, m, rotY = 0, wanneer = 0) {
+    const P = wanneer === 1 ? parts1 : wanneer === 2 ? parts2 : parts;
     tmp.position.set(x, h / 2, z); tmp.rotation.set(0, rotY, 0); tmp.scale.set(1, 1, 1); tmp.updateMatrix();
-    add(m, new THREE.BoxGeometry(w, h, d).applyMatrix4(tmp.matrix));
-    tmp.position.set(x, h + 0.06, z); tmp.updateMatrix(); add(roof, new THREE.BoxGeometry(w + 0.12, 0.14, d + 0.12).applyMatrix4(tmp.matrix));
+    add(m, new THREE.BoxGeometry(w, h, d).applyMatrix4(tmp.matrix), P);
+    tmp.position.set(x, h + 0.06, z); tmp.updateMatrix(); add(roof, new THREE.BoxGeometry(w + 0.12, 0.14, d + 0.12).applyMatrix4(tmp.matrix), P);
   }
   const R = rng(4242);
   const W = 3.75; // zelfde maat als de blokken in de speelwijk
@@ -49,7 +55,7 @@ export function buildSurroundings(D, K) {
     if (bx >= -6 && bx <= -4 && bz >= -7 && bz <= -5) continue; // ruimte rond de tv-toren
     const x = bx * CELL, z = bz * CELL; const r = R();
     if (r < 0.06) continue;                                      // braakliggend
-    if ((bx > 5 && bz < -4 && r < 0.45) || (bx < -7 && bz < -6 && r < 0.3)) { block(x, z, W, 2.6, 11 * 1.13 + 0.3, wbsTex[(bx + bz + 30) % 2], (bx + bz) % 2 ? 0 : Math.PI / 2); continue; } // Plattenbau
+    if ((bx > 5 && bz < -4 && r < 0.45) || (bx < -7 && bz < -6 && r < 0.3)) { block(x, z, W, 2.6, 11 * 1.13 + 0.3, wbsTex[(bx + bz + 30) % 2], (bx + bz) % 2 ? 0 : Math.PI / 2, 2); block(x, z, W, W, 5.0, eastTex[(bx + bz + 60) % 6], 0, 1); continue; } // Plattenbau
     const fl = 4 + Math.floor(R() * 3);
     block(x, z, W, W, fl * 1.15 + 0.4, eastTex[Math.floor(R() * eastTex.length)], Math.floor(R() * 4) * Math.PI / 2);
     // schoorstenen
@@ -73,11 +79,12 @@ export function buildSurroundings(D, K) {
     if (bz === 6) out.front.push({ bx, x, z, h, w: W });
     out.west.push({ bx, bz, x, z, h });
   }
-  parts.forEach((geos, m) => { const me = new THREE.Mesh(mergeGeometries(geos, false), m); me.receiveShadow = true; me.castShadow = false; D.add(me); geos.forEach(g => g.dispose()); });
+  [parts, parts1, parts2].forEach((P, i) => { const G = i ? new THREE.Group() : D; P.forEach((geos, m) => { const me = new THREE.Mesh(mergeGeometries(geos, false), m); me.receiveShadow = true; me.castShadow = false; G.add(me); geos.forEach(g => g.dispose()); }); if (i) { D.add(G); era.push(ch => { G.visible = i === 1 ? ch < 2 : ch >= 2; }); } });
 
   // neon aan de eerste rij in het Westen (naar de Muur gericht)
+  const neonG = new THREE.Group(); D.add(neonG); era.push(ch => { neonG.visible = ch >= 2; });
   const neonCols = [0xff4f8a, 0x4fd7ff, 0xffd54f, 0x7dff6a];
-  for (let i = -5; i <= 5; i++) { const n = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 0.08), lam({ color: neonCols[(i + 8) % 4], emissive: neonCols[(i + 8) % 4], emissiveIntensity: 0.9 })); n.position.set(i * CELL * 2 + (i % 2) * CELL, 4.6 + (i % 3) * 0.8, WZ0 - W / 2 - 0.06); D.add(n); }
+  for (let i = -5; i <= 5; i++) { const n = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 0.08), lam({ color: neonCols[(i + 8) % 4], emissive: neonCols[(i + 8) % 4], emissiveIntensity: 0.9 })); n.position.set(i * CELL * 2 + (i % 2) * CELL, 4.6 + (i % 3) * 0.8, WZ0 - W / 2 - 0.06); neonG.add(n); }
 
   // ---------- de grens ----------
   const WZ = out.WALL_Z;                       // grenslijn ±22
@@ -104,7 +111,7 @@ export function buildSurroundings(D, K) {
     for (let k = 0; k < 220; k++) { c.fillStyle = `rgba(60,55,45,${r() * dirt})`; c.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); }
     for (let k = 0; k < 9; k++) { const x = r() * w, y = Math.floor(r() * 4) * 16; c.fillStyle = `rgba(70,55,38,${dirt * 0.8})`; c.fillRect(x, y, 1, 6 + r() * 20); }
     c.fillStyle = "rgba(60,52,38,.35)"; c.fillRect(0, h - 7, w, 7); }, 1); t.wrapS = THREE.RepeatWrapping; t.repeat.set(SZ / 5, 1); return t; };
-  const hE = lam({ map: hintTex("#a7a397", 3, 0.3) }), hW = lam({ map: hintTex("#e6e3d8", 5, 0.1) }), hTop = mat(0x8d897e);
+  const hE = relief(lam({ map: hintTex("#a7a397", 3, 0.3) }), "beton"), hW = relief(lam({ map: hintTex("#e6e3d8", 5, 0.1) }), "beton"), hTop = mat(0x8d897e);
   const hm = new THREE.Mesh(new THREE.BoxGeometry(SZ, 3, 0.18), [hTop, hTop, hTop, hTop, hW, hE]);   // +z = naar de strook
   hm.position.set(0, 1.5, Z_HINT); hm.castShadow = true; hm.receiveShadow = true; g.add(hm);
   { const gs = []; for (let x = -SZ / 2; x <= SZ / 2; x += 2.5) { tmp.position.set(x, 1.55, Z_HINT); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); gs.push(new THREE.BoxGeometry(0.2, 3.1, 0.3).applyMatrix4(tmp.matrix)); } const hp = new THREE.Mesh(mergeGeometries(gs), mat(0x98948a)); hp.castShadow = true; g.add(hp); }
@@ -129,7 +136,7 @@ export function buildSurroundings(D, K) {
   for (let x = -54; x <= 54; x += 4.5 + ((x * 7) % 3)) for (let k = 0; k < 3; k++) { tmp.position.set(x, 0.42, Z_SAND - 0.4); tmp.rotation.set(k === 0 ? Math.PI / 4 : 0, k === 1 ? Math.PI / 4 : 0, k === 2 ? Math.PI / 4 : 0); tmp.updateMatrix(); const ax = new THREE.BoxGeometry(k === 0 ? 1.1 : 0.12, k === 1 ? 1.1 : 0.12, k === 2 ? 1.1 : 0.12); ax.applyMatrix4(tmp.matrix); igGeos.push(ax); }
   const IG = new THREE.Group(); IG.add(new THREE.Mesh(mergeGeometries(igGeos), igel)); g.add(IG);
   // wachttorens: BT-11 (sinds 1969: ronde schacht, achthoekige kanzel) en BT-9 (midden jaren 70: vierkante schacht en kanzel)
-  const tw = mat(0xbcb8ac), glass = lam({ color: 0x2e3a42, emissive: 0x0a1014 }), T9 = new THREE.Group(), T11 = new THREE.Group(); g.add(T9, T11);
+  const tw = relief(mat(0xbcb8ac), "beton"), glass = lam({ color: 0x2e3a42, emissive: 0x0a1014 }), T9 = new THREE.Group(), T11 = new THREE.Group(); g.add(T9, T11);
   const tower = (x, rot, sq) => {
     const t = new THREE.Group(), add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = o.receiveShadow = true; t.add(o); return o; };
     if (sq) { add(new THREE.BoxGeometry(1.5, 5.2, 1.5), tw, 2.6); add(new THREE.BoxGeometry(1.9, 1.7, 1.9), tw, 6.05); add(new THREE.BoxGeometry(1.94, 0.7, 1.94), glass, 6.2); add(new THREE.BoxGeometry(2.1, 0.14, 2.1), tw, 6.95); }
@@ -157,7 +164,7 @@ export function buildSurroundings(D, K) {
     for (let k = 0; k < 5; k++) { c.strokeStyle = cols[Math.floor(r() * cols.length)]; c.beginPath(); let x = r() * w, y = h * 0.3 + r() * h * 0.6; c.moveTo(x, y); for (let s = 0; s < 5; s++) { x += (r() - 0.5) * 22; y += (r() - 0.5) * 14; c.lineTo(x, y); } c.stroke(); }
     c.fillStyle = "rgba(70,60,45,.25)"; c.fillRect(0, h - 14, w, 14);
   }, 1);
-  const eastM = [0, 1, 2].map(i => lam({ map: segTex(i) })), westM = [0, 1, 2, 3].map(i => lam({ map: graff(i) }));
+  const eastM = [0, 1, 2].map(i => relief(lam({ map: segTex(i) }), "beton")), westM = [0, 1, 2, 3].map(i => lam({ map: graff(i) }));
   // R4b: in 1976 was de westkant nog kaal; graffiti pas in de jaren tachtig
   const gMaps = westM.map(m => m.map), bareMaps = [3, 4, 5, 6].map(i => segTex(i));
   const topM = mat(0xdedbd0), sideM = mat(0xbdb9ad);
@@ -260,7 +267,9 @@ export function buildSurroundings(D, K) {
   { const gm = mat(0x9a9774, { map: sand }); out.groundMats.push(gm); const gx = new THREE.Mesh(new THREE.PlaneGeometry(SZ, Z_WALL - Z_HINT + 0.6), gm); gx.rotation.x = -Math.PI / 2; gx.position.set(0, 0.04, (Z_WALL + Z_HINT) / 2); N92.add(gx);
     for (let k = 0; k < 5; k++) { const s = new THREE.Group(); s.add(new THREE.Mesh(segGeo, [sideM, sideM, topM, sideM, westM[k % 4], westM[(k + 2) % 4]]), new THREE.Mesh(footGeo, sideM)); s.position.set(-32.4 + k * 1.2, 0, Z_WALL); s.traverse(o => { if (o.isMesh) o.castShadow = true; }); N92.add(s); } }
   // ch = Akte, key = beurt („1961-aug“)
+  out.onEra = era;
   out.setEra = (ch, key = "") => {
+    era.forEach(f => f(ch));
     const y = +key.slice(0, 4) || 0;
     M.visible = ch === 2 || ch === 3; E.visible = ch < 2; N92.visible = ch >= 4;
     E0.visible = key === "1961-aug"; E1.visible = !E0.visible; E2.visible = y >= 1962;
@@ -275,19 +284,23 @@ export function buildSurroundings(D, K) {
   return out;
 }
 
-function facadeWest(canvasTex, color, floors, seed) {
+// E7: gevel in Wedding. modern = false: 1961, grijs stucwerk, hoge dubbele ramen, een deur en twee kleine winkels zonder luifel
+function facadeWest(canvasTex, color, floors, seed, modern) {
   const r = rng(seed);
-  return canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = color; g.fillRect(0, 0, w, h);
-    const fh = h / floors;
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = color; g.fillRect(0, 0, w, h); const fh = h / floors;
+    for (let i = 0; i < 420; i++) { g.fillStyle = `rgba(${r() < 0.45 ? "255,250,236" : "40,34,26"},${r() * (modern ? 0.05 : 0.09)})`; g.fillRect(r() * w, r() * h, 4 + r() * 26, 3 + r() * 9); }
     for (let f = 0; f < floors; f++) {
-      g.fillStyle = "rgba(0,0,0,.08)"; g.fillRect(0, f * fh + fh - 4, w, 3);
-      if (f === floors - 1) { // winkels met luifels
-        const cols = ["#c42a1f", "#2a62b8", "#2f8a3e", "#e3b52a"];
-        for (let k = 0; k < 2; k++) { g.fillStyle = "#2a3238"; g.fillRect(12 + k * 124, f * fh + fh * 0.35, 108, fh * 0.6); g.fillStyle = cols[Math.floor(r() * 4)]; g.fillRect(8 + k * 124, f * fh + fh * 0.18, 116, fh * 0.18); g.fillStyle = "rgba(255,255,255,.6)"; for (let s = 0; s < 116; s += 12) g.fillRect(8 + k * 124 + s, f * fh + fh * 0.18, 6, fh * 0.18); }
+      const y0 = f * fh; g.fillStyle = "rgba(0,0,0,.16)"; g.fillRect(0, y0 + fh - 4, w, 4); g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(0, y0 + fh - 8, w, 4);
+      if (f === floors - 1) {
+        const lf = ["#a8322a", "#2f5a94", "#3a7a48", "#c89a34"];
+        for (let k = 0; k < 2; k++) { const x = 20 + k * 268; g.fillStyle = "#2c2620"; g.fillRect(x - 6, y0 + fh * 0.2, 216, fh * 0.76); const q = g.createLinearGradient(0, y0 + fh * 0.36, 0, h); q.addColorStop(0, "#7d8a8e"); q.addColorStop(1, "#39444a"); g.fillStyle = q; g.fillRect(x, y0 + fh * 0.38, 138, fh * 0.46); g.fillStyle = "#4a3a2a"; g.fillRect(x + 150, y0 + fh * 0.38, 48, fh * 0.56); g.fillStyle = "#6f7c80"; g.fillRect(x + 158, y0 + fh * 0.44, 32, fh * 0.26);
+          if (modern) { g.fillStyle = lf[Math.floor(r() * 4)]; g.fillRect(x - 10, y0 + fh * 0.17, 224, fh * 0.17); g.fillStyle = "rgba(255,255,255,.62)"; for (let s = 0; s < 224; s += 24) g.fillRect(x - 10 + s, y0 + fh * 0.17, 12, fh * 0.17); } else { g.fillStyle = "#d8ceb4"; g.fillRect(x, y0 + fh * 0.23, 200, fh * 0.11); g.fillStyle = "#4a4034"; g.font = `bold ${Math.round(fh * 0.095)}px Georgia`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(["Bäckerei", "Schuhe", "Tabak", "Lebensmittel", "Drogerie", "Kohlen"][Math.floor(r() * 6)], x + 100, y0 + fh * 0.288); } }
         continue;
       }
-      for (let c = 0; c < 4; c++) { const x = c * w / 4 + 10, y = f * fh + fh * 0.2; const lit = r() < 0.55; g.fillStyle = lit ? ["#f6d98e", "#ffc98a", "#ffe9b0", "#ff9fc4"][Math.floor(r() * 4)] : "#3a4248"; g.fillRect(x, y, w / 4 - 20, fh * 0.55); g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect(x - 2, y + fh * 0.55, w / 4 - 16, 3); }
+      for (let c = 0; c < 4; c++) { const x = c * w / 4 + 34, ww = w / 4 - 68, y = y0 + fh * 0.2, hh = fh * 0.56; g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x - 6, y - 4, ww + 14, hh + 12); g.fillStyle = modern ? "#efeadd" : "#cfc6b0"; g.fillRect(x - 7, y - 8, ww + 14, hh + 14); const q = g.createLinearGradient(0, y, 0, y + hh); q.addColorStop(0, "#93a4ac"); q.addColorStop(1, "#46535a"); g.fillStyle = q; g.fillRect(x, y, ww, hh);
+        if (r() < 0.6) { g.fillStyle = r() < 0.5 ? "rgba(240,236,222,.75)" : "rgba(216,196,150,.6)"; g.fillRect(x, y, ww * 0.26, hh); g.fillRect(x + ww * 0.74, y, ww * 0.26, hh); }
+        g.fillStyle = modern ? "#efeadd" : "#cfc6b0"; g.fillRect(x + ww / 2 - 2, y, 4, hh); g.fillRect(x, y + hh * 0.3, ww, 3.5); g.fillRect(x - 11, y + hh + 6, ww + 22, 6); if (modern && r() < 0.3) { g.fillStyle = "#b03a2c"; g.fillRect(x - 6, y + hh - 4, ww + 12, 10); g.fillStyle = "#4f7a34"; g.fillRect(x - 4, y + hh - 11, ww + 8, 8); } }
     }
   });
 }

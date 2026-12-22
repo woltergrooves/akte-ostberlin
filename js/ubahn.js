@@ -255,3 +255,6 @@ function tripRow() {
 }
 
 export { AWAY, driveTo, farGo, here as stationName, late as tooLate, station, platform, ride, arrive, syncUbahn, ubahnTap, tripRow, stops, terminus };
+// test (E7): direct op een verre plek staan, en het x-nulpunt ervan
+export const _go = pl => { if (!U) build(); if (!pl) world.setPlace(null); else if (pl === "alex") arrive(); else { DEST = pl; arriveFar(pl); } };
+export const _ox = pl => pl === "alex" ? OX : FAR[pl].ox;

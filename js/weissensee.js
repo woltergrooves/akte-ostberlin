@@ -11,7 +11,7 @@ export function buildWeissensee(ctx, o) {
   const { THREE, mat, lam, box, cyl, facadeOld } = ctx, v = o.v, K = kit(ctx, WX, 919 + v), { add, solid, flat, block, sign, spot } = K, R = K.R, g = K.g;
 
   // ---------- grond: gras, de Allee, de stoep ----------
-  { const t = K.tex(128, 128, c => { c.fillStyle = "#5c6c44"; c.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { c.fillStyle = R() < 0.5 ? "rgba(40,60,30,.25)" : "rgba(160,170,110,.18)"; c.fillRect(R() * 128, R() * 128, 2, 2); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 16); flat(lam({ map: t }), 160, 80, 0, 10, 0); }
+  flat("grass", 160, 80, 0, 10, 0, 0xeef4dc);   // E7: foto
   flat(mat(0x4a4844), 160, 9, 0, -9, 0.012); [-4.4, -13.6].forEach(z => flat(mat(0xb9b4a6), 160, 0.25, 0, z, 0.03));
   flat(mat(0x9c978a), 160, 2.6, 0, -3, 0.02);                                                     // stoep aan de parkkant
   [-10.2, -7.8].forEach(z => [-0.35, 0.35].forEach(dz => flat(mat(0x2c2a27), 160, 0.06, 0, z + dz, 0.03)));   // tramsporen

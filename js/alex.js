@@ -1,4 +1,7 @@
 import { LITE } from "./perf.js";
+import { gevelKaart, lijstwerk } from "./kit3d.js";   // E7
+import { grond, relief } from "./photo.js";
+import { crown } from "./boom.js";
 // ===================== X4b: ALEXANDERPLATZ IN 3D =====================
 // Ligt in dezelfde scène als de wijk, ver weg op x = OX (world.setPlace regelt grenzen, camera en knoppen). Per Akte anders:
 // v 1 = 1961–62 (trams, oude randbebouwing, bouwplaats Haus des Lehrers) · 2 = 1976–77 en 3 = 1983–89 (het plein van 1966–71)
@@ -16,21 +19,15 @@ export function buildAlex(ctx, o) {
   const add = (...m) => { m.forEach(q => g.add(q)); return m[0]; };
   const solid = (x0, x1, z0, z1, y1 = 5) => boxes.push({ x0: OX + x0, x1: OX + x1, z0, z1, y0: 0, y1 });
   const tex = (w, h, d, k) => { const t = canvasTex(w, h, d, k); own.push(t); return t; };
-  const flat = (m, w, d, x, z, y = 0.02) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); p.rotation.x = -Math.PI / 2; p.position.set(x, y, z); p.receiveShadow = true; g.add(p); return p; };
+  const flat = (m, w, d, x, z, y = 0.02, tint) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), grond(m, w, d, tint)); p.rotation.x = -Math.PI / 2; p.position.set(x, y, z); p.receiveShadow = true; g.add(p); return p; };
 
   // gevel met eigen lichtkaart: 's avonds branden er ramen
   function facade(cols, rows, p) {
-    const W = 512, H = 512, on = []; for (let i = 0; i < cols * rows; i++) on.push(R() < (p.lit || 0.3));
-    const cw = W / cols, rh = H / rows, gx = p.gx ?? 0.18, gy = p.gy ?? 0.24;
-    const each = f => { for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) f(c * cw + cw * gx, r * rh + rh * gy, cw * (1 - 2 * gx), rh * (1 - gy * 1.7), r * cols + c, r); };
-    const map = tex(W, H, (c) => { c.fillStyle = p.wall; c.fillRect(0, 0, W, H); for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(${R() < 0.5 ? "255,255,255" : "0,0,0"},${R() * 0.06})`; c.fillRect(R() * W, R() * H, 3 + R() * 16, 2 + R() * 5); }
-      if (p.band) { c.fillStyle = p.band; for (let r = 0; r < rows; r++) c.fillRect(0, r * rh + rh * 0.8, W, rh * 0.2); }
-      each((x, y, w, h, i) => { c.fillStyle = p.frame || "#2a2a28"; c.fillRect(x - 1.5, y - 1.5, w + 3, h + 3); const gr = c.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, p.g0 || "#8798a2"); gr.addColorStop(1, p.g1 || "#33403f"); c.fillStyle = gr; c.fillRect(x, y, w, h); if (p.mull) { c.fillStyle = p.frame || "#2a2a28"; c.fillRect(x + w / 2 - 0.8, y, 1.6, h); } if (i % 5 === 0) { c.fillStyle = "rgba(235,228,210,.45)"; c.fillRect(x, y, w * 0.35, h); } }); });
-    const em = tex(W, H, (c) => { c.fillStyle = "#000"; c.fillRect(0, 0, W, H); each((x, y, w, h, i) => { if (on[i]) { c.fillStyle = i % 3 ? "#e9b765" : "#cfd8d0"; c.fillRect(x, y, w, h); } }); });
-    const m = lam({ map, emissive: 0xffffff, emissiveMap: em, emissiveIntensity: 0 }); lit.push([m, 0.95]); return m;
+    const { map, em } = gevelKaart(tex, R, cols, rows, { bandH: 0.2, ...p });
+    const m = relief(lam({ map, emissive: 0xffffff, emissiveMap: em, emissiveIntensity: 0, flatShading: false }), "gevel"); lit.push([m, 0.95]); return m;
   }
   const roof = mat(0x55534c);
-  const block = (w, h, d, m, x, z, md = m, y = 0) => { const b = box(w, h, d, [md, md, roof, roof, m, m], x, y + h / 2, z); g.add(b); if (!y) solid(x - w / 2, x + w / 2, z - d / 2, z + d / 2, h); return b; };
+  const block = (w, h, d, m, x, z, md = m, y = 0) => { const b = box(w, h, d, [md, md, roof, roof, m, m], x, y + h / 2, z); g.add(b); if (!y) { solid(x - w / 2, x + w / 2, z - d / 2, z + d / 2, h); lijstwerk(add, box, mat, w, h, d, x, z); } return b; };
   function sign(txt, w, h, x, y, z, ry, bg, fg, font = "bold 40px Arial", glow = 0.9) {
     const t = tex(512, Math.round(512 * h / w), (c, W, H) => { if (bg) { c.fillStyle = bg; c.fillRect(0, 0, W, H); } else c.clearRect(0, 0, W, H); c.fillStyle = fg; c.textAlign = "center"; c.textBaseline = "middle"; let fs = parseInt(font.match(/(\d+)px/)[1], 10); const L = [].concat(txt); do { c.font = font.replace(/\d+px/, fs + "px"); } while (L.some(s => c.measureText(s).width > W * 0.93) && --fs > 8); L.forEach((s, i) => c.fillText(s, W / 2, H * (i + 0.5) / L.length)); });
     const m = lam({ map: t, transparent: !bg, alphaTest: bg ? 0 : 0.3, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0 }); if (glow) lit.push([m, glow]);
@@ -40,7 +37,7 @@ export function buildAlex(ctx, o) {
   // ---------- grond ----------
   { const t = tex(256, 256, (c, w, h) => { if (mod) { c.fillStyle = "#a29d90"; c.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const k = 150 + R() * 22; c.fillStyle = `rgb(${k},${k - 4},${k - 14})`; c.fillRect(i * 64 + 1, j * 64 + 1, 62, 62); } c.fillStyle = "rgba(150,84,60,.5)"; c.fillRect(0, 0, w, 9); c.fillRect(0, 0, 9, h); }
       else { c.fillStyle = "#6b675d"; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 10) for (let x = (y / 10) % 2 * 6; x < w; x += 12) { const k = 88 + R() * 34; c.fillStyle = `rgb(${k},${k - 4},${k - 12})`; c.fillRect(x, y, 10.5, 8.5); } } });
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(mod ? 30 : 44, mod ? 30 : 44); flat(lam({ map: t }), 190, 190, 0, 0, 0.0); }
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(mod ? 30 : 44, mod ? 30 : 44); mod ? flat(relief(lam({ map: t }), "gevel"), 190, 190, 0, 0, 0.0) : flat("street", 190, 190, 0, 0, 0.0); }
   const asph = mat(0x4c4a46); flat(asph, 190, 7, 0, -15.6, 0.015);                                    // de straat aan de noordoostkant
   flat(mat(0xb9b4a6), 190, 0.25, 0, -11.95, 0.03);
 
@@ -78,7 +75,7 @@ export function buildAlex(ctx, o) {
   if (!mod) {
     add(sign(["HO", "WARENHAUS"], 4.2, 2.6, 12.5, 12.9, 17.6, Math.PI, null, "#b3261c", "bold 150px Arial")); spot.ho = [12.5, 16.3];
     // verkeersrondje met gras
-    const gr = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 0.12, 28), [mat(0xa7a294), lam({ color: 0x55703c }), mat(0x55703c)]); gr.position.set(-5, 0.06, -2); gr.receiveShadow = true; g.add(gr); [[-7, -4], [-3, 0], [-6.5, 1]].forEach(([x, z]) => { add(cyl(0.1, 0.14, 1.8, mat(0x4a3a2a), x, 0.95, z, 6)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), mat(0x3f5a2c)); c.position.set(x, 2.3, z); c.castShadow = true; g.add(c); solid(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 2); });
+    const gr = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 0.12, 28), [mat(0xa7a294), lam({ color: 0x55703c }), mat(0x55703c)]); gr.position.set(-5, 0.06, -2); gr.receiveShadow = true; g.add(gr); [[-7, -4], [-3, 0], [-6.5, 1]].forEach(([x, z]) => { add(cyl(0.1, 0.14, 1.8, mat(0x5a4c3c), x, 0.95, z, 9)); const c = crown(1.15, x); c.position.set(x, 2.5, z); c.castShadow = true; g.add(c); solid(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 2); });
     // oude randbebouwing met gaten: noordwest en noordoost (gesloopt vanaf maart 1966)
     const old = (w, h, d, x, z, n, ry) => { const t = facadeOld([0x8c8577, 0x7d776c, 0x9a9182, 0x6f6a62][n % 4], Math.round(h / 1.45), 6, 400 + n * 37, n % 2 ? null : "GATE"); own.push(t); const m = lam({ map: t }); block(w, h, d, ry ? mat(0x6e685c) : m, x, z, ry ? m : mat(0x6e685c)); };
     old(9, 7.2, 6, -30, 9, 1, 1); old(9, 5.8, 7, -30, -7, 2, 1); old(8, 7.2, 6, -24, -23, 3); old(10, 5.8, 6, -9, -23, 4); old(8, 7.2, 6, 13, -23, 5); old(9, 5.8, 6, 24, -23, 6);
@@ -131,7 +128,7 @@ export function buildAlex(ctx, o) {
     // banken en bloembakken
     [[-2, 5.5], [4, -4], [14, 1]].forEach(([x, z]) => { add(box(2.4, 0.5, 1.1, mat(0xa8a498), x, 0.25, z), box(2.1, 0.18, 0.8, lam({ color: v === 5 ? 0x6a6a52 : 0xa8503a }), x, 0.56, z)); solid(x - 1.2, x + 1.2, z - 0.55, z + 0.55, 0.6); });
     if (v === 3 || v === 2) { sign(v === 2 ? ["ALLES ZUM WOHLE", "DES VOLKES"] : ["FÜR FRIEDEN", "UND SOZIALISMUS"], 12, 1.8, -3, 12.4, -21.4, 0, "#b8261c", "#f2ead2", "bold 60px Arial", 0.2); }
-    if (v === 5) { sign(["BERLIN", "2000?"], 5, 1.8, -3, 12.2, -21.4, 0, "#e9e5d6", "#1f4f86", "bold 110px Arial", 0.5); add(box(2.2, 0.8, 0.9, mat(0x6a4a30), 4.5, 0.6, 2.4), box(2.4, 0.05, 1.1, mat(0x2f5a8a), 4.5, 2.1, 2.4)); [[-1.1, -0.5], [1.1, -0.5], [-1.1, 0.5], [1.1, 0.5]].forEach(([dx, dz]) => add(box(0.05, 2.1, 0.05, roof, 4.5 + dx, 1.05, 2.4 + dz))); solid(3.4, 5.6, 1.9, 2.9, 1.5); spot.stall = [4.5, 0.9]; }
+    if (v === 5) { sign(["BERLIN", "2000?"], 5, 1.8, -3, 12.2, -21.4, 0, "#e9e5d6", "#1f4f86", "bold 110px Arial", 0.5); { const c = new THREE.Group(); c.position.set(4.5, 0, 2.4); g.add(c); c.add(box(2.2, 0.05, 0.9, mat(0x6a5038), 0, 0.68, 0), box(2.24, 0.4, 0.94, lam({ color: 0x8a3a3a, flatShading: false }), 0, 0.5, 0)); for (let i = 0; i < 26; i++) c.add(box(0.1 + R() * 0.12, 0.05 + R() * 0.12, 0.12, mat([0xe8e0c8, 0xb8261c, 0x2a4a7a, 0xd8b23e, 0x4a4a46][i % 5]), (R() - 0.5) * 2, 0.75, (R() - 0.5) * 0.7)); } add( box(2.4, 0.05, 1.1, mat(0x2f5a8a), 4.5, 2.1, 2.4)); [[-1.1, -0.5], [1.1, -0.5], [-1.1, 0.5], [1.1, 0.5]].forEach(([dx, dz]) => add(box(0.05, 2.1, 0.05, roof, 4.5 + dx, 1.05, 2.4 + dz))); solid(3.4, 5.6, 1.9, 2.9, 1.5); spot.stall = [4.5, 0.9]; }
   }
   function lamp(x, z, m2) { add(cyl(0.06, 0.09, m2 ? 5.2 : 3.8, mat(0x54584f), x, (m2 ? 5.2 : 3.8) / 2, z, 6)); const lm = lam({ color: 0xfff0c0, emissive: 0xffd890, emissiveIntensity: 0 }); lit.push([lm, 1]); if (m2) [-0.35, 0.35].forEach(d => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), lm); s.position.set(x + d, 5.2, z); g.add(s); }); else add(box(0.5, 0.14, 0.24, lm, x, 3.85, z, false)); solid(x - 0.1, x + 0.1, z - 0.1, z + 0.1, 4); }
 

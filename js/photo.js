@@ -42,6 +42,9 @@ const KIND = {
   plaster: { map: "plaster_d", s: 2.6, mix: 0.55, bump: 0.05 },
   // binnenmuur: de verf blijft de kleur, met lichte vlekken en zacht reliëf
   muur: { map: "plaster_d", s: 1.9, mix: 0.26, bump: 0.007, all: true },
+  // beton van de Muur en de torens: vlekken en stortnaden
+  beton: { map: "plaster_d", s: 3.4, mix: 0.45, bump: 0.05, all: true },
+  gevel: { map: "plaster_d", s: 3.0, mix: 0.3, bump: 0.03, all: true },
   roof: { map: "roof_c", s: 1.15, mix: 1, bump: 0.12, slope: true },
 };
 export function relief(m, kind) {
@@ -69,3 +72,14 @@ export function relief(m, kind) {
   m.customProgramCacheKey = () => "photo-" + kind;
   return m;
 }
+
+// E7: grond voor de verre plekken. m = naam („street“, „pave“ …) of een effen materiaal: dan kiest de kleur de foto en blijft de tint gelijk
+const GR = { street: 2.6, walk: 2.3, pave: 3.4, grass: 3.2, gravel: 2.2, asph: 3.6 };
+export function grond(m, w, d, tint) {
+  let n = m; const c = new THREE.Color();
+  if (typeof m !== "string") { if (!m.isMeshLambertMaterial || m.map || m.transparent || m.emissiveIntensity === 0 && m.emissive.getHex() || w * d < 6 || Math.min(w, d) < 0.9) return m; c.copy(m.color); const l = (c.r + c.g + c.b) / 3; n = c.g > c.r * 1.12 && c.g > c.b * 1.25 ? "grass" : l < 0.11 ? "asph" : c.r > c.b * 1.45 ? "gravel" : "pave"; tint = null; }
+  const M = photoMat(n, w / GR[n], d / GR[n], { tint: tint || 0xffffff });
+  if (typeof m !== "string") { const a = new THREE.Color(LATE[n + "_c"] ?? AVG[n]); M.userData.tint = c; c.setRGB(Math.min(1.7, c.r / a.r), Math.min(1.7, c.g / a.g), Math.min(1.7, c.b / a.b)); if (n === "grass" || n === "gravel") c.lerp(new THREE.Color(1, 1, 1), n === "grass" ? 0.62 : 0.5); zetTint(M, c, a); }
+  return M;
+}
+function zetTint(M, c, a) { if (M.map) M.color.copy(c); else { M.color.copy(c).multiply(a); const o = M.color.clone(); M.onBeforeRender = () => { if (M.map && !M.userData.gezet) { M.userData.gezet = 1; M.color.copy(c); } else if (!M.map) M.color.copy(o); }; } }

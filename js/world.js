@@ -16,6 +16,7 @@ import { animate } from "./anim.js";
 import { createHands } from "./hands.js";
 import { sfx, westMusic, boom, rainSound, setWestEra, step } from "./audio.js";
 import { buildWest } from "./west.js";
+import { buildGrens } from "./grens.js";   // E7
 import { dressStreets, wasteLot } from "./street.js";
 import { createWalkInput } from "./walk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -1332,6 +1333,7 @@ export function createWorld(container, H, M = {}) {
   const wCam = new THREE.PerspectiveCamera(62, 1, 0.08, 420);
   let walking = true;
 
+  const GRENS = buildGrens(D, { canvasTex, mat, lam, lampMat: SUR.lampMat }, SUR.Z); GRENS.posten(person); SUR.onEra.push(GRENS.setEra);   // E7: poorten en versperringen
   const WEST = buildWest(D, { canvasTex, mat, lam }, SUR, { person, tint, car: () => PLATES.attach(instance(M, "wartburg353"), true) });   // stadsleven aan de overkant
   const player = person(0x2f2f33, 0, "fig_stasi"); D.add(player);
   { const i = FACED.indexOf(player); if (i >= 0) FACED.splice(i, 1); player.userData.fsex = null; }   // G4: de speler heeft zijn eigen hoofd (faces.js „you“), ouder per Akte
@@ -1377,7 +1379,7 @@ export function createWorld(container, H, M = {}) {
   let PLACE = null;               // X4: een andere plek dan de wijk (perron, Alexanderplatz): { id, b: [x0, x1, z0, z1], y, camY, boxes, pts, env, tick }
   let dynBlocks = [];             // W1b: spullen van straatgebeurtenissen (streetlife.js)
   function pushOut(x, z) {
-    for (let it = 0; it < 2; it++) [...near(x, z, 1), ...dynBlocks, ...(PLACE && PLACE.boxes || [])].forEach(c => {
+    for (let it = 0; it < 2; it++) [...near(x, z, 1), ...(PLACE ? [] : GRENS.boxes), ...dynBlocks, ...(PLACE && PLACE.boxes || [])].forEach(c => {
       if (c.eraMin && curEra && curEra < c.eraMin) return;   // R4: auto's die er in 1961 niet stonden
       if (c.on && !c.on()) return;   // G3: meubilair dat er deze maand niet staat
       const cx = Math.max(c.x0, Math.min(c.x1, x)), cz = Math.max(c.z0, Math.min(c.z1, z)); const dx = x - cx, dz = z - cz; const d2 = dx * dx + dz * dz;
@@ -1839,7 +1841,7 @@ export function createWorld(container, H, M = {}) {
         if (!film) crowd.children.forEach(p => { p.position.y = Math.abs(Math.sin(t * 5 + p.userData.ph)) * 0.3; if (p.userData.A) { p.userData.A.play("cheer", 0.3, 0.8 + (p.userData.ph % 1) * 0.5); p.userData.A.update(dt); } else posePerson(p, 0, Math.sin(t * 6 + p.userData.ph) * 0.4); });
         fireworks.forEach(f => { const u = f.userData; u.t += dt; const k = u.t % 3; const a = f.geometry.attributes.position; for (let i = 0; i < u.n; i++) { const d = u.dirs[i]; a.array[i * 3] = u.origin.x + d.x * k * 4; a.array[i * 3 + 1] = u.origin.y + d.y * k * 4 - k * k * 0.6; a.array[i * 3 + 2] = u.origin.z + d.z * k * 4; } a.needsUpdate = true; f.material.opacity = Math.max(0, 1 - k / 2.2); });
       }
-      { const booms = WEST.update(dt, t); let lv = 0;
+      GRENS.tick(dt); { const booms = WEST.update(dt, t); let lv = 0;
         if (!film) { const z = walking ? PL.z : controls.target.z; lv = Math.max(0, Math.min(1, (z - 2) / 18)); lv *= lv; if (!walking) lv *= 0.5; if (finale && z > SUR.Z.wall - 1) lv = 1; if (PLACE) lv = 0; }
         westMusic(lv * 0.6); rainSound(rain.visible && !(PLACE && PLACE.dry) ? (mode === "district" ? (walking ? 0.3 : 0.2) : 0.1) : 0); if (booms) boom(lv * 0.8); }
       winLit.update(dt, t, env.tod === "night" || env.tod === "dusk");
